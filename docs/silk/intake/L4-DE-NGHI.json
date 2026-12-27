@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-DE-NGHI",
+  "ref": "L4-DE-NGHI",
+  "target_branch": "main",
+  "base_sha": "79b1fd4b20b30f57a6a140957427a79df88612eb",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đề nghị điều chuyển hàng giữa chi nhánh, duyệt rồi mới lập phiếu chuyển kho",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer",
+        "retail.stock-max"
+      ],
+      "result_digest": "sha256:38c5b1b88f6663e0c8c1e5827eff878b9dd0f856aeb57ebe2b4d5346594522f0",
+      "at": "2026-12-27T06:00:49.992Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đề nghị điều chuyển hàng giữa chi nhánh, duyệt rồi mới lập phiếu chuyển kho",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T06:00:49.992Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đề nghị điều chuyển hàng giữa chi nhánh, duyệt rồi mới lập phiếu chuyển kho",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "result_digest": "sha256:5ecc1e6ce64abf9cdf948df9dd9bbfad52c2614d9db14bf037ee3b4b27957d22",
+      "at": "2026-12-27T06:00:49.992Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-transfer",
+      "hoanganh8389/open-ketoan:inventory.transfer-request"
+    ]
+  }
+}

@@ -131,6 +131,14 @@ describe('L4-DINH-MUC định mức tồn', () => {
     expect(await k.ok(k.goi('qlcn', 'GET', `${P}/boi-canh`))).toMatchObject({ can_approve: false, shops: [{ chi_nhanh: 'CN1', kho: K1 }] });
   });
 
+  it('hàng mới trước khi duyệt: đổi tên, đổi mã nhà cung cấp, đổi số một ô, bỏ một dòng; duyệt theo bản đã sửa', async () => {
+    const o = (a: string, b: string) => [{ chi_nhanh: 'CN1', max: a }, { chi_nhanh: 'CN2', max: b }];
+    const p = await k.ok(lap('ql', [{ name: 'Sữa gõ sai', ncc_sku: '1', unit: 'Hộp', cells: o('5', '6') }, { name: 'Bỏ đi', unit: 'Hộp', cells: o('1', '1') }], { kind: 'new_item', chi_nhanh: 'CN1' }));
+    const s = await k.ok(buoc('ql', 'sua', p, { kind: 'new_item', lines: [{ line_key: 'd0', name: 'Sữa đúng tên', ncc_sku: '2', unit: 'Hộp', cells: o('5', '9') }] }));
+    expect(s).toMatchObject({ version: 2, lines: [{ line_key: 'd0', name: 'Sữa đúng tên', ncc_sku: '2', cells: [{ chi_nhanh: 'CN1', proposed_max: '5' }, { chi_nhanh: 'CN2', proposed_max: '9' }] }] });
+    expect(s.lines.length).toBe(1); expect((await k.ok(buoc('ql', 'duyet', s))).lines).toMatchObject([{ name: 'Sữa đúng tên' }]);
+  });
+
   it('hai người duyệt cùng lúc chỉ một được; phiếu đã duyệt và ô đã ghi không sửa được cả bằng SQL', async () => {
     const p = await k.ok(lap('tn1', [{ item_id: X, max: '77' }]));
     const r = await Promise.all([1, 2, 3].map(() => buoc('ql', 'duyet', p)));
