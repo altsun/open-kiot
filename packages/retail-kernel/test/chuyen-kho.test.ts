@@ -3,7 +3,7 @@
 // [2026-12-27 11:54 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — quy tắc phiếu chuyển kho. Kỳ vọng chép tay từ open-ketoan@e387cf7f4 phieu-chuyen-kho.ts (756, 1011, 1042, 1052, 218)
 //   và open-pos@104b3075 react/src/api/khoChuyenKetoan.ts, không tính từ hàm đang thử.
 import { describe, expect, it } from 'vitest';
-import { assertStep, canStep, pendingQty, planReceipt, shipBlockedFor, statusOf, transferLabel, TransferRuleError, type TransferStatus, type TransferStep } from '../src/index.js';
+import { assertStep, canStep, pendingQty, planReturn, planSettle, planReceipt, shipBlockedFor, statusOf, transferLabel, TransferRuleError, type TransferStatus, type TransferStep } from '../src/index.js';
 
 const L = [{ lineKey: 'a', qty: '3' }, { lineKey: 'b', qty: '0.5' }];
 const loi = (f: () => unknown) => { try { f(); } catch (e) { return e instanceof TransferRuleError ? `${e.kind}:${e.code}` : String(e); } return 'không lỗi'; };
@@ -11,10 +11,10 @@ const loi = (f: () => unknown) => { try { f(); } catch (e) { return e instanceof
 describe('L4-CHUYEN-KHO quy tắc phiếu chuyển kho', () => {
   it('bảng bước được phép theo trạng thái; bước khác bị chặn kèm việc phải làm trước', () => {
     const BANG: Record<TransferStatus, TransferStep[]> = {
-      draft: ['edit', 'ship', 'cancel'], shipped: ['receive', 'reject', 'cancel'], receiving: ['receive', 'unreceive', 'cancel'], received: ['unreceive', 'cancel'], rejected: [], cancelled: [],
+      draft: ['edit', 'ship', 'cancel'], shipped: ['receive', 'reject', 'cancel', 'settle'], receiving: ['receive', 'unreceive', 'cancel', 'return', 'settle'], received: ['unreceive', 'cancel', 'return'], rejected: [], cancelled: [],
     };
     for (const [s, duoc] of Object.entries(BANG) as [TransferStatus, TransferStep[]][]) {
-      for (const b of ['edit', 'ship', 'receive', 'unreceive', 'reject', 'cancel'] as const) {
+      for (const b of ['edit', 'ship', 'receive', 'unreceive', 'reject', 'cancel', 'return', 'settle'] as const) {
         expect(canStep(s, b), `${s}/${b}`).toBe(duoc.includes(b));
         expect(loi(() => assertStep(s, b)), `${s}/${b}`).toBe(duoc.includes(b) ? 'không lỗi' : 'state:TRANSFER_STATE');
       }
@@ -65,6 +65,22 @@ describe('L4-CHUYEN-KHO quy tắc phiếu chuyển kho', () => {
     };
     di([], 0);
     expect(ca).toBe(16); // 1 + tổng số hợp thành có thứ tự của 1..4 = 1 + 1 + 2 + 4 + 8
+  });
+
+  it('phiếu trả ≤ đã nhận trừ các phiếu trả còn hiệu lực; phần chưa nhận không trả được', () => {
+    const da = [{ lineKey: 'a', qty: '2' }, { lineKey: 'a', qty: '0.5' }], cu = [{ lineKey: 'a', qty: '1' }];
+    expect(planReturn(L, da, cu, [{ lineKey: 'a', qty: '1.50' }])).toEqual([{ lineKey: 'a', qty: '1.5' }]);
+    expect(loi(() => planReturn(L, da, cu, [{ lineKey: 'a', qty: '1.5001' }]))).toBe('input:OVER_RETURN'); expect(loi(() => planReturn(L, da, cu, [{ lineKey: 'b', qty: '1' }]))).toBe('input:OVER_RETURN');
+    expect(loi(() => planReturn(L, da, cu, [{ lineKey: 'x', qty: '1' }]))).toBe('input:LINE_UNKNOWN'); expect(loi(() => planReturn(L, da, cu, [{ lineKey: 'a', qty: '0' }]))).toBe('input:QTY_INVALID');
+    expect(loi(() => planReturn(L, da, [], [{ lineKey: 'a', qty: '1' }, { lineKey: 'a', qty: '1' }]))).toBe('input:LINE_DUPLICATE');
+  });
+
+  it('biên bản ≤ số còn chờ; cả phiếu quay về kho gửi thì phải từ chối, mất cả phiếu thì lập được', () => {
+    const M1 = [{ lineKey: 'a', qty: '3' }], d = (qty: string, cause: 'returned' | 'transit_loss') => [{ lineKey: 'a', qty, cause }];
+    expect(planSettle(M1, [{ lineKey: 'a', qty: '1' }], [], d('2.0', 'returned'))).toEqual([{ lineKey: 'a', qty: '2', cause: 'returned' }]);
+    expect(loi(() => planSettle(M1, [{ lineKey: 'a', qty: '1' }], [], d('2.0001', 'returned')))).toBe('input:OVER_SETTLE');
+    expect(loi(() => planSettle(M1, [], [], d('3', 'returned')))).toBe('state:ALL_BACK'); expect(loi(() => planSettle(M1, [{ lineKey: 'a', qty: '1' }], [{ lineKey: 'a', qty: '1' }], d('2', 'returned')))).toBe('state:ALL_BACK');
+    expect(planSettle(M1, [], [], d('3', 'transit_loss')).length).toBe(1);
   });
 
   it('chữ trạng thái theo phía xem như màn open-pos', () => {

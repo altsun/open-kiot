@@ -71,6 +71,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:chuyen-kho-chenh-lech",
+      "label": "Lập biên bản chênh lệch cho phần chuyển kho chưa về",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:chuyen-kho-duyet",
       "label": "Duyệt xuất phiếu chuyển kho sang chi nhánh khác",
       "risk": "high",
@@ -235,6 +241,7 @@
         "kiot:ca-mo",
         "kiot:cau-hinh-xem",
         "kiot:chiet-khau-sua",
+        "kiot:chuyen-kho-chenh-lech",
         "kiot:chuyen-kho-duyet",
         "kiot:chuyen-kho-huy",
         "kiot:chuyen-kho-lap",
