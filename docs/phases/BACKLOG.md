@@ -94,7 +94,7 @@ Cột **Trạng thái**: `☐` chưa làm · `◐` đang làm · `☑ verified` 
 
 | Phase | Hạng mục chính | Chặn bởi |
 |---|---|---|
-| P5 | `kiot.return.*` (hoàn từng phần luật A + tách thuế tiền hoàn, hạn 3 ngày làm việc, quyền), đổi hàng = `offsets`; ca có đếm tiền; quỹ két | Lát dọc |
+| P5 | `kiot.return.*` (hoàn từng phần luật A + tách thuế tiền hoàn, hạn 3 ngày làm việc, quyền), đổi hàng = `offsets`; ca có đếm tiền; quỹ két | Lát dọc | <!-- [2026-12-27 10:12 AM Johnny Chu - Chu Hoàng Anh] POS-CA --> Ca: ◐ POS-CA — mở ca, chốt ca đếm két theo mệnh giá, bắt buộc mở ca trước khi bán (`kiot.ca.*`, migration 0207, Silk `retail.shift-cash`). Chưa: thu nợ trong ca, thu hộ giao hàng, chuyển quỹ trong ca, chặn/ép chốt ca, cảnh báo, bút toán chênh lệch két, sổ ca, in báo cáo ca |
 | P6 | Nơi nhận `order_request` (pending → confirmed → sale), sự kiện trạng thái về Cake | ORDER-FLOW Chấp nhận + đường trung lập (C-10) |
 | P7 | Cấp phát instance qua Open-Setup, 2 instance + 2 shop, sao lưu / phục hồi, số đo | API cấp phát ở open-setup (C-12) |
 | P8 | Trích dữ liệu cũ, bóng, đối soát, chuyển từng shop, rollback, thí điểm 10 ngày | P5 + ADR-0010 Chấp nhận + cách tắt module `pos` theo tenant |
