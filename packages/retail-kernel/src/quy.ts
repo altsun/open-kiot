@@ -3,7 +3,11 @@
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két tiền mặt (thuần, không I/O).
 //   Port open-pos@104b3075 functions/class-tgs-pos-cash-fund-service.php: entry_types (186), add_entry (299: > 0, chia hết 1.000, không ngày tương lai),
 //   balance_before (718: ghi tay tính từ đầu, tự động chỉ từ ngày mở sổ), daily_book (790: bỏ ngày không phát sinh, mới nhất trước), fund_status (874).
+// [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — theo đúng open-pos: gợi ý từng loại, khoảng ngược kéo "từ" về "đến" (get_state:938), không giới hạn độ dài khoảng,
+//   chữ tình trạng quỹ (fund_status:874), tiền ra két theo phiếu chuyển tiền (voucher_daily:688) vào cột nộp, chỉ từ ngày mở sổ.
 //   Tiền là chuỗi số nguyên đồng (bigint), không float. Nộp ngân hàng ghi tay vào cột "nộp ngân hàng", không gộp vào chi khác.
+
+import { fromScaled, SCALE, toScaled } from './decimal.js';
 
 export class FundRuleError extends Error {
   constructor(readonly code: string, message: string) { super(message); this.name = 'FundRuleError'; }
@@ -11,12 +15,12 @@ export class FundRuleError extends Error {
 
 export type FundDirection = 'in' | 'out';
 export const FUND_ENTRY_TYPES = {
-  company_float: { label: 'Công ty cấp quỹ', direction: 'in' },
-  opening_cash: { label: 'Tiền bán hàng còn tồn trong két', direction: 'in' },
-  other_in: { label: 'Thu khác', direction: 'in' },
-  bank_deposit: { label: 'Nộp ngân hàng', direction: 'out' },
-  other_out: { label: 'Chi khác', direction: 'out' },
-} as const satisfies Record<string, { label: string; direction: FundDirection }>;
+  company_float: { label: 'Công ty cấp quỹ', direction: 'in', hint: 'Tiền mặt công ty giao cho shop giữ để thối khách.' },
+  opening_cash: { label: 'Tiền bán hàng còn tồn trong két', direction: 'in', hint: 'Tiền bán các NGÀY TRƯỚC chưa nộp, đang nằm trong két. Đừng nhập doanh thu hôm nay — hệ thống tự cộng.' },
+  other_in: { label: 'Thu khác', direction: 'in', hint: 'Khoản tiền mặt khác đưa vào két.' },
+  bank_deposit: { label: 'Nộp ngân hàng', direction: 'out', hint: 'Chỉ nhập tay khi KHÔNG tạo phiếu Chuyển quỹ. Có phiếu rồi thì hệ thống đã tự trừ.' },
+  other_out: { label: 'Chi khác', direction: 'out', hint: 'Khoản tiền mặt lấy ra khỏi két vì việc khác.' },
+} as const satisfies Record<string, { label: string; direction: FundDirection; hint: string }>;
 export type FundEntryType = keyof typeof FUND_ENTRY_TYPES;
 /** Tờ tiền nhỏ nhất còn lưu hành — mọi số tiền mặt ghi sổ phải chia hết. */
 export const CASH_STEP = 1000n;
@@ -24,10 +28,15 @@ export const DEFAULT_ALERT_AMOUNT = '20000000';
 export const DEFAULT_ALERT_DAYS = 3;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
-const day = (d: string) => { if (!DATE.test(d)) throw new FundRuleError('DATE_INVALID', `Ngày "${d}" không theo YYYY-MM-DD`); return Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)); };
+const day = (d: string) => {
+  const ms = DATE.test(d) ? Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) : NaN;
+  if (Number.isNaN(ms) || iso(ms) !== d) throw new FundRuleError('DATE_INVALID', `Ngày "${d}" không có trong lịch (YYYY-MM-DD)`);
+  return ms;
+};
 const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 const D = 86_400_000;
-const big = (s: string | undefined) => (s ? BigInt(s.replace(/\.0+$/, '')) : 0n);
+const big = (s: string) => toScaled(s, SCALE.money);
+const out = (v: bigint) => fromScaled(v, SCALE.money);
 
 export const isFundEntryType = (t: string): t is FundEntryType => Object.prototype.hasOwnProperty.call(FUND_ENTRY_TYPES, t);
 
@@ -40,63 +49,77 @@ export function checkFundEntry(e: { type: string; amount: string; date: string; 
   return BigInt(e.amount).toString();
 }
 
+/** Khoảng xem sổ: rỗng ⇒ 30 ngày tới hôm nay; "đến" quá hôm nay ⇒ hôm nay; "từ" sau "đến" ⇒ kéo về "đến". */
+export function fundRange(from: string | undefined, to: string | undefined, today: string): { from: string; to: string } {
+  const end = to && day(to) <= day(today) ? to : today;
+  const start = from ?? iso(day(end) - 29 * D);
+  return { from: day(start) > day(end) ? end : start, to: end };
+}
+
 export interface ManualEntry { date: string; type: FundEntryType; amount: string }
+type Daily = Readonly<Record<string, string>>;
 export interface CashBookInput {
   from: string; to: string;
-  /** Ngày mở sổ: số tự động (bán / hoàn tiền mặt) chỉ tính từ ngày này; null ⇒ chưa mở sổ, chỉ có ghi tay. */
-  openDate: string | null;
-  /** Mọi khoản ghi tay còn hiệu lực tới ngày `to` (kể cả trước `from`). */
+  /** Ngày mở sổ: số tự động (bán / hoàn / phiếu chuyển tiền mặt) chỉ tính từ ngày này. */
+  openDate: string;
+  /** Khoản ghi tay còn hiệu lực (kể cả trước `from`; sau `to` bị bỏ qua). */
   manual: readonly ManualEntry[];
-  /** Tiền mặt bán / hoàn theo ngày (đã tính từ ngày mở sổ). */
-  sales: Readonly<Record<string, string>>;
-  refunds: Readonly<Record<string, string>>;
+  sales: Daily; refunds: Daily;
+  /** Phiếu chuyển tiền rút từ két, theo ngày. */
+  vouchers: Daily;
 }
 export interface CashBookRow { date: string; opening: string; cash_sale: string; manual_in: string; cash_refund: string; deposit: string; manual_out: string; closing: string }
 
 export function cashBook(i: CashBookInput): { opening: string; closing: string; rows: CashBookRow[] } {
-  const from = day(i.from), to = day(i.to);
+  const from = day(i.from), to = day(i.to), open = day(i.openDate);
   if (from > to) throw new FundRuleError('RANGE_INVALID', 'Từ ngày sau đến ngày');
-  if (to - from > 366 * D) throw new FundRuleError('RANGE_TOO_LONG', 'Xem tối đa 366 ngày một lần');
-  const open = i.openDate ? day(i.openDate) : Infinity;
-  const auto = (m: Readonly<Record<string, string>>, d: number) => (d >= open ? big(m[iso(d)]) : 0n);
-  const manualOn = (d: number) => {
-    let inn = 0n, out = 0n, dep = 0n;
-    for (const e of i.manual) {
-      if (day(e.date) !== d) continue;
-      const a = big(e.amount);
-      if (e.type === 'bank_deposit') dep += a; else if (FUND_ENTRY_TYPES[e.type].direction === 'out') out += a; else inn += a;
-    }
-    return { inn, out, dep };
+  interface Acc { sale: bigint; inn: bigint; refund: bigint; dep: bigint; out: bigint }
+  const days = new Map<number, Acc>();
+  const add = (d: number, k: keyof Acc, a: bigint) => {
+    if (d > to) return;
+    const x = days.get(d) ?? { sale: 0n, inn: 0n, refund: 0n, dep: 0n, out: 0n };
+    x[k] += a;
+    days.set(d, x);
   };
-  // số dư trước `from`: ghi tay từ đầu + tự động từ ngày mở sổ
-  let bal = 0n;
-  for (const e of i.manual) if (day(e.date) < from) bal += (FUND_ENTRY_TYPES[e.type].direction === 'in' ? 1n : -1n) * big(e.amount);
-  for (const [m, sign] of [[i.sales, 1n], [i.refunds, -1n]] as const) {
-    for (const [d, a] of Object.entries(m)) if (day(d) < from && day(d) >= open) bal += sign * big(a);
+  // ghi tay tính từ đầu; tự động chỉ từ ngày mở sổ
+  for (const e of i.manual) add(day(e.date), e.type === 'bank_deposit' ? 'dep' : FUND_ENTRY_TYPES[e.type].direction === 'out' ? 'out' : 'inn', big(e.amount));
+  for (const [m, k] of [[i.sales, 'sale'], [i.refunds, 'refund'], [i.vouchers, 'dep']] as const) {
+    for (const [d, a] of Object.entries(m)) if (day(d) >= open) add(day(d), k, big(a));
   }
-  const opening = bal;
+  let bal = 0n, opening = 0n;
   const rows: CashBookRow[] = [];
-  for (let d = from; d <= to; d += D) {
-    const s = auto(i.sales, d), r = auto(i.refunds, d), m = manualOn(d);
+  for (const [d, x] of [...days].sort((p, q) => p[0] - q[0])) {
     const start = bal;
-    bal = start + s + m.inn - r - m.dep - m.out;
-    if (s + r + m.dep + m.inn + m.out > 0n) {
-      rows.push({ date: iso(d), opening: start.toString(), cash_sale: s.toString(), manual_in: m.inn.toString(), cash_refund: r.toString(),
-        deposit: m.dep.toString(), manual_out: m.out.toString(), closing: bal.toString() });
+    bal = start + x.sale + x.inn - x.refund - x.dep - x.out;
+    if (d < from) { opening = bal; continue; }
+    if (x.sale + x.inn + x.refund + x.dep + x.out > 0n) {
+      rows.push({ date: iso(d), opening: out(start), cash_sale: out(x.sale), manual_in: out(x.inn), cash_refund: out(x.refund),
+        deposit: out(x.dep), manual_out: out(x.out), closing: out(bal) });
     }
   }
-  return { opening: opening.toString(), closing: bal.toString(), rows: rows.reverse() };
+  return { opening: out(opening), closing: out(bal), rows: rows.reverse() };
 }
 
 export type FundStatusCode = 'negative' | 'too_much' | 'stale' | 'good';
+export interface FundStatus { code: FundStatusCode; label: string; note: string; tone: 'danger' | 'warning' | 'good'; days?: number }
+const dots = (v: bigint) => out(v).replace(/\B(?=(\d{3})+$)/g, '.');
 /** Tình trạng quỹ: âm ⇒ kiểm lại sổ; ≥ mốc tiền ⇒ nên nộp; ≥ số ngày từ lần nộp gần nhất ⇒ nhắc nộp; còn lại tốt. */
-export function fundStatus(s: { balance: string; alertAmount: string; alertDays: number; lastDeposit: string | null; today: string }): { code: FundStatusCode; days?: number } {
-  const b = big(s.balance);
-  if (b < 0n) return { code: 'negative' };
-  if (b >= big(s.alertAmount)) return { code: 'too_much' };
+export function fundStatus(s: { balance: string; alertAmount: string; alertDays: number; lastDeposit: string | null; today: string }): FundStatus {
+  const b = big(s.balance), mark = big(s.alertAmount);
+  if (b < 0n) {
+    return { code: 'negative', tone: 'danger', label: 'Quỹ đang âm — kiểm tra lại sổ',
+      note: 'Số dư âm nghĩa là có khoản đã chi nhưng chưa ghi nguồn tiền vào. Xem lại các bút toán gần đây.' };
+  }
+  if (b >= mark) {
+    return { code: 'too_much', tone: 'warning', label: 'Giữ nhiều tiền mặt — nên nộp ngân hàng',
+      note: `Trong két đang trên ${dots(mark)}đ. Gom lại và tạo phiếu chuyển quỹ cho an toàn.` };
+  }
   if (s.lastDeposit) {
     const days = (day(s.today) - day(s.lastDeposit)) / D;
-    if (days >= s.alertDays) return { code: 'stale', days };
+    if (days >= s.alertDays) {
+      return { code: 'stale', tone: 'warning', days, label: `Đã ${days} ngày chưa nộp ngân hàng`,
+        note: `Lần nộp gần nhất: ${s.lastDeposit.split('-').reverse().join('/')}. Nên đi nộp để tiền không dồn trong két.` };
+    }
   }
-  return { code: 'good' };
+  return { code: 'good', tone: 'good', label: 'Quỹ đang ở trạng thái tốt', note: 'Số dư khớp sổ và tiền mặt không bị dồn quá lâu trong két.' };
 }

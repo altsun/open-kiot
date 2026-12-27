@@ -2,44 +2,77 @@
 // @bizcity-layer app
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — nạp dữ liệu sổ quỹ két của một chi nhánh: cấu hình sổ, khoản ghi tay, tiền mặt bán / hoàn theo ngày.
 //   Bán tiền mặt = tiền TM thực thu của đơn (đã trừ thối) ở các quầy thuộc chi nhánh, trừ đơn huỷ; hoàn = phiếu trả hoàn TM ở quầy thuộc chi nhánh.
+// [2026-12-27 11:17 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — ngày của tiền bán / hoàn = ngày lập phiếu thu / chi theo giờ Việt Nam như open-pos (ledger_cash_daily, cash-fund-service.php:530 DATE(created_at));
+//   không gửi chi nhánh ⇒ cửa hàng chỉ có một chi nhánh thì lấy chi nhánh đó (open-pos: một site một sổ).
 import { sql } from 'kysely';
-import type { ManualEntry } from '@open-kiot/retail-kernel';
+import { Errors } from '@bizcity/platform/core/errors';
+import { capabilitiesOf, fromScaled, SCALE, toScaled, type CutoverState, type ManualEntry } from '@open-kiot/retail-kernel';
+import { cutoverAt } from '../ban-hang/cai-dat.js';
 import type { Tx } from '../ban-hang/nap.js';
 
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-const int = (s: string) => s.replace(/\.0+$/, '');
+export const money = (s: string) => fromScaled(toScaled(s, SCALE.money), SCALE.money);
 
-export interface SoQuy { open_date: string | null; alert_amount: string; alert_days: number }
-export async function loadSo(tx: Tx, t: string, cn: string): Promise<SoQuy> {
-  const r = await sql<SoQuy>`SELECT to_char(open_date, 'YYYY-MM-DD') AS open_date, alert_amount::text, alert_days
-    FROM kiot_quy_so WHERE tenant_id = ${t}::bigint AND chi_nhanh = ${cn}`.execute(tx);
-  const s = r.rows[0];
-  return s ? { ...s, alert_amount: int(s.alert_amount) } : { open_date: null, alert_amount: '20000000', alert_days: 3 };
+/**
+ * Chi nhánh của sổ quỹ. Bỏ trống ⇒ chi nhánh duy nhất của các quầy ('' khi quầy không khai chi nhánh); nhiều chi nhánh ⇒ phải chọn.
+ * Chi nhánh không có quầy nào ⇒ 404 (tránh mở sổ cho mã gõ nhầm).
+ */
+export async function fundBranch(tx: Tx, t: string, cn: string | undefined): Promise<string> {
+  const { rows } = await sql<{ cn: string }>`SELECT DISTINCT chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = ${t}::bigint ORDER BY 1`.execute(tx);
+  if (cn !== undefined) {
+    if (cn && !rows.some((r) => r.cn === cn)) throw Errors.notFound(`chi nhánh ${cn}`);
+    return cn;
+  }
+  if (rows.length > 1) throw Errors.validation('Cửa hàng có nhiều chi nhánh — chọn chi nhánh của sổ quỹ', { code: 'BRANCH_REQUIRED', branches: rows.map((r) => r.cn) });
+  return rows[0]?.cn ?? '';
 }
 
-export interface Khoan { entry_ref: string; entry_type: string; direction: string; amount: string; entry_date: string; note: string; created_by: string }
-/** Khoản ghi tay còn hiệu lực có ngày ≤ to (mọi khoản trước kỳ cần cho tồn đầu). */
-export async function loadKhoan(tx: Tx, t: string, cn: string, to: string): Promise<Khoan[]> {
-  const r = await sql<Khoan>`SELECT entry_ref, entry_type, direction, amount::text, to_char(entry_date, 'YYYY-MM-DD') AS entry_date, note, created_by
-    FROM kiot_quy_khoan WHERE tenant_id = ${t}::bigint AND chi_nhanh = ${cn} AND deleted_at IS NULL AND entry_date <= ${to}::date
-    ORDER BY entry_date, id`.execute(tx);
-  return r.rows.map((k) => ({ ...k, amount: int(k.amount) }));
+/**
+ * Một người ghi (ADR-0010): mọi quầy của chi nhánh đang để Open POS ghi ⇒ không ghi sổ quỹ ở Kiot. Trả `post` = Kế toán được nhận chứng từ hay phải giữ.
+ */
+export async function fundLedger(tx: Tx, t: string, cn: string): Promise<'post' | 'hold'> {
+  const { rows } = await sql<{ id: string }>`SELECT id::text FROM kiot_quay WHERE tenant_id = ${t}::bigint AND chi_nhanh = ${cn} AND archived_at IS NULL`.execute(tx);
+  const states: CutoverState[] = [];
+  for (const id of rows.length ? rows.map((r) => r.id) : [null]) states.push((await cutoverAt(tx as never, t, id)).state);
+  const caps = states.map(capabilitiesOf);
+  if (!caps.some((c) => c.sell)) {
+    throw Errors.conflict('Cửa hàng đang ghi sổ quỹ ở Open POS: Kiot chưa được ghi', { code: 'CUTOVER_NO_SELL', state: states[0] });
+  }
+  return caps.some((c) => c.post) ? 'post' : 'hold';
+}
+
+export interface SoQuy { open_date: string; alert_amount: string; alert_days: number }
+/** Sổ của chi nhánh; lần đầu chốt ngày mở sổ = hôm nay (get_open_date, cash-fund-service.php:232). */
+export async function openSo(tx: Tx, t: string, cn: string, actor: string): Promise<SoQuy> {
+  await sql`INSERT INTO kiot_quy_so (tenant_id, chi_nhanh, open_date, updated_by) VALUES (${t}::bigint, ${cn}, ${today()}::date, ${actor})
+    ON CONFLICT (tenant_id, chi_nhanh) DO NOTHING`.execute(tx);
+  const r = await sql<SoQuy>`SELECT to_char(open_date, 'YYYY-MM-DD') AS open_date, alert_amount::text, alert_days
+    FROM kiot_quy_so WHERE tenant_id = ${t}::bigint AND chi_nhanh = ${cn}`.execute(tx);
+  return { ...r.rows[0]!, alert_amount: money(r.rows[0]!.alert_amount) };
+}
+
+export interface Khoan { entry_ref: string; entry_code: string; entry_type: string; direction: string; amount: string; entry_date: string; note: string; created_by: string; created_at: string }
+/** Khoản ghi tay còn hiệu lực, cũ → mới. */
+export async function loadKhoan(tx: Tx, t: string, cn: string): Promise<Khoan[]> {
+  const r = await sql<Omit<Khoan, 'created_at'> & { created_at: Date }>`SELECT entry_ref, entry_code, entry_type, direction, amount::text, to_char(entry_date, 'YYYY-MM-DD') AS entry_date,
+           note, created_by, created_at
+      FROM kiot_quy_khoan WHERE tenant_id = ${t}::bigint AND chi_nhanh = ${cn} AND deleted_at IS NULL ORDER BY entry_date, id`.execute(tx);
+  return r.rows.map((k) => ({ ...k, amount: money(k.amount), created_at: k.created_at.toISOString() }));
 }
 export const asManual = (ks: readonly Khoan[]): ManualEntry[] => ks.map((k) => ({ date: k.entry_date, type: k.entry_type as ManualEntry['type'], amount: k.amount }));
 
-/** Tiền mặt bán và hoàn theo ngày trong [from, to] của các quầy thuộc chi nhánh. */
-export async function cashDaily(tx: Tx, t: string, cn: string, from: string, to: string): Promise<{ sales: Record<string, string>; refunds: Record<string, string> }> {
+/** Tiền mặt bán và hoàn theo ngày lập (giờ Việt Nam), từ ngày `from`, của các quầy thuộc chi nhánh. */
+export async function cashDaily(tx: Tx, t: string, cn: string, from: string): Promise<{ sales: Record<string, string>; refunds: Record<string, string> }> {
+  const start = sql`(${from}::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')`;
   const sales = await sql<{ d: string; a: string }>`
-    SELECT to_char(s.business_date, 'YYYY-MM-DD') AS d, sum(p.amount)::text AS a
-      FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
-      JOIN kiot_sale_payment p ON p.sale_id = s.id AND p.tenant_id = s.tenant_id
-     WHERE s.tenant_id = ${t}::bigint AND q.chi_nhanh = ${cn} AND s.sale_status <> 'voided' AND p.method_code = 'TM'
-       AND s.business_date BETWEEN ${from}::date AND ${to}::date GROUP BY 1`.execute(tx);
+    SELECT to_char(p.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS d, sum(p.amount)::text AS a
+      FROM kiot_sale_payment p JOIN kiot_sale s ON s.id = p.sale_id AND s.tenant_id = p.tenant_id
+      JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
+     WHERE p.tenant_id = ${t}::bigint AND q.chi_nhanh = ${cn} AND s.sale_status <> 'voided' AND p.method_code = 'TM' AND p.created_at >= ${start} GROUP BY 1`.execute(tx);
   const refunds = await sql<{ d: string; a: string }>`
-    SELECT to_char(r.business_date, 'YYYY-MM-DD') AS d, sum(r.total)::text AS a
+    SELECT to_char(r.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS d, sum(r.total)::text AS a
       FROM kiot_return r JOIN kiot_quay q ON q.id = r.quay_id AND q.tenant_id = r.tenant_id
-     WHERE r.tenant_id = ${t}::bigint AND q.chi_nhanh = ${cn} AND r.refund_method = 'TM'
-       AND r.business_date BETWEEN ${from}::date AND ${to}::date GROUP BY 1`.execute(tx);
-  const map = (rows: { d: string; a: string }[]) => Object.fromEntries(rows.map((x) => [x.d, int(x.a)]));
+     WHERE r.tenant_id = ${t}::bigint AND q.chi_nhanh = ${cn} AND r.refund_method = 'TM' AND r.created_at >= ${start} GROUP BY 1`.execute(tx);
+  const map = (rows: { d: string; a: string }[]) => Object.fromEntries(rows.map((x) => [x.d, money(x.a)]));
   return { sales: map(sales.rows), refunds: map(refunds.rows) };
 }
