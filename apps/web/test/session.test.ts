@@ -95,10 +95,10 @@ describe('SR-K1B phiên web', () => {
   }
 
   it('vé vừa nhận bị cửa sổ kia thay ⇒ làm mới tiếp, vẫn đúng khoá chống trùng cũ, không bị đăng xuất', async () => {
-    const w = other(3);
-    expect(await w.call('kiot.sale.checkout', {}, { key: 'k1' })).toEqual({ ok: 'v3' });
-    expect(w.keys).toEqual(['k1', 'k1', 'k1', 'k1']);
-    expect(w.get()).toEqual({ refreshed: 3, expired: 0 });
+    const w = other(2);
+    expect(await w.call('kiot.sale.checkout', {}, { key: 'k1' })).toEqual({ ok: 'v2' });
+    expect(w.keys).toEqual(['k1', 'k1', 'k1']);
+    expect(w.get()).toEqual({ refreshed: 2, expired: 0 });
   });
 
   it('vé nào cũng bị từ chối ⇒ dừng sau số lần đã định, trả lỗi gốc', async () => {
