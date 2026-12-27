@@ -38,8 +38,9 @@ export const DOC_COLS: readonly Col<DocRow>[] = [
 ];
 export const collectCols = (branch: string): Col<CollectRow>[] => [
   { k: 'receipt_no', get: (r) => r.receipt_no }, { k: 'receipt_date', get: (r, w) => dateTime(r.received_at, w.f) }, { k: 'sale_no', get: (r) => r.sale_no }, { k: 'sale_date', get: (r, w) => (r.sale_at ? dateTime(r.sale_at, w.f) : '') },
-  { k: 'amount', get: (r) => r.amount, kind: 'money', sum: 'amount' }, { k: 'customer_code', get: (r) => r.partner_code }, { k: 'customer_name', get: (r) => r.partner_name }, { k: 'branch', get: () => branch },
-  { k: 'method', get: (r, w) => methodName(r.method, w) }, { k: 'sale_branch', get: (r) => r.sale_branch }, { k: 'collect_reason', get: (r) => (r.method === 'TM' ? 'TBHTM' : 'TTBHK') }, { k: 'collect_note', get: (r, w) => r.note || (r.kind === 'sale' ? w.t('rp_paid_now') : '') },
+  // Tổng tiền là tiền của lần thu này, không phải tổng đơn: đơn thu nhiều lần không bị cộng lặp (sales-report.ts:382)
+  { k: 'collect_total', get: (r) => r.amount, kind: 'money', sum: 'amount' }, { k: 'amount', get: (r) => r.amount, kind: 'money', sum: 'amount' }, { k: 'customer_code', get: (r) => r.partner_code }, { k: 'customer_name', get: (r) => r.partner_name }, { k: 'branch', get: () => branch },
+  { k: 'bank', get: (r) => r.bank }, { k: 'method', get: (r, w) => methodName(r.method, w) }, { k: 'sale_branch', get: (r) => r.sale_branch }, { k: 'collect_reason', get: (r) => (r.method === 'TM' ? 'TBHTM' : 'TTBHK') }, { k: 'collect_note', get: (r, w) => r.note || (r.kind === 'sale' ? w.t('rp_paid_now') : '') },
   { k: 'type', get: (r, w) => w.t(`rp_type_${r.kind}`) }, { k: 'collector', get: (r) => r.created_by_name },
 ];
 export const CARE_COLS: readonly Col<CareRow>[] = [

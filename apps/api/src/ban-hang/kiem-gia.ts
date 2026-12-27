@@ -25,6 +25,8 @@ export function registerPriceValidators(): void {
     async check(v, ctx) {
       if (typeof v.item_id !== 'string') return;
       if (!(await itemUnits(ctx.tx as Tx, ctx.tenantId, v.item_id))) return { field: 'item_id', message: 'Mặt hàng không có hoặc đã ngừng' };
+      // [2026-12-27 11:30 PM Johnny Chu - Chu Hoàng Anh] L4-HCL — nhóm phải có thật; nhóm đã ngừng vẫn giữ được trên mặt hàng cũ
+      if (typeof v.nhom_cl === 'string' && v.nhom_cl !== '' && !(await sql`SELECT 1 FROM kiot_nhom_chien_luoc WHERE tenant_id = ${ctx.tenantId}::bigint AND ma = ${v.nhom_cl}`.execute(ctx.tx as Tx)).rows[0]) return { field: 'nhom_cl', message: 'Chưa có nhóm này ở màn Nhóm hàng chiến lược' };
     },
   });
   registerValidator('kiot.gia', {

@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-NH",
+  "ref": "L4-NH",
+  "target_branch": "main",
+  "base_sha": "0aab3118c50f6bf4092035d0cbc39549e1f3c72a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "cột ngân hàng ở báo cáo thu tiền, tài khoản nhận tiền theo hình thức thanh toán",
+      "status": "OK",
+      "ids": [
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:6082fb7ac437a352a82bda60280b822cce14efe9ab4a5a7a3c32c95422e9883e",
+      "at": "2026-12-27T16:44:11.724Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "cột ngân hàng ở báo cáo thu tiền, tài khoản nhận tiền theo hình thức thanh toán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:44:11.724Z"
+    },
+    {
+      "op": "library.search",
+      "query": "cột ngân hàng ở báo cáo thu tiền, tài khoản nhận tiền theo hình thức thanh toán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:44:11.724Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sales-report"
+    ]
+  }
+}
