@@ -79,6 +79,8 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 | R09 | negative | `apps/api/test/tra-qua.test.ts` | mua 4 tặng 2: màn trả thấy quà của chương trình nào; trả 1 phải kèm 1 quà, trả tiếp 2 kèm quà còn lại; tiền hoàn chỉ của hàng mua, quà về kho |
 | R10 | positive | `apps/api/test/tra-qua.test.ts` | quà theo tổng đơn: chương trình có phạm vi mã thì chỉ xét các mã đó, không có thì xét cả đơn |
 | R10 | detects | `apps/api/test/tra-qua.test.ts` | chương trình sửa sau khi bán không đổi luật trả của đơn cũ |
+| R11 | negative | `apps/api/test/doc-cho-man.test.ts` | chi nhánh khác, người không đứng quầy, cửa hàng khác: không thấy ở danh sách, mở thẳng thì 404 |
+| R11 | positive | `apps/api/test/doc-cho-man.test.ts` | chi tiết: từng dòng đúng tiền của phiếu lúc lập, đơn gốc, ghi chú; phiếu của lần đổi hàng chỉ ra đơn mới |
 
 ## Nguồn
 
