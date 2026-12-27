@@ -7,7 +7,7 @@ keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 6bde96ef5ec918f6ddc73ce5b11daa4f7ad9f557
+commit: 49937acfe74264702e57785fb2ff3c4b8db056c4
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -24,6 +24,8 @@ contributors: [gh:Thuy2k]
 <!-- [2026-12-28 02:19 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — đọc lại và ghim d7ba282d3: thêm R06, R07; nap.ts và doc.ts không đổi luật, chỉ thêm cờ bán số lẻ vào ĐVT trả ra -->
 
 <!-- [2026-12-28 02:31 AM Johnny Chu - Chu Hoàng Anh] L1-DONG-GIO — đọc lại và ghim a2327313c: thêm R08 ở màn bán; luật máy chủ không đổi -->
+
+<!-- [2026-12-28 04:11 AM Johnny Chu - Chu Hoàng Anh] L1-KHONG-GIA — đọc lại và ghim 49937acfe: thêm R13; luật cũ không đổi -->
 
 # Silk — Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 
