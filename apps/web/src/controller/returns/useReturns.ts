@@ -17,7 +17,7 @@ export function useReturns(call: KeyedCall, hash: string, known?: Identity) {
   const [range, setRange] = useState(() => { const d = todayIso(); return { from: d, to: d }; });
   const [turn, setTurn] = useState(0);
   const list = useLoaded<ReturnRow[]>(counter.quay ? JSON.stringify([range, turn]) : null, () => api.list(range.from, range.to));
-  return { ...counter, api, range, setRange: (from: string, to: string) => { if (from && to) setRange({ from, to }); }, list, order: returnOf(hash), refresh: () => setTurn((n) => n + 1) };
+  return { ...counter, call, api, range, setRange: (from: string, to: string) => { if (from && to) setRange({ from, to }); }, list, order: returnOf(hash), refresh: () => setTurn((n) => n + 1) };
 }
 export type Returns = ReturnType<typeof useReturns>;
 

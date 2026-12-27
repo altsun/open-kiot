@@ -1,0 +1,102 @@
+{
+  "schema": "bizcity_verification_run@1",
+  "started_at": "2026-12-27T15:03:59.609Z",
+  "run_id": "20261227T150359609Z-c07147891e1ecda1",
+  "repo": "open-kiot",
+  "scope": {
+    "mode": "full",
+    "name": "default"
+  },
+  "kind": "test",
+  "runner": "bizcity-test",
+  "runner_version": "0.9.17",
+  "source": {
+    "commit": "f0bebcbae494af98657b0a008eaf8ccfae4cde91",
+    "dirty": false,
+    "lock_digest": "sha256:769e1945247c72f6aaad43166e5155f0ab0fd66e96cf463a67652f0af74743e6"
+  },
+  "recipe": {
+    "command": [
+      "bizcity-test",
+      "run",
+      "--workers",
+      "1"
+    ],
+    "config_digest": "sha256:12203eae0281c78687cff429fb04df4116e83461a65fbffe6fb62e437d7066ae",
+    "test_digest": "sha256:aa9c313c79d478b17cc2eeaa4b899a6188e4bd14ba4dde677560a0ef6b05ac05",
+    "missing": [
+      "fixture_digest",
+      "source_digest"
+    ]
+  },
+  "environment": {
+    "type": "local",
+    "os": "win32",
+    "arch": "x64",
+    "runtime": "node v22.24.0",
+    "db_engine": "postgres"
+  },
+  "finished_at": "2026-12-27T15:20:37.523Z",
+  "duration_ms": 997471,
+  "status": "PASS",
+  "exit_code": 0,
+  "counts": {
+    "level": "case",
+    "total": 1438,
+    "passed": 1438,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0
+  },
+  "metrics": [
+    {
+      "key": "files_expected",
+      "value": 179,
+      "unit": "files",
+      "direction": "bounded"
+    },
+    {
+      "key": "files_terminal",
+      "value": 179,
+      "unit": "files",
+      "direction": "higher"
+    },
+    {
+      "key": "workers",
+      "value": 1,
+      "unit": "workers",
+      "direction": "bounded"
+    },
+    {
+      "key": "batches",
+      "value": 5,
+      "unit": "batches",
+      "direction": "bounded"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "artifacts/plan.json",
+      "media_type": "application/json",
+      "sha256": "sha256:36e02b65eb53d3e32fd85fd960d70c982fb5b64f904333e6352f55b94aeda127",
+      "bytes": 14454,
+      "visibility": "private",
+      "availability": "present"
+    },
+    {
+      "path": "artifacts/aggregate.json",
+      "media_type": "application/json",
+      "sha256": "sha256:ee0a57f00af034694593b0cec09ce5ae58bc65e516075c37d4296cdf2023ebb4",
+      "bytes": 23187,
+      "visibility": "private",
+      "availability": "present"
+    }
+  ],
+  "relations": {},
+  "provenance": {
+    "type": "machine",
+    "tool": "@bizcity/testing/runner",
+    "tool_version": "0.9.17"
+  }
+}
