@@ -83,7 +83,7 @@ Khuôn: OS:`documents.ts:232-241`. `docKey` = **`kiot.return:<ULID>`** (mã th�
 | `kiot.transfer.settled`, hàng chưa rời hoặc về kho gửi | `leg: 'out'` `version` + 1 với lượng còn lại | KT cùng tệp, `:943-985` |
 | `kiot.transfer.settled`, hàng mất | **chưa gửi**, chặn `MAP_LOSS_PURPOSE` | Kế toán đòi mục đích xuất, Kiot không hỏi: lập biên bản ở Kế toán |
 | `kiot.fund.entry.*` (thu chi ghi tay) | **không gửi** | Máy bán OpenPOS nối Kế toán không lập loại này; thu chi khác lập phiếu ở Kế toán (`ketoanQuy.ts:14-17`) |
-| Thu nợ khách | `customer_payment`, đã có ánh xạ (`ke-toan/thu-tien.ts`) | **Chưa gửi**: Kiot chưa có lệnh thu nợ nào phát sự kiện |
+| Thu nợ khách | `customer_payment`, đã có ánh xạ (`ke-toan/thu-tien.ts`) | Đã gửi (P4-3TN, mới thử với Kế toán giả lập): mỗi hình thức một phiếu, sau mọi đơn nó trừ. Không đơn nào ở sổ ⇒ giữ; có đơn ở, đơn không ⇒ chặn chờ người (`DEBT_SALE_NOT_IN_LEDGER`) |
 | Chênh lệch két khi chốt ca | **chưa gửi** | Module `pos` gửi `manual_journal` với mã lý do do cửa hàng khai (KT:`modules/pos/api/domain/shifts.ts:186-213`) |
 
 ## 5. Kiểm trước khi gửi (ADR-0008 §5, mã PV)
@@ -185,5 +185,5 @@ Kiot **không được**: dựng máy đóng ngày riêng (một cơ chế qua n
 - UNKNOWN: lịch lùi và ngưỡng ngắt mạch thật của bridge; toàn bộ enum `store_day_transfers.trang_thai`.
 - UNKNOWN: `BIZCITY-LEDGER-INTAKE-v1.schema.json` (KT) có khớp lõi 0.9.15 không.
 - TBD—SOURCE: cách tắt module `pos` theo tenant / chi nhánh (ADR-0010 "Phải xác minh").
-- Đã có ở Kiot: adapter, worker, `kiot_accounting_delivery` (P4-2); đã thử với bản Kế toán thật dựng riêng (`apps/api/tich-hop`). Phiếu thu QR đã gửi (P4-2); màn hàng đợi, tự kiểm, đối soát ngày đã có (P4-3, P4-4). Chưa có: thu nợ, sổ quỹ, chuyển kho vào hàng đợi; form nhập khoá API trên màn.
+- Đã có ở Kiot: adapter, worker, `kiot_accounting_delivery` (P4-2); đã thử với bản Kế toán thật dựng riêng (`apps/api/tich-hop`). Phiếu thu QR đã gửi (P4-2); màn hàng đợi, tự kiểm, đối soát ngày đã có (P4-3, P4-4). Form nhập khoá API (P4-3KEY), phiếu chuyển kho, chuyển tiền (P4-3CK, P4-3CT) và phiếu thu nợ (P4-3TN) đã có, mới thử với Kế toán giả lập. Chưa có: xuất điều chỉnh, kiểm kê, lệch quỹ cuối ca.
 - Không test nào ở tài liệu này được chạy; đối chiếu nghiệm thu ở `docs/research/07-golden-test-catalog.md`.
