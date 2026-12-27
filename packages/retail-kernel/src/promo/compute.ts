@@ -107,7 +107,7 @@ export function computePromotions(input: PromoInput): PromoOutcome {
   // Mã nhập tay thắng dòng tự áp của cùng chương trình.
   const typed = new Set(coupons.map((c) => c.program.id));
   const applied: Applied[] = [...coupons, ...keepSelected(evaluated.filter((e) => !typed.has(e.program.id)), rows, selected).map((e) => ({ ...e, viaCoupon: false }))];
-  const lotParts = applied.flatMap((e) => [...(e.lotShares ?? [])].flatMap(([sku, s]) => (e.bySku.has(sku) ? s.map((x) => ({ programId: e.program.id, lineKey: x.key, qtyBase: fromScaled(divRound(x.base, 1_000_000n), 4) })) : [])));
+  const lotParts = applied.flatMap((e) => [...(e.lotShares ?? [])].flatMap(([sku, s]) => (e.bySku.has(sku) ? s.map((x) => ({ programId: e.program.id, lineKey: x.key, qtyBase: fromScaled(divRound(x.base, 1_000_000n), 4), filter: x.filter })) : [])));
   return {
     rows: rows.map((r) => ({ key: r.key, programId: r.programId, code: r.code, name: r.name, type: r.type, sku: r.sku, unit: r.unit, giftQty: r.giftQty,
       ...(r.choiceGroup !== undefined ? { choiceGroup: r.choiceGroup } : {}), selected: selected.has(r.key), blocked: blockedReason(r, selected, rows) })),

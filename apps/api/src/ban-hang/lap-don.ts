@@ -16,7 +16,7 @@ import { collectionIds, insertSale, takeStock } from './ghi.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
 import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
 import { assertRedeem, planRedeem, typedVouchers, type RedeemPlan } from '../diem/doi-diem.js';
-import { assertLots } from '../khuyen-mai/dieu-kien.js';
+import { assertLots, lotsToTake } from '../khuyen-mai/dieu-kien.js';
 import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js';
 import { assertVouchers, brandPayments, ledgerMethodOf, phoneOf, planVouchers, recordVouchers, saleVouchers, VOUCHER_METHOD, withDiscounts, type ShopPlan } from '../voucher/tren-don.js';
 import { sourceOfSale } from './nguon-ban.js';
@@ -52,6 +52,10 @@ export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ qua
   } catch (e) { throw saleRuleError(e); }
 }
 
+// [2026-12-27 07:35 PM Johnny Chu - Chu Hoàng Anh] L2-KM5
+/** Kết quả tính của một đơn. Đổi hàng tính một lần, trước phiếu trả, rồi dùng nguyên cho đơn mới. */
+export type Priced = Awaited<ReturnType<typeof price>>;
+
 export const viewLines = (q: Quote, z = zKeys(q)) => q.lines.map((l) => ({
   line_key: l.lineKey, item_id: l.itemId, sku: l.sku, name: l.name, unit: l.unit, qty: l.unitQty, qty_base: l.qtyBase,
   unit_price_gross: l.unitPriceGross, discount_gross: l.discountGross, tax_code: l.taxCode, gross: l.gross, net: l.net, tax: l.tax, is_gift: l.isGift, send_tax: l.sendTax, bill_z: z.has(l.lineKey),
@@ -66,9 +70,9 @@ export const newSaleKey = () => ulidFrom(Date.now(), crypto.getRandomValues(new 
 export interface ExchangeCredit { key: string; credit: string; returnId: string; returnDocRef: string; buyer: Buyer }
 
 /** Ghi một đơn: kiểm quyền, cổng cắt chuyển, ca, giá, tiền, khách ⇒ trừ kho ⇒ đơn + chứng từ + sự kiện. */
-export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit) {
+export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit, priced?: Priced) {
   const tx = ctx.data.tx as unknown as Tx;
-  const { quay, quote, base, promo, redeem, vouchers } = await price(ctx, input, true);
+  const { quay, quote, promo, redeem, vouchers } = priced ?? await price(ctx, input, true);
   assertManualReasons(input.lines);
   // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z chỉ nhận quà 0đ và phải đi kèm hàng mua; quà mã còn gửi thuế thì chặn nếu cửa hàng bật
   try { await checkBillZ(tx, ctx.tenant.id, quote, new Set(input.lines.filter((l) => l.bill_z).map((l) => l.line_key))); } catch (e) { throw saleRuleError(e); }
@@ -111,9 +115,9 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   const docRef = saleDocRef(key);
   const saleNo = await ctx.documents.nextNumber('HD', { date: businessDate });
   await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id, actorName: ctx.actor.name, note, source,
-    reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])) },
+    reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])), ...(promo?.lots.size ? { lots: lotsToTake(promo.lots) } : {}) },
     quote, pay, payments, ex?.returnId, qr);
-  if (promo?.lots.size) await assertLots(tx, ctx.tenant.id, docRef, promo.lots, base, quote);
+  if (promo?.lots.size) await assertLots(tx, ctx.tenant.id, docRef, promo.lots);
   if (promo) await insertPromoUses(tx, ctx.tenant.id, docRef, promo);
   if (redeem) await recordRedeem(tx, ctx.tenant.id, docRef, customerCode(input), redeem, ctx.actor.id);
   if (vouchers) await recordVouchers(tx, ctx.tenant.id, docRef, vouchers, ctx.actor.id);

@@ -25,7 +25,7 @@ export async function recordRedeem(tx: Tx, t: string, docRef: string, customer: 
     await lockAccount(tx, t, code);
     await expireDue(tx, t, code, now);
     const takes = takePoints(await lotsOf(tx, t, code), points, now);
-    if (!takes) throw Errors.conflict('Điểm của khách vừa thay đổi, không còn đủ để đổi: báo giá lại', { code: 'POINTS_SHORT', need: points });
+    if (!takes) throw Errors.conflict('Điểm của khách không còn đủ để đổi (vừa dùng ở đơn khác, hoặc phiếu trả vừa trừ lại điểm đơn cũ): bớt phần đổi điểm', { code: 'POINTS_SHORT', need: points });
     const rewards: TakenReward[] = plan.quote.rewards.map((r) => { const at = r.kind === 'gift' ? lineOf.shift()!.lineKey : '', w = r.reward;
       return { key: r.key, kind: r.kind, name: w.name, points: r.points, line_key: at, policy: r.policy, qty: w.qty, type: w.discount_type, value: w.discount_value, max: w.max_discount, min_order: w.min_order, use_days: w.use_days }; });
     await addEntry(tx, t, { code, kind: 'redeem', points: `-${points}`, ref: `redeem:${docRef}`, by, saleId, meta: { rewards }, takes });

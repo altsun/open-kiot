@@ -3,7 +3,7 @@
 // [2026-12-27 06:22 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — điều kiện cần đọc CSDL của chương trình khuyến mại: lô dự kiến xuất của từng dòng, kiểm lại lô lúc chốt đơn, thông tin khách bắt buộc.
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import { CUSTOMER_FIELD_LABEL, missingCustomer, projectLots, type CustomerField, type LineLot, type Quote } from '@open-kiot/retail-kernel';
+import { CUSTOMER_FIELD_LABEL, fromScaled, lotMatches, missingCustomer, projectLots, shareLots, toScaled, type CustomerField, type LineLot, type LotQty, type PromoOutcome, type PromoUse, type Quote } from '@open-kiot/retail-kernel';
 import { profiles } from '../ban-hang/ho-so-khach.js';
 import type { Tx } from '../ban-hang/nap.js';
 import { tonLo } from '../ton-kho/lo.js';
@@ -16,18 +16,28 @@ export async function lineLots(tx: Tx, t: string, kho: string, date: string, ite
   return projectLots(base.lines.map((l) => ({ key: l.lineKey, itemId: l.itemId, qtyBase: l.qtyBase })), stock, date);
 }
 
-/** Đã trừ kho xong: dòng nào kho lấy lô khác với lô đã tính khuyến mại (đơn khác vừa lấy mất) thì từ chối cả đơn. Dòng bị tách món rẻ nhất có số lượng khác nên không so. */
-export async function assertLots(tx: Tx, t: string, docRef: string, lots: ReadonlyMap<string, readonly LineLot[]>, base: Quote, sold: Quote): Promise<void> {
-  const qty = new Map(sold.lines.map((l) => [l.lineKey, l.qtyBase])), want = base.lines.filter((l) => lots.has(l.lineKey) && qty.get(l.lineKey) === l.qtyBase);
-  if (!want.length) return;
-  const { rows } = await sql<{ k: string; lot: string; exp: string | null; q: string }>`SELECT m.source_line_key AS k, l.lot_no AS lot, to_char(l.exp_date, 'YYYY-MM-DD') AS exp, (-x.qty_base)::text AS q
-    FROM kiot_lot_move x JOIN kiot_stock_move m ON m.id = x.move_id JOIN kiot_lot l ON l.id = x.lot_id
-    WHERE x.tenant_id = ${t}::bigint AND x.doc_ref = ${docRef} AND m.reason = 'sale'`.execute(tx);
-  const key = (l: { lot: string; exp: string | null; q: string }) => `${l.lot}|${l.exp ?? ''}|${Number(l.q)}`;
-  for (const l of want) {
-    const got = rows.filter((r) => r.k === l.lineKey).map(key).sort().join(), planned = lots.get(l.lineKey)!.map((x) => key({ lot: x.lotNo, exp: x.expDate, q: x.qty })).sort().join();
-    if (got !== planned) throw Errors.conflict('Lô hàng của chương trình khuyến mại vừa đổi: báo giá lại', { code: 'PROMO_CHANGED', line_key: l.lineKey });
+// [2026-12-27 07:35 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — kho xuất đúng lô đã tính khuyến mại, kể cả dòng bị tách món rẻ nhất và đơn đổi hàng (hàng vừa trả về kho sau lúc tính)
+/** Lô của từng dòng trên đơn sau khuyến mại: món rẻ nhất tách ra dùng tiếp lô của dòng gốc, lô được giảm giá ở lại phần còn bán. */
+export function soldLots(lots: ReadonlyMap<string, readonly LineLot[]>, base: Quote, o: PromoOutcome, uses: readonly PromoUse[], date: string): Map<string, LineLot[]> {
+  const cut = new Map(uses.filter((u) => u.giftKey !== '').map((u) => [u.giftKey, u])), out = new Map<string, LineLot[]>();
+  for (const l of base.lines) {
+    const mine = lots.get(l.lineKey);
+    if (!mine) continue;
+    const off = o.gifts.flatMap((g) => (g.sourceLineKey === l.lineKey ? cut.get(g.key) ?? [] : [])), filters = (o.lotParts ?? []).filter((x) => x.lineKey === l.lineKey).map((x) => x.filter);
+    const left = fromScaled(off.reduce((t, u) => t - toScaled(u.qtyBase, 4), toScaled(l.qtyBase, 4)), 4);
+    for (const [k, v] of shareLots(mine, [{ key: l.lineKey, qtyBase: left }, ...off.map((u) => ({ key: u.lineKey, qtyBase: u.qtyBase }))], (x) => filters.some((f) => lotMatches(x, f, date)))) if (v.length) out.set(k, v);
   }
+  return out;
+}
+export const lotsToTake = (lots: ReadonlyMap<string, readonly LineLot[]>): Map<string, LotQty[]> => new Map([...lots].map(([k, v]) => [k, v.map((x) => ({ lotId: x.lotId!, qty: x.qty }))]));
+
+/** Đã trừ kho xong: lô đã tính khuyến mại mà kho không xuất đủ cho dòng đó (đơn khác vừa lấy mất) thì từ chối cả đơn. */
+export async function assertLots(tx: Tx, t: string, docRef: string, lots: ReadonlyMap<string, readonly LineLot[]>): Promise<void> {
+  if (!lots.size) return;
+  const { rows } = await sql<{ k: string; lot: string; q: string }>`SELECT m.source_line_key AS k, x.lot_id::text AS lot, (-x.qty_base)::text AS q FROM kiot_lot_move x JOIN kiot_stock_move m ON m.id = x.move_id
+    WHERE x.tenant_id = ${t}::bigint AND x.doc_ref = ${docRef} AND m.reason = 'sale'`.execute(tx);
+  const took = new Map(rows.map((r) => [`${r.k}|${r.lot}`, toScaled(r.q, 4)]));
+  for (const [k, want] of lots) if (want.some((x) => (took.get(`${k}|${x.lotId}`) ?? 0n) < toScaled(x.qty, 4))) throw Errors.conflict('Lô hàng của chương trình khuyến mại vừa đổi: báo giá lại', { code: 'PROMO_CHANGED', line_key: k });
 }
 
 export interface BuyerInput { code: string | undefined; name: string; phone: string }
