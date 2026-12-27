@@ -15,7 +15,8 @@ import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
 import { collectionIds, insertSale, takeStock } from './ghi.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
 import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
-import { earnForSale } from '../diem/so-diem.js';
+import { assertRedeem, planRedeem, typedVouchers, type RedeemPlan } from '../diem/doi-diem.js';
+import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js';
 import { sourceOfSale } from './nguon-ban.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
 import { nextSaleNo } from '../ma-phieu/cap-so.js';
@@ -25,7 +26,7 @@ type Ctx = ActionContext;
 
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — có `promo` ⇒ tính khuyến mại rồi báo giá lại trên các dòng đã giảm / tách quà; không gửi ⇒ như trước
 /** Báo giá dùng chung cho quote và confirm: luật bán sai ⇒ VALIDATION_ERROR có mã + dòng. */
-export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ quay: Awaited<ReturnType<typeof loadQuay>>; quote: Quote; promo: PromoResult | null }> {
+export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ quay: Awaited<ReturnType<typeof loadQuay>>; quote: Quote; promo: PromoResult | null; redeem: RedeemPlan | null }> {
   const tx = ctx.data.tx as unknown as Tx;
   await assertManualRight(ctx, input.lines);
   const quay = await loadQuay(tx, ctx.tenant.id, input.quay);
@@ -35,9 +36,14 @@ export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ qua
   const lines: QuoteLineInput[] = input.lines.map((l) => ({ lineKey: l.line_key, itemId: l.item_id, unit: l.unit, qty: l.qty, discountGross: l.discount_gross, isGift: l.is_gift, zBill: l.bill_z }));
   try {
     const quote = quoteSale(lines, items);
-    if (!input.promo) return { quay, quote, promo: null };
-    const promo = await promote(ctx, quay, input.promo, lines, quote, items, customerCode(input), confirm);
-    return { quay, quote: quoteSale(promo.lines, promo.items), promo };
+    // [2026-12-27 05:21 PM Johnny Chu - Chu Hoàng Anh] L2-DOI-DIEM L2-DOI-DIEM — mã nhập là voucher đổi điểm thì không đưa sang chương trình khuyến mại; đổi điểm và voucher tính trên đơn đã giảm khuyến mại
+    const t = ctx.tenant.id, customer = customerCode(input), typed = await typedVouchers(tx, t, input.promo?.coupons ?? [], confirm), own = new Set(typed.map((v) => v.code));
+    const promo = input.promo ? await promote(ctx, quay, { ...input.promo, coupons: input.promo.coupons.filter((c) => !own.has(c.toUpperCase())) }, lines, quote, items, customer, confirm) : null;
+    const after = promo ? quoteSale(promo.lines, promo.items) : quote;
+    const redeem = await planRedeem(tx, t, { branch: quay.chiNhanh, kho: quay.kho, customer, redeem: input.redeem ?? [], vouchers: typed, now: Date.now() }, promo?.lines ?? lines, after, promo?.items ?? items);
+    if (!redeem) return { quay, quote: after, promo, redeem };
+    if (confirm) assertRedeem(redeem);
+    return { quay, quote: quoteSale(redeem.lines, redeem.items), redeem, promo: promo && { ...promo, voucherErrors: redeem.voucherErrors } };
   } catch (e) { throw saleRuleError(e); }
 }
 
@@ -55,7 +61,7 @@ export interface ExchangeCredit { key: string; credit: string; returnId: string;
 /** Ghi một đơn: kiểm quyền, cổng cắt chuyển, ca, giá, tiền, khách ⇒ trừ kho ⇒ đơn + chứng từ + sự kiện. */
 export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit) {
   const tx = ctx.data.tx as unknown as Tx;
-  const { quay, quote, promo } = await price(ctx, input, true);
+  const { quay, quote, promo, redeem } = await price(ctx, input, true);
   assertManualReasons(input.lines);
   // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z chỉ nhận quà 0đ và phải đi kèm hàng mua; quà mã còn gửi thuế thì chặn nếu cửa hàng bật
   try { await checkBillZ(tx, ctx.tenant.id, quote, new Set(input.lines.filter((l) => l.bill_z).map((l) => l.line_key))); } catch (e) { throw saleRuleError(e); }
@@ -93,15 +99,16 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   const docRef = saleDocRef(key);
   const saleNo = await nextSaleNo(ctx, quay, businessDate); // P5-MP — kiểu mã theo chi nhánh
   await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id, actorName: ctx.actor.name, note, source,
-    reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])) },
+    reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])) },
     quote, pay, input.payments, ex?.returnId, qr);
   if (promo) await insertPromoUses(tx, ctx.tenant.id, docRef, promo);
-  const pointsEarned = await earnForSale(tx, ctx.tenant.id, docRef, ctx.actor.id); // L2-DIEM — đơn chờ tiền chưa hoàn tất thì hàm này trả 0
+  if (redeem) await recordRedeem(tx, ctx.tenant.id, docRef, customerCode(input), redeem, ctx.actor.id);
+  const pointsEarned = await completeSale(tx, ctx.tenant.id, docRef, ctx.actor.id); // L2-DIEM; đơn chờ tiền thì chưa tích, chưa phát voucher
   await documentSpine.mirror(ctx.data.tx, ctx.tenant.id, SALE_DOC_TYPE,
     { key, status: qr ? 'awaiting_payment' : 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
   const lines = viewLines(quote);
   const out = {
-    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), points_earned: pointsEarned, note, source_code: source.code, source_name: source.name,
+    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), points_earned: pointsEarned, loyalty: await saleLoyalty(tx, ctx.tenant.id, docRef), note, source_code: source.code, source_name: source.name,
     paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
     qr: qr ? { amount: qr.amount, status: 'waiting', expires_at: qr.expiresAt.toISOString(), paid_at: null, source: '', payment_ref: '' } : null, accounting_status: 'not_configured',
     payments: input.payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null })),
