@@ -7,7 +7,7 @@ keywords: [nguồn bán, kênh bán hàng, ghi chú hoá đơn, bán online, sà
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 74430af88daff47a66b51bb44e38e132fba4a819
+commit: 072be2617e3c348d0f1c7947fce5a53f9ef79ac8
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

@@ -7,7 +7,7 @@ keywords: [ý định trả tiền, chống bấm đôi, gửi lại cùng khoá
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 984d2a9e710a4323971f3aa3b9a4b68715bbdb35
+commit: e80aa793b21804ba9c4d8ac148b7f27ab84e151b
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-DL",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "bb5067231f8dca909e8978ceb902dbbe0a2857ee",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "danh sách phiếu trả hàng, tra phiếu trả",
+      "status": "OK",
+      "ids": [
+        "retail.sale-return",
+        "retail.stock-transfer",
+        "retail.awaiting-transfer"
+      ],
+      "result_digest": "sha256:9f2e3ff3b79bbaddda227367bbea923a83ffbd93913f1cb6a05767e6b036b4fd",
+      "at": "2026-12-27T08:17:53.806Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "danh sách phiếu trả hàng, tra phiếu trả",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:17:53.806Z"
+    },
+    {
+      "op": "library.search",
+      "query": "danh sách phiếu trả hàng, tra phiếu trả",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.short-receipt-return"
+      ],
+      "result_digest": "sha256:89ef8ac473227d54b70e53a237db94705a542f14c7607f48e5a7e9bf4dfc6c48",
+      "at": "2026-12-27T08:17:53.806Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sale-return"
+    ]
+  }
+}

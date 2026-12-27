@@ -5,10 +5,21 @@
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
+import type { CountedLot } from '@open-kiot/retail-kernel';
+import { assertSide } from '../chuyen-kho/nap.js';
+import { demLo, kiemGhiLo, phanLo } from '../ton-kho/lo.js';
 import type { Tx } from './nap.js';
 
-export interface CountLine { itemId: string; counted: string }
+/** [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — `lots` có mặt: đếm theo lô, phần không khai là không lô; vắng: chỉ đếm tổng, hụt thì tự lấy lô hạn gần trước. */
+export interface CountLine { itemId: string; counted: string; lots?: readonly CountedLot[] | undefined }
 export interface CountResult { itemId: string; before: string; counted: string; delta: string; reason: 'opening' | 'adjust' | 'none' }
+
+// [2026-12-27 03:42 PM Johnny Chu - Chu Hoàng Anh] L2-DEM — người bị giới hạn chi nhánh chỉ đếm được kho của quầy thuộc chi nhánh mình, như chuyển kho và xuất điều chỉnh. Kho nhiều chi nhánh dùng chung: thuộc một chi nhánh trong đó là được. Kho tổng (không quầy nào) chỉ người không bị giới hạn.
+export async function assertCountScope(tx: Tx, tenantId: string, kho: string, scope: readonly string[] | null): Promise<void> {
+  if (!scope) return;
+  const { rows } = await sql<{ cn: string }>`SELECT DISTINCT chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = ${tenantId}::bigint AND kho = ${kho} ORDER BY 1`.execute(tx);
+  if (!rows.some((r) => scope.includes(r.cn))) assertSide(scope, { branch: rows[0]?.cn ?? null, kho });
+}
 
 export async function recordCount(tx: Tx, tenantId: string, kho: string, docRef: string, actor: string, lines: readonly CountLine[]): Promise<CountResult[]> {
   const ids = lines.map((l) => l.itemId);
@@ -18,6 +29,9 @@ export async function recordCount(tx: Tx, tenantId: string, kho: string, docRef:
     WHERE tenant_id = ${tenantId}::bigint AND id = ANY(${sorted}::text[]) AND status <> 'retired'`.execute(tx);
   const missing = sorted.filter((i) => !known.some((k) => k.id === i));
   if (missing.length) throw Errors.validation('Mặt hàng không có hoặc đã ngừng', { code: 'ITEM_UNKNOWN', items: missing });
+
+  const theoLo = lines.filter((l) => l.lots).map((l) => l.itemId);
+  if (theoLo.length) await kiemGhiLo(tx, tenantId, kho, theoLo);
 
   await sql`INSERT INTO kiot_stock_balance (tenant_id, item_id, kho, qty_base)
     SELECT ${tenantId}::bigint, x, ${kho}, 0 FROM unnest(${sorted}::text[]) AS x ORDER BY x ON CONFLICT DO NOTHING`.execute(tx);
@@ -33,9 +47,11 @@ export async function recordCount(tx: Tx, tenantId: string, kho: string, docRef:
     const delta = toScaled(l.counted, SCALE.qty) - toScaled(b.qty_base, SCALE.qty);
     const reason = delta === 0n ? 'none' : b.has_moves ? 'adjust' : 'opening';
     out.push({ itemId: l.itemId, before: fromScaled(toScaled(b.qty_base, SCALE.qty), SCALE.qty), counted: l.counted, delta: fromScaled(delta, SCALE.qty), reason });
+    if (l.lots) await demLo(tx, tenantId, { kho, item: l.itemId, counted: l.counted, lots: l.lots, ref: docRef, actor });
     if (delta === 0n) continue;
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
       VALUES (${tenantId}::bigint, ${l.itemId}, ${kho}, ${fromScaled(delta, SCALE.qty)}::numeric, ${reason}, ${docRef}, ${l.itemId}, ${actor})`.execute(tx);
+    if (!l.lots) await phanLo(tx, tenantId, { ref: docRef, reason, keys: [l.itemId] });
     await sql`UPDATE kiot_stock_balance SET qty_base = ${l.counted}::numeric, updated_at = now()
       WHERE tenant_id = ${tenantId}::bigint AND item_id = ${l.itemId} AND kho = ${kho}`.execute(tx);
   }

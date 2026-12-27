@@ -5,11 +5,10 @@
 //   kiot.return.prepare: dòng còn trả được của một đơn + hạn trả (chỉ đọc).
 //   kiot.return.create: ghi MỘT giao dịch — khoá đơn gốc (hai người trả cùng đơn ⇒ lần lượt), phiếu + dòng (chỉ thêm), hàng về kho quầy nhận trả,
 //   đơn gốc đổi trạng thái, phản chiếu chứng từ, sự kiện kiot.return.created. Gửi lại cùng khoá ⇒ cùng phiếu (lõi).
-//   kiot.return.list: phiếu trả theo khoảng ngày.
+//   kiot.return.list, kiot.return.get: actions/phieu-tra-doc.ts.
 //   Đổi hàng: actions/doi-hang.ts. Chưa làm (BACKLOG): tình trạng hàng lỗi ⇒ kho hàng trả lại, yêu cầu duyệt trả quá hạn hai bước, khác cửa hàng cùng MST,
 //   chặn đơn đã xuất hoá đơn có MST, hoá đơn điều chỉnh, phiếu chi trả tiền.
 import { z } from 'zod';
-import { sql } from 'kysely';
 import { defineAction } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { fromScaled, SCALE, toScaled, returnDeadline, returnableLines, daysSince } from '@open-kiot/retail-kernel';
@@ -72,24 +71,4 @@ export const returnCreateAction = defineAction({
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
   evidence: { objectType: RETURN_DOC_TYPE, objectId: (_i, o) => o.return_id },
   handler: async (ctx, input) => (await createReturn(ctx, input)).out,
-});
-
-export const returnListAction = defineAction({
-  id: 'kiot.return.list', title: 'Danh sách phiếu trả hàng',
-  permission: 'kiot:ban-hang-xem', effect: 'read', idempotency: 'natural',
-  input: z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }),
-  output: z.object({ items: z.array(z.object({ return_no: z.string(), sale_no: z.string(), quay: z.string(), business_date: z.string(), total: z.string(),
-    refund_method: z.string(), reason: z.string(), late: z.boolean(), item_count: z.number() })), total: z.string() }),
-  expose: { http: { method: 'GET', path: '/api/v1/kiot/tra-hang' }, mcp: true, ai: 'read' },
-  async handler(ctx, input) {
-    if (input.from > input.to) throw Errors.validation('Ngày bắt đầu sau ngày kết thúc', { code: 'RANGE_INVALID' });
-    const rows = (await sql<{ return_no: string; sale_no: string; quay: string; business_date: string; total: string; refund_method: string; reason: string; late: boolean; item_count: number }>`
-      SELECT r.return_no, s.sale_no, q.code AS quay, to_char(r.business_date, 'YYYY-MM-DD') AS business_date, r.total::text, r.refund_method, r.reason, r.late,
-             (SELECT count(*)::int FROM kiot_return_line l WHERE l.return_id = r.id) AS item_count
-        FROM kiot_return r JOIN kiot_sale s ON s.id = r.sale_id JOIN kiot_quay q ON q.id = r.quay_id
-       WHERE r.tenant_id = ${ctx.tenant.id}::bigint AND r.business_date BETWEEN ${input.from}::date AND ${input.to}::date
-       ORDER BY r.id DESC LIMIT 2000`.execute(ctx.data.tx as unknown as Tx)).rows;
-    const total = rows.reduce((a, x) => a + BigInt(x.total.replace(/\.00$/, '')), 0n).toString();
-    return { items: rows.map((x) => ({ ...x, total: x.total.replace(/\.00$/, '') })), total };
-  },
 });

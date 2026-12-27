@@ -31,7 +31,8 @@ import { cutoverGetAction, cutoverSetAction } from './actions/cat-chuyen.js';
 // [2026-12-27 10:02 AM Johnny Chu - Chu Hoàng Anh] POS-CA — ca bán, đếm két
 import { caCloseAction, caCurrentAction, caOpenAction, caRuleGetAction, caRuleSetAction } from './actions/ca.js';
 // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — trả hàng
-import { returnCreateAction, returnListAction, returnPrepareAction } from './actions/tra-hang.js';
+import { returnCreateAction, returnPrepareAction } from './actions/tra-hang.js';
+import { returnGetAction, returnListAction } from './actions/phieu-tra-doc.js';
 // [2026-12-27 11:41 AM Johnny Chu - Chu Hoàng Anh] L2-DH — đổi hàng
 import { exchangeCreateAction } from './actions/doi-hang.js';
 // [2026-12-27 12:51 PM Johnny Chu - Chu Hoàng Anh] L2-KH — khách tại quầy
@@ -59,6 +60,8 @@ import { chuyenKhoGhiChuAction, chuyenKhoNhatKyAction } from './chuyen-kho/ghi-c
 import { quyXuatAction } from './quy/xuat-excel.js';
 import { chuyenKhoBienBanAction, chuyenKhoTraAction } from './chuyen-kho/tra-thieu.js';
 import { keLayAction, keLuuAction, keNguonAction, keXemAction } from './ton-kho/ke-kiem.js';
+import { tonLoAction } from './ton-kho/lo-doc.js';
+import { sapHetHanAction } from './ton-kho/sap-het-han.js';
 import { xuatDcHuyAction, xuatDcLapAction } from './xuat-dieu-chinh/actions.js';
 import { xuatDcBoiCanhAction, xuatDcHangAction, xuatDcListAction, xuatDcXemAction } from './xuat-dieu-chinh/doc.js';
 import { deNghiDanhMucAction, deNghiHangAction, deNghiListAction, deNghiXemAction } from './de-nghi-chuyen/doc.js';
@@ -86,7 +89,7 @@ export const KiotModule = {
       promoListAction, promoSaveAction, promoArchiveAction, // khuyến mại
       saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, // ca
-      returnPrepareAction, returnCreateAction, returnListAction, exchangeCreateAction, // trả hàng, đổi hàng
+      returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, customerCreateAction, customerUpdateAction, // khách tại quầy
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
@@ -99,6 +102,7 @@ export const KiotModule = {
       deNghiDanhMucAction, deNghiHangAction, deNghiListAction, deNghiXemAction, deNghiLapAction, deNghiSuaAction, deNghiHuyAction, deNghiDuyetAction, deNghiTuChoiAction, // đề nghị điều chuyển
       xuatDcBoiCanhAction, xuatDcHangAction, xuatDcListAction, xuatDcXemAction, xuatDcLapAction, xuatDcHuyAction, // phiếu xuất điều chỉnh
       keXemAction, keLuuAction, keNguonAction, keLayAction, // cấu hình kệ kiểm kho
+      tonLoAction, sapHetHanAction, // lô và hạn dùng
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),
