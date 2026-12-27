@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-BILLZ-DON",
+  "ref": "L1-BILLZ-DON",
+  "target_branch": "main",
+  "base_sha": "4ca158018557cbdcdc9a145c231788c7d438c524",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "chi tiết đơn: khối bill Z và chuyển dòng 0đ sang bill Z",
+      "status": "OK",
+      "ids": [
+        "retail.bill-z"
+      ],
+      "result_digest": "sha256:7ebf53536aa5a406d1f268fb26c3108d523305f1d31ac551bc64272ce7872a09",
+      "at": "2026-12-27T11:01:54.679Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "chi tiết đơn: khối bill Z và chuyển dòng 0đ sang bill Z",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:01:54.679Z"
+    },
+    {
+      "op": "library.search",
+      "query": "chi tiết đơn: khối bill Z và chuyển dòng 0đ sang bill Z",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:01:54.679Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

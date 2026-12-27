@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-KM5",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "00426da638bfa6c59f1bb1f3c1f31a81faeca434",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "khuyến mại theo lô, hạn dùng, kênh bán, thông tin khách bắt buộc",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:23:01.122Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "khuyến mại theo lô, hạn dùng, kênh bán, thông tin khách bắt buộc",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:23:01.122Z"
+    },
+    {
+      "op": "library.search",
+      "query": "khuyến mại theo lô, hạn dùng, kênh bán, thông tin khách bắt buộc",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:23:01.122Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.promotion"
+    ]
+  }
+}

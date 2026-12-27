@@ -44,10 +44,12 @@ function birthdayMatches(mode: 'day' | 'week' | 'month', birthday: string | null
   return isoWeek(Date.UTC(year, month - 1, day)) === isoWeek(Date.UTC(year, bMonth - 1, bDay));
 }
 
-export function headerMatches(p: PromoProgram, input: Pick<PromoInput, 'now' | 'orderType' | 'customer'>, cartTotal: bigint): boolean {
-  const { minOrderTotal = '0', orderTypes = [], birthday } = p.conditions ?? {};
+export function headerMatches(p: PromoProgram, input: Pick<PromoInput, 'now' | 'orderType' | 'customer' | 'channel'>, cartTotal: bigint): boolean {
+  const { minOrderTotal = '0', orderTypes = [], channels = [], channelKinds = [], birthday } = p.conditions ?? {};
   const floor = amt(minOrderTotal);
   if (floor > 0n && cartTotal < floor) return false;
   if (orderTypes.length > 0 && input.orderType && !orderTypes.includes(input.orderType)) return false;
+  if (channels.length > 0 && !channels.includes(input.channel?.code ?? '')) return false;
+  if (channelKinds.length > 0 && !channelKinds.includes(input.channel?.kind ?? '')) return false;
   return !birthday || (!!input.customer && birthdayMatches(birthday, input.customer.birthday, input.now.date));
 }

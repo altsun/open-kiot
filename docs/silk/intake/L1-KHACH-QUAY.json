@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-KHACH-QUAY",
+  "ref": "L1-KHACH-QUAY",
+  "target_branch": "main",
+  "base_sha": "fcb64a7ebbc65baa027ba90c6c43d6a5d7b00900",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "thêm và sửa khách ngay tại quầy, chip đang nợ",
+      "status": "OK",
+      "ids": [
+        "retail.sell-on-credit",
+        "retail.customer"
+      ],
+      "result_digest": "sha256:e4686688bd997744942e58d2d24ea346ae0095c5d32a20d30d67ff222afb6d2c",
+      "at": "2026-12-27T11:21:21.164Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "thêm và sửa khách ngay tại quầy, chip đang nợ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:21:21.164Z"
+    },
+    {
+      "op": "library.search",
+      "query": "thêm và sửa khách ngay tại quầy, chip đang nợ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:21:21.164Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
