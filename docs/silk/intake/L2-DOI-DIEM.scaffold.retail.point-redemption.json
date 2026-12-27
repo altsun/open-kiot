@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L2-DOI-DIEM",
+  "id": "retail.point-redemption",
+  "tool": "silk.new",
+  "base_sha": "a5ea45c466a9bd837907115da88db65020097ab7",
+  "rules": 6,
+  "digest": "sha256:b4f5471375e05fdc288c5be3d118dc284075d0e59149ec52ba650b11f7d5c1dd"
+}

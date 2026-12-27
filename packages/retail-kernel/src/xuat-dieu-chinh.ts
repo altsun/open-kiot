@@ -17,9 +17,9 @@ export const EXPORT_REASONS = [
 export type ExportReason = (typeof EXPORT_REASONS)[number][0];
 export const exportReasonLabel = (code: string): string => EXPORT_REASONS.find(([c]) => c === code)?.[1] ?? code;
 
-const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+export const boDau = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 /** Mã lý do có tên hoặc mã chứa chữ cần tìm, không phân biệt dấu và hoa thường. */
-export const reasonsMatching = (q: string): string[] => EXPORT_REASONS.filter(([c, l]) => fold(`${c} - ${l}`).includes(fold(q.trim()))).map(([c]) => c);
+export const reasonsMatching = (q: string): string[] => EXPORT_REASONS.filter(([c, l]) => boDau(`${c} - ${l}`).includes(boDau(q.trim()))).map(([c]) => c);
 
 export type BaseQty = { ok: true; qtyBase: string; ratio: string } | { ok: false; code: 'UNIT_UNKNOWN' | 'QTY_INVALID' };
 /** Số lượng theo ĐVT chọn ⇒ ĐVT nhỏ nhất. Tỉ lệ lấy từ danh mục, không từ người gọi; quá 4 số lẻ thì báo, không làm tròn. */

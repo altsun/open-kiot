@@ -6,6 +6,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { fromScaled, SCALE, toScaled, type UseBundle, sumAmounts } from '@open-kiot/retail-kernel';
 import { giftTaxWarnings, hasZ, Z_COLS, zCodeOf } from './bill-z.js';
 import { collectedOf, collectionsOf, paymentEditsOf } from './cong-no.js'; // L2-TNO
+import { saleLoyalty } from '../diem/ghi-doi-diem.js';
 import { viewBundles } from './khuyen-mai.js';
 import { assertCounterStaff, type Tx } from './nap.js';
 
@@ -40,6 +41,15 @@ export async function findItems(tx: Tx, tenantId: string, kho: string, q: string
            ARRAY(SELECT c.code FROM cc_item_codes c WHERE c.tenant_id = ${tenantId}::bigint AND c.item_id = m.id AND c.kind = 'barcode' AND c.valid_to IS NULL ORDER BY c.id) AS barcodes
       FROM m LEFT JOIN kiot_stock_balance b ON b.tenant_id = ${tenantId}::bigint AND b.item_id = m.id AND b.kho = ${kho}
      ORDER BY m.exact DESC, (m.code ILIKE ${p.slice(1)}) DESC, m.name, m.id LIMIT ${limit}`.execute(tx)).rows;
+}
+
+/** Các mặt hàng đã nằm trong giỏ, đúng mã; hàng đã ngừng bán thì không trả về. */
+export async function itemsById(tx: Tx, tenantId: string, kho: string, ids: readonly string[]): Promise<ItemHit[]> {
+  return (await sql<ItemHit>`
+    SELECT i.id, true AS exact, coalesce(b.qty_base, 0)::text AS qty,
+           ARRAY(SELECT c.code FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id AND c.kind = 'barcode' AND c.valid_to IS NULL ORDER BY c.id) AS barcodes
+      FROM cc_items i LEFT JOIN kiot_stock_balance b ON b.tenant_id = i.tenant_id AND b.item_id = i.id AND b.kho = ${kho}
+     WHERE i.tenant_id = ${tenantId}::bigint AND i.status <> 'retired' AND i.id = ANY(string_to_array(${ids.join(',')}, ',')) ORDER BY i.id`.execute(tx)).rows;
 }
 
 export interface SaleListRow {
@@ -122,7 +132,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     lines: lines.map(({ unit_ratio: _r, ...l }) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
       gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
     z_code: zCodeOf(h.sale_no, lines), gift_tax_warnings: giftTaxWarnings(lines),
-    points_earned: money(h.points_earned),
+    points_earned: money(h.points_earned), loyalty: await saleLoyalty(tx, tenantId, docRef),
     promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
     bundles: viewBundles(lines.map((l) => ({ lineKey: l.line_key, unitQty: l.qty, unitRatio: l.unit_ratio, unitPriceGross: l.unit_price_gross, total: l.gross })), promos.map((p) => ({ lineKey: p.line_key, programId: p.program_id, bundles: p.bundles }))), note: h.note, source_code: h.source_code, source_name: h.source_name,
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },

@@ -101,6 +101,14 @@ describe('L4-XUAT-DC phiếu xuất điều chỉnh', () => {
     expect([await no(`code=${a.issue_no.slice(-5).toLowerCase()}`), await no('reason=huy%20hang'), await no('reason=xdt_641'), await no('reason=khong%20co'), await no('code=%25')]).toEqual([[a.issue_no], [b.issue_no, a.issue_no], [c.issue_no], [], []]);
     expect([await no('status=cancelled'), await no('status=approved'), await no(`from=${day(-1)}`), await no(`to=${day(-1)}`), await no(`from=${day(-5)}&to=${day(-5)}`)]).toEqual([[b.issue_no], [c.issue_no, a.issue_no], [c.issue_no, b.issue_no], [a.issue_no], [a.issue_no]]);
     expect((await k.goi('tn2', 'GET', `${P}?from=2026-02-30`)).statusCode).toBe(400);
+    // L4-MAN-XDC: gõ chữ ở ô lọc của từng cột
+    const [d, m, y] = [day(0).slice(8), day(0).slice(5, 7), day(0).slice(0, 4)], het = [c, b, a].map((p) => p.issue_no), u = encodeURIComponent;
+    expect([await no(`status_text=${u('ĐÃ HU')}`), await no('status_text=da'), await no('status_text=nhap')]).toEqual([[b.issue_no], het, []]);
+    expect([await no('items=2'), await no('items=1'), await no('items=x'), await no('quantity=5'), await no('quantity=1.'), await no('quantity=%25'), await no('quantity=0')]).toEqual([[a.issue_no], [c.issue_no, b.issue_no], [], [a.issue_no], [], [], []]);
+    await pgq("UPDATE kiot_xuat_dc SET created_at = '2026-01-04T18:30:00Z' WHERE tenant_id = $1 AND issue_ref = $2", [A, a.issue_ref], true); // 01:30 ngày 5/1 giờ Việt Nam
+    await pgq("UPDATE kiot_xuat_dc SET created_at = '2026-01-15T05:00:00Z' WHERE tenant_id = $1 AND issue_ref = $2", [A, b.issue_ref], true); // 5/1 không được khớp 15/01
+    expect([await no('created=5/1'), await no('created=5/1/2026'), await no('created=04/01'), await no(`created=${u('05/01/2026 01:30')}`)]).toEqual([[a.issue_no], [a.issue_no], [], [a.issue_no]]);
+    expect([await no(`created=${Number(d)}/${Number(m)}`), await no(`created=${Number(d)}/${m}/${y}`), await no(`created=${m}/${y}`), await no(`created=${d}/${m}/2020`), await no('created=%25')]).toEqual([[c.issue_no], [c.issue_no], [c.issue_no], [], []]);
     for (let i = 0; i < 48; i++) await l('XSD1', [Y, '1']);
     const t1 = await ds('tn2'), t2 = await ds('tn2', 'page=2'); expect([t1.total, t1.pages, t1.rows.length, t2.rows.map((r) => r.issue_no)]).toEqual([51, 2, 50, [a.issue_no]]);
   });
