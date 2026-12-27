@@ -59,9 +59,10 @@ export async function khung(tienTo: string, nguoi: Record<string, Nguoi>) {
     quay: (tenant: number, code: string, kho: string, chiNhanh = '') =>
       pgq(`INSERT INTO kiot_quay (tenant_id, code, name, kho, chi_nhanh, created_by) VALUES ($1, $2, 'Quầy', $3, $4, 'test')`, [tenant, code, kho, chiNhanh]),
     /** Mặt hàng 100.000đ / Chai (8%), tồn đầu ở kho; trả item_id. */
-    async hang(ten: string, code: string, kho: string, ton: string, donVi?: object[]): Promise<string> {
-      const r = await ok(goi(ten, 'POST', '/catalog/item', { code, name: `Hàng ${code}`, uom: 'Chai', ...(donVi ? { units: donVi } : {}) }));
+    async hang(ten: string, code: string, kho: string, ton: string, donVi: { unit: string; ratio: number }[] = []): Promise<string> {
+      const r = await ok(goi(ten, 'POST', '/catalog/item', { code, name: `Hàng ${code}`, uom: 'Chai' }));
       const id = String(r.item_id ?? r.id);
+      for (const u of donVi) await ok(goi(ten, 'POST', `/catalog/item/${id}/units`, { item_id: id, ...u }));
       await ok(goi(ten, 'POST', '/kiot/hang-ban', { item_id: id, tax_code: 'R08' }));
       await ok(goi(ten, 'POST', '/kiot/gia', { item_id: id, unit: 'Chai', kho: '', gia: '100000' }));
       if (ton !== '0') await ok(goi(ten, 'POST', '/kiot/ton-kho/kiem-ke', { kho, lines: [{ item_id: id, counted: ton }] }));

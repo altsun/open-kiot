@@ -59,6 +59,12 @@
     "kiot.transfer.reject",
     "kiot.transfer.cancel",
     "kiot.transfer.list",
-    "kiot.transfer.get"
+    "kiot.transfer.get",
+    "kiot.stock.report",
+    "kiot.stock.ledger",
+    "kiot.stock.moved",
+    "kiot.stock.card",
+    "kiot.stock.document",
+    "kiot.stock.find"
   ]
 }
