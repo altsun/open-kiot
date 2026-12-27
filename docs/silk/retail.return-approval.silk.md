@@ -7,7 +7,7 @@ keywords: [trả quá hạn, duyệt trả hàng, trả khác cửa hàng, mã s
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9ae20fade8e934a0149de8f20cd32001e3bfc92b
+commit: 9832521a65bee44b87b12dba296b446a0bc30d06
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -38,6 +38,14 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 | R06 | Đơn đã lên hoá đơn có mã số thuế người mua thì máy bán không trả, không đổi, không xin duyệt; người có quyền kế toán lập phiếu trả kèm hoá đơn điều chỉnh; hoá đơn chưa rõ đã phát hành hay chưa cũng coi như đã có | `apps/api/src/tra-hang/luat.ts#blocksOf` |
 | R07 | Hạn trả theo chi nhánh nhận trả, 0 đến 60 ngày; chi nhánh không khai thì theo hạn chung của cửa hàng | `apps/api/src/tra-hang/luat.ts#ruleOf` |
 
+## Khác biệt đã biết
+
+<!-- [2026-12-28 12:22 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET -->
+- Kế toán có một công tắc chung cộng danh sách chi nhánh không nhận; Kiot chỉ có công tắc của từng chi nhánh.
+- Quà nguyên vẹn khách trả lại vẫn về kho bán; Kế toán có kho quà riêng (NT-BH-035), Kiot chưa có.
+- Yêu cầu đã duyệt mà không dùng thì vẫn còn mở, chưa có nút thu hồi (Kế toán cũng vậy).
+- Người có quyền duyệt vẫn tự lập được phiếu trả quá hạn kèm ghi chú, tới khi màn trả hàng gửi yêu cầu.
+
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
@@ -45,6 +53,23 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 ## Lịch sử
 
 - 2026-12-28: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/duyet-tra.test.ts` | gửi yêu cầu, người khác duyệt, lập phiếu đúng nội dung; dùng xong thì không dùng lại |
+| R01 | negative | `apps/api/test/duyet-tra.test.ts` | người gửi không tự duyệt hay từ chối; từ chối phải có lý do; đã quyết thì thôi; sau khi bị từ chối gửi lại được |
+| R02 | positive | `packages/retail-kernel/test/return-gate.test.ts` | khớp theo dòng, số lượng, tình trạng; thứ tự, cách tách dòng và cách viết số không tính |
+| R02 | negative | `apps/api/test/duyet-tra.test.ts` | chi nhánh tắt nhận đơn ngoài: gửi yêu cầu, duyệt rồi trả được; duyệt quá hạn không mở được công tắc này |
+| R03 | positive | `apps/api/test/duyet-tra.test.ts` | hai người cùng gửi, rồi cùng lập phiếu theo một yêu cầu: mỗi thứ chỉ một |
+| R03 | negative | `apps/api/test/duyet-tra.test.ts` | còn trong hạn thì không cho gửi; đơn huỷ, trả quá số còn lại, thiếu lý do thì từ chối ngay lúc gửi; yêu cầu của đơn khác không dùng được |
+| R04 | positive | `packages/retail-kernel/test/return-gate.test.ts` | cùng cửa hàng thì luôn nhận; khác cửa hàng thì phải cùng mã số thuế và chi nhánh nhận đơn ngoài |
+| R04 | negative | `apps/api/test/duyet-tra.test.ts` | cùng mã số thuế mới nhận; thiếu hoặc khác mã thì không ai duyệt bỏ qua được |
+| R05 | positive | `apps/api/test/duyet-tra.test.ts` | hàng lỗi về kho hàng trả lại, hàng nguyên vẹn về kho bán; tiền hoàn như nhau; chưa khai kho thì không nhận hàng lỗi |
+| R05 | negative | `packages/retail-kernel/test/return-gate.test.ts` | không ghi tình trạng là nguyên vẹn; một dòng hai tình trạng trong một phiếu thì từ chối |
+| R06 | negative | `apps/api/test/duyet-tra.test.ts` | đơn đã lên hoá đơn có mã số thuế: quản lý không trả, không xin duyệt được; kế toán trả được; hoá đơn khách lẻ, hoá đơn bị từ chối thì trả như thường |
+| R07 | positive | `apps/api/test/duyet-tra.test.ts` | chi nhánh có hạn trả riêng thì theo hạn đó, kể cả 0 ngày; bỏ khai thì về hạn chung |
 
 ## Nguồn
 
