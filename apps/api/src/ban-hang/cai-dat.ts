@@ -16,6 +16,8 @@ export const CUTOVER_KEY = 'bizcity.kiot.cutover';
 export const QUAY_SCOPE = 'kiot_quay';
 // [2026-12-27 10:02 AM Johnny Chu - Chu Hoàng Anh] POS-CA — bắt buộc mở ca trước khi bán (open-ketoan Cài đặt bán hàng "Bắt buộc mở ca trước khi bán"; mặc định tắt = ca theo ngày)
 export const REQUIRE_SHIFT_KEY = 'bizcity.kiot.require_shift';
+// [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — hạn trả hàng theo ngày lịch kể từ ngày bán (OpenPOS mặc định 3, POS-RULE-116)
+export const RETURN_DAYS_KEY = 'bizcity.kiot.return_days';
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -33,6 +35,10 @@ const ENTRIES: SettingEntry[] = [{
   key: REQUIRE_SHIFT_KEY, label: 'Bắt buộc mở ca trước khi bán', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.require_shift', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.ca.rule.set' }],
+}, {
+  key: RETURN_DAYS_KEY, label: 'Hạn trả hàng (ngày lịch kể từ ngày bán)', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.return_days', default: '3', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'integer[0..365]', usedBy: [{ kind: 'action', ref: 'kiot.return.create' }, { kind: 'action', ref: 'kiot.return.prepare' }],
 },
 ...AXES.map((axis): SettingEntry => ({
   key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],

@@ -113,6 +113,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:tra-hang-duyet",
+      "label": "Duyệt trả hàng quá hạn",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:tra-hang-lap",
       "label": "Nhận trả / đổi hàng, hoàn tiền",
       "risk": "high",
@@ -138,6 +144,7 @@
         "kiot:gia-sua",
         "kiot:ke-toan-xem",
         "kiot:ton-kho-sua",
+        "kiot:tra-hang-duyet",
         "kiot:tra-hang-lap"
       ]
     },

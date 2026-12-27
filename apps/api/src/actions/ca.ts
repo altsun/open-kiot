@@ -76,7 +76,12 @@ async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null)
       FROM kiot_sale s
      WHERE s.tenant_id = ${tenantId}::bigint AND s.quay_id = ${c.quay_id}::bigint AND s.created_at >= ${c.opened_at}
        AND (${until}::timestamptz IS NULL OR s.created_at <= ${until}::timestamptz)`.execute(tx)).rows;
-  const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ status: s.sale_status, total: s.total, payments: s.payments })) });
+  // [2026-12-27 10:38 AM Johnny Chu - Chu Hoàng Anh] POS-TR — tiền hoàn của phiếu trả lập ở quầy này trong ca (tiền mặt trừ vào két phải có)
+  const refunds = (await sql<{ method: string; amount: string }>`
+    SELECT r.refund_method AS method, r.total::text AS amount FROM kiot_return r
+     WHERE r.tenant_id = ${tenantId}::bigint AND r.quay_id = ${c.quay_id}::bigint AND r.created_at >= ${c.opened_at}
+       AND (${until}::timestamptz IS NULL OR r.created_at <= ${until}::timestamptz) ORDER BY r.id`.execute(tx)).rows;
+  const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ status: s.sale_status, total: s.total, payments: s.payments })), refunds });
   return {
     ca_id: c.id, quay: c.quay, status: c.status, opened_at: c.opened_at.toISOString(), opened_by: c.opened_by, opening_cash: money(c.opening_cash),
     order_count: n.orderCount, total: n.total, by_payment: n.byPayment, cash_sales: n.cashSales, return_count: n.returnCount, cash_refunds: n.cashRefunds, expected_cash: n.expectedCash,
