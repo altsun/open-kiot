@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-MAN-NKCK",
+  "ref": "L4-MAN-NKCK",
+  "target_branch": "main",
+  "base_sha": "704fb6c2c843d2c68946eda52ad309ee50b6b217",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "nhật ký thay đổi chuyển kho và báo cáo chuyển kho nội bộ",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer",
+        "retail.stock-report",
+        "retail.stock-max"
+      ],
+      "result_digest": "sha256:ae51a9f5cf1a9a001100b64ffd29060a73518022ae675ed1ecd50c28e8f07a16",
+      "at": "2026-12-27T11:36:08.003Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "nhật ký thay đổi chuyển kho và báo cáo chuyển kho nội bộ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:36:08.003Z"
+    },
+    {
+      "op": "library.search",
+      "query": "nhật ký thay đổi chuyển kho và báo cáo chuyển kho nội bộ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:36:08.003Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-transfer"
+    ]
+  }
+}

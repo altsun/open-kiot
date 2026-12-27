@@ -36,7 +36,7 @@ export function useStockTransfers(call: KeyedCall, hash: string, known?: Identit
     return { request, ticket: ref ? await api.ticket(ref) : null };
   });
   return {
-    ...counter, api, today, busy: list.busy, data, flows: useMemo(() => (data ? buildFlow(data) : []), [data]), error: mustPick ? null : error, mustPick, branch, branches, pick, days, focus, open, detail,
+    ...counter, call, /** Đơn vị và người đang đăng nhập: chỗ giữ ý định gửi dở. */ scope: `${counter.who?.tenantId}:${counter.who?.userId}`, api, today, busy: list.busy, data, flows: useMemo(() => (data ? buildFlow(data) : []), [data]), error: mustPick ? null : error, mustPick, branch, branches, pick, days, focus, open, detail,
     filterDays: useCallback((d: Days) => { setFocus(false); setDays(d); }, []), setFocus,
     refresh: useCallback(() => setTurn((n) => n + 1), []),
   };

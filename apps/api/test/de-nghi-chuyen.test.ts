@@ -41,6 +41,15 @@ describe('L4-DE-NGHI đề nghị điều chuyển', () => {
     expect((await k.ok(k.goi('tn1', 'GET', `/catalog/partner?q=KH${k.RUN}&f.kind.in=customer,both`))).data.map((x: O) => x.name)).toEqual(['Chị Lan']);
   });
 
+  it('tìm hàng theo danh sách mã: khớp đúng mã hoặc mã vạch, không phân biệt hoa thường, kèm giá từng ĐVT; mã gần giống không trả; thiếu cả chữ lẫn mã ⇒ 400', async () => {
+    const theo = async (codes: string) => (await k.ok(k.goi('tn1', 'GET', `${P}/hang?codes=${encodeURIComponent(codes)}`))).items as O[];
+    await k.ok(k.goi('ql', 'POST', `/catalog/item/${Y}/codes`, { kind: 'barcode', code: `VACH${k.RUN}` }));
+    expect((await theo(`x${k.RUN}, vach${k.RUN},Z${k.RUN},KHONG-CO`.toLowerCase())).map((x) => [x.item_id, x.qty])).toEqual([[X, '20'], [Y, '50'], [Z, '0']]);
+    expect((await theo(`X${k.RUN}`))[0]).toMatchObject({ price: '100000', units: [{ unit: 'Chai', price: '100000' }, { unit: 'Thùng', price: '2400000' }] });
+    expect(await theo(`X${k.RUN.slice(0, -1)}`)).toEqual([]);
+    expect((await k.goi('tn1', 'GET', `${P}/hang`)).statusCode).toBe(400); expect((await k.goi('qlb', 'GET', `${P}/hang?codes=X${k.RUN}&chi_nhanh=CN1`)).statusCode).toBeGreaterThanOrEqual(400);
+  });
+
   it('lập đề nghị: chưa đụng tồn, bỏ dòng số 0, giữ khách và lý do; bên nhận xem được nhưng không thấy tồn bên gửi; gửi lại cùng khoá không ra phiếu hai', async () => {
     const than = [{ item_id: X, qty: '12', note: 'gấp' }, { item_id: Y, qty: '0' }, { qty: '3' }], them = { to_chi_nhanh: 'CN2', partner_code: 'KH01', partner_name: 'Chị Lan', note: 'Chuyển giúp' };
     const p = await k.ok(lap('tn1', than, them, `dn-${k.RUN}`)), lai = await k.ok(lap('tn1', than, them, `dn-${k.RUN}`));

@@ -7,11 +7,11 @@ import type { KeyedCall } from '../http';
 export type RequestStatus = 'pending' | 'approved' | 'converted' | 'rejected' | 'cancelled';
 interface Ends { from_branch: string | null; from_kho: string; to_branch: string | null; to_kho: string }
 export interface TicketRow extends Ends { transfer_ref: string; transfer_no: string; doc_date: string; status: TransferStatus; note: string; line_count: number; total_qty: string; direction: 'in' | 'out'; status_label: string; tone: string; can_receive: boolean; can_reject: boolean }
-export interface TicketLine { line_key: string; item_id: string; sku: string; name: string; unit: string; qty_base: string; note: string; received: string; settled: string; returned: string; pending: string }
+export interface TicketLine { line_key: string; item_id: string; sku: string; name: string; unit: string; qty_base: string; note: string; /** Có mặt khi dòng đã chọn lô. */ lot_no?: string; exp_date?: string | null; received: string; settled: string; returned: string; pending: string }
 export interface Ticket extends Ends { transfer_ref: string; transfer_no: string; version: number; doc_date: string; status: TransferStatus; note: string; close_reason: string; created_by: string; edited_by: string; lines: TicketLine[]; total_qty: string; total_received: string; total_pending: string }
 export interface RequestRow { request_ref: string; request_no: string; doc_date: string; from_branch: string; to_branch: string | null; to_kho: string; status: RequestStatus; status_label: string; note: string; line_count: number; total_qty: string;
   created_by_name: string; transfer_ref: string | null; transfer_no: string | null; editable: boolean; can_decide: boolean }
-export interface RequestLine { line_key: string; item_id: string; sku: string; name: string; unit: string; qty_base: string; stock_at: string | null; note: string }
+export interface RequestLine { line_key: string; item_id: string; sku: string; name: string; unit: string; qty_base: string; stock_at: string | null; note: string; lot_no?: string; exp_date?: string | null }
 export interface StockRequest extends Omit<Ends, 'from_branch'> { from_branch: string; request_ref: string; request_no: string; version: number; doc_date: string; status: RequestStatus; status_label: string; partner_code: string; partner_name: string; reason_code: string; reason_label: string;
   note: string; close_reason: string; created_by_name: string; total_qty: string; transfer: { transfer_ref: string; transfer_no: string; status: string } | null; lines: RequestLine[] }
 

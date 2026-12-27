@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Thêm (khuyến mại theo lô, khách và điểm ở quầy)
+- 2026-12-27 — <!-- [2026-12-27 09:36 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-8 --> **Khuyến mại theo lô, hạn dùng, kênh bán, bắt buộc thông tin khách** (#167). Mới có phần máy chủ: quầy chưa gửi nguồn bán khi báo giá, trang khai chương trình chưa có các ô này.
+- **Chi tiết đơn** (#174): khối bill Z, nút Sang bill Z, khuyến mại của đơn, số đã hoàn.
+- **Thêm, sửa khách ở quầy; chip khách đang nợ** (#175).
+- **Điểm thành viên ở màn bán** (#176): điểm, hạng, đổi quà, đổi voucher.
+
+### Sửa
+- Vé đăng nhập hết hạn giữa ca: nhiều lần gọi cùng lúc chỉ làm mới một lần, thu ngân không bị đăng xuất (#173).
+
 ### Thêm (hoá đơn điện tử, đổi điểm, xuất điều chỉnh, kệ kiểm kho)
 - 2026-12-27 — <!-- [2026-12-27 08:55 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-7 --> **Hoá đơn điện tử** (#152, #156, #158): phát hành chạy ngầm, không phát hành hai lần; màn Gửi thuế và hộp hoá đơn. **Chỉ có nhà cung cấp giả lập**, chưa dùng được ở cửa hàng thật. Migration 0235.
 - **Đổi điểm lấy quà hoặc voucher** (#153). Mới có API. Migration 0224.
