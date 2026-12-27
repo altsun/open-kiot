@@ -3,7 +3,7 @@
 // [2026-12-27 12:29 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuôn chương trình khuyến mại của Kiot. Luật lấy theo open-pos react/packages/pos-core/src/promo (engine, selection, apply); bỏ các định dạng luật cũ của PHP.
 //   Tiền, giá, số lượng là chuỗi thập phân; mã hàng so nguyên văn. Chưa port: giá theo lô (loại 4), lọc HSD, hạng VIP (loại 7) — Kiot chưa có lô và hạng.
 
-export type PromoKind = 'fixed_price' | 'percent' | 'mixed' | 'buy_get' | 'order_gift' | 'cheapest_free' | 'pool_combo' | 'voucher';
+export type PromoKind = 'fixed_price' | 'percent' | 'mixed' | 'buy_get' | 'order_gift' | 'cheapest_free' | 'pool_combo' | 'bundle_combo' | 'voucher';
 
 /** Mã + ĐVT của luật; không nêu ĐVT ⇒ ĐVT mặc định của mặt hàng. */
 export interface UnitRef { sku: string; unit?: string }
@@ -24,8 +24,10 @@ export interface BuyGetRule { type: 'buy_get'; buy: readonly BuyRef[]; gifts: re
 export interface OrderGiftRule { type: 'order_gift'; gifts: readonly GiftRef[] }
 export interface CheapestFreeRule { type: 'cheapest_free'; skus: readonly string[]; required: number; giftQty: number }
 export interface PoolComboRule { type: 'pool_combo'; skus: readonly string[]; tiers: readonly { minQty: number; pct: string }[]; comboPct?: string; minDistinct?: number }
+// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — một bộ = các mã + số lượng + giá trọn bộ (gồm VAT); một chương trình có nhiều bộ, xét theo thứ tự khai
+export interface BundleRule { type: 'bundle'; code: string; name: string; items: readonly BuyRef[]; price: string; maxTimes?: number }
 export interface VoucherRule { type: 'voucher'; mode: 'percent' | 'amount'; value: string; maxDiscount?: string; minOrder?: string; totalQty?: number; perCustomer?: number }
-export type PromoRule = FixedPriceRule | PercentRule | BuyGetRule | OrderGiftRule | CheapestFreeRule | PoolComboRule | VoucherRule;
+export type PromoRule = FixedPriceRule | PercentRule | BuyGetRule | OrderGiftRule | CheapestFreeRule | PoolComboRule | BundleRule | VoucherRule;
 
 export interface PromoProgram {
   /** So chuỗi: lớn hơn = tạo sau. */
@@ -49,6 +51,8 @@ export interface PromoProgram {
   scopeSkus?: readonly string[];
   /** Kho quà chung giữa các chương trình cùng khoá. Quà theo tổng đơn mặc định dùng chung. */
   giftPool?: { shared: boolean; key: string };
+  /** Trần khuyến mại của cả bộ combo, phần trăm; không khai = 50 (NĐ81), null = miễn trần. */
+  legalCapPct?: string | null;
   rules: readonly PromoRule[];
 }
 
@@ -70,6 +74,8 @@ export interface PromoLookups {
   /** Tồn theo ĐVT nhỏ nhất; undefined = không biết, không kẹp. */
   stock: (sku: string) => string | undefined;
   /** Lượt đã dùng của mã giảm giá: cả chương trình và của khách trên đơn. */
+  /** Tên và ĐVT gốc để viết lý do bộ chưa thành; không có thì in mã. */
+  describe?: (sku: string) => { name: string; unit: string } | undefined;
   used?: (programId: string) => { total: number; byCustomer: number };
 }
 
@@ -99,8 +105,8 @@ export interface PromoRow {
   programId: string;
   code: string;
   name: string;
-  type: 'discount' | 'gift' | 'cheapest';
-  /** Mã được giảm, hoặc mã quà; trống ở dòng "món rẻ nhất". */
+  type: 'discount' | 'gift' | 'cheapest' | 'bundle';
+  /** Mã được giảm, hoặc mã quà; trống ở dòng "món rẻ nhất" và dòng combo theo bộ. */
   sku: string;
   unit: string;
   giftQty: string;
@@ -133,4 +139,8 @@ export interface PromoOutcome {
   couponErrors: Record<string, CouponError>;
   lineDiscounts: Record<string, LineDiscount>;
   gifts: PromoGift[];
+  /** Bộ combo đã áp: dòng góp hàng, số lượng thuộc bộ (ĐVT nhỏ nhất), tiền giảm chia vào dòng. */
+  bundles: { programId: string; code: string; name: string; times: number; discount: string; parts: { lineKey: string; qtyBase: string; amount: string }[] }[];
+  /** Vì sao bộ combo chưa thành ("Thiếu 0,02 kg … để thành bộ …"). */
+  hints: { programId: string; code: string; text: string }[];
 }

@@ -24,7 +24,10 @@ const pool = z.object({ type: z.literal('pool_combo'), items, tiers: z.array(z.o
   .refine((r) => r.tiers.length > 0 || r.combo_pct !== undefined, 'Khai bậc giảm hoặc combo_pct');
 const voucher = z.object({ type: z.literal('voucher'), mode: z.enum(['percent', 'amount']), value: POS_MONEY, max_discount: MONEY.optional(), min_order: MONEY.optional(), total_qty: z.number().int().min(0).max(10_000_000).optional(), per_customer: z.number().int().min(0).max(100000).optional() })
   .refine((r) => r.mode === 'amount' || Number(r.value) <= 100, 'Không quá 100%');
-export const ruleIn = z.union([fixedPrice, percent, buyGet, orderGift, cheapest, pool, voucher]);
+// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — một bộ combo: mỗi mã một lần, giá trọn bộ gồm VAT
+const bundle = z.object({ type: z.literal('bundle'), code: z.string().trim().min(1).max(32), name: z.string().trim().min(1).max(120), items: z.array(z.object({ item_id: ITEM, unit, qty: QTY })).min(1).max(20), price: POS_MONEY, max_times: N.optional() })
+  .refine((r) => new Set(r.items.map((i) => i.item_id)).size === r.items.length, 'Mỗi mặt hàng chỉ khai một lần trong bộ');
+export const ruleIn = z.union([fixedPrice, percent, buyGet, orderGift, cheapest, pool, bundle, voucher]);
 export type RuleIn = z.infer<typeof ruleIn>;
 
 const HHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Giờ dạng HH:MM');
@@ -33,31 +36,36 @@ export const optionsIn = z.object({
   min_order_total: MONEY.optional(), scope_items: z.array(ITEM).max(500).optional(),
   /** Kho quà dùng chung giữa các chương trình cùng khoá. */
   gift_pool: z.object({ shared: z.boolean(), key: z.string().min(1).max(64) }).optional(),
+  /** Trần giảm của cả bộ combo; không khai = 50%, null = miễn trần. */
+  legal_cap_pct: PCT.nullable().optional(),
 }).refine((o) => (o.time_start === undefined) === (o.time_end === undefined), 'Khung giờ phải có đủ giờ đầu và giờ cuối');
 export type OptionsIn = z.infer<typeof optionsIn>;
 
-export const KINDS = ['fixed_price', 'percent', 'mixed', 'buy_get', 'order_gift', 'cheapest_free', 'pool_combo', 'voucher'] as const satisfies readonly PromoKind[];
+export const KINDS = ['fixed_price', 'percent', 'mixed', 'buy_get', 'order_gift', 'cheapest_free', 'pool_combo', 'bundle_combo', 'voucher'] as const satisfies readonly PromoKind[];
 const RULES_OF: Record<PromoKind, readonly RuleIn['type'][]> = {
-  fixed_price: ['fixed_price'], percent: ['percent'], mixed: ['fixed_price', 'percent'], buy_get: ['buy_get'], order_gift: ['order_gift'], cheapest_free: ['cheapest_free'], pool_combo: ['pool_combo'], voucher: ['voucher'],
+  fixed_price: ['fixed_price'], percent: ['percent'], mixed: ['fixed_price', 'percent'], buy_get: ['buy_get'], order_gift: ['order_gift'], cheapest_free: ['cheapest_free'], pool_combo: ['pool_combo'], bundle_combo: ['bundle'], voucher: ['voucher'],
 };
 /** Loại luật không thuộc loại chương trình ⇒ câu lỗi; mỗi mã giảm giá đúng một luật. */
 export function ruleMismatch(kind: PromoKind, rules: readonly RuleIn[]): string | null {
   const odd = rules.find((r) => !RULES_OF[kind].includes(r.type));
   if (odd) return `Chương trình loại ${kind} không nhận luật ${odd.type}`;
+  const codes = rules.flatMap((r) => (r.type === 'bundle' ? [r.code] : []));
+  if (new Set(codes).size !== codes.length) return 'Mã bộ bị trùng trong chương trình';
   return ['voucher', 'order_gift'].includes(kind) && rules.length !== 1 ? `Chương trình loại ${kind} chỉ có một luật` : null;
 }
 
 /** Mọi item_id nêu trong luật. */
-export function itemsOf(rules: readonly RuleIn[]): { all: string[]; gifts: string[] } {
+export function itemsOf(rules: readonly RuleIn[]): { all: string[]; gifts: string[]; bundles: string[] } {
+  const b = rules.flatMap((r) => (r.type === 'bundle' ? r.items.map((x) => x.item_id) : []));
   const g = rules.flatMap((r) => ('gifts' in r ? r.gifts.map((x) => x.item_id) : []));
-  const rest = rules.flatMap((r) => ('item_id' in r ? [r.item_id] : 'items' in r ? r.items : 'buy' in r ? r.buy.map((x) => x.item_id) : []));
-  return { all: [...new Set([...rest, ...g])], gifts: [...new Set(g)] };
+  const rest = rules.flatMap((r) => ('item_id' in r ? [r.item_id] : r.type === 'bundle' ? [] : 'items' in r ? r.items : 'buy' in r ? r.buy.map((x) => x.item_id) : []));
+  return { all: [...new Set([...rest, ...g, ...b])], gifts: [...new Set(g)], bundles: [...new Set(b)] };
 }
 
 const camel = (k: string) => k.replace(/_([a-z])/g, (_m, c: string) => c.toUpperCase());
 /** Luật API ⇒ luật kernel: item_id / items thành sku / skus theo `skuOf`. */
 export function toKernelRule(r: RuleIn, skuOf: (itemId: string) => string): PromoRule {
   const walk = (v: unknown): unknown => (Array.isArray(v) ? v.map(walk) : v === null || typeof v !== 'object' ? v
-    : Object.fromEntries(Object.entries(v).map(([k, x]) => (k === 'item_id' ? ['sku', skuOf(x as string)] : k === 'items' ? ['skus', (x as string[]).map(skuOf)] : [camel(k), walk(x)]))));
+    : Object.fromEntries(Object.entries(v).map(([k, x]) => (k === 'item_id' ? ['sku', skuOf(x as string)] : k === 'items' && typeof (x as unknown[])[0] === 'string' ? ['skus', (x as string[]).map(skuOf)] : [camel(k), walk(x)]))));
   return walk(r) as PromoRule;
 }

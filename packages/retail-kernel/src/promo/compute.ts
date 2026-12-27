@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer kernel
 // [2026-12-27 12:31 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — một lượt tính khuyến mại cho cả giỏ (open-pos promo/compute.ts): chương trình đang chạy → dòng chọn → mã giảm giá → tiền giảm từng dòng + quà
-import { DecimalError, fromScaled, toScaled } from '../decimal.js';
-import { AMT_ONE, allocate, roundDong } from './calc.js';
-import { evaluateProgram, lineTotal, type Evaluated } from './evaluate.js';
+import { DecimalError, divRound, fromScaled, toScaled } from '../decimal.js';
+import { AMT_ONE, allocate, min, roundDong } from './calc.js';
+import { bundleReasons, evaluateProgram, lineTotal, type Evaluated } from './evaluate.js';
 import { inBranch, isRunning, onSchedule, runningPrograms } from './gate.js';
 import { buildGifts } from './gifts.js';
 import { autoSelect, blockedReason, buildRows, keepSelected, normalize } from './select.js';
@@ -65,11 +65,22 @@ function lineDiscounts(applied: readonly Applied[], lines: readonly PromoLine[])
   return out;
 }
 
+// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — tiền giảm của bộ combo đã chia theo dòng nên cộng thẳng, dòng không giảm quá tiền dòng
+function addBundles(applied: readonly Applied[], lines: readonly PromoLine[], out: Record<string, LineDiscount>): Record<string, LineDiscount> {
+  for (const e of applied) for (const l of e.bundles ? lines : []) {
+    const want = e.bundles!.flatMap((b) => b.parts).reduce((t, p) => (p.lineKey === l.key ? t + p.amount * 100n : t), 0n);
+    const cur = out[l.key] ?? { total: '0', programs: [] }, have = toScaled(cur.total, 2), xu = min(want, lineTotal(l) / 10n ** 10n - have);
+    if (xu > 0n) out[l.key] = { total: fromScaled(have + xu, 2), programs: [...cur.programs, { programId: e.program.id, amount: fromScaled(xu, 2) }] };
+  }
+  return out;
+}
+
 export function computePromotions(input: PromoInput): PromoOutcome {
   if (new Set(input.lines.map((l) => l.key)).size !== input.lines.length) throw new DecimalError('Khoá dòng giỏ bị trùng');
   const lines = input.lines.filter((l) => !l.excluded && toScaled(l.qty, 4) > 0n);
   const cartTotal = input.lines.reduce((t, l) => t + lineTotal(l), 0n);
-  const evaluated = lines.length === 0 ? [] : runningPrograms(input.programs, input).flatMap((p) => evaluateProgram(p, input, lines, cartTotal) ?? []);
+  const running = lines.length === 0 ? [] : runningPrograms(input.programs, input);
+  const evaluated = running.flatMap((p) => evaluateProgram(p, input, lines, cartTotal) ?? []);
   const rows = buildRows(evaluated, input.lookups), wanted = new Set(input.selected ?? []);
   const selected = input.autoSelect === false ? normalize(wanted, rows) : autoSelect(new Set(rows.filter((r) => wanted.has(r.key)).map((r) => r.key)), rows);
 
@@ -88,7 +99,10 @@ export function computePromotions(input: PromoInput): PromoOutcome {
     selected: rows.filter((r) => selected.has(r.key)).map((r) => r.key),
     applied: applied.map((e) => ({ programId: e.program.id, code: e.program.code, name: e.program.name, viaCoupon: e.viaCoupon, discount: roundDong(e.discount).toString() })),
     couponErrors,
-    lineDiscounts: lineDiscounts(applied, lines),
+    lineDiscounts: addBundles(applied, lines, lineDiscounts(applied, lines)),
     gifts: buildGifts(applied, selected, input),
+    bundles: applied.flatMap((e) => (e.bundles ?? []).map((b) => ({ programId: e.program.id, code: b.code, name: b.name, times: Number(b.times), discount: b.discount.toString(),
+      parts: b.parts.map((p) => ({ lineKey: p.lineKey, qtyBase: fromScaled(divRound(p.base, 1_000_000n), 4), amount: p.amount.toString() })) }))),
+    hints: running.flatMap((p) => bundleReasons(p, input, lines, cartTotal).map((text) => ({ programId: p.id, code: p.code, text }))),
   };
 }

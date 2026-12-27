@@ -18,6 +18,7 @@ function rowsOf(e: Evaluated, order: number, lk: PromoLookups): Row[] {
   if (e.cheapest) {
     return [{ ...base, key: `cheapest:${p.id}`, type: 'cheapest', sku: '', index: 0, scope: e.cheapest.map((i) => i.line.sku), giftQty: fromScaled(e.cheapest.reduce((t, i) => t + i.qty, 0n), 4) }];
   }
+  if (e.bundles) return [{ ...base, key: `bundle:${p.id}`, type: 'bundle', sku: '', index: 0, scope: [...new Set(e.bundles.flatMap((b) => b.parts.map((x) => x.sku)))] }];
   const gifts = e.groups.flatMap((g, index) => g.options.map((o, option): Row => {
     const have = lk.stock(o.sku), choice = g.options.length > 1;
     return { ...base, key: giftKey(g, option), type: 'gift', sku: o.sku, unit: o.unit, giftQty: (g.times * o.qty).toString(), index, scope: [g.buySku || o.sku],
@@ -30,7 +31,7 @@ function rowsOf(e: Evaluated, order: number, lk: PromoLookups): Row[] {
 }
 
 const outOfStock = (r: Row): boolean => r.type === 'gift' && r.stock !== null && r.stock <= 0n;
-const bucket = (r: Row): number => (r.type === 'cheapest' ? -1 : r.type === 'discount' ? 0 : outOfStock(r) ? 2 : 1);
+const bucket = (r: Row): number => (r.type === 'cheapest' ? -1 : r.type === 'discount' || r.type === 'bundle' ? 0 : outOfStock(r) ? 2 : 1);
 
 /** Thứ tự hiển thị cũng là thứ tự được giữ khi hai dòng trùng nhau: món rẻ nhất → giảm giá → quà còn nhiều tồn trước. */
 export function buildRows(evaluated: readonly Evaluated[], lk: PromoLookups): Row[] {
@@ -62,9 +63,10 @@ export function normalize(wanted: ReadonlySet<string>, rows: readonly Row[]): Se
 
 /** Mã hàng chưa có dòng giảm giá nào được chọn thì tự chọn chương trình tạo sau cùng. Quà không bao giờ tự chọn. */
 export function autoSelect(wanted: ReadonlySet<string>, rows: readonly Row[]): Set<string> {
-  const current = new Set(wanted), discounts = rows.filter((r) => r.type === 'discount');
-  for (const sku of new Set(discounts.map((r) => r.sku))) {
-    const mine = discounts.filter((r) => r.sku === sku);
+  const current = new Set(wanted), discounts = rows.filter((r) => r.type === 'discount' || r.type === 'bundle');
+  const covers = (r: Row): string[] => (r.type === 'bundle' ? r.scope : [r.sku]);
+  for (const sku of new Set(discounts.flatMap(covers))) {
+    const mine = discounts.filter((r) => covers(r).includes(sku));
     if (mine.some((r) => current.has(r.key))) continue;
     const newest = [...mine].sort((a, b) => cmp(b.programId, a.programId))[0]!;
     if (blockedReason(newest, current, rows) === '') current.add(newest.key);
@@ -78,6 +80,7 @@ export function keepSelected(evaluated: readonly Evaluated[], rows: readonly Row
   return order.flatMap((id) => {
     const e = evaluated.find((x) => x.program.id === id);
     if (!e) return [];
+    if (e.bundles) return [e];
     const bySku = new Map([...e.bySku].filter(([sku]) => selected.has(`discount:${id}:${sku}`)));
     return [{ ...e, bySku, discount: [...bySku.values()].reduce((t, v) => t + v, 0n) }];
   });
