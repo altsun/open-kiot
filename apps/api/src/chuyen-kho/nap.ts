@@ -55,6 +55,12 @@ export const dauGui = (p: Phieu): Dau => ({ branch: p.from_branch, kho: p.from_k
 export const dauNhan = (p: Phieu): Dau => ({ branch: p.to_branch, kho: p.to_kho });
 export const cungChiNhanh = (a: Dau, b: Dau) => a.branch !== null && a.branch === b.branch;
 
+/** Mở xem: chỉ cần làm việc ở một trong hai phía; bên nhận chưa thấy phiếu nháp. Trả phía đang xem. */
+export function phiaXem(p: Phieu, scope: readonly string[] | null): 'in' | 'out' {
+  const lam = (b: string | null) => scope === null || (b !== null && (b === '' || scope.includes(b))), nhan = p.status !== 'draft' && !lam(p.from_branch) && lam(p.to_branch);
+  assertSide(scope, nhan ? dauNhan(p) : dauGui(p));
+  return nhan ? 'in' : 'out';
+}
 export async function loadPhieu(tx: Tx, t: string, ref: string, lock = false): Promise<Phieu> {
   const h = (await sql<Omit<Phieu, 'lines' | 'receipts' | 'returns'>>`SELECT id::text, transfer_ref, transfer_no, version, to_char(doc_date, 'YYYY-MM-DD') AS doc_date, from_branch, from_kho, to_branch, to_kho,
       status, note, close_reason, created_by, edited_by, shipped_by, return_of FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND transfer_ref = ${ref} ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx)).rows[0];

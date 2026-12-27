@@ -4,10 +4,10 @@ id: retail.cash-book
 title: Sổ quỹ két của cửa hàng
 intent: Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.
 keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, phieu-chuyen-tien]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 626a32612a03b00829d882e445f57fa942079865
+commit: 50f0cb675acc578bd63abe7c319069dc81b9e2aa
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -43,6 +43,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R10 | Chi nhánh gửi và nhận khác nhau, có trong danh mục Kế toán; ngân hàng và lý do cũng vậy; chưa có danh mục thì không lập được; số tiền nguyên đồng lớn hơn 0, không áp bước 1.000 | `packages/retail-kernel/src/quy.ts#checkCashTransfer` · `apps/api/src/quy/chuyen-tien-nap.ts#pick` |
 | R11 | Chỉ bên gửi sửa, trong ngày lập, khi Kế toán chưa xác nhận; sửa giữ mã và số, tăng version, mỗi version một sự kiện | `apps/api/src/quy/chuyen-tien.ts#chuyenTienSuaAction` · `db/migrations/0251_kiot_quy_chuyen_tien.sql#kiot_quy_chuyen_khoa` |
 | R12 | Xác nhận đã nhận tiền là việc của Kế toán, không vai nào của cửa hàng có; đúng version mới nhận; khi đó két bên nhận tiền mặt mới tăng và phiếu khoá; bỏ xác nhận thì trừ lại | `apps/api/src/quy/chuyen-tien-ke-toan.ts#chuyenTienXacNhanAction` · `apps/api/src/quy/chuyen-tien-nap.ts#cashIn` |
+| R13 | Tệp Excel sổ quỹ lấy cùng số với màn sổ quỹ, cùng kỳ, cùng phạm vi chi nhánh; chữ người dùng gõ không thành thẻ HTML hay công thức | `apps/api/src/quy/xuat-excel.ts#quyXuatAction` |
 
 ## Ghi công
 
@@ -50,6 +51,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 
 ## Lịch sử
 
+- 2026-12-27: 0.3.0 thêm R13 xuất Excel từ hoanganh8389/open-pos@104b3075.
 - 2026-12-27: 0.2.0 thêm R09–R12 phiếu chuyển tiền / nộp ngân hàng (L4-CHUYEN-TIEN), từ OpenPOS, không phải bằng chứng native.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@6c155449 (sổ quỹ), hoanganh8389/open-pos@0cbfaaa8 (màn React); không tính là bằng chứng native (UIU-05b).
 
@@ -80,6 +82,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R11 | negative | `apps/api/test/quy-chuyen-tien.test.ts` | lọc danh sách không phân biệt dấu, hoa thường; mới nhất trước; cửa hàng khác không thấy; Open POS đang ghi ⇒ 409 |
 | R12 | positive | `apps/api/test/quy-chuyen-tien.test.ts` | Kế toán xác nhận ⇒ két bên nhận tiền mặt cộng, phiếu khoá; nhận hai lần không cộng hai; bỏ xác nhận ⇒ trừ lại, sửa được |
 | R12 | negative | `packages/retail-kernel/test/quy.test.ts` | tiền mặt nhận từ chi nhánh khác vào cột thu tay, chỉ từ ngày mở sổ |
+| R13 | positive | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | xuất sổ quỹ ra Excel: ba bảng khớp số trên màn, chữ người dùng gõ không thành thẻ HTML hay công thức |
 
 ## Nguồn
 
@@ -91,6 +94,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 - `apps/api/src/quy/chuyen-tien.ts`
 - `apps/api/src/quy/chuyen-tien-ke-toan.ts`
 - `db/migrations/0251_kiot_quy_chuyen_tien.sql`
+- `apps/api/src/quy/xuat-excel.ts`
 - Nguồn luật phiếu chuyển tiền: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-transfer-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/quy/ketoanQuy.ts`
 - Nguồn luật ở hệ cũ: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-fund-service.php`
 - Tham khảo, chưa có trong thư viện (declared): `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.internal-transfer.silk.md` (tiền rời két đi ngân hàng / chi nhánh khác), `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.one-collection-one-entry.silk.md` (một lần thu ghi một lần)

@@ -38,6 +38,9 @@ import { exchangeCreateAction } from './actions/doi-hang.js';
 import { customerCheckAction, customerOrdersAction, customerSearchAction } from './actions/khach.js';
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — chương trình khuyến mại
 import { promoArchiveAction, promoListAction, promoSaveAction } from './actions/khuyen-mai.js';
+// [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán, ghi chú đơn
+import { saleNoteSetAction, saleSourceCreateAction, saleSourceListAction, saleSourceUpdateAction } from './actions/nguon-ban.js';
+import { saleMoveToZAction } from './actions/bill-z.js'; // L2-Z
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
 import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
@@ -49,6 +52,8 @@ import { baoCaoTonAction, phatSinhAction, soKhoAction, theKhoAction } from './to
 import { chungTuAction, timMaAction } from './ton-kho/chung-tu.js';
 import { dinhMucBanNgayAction, dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucListAction, dinhMucXemAction } from './dinh-muc/doc.js';
 import { dinhMucDuyetAction, dinhMucGanMaAction, dinhMucHuyAction, dinhMucLapAction, dinhMucSuaAction } from './dinh-muc/actions.js';
+import { chuyenKhoGhiChuAction, chuyenKhoNhatKyAction } from './chuyen-kho/ghi-chu.js';
+import { quyXuatAction } from './quy/xuat-excel.js';
 import { chuyenKhoBienBanAction, chuyenKhoTraAction } from './chuyen-kho/tra-thieu.js';
 import { deNghiDanhMucAction, deNghiHangAction, deNghiListAction, deNghiXemAction } from './de-nghi-chuyen/doc.js';
 import { deNghiDuyetAction, deNghiHuyAction, deNghiLapAction, deNghiSuaAction, deNghiTuChoiAction } from './de-nghi-chuyen/actions.js';
@@ -73,6 +78,7 @@ export const KiotModule = {
       stockCountAction, stockPolicyGetAction, stockPolicySetAction, // tồn kho
       cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, // chuyển đổi, liên thông
       promoListAction, promoSaveAction, promoArchiveAction, // khuyến mại
+      saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, // ca
       returnPrepareAction, returnCreateAction, returnListAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, // khách tại quầy
@@ -82,6 +88,7 @@ export const KiotModule = {
       baoCaoTonAction, soKhoAction, phatSinhAction, theKhoAction, chungTuAction, timMaAction, // báo cáo tồn, thẻ kho
       dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucBanNgayAction, dinhMucListAction, dinhMucXemAction, dinhMucLapAction, dinhMucSuaAction, dinhMucDuyetAction, dinhMucHuyAction, dinhMucGanMaAction, // định mức tồn
       chuyenKhoTraAction, chuyenKhoBienBanAction, // phiếu trả, biên bản chênh lệch
+      chuyenKhoGhiChuAction, chuyenKhoNhatKyAction, quyXuatAction, // ghi chú, nhật ký chuyển kho, xuất sổ quỹ
       deNghiDanhMucAction, deNghiHangAction, deNghiListAction, deNghiXemAction, deNghiLapAction, deNghiSuaAction, deNghiHuyAction, deNghiDuyetAction, deNghiTuChoiAction, // đề nghị điều chuyển
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
