@@ -12,8 +12,11 @@ export interface Identity { tenantId: string; tenantName: string; userId: string
 export interface Counter { code: string; name: string; kho: string }
 export interface QuotedLine {
   line_key: string; item_id: string; sku: string; name: string; unit: string; qty: string; unit_price_gross: string; discount_gross: string;
-  tax_code: string; gross: string; net: string; tax: string; is_gift: boolean;
+  tax_code: string; gross: string; net: string; tax: string; is_gift: boolean; send_tax?: boolean; /** Dòng quà in ở phiếu riêng. */ bill_z?: boolean;
 }
+/** Phần của một dòng thuộc bộ combo (hay phần dư ngoài bộ), máy chủ chia sẵn. */
+export interface BundlePart { line_key: string; qty: string; gross: string; total: string }
+export interface Bundles { groups: { program_id: string; code: string; name: string; times: number; parts: BundlePart[] }[]; rest: BundlePart[] }
 /** Khách chỉ gửi khi có mã giảm giá (đếm lượt theo khách). */
 export interface QuoteAsk { quay: string; lines: ConfirmBody['lines']; promo: PromoAsk; partner_code?: string; partner_phone?: string }
 export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string }; promo?: PromoQuote | null }
@@ -22,6 +25,7 @@ export interface QrPart { amount: string; status: string; expires_at: string; pa
 export interface Receipt extends Quote {
   sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; note?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null; /** Đổi hàng: phiếu hoàn ghi cùng lần. */ exchange_return?: { return_no: string; total: string };
   payments: { method: string; amount: string; tendered: string | null }[];
+  /** Trống = đơn không có bill Z. */ z_code?: string; gift_tax_warnings?: { sku: string; name: string; qty: string }[]; bundles?: Bundles;
 }
 
 /** Công tắc của cửa hàng: bán ghi nợ, giảm tay cho mọi nhân viên. */
