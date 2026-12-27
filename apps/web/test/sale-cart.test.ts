@@ -2,10 +2,11 @@
 // @bizcity-layer web
 // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] P3-2 — giỏ nhiều hoá đơn và chặn thêm hàng, hành vi theo open-pos@104b3075:react/src/features/cart/{cartLogic,stockGuard}.ts.
 import { describe, expect, it } from 'vitest';
-import { MAX_TABS, TAB_TTL_MS, activeTab, addItem, addTab, cartScope, choosePay, closeTab, emptyCart, putAttempt, removeLine, resetTab, reviveCart, selectTab, setQty, setUnit, stepQty, type FoundItem } from '../src/model/sale/cart';
+import { canLess, decimalsOf, MAX_TABS, TAB_TTL_MS, activeTab, addItem, addTab, cartScope, choosePay, closeTab, emptyCart, putAttempt, removeLine, resetTab, reviveCart, selectTab, setQty, setUnit, stepQty, type FoundItem } from '../src/model/sale/cart';
 import { newAttempt } from '../src/model/sale/attempt';
 import { setCustomer } from '../src/model/sale/customer';
 import { addGift, setDiscount } from '../src/model/sale/manual';
+import { plainQty, readSaleQty } from '../src/model/sale/money';
 import { addBlock, sellable } from '../src/model/sale/stock-guard';
 
 let n = 0;
@@ -117,5 +118,28 @@ describe('L1-QUET kết quả về trễ', () => {
       expect(addGift(x, SUA, gift, env(), id)).toBe(x);
       expect(setCustomer(x, undefined, id)).toBe(x);
     }
+  });
+});
+
+describe('L1-SO-LE số lượng lẻ ở dòng bán', () => {
+  const RAU: FoundItem = { ...SUA, item_id: 'rau', units: [{ unit: 'Kg', ratio: '1000', price_gross: '36000', decimal: true }, { unit: 'Bó', ratio: '500', price_gross: '18000', decimal: false }] };
+  it('đọc số gõ: chấm hay phẩy đều là dấu thập phân, quá 3 chữ số lẻ hoặc ĐVT không cho lẻ thì giữ số cũ', () => {
+    expect(['0,325', '0.250', '1.250', ' 2 ', '1,500', '10'].map((x) => readSaleQty(x, 3))).toEqual(['0.325', '0.25', '1.25', '2', '1.5', '10']);
+    for (const x of ['0,3255', '0', '0,000', '-1', 'abc', '', '1,2,3', '1.234.567']) expect(readSaleQty(x, 3)).toBeNull();
+    expect([readSaleQty('1,5', 0), readSaleQty('12', 0), readSaleQty('1.250', 0)]).toEqual([null, '12', '1250']);
+    for (const v of ['0.325', '1250', '1250.5']) expect(readSaleQty(plainQty(v), 3)).toBe(v); // số đang hiện đọc lại ra đúng nó
+  });
+  it('bớt được khi còn hơn 1; đổi sang ĐVT chỉ bán số nguyên thì bỏ phần lẻ, tối thiểu 1, đơn giá theo ĐVT mới', () => {
+    let s = addItem(emptyCart(env()), RAU, env());
+    const k = activeTab(s).lines[0]!.key, line = () => activeTab(s).lines[0]!;
+    expect(decimalsOf(line())).toBe(3);
+    s = stepQty(setQty(s, k, '1.5', env()), k, '-1', env());
+    expect([line().qty, canLess(line()), stepQty(s, k, '-1', env()) === s]).toEqual(['0.5', false, true]);
+    s = setUnit(s, k, 'Bó', env());
+    expect([line().unit, line().qty, decimalsOf(line())]).toEqual(['Bó', '1', 0]);
+    s = setUnit(setQty(setUnit(s, k, 'Kg', env()), k, '2.75', env()), k, 'Bó', env());
+    expect(line().qty).toBe('2');
+    s = setUnit(s, k, 'Kg', env());
+    expect(line().qty).toBe('2');
   });
 });

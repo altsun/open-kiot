@@ -8,6 +8,7 @@ export const verifyVi = {
   blocked_verifying: 'Đang kiểm tồn và giá…', kt_unchecked: 'Không kiểm được tồn & giá mới nhất. Vẫn cho thanh toán; máy chủ kiểm lại khi chốt đơn.',
   kt_unit_gone: 'ĐVT "{from}" không còn trong bảng giá → chuyển sang {qty} "{to}"',
   kt_unit_down: 'Tồn còn {stock} → không đủ 1 "{from}", chuyển sang "{to}"',
+  kt_whole: 'Số lượng {from} → {to} {unit} (ĐVT này chỉ bán theo số nguyên)',
   kt_qty_down: 'Số lượng {from} → {to} {unit} (tồn chỉ còn {stock})',
   kt_price: 'Đơn giá {from} → {to} / {unit}', kt_tax: 'Thuế suất {from} → {to}',
   kt_gone: 'Hàng đã ngừng bán', kt_no_tax: 'Mã này CHƯA khai thuế suất, không ra đơn được', kt_no_price: 'ĐVT "{unit}" chưa có giá ở cửa hàng, báo kế toán khai giá',
