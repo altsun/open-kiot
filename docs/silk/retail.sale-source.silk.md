@@ -7,7 +7,7 @@ keywords: [nguồn bán, kênh bán hàng, ghi chú hoá đơn, bán online, sà
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 4a11c8823c1ed5ae291db0adea08b725ea05bba8
+commit: 87594a8ab22864f192c3ae62cf10376e66cd11de
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,8 @@ contributors: [gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc L2-NB); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 04:42 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — đọc lại và ghim 2cc4e5616: nối R01, R02 với ca màn bán -->
+
+<!-- [2026-12-27 09:35 PM Johnny Chu - Chu Hoàng Anh] L1-KM-KHACH — đọc lại và ghim 87594a8ab: ghi.ts chỉ thêm phần lô hàng, chỗ ghi nguồn bán không đổi; thêm ca màn bán -->
 
 # Silk — Nguồn bán và ghi chú của đơn
 

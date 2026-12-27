@@ -7,7 +7,7 @@ keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặ
 version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c72a0d7b986e46c6343fefc197073fbe3edc4053
+commit: 87594a8ab22864f192c3ae62cf10376e66cd11de
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -23,6 +23,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 02:04 PM Johnny Chu - Chu Hoàng Anh] L1-KM — đọc lại và ghim 7423bd96e: luật và mã máy chủ không đổi từ lần ghim trước; thêm ca kiểm ở màn bán cho R05–R08 -->
 
 <!-- [2026-12-27 05:06 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim e043d189c: gắn ca bill gom theo bộ cho R14. -->
+
+<!-- [2026-12-27 09:35 PM Johnny Chu - Chu Hoàng Anh] L1-KM-KHACH — đọc lại và ghim 87594a8ab: mã máy chủ không đổi, thêm ba ca màn bán -->
 
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
