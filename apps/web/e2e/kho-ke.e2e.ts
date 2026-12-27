@@ -151,12 +151,14 @@ test('chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lư
   await btn(page, 'Lưu cấu hình').click();
   await expect(page.getByRole('alert')).toContainText('Bấm Gửi lại');
   await page.unroute('**/ton-kho/ke');
+  await (await client(request))('/api/v1/kiot/ton-kho/ke', { chi_nhanh: 'CNS', shelves: [{ name: 'Người khác', skus: ['0KE3'] }] });
   await page.reload();
   await expect(page.getByRole('alert')).toContainText('Bấm Gửi lại');
   await expect(btn(page, 'Lưu cấu hình')).toHaveCount(0);
   await expect(btn(page, 'Thêm kệ')).toBeDisabled();
   expect((await ma(page))[0]).toBe('Tủ mẫu 0KE4 CHUACO 0KE1');
-  await (await client(request))('/api/v1/kiot/ton-kho/ke', { chi_nhanh: 'CNS', shelves: [{ name: 'Người khác', skus: ['0KE3'] }] });
+  await page.getByLabel('Kéo mã 0KE1', { exact: true }).dragTo(page.locator('tr', { hasText: 'Món 0KE4' })); // đang chờ gửi lại thì kéo cũng không đổi
+  expect((await ma(page))[0]).toBe('Tủ mẫu 0KE4 CHUACO 0KE1');
   await btn(page, 'Gửi lại').click();
   await expect(page.getByRole('status')).toHaveText('Đã lưu cấu hình kệ.');
   expect(await luu()).toEqual([{ name: 'Người khác', skus: ['0KE3'] }]);
