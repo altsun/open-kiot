@@ -3,6 +3,7 @@
 // [2026-12-27 11:08 AM Johnny Chu - Chu Hoàng Anh] P3-2 — hợp đồng máy chủ màn bán dùng (mã action + hình trả về). Tiền, số lượng là chuỗi thập phân.
 import type { PointsPreview, RedeemQuote } from './points';
 import type { PromoAsk, PromoQuote } from './promo';
+import type { SaleVouchers, VoucherQuote } from './vouchers';
 import type { KeyedCall } from '../http';
 import type { ReturnPart } from './exchange';
 import type { ConfirmBody } from './attempt';
@@ -19,11 +20,12 @@ export interface QuotedLine {
 export interface BundlePart { line_key: string; qty: string; gross: string; total: string }
 export interface Bundles { groups: { program_id: string; code: string; name: string; times: number; parts: BundlePart[] }[]; rest: BundlePart[] }
 /** Khách đi cùng báo giá: lượt khuyến mại, hạng, điểm và voucher tính theo khách. */
-export interface QuoteAsk { quay: string; lines: ConfirmBody['lines']; promo: PromoAsk; redeem?: string[]; partner_code?: string; partner_phone?: string }
-export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string }; promo?: PromoQuote | null; points?: PointsPreview | null; redeem?: RedeemQuote | null }
+export interface QuoteAsk { quay: string; lines: ConfirmBody['lines']; promo: PromoAsk; redeem?: string[]; vouchers?: string[]; partner_code?: string; partner_name?: string; partner_phone?: string; source?: string }
+export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string }; promo?: PromoQuote | null; points?: PointsPreview | null; redeem?: RedeemQuote | null; vouchers?: VoucherQuote | null }
 /** Phần chuyển khoản QR của đơn: waiting | paid | cancelled. */
 export interface QrPart { amount: string; status: string; expires_at: string; paid_at: string | null; source: string; payment_ref: string }
-export interface Receipt extends Quote {
+export interface Receipt extends Omit<Quote, 'vouchers'> {
+  vouchers?: SaleVouchers;
   sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; note?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null; /** Đổi hàng: phiếu hoàn ghi cùng lần. */ exchange_return?: { return_no: string; total: string };
   payments: { method: string; amount: string; tendered: string | null }[];
   /** Trống = đơn không có bill Z. */ z_code?: string; gift_tax_warnings?: { sku: string; name: string; qty: string }[]; bundles?: Bundles;

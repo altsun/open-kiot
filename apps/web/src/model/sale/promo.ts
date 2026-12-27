@@ -2,15 +2,19 @@
 // @bizcity-layer web
 // [2026-12-27 01:59 PM Johnny Chu - Chu Hoàng Anh] L1-KM — MODEL thuần: lựa chọn khuyến mại của một hoá đơn. Máy bán chỉ giữ dòng chọn, mã nhập, số quà hạ tay; tiền giảm và số quà do kiot.sale.quote tính (retail.promotion).
 //   Theo open-pos@104b3075:react/src/features/promotions/{promoTable,usePromotions,coupons}.ts: giỏ đổi thì máy tự chọn lại, thu ngân vừa bỏ chọn thì không.
+import type { CustomerField } from '../customers/form';
 import { isLocked, tabById, type CartState, type CartTab } from './cart';
 
 export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict' }
 export interface PromoGift { key: string; line_key: string | null; program_id: string; sku: string; item_name: string; unit: string; qty: string; entitled: string; cut: '' | 'stock' | 'pool' }
+export interface NeedCustomer { program_id: string; code: string; fields: CustomerField[] }
 /** Phần khuyến mại của một lần báo giá. */
 export interface PromoQuote {
   rows: PromoRow[]; selected: string[]; gifts: PromoGift[]; fingerprint: string;
   applied: { program_id: string; code: string; name: string; via_coupon: boolean; discount: string }[];
   coupon_errors: { coupon: string; code: string; message: string }[];
+  /** Chương trình đang áp mà khách của hoá đơn còn thiếu thông tin bắt buộc. */
+  need_customer?: NeedCustomer[];
 }
 /** `cart` = giỏ lúc thu ngân tự chọn; giỏ còn y vậy thì máy không tự chọn thêm. */
 export interface PromoPick { selected: string[]; cart?: string; coupons: string[]; giftQty: Record<string, number> }
@@ -70,3 +74,12 @@ export const filterRows = (rows: readonly PromoRow[], text: string): PromoRow[] 
   const k = fold(text.trim());
   return rows.filter((r) => [r.sku, r.item_name, r.name, r.code].some((x) => fold(x).includes(k)));
 };
+
+/** Cách bổ sung: khách lẻ thì chọn khách; khách đã lưu thì mở hộp Sửa khách; khách vừa gõ, chưa lưu thì mở hộp Thêm khách. Hộp Sửa khách không đổi SĐT, và cửa hàng có thể tắt sửa khách: khi đó chỉ còn cách chọn khách khác. */
+export type NeedFix = 'pick' | 'edit' | 'add' | 'other' | 'off';
+export function needFix(fields: readonly CustomerField[], c: { chosen: boolean; locked: boolean; canEdit: boolean; isNew: boolean }): NeedFix {
+  if (c.locked) return 'off';
+  if (!c.chosen) return 'pick';
+  if (c.isNew) return 'add';
+  return c.canEdit && !fields.includes('phone') ? 'edit' : 'other';
+}
