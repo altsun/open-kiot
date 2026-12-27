@@ -8,7 +8,8 @@ export type { LineInput, LineResult, Totals, TaxRate } from './money.js';
 export { resolveUnitPrices } from './price-list.js';
 export type { UnitDef, PriceMap, ResolveInput } from './price-list.js';
 // [2026-12-15 01:55 PM Johnny Chu - Chu Hoàng Anh] P3-1 — báo giá + khớp thanh toán + nhu cầu kho của một đơn bán (thuần)
-export { quoteSale, unitPriceOf, sellPriceOf, counterPriceOf, normalizePhone, resolveBuyer, WALK_IN, settlePayments, stockNeeds, rateOfTaxCode, SaleRuleError } from './quote.js';
+export { quoteSale, unitPriceOf, normalizePhone, resolveBuyer, WALK_IN, settlePayments, stockNeeds, rateOfTaxCode, SaleRuleError } from './quote.js';
+export { sellPriceOf, counterPriceOf } from './sell-price.js';
 export type { SaleItem, QuoteLineInput, QuotedLine, Quote, PaymentInput, PaymentStatus, Settlement, Buyer } from './quote.js';
 // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — một người ghi theo cửa hàng (máy trạng thái cắt chuyển)
 export { CUTOVER_STATES, capabilitiesOf, checkTransition, allowedNext, isCutoverState } from './cutover.js';

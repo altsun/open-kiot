@@ -7,7 +7,7 @@ keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 7c56cf3c4a8d13b50ed526e78297f031b18d0b37
+commit: 6bde96ef5ec918f6ddc73ce5b11daa4f7ad9f557
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -45,7 +45,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R10 | Số lượng chỉ được lẻ, tối đa 3 chữ số, khi cửa hàng bật bán số lẻ (mặc định tắt) và đúng ĐVT đó được đánh dấu; còn lại chỉ số nguyên. Chỉ xét lúc báo giá và lập đơn mới: đơn đã lập vẫn trả, đổi, thu nợ được, gửi lại cùng khoá ra kết quả cũ | `apps/api/src/ban-hang/so-le.ts#assertQtyDecimals` · `db/migrations/0310_kiot_dvt_so_le.sql` |
 | R11 | Đổi ĐVT giữ số lượng đã gõ; đang lẻ mà ĐVT mới chỉ bán số nguyên thì làm tròn xuống, tối thiểu 1, và báo. Dòng đang lẻ vượt tồn thì kẹp xuống tới 3 chữ số lẻ, không hạ ĐVT | `packages/retail-kernel/src/so-le.ts#qtyForUnit` · `apps/web/src/model/sale/verify.ts#verifyCart` |
 | R12 | Hàng trong giỏ mất thuế suất hoặc mất giá thì ghi ngay ở dòng đó (chưa khai, 0 · chưa khai giá), nêu có bao nhiêu mã chưa khai thuế, và không thanh toán được | `apps/web/src/controller/sale/useUntaxed.ts#useUntaxed` · `apps/web/src/view/sale/LinesTable.tsx#LinesTable` |
-| R13 | Mặt hàng không gửi lên thuế mà chưa khai giá thì bán 0đ như một dòng thường, đã khai thì theo giá khai. Hàng gửi thuế chưa khai giá thì không bán; khai giá 0 thì quầy coi như chưa có giá và không thêm vào giỏ | `packages/retail-kernel/src/quote.ts#sellPriceOf` · `packages/retail-kernel/src/quote.ts#counterPriceOf` |
+| R13 | Mặt hàng không gửi lên thuế mà chưa khai giá thì bán 0đ như một dòng thường, đã khai thì theo giá khai. Hàng gửi thuế chưa khai giá thì không bán; khai giá 0 thì quầy coi như chưa có giá và không thêm vào giỏ | `packages/retail-kernel/src/sell-price.ts#sellPriceOf` · `packages/retail-kernel/src/sell-price.ts#counterPriceOf` |
 
 ## Ghi công
 

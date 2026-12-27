@@ -5,6 +5,7 @@
 import { DecimalError, SCALE, divRound, fromScaled, toScaled } from './decimal.js';
 import { priceLine, sumLines, type LineResult, type Totals } from './money.js';
 import { resolveUnitPrices, type PriceMap, type UnitDef } from './price-list.js';
+import { sellPriceOf } from './sell-price.js';
 
 /** Thông tin bán của một mặt hàng tại cửa hàng, do tầng CSDL nạp. */
 export interface SaleItem {
@@ -85,17 +86,6 @@ function toMoney(price: string): string {
 export function unitPriceOf(item: Pick<SaleItem, 'isMain' | 'units' | 'shopPrices' | 'companyPrices'>, unit: string): string | null {
   const price = resolveUnitPrices({ isMain: item.isMain, units: item.units, shop: item.shopPrices, company: item.companyPrices })[unit];
   return price === null || price === undefined ? null : toMoney(price);
-}
-
-// [2026-12-28 04:06 AM Johnny Chu - Chu Hoàng Anh] L1-KHONG-GIA — mã không gửi thuế không cần giá (open-pos@104b3075:react/src/features/cart/stockGuard.ts:13)
-/** Giá để lập dòng bán: mã không gửi thuế chưa khai giá thì 0đ; hàng gửi thuế chưa khai giá ⇒ null (không bán). */
-export function sellPriceOf(item: Pick<SaleItem, 'isMain' | 'units' | 'shopPrices' | 'companyPrices' | 'sendTax'>, unit: string): string | null {
-  return unitPriceOf(item, unit) ?? (item.sendTax === false && item.units.some((u) => u.unit === unit) ? fromScaled(0n, SCALE.money) : null);
-}
-/** Giá hiện ở quầy: như sellPriceOf, nhưng hàng gửi thuế khai giá 0 cũng coi là chưa có giá nên quầy không thêm vào giỏ. */
-export function counterPriceOf(item: Parameters<typeof sellPriceOf>[0], unit: string): string | null {
-  const price = sellPriceOf(item, unit);
-  return price !== null && item.sendTax !== false && toScaled(price, SCALE.money) <= 0n ? null : price;
 }
 
 const qtyOf = (l: QuoteLineInput): bigint => {
