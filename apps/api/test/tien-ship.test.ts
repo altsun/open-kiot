@@ -67,7 +67,9 @@ describe('L2-SHIP tiền ship thu hộ', () => {
 
   it('ca bán: tiền ship vào két và hình thức thu, đứng dòng riêng, không vào doanh thu; đơn chờ bị huỷ thì trả khách cả tiền ship và ca không tính', async () => {
     await k.ok(k.goi('tn', 'POST', '/kiot/ca/mo', { quay: Q, opening_cash: '500000' }));
+    const mat = async () => Number(((await k.ok(k.goi('ql', 'GET', '/kiot/bao-cao/tong-quan'))) as Row).by_method.find((m: Row) => m.method === 'TM').amount), truoc = await mat();
     await k.ok(ban([{ method: 'TM', amount: '130000' }], { ship_collect: '30000' }));
+    expect(await mat() - truoc).toBe(130000); // tổng quan: tiền thu theo hình thức gồm tiền ship, như ca
     const cho = await k.ok(ban([{ method: 'TM', amount: '50000' }, { method: 'QR', amount: '80000' }], { ship_collect: '30000', qr_wait: true })) as Row;
     expect([cho.sale_status, cho.paid_total, cho.qr.amount, cho.ship.amount]).toEqual(['awaiting_payment', '20000', '80000', '30000']);
     expect((await k.ok(k.goi('ql', 'POST', `/kiot/ban-hang/${cho.sale_id}/huy`, {})) as Row).refund_due).toBe('50000');
