@@ -33,6 +33,7 @@ describe('L4-BCB nội dung chính sách bán hàng', () => {
   });
   it('hạn: còn từ 3 ngày trở xuống là sắp hết; ngày cuối ghi hết hôm nay; không có ngày cuối là không thời hạn', () => {
     const e = (to: string | null) => expiryOf(to, '2026-12-28', w.t);
+    expect(e('2026-12-29').text).toBe('đến 29/12 · còn 1 ngày');
     expect([e('2027-01-01'), e('2026-12-31'), e('2026-12-28'), e(null)]).toEqual([{ text: 'đến 01/01 · còn 4 ngày', soon: false }, { text: 'đến 31/12 · còn 3 ngày', soon: true }, { text: 'đến 28/12 · hết hôm nay', soon: true }, { text: 'Không thời hạn', soon: false }]);
     const d = (from: string | null, to: string | null) => datesOf(p('percent', [], { from, to }), w.t);
     expect([d('2026-12-01', '2026-12-31'), d(null, '2026-12-31'), d('2026-12-01', null), d(null, null)]).toEqual(['01/12/2026 – 31/12/2026', '… – 31/12/2026', '01/12/2026 – không hạn', 'Không thời hạn']);

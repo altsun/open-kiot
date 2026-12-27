@@ -40,6 +40,7 @@ describe('L4-BCB sổ chăm sóc khách hàng', () => {
   it('tìm theo phiếu, hàng, khách trên cả khoảng; chia trang nối tiếp, tổng không đổi theo trang', async () => {
     const ma = async (q: string) => (await xem(`&q=${encodeURIComponent(q)}`)).total;
     expect([await ma(s1.sale_no), await ma(`Y${k.RUN}`), await ma('chị mai'), await ma('0955000021'), await ma('%')]).toEqual([2, 2, 2, 2, 0]);
+    await pgq("UPDATE kiot_sale SET partner_phone = '0911222333' WHERE tenant_id = $1 AND doc_ref = $2", [A, s2.sale_id], true); expect(await ma('0911222')).toBe(1); await pgq("UPDATE kiot_sale SET partner_phone = '' WHERE tenant_id = $1 AND doc_ref = $2", [A, s2.sale_id], true);
     const p1 = await xem('&page_size=2'), p2 = await xem('&page_size=2&page=2');
     expect([p1.items.length, p2.items.length, p2.total, p2.customers, p2.sums]).toEqual([2, 1, 3, 1, { qty: '12' }]);
     expect([...p1.items, ...p2.items]).toEqual((await xem()).items);
