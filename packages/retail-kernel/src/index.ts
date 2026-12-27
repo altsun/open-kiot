@@ -20,6 +20,8 @@ export type { CashCountLine, ShiftSale, ShiftNumbers, MethodAmount } from './shi
 export type { ProgramGift } from './returns.js';
 export { computeReturn, returnableLines, refundFor, splitRefund, daysSince, returnDeadline, requiredGiftReturns, ReturnRuleError } from './returns.js';
 export type { SoldLine, ReturnedSoFar, ReturnableLine, ReturnRequestLine, ReturnLineResult, ReturnResult, ReturnInput } from './returns.js';
+export { conditionsOf, otherShopBlock, sameReturnLines, sameTaxCode } from './return-gate.js';
+export type { ConditionLine, OtherShopCause, OtherShopInput, ReturnCondition } from './return-gate.js';
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
 export { FUND_ENTRY_TYPES, CASH_STEP, DEFAULT_ALERT_AMOUNT, DEFAULT_ALERT_DAYS, FundRuleError, isFundEntryType, checkFundEntry, fundRange, cashBook, fundStatus, TRANSFER_SHIFTS, DEFAULT_REASON, DEFAULT_RECV_REASON, transferShift, defaultTransferNote, checkCashTransfer } from './quy.js';
 export type { FundDirection, FundEntryType, ManualEntry, CashBookInput, CashBookRow, FundStatus, FundStatusCode } from './quy.js';
@@ -112,3 +114,4 @@ export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode
 // [2026-12-27 11:12 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE — vòng đời đơn online
 export { ONLINE_CANCEL_LABEL, ONLINE_FEEDBACK, ONLINE_MANUAL, ONLINE_STATUS_LABEL, onlineAcceptedCancel, onlineBotActions, onlineCancelKinds, onlineCode, onlineEditable, onlineMayGo, onlineOpen, onlineSaleSource, onlineStep } from './online.js';
 export type { OnlineBotAction, OnlineCancelKind, OnlineSide, OnlineStatus, OnlineStep, OnlineStepAction } from './online.js';
+export { QTY_DECIMALS, floorQty, isWholeQty, qtyDecimalsOf, qtyFits, qtyForUnit } from './so-le.js'; // L1-SO-LE

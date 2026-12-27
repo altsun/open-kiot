@@ -26,6 +26,7 @@ beforeAll(async () => {
   await gio(s1.sale_id, D1, '09:59'); await gio(s2.sale_id, D1, '00:10'); await gio(s3.sale_id, D1, '09:00');
   await ban('A', { lines: [dong(Y, '9')], payments: [{ method: 'QR', amount: '900000' }], qr_wait: true }); // chờ tiền
   const s5 = await ban('B', { lines: [dong(Y, '5')], payments: [{ method: 'TM', amount: '500000' }], source: 'HOTLINE' }); // chi nhánh khác, hôm nay khách trả ở CN1
+  for (const branch of ['CN1', 'CN2']) await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/tra-hang', { branch, tax_code: '0101243150', bad_kho: '', return_days: null, accept_other: true, reason: 'hai cửa hàng cùng mã số thuế' })); // L2-TRA-DUYET
   await k.ok(k.goi('ql', 'POST', '/kiot/tra-hang', { quay: `A${k.RUN}`, sale_no: s5.sale_no, refund_method: 'TM', reason: 'đổi ý', lines: [{ line_key: 'a', qty: '1' }] }));
   // đổi hàng hôm nay: trả 1 Y của đơn Zalo, mua 3 Y ⇒ đối trừ 100.000, thu 200.000
   await k.ok(k.goi('ql', 'POST', '/kiot/doi-hang', { quay: `A${k.RUN}`, return: { sale_no: s3.sale_no, reason: 'đổi mẫu', lines: [{ line_key: 'a', qty: '1' }] }, order: { lines: [dong(Y, '3', 'n')], payments: [{ method: 'TM', amount: '200000' }] } }));

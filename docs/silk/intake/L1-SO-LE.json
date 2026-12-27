@@ -1,0 +1,46 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-SO-LE",
+  "ref": "L1-SO-LE",
+  "target_branch": "main",
+  "base_sha": "d8f6f7a7e3504962472c7719c9fd3dc499b1387a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đơn vị bán số lẻ",
+      "status": "OK",
+      "ids": [
+        "retail.counter-item",
+        "retail.e-invoice",
+        "retail.line-money",
+        "retail.sale-receipt",
+        "retail.bank-transfer-match"
+      ],
+      "result_digest": "sha256:475f328c52fda7c949eea2f8797fc53ea0cc639218f3cf5dae755dc3dece6207",
+      "at": "2026-12-27T19:04:39.187Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đơn vị bán số lẻ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:04:39.187Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đơn vị bán số lẻ",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price",
+        "hoanganh8389/open-ketoan:sales.pos-line-money"
+      ],
+      "result_digest": "sha256:5c1d37f932fba61881ae7d2111268c429a81715ceaa0992f0f0a4a5c44e01f12",
+      "at": "2026-12-27T19:04:39.187Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

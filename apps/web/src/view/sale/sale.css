@@ -66,12 +66,14 @@
 .ks .ks-submit { height: 60px; font-size: var(--fs-lg); }
 .ks .ks-why { text-align: center; }
 .ks-problem, .ks-pending { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--destructive-soft); }
-.ks-problem b { color: var(--destructive); }
+.ks-problem b, .ks-clock { color: var(--destructive); }
+.ks-clock { margin: 0; }
 .ks-problem p, .ks-pending p { margin: var(--space-1) 0; }
 .ks-problem code { display: block; color: var(--muted-foreground); font-size: var(--fs-xs); }
 .ks-pending { background: var(--primary-soft); }
 .ks-pending[data-unsure] { background: var(--warning-soft); }
 .ks-pending span { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.ks-missing { color: var(--danger); font-style: normal; font-weight: 600; }
 .ks-warn { margin: var(--space-2) 0 0; color: var(--warning); font-size: var(--fs-sm); font-weight: 600; }
 .ks-swap { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
 .ks-swap p { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0; }

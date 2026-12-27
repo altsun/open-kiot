@@ -40,6 +40,8 @@ import { notificationListAction, notificationReadAction } from './cua-hang/thong
 import { counterLimitAction, counterUserSetAction, counterUsersAction } from './cua-hang/nguoi-quay.js';
 // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — trả hàng
 import { returnCreateAction, returnPrepareAction } from './actions/tra-hang.js';
+import { returnRequestCreateAction, returnRequestDecideAction, returnRequestListAction } from './tra-hang/yeu-cau-actions.js';
+import { returnRuleListAction, returnRuleSetAction } from './tra-hang/luat-actions.js';
 import { returnGetAction, returnListAction } from './actions/phieu-tra-doc.js';
 // [2026-12-27 11:41 AM Johnny Chu - Chu Hoàng Anh] L2-DH — đổi hàng
 import { exchangeCreateAction } from './actions/doi-hang.js';
@@ -98,6 +100,7 @@ import { einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceR
 import { einvoiceEmailAction, einvoicePdfAction } from './hoa-don/giay.js'; // P5-HDDT-GK
 import { taxpayerLookupAction } from './hoa-don/tra-mst.js';
 import { bookCloseListAction, bookCloseSetAction } from './khoa-so/actions.js'; // P5-KSO
+import { decimalQtyGetAction, decimalQtySetAction } from './ban-hang/so-le.js'; // L1-SO-LE
 import { under24ListAction, under24SetAction } from './hoa-don/duoi-24.js'; // P5-HDDT-24
 import { einvoiceAmendAction, einvoiceAttachAction, einvoiceLookupAction } from './hoa-don/sua-so.js';
 
@@ -129,6 +132,7 @@ export const KiotModule = {
       saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, salePrintedAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, activityReportAction, activityTrackAction, shopInfoGetAction, shopInfoSetAction, themeSetAction, accentSetAction, themeReportAction, counterUsersAction, counterUserSetAction, counterLimitAction, // ca, mã phiếu, khung giờ, đơn tối thiểu, nhật ký, thông tin in, giao diện
   notificationListAction, notificationReadAction,
+      returnRequestCreateAction, returnRequestDecideAction, returnRequestListAction, returnRuleListAction, returnRuleSetAction, // [2026-12-28 12:11 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET — duyệt trả, luật nhận trả
       returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, customerLookupAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, paymentFixAction, // khách tại quầy
       ledgerSaleListAction, ledgerSaleGetAction, // phiếu bán kế toán lập (chỉ xem)
@@ -148,6 +152,7 @@ export const KiotModule = {
       tonLoAction, sapHetHanAction, // lô và hạn dùng
       einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, under24ListAction, under24SetAction, bookCloseListAction, bookCloseSetAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
+      decimalQtyGetAction, decimalQtySetAction, // bán số lượng lẻ
       tonCungVungAction, // tồn chi nhánh cùng vùng
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(TaiKhoanThu.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), ...Object.values(NhomChienLuoc.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],

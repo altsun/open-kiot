@@ -259,7 +259,13 @@
     },
     {
       "key": "kiot:tra-hang-duyet",
-      "label": "Duyệt trả hàng quá hạn",
+      "label": "Duyệt trả hàng quá hạn, trả đơn của cửa hàng khác",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:tra-hang-hoa-don",
+      "label": "Trả / đổi hàng của đơn đã lên hoá đơn có mã số thuế (kế toán)",
       "risk": "high",
       "module": "kiot"
     },

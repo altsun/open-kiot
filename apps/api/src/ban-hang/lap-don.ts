@@ -21,6 +21,7 @@ import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js
 import { assertVouchers, brandPayments, ledgerMethodOf, phoneOf, planVouchers, recordVouchers, saleVouchers, VOUCHER_METHOD, withDiscounts, type ShopPlan } from '../voucher/tren-don.js';
 import { sourceOfSale } from './nguon-ban.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
+import { assertQtyDecimals } from './so-le.js';
 import { nextSaleNo } from '../ma-phieu/cap-so.js';
 import { claimOnline, finishOnline } from '../don-online/noi-don.js';
 import { assertSaleWindow } from '../khung-gio/luat.js';
@@ -38,6 +39,7 @@ export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ qua
   // [2026-12-26 11:45 PM Johnny Chu - Chu Hoàng Anh] SR-K3 — chỉ người được gán đứng quầy (khi quầy có danh sách)
   await assertCounterStaff(tx, ctx.tenant.id, quay.code, ctx.actor.id);
   const items = await loadItems(tx, ctx.tenant.id, input.lines.map((l) => l.item_id), quay.kho);
+  await assertQtyDecimals(tx, ctx.tenant.id, input.lines, items); // L1-SO-LE
   const lines: QuoteLineInput[] = input.lines.map((l) => ({ lineKey: l.line_key, itemId: l.item_id, unit: l.unit, qty: l.qty, discountGross: l.discount_gross, isGift: l.is_gift, zBill: l.bill_z }));
   try {
     const quote = quoteSale(lines, items);
