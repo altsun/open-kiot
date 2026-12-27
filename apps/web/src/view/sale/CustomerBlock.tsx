@@ -9,6 +9,7 @@ import { isLocked } from '../../model/sale/cart';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, type Fmt } from '../../model/sale/money';
 import { CUSTOMERS_HASH, customersHash, ORDERS_HASH } from '../../model/route';
+import { PointsLine } from './PointsPanel';
 import { CustomerSheet } from '../customers/CustomerSheet';
 
 export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
@@ -60,6 +61,7 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
           <Btn size="sm" title={t(c ? 'cb_shop_of' : 'cb_shop_all')} onClick={history}>{t('cb_shop')}</Btn>
           {care.owed ? <Btn size="sm" tone="danger" title={t('cb_owes_hint')} onClick={history}>{t('cb_owes', { amount: showMoney(care.owed, f) })}</Btn> : null}
         </div>
+        <PointsLine s={s} t={t} f={f} />
       </div>
       <div className="ks-customer-info">
         {field(t('customer_code'), c ? c.code ?? (c.saved ? c.phone : t('customer_is_new')) : t('customer_walk_code'))}

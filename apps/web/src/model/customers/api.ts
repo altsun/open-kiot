@@ -2,6 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 01:42 PM Johnny Chu - Chu Hoàng Anh] L1-KH2 — hợp đồng khách tại quầy: kiot.customer.search / check / orders. Số đơn, tổng chi, ghi nợ do máy chủ cộng.
 import type { KeyedCall } from '../http';
+import type { PointAccount } from '../sale/points';
 
 export interface Customer { code: string; name: string; phone: string; address: string; tax_code: string; email: string; /** false = mới có trong đơn đã bán, chưa vào danh mục. */ in_catalog: boolean;
   order_count: number; total_spent: string; credit_sold: string; last_order_at: string | null }
@@ -25,6 +26,8 @@ export const customersApi = (call: KeyedCall) => ({
   update: (code: string, info: CustomerInfo, key: string): Promise<Customer> => call('kiot.customer.update', { code, ...info }, { key, timeoutMs: WRITE_MS }),
   /** Tổng khách còn nợ trên các đơn của Kiot. */
   debt: async (code: string): Promise<string> => ((await call('kiot.customer.debt', { code }, READ)) as { remaining: string }).remaining,
+  /** Sổ điểm, hạng và voucher đổi điểm còn dùng được. */
+  points: (code: string): Promise<PointAccount> => call('kiot.customer.points', { code }, READ),
   orders: (code: string, page = 1, size = HISTORY_PAGE): Promise<CustomerOrders> => call('kiot.customer.orders', { code, page, page_size: size }, READ),
 });
 export type CustomersApi = ReturnType<typeof customersApi>;

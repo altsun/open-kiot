@@ -254,6 +254,13 @@
 .ks-sub small { display: inline; }
 .ks .ks-order-promo { color: var(--success); }
 .ks-order-note { white-space: pre-wrap; overflow-wrap: anywhere; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+/* L1-DIEM: điểm thành viên */
+.ks-points p > span { min-width: 0; }
+.ks-points small, .ks-points-line { font-size: var(--fs-sm); }
+.ks-points-line { margin: 0; }
+.ks-good { color: var(--success, var(--primary)); }
+.ks-promo li[data-off] { opacity: .6; }
+.ks-promo li label > span { flex: 1; }
 /* [2026-12-27 05:29 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — hộp hoá đơn điện tử */
 .ks-ei-buyer { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
 .ks-ei-buyer label { display: grid; gap: var(--space-1); font-weight: 600; }
