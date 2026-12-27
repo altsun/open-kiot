@@ -4,7 +4,7 @@
 //   kiot_stock_balance của (kho, mặt hàng): khoá đó nối đuôi các phiếu nên hai phiếu không cùng lấy một lô. Mặt hàng chưa từng có lô thì không ghi gì.
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import { checkLotCount, fillLots, lotCountDiff, pickLots, type CountedLot, type LotOnHand, type LotQty } from '@open-kiot/retail-kernel';
+import { checkLotCount, fillLots, lotCountDiff, pickLots, type ChosenLot, type CountedLot, type LotOnHand, type LotQty } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { khoLedger } from '../chuyen-kho/nap.js';
 
@@ -15,9 +15,10 @@ export async function phanLo(tx: Tx, t: string, p: PhanLo): Promise<void> {
   const { rows } = await sql<Move>`SELECT m.id::text, m.item_id, m.kho, m.qty_base::text AS qty, m.source_line_key AS key FROM kiot_stock_move m
     WHERE m.tenant_id = ${t}::bigint AND m.source_doc_ref = ${p.ref} AND m.reason = ${p.reason} AND (${p.keys ? [...p.keys] : null}::text[] IS NULL OR m.source_line_key = ANY(${p.keys ? [...p.keys] : null}::text[]))
       AND EXISTS (SELECT 1 FROM kiot_lot l WHERE l.tenant_id = m.tenant_id AND l.item_id = m.item_id) ORDER BY m.id`.execute(tx);
-  for (const m of rows) {
-    const goc = await loGoc(tx, t, p, m), ra = m.qty.startsWith('-');
-    const phan = ra ? pickLots(m.qty.slice(1), await tonLo(tx, t, m.kho, m.item_id), { origin: goc, ...(p.saleDate ? { saleDate: p.saleDate } : {}) }) : fillLots(m.qty, goc);
+  const chon = await loChon(tx, t, p); // dòng đã chọn lô lấy trước, để dòng tự động cùng mặt hàng không lấy mất lô đó
+  for (const m of [...rows.filter((r) => chon.has(r.key)), ...rows.filter((r) => !chon.has(r.key))]) {
+    const lo = chon.get(m.key), goc = lo ? [] : await loGoc(tx, t, p, m), ra = m.qty.startsWith('-');
+    const phan = ra ? pickLots(m.qty.slice(1), await tonLo(tx, t, m.kho, m.item_id), { origin: goc, ...(p.saleDate ? { saleDate: p.saleDate } : {}), ...(lo ? { chosen: lo } : {}) }) : fillLots(m.qty, goc);
     for (const x of phan) {
       await sql`INSERT INTO kiot_lot_move (tenant_id, move_id, lot_id, item_id, kho, qty_base, how, doc_ref, created_by)
         SELECT tenant_id, id, ${x.lotId}::bigint, item_id, kho, sign(qty_base) * ${x.qty}::numeric, ${x.how}, source_doc_ref, created_by FROM kiot_stock_move WHERE id = ${m.id}::bigint`.execute(tx);
@@ -25,9 +26,17 @@ export async function phanLo(tx: Tx, t: string, p: PhanLo): Promise<void> {
   }
 }
 
+/** [2026-12-27 03:37 PM Johnny Chu - Chu Hoàng Anh] L4-LO-CHON — lô người lập chọn trên dòng phiếu chuyển kho; chỉ dùng lúc xuất, các bước sau theo lô đã xuất. */
+async function loChon(tx: Tx, t: string, p: PhanLo): Promise<Map<string, ChosenLot>> {
+  if (p.reason !== 'transfer_out') return new Map();
+  const { rows } = await sql<ChosenLot & { k: string }>`SELECT d.line_key AS k, d.lot_no AS "lotNo", to_char(d.exp_date, 'YYYY-MM-DD') AS "expDate" FROM kiot_chuyen_kho c JOIN kiot_chuyen_kho_dong d ON d.tenant_id = c.tenant_id AND d.transfer_id = c.id
+    WHERE c.tenant_id = ${t}::bigint AND c.transfer_ref = ${p.ref} AND d.lot_no <> ''`.execute(tx);
+  return new Map(rows.map((r) => [r.k, { lotNo: r.lotNo, expDate: r.expDate }]));
+}
+
 /** Tồn từng lô còn hàng của một mặt hàng ở một kho. */
 export async function tonLo(tx: Tx, t: string, kho: string, item: string): Promise<LotOnHand[]> {
-  return (await sql<LotOnHand>`SELECT l.id::text AS "lotId", to_char(l.exp_date, 'YYYY-MM-DD') AS "expDate", to_char(l.first_date, 'YYYY-MM-DD') AS "firstDate", sum(m.qty_base)::text AS qty
+  return (await sql<LotOnHand>`SELECT l.id::text AS "lotId", l.lot_no AS "lotNo", to_char(l.exp_date, 'YYYY-MM-DD') AS "expDate", to_char(l.first_date, 'YYYY-MM-DD') AS "firstDate", sum(m.qty_base)::text AS qty
     FROM kiot_lot_move m JOIN kiot_lot l ON l.id = m.lot_id WHERE m.tenant_id = ${t}::bigint AND m.kho = ${kho} AND m.item_id = ${item} GROUP BY l.id HAVING sum(m.qty_base) > 0`.execute(tx)).rows;
 }
 

@@ -124,10 +124,13 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 - `apps/api/src/ke-toan/ban-ke-tiep.ts`
 - Nguồn luật phiếu chuyển tiền: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-transfer-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/quy/ketoanQuy.ts`
 - Nguồn luật ở hệ cũ: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-fund-service.php`
+- Nguồn luật thu nợ vào quỹ: `hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-order.php` (dòng 6677–6698, phiếu thu loại 7), `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-fund-service.php` (dòng 556–610)
 - Tham khảo, chưa có trong thư viện (declared): `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.internal-transfer.silk.md` (tiền rời két đi ngân hàng / chi nhánh khác), `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.one-collection-one-entry.silk.md` (một lần thu ghi một lần)
 
 ## Khác hệ cũ
 
+- OpenPOS chia một phiếu thu thì phần mới mang ngày sửa; Kiot giữ ngày thu gốc cho mọi phần, để sổ quỹ khớp ca đã nhận khoản đó.
+- Như OpenPOS, tiền mặt của đơn còn chờ QR đã có trong sổ quỹ; ca bán thì chưa tính đơn đó, nên trong lúc chờ sổ quỹ cao hơn két phải có của ca đúng bằng số này.
 - OpenPOS một site một sổ; Kiot một chi nhánh một sổ. Cửa hàng một chi nhánh cho cùng số: `apps/api/test/quy-mot-cua-hang.test.ts`.
 - R08 phần "một người ghi" là luật mới của Kiot (`docs/adr/ADR-0010-chuyen-doi-tung-shop.md`), không có ở OpenPOS.
 - Hai đường của OpenPOS khác nhau: máy chủ cũ không cộng tiền nhận vào quỹ, đường React nối Kế toán có cộng (`transferIn`). Kiot theo đường React.

@@ -40,8 +40,8 @@ describe('L2-TNO thu nợ', () => {
     expect([r.collected, r.debt.remaining, r.debt.orders.map((o: Row) => [o.sale_no, o.collected, o.remaining])]).toEqual(['400000', '300000', [[s2.sale_no, '200000', '300000']]]);
     const d1 = await don(s1);
     expect(d1).toMatchObject({ debt: '200000', debt_collected: '200000', debt_remaining: '0', paid_total: '100000', payments: [{ method: 'TM', amount: '100000' }] });
-    expect(d1.collections).toEqual([{ receipt_no: r.receipts[0].receipt_no, method: 'TM', amount: '150000', reference: '', note: 'trả bớt', quay: Q, created_by_name: 'tn', created_at: expect.any(String) },
-      { receipt_no: r.receipts[1].receipt_no, method: 'CK', amount: '50000', reference: 'FT01', note: 'trả bớt', quay: Q, created_by_name: 'tn', created_at: expect.any(String) }]);
+    expect(d1.collections).toEqual([{ receipt_no: r.receipts[0].receipt_no, origin_id: expect.any(String), method: 'TM', amount: '150000', reference: '', note: 'trả bớt', quay: Q, created_by_name: 'tn', created_at: expect.any(String) },
+      { receipt_no: r.receipts[1].receipt_no, origin_id: expect.any(String), method: 'CK', amount: '50000', reference: 'FT01', note: 'trả bớt', quay: Q, created_by_name: 'tn', created_at: expect.any(String) }]);
     const l = await k.ok(k.goi('ql', 'GET', `/kiot/ban-hang?quay=${Q}&q=${s2.sale_no}`));
     expect(l.items[0]).toMatchObject({ debt: '500000', debt_collected: '200000', debt_remaining: '300000' });
     const lich = await k.ok(k.goi('tn', 'GET', `/kiot/khach/${BA}/don`));

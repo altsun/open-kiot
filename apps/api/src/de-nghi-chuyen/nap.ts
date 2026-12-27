@@ -7,9 +7,10 @@ import { REQUEST_STATUS_LABEL, type RequestStatus } from '@open-kiot/retail-kern
 import type { Tx } from '../ban-hang/nap.js';
 import { qty, sumQty, type Dau } from '../chuyen-kho/nap.js';
 import { khoBan } from '../dinh-muc/nap.js';
+import { boLoTrong, type LoDong } from '../ton-kho/lo-dong.js';
 
 export const LY_DO = [{ code: 'XCKho', label: 'Xuất chuyển kho' }] as const;
-export interface DongDN { line_key: string; item_id: string; sku: string; name: string; unit: string; qty_base: string; stock_at: string; note: string }
+export interface DongDN extends LoDong { line_key: string; item_id: string; sku: string; name: string; unit: string; qty_base: string; stock_at: string; note: string }
 export interface DeNghi {
   id: string; request_ref: string; request_no: string; version: number; doc_date: string; from_branch: string; from_kho: string; to_branch: string | null; to_kho: string; status: RequestStatus; partner_code: string; partner_name: string;
   reason_code: string; note: string; close_reason: string; created_by: string; created_by_name: string; decided_by: string | null; transfer_ref: string | null; transfer_no: string | null; transfer_status: string | null; lines: DongDN[];
@@ -30,8 +31,8 @@ export async function loadDeNghi(tx: Tx, t: string, ref: string, lock = false): 
     FROM kiot_de_nghi_chuyen d LEFT JOIN kiot_chuyen_kho c ON c.tenant_id = d.tenant_id AND c.transfer_ref = d.transfer_ref
     WHERE d.tenant_id = ${t}::bigint AND d.request_ref = ${ref} ${lock ? sql`FOR UPDATE OF d` : sql``}`.execute(tx)).rows[0];
   if (!h) throw Errors.notFound(`đề nghị điều chuyển ${ref}`);
-  const l = await sql<DongDN>`SELECT line_key, item_id, sku, name, unit, qty_base::text, stock_at::text, note FROM kiot_de_nghi_chuyen_dong WHERE tenant_id = ${t}::bigint AND request_id = ${h.id}::bigint ORDER BY pos`.execute(tx);
-  return { ...h, lines: l.rows.map((x) => ({ ...x, qty_base: qty(x.qty_base), stock_at: qty(x.stock_at) })) };
+  const l = await sql<DongDN>`SELECT line_key, item_id, sku, name, unit, qty_base::text, stock_at::text, note, lot_no, to_char(exp_date, 'YYYY-MM-DD') AS exp_date FROM kiot_de_nghi_chuyen_dong WHERE tenant_id = ${t}::bigint AND request_id = ${h.id}::bigint ORDER BY pos`.execute(tx);
+  return { ...h, lines: l.rows.map((x) => ({ ...boLoTrong(x), qty_base: qty(x.qty_base), stock_at: qty(x.stock_at) })) };
 }
 /** Tồn lúc lập chỉ trả cho người làm việc ở chi nhánh gửi. Mở xem được từ một trong hai phía. */
 export function xemDeNghi(p: DeNghi, scope: readonly string[] | null) {
@@ -43,8 +44,8 @@ export function xemDeNghi(p: DeNghi, scope: readonly string[] | null) {
 
 export interface DauDN { to: Dau; partner_code: string; partner_name: string; reason_code: string; note: string }
 async function ghiDong(tx: Tx, t: string, id: string, lines: readonly DongDN[]) {
-  for (const [pos, l] of lines.entries()) await sql`INSERT INTO kiot_de_nghi_chuyen_dong (tenant_id, request_id, line_key, pos, item_id, sku, name, unit, qty_base, stock_at, note)
-    VALUES (${t}::bigint, ${id}::bigint, ${l.line_key}, ${pos}, ${l.item_id}, ${l.sku}, ${l.name}, ${l.unit}, ${l.qty_base}::numeric, ${l.stock_at}::numeric, ${l.note})`.execute(tx);
+  for (const [pos, l] of lines.entries()) await sql`INSERT INTO kiot_de_nghi_chuyen_dong (tenant_id, request_id, line_key, pos, item_id, sku, name, unit, qty_base, stock_at, note, lot_no, exp_date)
+    VALUES (${t}::bigint, ${id}::bigint, ${l.line_key}, ${pos}, ${l.item_id}, ${l.sku}, ${l.name}, ${l.unit}, ${l.qty_base}::numeric, ${l.stock_at}::numeric, ${l.note}, ${l.lot_no ?? ''}, ${l.exp_date ?? null}::date)`.execute(tx);
 }
 export async function chenDeNghi(tx: Tx, t: string, by: { id: string; name: string }, h: DauDN & { ref: string; no: string; date: string; from: Dau }, lines: readonly DongDN[]) {
   const { rows } = await sql<{ id: string }>`INSERT INTO kiot_de_nghi_chuyen (tenant_id, request_ref, request_no, doc_date, from_branch, from_kho, to_branch, to_kho, status, partner_code, partner_name, reason_code, note, created_by, created_by_name)
