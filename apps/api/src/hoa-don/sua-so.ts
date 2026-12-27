@@ -10,7 +10,7 @@ import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { saleBranch } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
 import { einvoiceOut, ended, lockSale, SALE, show } from './actions.js';
-import { amend, numberTaken, queueSearch, saveDraft, writeLog } from './ghi.js';
+import { amend, numberHolder, queueSearch, saveDraft, writeLog } from './ghi.js';
 import { defaultProvider } from './nha-cung-cap.js';
 import { allZ, issuerOf, review, totalsOf } from './xem-truoc.js';
 
@@ -66,7 +66,8 @@ export const einvoiceAmendAction = defineAction({
     const to = i.invoice_no ?? row.invoice_no, today = (await sql<{ d: string }>`SELECT to_char(now() AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS d`.execute(tx)).rows[0]!.d, date = i.invoice_date ?? row.invoice_date ?? today;
     if (!to) throw no('EINVOICE_NO_NUMBER', 'Hoá đơn chưa có số: nhập số trước');
     if (date > today) throw Errors.validation('Ngày hoá đơn sau hôm nay', { code: 'DATE_FUTURE', field: 'invoice_date' });
-    if (await numberTaken(tx, t, to, row.id)) throw no('INVOICE_NO_USED', `Hoá đơn ${to} đã gắn với chứng từ khác`);
+    const holder = await numberHolder(tx, t, to, row.id);
+    if (holder) throw no('INVOICE_NO_USED', `Hoá đơn ${to} đang ghi ở chứng từ ${holder}`);
     // số tự ghi cho hoá đơn chưa có số thì còn phải gửi cơ quan thuế; hoá đơn thay thế đã lập xong ở nhà cung cấp; chỉ sửa ngày thì trạng thái giữ nguyên
     const state = row.state === 'issue_error' ? 'issued' : i.invoice_no !== undefined && to !== row.invoice_no ? 'done' : (row.state as 'done' | 'cqt_error');
     await amend(tx, row.id, { no: to, date, state });

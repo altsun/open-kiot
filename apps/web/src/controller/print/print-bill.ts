@@ -20,7 +20,8 @@ export function waitLogos(imgs: readonly HTMLImageElement[], ms = LOGO_WAIT_MS):
     .then(() => { for (const img of imgs) if (!img.complete || img.naturalWidth === 0) img.style.display = 'none'; });
 }
 
-export function printBill(model: BillModel | BillModel[]): void {
+// [2026-12-27 09:32 PM Johnny Chu - Chu Hoàng Anh] P5-TC — trả promise để nơi gọi biết in hỏng cả khi phải chờ logo; phiếu không có logo in ngay trong lượt bấm như trước.
+export async function printBill(model: BillModel | BillModel[]): Promise<void> {
   const back = document.activeElement;
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
@@ -38,8 +39,9 @@ export function printBill(model: BillModel | BillModel[]): void {
   const cleanup = () => { if (!frame.isConnected) return; frame.remove(); if (back instanceof HTMLElement && back.isConnected) back.focus(); };
   win.addEventListener('afterprint', cleanup, { once: true });
   setTimeout(cleanup, CLEANUP_MS); // trình duyệt không báo khi người dùng huỷ hộp in
-  tracker.push('order_print'); // P5-NK
-  const go = () => { measure(); win.focus(); win.print(); };
-  if (logos.every((i) => i.complete && i.naturalWidth > 0)) go();
-  else void waitLogos(logos).then(go); // P5-TC
+  try {
+    if (!logos.every((i) => i.complete && i.naturalWidth > 0)) await waitLogos(logos); // P5-TC
+    measure(); win.focus(); win.print();
+  } catch (e) { cleanup(); throw e; }
+  tracker.push('order_print'); // P5-NK — in hỏng thì không tính
 }

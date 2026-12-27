@@ -7,10 +7,14 @@ import { shopInfoApi, type ShopInfo } from '../../model/print/shop';
 
 let now: ShopInfo | null = null;
 const listeners = new Set<() => void>();
-const set = (v: ShopInfo | null) => { now = v; for (const l of listeners) l(); };
+const show = (v: ShopInfo | null) => { now = v; for (const l of listeners) l(); };
+// [2026-12-27 09:13 PM Johnny Chu - Chu Hoàng Anh] P5-TC — đăng xuất rồi vào cửa hàng khác khi lượt đọc trước chưa xong: chỉ lượt mới nhất được ghi
+let turn = 0;
 export const shopInfo = {
-  set,
+  /** Bản vừa lưu là mới nhất: lượt đọc còn dở trước đó không được đè lên. */
+  set(v: ShopInfo | null) { turn++; show(v); },
+  now: () => now,
   /** Người khác đăng nhập có thể thuộc cửa hàng khác: bỏ bản cũ trước khi đọc. */
-  load(call: KeyedCall) { set(null); void shopInfoApi(call).get().then(set, () => { /* nuot-loi: phiếu vẫn in được, chỉ thiếu địa chỉ và số điện thoại */ }); },
+  load(call: KeyedCall) { const mine = ++turn; show(null); void shopInfoApi(call).get().then((v) => { if (mine === turn) show(v); }, () => { /* nuot-loi: phiếu vẫn in được, chỉ thiếu địa chỉ và số điện thoại */ }); },
 };
 export const useShopInfo = (): ShopInfo | null => useSyncExternalStore((l) => { listeners.add(l); return () => { listeners.delete(l); }; }, () => now, () => null);

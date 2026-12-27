@@ -15,6 +15,7 @@ import { cashierError } from '../../model/sale/errors';
 import { showMoney, showQty, sign, sum, sumQty, type Fmt } from '../../model/sale/money';
 import { unpaidOf } from '../../model/sale/qr';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { PrintNotice } from '../print/PrintNotice';
 import { OrderSheet } from './OrderSheet';
 import { QrSheet } from './QrSheet';
 
@@ -28,7 +29,7 @@ export function OrdersPage({ call, identity, hash, onSignedOut }: CounterPagePro
         : <OrderSheet o={o} onClose={() => { location.hash = ORDERS_HASH; }} t={t} f={f} />}>
       {() => (
         <main className="ks-orders">
-          <DataGridStyles /><FilterKitStyles />
+          <DataGridStyles /><FilterKitStyles /><PrintNotice t={t} />
           <div className="ks-filters">
             <DateRange from={o.range.from} to={o.range.to} remember={false} onChange={o.setRange} />
             <label className="bz-field">{t('o_state')}<select value={o.state} onChange={(e) => o.setState(e.target.value as OrderState | '')}><option value="">{t('o_status_all')}</option>{ORDER_STATES.map((x) => <option key={x} value={x}>{t(`state.${x}`)}</option>)}</select></label>

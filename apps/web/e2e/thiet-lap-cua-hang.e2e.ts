@@ -72,3 +72,32 @@ test('logo không tải được thì bill vẫn in, không có ảnh; người 
   await expect.poll(() => printed.length).toBe(1);
   expect(printed[0]!.text.toUpperCase()).toContain('SỮA MẪU'); // bill in tên cửa hàng chữ hoa
 });
+
+test('bill có logo mà máy in lỗi sau khi logo về: vẫn báo đúng số đơn, bấm In lại thì in và hết báo', async ({ page }) => {
+  const printed = await spyPrint(page);
+  await page.addInitScript(() => {
+    const that = window.print;
+    window.print = function print(this: Window) { const t = window.top as unknown as { hongIn?: number }; if (t.hongIn) { t.hongIn--; throw new Error('may in'); } that.call(this ?? window); };
+  });
+  let send = () => {};
+  const held = new Promise<void>((r) => { send = r; });
+  await page.route(LOGO, async (r) => { await held; await r.fulfill({ contentType: 'image/png', body: PNG }); });
+  await open(page, 'QUYA');
+  await page.evaluate(() => { (window as unknown as { hongIn: number }).hongIn = 1; });
+  await scan(page, HANG.ao.barcode);
+  await page.keyboard.press('F7');
+  await confirm(page).click();
+  await expect(receipt(page)).toBeVisible();
+  await page.keyboard.press('p');
+  await expect(page.locator('iframe[data-bill]')).toHaveCount(1); // đang chờ logo
+  await page.keyboard.press('Enter');
+  await expect(receipt(page)).toHaveCount(0);
+  send();
+  const loi = page.getByRole('alert').filter({ hasText: 'Chưa in được bill của đơn' });
+  await expect(loi).toBeVisible();
+  await expect(page.locator('iframe[data-bill]')).toHaveCount(0);
+  expect(printed).toHaveLength(0);
+  await loi.getByRole('button', { name: 'In lại bill' }).click();
+  await expect.poll(() => printed.length).toBe(1);
+  await expect(loi).toHaveCount(0);
+});

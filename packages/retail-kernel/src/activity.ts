@@ -10,8 +10,9 @@ export interface DayActivity { date: string; orders: number; events: number; fir
 const ratio = (n: number, d: number) => Number(divRound(BigInt(Math.trunc(n)), BigInt(d)));
 const VN = 7 * 3600;
 const local = (at: number) => new Date((at + VN) * 1000).toISOString();
-export const vnDate = (at: number): string => local(at).slice(0, 10);
-const hourOf = (at: number) => Number(local(at).slice(11, 13));
+let day = -1, dayText = ''; // thao tác liền nhau thường cùng ngày: khỏi dựng lại chữ
+export const vnDate = (at: number): string => { const d = Math.floor((at + VN) / 86_400); if (d !== day) { day = d; dayText = local(at).slice(0, 10); } return dayText; };
+const hourOf = (at: number) => Math.floor((at + VN) / 3600) % 24;
 const clock = (at: number) => local(at).slice(11, 16);
 
 /** Gom thao tác thành phiên: nghỉ quá 30 phút là phiên mới, mỗi phiên tính ít nhất 5 phút. */
@@ -40,33 +41,47 @@ const minutesByDay = (events: readonly Pick<ActivityEvent, 'at'>[]) => {
   return days;
 };
 
-export function summarizeActivity(events: readonly Pick<ActivityEvent, 'at' | 'order'>[], days: readonly string[]) {
-  const by_hour = Array.from({ length: 24 }, (_, hour) => ({ hour, events: 0, orders: 0 })), marks = minutesByDay(events), orders = new Map<string, number>();
-  let last = 0, count = 0;
-  for (const e of events) {
-    const h = by_hour[hourOf(e.at)]!;
-    h.events++;
-    if (e.order) { h.orders++; count++; last = Math.max(last, e.at); orders.set(vnDate(e.at), (orders.get(vnDate(e.at)) ?? 0) + 1); }
+// [2026-12-27 09:17 PM Johnny Chu - Chu Hoàng Anh] P5-NK — số liệu tính từ phần đã gộp theo ngày và giờ: cộng nhiều ngày lại mà không phải giữ từng thao tác
+/** Một giờ của một ngày: at là giây; last_order = 0 khi không có đơn. */
+export interface HourBucket { date: string; hour: number; events: number; orders: number; first: number; last: number; last_order: number }
+export function summarizeBuckets(buckets: readonly HourBucket[], minutesOf: ReadonlyMap<string, number>, days: readonly string[]) {
+  const by_hour = Array.from({ length: 24 }, (_, hour) => ({ hour, events: 0, orders: 0 })), by = new Map<string, HourBucket[]>();
+  let last = 0, orders = 0, events = 0;
+  for (const b of buckets) {
+    const h = by_hour[b.hour]!, l = by.get(b.date);
+    h.events += b.events; h.orders += b.orders; events += b.events; orders += b.orders; last = Math.max(last, b.last_order);
+    if (l) l.push(b); else by.set(b.date, [b]);
   }
   const by_day = days.map((date): DayActivity => {
-    const t = (marks.get(date) ?? []).sort((a, b) => a - b);
-    return { date, orders: orders.get(date) ?? 0, events: t.length, first_at: t.length ? clock(t[0]!) : '', last_at: t.length ? clock(t.at(-1)!) : '', minutes: sessionMinutes(t), hours_active: new Set(t.map(hourOf)).size };
+    const l = by.get(date) ?? [], sum = (k: 'events' | 'orders') => l.reduce((t, x) => t + x[k], 0);
+    return { date, orders: sum('orders'), events: sum('events'), first_at: l.length ? clock(Math.min(...l.map((x) => x.first))) : '', last_at: l.length ? clock(Math.max(...l.map((x) => x.last))) : '', minutes: minutesOf.get(date) ?? 0, hours_active: l.length };
   });
-  const peak = by_hour.reduce((a, b) => (b.orders > a.orders ? b : a)), minutes = by_day.reduce((t, d) => t + d.minutes, 0);
+  const peak = by_hour.reduce((x, y) => (y.orders > x.orders ? y : x)), minutes = by_day.reduce((t, d) => t + d.minutes, 0);
   const total = ACTIVITY.shiftEnd - ACTIVITY.shiftStart + 1, covered = by_hour.filter((h) => h.hour >= ACTIVITY.shiftStart && h.hour <= ACTIVITY.shiftEnd && h.events > 0).length;
-  return { orders: count, events: events.length, last_order_at: last || null, peak_hour: peak.orders > 0 ? peak.hour : null, minutes, hours: ratio(minutes, 6) / 10,
+  return { orders, events, last_order_at: last || null, peak_hour: peak.orders > 0 ? peak.hour : null, minutes, hours: ratio(minutes, 6) / 10,
     shift_covered: covered, shift_total: total, shift_percent: ratio(covered * 100, total), by_hour, by_day };
 }
+export function hourBuckets(events: readonly Pick<ActivityEvent, 'at' | 'order'>[]): HourBucket[] {
+  const by = new Map<string, HourBucket>();
+  for (const e of events) {
+    const date = vnDate(e.at), hour = hourOf(e.at), key = `${date} ${hour}`, b = by.get(key);
+    if (!b) { by.set(key, { date, hour, events: 1, orders: e.order ? 1 : 0, first: e.at, last: e.at, last_order: e.order ? e.at : 0 }); continue; }
+    b.events++; b.first = Math.min(b.first, e.at); b.last = Math.max(b.last, e.at);
+    if (e.order) { b.orders++; b.last_order = Math.max(b.last_order, e.at); }
+  }
+  return [...by.values()];
+}
+export const summarizeActivity = (events: readonly Pick<ActivityEvent, 'at' | 'order'>[], days: readonly string[]) =>
+  summarizeBuckets(hourBuckets(events), new Map([...minutesByDay(events)].map(([d, t]) => [d, sessionMinutes(t)])), days);
 
 export interface BranchActivity { branch: string; minutes: number; hours: number; events: number }
 /** Bảng các chi nhánh: chỉ giờ dùng và lượt thao tác, không có số đơn vì đông hay vắng khách là chuyện của địa bàn. */
+export const rankBranches = (rows: readonly Pick<BranchActivity, 'branch' | 'minutes' | 'events'>[]): BranchActivity[] =>
+  rows.map((r) => ({ branch: r.branch, minutes: r.minutes, hours: ratio(r.minutes, 6) / 10, events: r.events })).sort((a, b) => b.minutes - a.minutes || b.events - a.events || (a.branch < b.branch ? -1 : 1));
 export function activityBoard(events: readonly Pick<ActivityEvent, 'at' | 'branch'>[]): BranchActivity[] {
   const by = new Map<string, Pick<ActivityEvent, 'at'>[]>();
   for (const e of events) if (e.branch !== null) { const l = by.get(e.branch); if (l) l.push(e); else by.set(e.branch, [e]); }
-  return [...by].map(([branch, list]) => {
-    const minutes = [...minutesByDay(list).values()].reduce((t, m) => t + sessionMinutes(m), 0);
-    return { branch, minutes, hours: ratio(minutes, 6) / 10, events: list.length };
-  }).sort((a, b) => b.minutes - a.minutes || b.events - a.events || (a.branch < b.branch ? -1 : 1));
+  return rankBranches([...by].map(([branch, list]) => ({ branch, minutes: [...minutesByDay(list).values()].reduce((t, m) => t + sessionMinutes(m), 0), events: list.length })));
 }
 export type ActivityBand = 'none' | 'low' | 'mid' | 'high';
 /** Theo vị trí trong nhóm đang hoạt động: một phần tư đầu là rất tích cực, tới 60% là đều đặn, còn lại là còn ít. */

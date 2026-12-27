@@ -4,10 +4,10 @@ id: retail.activity-log
 title: Nhật ký hoạt động của chi nhánh
 intent: Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai làm gì lúc nào, mở suốt ca hay không, mà không phải ghi thêm bước nào và không biến thành cuộc đua số đơn.
 keywords: [nhật ký hoạt động, giờ dùng phần mềm, phủ ca, mức tương tác, activity-log]
-version: 0.1.0
+version: 0.1.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 5bf400189761965791e8a6060acca4215390c14d
+commit: 08fb7e0621e90d8f76ccd55e47786a34a7c12475
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -31,7 +31,7 @@ Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai l�
 
 | ID | Quy tắc | Nguồn |
 |---|---|---|
-| R01 | Mọi lệnh ghi của người dùng tự có trong nhật ký, kể cả lệnh hỏng; lệnh hỏng là một thao tác chứ không phải một đơn | `apps/api/src/nhat-ky/nap.ts#loadActivity` |
+| R01 | Mọi lệnh ghi của người dùng tự có trong nhật ký, kể cả lệnh hỏng; lệnh hỏng là một thao tác chứ không phải một đơn | `apps/api/src/nhat-ky/nap.ts#loadDay` |
 | R02 | Việc chỉ xem (tìm hàng, tìm khách, mở lại đơn, in, xem và xuất báo cáo) do máy bán gộp rồi gửi theo lô; một mạch gõ là một lần tìm, hỏi lại liên tục là một lần; gửi hỏng thì bỏ, không ảnh hưởng việc bán | `apps/web/src/model/activity/tracker.ts#createTracker` · `apps/api/src/nhat-ky/actions.ts#activityTrackAction` |
 | R03 | Thời lượng là ước lượng: nghỉ quá 30 phút là phiên mới, mỗi phiên ít nhất 5 phút; ngày và giờ theo Việt Nam | `packages/retail-kernel/src/activity.ts#sessionMinutes` |
 | R04 | So giữa chi nhánh chỉ dùng giờ dùng và lượt thao tác, không đưa số đơn; mức tương tác theo vị trí trong nhóm đang hoạt động | `packages/retail-kernel/src/activity.ts#activityBand` · `packages/retail-kernel/src/activity.ts#activityBoard` |
@@ -50,6 +50,7 @@ Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai l�
 ## Nguồn
 
 - `apps/api/src/nhat-ky/nap.ts`
+- `apps/api/src/nhat-ky/gop.ts`
 - `apps/web/src/model/activity/tracker.ts`
 - `apps/api/src/nhat-ky/actions.ts`
 - `packages/retail-kernel/src/activity.ts`
