@@ -9,17 +9,17 @@ import type { UnitDef } from './price-list.js';
 const big = (s: string) => toScaled(s, SCALE.qty);
 const out = (v: bigint) => fromScaled(v, SCALE.qty);
 
-export type MoveReason = 'sale' | 'sale_void' | 'sale_return' | 'adjust' | 'opening' | 'transfer_out' | 'transfer_in' | 'transfer_return' | 'transfer_unreceive';
+export type MoveReason = 'sale' | 'sale_void' | 'sale_return' | 'adjust' | 'opening' | 'transfer_out' | 'transfer_in' | 'transfer_return' | 'transfer_unreceive' | 'adjust_out';
 export type LedgerColumn = 'nhap' | 'nhap_lai' | 'nhap_nb' | 'xuat_nb' | 'xuat_ban' | 'xuat_tra' | 'xuat_dc' | 'dc_signed' | 'khac';
 /** Cột của từng lý do và chiều hiện: cột xuất hiện số dương. Huỷ / từ chối trừ ngược đúng cột đã ghi, không thành "Nhập". */
 const COLUMN: Record<MoveReason, [LedgerColumn, 1n | -1n]> = {
-  sale: ['xuat_ban', -1n], sale_void: ['xuat_ban', -1n], sale_return: ['nhap_lai', 1n], adjust: ['dc_signed', 1n], opening: ['khac', 1n],
+  sale: ['xuat_ban', -1n], sale_void: ['xuat_ban', -1n], sale_return: ['nhap_lai', 1n], adjust: ['dc_signed', 1n], adjust_out: ['xuat_dc', -1n], opening: ['khac', 1n],
   transfer_out: ['xuat_nb', -1n], transfer_return: ['xuat_nb', -1n], transfer_in: ['nhap_nb', 1n], transfer_unreceive: ['nhap_nb', 1n],
 };
 const LABEL: [LedgerColumn, string][] = [['nhap', 'Nhập'], ['nhap_lai', 'Khách trả'], ['nhap_nb', 'Nhập NB'], ['xuat_nb', 'Xuất NB'], ['xuat_ban', 'Xuất bán'], ['xuat_tra', 'Xuất trả'],
   ['xuat_dc', 'Xuất ĐC'], ['dc_signed', 'ĐC ±'], ['khac', 'Khác']];
 const MOVE_LABEL: Record<MoveReason, string> = { sale: 'Xuất bán', sale_void: 'Huỷ đơn bán', sale_return: 'Nhập lại (hoàn)', adjust: 'Điều chỉnh SL', opening: 'Tồn đầu kỳ', transfer_out: 'Xuất chuyển kho', transfer_in: 'Nhập chuyển kho',
-  transfer_return: 'Hoàn xuất chuyển kho', transfer_unreceive: 'Bỏ nhận chuyển kho' };
+  transfer_return: 'Hoàn xuất chuyển kho', transfer_unreceive: 'Bỏ nhận chuyển kho', adjust_out: 'Xuất điều chỉnh' };
 export const moveLabel = (r: string): string => MOVE_LABEL[r as MoveReason] ?? 'Khác';
 
 /** Tổng có dấu của một lý do: trước kỳ, trong kỳ, số lần ghi trong kỳ. */

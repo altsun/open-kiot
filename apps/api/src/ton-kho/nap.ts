@@ -53,11 +53,12 @@ export interface DongThe { ngay: string; kho: string; reason: string; doc_ref: s
 /** Chuyển động của một mặt hàng trong kỳ, cũ → mới, kèm số phiếu. */
 export async function dongThe(tx: Tx, v: PhamVi, item: string, from: string, to: string): Promise<DongThe[]> {
   const { rows } = await sql<Omit<DongThe, 'ngay'> & { luc: Date }>`
-    SELECT m.created_at AS luc, m.kho, m.reason, m.source_doc_ref AS doc_ref, m.qty_base::text AS qty, coalesce(s.sale_no, r.return_no, c.transfer_no, '') AS phieu
+    SELECT m.created_at AS luc, m.kho, m.reason, m.source_doc_ref AS doc_ref, m.qty_base::text AS qty, coalesce(s.sale_no, r.return_no, c.transfer_no, x.issue_no, '') AS phieu
       FROM kiot_stock_move m
       LEFT JOIN kiot_sale s ON s.tenant_id = m.tenant_id AND s.doc_ref = m.source_doc_ref
       LEFT JOIN kiot_return r ON r.tenant_id = m.tenant_id AND r.doc_ref = m.source_doc_ref
       LEFT JOIN kiot_chuyen_kho c ON c.tenant_id = m.tenant_id AND c.transfer_ref = m.source_doc_ref
+      LEFT JOIN kiot_xuat_dc x ON x.tenant_id = m.tenant_id AND x.issue_ref = m.source_doc_ref
      WHERE m.tenant_id = ${v.t}::bigint AND m.kho = ANY(${v.khos}::text[]) AND m.item_id = ${item} AND ${NGAY} BETWEEN ${from}::date AND ${to}::date ORDER BY m.created_at, m.id`.execute(tx);
   return rows.map(({ luc, ...r }) => ({ ...r, ngay: luc.toISOString(), qty: qty(r.qty) }));
 }
