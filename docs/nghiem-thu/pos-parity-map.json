@@ -4106,6 +4106,479 @@
         "retail.loyalty-points"
       ],
       "decision": "PORT"
+    },
+    "POS-RULE-162": {
+      "tests": [
+        "packages/retail-kernel/test/rewards.test.ts",
+        "apps/api/test/doi-diem.test.ts"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-164": {
+      "tests": [
+        "packages/retail-kernel/test/points.test.ts",
+        "apps/api/test/doi-diem.test.ts"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-111": {
+      "tests": [
+        "packages/retail-kernel/test/rewards.test.ts",
+        "apps/api/test/doi-diem.test.ts"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-090": {
+      "tests": [
+        "apps/api/test/doi-diem.test.ts",
+        "packages/retail-kernel/test/promo-giam-gia.test.ts"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-122": {
+      "tests": [
+        "apps/api/test/doi-diem.test.ts",
+        "packages/retail-kernel/test/returns.test.ts"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-338": {
+      "tests": [
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT"
+    },
+    "POS-UIB-339": {
+      "tests": [
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::danh sách: đủ cột, lọc từng cột ở máy chủ, chia trang 50, Excel lấy mọi trang đang lọc"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT"
+    },
+    "POS-UIB-340": {
+      "tests": [
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được",
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::danh sách: đủ cột, lọc từng cột ở máy chủ, chia trang 50, Excel lấy mọi trang đang lọc"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT"
+    },
+    "POS-UIB-341": {
+      "tests": [
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; quản lý huỷ phải có lý do, tồn cộng lại"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT"
+    },
+    "POS-UIB-342": {
+      "tests": [
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT"
+    },
+    "POS-UIB-343": {
+      "tests": [
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT"
+    },
+    "POS-UIB-344": {
+      "tests": [
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT"
+    },
+    "POS-UIB-345": {
+      "tests": [
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được",
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::mất trả lời lúc lưu rồi bấm lại vẫn một phiếu, trừ tồn một lần",
+        "apps/web/e2e/kho-dieu-chinh.e2e.ts::máy chủ đã lưu nhưng mất trả lời, đóng hộp, tải lại trang, mở lại rồi gửi: vẫn một phiếu, trừ tồn một lần"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT"
+    },
+    "POS-UIA-086": {
+      "tests": [
+        "apps/web/e2e/kiem-gio.e2e.ts::tồn không đủ: kẹp số lượng, rồi hạ ĐVT; giỏ được sửa và phải bấm thanh toán lần nữa",
+        "apps/web/e2e/kiem-gio.e2e.ts::giá và thuế suất vừa đổi: báo cũ và mới trước khi thu tiền, tổng theo số mới",
+        "apps/web/e2e/kiem-gio.e2e.ts::đang kiểm thì nút Thanh toán khoá kèm lý do; không hỏi được số mới thì cảnh báo và vẫn bán được"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-093": {
+      "tests": [
+        "apps/web/e2e/kiem-gio.e2e.ts::hàng vừa hết: chặn thanh toán, nêu tên và lý do; bấm bỏ các dòng không bán được thì bán tiếp phần còn lại"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-273": {
+      "tests": [
+        "apps/web/e2e/kiem-gio.e2e.ts::tồn không đủ: kẹp số lượng, rồi hạ ĐVT; giỏ được sửa và phải bấm thanh toán lần nữa",
+        "apps/web/e2e/kiem-gio.e2e.ts::giá và thuế suất vừa đổi: báo cũ và mới trước khi thu tiền, tổng theo số mới"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-274": {
+      "tests": [
+        "apps/web/e2e/kiem-gio.e2e.ts::hàng vừa hết: chặn thanh toán, nêu tên và lý do; bấm bỏ các dòng không bán được thì bán tiếp phần còn lại",
+        "apps/web/test/verify.test.ts::mất thuế suất, mất giá, ngừng bán: chặn"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-275": {
+      "tests": [
+        "apps/web/e2e/kiem-gio.e2e.ts::hàng vừa hết: chặn thanh toán, nêu tên và lý do; bấm bỏ các dòng không bán được thì bán tiếp phần còn lại"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-276": {
+      "tests": [
+        "apps/web/e2e/kiem-gio.e2e.ts::tồn không đủ: kẹp số lượng, rồi hạ ĐVT; giỏ được sửa và phải bấm thanh toán lần nữa",
+        "apps/web/test/verify.test.ts::một thùng mà tồn còn 3 lon thì bán 3 lon; tồn 35 thì xuống lốc, lấy số lốc nguyên còn đủ"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-239": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::chưa cấu hình: bắt đầu từ nhóm hàng, mở kệ, đổi tên, đổi thứ tự, tách, chuyển, đưa lên đầu; lưu xong F5 vẫn đúng thứ tự"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-240": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::chưa cấu hình: bắt đầu từ nhóm hàng, mở kệ, đổi tên, đổi thứ tự, tách, chuyển, đưa lên đầu; lưu xong F5 vẫn đúng thứ tự"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-241": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::Excel: tệp mẫu có đủ mã; nhập .xlsx, .xls và .csv, bỏ mã trùng, giữ mã chưa có hàng; tệp sai thì báo và không đổi gì"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-243": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-244": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::chưa cấu hình: bắt đầu từ nhóm hàng, mở kệ, đổi tên, đổi thứ tự, tách, chuyển, đưa lên đầu; lưu xong F5 vẫn đúng thứ tự"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-245": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::chưa cấu hình: bắt đầu từ nhóm hàng, mở kệ, đổi tên, đổi thứ tự, tách, chuyển, đưa lên đầu; lưu xong F5 vẫn đúng thứ tự",
+        "apps/web/e2e/kho-ke.e2e.ts::kéo thả: đổi chỗ kệ, chèn mã trước một mã, sang kệ khác, từ khu chưa xếp vào kệ; xoá kệ có hỏi, mã về khu chưa xếp; tìm thì tô dòng khớp"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-246": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::kéo thả: đổi chỗ kệ, chèn mã trước một mã, sang kệ khác, từ khu chưa xếp vào kệ; xoá kệ có hỏi, mã về khu chưa xếp; tìm thì tô dòng khớp"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-247": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::chưa cấu hình: bắt đầu từ nhóm hàng, mở kệ, đổi tên, đổi thứ tự, tách, chuyển, đưa lên đầu; lưu xong F5 vẫn đúng thứ tự",
+        "apps/web/e2e/kho-ke.e2e.ts::kéo thả: đổi chỗ kệ, chèn mã trước một mã, sang kệ khác, từ khu chưa xếp vào kệ; xoá kệ có hỏi, mã về khu chưa xếp; tìm thì tô dòng khớp"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-248": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::kéo thả: đổi chỗ kệ, chèn mã trước một mã, sang kệ khác, từ khu chưa xếp vào kệ; xoá kệ có hỏi, mã về khu chưa xếp; tìm thì tô dòng khớp"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-249": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::kéo thả: đổi chỗ kệ, chèn mã trước một mã, sang kệ khác, từ khu chưa xếp vào kệ; xoá kệ có hỏi, mã về khu chưa xếp; tìm thì tô dòng khớp"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-250": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::chưa cấu hình: bắt đầu từ nhóm hàng, mở kệ, đổi tên, đổi thứ tự, tách, chuyển, đưa lên đầu; lưu xong F5 vẫn đúng thứ tự"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-251": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-252": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-013": {
+      "tests": [
+        "packages/retail-kernel/test/hoa-don.test.ts::đơn giá 2 số lẻ, chưa thuế dựng lại từ đơn giá, thuế nhận phần lệch",
+        "packages/retail-kernel/test/hoa-don.test.ts::khớp từng đồng 3.000 dòng do mã PHP của hệ cũ tính"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-015": {
+      "tests": [
+        "packages/retail-kernel/test/hoa-don.test.ts::khớp từng đồng 3.000 dòng do mã PHP của hệ cũ tính",
+        "packages/retail-kernel/test/hoa-don.test.ts::đơn giá 2 số lẻ, chưa thuế dựng lại từ đơn giá, thuế nhận phần lệch"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-016": {
+      "tests": [
+        "packages/retail-kernel/test/hoa-don.test.ts::thuế 0% và không chịu thuế: đơn giá làm tròn lên, không khai thấp hơn số đã thu",
+        "packages/retail-kernel/test/hoa-don.test.ts::dòng 0 đồng, số lượng 0"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-127": {
+      "tests": [
+        "packages/retail-kernel/test/hoa-don.test.ts::mã 10, 12, 13 số nhận, kể cả có gạch; độ dài khác thì báo ô mã",
+        "packages/retail-kernel/test/hoa-don.test.ts::không mã số thuế: không đòi gì, chỉ báo email gõ sai"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-128": {
+      "tests": [
+        "packages/retail-kernel/test/hoa-don.test.ts::có mã: thiếu tên thật, thiếu địa chỉ, xét theo thứ tự ô",
+        "packages/retail-kernel/test/hoa-don.test.ts::căn cước 12 số bắt buộc email; doanh nghiệp thì không, nhưng gõ là phải đúng"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-171": {
+      "tests": [
+        "apps/web/e2e/gui-thue.e2e.ts::dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-181": {
+      "tests": [
+        "apps/web/e2e/gui-thue.e2e.ts::gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà cung cấp từ chối thì sửa lại được",
+        "apps/api/test/hoa-don.test.ts::cửa hàng chưa bật thì không phát hành; bật rồi thì bấm xong trả về ngay, chạy ngầm ra số và gửi thuế"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-132": {
+      "tests": [
+        "apps/web/e2e/gui-thue.e2e.ts::gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà cung cấp từ chối thì sửa lại được",
+        "packages/retail-kernel/test/hoa-don.test.ts::nhận ra lỗi do thông tin người mua",
+        "apps/web/test/einvoice.test.ts::lỗi của nhà cung cấp ra câu dễ hiểu; lỗi lạ giữ nguyên câu gốc"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-112": {
+      "tests": [
+        "packages/retail-kernel/test/shop-voucher.test.ts",
+        "apps/api/test/voucher.test.ts"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-113": {
+      "tests": [
+        "packages/retail-kernel/test/shop-voucher.test.ts"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-114": {
+      "tests": [
+        "packages/retail-kernel/test/shop-voucher.test.ts",
+        "apps/api/test/voucher.test.ts"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-115": {
+      "tests": [
+        "packages/retail-kernel/test/rewards.test.ts",
+        "packages/retail-kernel/test/shop-voucher.test.ts",
+        "apps/api/test/ke-toan-voucher-hang.test.ts"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-413": {
+      "tests": [
+        "packages/retail-kernel/test/shop-voucher.test.ts",
+        "apps/api/test/voucher.test.ts"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-414": {
+      "tests": [
+        "packages/retail-kernel/test/shop-voucher.test.ts",
+        "apps/api/test/voucher.test.ts"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-415": {
+      "tests": [
+        "packages/retail-kernel/test/shop-voucher.test.ts"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-416": {
+      "tests": [
+        "packages/retail-kernel/test/shop-voucher.test.ts",
+        "apps/api/test/voucher.test.ts"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-242": {
+      "tests": [
+        "apps/web/e2e/kho-ke.e2e.ts::Excel: tệp mẫu có đủ mã; nhập .xlsx, .xls và .csv, bỏ mã trùng, giữ mã chưa có hàng; tệp sai thì báo và không đổi gì",
+        "apps/web/test/xls.test.ts::tệp .xls thật: trang đầu, mã chữ giữ số 0 đầu, chữ Việt, số lẻ, số âm, ô và dòng trống đúng chỗ",
+        "apps/web/test/xls.test.ts::Excel 95, có mật khẩu: nhắc lưu lại; tệp hỏng: báo không đọc được"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
     }
   }
 }
