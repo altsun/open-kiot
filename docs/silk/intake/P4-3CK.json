@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-3CK",
+  "ref": "BACKLOG P4-3 phiếu chuyển kho",
+  "target_branch": "main",
+  "base_sha": "18458623e41a5af62f0db2494d4a797b9eb1376c",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Chuyển kho hai chi nhánh gửi sang Kế toán, đầu xuất và từng lần nhận",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:47784946c51931fbf6ea353f5be09a6e861c3d19f4b658251321a508830e02c7",
+      "at": "2026-12-27T08:14:53.108Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Chuyển kho hai chi nhánh gửi sang Kế toán, đầu xuất và từng lần nhận",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:14:53.108Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Chuyển kho hai chi nhánh gửi sang Kế toán, đầu xuất và từng lần nhận",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:14:53.108Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-transfer"
+    ]
+  }
+}
