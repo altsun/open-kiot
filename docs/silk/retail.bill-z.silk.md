@@ -4,10 +4,10 @@ id: retail.bill-z
 title: Bill Z: hàng tặng không lên hoá đơn thuế
 intent: Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kèm đơn, để hoá đơn thuế chỉ có hàng khách mua và tồn thuế không lệch.
 keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, tồn thuế]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 2c8562999fb61c85c2c75bcb971a5dc9a3bed023
+commit: f5c0aecf2f1a86741445559fdaab292697edfcb5
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -36,6 +36,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R04 | Mã bill Z là mã đơn cộng chữ Z, không lấy số mới | `packages/retail-kernel/src/bill-z.ts#billZCode` |
 | R05 | Quà dùng mã còn gửi thuế thì báo thu ngân; cửa hàng bật chặn thì không chốt được đơn | `apps/api/src/ban-hang/bill-z.ts#checkBillZ` · `packages/retail-kernel/src/bill-z.ts#giftTaxOffenders` |
 | R06 | Sau khi bán, dòng 0đ của đơn đã hoàn tất chuyển được sang bill Z, một chiều, có vết người chuyển; tiền và tồn không đổi | `apps/api/src/ban-hang/bill-z.ts#moveLineToZ` |
+| R07 | Dòng vừa chuyển sang bill Z phát đúng một sự kiện cho bên gửi Kế toán, cùng giao dịch với việc chuyển; gọi lại, bị từ chối hay dòng đã ở bill Z từ lúc bán thì không phát; phiên bản đơn không đổi | `apps/api/src/actions/bill-z.ts#saleMoveToZAction` · `apps/api/src/ban-hang/bill-z.ts#moveLineToZ` |
 
 ## Khác biệt đã biết
 
@@ -48,9 +49,11 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+- gh:H-Joyy — làm ra R07 trong hoanganh8389/open-ketoan@e387cf7f4
 
 ## Lịch sử
 
+- 2026-12-27: 0.2.0, thêm R07 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `f5c0aecf2`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -73,3 +76,4 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 
 - `packages/retail-kernel/src/bill-z.ts`
 - `apps/api/src/ban-hang/bill-z.ts`
+- `apps/api/src/actions/bill-z.ts`
