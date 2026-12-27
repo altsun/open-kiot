@@ -41,6 +41,8 @@ export interface SessionCallOptions {
 
 /** Mỗi cửa sổ làm mới là vé của cửa sổ kia mất hiệu lực ngay, nên gọi lại một lần có thể vẫn trúng vé vừa chết. Quá số lần này thì trả lỗi, không quay vòng mãi. */
 export const MAX_RETRIES = 4;
+/** Lần gọi lại đầu đi ngay; từ lần sau chờ một quãng ngắn, lệch ngẫu nhiên để hai cửa sổ không giành vé cùng nhịp. */
+const pause = (retries: number) => (retries === 0 ? null : new Promise((r) => { setTimeout(r, 80 * retries * (0.5 + Math.random())); }));
 
 /** Hàm gọi cho cả app: gắn vé hiện hành; 401 ⇒ lấy vé mới rồi gọi lại, nhiều nhất MAX_RETRIES lần. */
 // [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — chuyển tiếp khoá chống trùng + hạn chờ: gọi lại sau khi làm mới vé vẫn là ĐÚNG khoá cũ (trước đây mỗi lần gọi một khoá mới)
@@ -56,6 +58,7 @@ export function createSessionCall(o: SessionCallOptions): KeyedCall {
         return await o.makeCall(used)(id, input, opts);
       } catch (e) {
         if (!isExpired(id, e) || retries === MAX_RETRIES) throw e;
+        await pause(retries);
         const now = o.getToken();
         if (now && now !== used) { used = now; continue; } // lần gọi khác vừa làm mới xong
         const r = await renew().catch(() => null);
