@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-MP",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "173414e2714b606ee7183cd3c7722d291c1ff806",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Mã phiếu bán, phiếu trả theo cửa hàng: dải chữ, số kế thừa, không trùng không thủng",
+      "status": "OK",
+      "ids": [
+        "retail.sale-receipt",
+        "retail.stock-transfer",
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:baf2fb299c5b9da0ea10a807baa57a8ba88fff9eb48e123d236cbbcf3f366aeb",
+      "at": "2026-12-27T11:11:38.045Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Mã phiếu bán, phiếu trả theo cửa hàng: dải chữ, số kế thừa, không trùng không thủng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:11:38.045Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Mã phiếu bán, phiếu trả theo cửa hàng: dải chữ, số kế thừa, không trùng không thủng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:11:38.045Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}
