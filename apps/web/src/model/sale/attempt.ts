@@ -9,7 +9,9 @@ import { partnerFields, type CartCustomer, type PartnerFields } from './customer
 import { fullTotal, type ReturnPart } from './exchange';
 import { discountOf } from './manual';
 import { redeemFields } from './points';
+import { sum } from './money';
 import type { PromoAsk } from './promo';
+import type { VoucherPay } from './vouchers';
 
 export interface PaymentPart { method: string; amount: string; tendered?: string }
 export interface ConfirmBody extends PartnerFields {
@@ -24,12 +26,14 @@ export interface ConfirmBody extends PartnerFields {
   promo?: PromoAsk;
   /** Phần thưởng đổi bằng điểm. */
   redeem?: string[];
+  /** Mã voucher cửa hàng / hãng máy chủ đã áp ở báo giá đang hiện. */
+  vouchers?: string[];
   /** Ghi chú tổng, nguồn bán. */
   note?: string;
   source?: string;
   expected_total: string;
 }
-export interface Attempt { key: string; body: ConfirmBody; startedAt: number; /** Số lần đã rời máy (ghi xuống trước khi gửi). */ sends: number; /** Đổi hàng: phiếu hoàn ghi cùng một lần với đơn (retail.sale-return R07). */ exchange?: ReturnPart }
+export interface Attempt { key: string; body: ConfirmBody; startedAt: number; /** Số lần đã rời máy (ghi xuống trước khi gửi). */ sends: number; /** Đổi hàng: phiếu hoàn ghi cùng một lần với đơn (retail.sale-return R07). */ exchange?: ReturnPart; /** Phần voucher hãng trả thay: khách trả tổng đơn trừ phần này. */ brandPaid?: string }
 
 /** Ngắn hơn hạn giữ khoá 7 ngày của lõi một ngày. */
 export const KEY_SAFE_MS = 6 * 24 * 3600_000;
@@ -43,9 +47,9 @@ export const saleLines = (t: Pick<CartTab, 'lines'>): ConfirmBody['lines'] =>
 /** Ghi nợ: số nợ và người nợ (khách lẻ nhập ngay trong hộp tiền mặt). */
 export interface Owe { amount: string; customer: CartCustomer }
 
-/** `due` = tiền khách trả lần này; đơn đổi thì tổng đơn = due + tiền hàng trả. */
-export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], due: string, env: { now: number; id: () => string }, owe?: Owe, promo?: PromoAsk, source?: string): Attempt {
-  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), ...(promo ? { promo } : {}), ...redeemFields(tab), ...(tab.note?.trim() ? { note: tab.note.trim() } : {}), ...(source ? { source } : {}), expected_total: fullTotal(due, tab.exchange) }, startedAt: env.now, sends: 0, ...(tab.exchange ? { exchange: tab.exchange.part } : {}) };
+/** `due` = tiền khách trả lần này; tổng đơn = due + tiền hàng trả (đơn đổi) + voucher hãng trả thay. */
+export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], due: string, env: { now: number; id: () => string }, owe?: Owe, promo?: PromoAsk, source?: string, voucher?: VoucherPay): Attempt {
+  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), ...(promo ? { promo } : {}), ...redeemFields(tab), ...(voucher ? { vouchers: voucher.codes } : {}), ...(tab.note?.trim() ? { note: tab.note.trim() } : {}), ...(source ? { source } : {}), expected_total: voucher ? sum([fullTotal(due, tab.exchange), voucher.paid]) : fullTotal(due, tab.exchange) }, startedAt: env.now, sends: 0, ...(voucher && voucher.paid !== '0' ? { brandPaid: voucher.paid } : {}), ...(tab.exchange ? { exchange: tab.exchange.part } : {}) };
 }
 
 export const markSent = (a: Attempt): Attempt => ({ ...a, sends: a.sends + 1 });

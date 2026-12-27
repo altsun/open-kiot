@@ -9,6 +9,8 @@ import type { StatusGroup } from '@bizcity/platform/core/workflow';
 import { defineEntity, field } from '@bizcity/platform/entity/entity';
 import { defineScreen } from '@bizcity/platform/entity/screen';
 
+export { ManNhomChienLuoc, NhomChienLuoc } from './nhom-chien-luoc.js';
+
 export const SALE_DOC_TYPE = 'kiot.sale';
 
 /** Trạng thái bán của Kiot → sáu nhóm chuẩn của lõi (STD-DOC-4). Trả hàng là chứng từ riêng; đơn đã trả vẫn là "xong". */
@@ -84,6 +86,8 @@ export const HangBan = defineEntity({
     noi_bo: field.bool('Hàng nội bộ (bán 0đ, không lên hoá đơn)', { default: false }),
     // [2026-12-27 10:01 PM Johnny Chu - Chu Hoàng Anh] L4-KHO-R — open-pos@104b3075:functions/class-tgs-pos-material-policy.php:607; OpenPOS lấy cờ từ HTsoft (chỉ vật tư, tài sản), Kiot mặc định cho xuất và cửa hàng tự tắt
     cho_xuat_dc: field.bool('Cho xuất điều chỉnh', { default: true }),
+    // [2026-12-27 11:30 PM Johnny Chu - Chu Hoàng Anh] L4-HCL — trống = không thuộc nhóm chiến lược
+    nhom_cl: field.code('Nhóm hàng chiến lược (mã nhóm)', { upper: true, default: '', pattern: /^$|^[A-Z0-9_.-]{1,20}$/, patternMessage: 'Mã ở màn Nhóm hàng chiến lược, hoặc để trống' }),
   },
 });
 
@@ -103,7 +107,7 @@ export const Gia = defineEntity({
 });
 
 export const ManHangBan = defineScreen({
-  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh', 'gui_thue', 'khai_thue', 'noi_bo', 'cho_xuat_dc'],
+  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh', 'gui_thue', 'khai_thue', 'noi_bo', 'cho_xuat_dc', 'nhom_cl'],
   actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Thuế suất mặt hàng', order: 30 },
 });
 

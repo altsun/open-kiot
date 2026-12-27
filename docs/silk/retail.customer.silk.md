@@ -7,7 +7,7 @@ keywords: [khách hàng, tìm khách, số điện thoại, lịch sử mua, kh�
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: d5def7df00297b92e8ae278faae02cdf0908f902
+commit: 3168acba4d7ef964a32e3ab0f4e09cf95c0bde90
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -23,6 +23,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 01:47 PM Johnny Chu - Chu Hoàng Anh] L1-KH2 — đọc lại và ghim 260573252: luật và mã máy chủ không đổi; thêm ca kiểm ở màn cho R03, R04 -->
 
 <!-- [2026-12-27 06:47 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH-QUAY — đọc lại và ghim 87aa8d43b: màn bán có hộp thêm và sửa khách; mã máy chủ của các luật không đổi, chỉ gắn thêm ca E2E -->
+
+<!-- [2026-12-27 08:53 PM Johnny Chu - Chu Hoàng Anh] L1-TRA-CUU — đọc lại và ghim efbc0a1d5: thêm R09 tra lịch sử mọi chi nhánh; luật cũ không đổi -->
 
 # Silk — Khách hàng tại quầy: tìm, kiểm trùng, lịch sử mua
 
@@ -42,6 +44,7 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R06 | Thu ngân thêm được khách khi chưa có đơn: SĐT đã có thì trả khách cũ và không đổi thông tin, kể cả hai quầy cùng thêm một lúc; khách chỉ có trên đơn cũ thì giữ tên cũ và nhận thông tin mới | `apps/api/src/actions/khach-sua.ts#customerCreateAction` · `apps/api/src/ban-hang/ho-so-khach.ts#addCustomer` |
 | R07 | Sửa khách tại quầy chỉ khi cửa hàng bật; không đổi SĐT, ô trống giữ giá trị cũ, đơn đã bán giữ tên lúc bán | `apps/api/src/actions/khach-sua.ts#customerUpdateAction` · `apps/api/src/ban-hang/ho-so-khach.ts#editCustomer` |
 | R08 | Danh mục đối tác là chủ: trường nào danh mục đổi sau lần quầy sửa thì lấy theo danh mục, trường khác vẫn theo quầy | `apps/api/src/ban-hang/ho-so-khach.ts#profiles` |
+| R09 | Tra lịch sử mọi chi nhánh do máy chủ cộng: số đơn không tính đơn huỷ, tiền chỉ cộng đơn hoàn tất, nơi mua gần nhất đứng trước; lọc một chi nhánh chỉ đổi danh sách đơn, không đổi số tổng | `apps/api/src/actions/khach-tra-cuu.ts#customerLookupAction` |
 
 ## Khác biệt đã biết
 
@@ -88,6 +91,10 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R06 | positive | `apps/web/e2e/khach-quay.e2e.ts` | thêm khách khi chưa có đơn: điền sẵn chữ đang gõ, sai ô nào báo ô đó, mất trả lời bấm lại vẫn một khách; bán ngay cho khách vừa thêm |
 | R06 | negative | `apps/web/e2e/khach-quay.e2e.ts` | gõ SĐT đã có khách: hộp chuyển sang khách đó; chưa bật sửa thì chỉ xem và chọn, đổi sang số khác thì về thêm khách mới |
 | R07 | positive | `apps/web/e2e/khach-quay.e2e.ts` | cửa hàng bật sửa khách: sửa ngay ở khối khách và ở màn Khách hàng, ô trống giữ giá trị cũ, SĐT không đổi |
+| R09 | positive | `apps/api/test/khach-tra-cuu.test.ts` | cộng theo từng chi nhánh, nơi mua gần nhất đứng trước; đơn huỷ không tính vào số đơn, đơn chờ tiền không cộng tiền |
+| R09 | positive | `apps/api/test/khach-tra-cuu.test.ts` | lọc một chi nhánh (kể cả chi nhánh chưa đặt mã) chỉ đổi danh sách đơn; chia trang không sót |
+| R09 | negative | `apps/api/test/khach-tra-cuu.test.ts` | không tra được khách của cửa hàng khác, mã lạ, hoặc khi không có quyền bán |
+| R09 | detects | `apps/web/e2e/tra-cuu.e2e.ts` | tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp |
 
 ## Nguồn
 
@@ -95,4 +102,5 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 - `apps/api/src/actions/khach.ts`
 - `packages/retail-kernel/src/quote.ts`
 - `apps/api/src/actions/khach-sua.ts`
+- `apps/api/src/actions/khach-tra-cuu.ts`
 - `apps/api/src/ban-hang/ho-so-khach.ts`
