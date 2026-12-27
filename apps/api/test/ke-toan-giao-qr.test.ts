@@ -86,7 +86,7 @@ describe('P4-2 đơn chờ tiền QR (đầu Kế toán giả)', () => {
     await A.voidSale(s.ref, 'Khách bỏ đi');
     fake.cancelFaults = ['500-truoc', 'chet-sau'];
     await round();
-    expect(await deliveryOf(A.tenant, s.ref)).toMatchObject({ status: 'posted', next_step: 'cancel' });
+    expect(await deliveryOf(A.tenant, s.ref)).toMatchObject({ status: 'unknown_timeout', next_step: 'cancel' });
     await round(3);
     expect(await deliveryOf(A.tenant, s.ref)).toMatchObject({ status: 'cancelled', next_step: 'none', message: '' });
     expect(fake.docs.get(s.ref)?.status).toBe('cancelled');
@@ -146,7 +146,7 @@ describe('P4-2 đơn chờ tiền QR (đầu Kế toán giả)', () => {
     await B.voidSale(u.ref);
     fake.cancelFaults = ['401'];
     await round(1, B);
-    expect(await deliveryOf(B.tenant, u.ref)).toMatchObject({ status: 'posted', next_step: 'cancel' });
+    expect(await deliveryOf(B.tenant, u.ref)).toMatchObject({ status: 'unknown_timeout', next_step: 'cancel' });
     expect((await q<{ p: boolean }>('SELECT paused_at IS NOT NULL AS p FROM kiot_accounting_shop WHERE tenant_id = $1', [B.tenant]))[0]?.p).toBe(true);
     await connect(B.tenant, fake.url, 'kt_qr_00000000'); await round(1, B);
     expect(fake.docs.get(u.ref)?.status).toBe('cancelled');
