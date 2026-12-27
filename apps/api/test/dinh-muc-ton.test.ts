@@ -142,8 +142,8 @@ describe('L4-DINH-MUC định mức tồn', () => {
     const [p] = await ds('ql', 'kind=existing');
     expect((await k.goi('tn2', 'GET', `${P}/phieu/${p!.doc_ref}`)).statusCode).toBe(403); expect((await k.goi('qlb', 'GET', `${P}/phieu/${p!.doc_ref}`)).statusCode).toBe(404);
     expect((await k.goi('tn2', 'GET', `${P}/phieu?chi_nhanh=CN1`)).statusCode).toBe(403); expect((await k.goi('tn2', 'GET', `${P}/goi-y?chi_nhanh=CN1`)).statusCode).toBe(403);
-    expect(await k.ok(k.goi('ql', 'GET', `${P}/boi-canh`))).toMatchObject({ can_approve: true, window_days: 7, shops: [{ chi_nhanh: 'CN1', kho: K1 }, { chi_nhanh: 'CN2', kho: K2 }] });
-    expect(await k.ok(k.goi('qlcn', 'GET', `${P}/boi-canh`))).toMatchObject({ can_approve: false, shops: [{ chi_nhanh: 'CN1', kho: K1 }] });
+    expect(await k.ok(k.goi('ql', 'GET', `${P}/boi-canh`))).toMatchObject({ shop_name: `kiotdm-test-${A}`, is_warehouse: true, can_approve: true, window_days: 7, shops: [{ chi_nhanh: 'CN1', kho: K1 }, { chi_nhanh: 'CN2', kho: K2 }] });
+    expect(await k.ok(k.goi('qlcn', 'GET', `${P}/boi-canh`))).toMatchObject({ is_warehouse: false, can_approve: false, shops: [{ chi_nhanh: 'CN1', kho: K1 }] });
   });
 
   it('xem lại một phiếu hàng có sẵn; tìm hàng cho chi nhánh khác thấy cả mã chưa từng có ở kho đó', async () => {

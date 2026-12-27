@@ -30,6 +30,8 @@ async function main() {
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNZ', kho = 'KZ' WHERE tenant_id = $1 AND code = 'XDCA'`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'KEA' THEN 'CNS' ELSE 'CNT' END, kho = CASE code WHEN 'KEA' THEN 'KS' ELSE 'KT' END WHERE tenant_id = $1 AND code IN ('KEA', 'KEB')`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNH', kho = 'KH' WHERE tenant_id = $1 AND code = 'HANA'`, [TENANT]);
+  // hai chi nhánh riêng cho ca nhận tiền và lập liền hai phiếu chuyển
+  await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'CTC' THEN 'CNE' ELSE 'CNF' END WHERE tenant_id = $1 AND code IN ('CTC', 'CTD')`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNG', kho = 'KG' WHERE tenant_id = $1 AND code = 'DNA'`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'NKA' THEN 'CNL' ELSE 'CNM' END, kho = CASE code WHEN 'NKA' THEN 'KL' ELSE 'KM' END WHERE tenant_id = $1 AND code IN ('NKA', 'NKB')`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNDM', kho = 'KDM' WHERE tenant_id = $1 AND code = 'DMA'`, [TENANT]);
@@ -37,6 +39,7 @@ async function main() {
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNK', kho = CASE code WHEN 'KHOA' THEN 'KKA' ELSE 'KKB' END WHERE tenant_id = $1 AND code IN ('KHOA', 'KHOB')`, [TENANT]);
   // hai chi nhánh riêng cho các ca mất trả lời (quỹ, chuyển tiền, chuyển kho)
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'MATQUY' THEN 'CNM' ELSE 'CNN' END, kho = CASE code WHEN 'MATQUY' THEN 'KM' ELSE 'KN' END WHERE tenant_id = $1 AND code IN ('MATQUY', 'MATNHAN')`, [TENANT]);
+  await query(`UPDATE kiot_quay SET chi_nhanh = 'CNBC', kho = 'KBC' WHERE tenant_id = $1 AND code = 'BCA'`, [TENANT]);
   const login = await server.app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: 'quan-ly@vi-du.test', password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
   const token = login.json().data.accessToken as string;
   let n = 0;

@@ -3,6 +3,7 @@
 // [2026-12-27 05:17 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MC — một lượt phát hành: nhận việc → gọi nhà cung cấp NGOÀI giao dịch → chốt. Lần trước chưa rõ kết quả thì tra theo mã giao dịch trước; có rồi thì lấy số đó, không phát hành thêm.
 import { eachSite } from '@bizcity/platform/core/events';
 import { currentRequest, withRequestContext } from '@bizcity/platform/core/request-context';
+import { bookClosed } from '../khoa-so/chan.js';
 import { mayPost } from '../ke-toan/duoc-ghi.js';
 import { claim, dueTenants, markIssuing, nextOf, settle, writeLog, type Claimed, type Result } from './ghi.js';
 import { inTx } from './ngu-canh.js';
@@ -16,6 +17,12 @@ const bounded = (p: InvoiceProvider, ms: number): InvoiceProvider => ({ name: p.
 const say = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const failure = (e: unknown): Result => (e instanceof InvoiceRejected ? { kind: 'rejected', code: e.code, message: e.message } : { kind: 'unknown', message: say(e) });
 
+// [2026-12-27 09:59 PM Johnny Chu - Chu Hoàng Anh] P5-KSO
+/** Khoá sổ sau lúc bấm gửi thì không gửi nữa, như hệ cũ xét ở đúng chỗ gọi đi. Hoá đơn đã có số thì số vẫn giữ, chỉ dừng bước gửi cơ quan thuế. */
+const closedStop = (tenantId: string, c: Claimed, state: 'issue_error' | 'cqt_error'): Promise<Result | null> => inTx(async (tx) => {
+  const message = await bookClosed(tx, tenantId, { einvoice: c.id });
+  return message === null ? null : { kind: 'stopped', state, code: 'BOOK_CLOSED', message };
+});
 /** Lúc sắp phát hành mà cửa hàng đã giao việc cho Kế toán, tắt hoá đơn, hoặc quầy không còn ghi sổ ở Kiot thì dừng: hai nơi không cùng phát hành một đơn. */
 const stopReason = (tenantId: string, c: Claimed): Promise<Result | null> => inTx(async (tx) => {
   const issuer = await issuerOf(tx, tenantId);
@@ -32,7 +39,7 @@ async function issueStep(tenantId: string, c: Claimed, p: InvoiceProvider): Prom
       if (inv) return { step: 'lookup', r: { kind: 'issued', inv } };
     } catch (e) { return { step: 'lookup', r: { kind: 'unknown', message: say(e) } }; }
   }
-  const stop = await stopReason(tenantId, c);
+  const stop = await closedStop(tenantId, c, 'issue_error') ?? await stopReason(tenantId, c);
   if (stop) return { step: 'issue', r: stop };
   if (!(await inTx((tx) => markIssuing(tx, c)))) return null;
   try {
@@ -69,7 +76,7 @@ async function runOne(tenantId: string, p: InvoiceProvider): Promise<'next' | 's
   const c = await inTx((tx) => claim(tx, tenantId));
   if (!c) return 'empty';
   const done = c.next_step === 'cqt'
-    ? { step: 'cqt' as const, r: await p.sendTax(c.txn_id).then((): Result => ({ kind: 'tax_accepted' }), failure) }
+    ? { step: 'cqt' as const, r: await closedStop(tenantId, c, 'cqt_error') ?? await p.sendTax(c.txn_id).then((): Result => ({ kind: 'tax_accepted' }), failure) }
     : c.task === 'issue' ? await issueStep(tenantId, c, p) : await searchStep(tenantId, c, p);
   if (!done) return 'next';
   const kept = await inTx(async (tx) => {
