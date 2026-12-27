@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-KHO-R",
+  "ref": "L4-KHO-R",
+  "target_branch": "main",
+  "base_sha": "dd70477b51ed543f8abaec10ffd6e218132fc9a9",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "mặt hàng được phép xuất điều chỉnh, bối cảnh định mức tồn kho hay cửa hàng",
+      "status": "OK",
+      "ids": [
+        "retail.stock-issue",
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:bec0041211ae7f55b098744355065917819f9d0f5080d7ae08cabb4818e5c23e",
+      "at": "2026-12-27T15:01:40.801Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "mặt hàng được phép xuất điều chỉnh, bối cảnh định mức tồn kho hay cửa hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:01:40.801Z"
+    },
+    {
+      "op": "library.search",
+      "query": "mặt hàng được phép xuất điều chỉnh, bối cảnh định mức tồn kho hay cửa hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:01:40.801Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-issue",
+      "retail.stock-max"
+    ]
+  }
+}

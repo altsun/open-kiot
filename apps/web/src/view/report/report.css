@@ -1,0 +1,44 @@
+/* Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE. */
+.bc-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, max-content)); gap: var(--space-2) var(--space-6); }
+.bc-menu > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); }
+.bc-menu b { flex-basis: 100%; color: var(--muted-foreground); font-size: var(--fs-sm); }
+.bc-menu a { color: inherit; text-decoration: none; }
+.bc-menu a[aria-current] { color: var(--primary); font-weight: 700; }
+.bc-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.bc-main .st-table td, main.st > .st-table td { white-space: nowrap; }
+.bc-cards { flex: 1; min-height: 160px; overflow: auto; display: grid; align-content: start; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-3); }
+.bc-cards > .ks-card { cursor: pointer; align-content: start; }
+.bc-cards > .ks-card:is(:hover, :focus-visible) { border-color: var(--primary); }
+.bc-body { display: grid; gap: var(--space-1); max-height: 176px; overflow: auto; }
+.bc-body[data-full] { max-height: 55vh; }
+.bc-body p { margin: 0; }
+.bc-body ul, .bc-facts { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); }
+.bc-body li { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--muted); }
+.bc-body table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.bc-body td { padding: var(--space-1) 0; border-bottom: 1px solid var(--border); }
+/* Tổng quan */
+main.bc-overview { overflow: auto; }
+.bc-overview > * { flex: none; }
+.bc-stats { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); }
+.bc-stats dt { color: var(--muted-foreground); font-size: var(--fs-sm); }
+.bc-stats dd { margin: 0; font-size: var(--fs-xl); font-weight: 700; }
+.bc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-3); align-items: start; }
+.bc-overview .ks-card > h2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.bc-overview .ks-card > h2 :is(small, label) { font-weight: 400; }
+.bc-money { width: 100%; border-collapse: collapse; }
+.bc-money :is(th, td) { padding: var(--space-1) 0; border-bottom: 1px solid var(--border); }
+.bc-money th { font-weight: 400; text-align: left; }
+.bc-money th.ks-num { text-align: right; }
+.bc-money tr[data-tone='minus'] td { color: var(--destructive); }
+.bc-money tr[data-tone='muted'] { color: var(--muted-foreground); }
+.bc-money tr[data-tone='total'] :is(th, td) { font-weight: 700; }
+.bc-hour-says { margin: 0; color: var(--muted-foreground); font-size: var(--fs-sm); }
+.bc-hours { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(24, minmax(24px, 1fr)); gap: 2px; overflow-x: auto; }
+.bc-hours li { height: 168px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: var(--fs-xs); color: var(--muted-foreground); }
+.bc-hours i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--primary); }
+.bc-hours li[data-dim] i { opacity: .5; }
+.bc-channels { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); }
+.bc-channels p { margin: 0; display: flex; justify-content: space-between; gap: var(--space-2); }
+.bc-channels i { display: block; height: 8px; margin: var(--space-1) 0; border-radius: 0 4px 4px 0; background: var(--primary); }
+.bc-channels [data-up] { color: var(--success); }
+.bc-channels [data-down] { color: var(--destructive); }
