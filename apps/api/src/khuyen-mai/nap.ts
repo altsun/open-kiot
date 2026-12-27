@@ -19,15 +19,15 @@ export function toKernel(r: ProgramRow, skuOf: (itemId: string) => string): Prom
     branches: r.chi_nhanh, allowStack: r.allow_stack,
     schedule: { weekdays: o.weekdays ?? [], timeStart: o.time_start ?? '', timeEnd: o.time_end ?? '' },
     ...(o.min_order_total === undefined ? {} : { conditions: { minOrderTotal: o.min_order_total } }),
-    scopeSkus: (o.scope_items ?? []).map(skuOf), ...(o.gift_pool ? { giftPool: o.gift_pool } : {}),
+    scopeSkus: (o.scope_items ?? []).map(skuOf), ...(o.gift_pool ? { giftPool: o.gift_pool } : {}), ...(o.legal_cap_pct === undefined ? {} : { legalCapPct: o.legal_cap_pct }),
     rules: r.rules.map((x) => toKernelRule(x, skuOf)),
   };
 }
 
 export interface LoadedPrograms {
   programs: (skuOf: (itemId: string) => string) => PromoProgram[];
-  /** Mặt hàng làm quà: phải nạp thêm vì có thể không nằm trong giỏ. */
-  giftItems: string[];
+  /** Mặt hàng làm quà và thành phần của bộ combo: phải nạp thêm vì có thể không nằm trong giỏ. */
+  extraItems: string[];
   used: Map<string, { total: number; byCustomer: number }>;
   /** Hàng mua làm phát sinh quà của chương trình; trống = cả đơn. */
   mainItems: (programId: string) => string[];
@@ -48,7 +48,7 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, coupons: 
   const byId = new Map(rows.map((r) => [r.id, r]));
   return {
     programs: (skuOf) => rows.map((r) => toKernel(r, skuOf)),
-    giftItems: [...new Set(rows.flatMap((r) => itemsOf(r.rules).gifts))],
+    extraItems: [...new Set(rows.flatMap((r) => { const i = itemsOf(r.rules); return [...i.gifts, ...i.bundles]; }))],
     used: new Map(used.map((u) => [u.program_id, { total: u.total, byCustomer: u.mine }])),
     // [2026-12-27 02:20 PM Johnny Chu - Chu Hoàng Anh] L2-TQ — quà theo tổng đơn của chương trình có phạm vi mã: hàng mua là các mã trong phạm vi (POS-RULE-121)
     mainItems: (id) => [...new Set((byId.get(id)?.rules ?? []).flatMap((r) => (r.type === 'buy_get' ? r.buy.map((b) => b.item_id) : r.type === 'cheapest_free' ? r.items : r.type === 'order_gift' ? byId.get(id)!.options.scope_items ?? [] : [])))],

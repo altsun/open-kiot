@@ -6,8 +6,8 @@ import { promoOrderLines, type PromoGift, type PromoOutcome } from '../src/index
 
 const P = (programId: string, viaCoupon = false) => ({ programId, code: `C${programId}`, name: `N${programId}`, viaCoupon, discount: '0' });
 const gift = (o: Partial<PromoGift>): PromoGift => ({ key: 'g', programId: '1', sku: 'Q', unit: '', unitRatio: '1', qty: '1', entitled: '1', buySku: '', ...o });
-const run = (o: Partial<PromoOutcome>, qty = '2') => promoOrderLines([{ lineKey: 'a', itemId: 'A', qty }], new Map([['a', { lineKey: 'a', itemId: 'A', unit: 'Chai', unitPriceGross: '30000' }]]),
-  { rows: [], selected: [], applied: [P('1'), P('2', true)], couponErrors: {}, lineDiscounts: {}, gifts: [], ...o }, (sku) => `ID-${sku}`);
+const run = (o: Partial<PromoOutcome>, qty = '2') => promoOrderLines([{ lineKey: 'a', itemId: 'A', qty }], new Map([['a', { lineKey: 'a', itemId: 'A', unit: 'Chai', unitRatio: '1', unitPriceGross: '30000' }]]),
+  { rows: [], selected: [], applied: [P('1'), P('2', true)], couponErrors: {}, lineDiscounts: {}, gifts: [], bundles: [], hints: [], ...o }, (sku) => `ID-${sku}`);
 
 describe('L2-KM2 dòng đơn sau khuyến mại', () => {
   it('khoản giảm ghi vào dòng và tách theo chương trình', () => {
