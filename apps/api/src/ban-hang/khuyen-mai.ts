@@ -6,8 +6,9 @@ import { sql } from 'kysely';
 import { z } from 'zod';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { bundleGroups, computePromotions, normalizePhone, promoOrderLines, WALK_IN, type PromoOutcome, type PromoUse, type Quote, type QuoteLineInput, type SaleItem } from '@open-kiot/retail-kernel';
+import { applyPromoLimits, bundleGroups, computePromotions, limitNote, fromScaled, normalizePhone, promoOrderLines, toScaled, WALK_IN, type PromoOutcome, type PromoUse, type Quote, type QuoteLineInput, type SaleItem } from '@open-kiot/retail-kernel';
 import { loadPrograms, type LoadedPrograms } from '../khuyen-mai/nap.js';
+import { buyerByCode } from './ho-so-khach.js';
 import { loadItems, type QuayBan, type Tx } from './nap.js';
 
 const KEY = z.string().min(1).max(200);
@@ -24,7 +25,7 @@ export const promoIn = z.object({
 export type PromoIn = z.infer<typeof promoIn>;
 const use = z.object({ line_key: z.string(), program_id: z.string(), code: z.string(), name: z.string(), via_coupon: z.boolean(), discount: z.string(), gift: z.boolean() });
 export const promoUses = z.array(use);
-// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — đơn gom theo bộ combo để in: phần của từng dòng trong bộ, và phần dư ngoài bộ (dòng không góp bộ nào thì không có ở đây)
+// [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — đơn gom theo bộ combo để in: phần của từng dòng trong bộ, và phần dư ngoài bộ (dòng không góp bộ nào thì không có ở đây)
 const part = z.object({ line_key: z.string(), qty: z.string(), gross: z.string(), total: z.string() });
 export const bundlesOut = z.object({ groups: z.array(z.object({ program_id: z.string(), code: z.string(), name: z.string(), times: z.number(), parts: z.array(part) })), rest: z.array(part) });
 export const promoOut = z.object({
@@ -33,7 +34,9 @@ export const promoOut = z.object({
   selected: z.array(z.string()),
   applied: z.array(z.object({ program_id: z.string(), code: z.string(), name: z.string(), via_coupon: z.boolean(), discount: z.string() })),
   coupon_errors: z.array(z.object({ coupon: z.string(), code: z.string(), message: z.string() })),
-  gifts: z.array(z.object({ key: z.string(), line_key: z.string().nullable(), program_id: z.string(), sku: z.string(), item_name: z.string(), unit: z.string(), qty: z.string(), entitled: z.string(), cut: z.enum(['', 'stock', 'pool']) })),
+  gifts: z.array(z.object({ key: z.string(), line_key: z.string().nullable(), program_id: z.string(), sku: z.string(), item_name: z.string(), unit: z.string(), qty: z.string(), entitled: z.string(), cut: z.enum(['', 'stock', 'pool', 'limit']) })),
+  /** Chương trình bị kẹp vì hết hạn mức số lượng; `dropped` = không còn áp cho đơn này. */
+  limits: z.array(z.object({ program_id: z.string(), code: z.string(), dropped: z.boolean(), text: z.string() })),
   hints: z.array(z.object({ program_id: z.string(), code: z.string(), text: z.string() })),
   fingerprint: z.string(),
 });
@@ -52,18 +55,30 @@ export function customerCode(i: { partner_code?: string; partner_phone?: string 
   return /^0\d{9}$/.test(phone) ? phone : undefined;
 }
 
-export interface PromoResult { lines: QuoteLineInput[]; uses: PromoUse[]; outcome: PromoOutcome; items: Map<string, SaleItem>; loaded: LoadedPrograms; fingerprint: string }
+export interface PromoResult { lines: QuoteLineInput[]; uses: PromoUse[]; outcome: PromoOutcome; items: Map<string, SaleItem>; loaded: LoadedPrograms; fingerprint: string; limits: z.infer<typeof promoOut>['limits'] }
+
+// [2026-12-27 02:49 PM Johnny Chu - Chu Hoàng Anh] L2-KM4 — kết quả hiện cho thu ngân sau khi kẹp hạn mức: tiền giảm, số quà còn thật; chương trình không còn dòng nào thì coi như không áp
+function afterLimits(o: PromoOutcome, r: ReturnType<typeof applyPromoLimits>): { outcome: PromoOutcome; limits: PromoResult['limits'] } {
+  if (!r.cuts.length) return { outcome: o, limits: [] };
+  const cut = new Set(r.cuts.map((c) => c.programId)), alive = new Set(r.uses.map((u) => u.programId)), line = new Map(r.lines.map((l) => [l.lineKey, l])), kept = new Map(r.uses.filter((u) => u.giftKey !== '').map((u) => [u.giftKey, line.get(u.lineKey)!.qty]));
+  const sum = (id: string) => r.uses.reduce((t, u) => (u.programId === id ? t + toScaled(u.discount, 2) : t), 0n);
+  const limits = [...cut].flatMap((id) => { const code = o.applied.find((a) => a.programId === id)!.code, dropped = !alive.has(id);
+    return (dropped ? r.cuts.filter((c) => c.programId === id).slice(0, 1) : r.cuts.filter((c) => c.programId === id)).map((c) => ({ program_id: id, code, dropped, text: limitNote(code, c, dropped) })); });
+  return { limits, outcome: { ...o, applied: o.applied.filter((a) => alive.has(a.programId) || !cut.has(a.programId)).map((a) => (cut.has(a.programId) ? { ...a, discount: fromScaled(sum(a.programId), 2) } : a)),
+    gifts: o.gifts.map((g) => { const qty = cut.has(g.programId) ? kept.get(g.key) ?? '0' : g.qty; return qty === g.qty ? g : { ...g, qty, cut: 'limit' as const }; }) } };
+}
 
 /** `base` = báo giá chưa khuyến mại của chính các dòng này. `confirm` = khoá mã giảm giá, không tự chọn, lựa chọn không còn đúng thì từ chối. */
 export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn, lines: readonly QuoteLineInput[], base: Quote, cartItems: ReadonlyMap<string, SaleItem>, customer: string | undefined, confirm: boolean): Promise<PromoResult> {
   const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, now = shopNow();
-  const loaded = await loadPrograms(tx, t, new Date(now.ms), input.coupons, customer, confirm);
+  const loaded = await loadPrograms(tx, t, new Date(now.ms), quay.chiNhanh, input.coupons, input.selected, customer, confirm);
   const extra = await loadItems(tx, t, loaded.extraItems.filter((i) => !cartItems.has(i)), quay.kho);
   const items = new Map<string, SaleItem>([...cartItems, ...extra]), bySku = new Map([...items.values()].map((i) => [i.sku, i]));
   const stock = new Map((await sql<{ item_id: string; q: string }>`SELECT item_id, qty_base::text AS q FROM kiot_stock_balance WHERE tenant_id = ${t}::bigint AND kho = ${quay.kho} AND item_id = ANY(${[...items.keys()]}::text[])`.execute(tx)).rows.map((r) => [r.item_id, r.q]));
   const priced = new Map(base.lines.map((l) => [l.lineKey, l]));
-  const outcome = computePromotions({
-    programs: loaded.programs((id) => items.get(id)?.sku ?? id), now, branch: quay.chiNhanh, ...(customer === undefined ? {} : { customer: { code: customer } }),
+  const full = computePromotions({
+    programs: loaded.programs((id) => items.get(id)?.sku ?? id), now, branch: quay.chiNhanh, orderType: 'retail',
+    ...(customer === undefined ? {} : { customer: { code: customer, birthday: loaded.needsBirthday ? (await buyerByCode(tx, t, customer))?.birthday ?? null : null } }),
     lines: base.lines.map((l) => ({ key: l.lineKey, sku: l.sku, unit: l.unit, unitRatio: l.unitRatio, unitPrice: l.unitPriceGross, qty: l.unitQty, excluded: l.isGift || /[1-9]/.test(l.discountGross) })),
     selected: input.selected, autoSelect: !confirm && input.auto_select, coupons: input.coupons, giftQty: input.gift_qty,
     lookups: {
@@ -73,7 +88,8 @@ export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn,
       used: (id) => loaded.used.get(id) ?? { total: 0, byCustomer: 0 },
     },
   });
-  const r = promoOrderLines(lines, priced, outcome, (sku) => bySku.get(sku)!.itemId);
+  const r = applyPromoLimits(promoOrderLines(lines, priced, full, (sku) => bySku.get(sku)!.itemId), (l) => { const u = items.get(l.itemId)!.units; return (l.unit === undefined ? u[0] : u.find((x) => x.unit === l.unit))!.ratio; }, loaded.remaining);
+  const { outcome, limits } = afterLimits(full, r);
   const fingerprint = createHash('sha256').update(JSON.stringify([r.lines.map((l) => [l.lineKey, l.itemId, l.unit ?? '', l.qty, l.discountGross ?? '0', l.isGift ?? false]), r.uses])).digest('hex').slice(0, 32);
   if (confirm) {
     const lost = input.selected.filter((k) => !outcome.selected.includes(k)), errors = Object.values(outcome.couponErrors);
@@ -81,7 +97,7 @@ export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn,
       throw Errors.conflict(errors[0]?.message ?? 'Khuyến mại đã đổi so với màn hình: báo giá lại', { code: 'PROMO_CHANGED', lost, coupon_errors: outcome.couponErrors });
     }
   }
-  return { ...r, outcome, items, loaded, fingerprint };
+  return { lines: r.lines, uses: r.uses, outcome, items, loaded, fingerprint, limits };
 }
 
 export const viewUses = (uses: readonly PromoUse[]) => uses.map((u) => ({ line_key: u.lineKey, program_id: u.programId, code: u.code, name: u.name, via_coupon: u.viaCoupon, discount: u.discount, gift: u.giftKey !== '' }));
@@ -98,7 +114,7 @@ export function viewPromo(p: PromoResult): z.infer<typeof promoOut> {
     selected: o.selected, applied: o.applied.map((a) => ({ program_id: a.programId, code: a.code, name: a.name, via_coupon: a.viaCoupon, discount: a.discount })),
     coupon_errors: Object.entries(o.couponErrors).map(([coupon, e]) => ({ coupon, code: e.code, message: e.message })),
     gifts: o.gifts.map((g) => ({ key: g.key, line_key: lineOf.get(g.key) ?? null, program_id: g.programId, sku: g.sku, item_name: name.get(g.sku) ?? '', unit: g.unit, qty: g.qty, entitled: g.entitled, cut: g.cut ?? '' })),
-    hints: o.hints.map((h) => ({ program_id: h.programId, code: h.code, text: h.text })),
+    limits: p.limits, hints: o.hints.map((h) => ({ program_id: h.programId, code: h.code, text: h.text })),
     fingerprint: p.fingerprint,
   };
 }

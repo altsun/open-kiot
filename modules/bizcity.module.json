@@ -34,6 +34,8 @@
     "kiot.customer.search",
     "kiot.customer.check",
     "kiot.customer.orders",
+    "kiot.customer.create",
+    "kiot.customer.update",
     "kiot.stock.count",
     "kiot.stock-policy.get",
     "kiot.stock-policy.set",

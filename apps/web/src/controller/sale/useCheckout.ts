@@ -35,7 +35,7 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
         apply((s) => putAttempt(s, tabId, sent));
         await flush();
         try {
-          const r = await api.confirm(sent.body, sent.key);
+          const r = await (sent.exchange ? api.exchange(sent.exchange, sent.body, sent.key) : api.confirm(sent.body, sent.key));
           apply((s, e) => resetTab(s, tabId, e));
           await flush();
           setReceipts((x) => [...x, { receipt: r, sends: sent.sends }]);
@@ -60,10 +60,10 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
   }, [api, apply, current, flush, onRejected]);
 
   /** Một lần bấm = một ý định. Đọc giỏ từ ref: bấm đôi thì lần hai thấy tab đã khoá và không làm gì. */
-  const pay = useCallback((parts: PaymentPart[], total: string, owe?: Owe) => {
+  const pay = useCallback((parts: PaymentPart[], due: string, owe?: Owe) => {
     const tab = activeTab(current());
     if (!quay || isLocked(tab) || tab.lines.length === 0) return;
-    const a = newAttempt(quay, tab, parts, total, { now: Date.now(), id: newId }, owe, promoOf(tab));
+    const a = newAttempt(quay, tab, parts, due, { now: Date.now(), id: newId }, owe, promoOf(tab));
     apply((s) => putAttempt(s, tab.id, a));
     void send(tab.id);
   }, [quay, current, apply, send, promoOf]);

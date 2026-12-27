@@ -12,7 +12,7 @@ import { cashParts, owedCashParts } from '../../model/sale/split';
 
 export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const [text, setText] = useState('');
-  const total = s.quote.status === 'ok' ? s.quote.quote.totals.total : null;
+  const total = s.due;
   const given = text.trim() === '' ? total : readMoney(text, f);
   const change = total !== null && given !== null ? minus(given, total) : null;
   const short = change !== null && sign(change) < 0;
@@ -21,8 +21,10 @@ export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const [typed, setTyped] = useState({ name: '', phone: '' });
   const known = canOwe(s.tab.customer) ? s.tab.customer : undefined;
   const debtor: CartCustomer = known ?? { ...(s.tab.customer?.code ? { code: s.tab.customer.code } : {}), ...typed };
-  const owe = owing && short && s.sellOnCredit;
-  const ok = change !== null && sign(total!) > 0 && (!short || (owe && canOwe(debtor)));
+  // đơn đổi hàng luôn mang khách của đơn gốc: khách đó thiếu tên hoặc SĐT thì không ghi nợ được
+  const mayOwe = s.sellOnCredit && (!s.exchange || Boolean(known));
+  const owe = owing && short && mayOwe;
+  const ok = change !== null && (sign(total!) > 0 || s.exchange) && (!short || (owe && canOwe(debtor)));
   const submit = () => {
     if (!ok || total === null) return;
     s.closePay();
@@ -41,7 +43,7 @@ export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
         </label>
         <div className="ks-chips">{total === null ? null : quickCash(total).map((v) => <Chip key={v} type="button" on={given === v} onClick={() => setText(showMoney(v, f))}>{showMoney(v, f)}</Chip>)}</div>
         <p className="ks-change" data-short={short || undefined}><span>{t(short ? 'short' : 'change')}</span><b data-testid="change">{change === null ? '…' : showMoney(abs(change), f)}</b></p>
-        {short && s.sellOnCredit && !owing ? <Btn onClick={() => { setOwing(true); setTyped({ name: s.tab.customer?.name ?? '', phone: s.tab.customer?.phone ?? '' }); }}>{t('owe_rest', { amount: showMoney(abs(change!), f) })}</Btn> : null}
+        {short && mayOwe && !owing ? <Btn onClick={() => { setOwing(true); setTyped({ name: s.tab.customer?.name ?? '', phone: s.tab.customer?.phone ?? '' }); }}>{t('owe_rest', { amount: showMoney(abs(change!), f) })}</Btn> : null}
         {owe ? (
           <fieldset className="ks-owe">
             <legend>{t('owe_title', { amount: showMoney(abs(change!), f) })}</legend>

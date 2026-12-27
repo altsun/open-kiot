@@ -21,8 +21,8 @@ const SALE: SaleLedgerSource = {
   docRef: 'kiot.sale:01KDEX0000000000000000SALE', docNo: 'HD26-000001', businessDate: '2026-10-09', version: 1, sourceVersion: 1, branchCode: 'CN01',
   partner: { code: '0912345678', name: 'Nguyễn Văn A', taxCode: '0101234567', address: '12 Lê Lợi, Lào Cai' },
   lines: [
-    { lineKey: '7062', sku: 'SUA400', name: 'Sữa bột 400g', unit: 'Lon', unitQty: '1.0000', unitRatio: '1.000000', qtyBase: '1.0000', unitPriceGross: '430000.00', taxCode: 'R08', net: '398148.00', tax: '31852.00', isGift: false },
-    { lineKey: '7063', sku: 'QT01', name: 'Quà tặng kèm', unit: 'Cái', unitQty: '1', unitRatio: '1', qtyBase: '1', unitPriceGross: '0', taxCode: 'R08', net: '0', tax: '0', isGift: true },
+    { lineKey: '7062', sku: 'SUA400', name: 'Sữa bột 400g', unit: 'Lon', unitQty: '1.0000', unitRatio: '1.000000', qtyBase: '1.0000', unitPriceGross: '430000.00', taxCode: 'R08', net: '398148.00', tax: '31852.00', isGift: false, sendTax: true },
+    { lineKey: '7063', sku: 'QT01', name: 'Quà tặng kèm', unit: 'Cái', unitQty: '1', unitRatio: '1', qtyBase: '1', unitPriceGross: '0', taxCode: 'R08', net: '0', tax: '0', isGift: true, sendTax: true },
   ],
   payments: [{ method: 'TM', amount: '230000.00', reference: 'PT0002' }, { method: 'QR', amount: '200000.00', reference: 'FT26282123456' }],
   beforeTax: '398148.00', tax: '31852.00', total: '430000.00',
@@ -30,7 +30,7 @@ const SALE: SaleLedgerSource = {
 const RETURN: ReturnLedgerSource = {
   docRef: 'kiot.return:01KDEX00000000000000RETURN', originalDocRef: SALE.docRef, docNo: 'TH26-000001', businessDate: '2026-10-11', version: 1, sourceVersion: 1, branchCode: 'CN01',
   partner: { code: '0912345678', name: 'Nguyễn Văn A' },
-  lines: [{ lineKey: '1', sku: 'SUA400', name: 'Sữa bột 400g', unit: 'Lon', unitQty: '1', unitRatio: '1', qtyBase: '1', taxCode: 'R08', net: '398148', tax: '31852', isGift: false }],
+  lines: [{ lineKey: '1', sku: 'SUA400', name: 'Sữa bột 400g', unit: 'Lon', unitQty: '1', unitRatio: '1', qtyBase: '1', taxCode: 'R08', net: '398148', tax: '31852', isGift: false, sendTax: true }],
   payments: [{ method: 'TM', amount: '430000' }], beforeTax: '398148', tax: '31852', total: '430000',
 };
 
@@ -152,7 +152,7 @@ describe('bất biến (chạy ngẫu nhiên có hạt giống)', () => {
       const lines = Array.from({ length: 1 + rnd(6) }, (_, i) => {
         const rate = ['0', '5', '8', '10', 'KCT'][rnd(5)]!, qty = String(1 + rnd(40)), ratio = ['1', '6', '12', '24'][rnd(4)]!, price = String(500 + rnd(3_000_000));
         const p = priceLine({ unitPriceGross: price, unitQty: qty, unitRatio: ratio, discountGross: String(rnd(500)), taxRate: rate });
-        return { lineKey: `l${i}`, sku: `S${i}`, name: `Hàng ${i}`, unit: 'Cái', unitQty: qty, unitRatio: ratio, qtyBase: p.qtyBase, unitPriceGross: price, taxCode: p.taxCode, net: p.net, tax: p.tax, gross: p.gross, isGift: false };
+        return { lineKey: `l${i}`, sku: `S${i}`, name: `Hàng ${i}`, unit: 'Cái', unitQty: qty, unitRatio: ratio, qtyBase: p.qtyBase, unitPriceGross: price, taxCode: p.taxCode, net: p.net, tax: p.tax, gross: p.gross, isGift: false, sendTax: true };
       });
       const t = sumLines(lines), cash = String(rnd(Number(t.total)));
       const payments = [{ method: 'TM', amount: cash }, { method: 'CK', amount: String(BigInt(t.total) - BigInt(cash)) }].filter((p) => p.amount !== '0');

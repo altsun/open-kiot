@@ -95,3 +95,6 @@ export function retryDelayMs(attempts: number, rnd: number): number {
   const full = (RETRY_MINUTES[i] ?? 15) * 60_000;
   return Math.round(full / 2 + rnd * (full / 2));
 }
+
+/** Việc cần người: gửi lại sau khi sửa. */
+export const NEEDS_PERSON: readonly DeliveryStatus[] = ['rejected_blocked', 'accepted_error'];

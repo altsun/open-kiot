@@ -65,7 +65,7 @@ function lineDiscounts(applied: readonly Applied[], lines: readonly PromoLine[])
   return out;
 }
 
-// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — tiền giảm của bộ combo đã chia theo dòng nên cộng thẳng, dòng không giảm quá tiền dòng
+// [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — tiền giảm của bộ combo đã chia theo dòng nên cộng thẳng, dòng không giảm quá tiền dòng
 function addBundles(applied: readonly Applied[], lines: readonly PromoLine[], out: Record<string, LineDiscount>): Record<string, LineDiscount> {
   for (const e of applied) for (const l of e.bundles ? lines : []) {
     const want = e.bundles!.flatMap((b) => b.parts).reduce((t, p) => (p.lineKey === l.key ? t + p.amount * 100n : t), 0n);
