@@ -5,7 +5,7 @@ import type { KeyedCall } from '../http';
 
 export interface Customer { code: string; name: string; phone: string; address: string; tax_code: string; email: string; /** false = mới có trong đơn đã bán, chưa vào danh mục. */ in_catalog: boolean;
   order_count: number; total_spent: string; credit_sold: string; last_order_at: string | null }
-export interface CustomerOrder { sale_id: string; sale_no: string; quay: string; business_date: string; created_at: string; created_by_name: string; sale_status: string; total: string; paid_total: string; debt: string }
+export interface CustomerOrder { sale_id: string; sale_no: string; quay: string; business_date: string; created_at: string; created_by_name: string; sale_status: string; total: string; paid_total: string; debt: string; debt_remaining: string }
 export interface CustomerOrders { customer: Customer; total: number; sum_total: string; page: number; page_size: number; items: CustomerOrder[] }
 
 const READ = { timeoutMs: 10_000 };

@@ -11,7 +11,7 @@ import { useSaleT } from '../../i18n/sale';
 import { HISTORY_PAGE, LIST_MAX, type Customer, type CustomerOrder } from '../../model/customers/api';
 import { stateOf } from '../../model/orders/api';
 import { cannotReturn } from '../../model/returns/draft';
-import { orderHash, returnHash, sellToHash } from '../../model/route';
+import { collectHash, orderHash, returnHash, sellToHash } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
@@ -70,7 +70,7 @@ function History({ x, t, f }: P) {
   if (!got) return <State kind="loading" />;
   if ('error' in got) return <Failed error={got.error} title={t('c_history_failed')} x={x} t={t} f={f} />;
   const { customer: c, total, sum_total, items } = got.data;
-  const pages = Math.max(1, Math.ceil(total / HISTORY_PAGE));
+  const canSell = Boolean(x.who?.permissions?.includes('kiot:ban-hang-lap')), pages = Math.max(1, Math.ceil(total / HISTORY_PAGE));
   const stat = (id: string, label: string, value: string) => <div><dt>{label}</dt><dd data-testid={id}>{value}</dd></div>;
   const columns: Column<CustomerOrder>[] = [
     { key: 'sale_no', header: t('o_code'), type: 'code', width: 185 },
@@ -79,6 +79,7 @@ function History({ x, t, f }: P) {
     ...(items.some((r) => sign(r.debt) > 0) ? [{ key: 'debt', header: t('method.CONGNO'), type: 'money' as const, width: 110, value: (r: CustomerOrder) => Number(r.debt), render: (r: CustomerOrder) => (sign(r.debt) > 0 ? <span className="ks-owed">{showMoney(r.debt, f)}</span> : null) }] : []),
     { key: 'sale_status', header: t('o_state'), width: 110, value: (r) => t(`state.${stateOf(r)}`) },
     { key: 'created_by_name', header: t('o_staff'), width: 110 },
+    ...(canSell && items.some((r) => sign(r.debt_remaining) > 0) ? [{ key: 'collect', header: '', width: 100, render: (r: CustomerOrder) => (sign(r.debt_remaining) > 0 ? <Btn size="sm" onClick={(e) => { e.stopPropagation(); location.hash = collectHash(r.sale_id); }}>{t('dt_collect')}</Btn> : null) }] : []),
     { key: 'back', header: '', width: 110, render: (r) => (cannotReturn(r.sale_status) || r.sale_status === 'returned' ? null : <Btn size="sm" onClick={(e) => { e.stopPropagation(); location.hash = returnHash(r.sale_no, r.sale_id); }}>{t(r.sale_status === 'partially_returned' ? 'return_more' : 'returns')}</Btn>) },
   ];
   return (
