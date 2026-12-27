@@ -30,9 +30,11 @@ import { stockMoveVi } from './stock-move-vi';
 import { stockMoveEn } from './stock-move-en';
 import { extrasVi } from './extras-vi';
 import { extrasEn } from './extras-en';
+import { billZVi } from './billz-vi';
+import { billZEn } from './billz-en';
 
 export const SALE_NS = 'kiot-sale';
-const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn } } };
+const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn } } };
 
 /** Bộ dịch vùng kiot-sale; khoá không có ⇒ trả lại chính khoá (không kèm tên vùng). */
 export function saleT(locale: ShellLocale): ShellT {
