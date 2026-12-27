@@ -1,41 +1,13 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-12-27 06:34 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-DN — E2E form lập và sửa đề nghị điều chuyển trên API + PostgreSQL thật: chọn chi nhánh, khách, hàng, lô, chặn lưu, mất trả lời, sửa, nhập Excel.
-import { expect, test, type Page } from '@playwright/test';
-import { xlsxOf } from '../test/xlsx-mau';
+// [2026-12-27 06:34 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-DN — E2E form lập và sửa đề nghị điều chuyển trên API + PostgreSQL thật: chọn chi nhánh, khách, hàng, lô, chặn lưu, sửa.
+import { expect, test } from '@playwright/test';
 import { query } from './csdl';
-import { file, TODAY } from './kho-mau';
-import { client, dialog, KHACH, open, vaoChiNhanh } from './mau';
-
-const ngay = (n: number) => { const d = new Date(`${TODAY}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-const vn = (n: number) => ngay(n).split('-').reverse().join('/');
-const id: Record<string, string> = {};
-const form = (p: Page) => dialog(p).first(), nut = (p: Page, name: string) => form(p).getByRole('button', { name, exact: true });
-const dong = (p: Page) => form(p).getByRole('table', { name: 'Dòng hàng của phiếu' }).locator('tbody tr');
-const sl = (p: Page, sku: string, n: number) => form(p).getByLabel(`Số lượng ${sku} dòng ${n}`);
-const tim = (p: Page) => form(p).getByPlaceholder('Nhập mã hàng hoặc tên sản phẩm…'), noi = (p: Page) => form(p).getByRole('combobox', { name: 'Gửi tới chi nhánh *' });
-const luu = async (no: string) => (await query(`SELECT d.version::int AS v, d.to_branch, d.status, d.note, d.partner_code AS kh, (SELECT json_agg(json_build_array(l.sku, l.qty_base::float, l.note, l.lot_no, to_char(l.exp_date, 'YYYY-MM-DD')) ORDER BY l.sku, l.qty_base) FROM kiot_de_nghi_chuyen_dong l WHERE l.request_id = d.id) AS dong FROM kiot_de_nghi_chuyen d WHERE d.request_no = $1`, [no]))[0];
-const dem = async () => (await query(`SELECT count(*)::int AS n FROM kiot_de_nghi_chuyen WHERE from_branch = 'CNG'`))[0]!.n;
-async function man(page: Page, email = 'lan@vi-du.test') {
-  await open(page, 'DNA', email);
-  await page.getByRole('link', { name: 'Phiếu chuyển kho' }).click();
-  await vaoChiNhanh(page, 'CNG', page.getByRole('combobox', { name: 'Chi nhánh', exact: true }));
-}
-const tao = (p: Page) => p.getByRole('button', { name: 'Tạo đề nghị', exact: true }).click();
+import { dong, form, id, luu, man, ngay, noi, nut, seed, sl, tao, tim, vn } from './de-nghi-mau';
+import { client, dialog, KHACH } from './mau';
 
 test.describe.configure({ mode: 'serial' });
-test.beforeAll(async ({ request }) => {
-  const post = await client(request);
-  for (const [sku, name] of [['0DNA1', 'Dầu tắm gội'], ['0DNA2', 'Kem hăm'], ['0DNA3', 'Tăm bông'], ['0DNA10', 'Dầu tắm gội túi']] as const) {
-    const d = await post('/api/v1/catalog/item', { code: sku, name, uom: 'Chai' }); id[sku] = String(d.item_id ?? d.id);
-    await post('/api/v1/kiot/gia', { item_id: id[sku], unit: 'Chai', kho: '', gia: '50000' });
-  }
-  await post(`/api/v1/catalog/item/${id['0DNA1']}/units`, { item_id: id['0DNA1'], unit: 'Thùng', ratio: 12 });
-  await post('/api/v1/kiot/gia', { item_id: id['0DNA1'], unit: 'Thùng', kho: '', gia: '580000' });
-  await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KG', lines: [
-    { item_id: id['0DNA1'], counted: '30', lots: [{ lot_no: 'XA', exp_date: ngay(300), qty: '20' }, { lot_no: 'GAN', exp_date: ngay(30), qty: '10' }] },
-    { item_id: id['0DNA2'], counted: '4.5' }, { item_id: id['0DNA10'], counted: '2' }] });
-});
+test.beforeAll(({ request }) => seed(request));
 
 test('lập đề nghị: gõ tìm chi nhánh, khách, hàng; số lượng không quá tồn, đổi ĐVT, chọn lô; chặn lưu đúng câu; xem lại có số lô và hạn dùng', async ({ page }) => {
   await man(page);
@@ -181,75 +153,4 @@ test('sửa đề nghị: nút chỉ có khi còn sửa được; đổi nơi nh
   await hang.click();
   await expect(form(page).getByRole('region', { name: 'Đề nghị điều chuyển' })).toBeVisible();
   await expect(form(page).getByRole('button', { name: 'Sửa', exact: true })).toHaveCount(0);
-});
-
-test('máy chủ đã ghi mà mất trả lời: khoá sửa, đóng hộp, tải lại trang rồi mở lại vẫn đúng đề nghị đó; gửi lại chỉ có một đề nghị', async ({ page }) => {
-  const truoc = await dem();
-  let mat = 0;
-  await man(page);
-  await page.route('**/api/v1/kiot/de-nghi-chuyen', async (r) => { if (r.request().method() !== 'POST' || mat > 0) return r.continue(); mat = (await r.fetch()).status(); await r.abort('connectionreset'); });
-  await tao(page);
-  await noi(page).fill('CNZ');
-  await tim(page).fill('0DNA2');
-  await expect(sl(page, '0DNA2', 1)).toHaveValue('1');
-  await sl(page, '0DNA2', 1).fill('2,5');
-  await nut(page, 'Tạo đề nghị điều chuyển').click();
-  await expect(nut(page, 'Gửi lại')).toBeVisible();
-  expect(mat).toBe(201);
-  await expect(sl(page, '0DNA2', 1)).toBeDisabled();
-  await nut(page, 'Huỷ (Esc)').click();
-  await expect(dialog(page)).toHaveCount(0); // đã gửi rồi: không hỏi bỏ
-  await page.reload();
-  await vaoChiNhanh(page, 'CNG', page.getByRole('combobox', { name: 'Chi nhánh', exact: true }));
-  await tao(page);
-  await expect(sl(page, '0DNA2', 1)).toHaveValue('2,5');
-  await expect(sl(page, '0DNA2', 1)).toBeDisabled();
-  await expect(noi(page)).toHaveValue('CNZ');
-  await nut(page, 'Gửi lại').click();
-  await expect(page.getByRole('status').filter({ hasText: 'Đã tạo đề nghị' })).toBeVisible();
-  expect(await dem()).toBe(truoc + 1);
-  await tao(page);
-  await expect(dong(page)).toHaveText(['Chưa có sản phẩm. Tìm sản phẩm ở ô phía trên để thêm.']); // gửi xong thì hộp mới trống
-});
-
-test('nhập Excel: tệp mẫu; xem trước, chặn dòng lỗi; mã lạ và vượt tồn thì không thêm gì; gộp dòng trùng hoặc giữ riêng', async ({ page }) => {
-  await man(page);
-  await tao(page);
-  await noi(page).fill('CNZ');
-  await tim(page).fill('0DNA1');
-  await expect(sl(page, '0DNA1', 1)).toHaveValue('1');
-  await nut(page, 'Nhập Excel').click();
-  const hop = page.getByRole('dialog', { name: 'Nhập sản phẩm từ Excel' }), them = hop.getByRole('button', { name: 'Đồng ý nhập' });
-  const mau = await file(page, 'Tải mẫu nhập liệu', hop);
-  expect(mau.name).toBe('mau-nhap-lieu-phieu-dieu-chuyen.xls');
-  expect(mau.rows[0]).toEqual(['Mã hàng', 'Tên hàng', 'Số lượng', 'Đơn vị', 'Ghi chú', 'Số lô', 'Hạn dùng']);
-  await expect(them).toBeDisabled();
-  const nap = (rows: (string | number)[][], name = 'dc.xlsx') => hop.getByLabel('Chọn tệp Excel').setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(xlsxOf(rows)) });
-  await nap([['Tên hàng', 'Số lượng'], ['x', 1]]);
-  await expect(hop.getByRole('alert')).toHaveText('Tệp phải có hai cột Mã hàng và Số lượng ở dòng đầu.');
-  await nap([['Mã hàng', 'Số lượng'], ['0DNA1', 1], ['', 2], ['0DNA2', 0]]);
-  await expect(hop.getByRole('alert')).toHaveText('Có 2/3 dòng lỗi. Sửa tệp rồi đọc lại.');
-  await expect(hop.locator('tbody tr').locator('td:last-child')).toHaveText(['Sẵn sàng nhập', 'Thiếu mã hàng', 'Số lượng phải là số lớn hơn 0']);
-  await expect(them).toBeDisabled();
-  await nap([['Mã hàng', 'Số lượng'], ['0DNA1', 30], ['KHONGCO', 2]]);
-  await them.click();
-  await expect(hop.getByRole('alert').locator('p')).toHaveText(['Dòng 3: không tìm được một sản phẩm khớp chính xác mã KHONGCO.', '0DNA1: yêu cầu 31, tồn 30.']);
-  await nap([['Mã hàng', 'Số lượng', 'Ghi chú', 'Số lô'], ['0dna1', 2, 'a', ''], ['0DNA1', 3, 'b', ''], ['0DNA2', 1.5, '', ''], ['0DNA1', 4, 'c', 'XA']]);
-  await expect(hop.getByRole('status')).toHaveText('Đã đọc 4 dòng. Bấm Đồng ý nhập để đối chiếu tồn kho.');
-  await hop.getByLabel('Giữ riêng dòng trùng mã hàng').uncheck();
-  await them.click();
-  await expect(form(page).getByRole('status')).toHaveText('Đã nhập 3 dòng từ Excel.');
-  await expect(dong(page).locator('td:nth-child(2)')).toHaveText(['0DNA1', '0DNA1', '0DNA2', '0DNA1']);
-  expect(await Promise.all([1, 2, 3, 4].map((n) => sl(page, n === 3 ? '0DNA2' : '0DNA1', n).inputValue()))).toEqual(['1', '5', '1,5', '4']);
-  await expect(form(page).getByLabel('Ghi chú 0DNA1 dòng 2')).toHaveValue('a; b');
-  await expect(page.getByTestId('dn-lot').nth(3)).toHaveText(`XA · HSD ${vn(300)}`);
-  await nut(page, 'Nhập Excel').click();
-  await hop.getByLabel('Giữ riêng dòng trùng mã hàng').check();
-  await hop.getByLabel('Chọn tệp Excel').setInputFiles({ name: 'dc.csv', mimeType: 'text/csv', buffer: Buffer.from('sku;sl\n0DNA1;1\n0DNA1;2') });
-  await them.click();
-  await expect(dong(page)).toHaveCount(6);
-  await nut(page, 'Tạo đề nghị điều chuyển').click();
-  await expect(page.getByRole('status').filter({ hasText: 'Đã tạo đề nghị' })).toBeVisible();
-  const [r] = await query(`SELECT request_no AS no FROM kiot_de_nghi_chuyen WHERE from_branch = 'CNG' ORDER BY id DESC LIMIT 1`);
-  expect((await luu(String(r!.no)))!.dong).toEqual([['0DNA1', 1, '', '', null], ['0DNA1', 1, '', '', null], ['0DNA1', 2, '', '', null], ['0DNA1', 4, 'c', 'XA', ngay(300)], ['0DNA1', 5, 'a; b', '', null], ['0DNA2', 1.5, '', '', null]]);
 });
