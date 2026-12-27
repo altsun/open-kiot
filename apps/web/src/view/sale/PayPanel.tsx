@@ -8,6 +8,7 @@ import { Btn, Confirm } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { isExpired } from '../../model/sale/attempt';
 import { addTab } from '../../model/sale/cart';
+import { dueOf, tooLow } from '../../model/sale/exchange';
 import type { CashierError } from '../../model/sale/errors';
 import { showMoney, type Fmt } from '../../model/sale/money';
 import { PromoPanel } from './PromoPanel';
@@ -18,6 +19,9 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
   const { quote, tab, checkout } = s;
   const empty = quote.status === 'empty';
   const totals = quote.status === 'ok' ? quote.quote.totals : quote.status === 'loading' ? quote.last?.totals : undefined;
+  const all = tab.attempt?.body.expected_total ?? totals?.total;
+  /** Đơn đổi: khách chỉ trả phần chênh. */
+  const due = tab.exchange && all !== undefined ? (tooLow(all, tab.exchange) ? '0' : dueOf(all, tab.exchange)) : all;
   const show = (v: string | undefined) => showMoney(empty ? '0' : v ?? null, f) || (quote.status === 'error' ? '—' : '…');
   const why = s.payBlocked ? t(`blocked_${s.payBlocked}`) : undefined;
   return (
@@ -30,8 +34,15 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
       <dl data-stale={quote.status === 'loading' || undefined}>
         <div><dt>{t('before_tax')}</dt><dd>{show(totals?.before_tax)}</dd></div>
         <div><dt>{t('tax')}</dt><dd>{show(totals?.tax)}</dd></div>
-        <div className="ks-total"><dt>{t('total')}</dt><dd data-testid="total">{tab.attempt ? showMoney(tab.attempt.body.expected_total, f) : show(totals?.total)}</dd></div>
+        <div className="ks-total"><dt>{t(tab.exchange ? 'exchange_due' : 'total')}</dt><dd data-testid="total">{show(due)}</dd></div>
       </dl>
+      {tab.exchange ? (
+        <div className="ks-swap" data-testid="exchange-money">
+          <p><span>{t('exchange_back', { no: tab.exchange.part.sale_no })}</span><b>−{showMoney(tab.exchange.credit, f)}</b></p>
+          <p><span>{t('exchange_new')}</span><b>{show(all)}</b></p>
+          {!tab.attempt && tooLow(empty ? '0' : all ?? tab.exchange.credit, tab.exchange) ? <small className="ks-warn" role="status">{t('exchange_low')}</small> : null}
+        </div>
+      ) : null}
       <Btn tone="primary" className="ks-submit" disabled={s.payBlocked !== null} title={why} onClick={s.pay}>{t('pay')}</Btn>
       <small className="ks-why" role="status">{checkout.sending[tab.id] ? '' : why ?? ''}</small>
     </aside>
