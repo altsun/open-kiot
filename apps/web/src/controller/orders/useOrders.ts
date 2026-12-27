@@ -6,7 +6,7 @@ import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
 import { ordersApi, type OrderDetail, type OrderPage, type OrderState } from '../../model/orders/api';
 import { buildBill, type BillModel } from '../../model/print/bill';
-import { orderOf } from '../../model/route';
+import { collectOf, orderOf } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
 import { cashierOf } from '../print/useBill';
 import { printBill } from '../print/print-bill';
@@ -29,7 +29,11 @@ export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
   const bill = useMemo<BillModel | null>(() => (order ? buildBill(order, {
     store: who?.tenantName ?? '', counter: counter.counters?.find((c) => c.code === order.quay)?.name ?? order.quay, cashier: cashierOf(order, who),
   }) : null), [order, who, counter.counters]);
+  const [collecting, setCollecting] = useState(() => collectOf(hash));
   return {
+    call, canSell: Boolean(who?.permissions?.includes('kiot:ban-hang-lap')), collecting, setCollecting,
+    /** Đọc lại đơn đang mở và danh sách sau khi ghi. */
+    reread: () => { setCollecting(false); setTurn((n) => n + 1); },
     api, state, setState, qrOpen, openQr: () => setQrOpen(order),
     canCancel: Boolean(who?.permissions?.includes('kiot:don-huy')),
     /** Rời hộp chuyển khoản: đọc lại đơn và danh sách. */

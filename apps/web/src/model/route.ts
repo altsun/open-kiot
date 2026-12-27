@@ -55,6 +55,9 @@ export const editTransferHash = (ref: string): string => `${TRANSFER_HASH}?${new
 export const transferOf = (hash: string): { form: boolean; edit: string | null } => { const p = new URLSearchParams(hash.split('?')[1] ?? ''), edit = p.get('sua'); return { form: p.has('tao') || edit !== null, edit }; };
 export const orderHash = (saleId: string): string => `${ORDERS_HASH}/${encodeURIComponent(saleId)}`;
 export const orderOf = (hash: string): string | null => { const m = /^#\/?don-hang\/([^?/]+)/.exec(hash); return m ? decodeURIComponent(m[1]!) : null; };
+/** Mở một đơn với hộp thu nợ mở sẵn. */
+export const collectHash = (saleId: string): string => `${orderHash(saleId)}?thu=1`;
+export const collectOf = (hash: string): boolean => orderOf(hash) !== null && new URLSearchParams(hash.split('?')[1] ?? '').get('thu') === '1';
 export const isSaleHash = (hash: string): boolean => /^#\/?ban-hang(\/|\?|$)/.test(hash);
 /** Bán tiếp cho khách của một đơn: màn bán đọc đơn đó rồi gắn khách vào hoá đơn đang mở. */
 export const sellNextHash = (saleId: string): string => `${SALE_HASH}?khach=${encodeURIComponent(saleId)}`;
