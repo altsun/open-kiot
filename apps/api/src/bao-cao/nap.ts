@@ -13,7 +13,7 @@ export interface Loc { t: string; cn: string; from: string; to: string }
 export const like = (q: string) => `%${q.replace(/[\\%_]/g, '\\$&')}%`;
 const quayCua = (l: Loc, cot: string) => sql`${sql.ref(cot)} IN (SELECT q.id FROM kiot_quay q WHERE q.tenant_id = ${l.t}::bigint AND q.chi_nhanh = ${l.cn})`;
 export const donTinh = (l: Loc) => sql`s.tenant_id = ${l.t}::bigint AND ${quayCua(l, 's.quay_id')} AND s.business_date BETWEEN ${l.from}::date AND ${l.to}::date AND s.sale_status NOT IN ('awaiting_payment', 'voided')`;
-const traTinh = (l: Loc) => sql`r.tenant_id = ${l.t}::bigint AND ${quayCua(l, 'r.quay_id')} AND r.business_date BETWEEN ${l.from}::date AND ${l.to}::date`;
+export const traTinh = (l: Loc) => sql`r.tenant_id = ${l.t}::bigint AND ${quayCua(l, 'r.quay_id')} AND r.business_date BETWEEN ${l.from}::date AND ${l.to}::date`;
 const cnCua = (quay: string) => sql`(SELECT q.chi_nhanh FROM kiot_quay q WHERE q.id = ${sql.ref(quay)})`;
 /** Hình thức đã trả của đơn theo thứ tự thu, rồi phần đối trừ đổi hàng và phần ghi nợ. */
 const TRA_BANG = sql`(coalesce((SELECT array_agg(p.method_code ORDER BY p.id, p.n) FROM kiot_sale_payment_hl p WHERE p.tenant_id = s.tenant_id AND p.sale_id = s.id), '{}')

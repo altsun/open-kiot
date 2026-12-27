@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-TQ",
+  "ref": "L4-TQ",
+  "target_branch": "main",
+  "base_sha": "47f169e785c9a376c3e0473ce68b9b3cc16394a1",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tổng quan thống kê bán hàng giờ cao điểm theo kênh",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:42:11.451Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tổng quan thống kê bán hàng giờ cao điểm theo kênh",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:42:11.451Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tổng quan thống kê bán hàng giờ cao điểm theo kênh",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:42:11.451Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sales-report"
+    ]
+  }
+}

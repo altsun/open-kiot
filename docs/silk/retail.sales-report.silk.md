@@ -4,10 +4,10 @@ id: retail.sales-report
 title: Báo cáo bán hàng của chi nhánh
 intent: Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên số khớp nhau: hàng trả trừ lại đúng dấu, đơn chưa thu tiền và đơn đã huỷ không lọt vào, người xem chỉ thấy chi nhánh của mình và không thấy giá vốn.
 keywords: [bao-cao-ban-hang, doanh-thu, thu-tien, danh-muc, doanh-so-theo-ngay, sales-report]
-version: 0.3.1
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 60a039eee2f1b706604d4c6981f3a2cbba0de91f
+commit: 56ce3f71d4e68cbaf531f18d9b5fc9929eb29fa9
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -47,6 +47,10 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R14 | Chính sách đang chạy là chương trình bật, áp ở chi nhánh, còn hiệu lực trong hôm nay theo giờ cửa hàng và có áp cho đơn lẻ; ngày cuối là ngày còn áp dụng | `apps/api/src/bao-cao/chinh-sach.ts` |
 | R15 | Chương trình có luật không đọc được hoặc nêu mặt hàng không còn trong danh mục vẫn hiện, kèm câu báo lỗi, không làm hỏng cả màn | `apps/api/src/bao-cao/chinh-sach.ts` |
 | R16 | Còn từ 3 ngày trở xuống là sắp hết hạn; chương trình không có ngày cuối là không thời hạn | `apps/web/src/model/report/policy.ts#expiryOf` |
+| R17 | Tiền thực nhận là tiền thu lúc bán trừ tiền thật đã trả khách; phần ghi nợ và phần đối trừ đổi hàng hiện riêng, không cộng, không trừ | `apps/api/src/bao-cao/tong-quan.ts` · `apps/web/src/model/report/overview.ts#paymentRows` |
+| R18 | Hàng trả tính vào kênh bán của đơn gốc, ở ngày trả; kênh chỉ có hàng trả vẫn hiện và thuần là số âm | `apps/api/src/bao-cao/tong-quan.ts` · `apps/web/src/model/report/overview.ts#channelRows` |
+| R19 | Kỳ so cùng tháng trước hoặc năm trước giữ ngày cuối tháng; kỳ liền trước dài đúng bằng kỳ đang xem | `apps/web/src/model/report/overview.ts#compareRange` |
+| R20 | Giờ cao điểm theo giờ cửa hàng: giờ nhiều đơn nhất, bằng nhau thì giờ nhiều tiền hơn; không có đơn thì không có giờ cao điểm | `apps/web/src/model/report/overview.ts#peakHour` |
 | R21 | Điều kiện lô, kênh bán và thông tin khách bắt buộc của chương trình hiện đủ ở màn chính sách; nhiều điều kiện lô thì lô phải khớp cả | `apps/web/src/model/report/policy.ts#lotsText` · `apps/web/src/model/report/policy.ts#channelsOf` |
 
 ## Ghi công
@@ -59,6 +63,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - 2026-12-27: 0.2.0 thêm R10–R12 của năm màn báo cáo (L4-BCB-2).
 - 2026-12-27: 0.3.0 thêm R13–R16 của sổ chăm sóc khách hàng và chính sách bán hàng (L4-BCB-3).
 - 2026-12-27: 0.3.1 thêm R21: màn chính sách ghi điều kiện lô, kênh bán, thông tin khách bắt buộc (L4-BCB-3).
+- 2026-12-27: 0.4.0 thêm R17–R20 của màn Tổng quan (L4-TQ).
 
 ## Kiểm chứng
 
@@ -89,6 +94,13 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R14 | negative | `apps/api/test/chinh-sach-cskh.test.ts` | chi nhánh khác 403, thiếu quyền 403, cửa hàng khác không thấy gì |
 | R15 | negative | `apps/api/test/chinh-sach-cskh.test.ts` | luật không đọc được hoặc mặt hàng không còn trong danh mục thì vẫn hiện chương trình kèm mã lỗi, không ném lỗi |
 | R16 | positive | `apps/web/test/report-policy.test.ts` | hạn: còn từ 3 ngày trở xuống là sắp hết; ngày cuối ghi hết hôm nay; không có ngày cuối là không thời hạn |
+| R17 | positive | `apps/web/test/overview.test.ts` | tiền thanh toán: ghi nợ và đối trừ hiện riêng, không cộng vào tiền thực nhận; chỉ trừ tiền thật đã trả khách |
+| R17 | negative | `apps/api/test/tong-quan.test.ts` | hàng trả vào kênh của đơn gốc, kể cả đơn gốc của chi nhánh khác; đổi hàng thì phần đối trừ không phải tiền trả khách |
+| R18 | positive | `apps/api/test/tong-quan.test.ts` | hàng trả vào kênh của đơn gốc, kể cả đơn gốc của chi nhánh khác; đổi hàng thì phần đối trừ không phải tiền trả khách |
+| R18 | positive | `apps/web/test/overview.test.ts` | theo kênh: thuần trừ hàng trả, trung bình trên đơn, tỉ trọng, phần trăm so kỳ trước; kênh chỉ có ở kỳ so vẫn hiện; nhiều nhất trước |
+| R19 | positive | `apps/web/test/overview.test.ts` | kỳ so sánh: tháng trước, năm trước giữ ngày cuối tháng; kỳ liền trước cùng số ngày |
+| R20 | positive | `apps/web/test/overview.test.ts` | đủ 24 giờ; giờ cao điểm là giờ nhiều đơn nhất, bằng nhau thì nhiều tiền hơn; không có đơn thì không có giờ cao điểm |
+| R20 | positive | `apps/api/test/tong-quan.test.ts` | theo giờ cửa hàng, theo kênh, theo chương trình kèm số quà, 10 mặt hàng bán chạy theo tiền |
 | R21 | positive | `apps/web/test/report-policy.test.ts` | điều kiện lô, kênh bán, thông tin khách bắt buộc đều hiện; khai nhiều điều kiện lô thì ghi đủ; kênh lạ ghi mã |
 | R21 | positive | `apps/api/test/chinh-sach-cskh.test.ts` | điều kiện lô, kênh bán và thông tin khách bắt buộc tới màn nguyên vẹn |
 
@@ -105,7 +117,9 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - `apps/api/src/bao-cao/cskh.ts`
 - `apps/api/src/bao-cao/chinh-sach.ts`
 - `apps/web/src/model/report/policy.ts`
-- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/reports/salesFacts.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/sales-report.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/backoffice/policyRows.ts`
+- `apps/api/src/bao-cao/tong-quan.ts`
+- `apps/web/src/model/report/overview.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/reports/salesFacts.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/sales-report.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/backoffice/policyRows.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/overview/overview.ts`
 
 ## Khác hệ cũ
 
@@ -115,3 +129,4 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - Doanh số theo ngày hỏi thẳng một khoảng ngày thay vì từng tháng.
 - Chưa có cột Ngân hàng ở báo cáo thu tiền: Kiot chưa gắn tài khoản ngân hàng cho hình thức thu. Chưa có giá vốn.
 - Màn Chính sách bán hàng đọc chương trình khuyến mại của Kiot, không đọc từ kế toán; Excel có số bản nhưng không có mã băm nội dung vì Kiot không lưu băm.
+- Màn Tổng quan: OpenPOS bản React trừ toàn bộ tiền hàng trả vào tiền thực nhận, kể cả đơn đổi hàng; Kiot theo bản PHP, chỉ trừ tiền thật đã trả khách. Kiot đọc thẳng sổ bán, không nhớ đệm và không có số phiên bản đệm.
