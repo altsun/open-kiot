@@ -31,6 +31,7 @@ import { useReprice } from './useReprice';
 import { useSaleKeys } from './useSaleKeys';
 import { useSearch, type Target } from './useSearch';
 import { useShift } from './useShift';
+import { useUntaxed } from './useUntaxed';
 import { useVerify } from './useVerify';
 
 /** Vì sao nút Thanh toán đang tắt. */
@@ -182,7 +183,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
       setManual(null);
     },
     closeManual: useCallback(() => setManual(null), []),
-    notice,
+    notice, untaxed: useUntaxed(api, quay, tab, quote),
     leaveQr: (n: QrNotice) => { setNotice(n); checkout.nextReceipt(); },
     closePay,
   };
