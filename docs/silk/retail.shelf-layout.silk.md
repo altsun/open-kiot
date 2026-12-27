@@ -7,7 +7,7 @@ keywords: [ke-kiem-kho, sap-xep-ke, thu-tu-kiem, shelf-layout, duong-di-kiem-kho
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 41f1447f805a4a14aba2dc7af021f281dba05748
+commit: 4a11c8823c1ed5ae291db0adea08b725ea05bba8
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
