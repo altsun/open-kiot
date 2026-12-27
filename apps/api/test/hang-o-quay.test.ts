@@ -75,6 +75,17 @@ describe('L4-DANH-MUC giá và thuế của mặt hàng', () => {
     const s = await k.ok(ban([{ line_key: 'a', item_id: t, qty: '1' }, { line_key: 'b', item_id: nb, unit: 'Thùng', qty: '1' }, { line_key: 'c', item_id: nb2, qty: '2' }], '20000'));
     expect([s.totals.total, s.lines.map((l: Row) => [l.gross, l.send_tax])]).toEqual(['20000', [['20000', true], ['0', false], ['0', false]]]);
   });
+  // L1-KHONG-GIA
+  it('mã không gửi thuế chưa khai giá: hiện 0đ và bán kèm được; hàng gửi thuế chưa khai giá hoặc khai giá 0 thì hiện chưa có giá, chưa khai giá thì máy chủ từ chối', async () => {
+    const z = await hang('KZ', 'Mã quà chưa giá', { them: { gui_thue: false } }), t = await hang('KT', 'Hàng kèm mã quà', { gia: '20000' }), n = await hang('KN', 'Hàng thuế chưa giá');
+    await hang('K0', 'Hàng thuế giá không', { gia: '0' });
+    const gia = async (ten: string) => (await tim(ten))[0]!.units.map((u: Row) => u.price_gross);
+    expect([await gia('Mã quà chưa giá'), await gia('Hàng thuế chưa giá'), await gia('Hàng thuế giá không')]).toEqual([['0'], [null], [null]]);
+    const s = await k.ok(ban([{ line_key: 'a', item_id: t, qty: '1' }, { line_key: 'b', item_id: z, qty: '2' }], '20000'));
+    expect([s.totals.total, s.lines.map((l: Row) => [l.gross, l.send_tax, l.is_gift])]).toEqual(['20000', [['20000', true, false], ['0', false, false]]]);
+    const r = await ban([{ line_key: 'a', item_id: t, qty: '1' }, { line_key: 'b', item_id: n, qty: '1' }], '20000');
+    expect([r.statusCode, r.json().error.details.code]).toEqual([400, 'PRICE_MISSING']);
+  });
   it('dòng lên hoá đơn chỉ khi vừa Gửi lên thuế vừa Khai thuế; bỏ một trong hai thì vẫn thu tiền nhưng không lên hoá đơn', async () => {
     const co = await hang('CO', 'Có đủ', { gia: '1000' }), kk = await hang('KK', 'Không khai', { gia: '1000', them: { khai_thue: false } }), kg = await hang('KG', 'Không gửi', { gia: '1000', them: { gui_thue: false } });
     const s = await k.ok(ban([co, kk, kg].map((item_id, i) => ({ line_key: String(i), item_id, qty: '1' })), '3000'));

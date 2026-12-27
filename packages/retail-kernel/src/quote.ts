@@ -87,6 +87,17 @@ export function unitPriceOf(item: Pick<SaleItem, 'isMain' | 'units' | 'shopPrice
   return price === null || price === undefined ? null : toMoney(price);
 }
 
+// [2026-12-28 04:06 AM Johnny Chu - Chu Hoàng Anh] L1-KHONG-GIA — mã không gửi thuế không cần giá (open-pos@104b3075:react/src/features/cart/stockGuard.ts:13)
+/** Giá để lập dòng bán: mã không gửi thuế chưa khai giá thì 0đ; hàng gửi thuế chưa khai giá ⇒ null (không bán). */
+export function sellPriceOf(item: Pick<SaleItem, 'isMain' | 'units' | 'shopPrices' | 'companyPrices' | 'sendTax'>, unit: string): string | null {
+  return unitPriceOf(item, unit) ?? (item.sendTax === false && item.units.some((u) => u.unit === unit) ? fromScaled(0n, SCALE.money) : null);
+}
+/** Giá hiện ở quầy: như sellPriceOf, nhưng hàng gửi thuế khai giá 0 cũng coi là chưa có giá nên quầy không thêm vào giỏ. */
+export function counterPriceOf(item: Parameters<typeof sellPriceOf>[0], unit: string): string | null {
+  const price = sellPriceOf(item, unit);
+  return price !== null && item.sendTax !== false && toScaled(price, SCALE.money) <= 0n ? null : price;
+}
+
 const qtyOf = (l: QuoteLineInput): bigint => {
   try { return toScaled(l.qty, SCALE.qty); } catch { throw new SaleRuleError('QTY_INVALID', `Số lượng "${l.qty}" không hợp lệ (tối đa 4 số lẻ)`, l.lineKey); }
 };
@@ -101,7 +112,7 @@ function quoteLine(l: QuoteLineInput, item: SaleItem | undefined): QuotedLine {
   const isGift = l.isGift === true;
   let unitPriceGross = '0';
   if (!isGift) {
-    const price = unitPriceOf(item, unit);
+    const price = sellPriceOf(item, unit);
     if (price === null) throw new SaleRuleError('PRICE_MISSING', `Chưa có giá bán cho ${item.name} (${unit})`, l.lineKey);
     unitPriceGross = price;
   }
