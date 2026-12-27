@@ -2,6 +2,25 @@
 
 ## [Unreleased]
 
+### Thêm (màn bán, QR, hoá đơn, kho)
+- 2026-12-28 — <!-- [2026-12-28 03:51 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-11 --> **Màn bán**: hộp hoá đơn điện tử sau khi thu tiền, voucher của khách, khuyến mại theo nguồn bán và chương trình đòi thông tin khách (#217, #218, #222).
+- **Khung ứng dụng** (#219, #220): địa chỉ trống mở màn bán, trang quản trị ở `#/quan-tri`; đổi mật khẩu ở quầy; tab trang giữ bộ lọc đang xem.
+- **Tra cứu lịch sử mua** của khách ở mọi chi nhánh (#221).
+- **Thanh toán QR**: mã đúng số tiền của đơn, đơn tự chốt khi ngân hàng báo khớp, màn Giao dịch thanh toán (#212). Mới chạy với ngân hàng giả lập.
+- **Hoá đơn**: xem chi tiết và lọc theo tuổi hàng; giao diện, màu theo chi nhánh; ghi lý do bị đăng xuất (#209, #210). Vẫn chỉ có nhà cung cấp giả lập.
+- **Kho và báo cáo**: nhóm hàng chiến lược, đơn vị bán chính, tài khoản nhận tiền và cột Ngân hàng (#224–#226). Migration 0266, 0267.
+
+- **Giỏ hàng**: bấm số tồn xem tồn cửa hàng cùng vùng, nêu dòng chưa khai thuế hoặc giá, khoá QR khi chưa khai tài khoản, cảnh báo lệch giờ (#229–#231, #233).
+- **Bán số lẻ** theo đơn vị tính (#232), mặc định tắt: cửa hàng đang bán số lẻ phải bật và đánh dấu đơn vị trước. Migration 0310.
+- **Duyệt trả hàng** (#234): quá hạn và đơn cửa hàng khác phải có người khác duyệt; hàng lỗi về kho hàng trả lại. Migration 0228.
+
+### Đổi hành vi
+- Trả đơn khác chi nhánh chỉ được khi hai chi nhánh khai cùng mã số thuế; trả đơn đã có hoá đơn mang mã số thuế cần quyền `kiot:tra-hang-hoa-don` (#234).
+
+### Sửa
+- Quà 0đ của hàng dưới 24 tháng tách sang bill Z ngay lúc chốt đơn (#214).
+- Hai cửa sổ cùng hết phiên thì ít bị đăng xuất hơn (#205).
+
 ### Thêm (báo cáo, tổng quan, đào tạo, khoá sổ)
 - 2026-12-27 — <!-- [2026-12-28 12:35 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-10 --> **Báo cáo bán hàng** (#194, #195): theo dòng, theo phiếu, thu tiền, theo danh mục, theo ngày; xuất Excel. **Sổ chăm sóc khách hàng, Chính sách bán hàng** (#196). **Tổng quan chi nhánh** (#197).
 - **Tìm hàng ở quầy** theo thứ tự của OpenPOS, một ô nhiều mã vạch; **hàng nội bộ** 0đ, ô Khai thuế (#199). Migration 0262.

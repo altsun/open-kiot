@@ -1,0 +1,612 @@
+<testsuites id="" name="" tests="228" failures="0" skipped="0" errors="0" time="957.839612">
+<testsuite name="ban-hang.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="10" failures="0" skipped="0" time="27.372" errors="0">
+<testcase name="bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL" classname="ban-hang.e2e.ts" time="2.398">
+</testcase>
+<testcase name="chưa chọn hình thức thì nút Thanh toán nhắc chọn, không mở hộp" classname="ban-hang.e2e.ts" time="2.095">
+</testcase>
+<testcase name="bấm đôi Xác nhận và Enter dồn dập: một lần gửi, một đơn" classname="ban-hang.e2e.ts" time="2.17">
+</testcase>
+<testcase name="tải lại trang khi đang xác nhận: Gửi lại dùng đúng khoá và nội dung cũ, vẫn một đơn" classname="ban-hang.e2e.ts" time="3.517">
+</testcase>
+<testcase name="đứt mạng sau khi máy chủ đã ghi: tự gửi lại cùng khoá, một đơn; bán đơn sau là khoá mới" classname="ban-hang.e2e.ts" time="4.654">
+</testcase>
+<testcase name="đa hình thức: tiền mặt 230.000 (đưa 250.000) + chuyển khoản tự dồn 200.000" classname="ban-hang.e2e.ts" time="2.573">
+</testcase>
+<testcase name="giỏ nhiều hoá đơn còn nguyên sau khi tải lại; người khác cùng máy không thấy" classname="ban-hang.e2e.ts" time="2.835">
+</testcase>
+<testcase name="giá đổi giữa lúc thu tiền: báo tổng mới, không tạo đơn; thu lại là ý định mới" classname="ban-hang.e2e.ts" time="2.671">
+</testcase>
+<testcase name="thiếu tồn: máy bán chặn khi giỏ đã lấy hết; máy chủ chặn khi quầy khác bán trước" classname="ban-hang.e2e.ts" time="2.242">
+</testcase>
+<testcase name="hàng chưa khai thuế hoặc chưa có giá: báo chưa bán được, không vào giỏ; mã lạ báo không tìm thấy" classname="ban-hang.e2e.ts" time="2.217">
+</testcase>
+</testsuite>
+<testsuite name="bao-cao-ban.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="16.124" errors="0">
+<testcase name="menu chia cột Kho, Bán hàng, Khách hàng, Thuế; báo cáo bán hàng mặc định hôm nay với đủ cột; đổi loại; tìm trên cả khoảng khi bấm Enter; bấm dòng mở đơn, quay lại còn nguyên ô lọc" classname="bao-cao-ban.e2e.ts" time="3.75">
+</testcase>
+<testcase name="khoảng ngày sai thì báo ngay và không gọi máy chủ: thiếu ngày, đến trước từ, quá 92 ngày" classname="bao-cao-ban.e2e.ts" time="2.006">
+</testcase>
+<testcase name="lọc cột trên trang đang xem, chân bảng cộng phần khớp; chuyển trang; Excel tải đủ mọi trang và theo ô lọc cột; quá 20.000 dòng, không có dòng, mất mạng thì báo" classname="bao-cao-ban.e2e.ts" time="4.678">
+</testcase>
+<testcase name="tổng hợp bán hàng: một dòng một phiếu, đủ cột; lọc loại và tìm; Excel; bấm dòng xem đơn" classname="bao-cao-ban.e2e.ts" time="2.981">
+</testcase>
+<testcase name="thu tiền bán hàng: tiền thu lúc bán và thu nợ, tổng từng hình thức, bấm để lọc; Excel; bấm dòng xem đơn" classname="bao-cao-ban.e2e.ts" time="2.709">
+</testcase>
+</testsuite>
+<testsuite name="bao-cao-cskh.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.177" errors="0">
+<testcase name="sổ chăm sóc khách hàng: mặc định hôm nay, đủ cột, số khách và tổng số lượng; lọc cột; làm mới; Excel theo ô lọc; bấm dòng xem đơn" classname="bao-cao-cskh.e2e.ts" time="2.402">
+</testcase>
+<testcase name="chính sách bán hàng: thẻ chương trình đang chạy, tìm, mở chi tiết bằng chuột và bàn phím, báo chương trình lỗi, làm mới, Excel" classname="bao-cao-cskh.e2e.ts" time="3.775">
+</testcase>
+</testsuite>
+<testsuite name="bao-cao-tong.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.593" errors="0">
+<testcase name="theo danh mục: đã trừ hàng trả, nhóm hiện đường cây; chọn nhóm cha gồm nhóm con; kiểu hiển thị chỉ ẩn cột; Excel" classname="bao-cao-tong.e2e.ts" time="3.624">
+</testcase>
+<testcase name="doanh số theo ngày: mặc định tháng này, chọn nhanh, mỗi ngày một dòng, tỉ trọng trên cả khoảng, lọc danh mục, Excel" classname="bao-cao-tong.e2e.ts" time="2.969">
+</testcase>
+</testsuite>
+<testsuite name="bill-z.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="8.286" errors="0">
+<testcase name="quà không gửi thuế: màn kết quả báo bill Z, xem trước hai phiếu, P in cả hai trong một lượt, in lại cũng đủ hai" classname="bill-z.e2e.ts" time="2.812">
+</testcase>
+<testcase name="tặng mã còn gửi thuế: vẫn ra đơn, không có bill Z, báo đúng mã cho thu ngân" classname="bill-z.e2e.ts" time="2.573">
+</testcase>
+<testcase name="combo giá cố định: bill gom món dưới tên bộ, giá lẻ và số giảm ở cuối bộ, phần dư in dòng thường" classname="bill-z.e2e.ts" time="2.901">
+</testcase>
+</testsuite>
+<testsuite name="ca.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="12.663" errors="0">
+<testcase name="ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới" classname="ca.e2e.ts" time="4.917">
+</testcase>
+<testcase name="còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị chặn, giữ số đã đếm, vẫn chốt phải có lý do; hoá đơn giữ chỉ nhắc" classname="ca.e2e.ts" time="2.736">
+</testcase>
+<testcase name="máy chủ báo lệch bảng đếm thì ca vẫn mở; mất phản hồi lúc chốt rồi bấm lại vẫn một biên bản" classname="ca.e2e.ts" time="1.884">
+</testcase>
+<testcase name="cửa hàng bắt buộc mở ca: bán khi chưa mở thì hộp Mở ca bật lên, giỏ còn nguyên, mở xong bán được; đơn chưa rõ kết quả phải có lý do mới chốt" classname="ca.e2e.ts" time="3.126">
+</testcase>
+</testsuite>
+<testsuite name="cau-hinh-qr.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.624" errors="0">
+<testcase name="cửa hàng gửi cấu hình QR, quản trị yêu cầu gửi lại rồi đồng ý; cửa hàng thấy phản hồi" classname="cau-hinh-qr.e2e.ts" time="5.364">
+</testcase>
+<testcase name="thu ngân mở thẳng địa chỉ bảng tổng hợp thì không xem được" classname="cau-hinh-qr.e2e.ts" time="1.26">
+</testcase>
+</testsuite>
+<testsuite name="chi-tiet-don.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.278" errors="0">
+<testcase name="dòng 0đ sang bill Z: hỏi lại trước, chỉ dòng 0đ có nút, mất trả lời thì gửi lại đúng một lần, bill in thành hai phiếu" classname="chi-tiet-don.e2e.ts" time="3.408">
+</testcase>
+<testcase name="khuyến mại của đơn: tiền giảm từng dòng theo chương trình, danh sách có mã giảm giá và số quà; trả một phần thì hiện Đã hoàn; màn hẹp vẫn thấy tên hàng" classname="chi-tiet-don.e2e.ts" time="2.87">
+</testcase>
+</testsuite>
+<testsuite name="chuong.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="1.807" errors="0">
+<testcase name="chuông báo chứng từ chưa có hoá đơn: bấm thì sang màn Gửi thuế, hết đếm; giỏ đang làm còn nguyên" classname="chuong.e2e.ts" time="1.807">
+</testcase>
+</testsuite>
+<testsuite name="chuyen-kho-nhat-ky.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="5.419" errors="0">
+<testcase name="nhật ký: mới nhất trước, lọc theo chiều và cần chú ý; mở bản ghi thấy lý do, trước → sau, dòng hàng, bản ghi gốc sao chép được" classname="chuyen-kho-nhat-ky.e2e.ts" time="2.279">
+</testcase>
+<testcase name="báo cáo: từng dòng hàng có giá, tổng, lọc chiều và trạng thái, khoảng ngày sai thì chặn, Excel đúng dòng đang xem, bấm dòng mở phiếu" classname="chuyen-kho-nhat-ky.e2e.ts" time="3.14">
+</testcase>
+</testsuite>
+<testsuite name="chuyen-kho.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="15.154" errors="0">
+<testcase name="đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước" classname="chuyen-kho.e2e.ts" time="6.816">
+</testcase>
+<testcase name="từ chối: đề nghị phải ghi lý do đủ 5 ký tự; phiếu về từ chối nhận thì hàng quay lại kho gửi; huỷ phiếu phải có lý do" classname="chuyen-kho.e2e.ts" time="4.879">
+</testcase>
+<testcase name="thu ngân: ghi chú phiếu và từng dòng, bộ lọc nhanh, tìm, khoảng ngày sai thì báo, Excel đúng các dòng đang lọc; không có nút duyệt xuất hay huỷ" classname="chuyen-kho.e2e.ts" time="3.459">
+</testcase>
+</testsuite>
+<testsuite name="chuyen-tien.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="8.253" errors="0">
+<testcase name="chưa nối Kế toán thì màn và form đều báo thiếu danh mục, không lập được phiếu" classname="chuyen-tien.e2e.ts" time="1.592">
+</testcase>
+<testcase name="nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn" classname="chuyen-tien.e2e.ts" time="3.402">
+</testcase>
+<testcase name="sửa trong ngày: giữ số phiếu, mất trả lời bấm lại vẫn một lần sửa; Kế toán xác nhận thì khoá, mở lại chỉ lập được phiếu mới" classname="chuyen-tien.e2e.ts" time="3.259">
+</testcase>
+</testsuite>
+<testsuite name="dang-ky-max.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="15.94" errors="0">
+<testcase name="hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng dòng, gõ ở bảng xổ, lưu nháp, sửa, gửi, công ty duyệt thì tồn max đổi" classname="dang-ky-max.e2e.ts" time="5.717">
+</testcase>
+<testcase name="hàng mới: thêm dòng, chặn dòng thiếu, lưu nháp rồi huỷ; nháp của người khác chỉ xem; tìm, lọc trạng thái, xuất danh sách" classname="dang-ky-max.e2e.ts" time="3.884">
+</testcase>
+<testcase name="nhập Excel: tệp mẫu, xem trước có dòng lỗi thì chưa nhập được, tệp đúng thì vào phiếu và giữ số đang gõ" classname="dang-ky-max.e2e.ts" time="3.367">
+</testcase>
+<testcase name="máy chủ đã ghi mà mất trả lời: khoá sửa, tải lại trang rồi mở lại vẫn đúng phiếu đó; gửi lại chỉ có một phiếu" classname="dang-ky-max.e2e.ts" time="2.972">
+</testcase>
+</testsuite>
+<testsuite name="danh-sach.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="4.348" errors="0">
+<testcase name="danh sách đơn: đã thu và nợ theo từng loại đơn, lọc trạng thái, lọc cột, dòng cộng, để trống ngày, làm mới, chi tiết, bán tiếp" classname="danh-sach.e2e.ts" time="4.348">
+</testcase>
+</testsuite>
+<testsuite name="dao-tao.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="2.288" errors="0">
+<testcase name="chưa có bài thì nhắc liên hệ quản lý; có bài thì chọn bên trái, xem bên phải: video nhúng, mô tả, câu hỏi bấm mới mở, tài liệu mở tab mới" classname="dao-tao.e2e.ts" time="2.288">
+</testcase>
+</testsuite>
+<testsuite name="de-nghi-chuyen.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="12.213" errors="0">
+<testcase name="lập đề nghị: gõ tìm chi nhánh, khách, hàng; số lượng không quá tồn, đổi ĐVT, chọn lô; chặn lưu đúng câu; xem lại có số lô và hạn dùng" classname="de-nghi-chuyen.e2e.ts" time="7.87">
+</testcase>
+<testcase name="sửa đề nghị: nút chỉ có khi còn sửa được; đổi nơi nhận, số lượng, lô; chưa lưu mà đóng thì hỏi; người khác sửa trước thì không ghi đè" classname="de-nghi-chuyen.e2e.ts" time="4.343">
+</testcase>
+</testsuite>
+<testsuite name="de-nghi-nhap.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.501" errors="0">
+<testcase name="máy chủ đã ghi mà mất trả lời: khoá sửa, đóng hộp, tải lại trang rồi mở lại vẫn đúng đề nghị đó; gửi lại chỉ có một đề nghị" classname="de-nghi-nhap.e2e.ts" time="3.14">
+</testcase>
+<testcase name="nhập Excel: tệp mẫu; xem trước, chặn dòng lỗi; mã lạ và vượt tồn thì không thêm gì; gộp dòng trùng hoặc giữ riêng" classname="de-nghi-nhap.e2e.ts" time="3.361">
+</testcase>
+</testsuite>
+<testsuite name="doi-diem.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="10.516" errors="0">
+<testcase name="khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn" classname="doi-diem.e2e.ts" time="4.916">
+</testcase>
+<testcase name="đổi voucher rồi dùng ở đơn sau như mã giảm giá: chưa đủ đơn tối thiểu thì báo lý do; quà đã chọn mà khách hết điểm thì không cho thanh toán; đổi khách thì bỏ" classname="doi-diem.e2e.ts" time="5.6">
+</testcase>
+</testsuite>
+<testsuite name="doi-hang.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="18.328" errors="0">
+<testcase name="đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả phần chênh, chặn QR, một lần ghi cả phiếu hoàn và đơn mới" classname="doi-hang.e2e.ts" time="3.672">
+</testcase>
+<testcase name="hàng mới chưa đủ bù thì không thanh toán được; đủ đúng giá thì xong không thu tiền; Bỏ phần hoàn thì thành đơn bán thường" classname="doi-hang.e2e.ts" time="5.631">
+</testcase>
+<testcase name="khách quen đổi hàng: đơn mới giữ khách của đơn gốc, ghi nợ phần chênh; mất trả lời rồi gửi lại vẫn một phiếu hoàn, một đơn" classname="doi-hang.e2e.ts" time="5.474">
+</testcase>
+<testcase name="cửa hàng có QR: đơn đổi hàng vẫn thu phần chênh bằng Chuyển khoản, F8 mở đúng dòng đó; đơn thường thì không có Chuyển khoản" classname="doi-hang.e2e.ts" time="3.551">
+</testcase>
+</testsuite>
+<testsuite name="don-hang.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="10.892" errors="0">
+<testcase name="in bill: phím P in đúng đơn vừa chốt, khổ 80 mm, xem trước giống bản in, khung in được dọn" classname="don-hang.e2e.ts" time="2.004">
+</testcase>
+<testcase name="đơn hàng: danh sách đúng quầy có dòng cộng, mở đơn, tải lại vẫn đúng đơn, in lại đúng số đã lưu dù giá đã đổi" classname="don-hang.e2e.ts" time="3.897">
+</testcase>
+<testcase name="người khác mở đơn: thu ngân là người đã bán, không phải người đang xem; đơn không có thì báo không tìm thấy" classname="don-hang.e2e.ts" time="1.381">
+</testcase>
+<testcase name="bảng tìm: bấm ra ngoài thì đóng, không thấy mã thì chữ được bôi đen để quét đè" classname="don-hang.e2e.ts" time="1.694">
+</testcase>
+<testcase name="xem trước bill dùng đúng HTML và CSS của bản in; trình duyệt không báo đã in thì 60 giây sau khung in được dọn" classname="don-hang.e2e.ts" time="1.916">
+</testcase>
+</testsuite>
+<testsuite name="dong-gio.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="14.136" errors="0">
+<testcase name="ô khách: Tạo khách chỉ mở khi đủ 10 số và không tìm thấy; khách đã chọn chỉ hiện SĐT; × và Khách lẻ đưa về khách lẻ; đơn đang dở thì khoá" classname="dong-gio.e2e.ts" time="7.066">
+</testcase>
+<testcase name="quà tay: sửa số lượng ngay ở dòng, số 0 không nhận; xoá dòng quà thì hàng bán còn nguyên; đơn lưu đúng số quà vừa sửa" classname="dong-gio.e2e.ts" time="3.178">
+</testcase>
+<testcase name="hai mã trong giỏ vừa mất thuế suất: đếm đúng hai mã, cột thuế ghi chưa khai ở đúng dòng; khai lại thì bán được; ĐVT mất giá thì ghi chưa khai giá" classname="dong-gio.e2e.ts" time="3.892">
+</testcase>
+</testsuite>
+<testsuite name="duyet-max.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="9.581" errors="0">
+<testcase name="thu ngân chỉ xem; quản lý chốt số, ô sai thì chưa duyệt được; mất trả lời thì gửi lại đúng số đã chốt, chỉ duyệt một lần" classname="duyet-max.e2e.ts" time="4.048">
+</testcase>
+<testcase name="hàng mới: gắn mã trước khi duyệt thì giữ số đang chốt; duyệt khi còn dòng chưa mã; gắn mã sau duyệt thì ghi ngay" classname="duyet-max.e2e.ts" time="3.485">
+</testcase>
+<testcase name="quản lý huỷ phiếu đã gửi kèm ghi chú, tồn max không đổi" classname="duyet-max.e2e.ts" time="2.048">
+</testcase>
+</testsuite>
+<testsuite name="ghi-chu.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="11.811" errors="0">
+<testcase name="ghi chú tổng và nguồn bán đi vào đơn, ghi chú in trên bill; ô ghi chú mở rộng; đơn kế tiếp trở về mặc định" classname="ghi-chu.e2e.ts" time="3.349">
+</testcase>
+<testcase name="đơn đang chờ máy chủ trả lời: ghi chú chỉ đọc, nguồn bán khoá" classname="ghi-chu.e2e.ts" time="1.688">
+</testcase>
+<testcase name="nguồn bán ngừng dùng giữa chừng: máy chủ từ chối, danh sách tải lại, bán lại với nguồn đang dùng" classname="ghi-chu.e2e.ts" time="3.076">
+</testcase>
+<testcase name="đồng hồ Ngày xuất và ca Sáng / Chiều tự đổi trong 30 giây, không cần tải lại" classname="ghi-chu.e2e.ts" time="1.558">
+</testcase>
+<testcase name="dòng Tổng hợp: số mã hàng, tổng số lượng gồm quà, tổng chiết khấu, tổng tiền; khung tổng thu gọn và mở lại" classname="ghi-chu.e2e.ts" time="2.14">
+</testcase>
+</testsuite>
+<testsuite name="giao-dich.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="11.49" errors="0">
+<testcase name="đơn chờ chuyển khoản hiện mã VietQR đúng tiền; ngân hàng báo sai tiền thì nhắc, đúng tiền thì đơn tự chốt" classname="giao-dich.e2e.ts" time="9.087">
+</testcase>
+<testcase name="giao dịch thanh toán: lọc ngày, phân trang, trạng thái, tổng trang, chi tiết, Excel" classname="giao-dich.e2e.ts" time="2.403">
+</testcase>
+</testsuite>
+<testsuite name="gui-thue.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="12.4" errors="0">
+<testcase name="gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà cung cấp từ chối thì sửa lại được, xong có số, tải lại vẫn đúng đơn" classname="gui-thue.e2e.ts" time="9.251">
+</testcase>
+<testcase name="dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc; Kế toán phát hành thì máy bán không có màn này" classname="gui-thue.e2e.ts" time="3.149">
+</testcase>
+</testsuite>
+<testsuite name="hoa-don-sau-ban.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="44.312" errors="0">
+<testcase name="Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì in bill ngay và chạy ngầm; người mua sai thì tự mở lại để sửa; chi tiết đơn ghi đã lên thuế" classname="hoa-don-sau-ban.e2e.ts" time="9.619">
+</testcase>
+<testcase name="không bỏ qua được hộp ngay sau thu tiền: Esc, bấm ra ngoài, giữ Enter; người mua sai thì ở lại; lúc sau mở lại bằng nút Hoá đơn VAT thì đóng được" classname="hoa-don-sau-ban.e2e.ts" time="7.614">
+</testcase>
+<testcase name="máy chủ lỗi 500, mất mạng hoặc treo quá 5 giây: thu ngân luôn có lối ra, bill in đúng một bản, màn kết quả nhắc gửi lại" classname="hoa-don-sau-ban.e2e.ts" time="13.98">
+</testcase>
+<testcase name="máy chủ đã nhận lệnh gửi mà mất trả lời: bấm lại thì in bill và đóng, không gửi hai lần, không nhắc gửi lại" classname="hoa-don-sau-ban.e2e.ts" time="4.88">
+</testcase>
+<testcase name="Kế toán phát hành thì vẫn hỏi người mua nhưng màn kết quả không có nút; chưa bật hoặc chưa đọc được nơi phát hành thì không hỏi gì, in bill bình thường" classname="hoa-don-sau-ban.e2e.ts" time="8.219">
+</testcase>
+</testsuite>
+<testsuite name="hoan-hang.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="6" failures="0" skipped="0" time="26.165" errors="0">
+<testcase name="từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu" classname="hoan-hang.e2e.ts" time="5.318">
+</testcase>
+<testcase name="phiếu hoàn đã ghi mà trả lời bị mất: bấm lại cùng khoá, vẫn một phiếu" classname="hoan-hang.e2e.ts" time="3.722">
+</testcase>
+<testcase name="quá hạn: quản lý phải ghi lý do duyệt; đơn huỷ không hoàn được; thu ngân không lập được phiếu hoàn" classname="hoan-hang.e2e.ts" time="4.381">
+</testcase>
+<testcase name="danh sách phiếu hoàn: lọc theo khoảng ngày, lọc cột, dòng cộng theo phiếu đang lọc, làm mới thấy phiếu vừa lập ở máy khác" classname="hoan-hang.e2e.ts" time="4.397">
+</testcase>
+<testcase name="từ lịch sử khách: đơn hoàn tất có Hoàn hàng, trả một phần rồi thì là Hoàn tiếp, trả hết hoặc đã huỷ thì không còn nút" classname="hoan-hang.e2e.ts" time="4.986">
+</testcase>
+<testcase name="quà của chương trình: trả một phần hàng mua thì số quà phải trả theo tự điền theo tỉ lệ, máy chủ nhận đúng số đó" classname="hoan-hang.e2e.ts" time="3.361">
+</testcase>
+</testsuite>
+<testsuite name="hoan-theo-ma.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="2.938" errors="0">
+<testcase name="gõ mã đơn rồi bấm &quot;Hoàn / đổi&quot; thì mở hộp hoàn của đúng đơn đó; mã không có thì báo, không mở nhầm" classname="hoan-theo-ma.e2e.ts" time="2.938">
+</testcase>
+</testsuite>
+<testsuite name="in-bill.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.851" errors="0">
+<testcase name="bấm P rồi Enter khi bill còn đang tải: đơn mới mở ngay, bill của đơn trước vẫn in đúng một bản, đơn sau không bị in theo" classname="in-bill.e2e.ts" time="3.796">
+</testcase>
+<testcase name="không đọc lại được đơn thì in từ biên nhận; máy in lỗi thì báo đúng số đơn ở màn bán, vẫn bán tiếp được, In lại thì hết báo" classname="in-bill.e2e.ts" time="3.055">
+</testcase>
+</testsuite>
+<testsuite name="ke-toan-noi.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="11.286" errors="0">
+<testcase name="quản lý xem được kết nối nhưng không thấy ô nhập khoá" classname="ke-toan-noi.e2e.ts" time="1.643">
+</testcase>
+<testcase name="nhập khoá sai rồi đúng: ô khoá trống ngay khi gửi, khoá không quay lại ở bất cứ đâu; đổi địa chỉ phải nhập lại khoá" classname="ke-toan-noi.e2e.ts" time="9.643">
+</testcase>
+</testsuite>
+<testsuite name="ke-toan.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="4.012" errors="0">
+<testcase name="lọc việc bị chặn, xem lý do, gửi lại; dòng đã ghi sổ báo lý do; tạm dừng và tiếp tục" classname="ke-toan.e2e.ts" time="4.012">
+</testcase>
+</testsuite>
+<testsuite name="khach-man.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="8.311" errors="0">
+<testcase name="khách mới: SĐT vừa thuộc về khách khác thì báo và dùng khách cũ; SĐT của nhà cung cấp thì không dùng được" classname="khach-man.e2e.ts" time="4.16">
+</testcase>
+<testcase name="màn Khách hàng: tìm không dấu và theo số, lọc cột, lịch sử mua có tổng chi và nợ, mở phiếu rồi quay lại vẫn đúng khách, bán tiếp" classname="khach-man.e2e.ts" time="4.151">
+</testcase>
+</testsuite>
+<testsuite name="khach-no.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="18.739" errors="0">
+<testcase name="khách: F4 tìm theo tên, chọn bằng Enter, đơn lưu đúng mã và SĐT; đơn kế tiếp về khách lẻ" classname="khach-no.e2e.ts" time="3.977">
+</testcase>
+<testcase name="khách mới: gõ SĐT chưa có, tạo ngay tại quầy, đơn lưu SĐT làm mã" classname="khach-no.e2e.ts" time="2.392">
+</testcase>
+<testcase name="ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ" classname="khach-no.e2e.ts" time="4.473">
+</testcase>
+<testcase name="giảm tay: quản lý giảm theo % và theo tiền, bắt buộc lý do, CSDL lưu số giảm và lý do; thu ngân chỉ xem" classname="khach-no.e2e.ts" time="5.471">
+</testcase>
+<testcase name="quà tay: thêm quà 0đ có lý do, vẫn trừ tồn, tổng tiền không đổi" classname="khach-no.e2e.ts" time="2.426">
+</testcase>
+</testsuite>
+<testsuite name="khach-quay.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="11.683" errors="0">
+<testcase name="thêm khách khi chưa có đơn: điền sẵn chữ đang gõ, sai ô nào báo ô đó, mất trả lời bấm lại vẫn một khách; bán ngay cho khách vừa thêm" classname="khach-quay.e2e.ts" time="3.52">
+</testcase>
+<testcase name="gõ SĐT đã có khách: hộp chuyển sang khách đó; chưa bật sửa thì chỉ xem và chọn, đổi sang số khác thì về thêm khách mới" classname="khach-quay.e2e.ts" time="1.713">
+</testcase>
+<testcase name="cửa hàng bật sửa khách: sửa ngay ở khối khách và ở màn Khách hàng, ô trống giữ giá trị cũ, SĐT không đổi" classname="khach-quay.e2e.ts" time="3.54">
+</testcase>
+<testcase name="khách đang nợ: chip ghi số còn nợ, bấm mở lịch sử khách rồi thu nợ từng đơn; thu hết thì chip mất; khách không nợ không có chip" classname="khach-quay.e2e.ts" time="2.91">
+</testcase>
+</testsuite>
+<testsuite name="kho-dieu-chinh.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="35.15" errors="0">
+<testcase name="lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được" classname="kho-dieu-chinh.e2e.ts" time="4.636">
+</testcase>
+<testcase name="mất trả lời lúc lưu rồi bấm lại vẫn một phiếu, trừ tồn một lần" classname="kho-dieu-chinh.e2e.ts" time="3.395">
+</testcase>
+<testcase name="máy chủ đã lưu nhưng mất trả lời, đóng hộp, tải lại trang, mở lại rồi gửi: vẫn một phiếu, trừ tồn một lần" classname="kho-dieu-chinh.e2e.ts" time="4.398">
+</testcase>
+<testcase name="chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; quản lý huỷ phải có lý do, tồn cộng lại" classname="kho-dieu-chinh.e2e.ts" time="6.65">
+</testcase>
+<testcase name="danh sách: đủ cột, lọc từng cột ở máy chủ, chia trang 50, Excel lấy mọi trang đang lọc" classname="kho-dieu-chinh.e2e.ts" time="16.071">
+</testcase>
+</testsuite>
+<testsuite name="kho-han.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.134" errors="0">
+<testcase name="hàng sắp hết hạn: tô theo ngày còn lại, chọn khoảng ngày, lọc cột, xem từng lô, Excel theo phần đang hiện" classname="kho-han.e2e.ts" time="3.372">
+</testcase>
+<testcase name="hàng nhóm chiến lược đứng trước theo thứ tự nhóm; bấm nhóm để lọc, bấm nhiều nhóm; xoá bộ lọc thì hiện lại hết" classname="kho-han.e2e.ts" time="2.762">
+</testcase>
+</testsuite>
+<testsuite name="kho-ke.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="13.94" errors="0">
+<testcase name="chưa cấu hình: bắt đầu từ nhóm hàng, mở kệ, đổi tên, đổi thứ tự, tách, chuyển, đưa lên đầu; lưu xong F5 vẫn đúng thứ tự" classname="kho-ke.e2e.ts" time="3.657">
+</testcase>
+<testcase name="kéo thả: đổi chỗ kệ, chèn mã trước một mã, sang kệ khác, từ khu chưa xếp vào kệ; xoá kệ có hỏi, mã về khu chưa xếp; tìm thì tô dòng khớp" classname="kho-ke.e2e.ts" time="3.067">
+</testcase>
+<testcase name="Excel: tệp mẫu có đủ mã; nhập .xlsx, .xls và .csv, bỏ mã trùng, giữ mã chưa có hàng; tệp sai thì báo và không đổi gì" classname="kho-ke.e2e.ts" time="2.678">
+</testcase>
+<testcase name="chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi" classname="kho-ke.e2e.ts" time="4.538">
+</testcase>
+</testsuite>
+<testsuite name="kho.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="14.878" errors="0">
+<testcase name="báo cáo tồn: chọn chi nhánh một lần, mỗi mã một dòng theo kho với đủ cột; lọc cột, chọn kho, chọn nhóm hàng; tổng và số mặt hàng theo phần đang hiện" classname="kho.e2e.ts" time="2.857">
+</testcase>
+<testcase name="kiểm đặc biệt lấy số mới, chỉ mã có phát sinh, tải danh sách kiểm; kiểm tổng lấy tồn mới nhất rồi xuất đủ mã; không có dòng thì báo" classname="kho.e2e.ts" time="4.441">
+</testcase>
+<testcase name="sổ kho theo mặt hàng: cột trong kỳ, đổi kỳ, chọn kho, lọc cột, Excel; bấm dòng mở thẻ kho của đúng mã" classname="kho.e2e.ts" time="3.19">
+</testcase>
+<testcase name="thẻ kho: chưa chọn thì nhắc; tìm theo tên hoặc mã; tồn đầu, từng lần ghi, tồn lũy kế khớp tồn cuối; mở phiếu gốc; F5 giữ mã; Excel" classname="kho.e2e.ts" time="4.39">
+</testcase>
+</testsuite>
+<testsuite name="khoa-qr.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="4.611" errors="0">
+<testcase name="cửa hàng chưa khai QR: dòng QR bị khoá kèm lý do, F8 là Chuyển khoản, hộp chia tiền không có QR và dồn phần chênh vào thẻ" classname="khoa-qr.e2e.ts" time="1.87">
+</testcase>
+<testcase name="cửa hàng đã khai QR: không có dòng Chuyển khoản, F8 lập đơn chờ QR ngay; cấu hình bị trả lại giữa ca thì khoá, nêu lý do, không lập đơn" classname="khoa-qr.e2e.ts" time="2.741">
+</testcase>
+</testsuite>
+<testsuite name="khoa-so.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="8.092" errors="0">
+<testcase name="đặt mốc kèm lý do: màn Gửi thuế báo mốc, đơn lập trước mốc báo lý do và không có nút gửi; bỏ khoá thì gửi được" classname="khoa-so.e2e.ts" time="8.092">
+</testcase>
+</testsuite>
+<testsuite name="khung.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="6" failures="0" skipped="0" time="19.939" errors="0">
+<testcase name="địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404" classname="khung.e2e.ts" time="5.801">
+</testcase>
+<testcase name="tệp màn của bản cũ không còn: tự tải lại đúng một lần, vẫn hỏng thì báo tiếng Việt và về được màn bán" classname="khung.e2e.ts" time="2.237">
+</testcase>
+<testcase name="màn vẽ hỏng: báo lỗi thay cho trang trắng, bấm Tải lại thì mở lại được" classname="khung.e2e.ts" time="2.004">
+</testcase>
+<testcase name="đầu trang: tên cửa hàng, thẻ nhân viên; menu mở / đóng, bấm ngoài, Esc trả con trỏ, không tràn mép" classname="khung.e2e.ts" time="2.607">
+</testcase>
+<testcase name="nút Mở ca / Chốt ca ở đầu trang đổi chữ theo ca và mở hộp ca" classname="khung.e2e.ts" time="1.538">
+</testcase>
+<testcase name="đổi mật khẩu ở quầy: lỗi báo tại ô, đổi xong máy này vẫn làm việc, máy khác bị đăng xuất, mật khẩu cũ hết dùng" classname="khung.e2e.ts" time="5.752">
+</testcase>
+</testsuite>
+<testsuite name="khuyen-mai.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="19.845" errors="0">
+<testcase name="giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp" classname="khuyen-mai.e2e.ts" time="5.659">
+</testcase>
+<testcase name="quà: máy không tự chọn; mỗi nhóm phải chọn một quà mới đi tiếp; hạ số quà; quà trừ tồn, dòng quà 0đ" classname="khuyen-mai.e2e.ts" time="4.605">
+</testcase>
+<testcase name="mã giảm giá: gõ chữ thường vẫn nhận, mã sai báo riêng và không chặn bán, bỏ mã thì hết giảm; mỗi khách một lượt" classname="khuyen-mai.e2e.ts" time="4.527">
+</testcase>
+<testcase name="chương trình đổi sau khi báo giá: đơn bị từ chối, không bán theo số cũ, tính lại rồi bán được" classname="khuyen-mai.e2e.ts" time="2.838">
+</testcase>
+<testcase name="Enter trong nửa giây đầu của bảng khuyến mại bị bỏ qua; đủ nửa giây thì Enter là Tiến hành thanh toán" classname="khuyen-mai.e2e.ts" time="2.216">
+</testcase>
+</testsuite>
+<testsuite name="kiem-gio.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="11.314" errors="0">
+<testcase name="tồn không đủ: kẹp số lượng, rồi hạ ĐVT; giỏ được sửa và phải bấm thanh toán lần nữa" classname="kiem-gio.e2e.ts" time="2.51">
+</testcase>
+<testcase name="giá và thuế suất vừa đổi: báo cũ và mới trước khi thu tiền, tổng theo số mới" classname="kiem-gio.e2e.ts" time="2.061">
+</testcase>
+<testcase name="hàng vừa hết: chặn thanh toán, nêu tên và lý do; bấm bỏ các dòng không bán được thì bán tiếp phần còn lại" classname="kiem-gio.e2e.ts" time="2.884">
+</testcase>
+<testcase name="đang kiểm thì nút Thanh toán khoá kèm lý do; không hỏi được số mới thì cảnh báo và vẫn bán được" classname="kiem-gio.e2e.ts" time="1.999">
+</testcase>
+<testcase name="quét thêm hàng trong lúc đang kiểm: kiểm lại cả món mới, không báo nhầm là ngừng bán" classname="kiem-gio.e2e.ts" time="1.86">
+</testcase>
+</testsuite>
+<testsuite name="km-khach.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="15.646" errors="0">
+<testcase name="chương trình cho kênh online: đổi nguồn bán thì báo giá lại, đơn chốt đúng giá của nguồn đang chọn" classname="km-khach.e2e.ts" time="4.468">
+</testcase>
+<testcase name="chương trình bắt buộc thông tin khách: chưa đủ thì không mở thanh toán và đưa con trỏ về ô khách; bấm bổ sung là tới đúng ô thiếu, lưu xong tính lại và bán được" classname="km-khach.e2e.ts" time="7.793">
+</testcase>
+<testcase name="cửa hàng không cho sửa khách ở quầy: chỉ còn chọn khách khác hoặc bỏ chương trình; bỏ thì bán giá thường" classname="km-khach.e2e.ts" time="3.385">
+</testcase>
+</testsuite>
+<testsuite name="lech-gio.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.376" errors="0">
+<testcase name="máy bán nhanh 1 giờ: cảnh báo ở màn bán và hộp QR, mã còn hạn theo giờ máy chủ; hết hạn thật thì vẫn báo hết hạn" classname="lech-gio.e2e.ts" time="4.918">
+</testcase>
+<testcase name="giờ máy bán đúng: không có dải cảnh báo" classname="lech-gio.e2e.ts" time="1.458">
+</testcase>
+</testsuite>
+<testsuite name="mat-tra-loi.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="6" failures="0" skipped="0" time="21.587" errors="0">
+<testcase name="khoản quỹ: đóng hộp rồi ghi lại, kể cả sau khi tải lại trang, vẫn đúng một khoản; khoản sau là khoản mới" classname="mat-tra-loi.e2e.ts" time="3.547">
+</testcase>
+<testcase name="phiếu chuyển tiền: đóng form rồi lập lại vẫn đúng một phiếu" classname="mat-tra-loi.e2e.ts" time="2.567">
+</testcase>
+<testcase name="hoàn hàng: đóng hộp rồi hoàn lại vẫn đúng một phiếu, kể cả khi lần trước đã hoàn hết đơn" classname="mat-tra-loi.e2e.ts" time="5.298">
+</testcase>
+<testcase name="đổi hàng: mất trả lời rồi tải lại trang, gửi lại vẫn một phiếu hoàn và một đơn mới" classname="mat-tra-loi.e2e.ts" time="3.844">
+</testcase>
+<testcase name="nhận thiếu hàng chuyển kho: đóng hộp hỏi rồi nhận lại không cộng tồn hai lần; phần còn lại vẫn nhận được" classname="mat-tra-loi.e2e.ts" time="3.489">
+</testcase>
+<testcase name="duyệt xuất khi máy chủ chưa nhận được: đóng hộp, mở lại thì gửi đúng lệnh cũ, trừ kho một lần" classname="mat-tra-loi.e2e.ts" time="2.842">
+</testcase>
+</testsuite>
+<testsuite name="phien.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="17.196" errors="0">
+<testcase name="vé hết hạn khi mở màn khác: các lần gọi cùng lúc chỉ làm mới một lần, thu ngân không bị đăng xuất" classname="phien.e2e.ts" time="2.834">
+</testcase>
+<testcase name="hai cửa sổ cùng hết vé: lần lượt làm mới, không cửa sổ nào bị đăng xuất" classname="phien.e2e.ts" time="4.841">
+</testcase>
+<testcase name="đăng xuất sau khi vé hết hạn vẫn thoát được và đóng phiên ở máy chủ" classname="phien.e2e.ts" time="2.09">
+</testcase>
+<testcase name="phiên bị đóng giữa ca: về màn đăng nhập; đăng nhập lại thì nhật ký có lý do và việc đang làm" classname="phien.e2e.ts" time="7.431">
+</testcase>
+</testsuite>
+<testsuite name="qr.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="22.695" errors="0">
+<testcase name="QR: lập đơn chờ, hết hạn, gia hạn, xác nhận đã nhận tiền kèm ghi chú; bấm đôi vẫn một khoản thu" classname="qr.e2e.ts" time="5.141">
+</testcase>
+<testcase name="chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại ở màn Đơn hàng; tiền được xác nhận ở máy khác thì hộp tự chốt" classname="qr.e2e.ts" time="8.695">
+</testcase>
+<testcase name="huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu" classname="qr.e2e.ts" time="8.859">
+</testcase>
+</testsuite>
+<testsuite name="quay-ban.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="6" failures="0" skipped="0" time="19.586" errors="0">
+<testcase name="giá danh mục đổi giữa chừng: báo lỗi một lần kèm mã, giỏ mở lại để sửa, giá mới vào giỏ và nêu đúng mã vừa đổi" classname="quay-ban.e2e.ts" time="2.989">
+</testcase>
+<testcase name="nút Thanh toán đi theo hình thức đang chọn; chưa chọn thì ô viền đỏ và nháy lại mỗi lần bấm" classname="quay-ban.e2e.ts" time="2.946">
+</testcase>
+<testcase name="đóng hoá đơn còn hàng phải xác nhận; còn một hoá đơn hoặc hoá đơn đang gửi thì không có nút đóng; xoá giỏ hỏi lại rồi mới xoá" classname="quay-ban.e2e.ts" time="2.69">
+</testcase>
+<testcase name="hàng trong giỏ vừa mất thuế suất hoặc mất giá ở ĐVT đang bán: nêu tên hàng, tô đỏ dòng, không thanh toán được" classname="quay-ban.e2e.ts" time="3.098">
+</testcase>
+<testcase name="mạng chập chờn: gửi lại sau 0,5 rồi 1 rồi 2 giây cùng một khoá, có câu báo từng lần, chỉ một đơn" classname="quay-ban.e2e.ts" time="5.599">
+</testcase>
+<testcase name="Toàn cảnh: thu gọn phần đầu, khu thanh toán còn nguyên và bán được; thoát thì đầu trang trở lại" classname="quay-ban.e2e.ts" time="2.264">
+</testcase>
+</testsuite>
+<testsuite name="quet-cham.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="8.779" errors="0">
+<testcase name="quét ở Hoá đơn 1 rồi sang Hoá đơn 2 khi máy chủ chưa trả lời: món vào Hoá đơn 1; quét liên tiếp, trả lời ngược thứ tự vẫn đúng chỗ, đúng thứ tự" classname="quet-cham.e2e.ts" time="1.983">
+</testcase>
+<testcase name="hoá đơn đã đóng lúc đang chờ: báo tên món, không rơi vào hoá đơn khác; F7 bấm sớm không mở hộp tiền ở hoá đơn khác" classname="quet-cham.e2e.ts" time="1.501">
+</testcase>
+<testcase name="sang màn Đơn hàng lúc đang chờ: quay lại màn bán thì báo mã chưa vào giỏ" classname="quet-cham.e2e.ts" time="1.906">
+</testcase>
+<testcase name="mã lạ quét liền trước mã đúng: câu báo còn nguyên sau khi mã đúng vào giỏ, F7 bấm sớm không mở hộp tiền" classname="quet-cham.e2e.ts" time="1.4">
+</testcase>
+<testcase name="đổi quầy lúc đang chờ: món không rơi vào giỏ của quầy mới và có câu báo; chọn khách rồi sang hoá đơn khác thì khách vào đúng hoá đơn" classname="quet-cham.e2e.ts" time="1.989">
+</testcase>
+</testsuite>
+<testsuite name="quy.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="10.733" errors="0">
+<testcase name="chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo" classname="quy.e2e.ts" time="3.594">
+</testcase>
+<testcase name="khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số" classname="quy.e2e.ts" time="3.716">
+</testcase>
+<testcase name="cài đặt mốc nhắc đổi tình trạng quỹ; màn tự làm mới mỗi phút; ghi mà mất trả lời rồi bấm lại vẫn một khoản" classname="quy.e2e.ts" time="3.423">
+</testcase>
+</testsuite>
+<testsuite name="so-le.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="8.911" errors="0">
+<testcase name="mặc định chỉ gõ được số nguyên; chủ đánh dấu Kg và bật thì bán 0,3 Kg ra đúng tiền, Gam vẫn số nguyên" classname="so-le.e2e.ts" time="5.226">
+</testcase>
+<testcase name="tồn không đủ thì kẹp số lẻ mà không hạ ĐVT; tắt công tắc lúc giỏ đang lẻ thì phải gõ lại số nguyên mới bán được" classname="so-le.e2e.ts" time="3.685">
+</testcase>
+</testsuite>
+<testsuite name="tab.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="12.97" errors="0">
+<testcase name="mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại" classname="tab.e2e.ts" time="3.224">
+</testcase>
+<testcase name="trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn nguyên; lần lưu chưa rõ kết quả cũng hỏi; lưu xong thì thôi" classname="tab.e2e.ts" time="4.913">
+</testcase>
+<testcase name="tab ghim Phiếu chuyển kho: hiện số phiếu chờ nhận và đề nghị chờ duyệt, bấm vào là lọc đúng các dòng đó" classname="tab.e2e.ts" time="3.073">
+</testcase>
+<testcase name="trang tự tải lại theo giờ thì dừng khi tab ẩn" classname="tab.e2e.ts" time="1.76">
+</testcase>
+</testsuite>
+<testsuite name="thao-tac.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="18.332" errors="0">
+<testcase name="nhiều hoá đơn: thêm tối đa 10, số nhỏ nhất còn trống, đóng và xoá giỏ phải hỏi" classname="thao-tac.e2e.ts" time="2.49">
+</testcase>
+<testcase name="sửa dòng: bớt không dưới 1, thêm, gõ số, đổi ĐVT theo giá ĐVT, dòng vượt tồn tô đỏ, xoá dòng" classname="thao-tac.e2e.ts" time="3.239">
+</testcase>
+<testcase name="bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát" classname="thao-tac.e2e.ts" time="4.879">
+</testcase>
+<testcase name="đứt mạng kéo dài: tự gửi lại ba lần rồi chờ Gửi lại; bán hoá đơn khác trong lúc chờ; không sinh đơn thừa" classname="thao-tac.e2e.ts" time="7.724">
+</testcase>
+</testsuite>
+<testsuite name="thiet-lap-cua-hang.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="7.977" errors="0">
+<testcase name="lưu thông tin chung và riêng chi nhánh: bill xem trước và bill in có đủ; chờ logo tải xong mới in" classname="thiet-lap-cua-hang.e2e.ts" time="3.123">
+</testcase>
+<testcase name="logo không tải được thì bill vẫn in, không có ảnh; người chỉ xem không sửa được" classname="thiet-lap-cua-hang.e2e.ts" time="2.475">
+</testcase>
+<testcase name="bill có logo mà máy in lỗi sau khi logo về: vẫn báo đúng số đơn, bấm In lại thì in và hết báo" classname="thiet-lap-cua-hang.e2e.ts" time="2.379">
+</testcase>
+</testsuite>
+<testsuite name="thiet-lap-giao-dien.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="7.085" errors="0">
+<testcase name="đổi giao diện: hỏi lại, đổi ngay, giỏ còn nguyên, mở lại vẫn giữ, về mặc định được" classname="thiet-lap-giao-dien.e2e.ts" time="3.255">
+</testcase>
+<testcase name="màu chủ đạo: lưu thì đổi ngay và thắng màu giao diện, mở lại vẫn giữ, bỏ thì về màu cũ; bảng chi nhánh nói đúng tình trạng" classname="thiet-lap-giao-dien.e2e.ts" time="3.83">
+</testcase>
+</testsuite>
+<testsuite name="thiet-lap-gio.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="5.06" errors="0">
+<testcase name="khung giờ bán: ngoài giờ thì báo giờ bán, giỏ còn nguyên, không có đơn; về mặc định rồi thu lại được" classname="thiet-lap-gio.e2e.ts" time="5.06">
+</testcase>
+</testsuite>
+<testsuite name="thiet-lap-nguoi-quay.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="9.127" errors="0">
+<testcase name="chọn Lan rồi bật giới hạn: Minh và chủ không còn thấy quầy để bán, Lan vẫn bán; tắt thì ai cũng thấy lại" classname="thiet-lap-nguoi-quay.e2e.ts" time="6.483">
+</testcase>
+<testcase name="hơn 50 người: sang trang sau, trang cuối, về trang đầu; tìm thì về trang một; người chỉ xem không bấm được" classname="thiet-lap-nguoi-quay.e2e.ts" time="2.644">
+</testcase>
+</testsuite>
+<testsuite name="thiet-lap-nhat-ky.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="12.54" errors="0">
+<testcase name="thu ngân bán, in, mở lại đơn, tìm khách: nhật ký của chi nhánh có đủ, đúng số đơn, đúng người, lọc được" classname="thiet-lap-nhat-ky.e2e.ts" time="10.269">
+</testcase>
+<testcase name="đăng nhập và đăng xuất đều có dòng nhật ký" classname="thiet-lap-nhat-ky.e2e.ts" time="2.271">
+</testcase>
+</testsuite>
+<testsuite name="thiet-lap-qua.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="4.14" errors="0">
+<testcase name="chủ bật chặn kèm lý do: đơn tặng mã có gửi thuế không ra, giỏ còn nguyên; trả về chỉ nhắc thì ra đơn" classname="thiet-lap-qua.e2e.ts" time="4.14">
+</testcase>
+</testsuite>
+<testsuite name="thiet-lap-toi-thieu.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.103" errors="0">
+<testcase name="đơn tối thiểu: dưới mức thì báo số tiền cần có, giỏ còn nguyên, không có đơn; hạ mức rồi thu lại được" classname="thiet-lap-toi-thieu.e2e.ts" time="4.895">
+</testcase>
+<testcase name="người chỉ có quyền xem thấy mức mà không sửa được" classname="thiet-lap-toi-thieu.e2e.ts" time="1.208">
+</testcase>
+</testsuite>
+<testsuite name="thiet-lap.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="5.535" errors="0">
+<testcase name="mã phiếu: chủ đổi kiểu cho chi nhánh, đơn kế tiếp ra mã mới; số thấp hơn sổ thì báo; trả về kiểu theo năm" classname="thiet-lap.e2e.ts" time="3.136">
+</testcase>
+<testcase name="thu ngân không xem được thiết lập" classname="thiet-lap.e2e.ts" time="1.198">
+</testcase>
+<testcase name="quản lý xem được mà không đổi được" classname="thiet-lap.e2e.ts" time="1.201">
+</testcase>
+</testsuite>
+<testsuite name="thu-no.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="5" failures="0" skipped="0" time="15.26" errors="0">
+<testcase name="thu nợ đơn: phải chọn hình thức, không quá số còn nợ; thu một phần rồi để trống là thu hết" classname="thu-no.e2e.ts" time="2.98">
+</testcase>
+<testcase name="máy chủ đã ghi mà trả lời không về: ô nhập khoá, bấm Gửi lại vẫn một phiếu" classname="thu-no.e2e.ts" time="2.723">
+</testcase>
+<testcase name="sửa hình thức: đổi và chia khoản đã thu, lệch thì không lưu được; đơn hiện hình thức mới và nhật ký; ca tính theo hình thức mới, có dòng thu nợ" classname="thu-no.e2e.ts" time="3.066">
+</testcase>
+<testcase name="đã ghi mà mất trả lời, gửi lại gặp 429 rồi 401, đóng hộp và tải lại trang giữa chừng: vẫn đúng khoá, đúng một phiếu" classname="thu-no.e2e.ts" time="3.517">
+</testcase>
+<testcase name="sửa hình thức mất trả lời rồi gặp 429, 401: giữ đúng khoá và nội dung, nhật ký một lần sửa" classname="thu-no.e2e.ts" time="2.974">
+</testcase>
+</testsuite>
+<testsuite name="thu-tien.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="10.592" errors="0">
+<testcase name="tiền khách đưa: để trống là đưa đúng, tự định dạng khi rời ô, bấm mệnh giá gợi ý, sang Đa hình thức; màn Đã chốt đơn đủ số" classname="thu-tien.e2e.ts" time="2.765">
+</testcase>
+<testcase name="chia tiền: tick và bỏ tick mọi hình thức bày sẵn; mở lại hộp là dựng lại từ đầu" classname="thu-tien.e2e.ts" time="2.252">
+</testcase>
+<testcase name="hộp QR: bấm ra ngoài không đóng; mã hết hạn vẫn bấm được Đã thanh toán khi tiền đã về" classname="thu-tien.e2e.ts" time="5.575">
+</testcase>
+</testsuite>
+<testsuite name="thue-chi-tiet.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="8.192" errors="0">
+<testcase name="bấm một dòng: đơn bán có giờ, khách, thu ngân, thanh toán và bill Z riêng; phiếu trả có đủ hàng khách trả; cột Ghi chú nói chứng từ liên quan" classname="thue-chi-tiet.e2e.ts" time="3.94">
+</testcase>
+<testcase name="Thiết lập &gt; Nơi phát hành: chủ đổi kèm lý do, mục Gửi thuế trên đầu trang ẩn hiện ngay; thu ngân không đổi được" classname="thue-chi-tiet.e2e.ts" time="4.252">
+</testcase>
+</testsuite>
+<testsuite name="thue-dieu-chinh.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="8.715" errors="0">
+<testcase name="trả hàng sau khi xuất hoá đơn: xem trước số giảm rồi mới gửi, có số riêng; phiếu trả tiếp theo là một hoá đơn khác" classname="thue-dieu-chinh.e2e.ts" time="8.715">
+</testcase>
+</testsuite>
+<testsuite name="thue-duoi-24.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="5.622" errors="0">
+<testcase name="chủ dán mã: mã lạ thì báo và không thêm gì, đúng thì có tên hàng, bỏ được; gửi thuế đơn có hàng đó thì nhắc lần đầu, quà bị khoá, bấm lần nữa mới gửi" classname="thue-duoi-24.e2e.ts" time="5.622">
+</testcase>
+</testsuite>
+<testsuite name="thue-giay.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="18.381" errors="0">
+<testcase name="gõ mã số thuế rồi rời ô: tự điền và khoá tên công ty, địa chỉ; đổi mã thì mở khoá; căn cước và mã lạ thì nhắc gõ tay, vẫn gửi được" classname="thue-giay.e2e.ts" time="7.468">
+</testcase>
+<testcase name="hoá đơn xong: tự gửi email, xem và tải PDF, gửi thêm cho nhiều người; trả hàng xong có nút hoá đơn điều chỉnh, gửi rồi cũng có PDF" classname="thue-giay.e2e.ts" time="10.913">
+</testcase>
+</testsuite>
+<testsuite name="thue-sua-so.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="10.488" errors="0">
+<testcase name="gắn số đã lập: số không có thì báo và thử lại được, có thật thì gắn; quản lý sửa số và ngày kèm lý do, nhật ký ghi lại" classname="thue-sua-so.e2e.ts" time="9.125">
+</testcase>
+<testcase name="thu ngân không thấy nút sửa số của hoá đơn đã có số" classname="thue-sua-so.e2e.ts" time="1.363">
+</testcase>
+</testsuite>
+<testsuite name="thue-tong-hop.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="9.643" errors="0">
+<testcase name="mặc định hôm nay; chọn khoảng ngày cũ thì thấy đúng đơn ngày đó, đủ tám nhãn và màu; bấm Hôm nay thì về lại" classname="thue-tong-hop.e2e.ts" time="2.533">
+</testcase>
+<testcase name="phiếu điều chỉnh: tính vào Chưa gửi, gửi hỏng thì sang Lỗi, mở lại thấy ngay câu lỗi và Gửi lại được" classname="thue-tong-hop.e2e.ts" time="7.11">
+</testcase>
+</testsuite>
+<testsuite name="tien-chuyen-nhan.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="3" failures="0" skipped="0" time="5.735" errors="0">
+<testcase name="quầy chưa khai chi nhánh: báo vì sao không có phiếu và chỗ khai mã, không lẫn phiếu của chi nhánh khác" classname="tien-chuyen-nhan.e2e.ts" time="1.569">
+</testcase>
+<testcase name="mở thẳng địa chỉ lập phiếu: lưu xong về danh sách, lập tiếp thì form trống, không dính phiếu vừa lưu" classname="tien-chuyen-nhan.e2e.ts" time="2.252">
+</testcase>
+<testcase name="chi nhánh nhận thấy phiếu gửi tới mình và chỉ xem; phiếu lập hôm trước thì bên gửi cũng không sửa được" classname="tien-chuyen-nhan.e2e.ts" time="1.914">
+</testcase>
+</testsuite>
+<testsuite name="tim-hang.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="7.517" errors="0">
+<testcase name="tìm bỏ dấu, theo từng từ, đúng thứ tự; mã vạch nào của mặt hàng cũng quét được; nội bộ 0đ ở mọi ĐVT; bỏ khai thuế thì không lên hoá đơn" classname="tim-hang.e2e.ts" time="4.896">
+</testcase>
+<testcase name="ĐVT bán chính được chọn sẵn khi quét; đổi sang ĐVT khác thì giá theo ĐVT đó; chưa đánh dấu thì chọn ĐVT nhỏ nhất có giá" classname="tim-hang.e2e.ts" time="2.621">
+</testcase>
+</testsuite>
+<testsuite name="ton-cung-vung.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="2.452" errors="0">
+<testcase name="bấm số tồn mở hộp cửa hàng cùng vùng: chưa khai vùng thì nói rõ; có vùng thì còn hàng đứng trước, không giá; lỗi mạng thử lại được; đóng thì con trỏ về nút" classname="ton-cung-vung.e2e.ts" time="2.452">
+</testcase>
+</testsuite>
+<testsuite name="ton-gio.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="1" failures="0" skipped="0" time="1.51" errors="0">
+<testcase name="giỏ hàng: bấm số tồn mở hộp Tồn cửa hàng cùng vùng theo ĐVT nhỏ nhất, còn hàng đứng trước, không giá vốn; đóng thì về nút, giỏ giữ nguyên" classname="ton-gio.e2e.ts" time="1.51">
+</testcase>
+</testsuite>
+<testsuite name="tong-quan.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="4" failures="0" skipped="0" time="7.919" errors="0">
+<testcase name="mặc định hôm nay của chi nhánh: bốn ô số, hai bảng tiền; đổi khoảng ngày; làm mới tải lại cả kỳ so; khoảng sai thì báo" classname="tong-quan.e2e.ts" time="1.804">
+</testcase>
+<testcase name="khung giờ: đủ 24 cột, giờ cao điểm, trỏ hoặc dùng bàn phím xem số đơn và doanh thu; ngày không bán thì báo chưa có đơn" classname="tong-quan.e2e.ts" time="1.957">
+</testcase>
+<testcase name="theo kênh so với kỳ trước, chọn kỳ so giữ trên địa chỉ; kỳ so lỗi thì báo và vẫn xem được" classname="tong-quan.e2e.ts" time="2.351">
+</testcase>
+<testcase name="thống kê sản phẩm lọc theo cột và xuất Excel; bảng chương trình khuyến mãi" classname="tong-quan.e2e.ts" time="1.807">
+</testcase>
+</testsuite>
+<testsuite name="tra-cuu.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="6.196" errors="0">
+<testcase name="tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp" classname="tra-cuu.e2e.ts" time="4.609">
+</testcase>
+<testcase name="tra không được thì báo và tra lại được; đổi sang khách khác khi đang tải thì không hiện số của khách trước" classname="tra-cuu.e2e.ts" time="1.587">
+</testcase>
+</testsuite>
+<testsuite name="voucher.e2e.ts" timestamp="2026-12-27T20:36:10.147Z" hostname="<host>" tests="2" failures="0" skipped="0" time="14.724" errors="0">
+<testcase name="voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền" classname="voucher.e2e.ts" time="6.682">
+</testcase>
+<testcase name="nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau" classname="voucher.e2e.ts" time="8.042">
+</testcase>
+</testsuite>
+</testsuites>
