@@ -154,8 +154,10 @@ test('đổi mật khẩu ở quầy: lỗi báo tại ô, đổi xong máy này
   await gui.click();
   await expect(page.locator('#pw-next')).toBeVisible(); // máy chủ từ chối mật khẩu dễ đoán, báo ở ô mật khẩu mới
   // đang gửi thì không đóng được hộp
+  // [2026-12-28 02:48 AM Johnny Chu - Chu Hoàng Anh] L1-CA-THOANG-QUA — lời hứa tạo trước khi bấm: thả sớm hơn lúc bộ chặn chạy thì vẫn thả được
   let tha = () => {};
-  await page.route('**/auth/change-password', async (r) => { await new Promise<void>((ok) => { tha = ok; }); await r.continue(); });
+  const cho = new Promise<void>((ok) => { tha = ok; });
+  await page.route('**/auth/change-password', async (r) => { await cho; await r.continue(); });
   for (const n of [1, 2]) await page.locator('input[type="password"]').nth(n).fill(MOI);
   await gui.click();
   await expect(hop.getByRole('button', { name: 'Đang đổi…' })).toBeVisible();
