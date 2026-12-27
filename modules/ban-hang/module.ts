@@ -13,6 +13,7 @@ export const SALE_DOC_TYPE = 'kiot.sale';
 
 /** Trạng thái bán của Kiot → sáu nhóm chuẩn của lõi (STD-DOC-4). Trả hàng là chứng từ riêng; đơn đã trả vẫn là "xong". */
 export const SALE_STATUS_GROUPS = {
+  awaiting_payment: 'in_progress', // chờ tiền QR (L2-HUY)
   confirmed: 'done',
   partially_returned: 'done',
   returned: 'done',

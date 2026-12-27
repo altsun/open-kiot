@@ -78,7 +78,7 @@
     },
     {
       "key": "kiot:don-huy",
-      "label": "Huỷ đơn đã xác nhận (trong ca, trước khi gửi kế toán)",
+      "label": "Huỷ đơn đang chờ tiền chuyển khoản",
       "risk": "high",
       "module": "kiot"
     },
@@ -103,6 +103,12 @@
     {
       "key": "kiot:lien-thong-nhan",
       "label": "Nhận lệnh cấp quyền từ Open Kế toán (khoá máy liên thông)",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:qr-bao-co",
+      "label": "Báo tiền chuyển khoản đã về (khoá máy của cổng thanh toán)",
       "risk": "low",
       "module": "kiot"
     },

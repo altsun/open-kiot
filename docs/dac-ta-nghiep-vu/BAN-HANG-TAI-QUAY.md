@@ -39,7 +39,7 @@ Bổ sung cho `retail.line-money` 0.1.0: thêm luồng bán tại quầy và g�
 
 **Trong phạm vi:** P3-2 màn bán; P3-3 bill 80 mm + trang tra một mã; P3-4 quyền thu ngân kiểm ở máy chủ; P4-1 `AccountingPort` + mapper; P4-2 adapter + worker; P4-3 màn hàng đợi gửi; P4-4 selfcheck kết nối.
 **Phụ thuộc, chỉ nhắc:** ca / két (P5), Store Day của Kế toán (Q5).
-**Ngoài phạm vi:** khuyến mại và combo (P5; NT-BH-144 hoãn), QR chờ xác nhận nhiều phút, huỷ đơn đã xác nhận (Q-02 của `docs/research/02-retail-business-canon.md:97`), máy bán ngoại tuyến (P-OFF, ADR-0007 §3), chuyển đổi shop (P8), hoá đơn điện tử. Bán ghi nợ: có từ L2-NO theo module `pos` của open-ketoan (NT-BH-108), mặc định tắt; thu nợ tại quầy vẫn ngoài phạm vi.
+**Ngoài phạm vi:** khuyến mại và combo (P5; NT-BH-144 hoãn), huỷ đơn đã thu xong (theo module `pos`: lập phiếu trả). Đơn chờ tiền QR và huỷ đơn chờ: có từ L2-HUY, máy bán ngoại tuyến (P-OFF, ADR-0007 §3), chuyển đổi shop (P8), hoá đơn điện tử. Bán ghi nợ: có từ L2-NO theo module `pos` của open-ketoan (NT-BH-108), mặc định tắt; thu nợ tại quầy vẫn ngoài phạm vi.
 
 ## 4. Bản đồ tri thức Silk
 

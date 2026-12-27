@@ -30,6 +30,8 @@ export const confirmIn = quoteIn.extend({
   partner_phone: z.string().max(30).optional(),
   partner_code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/).optional(),
   partner_name: z.string().max(200).optional(),
+  /** true: phần QR chưa thấy tiền về ⇒ đơn chờ chuyển khoản (giữ hàng, chưa ghi thu phần QR). Không gửi: thu ngân đã thấy tiền mới bấm bán. */
+  qr_wait: z.boolean().optional(),
   /** Tổng màn hình đang hiện; lệch tổng máy chủ ⇒ PRICE_CHANGED, thu ngân báo giá lại. */
   expected_total: DEC.optional(),
 });
@@ -40,9 +42,11 @@ const lineOut = z.object({
 });
 const totalsOut = z.object({ before_tax: z.string(), tax: z.string(), total: z.string() });
 const quoteOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: totalsOut });
+/** Phần QR của đơn: chờ tiền / đã về / đơn đã huỷ. */
+const qrOut = z.object({ amount: z.string(), status: z.string(), expires_at: z.string(), paid_at: z.string().nullable(), source: z.string(), payment_ref: z.string() });
 export const confirmOut = quoteOut.extend({
   sale_id: z.string(), sale_no: z.string(), business_date: z.string(), version: z.number(),
-  paid_total: z.string(), debt: z.string(), offset: z.string(), change: z.string(), payment_status: z.string(), accounting_status: z.string(),
+  paid_total: z.string(), debt: z.string(), offset: z.string(), change: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(), qr: qrOut.nullable(),
   payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable() })),
 });
 

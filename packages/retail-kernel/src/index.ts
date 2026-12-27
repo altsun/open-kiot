@@ -25,3 +25,6 @@ export type { FundDirection, FundEntryType, ManualEntry, CashBookInput, CashBook
 // [2026-12-27 11:39 AM Johnny Chu - Chu Hoàng Anh] L2-DH — đổi hàng: đối trừ tiền hàng trả vào đơn mới
 export { settleExchange } from './exchange.js';
 export type { ExchangeSettlement } from './exchange.js';
+// [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR, huỷ đơn chờ
+export { QR_HOLD_MS, QR_METHOD, splitWaiting, refuseReceived, refuseRenew, refuseCancel } from './awaiting.js';
+export type { WaitingSplit, AwaitingRefusal } from './awaiting.js';
