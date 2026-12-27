@@ -13,10 +13,12 @@ type Sale = { sale_id: string; sale_no: string };
 const STATES = [['none', 'Chưa gửi', 'warning'], ['queued', 'Đang xử lý', 'info'], ['issued', 'Đã phát hành', 'info'], ['done', 'Thành công', 'success'], ['issue_error', 'Lỗi phát hành', 'danger'], ['cqt_error', 'Lỗi gửi thuế', 'danger'], ['skipped', 'Không cần gửi', 'warning'], ['accounting', 'Chờ kế toán', 'warning']] as const;
 const sales = new Map<string, Sale>();
 let tra = '';
+const CHU = 'chu-th@vi-du.test'; // đơn có hoá đơn mã số thuế: chỉ người có quyền kế toán lập phiếu trả (L2-TRA-DUYET)
 
 test.beforeAll(async ({ request }) => {
   await noi('kiot');
-  const post = await client(request), item = await itemId(HANG.ao.sku);
+  await query(`INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) SELECT tenant_id, $1, 'Chủ', password_hash, 'owner', now() FROM users WHERE email = 'quan-ly@vi-du.test' ON CONFLICT DO NOTHING`, [CHU]);
+  const post = await client(request, CHU), item = await itemId(HANG.ao.sku);
   for (const [state] of STATES) {
     const s = await post('/api/v1/kiot/ban-hang', { quay: 'THUE', lines: [{ line_key: '1', item_id: item, qty: '2' }], payments: [{ method: 'TM', amount: '200000' }] }) as unknown as Sale;
     sales.set(state, s);

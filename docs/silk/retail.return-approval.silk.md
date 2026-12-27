@@ -43,6 +43,7 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 <!-- [2026-12-28 12:22 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET -->
 - Kế toán có một công tắc chung cộng danh sách chi nhánh không nhận; Kiot chỉ có công tắc của từng chi nhánh.
 - Quà nguyên vẹn khách trả lại vẫn về kho bán; Kế toán có kho quà riêng (NT-BH-035), Kiot chưa có.
+- Còn hở: chứng từ trả gửi Kế toán chưa nêu kho đã nhận hàng lỗi, dù dòng phiếu trả đã lưu tình trạng và kho; sổ kho hai bên lệch nhau phần này tới khi phần liên thông gửi thêm.
 - Yêu cầu đã duyệt mà không dùng thì vẫn còn mở, chưa có nút thu hồi (Kế toán cũng vậy).
 - Người có quyền duyệt vẫn tự lập được phiếu trả quá hạn kèm ghi chú, tới khi màn trả hàng gửi yêu cầu.
 
