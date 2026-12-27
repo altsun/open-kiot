@@ -4,10 +4,10 @@ id: retail.promotion
 title: Khuyến mại, combo và mã giảm giá tại quầy
 intent: Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.
 keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặng, mua X tặng Y]
-version: 0.5.0
+version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 108ae6471eeb0582c03820e381a9a6cb37ef7899
+commit: f956bdc3fc7b08931d7943a0326b17f30304e748
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -54,6 +54,10 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R18 | Phần đã dùng đếm từ đơn chưa huỷ và chưa trả hết; hai quầy lấy phần cuối cùng lúc thì một nơi được, nơi kia phải báo giá lại | `apps/api/src/khuyen-mai/nap.ts#loadPrograms` |
 | R19 | Ngân sách của chương trình chỉ cảnh báo, không chặn bán: từ 80% là sắp hết, quá 100% là vượt | `packages/retail-kernel/src/promo/limits.ts#budgetLevel` |
 | R20 | Chương trình sinh nhật chỉ áp khi hồ sơ khách có ngày sinh hợp ngày, tuần hoặc tháng bán; quầy luôn là bán lẻ nên chương trình chỉ cho loại đơn khác thì không áp; máy chủ kiểm lại khi chốt | `packages/retail-kernel/src/promo/gate.ts#headerMatches` · `apps/api/src/ban-hang/khuyen-mai.ts#promote` |
+| R21 | Chương trình theo lô hoặc hạn dùng chỉ đếm và chỉ giảm phần hàng thuộc lô khớp: hạn còn tối đa N ngày, tháng hoặc năm hạn dùng, số lô; tiền giảm vào đúng dòng có lô đó | `packages/retail-kernel/src/promo/lots.ts#lotMatches` · `packages/retail-kernel/src/promo/lots.ts#matchedQty` · `packages/retail-kernel/src/promo/evaluate.ts#evaluateProgram` |
+| R22 | Lô của dòng là lô kho sẽ xuất, hạn gần trước; lúc chốt mà kho lấy lô khác thì từ chối cả đơn để báo giá lại | `packages/retail-kernel/src/promo/lots.ts#projectLots` · `apps/api/src/khuyen-mai/dieu-kien.ts#lineLots` · `apps/api/src/khuyen-mai/dieu-kien.ts#assertLots` |
+| R23 | Chương trình khai kênh bán hoặc loại kênh chỉ áp cho đơn từ kênh đó; không biết kênh thì không áp | `packages/retail-kernel/src/promo/gate.ts#headerMatches` |
+| R24 | Chương trình bắt buộc thông tin khách mà khách trên đơn còn thiếu thì báo giá nêu trường thiếu và máy chủ không chốt đơn; bỏ chọn chương trình thì bán được | `packages/retail-kernel/src/promo/lots.ts#missingCustomer` · `apps/api/src/khuyen-mai/dieu-kien.ts#needCustomer` · `apps/api/src/khuyen-mai/dieu-kien.ts#assertCustomer` |
 
 ## Khác biệt đã biết
 
@@ -73,9 +77,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - gh:H-Joyy — làm ra R11–R14 trong hoanganh8389/open-ketoan@e387cf7f4
 - gh:H-Joyy — làm ra R15–R19 trong hoanganh8389/open-ketoan@e387cf7f4
 - gh:H-Joyy — làm ra R20 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+- gh:H-Joyy — làm ra R21–R24 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
 
 ## Lịch sử
 
+- 2026-12-27: 0.6.0, thêm R21–R24 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `f956bdc3f`.
 - 2026-12-27: 0.5.0, thêm R20 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `d8b6d6807`.
 - 2026-12-27: 0.4.0, thêm R15–R19 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `e74c4bf30`.
 - 2026-12-27: 0.3.0, thêm R11–R14 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `9244fe252`.
@@ -147,3 +153,5 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - `packages/retail-kernel/src/promo/bundle.ts`
 - `packages/retail-kernel/src/promo/bundle-bill.ts`
 - `packages/retail-kernel/src/promo/limits.ts`
+- `packages/retail-kernel/src/promo/lots.ts`
+- `apps/api/src/khuyen-mai/dieu-kien.ts`
