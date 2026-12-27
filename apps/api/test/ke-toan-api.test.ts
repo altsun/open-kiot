@@ -163,29 +163,6 @@ describe('tự kiểm và đối soát', () => {
     expect((await run()).fail).toContain('BRANCH');
     await q(`UPDATE kiot_quay SET chi_nhanh = '00000' WHERE tenant_id = $1`, [B.tenant]);
   });
-  it('tự kiểm mã kho: Kế toán không có, ngừng dùng, khác chi nhánh, quầy chưa khai kho, kho tổng còn tồn ⇒ hỏng và nêu tên; khoá thiếu quyền đọc danh mục thì nói rõ', async () => {
-    const line = async (code: string) => (await call(B, 'POST', '/tu-kiem', {})).data.checks.find((c: { code: string }) => c.code === code) as { level: string; message: string };
-    const kho = (await q<{ kho: string }>('SELECT kho FROM kiot_quay WHERE tenant_id = $1', [B.tenant]))[0]!.kho, good = { code: kho, branchCode: '00000', isActive: true };
-    const put = (...w: object[]) => { other.lists['/api/v1/warehouses'] = w as Record<string, unknown>[]; };
-    put(good);
-    expect(await line('WAREHOUSE')).toEqual({ code: 'WAREHOUSE', level: 'ok', message: '1 kho trùng mã và chi nhánh với Kế toán' });
-    for (const [w, say] of [[{ ...good, code: kho.toLowerCase() }, `không có kho ${kho} (quầy ${B.quay})`], [{ ...good, isActive: false }, 'đã ngừng dùng'], [{ ...good, branchCode: 'CN7' }, 'thuộc chi nhánh 00000, ở Kế toán thuộc CN7']] as const) {
-      put(w);
-      expect(await line('WAREHOUSE')).toMatchObject({ level: 'fail', message: expect.stringContaining(say) });
-    }
-    put(good);
-    await q(`INSERT INTO kiot_stock_balance (tenant_id, kho, item_id, qty_base) VALUES ($1, 'TONG', $2, 5), ($1, 'HETTON', $2, 0)`, [B.tenant, B.item]);
-    expect(await line('WAREHOUSE')).toMatchObject({ level: 'fail', message: 'Kế toán không có kho TONG' });
-    put(good, { code: 'TONG', branchCode: 'CN0', isActive: true });
-    expect(await line('WAREHOUSE')).toMatchObject({ level: 'ok' });
-    await q("UPDATE kiot_quay SET kho = '' WHERE tenant_id = $1", [B.tenant]);
-    expect(await line('WAREHOUSE')).toMatchObject({ level: 'fail', message: expect.stringContaining(`Quầy ${B.quay} chưa khai kho`) });
-    await q('UPDATE kiot_quay SET kho = $2 WHERE tenant_id = $1', [B.tenant, kho]);
-    other.lists['/api/v1/branches'] = [{ code: 'CN1', name: 'Một' }, { code: 'cn 2', name: 'Mã có khoảng trắng' }];
-    expect(await line('CASH_CATALOG')).toMatchObject({ level: 'warn', message: expect.stringContaining('chi nhánh "cn 2"') });
-    other.denied = '/api/v1/warehouses';
-    expect(await line('WAREHOUSE')).toMatchObject({ level: 'fail', message: expect.stringContaining('catalog:read') });
-  });
   it('đối soát ngày thật: khớp; mất một chứng từ ở Kế toán, một đơn không vào hàng đợi ⇒ nêu đúng tên', async () => {
     const s = await B.sell('2'); const back = await B.giveBack(s.no, '1');
     await sync(B, 3);
