@@ -9,7 +9,7 @@ import { DateInput, FilterKitStyles } from '@bizcity/web-shell/filter-kit';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { useStockTransfers, type StockTransfers } from '../../controller/stock/useStockTransfers';
 import { useSaleT } from '../../i18n/sale';
-import { STOCK_MOVE_HASH, stockMoveHash } from '../../model/route';
+import { STOCK_MOVE_HASH, STOCK_MOVE_TABS, stockMoveHash, stockMoveTabHash, stockMoveTabOf } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showQty, type Fmt } from '../../model/sale/money';
@@ -20,13 +20,21 @@ import { sheet } from '../sheet';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { RequestForm } from './RequestForm';
 import { TransferDetail } from './TransferDetail';
+import { TransferLogTab } from './TransferLogTab';
+import { TransferReportTab } from './TransferReportTab';
 
 export function StockTransferPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const v = useStockTransfers(call, hash, identity);
-  const { t, f } = useSaleT();
+  const { t, f } = useSaleT(), tab = stockMoveTabOf(hash);
   return (
     <CounterFrame c={v} here="stock-move" call={call} onSignedOut={onSignedOut} t={t} f={f}>
-      {() => <main className="ks-orders ks-fund"><DataGridStyles /><FilterKitStyles /><Page v={v} t={t} f={f} /></main>}
+      {() => (
+        <main className="ks-orders ks-fund st">
+          <DataGridStyles /><FilterKitStyles />
+          <nav className="st-tabs" aria-label={t('ck_title')}>{STOCK_MOVE_TABS.map((x) => <a key={x} href={stockMoveTabHash(x)} aria-current={x === tab ? 'page' : undefined}>{t(`ck_tab_${x || 'phieu'}`)}</a>)}</nav>
+          {v.mustPick ? <BranchPick v={v} t={t} /> : tab === 'nhat-ky' ? <TransferLogTab v={v} t={t} f={f} /> : tab === 'bao-cao' ? <TransferReportTab v={v} t={t} f={f} /> : <Page v={v} t={t} f={f} />}
+        </main>
+      )}
     </CounterFrame>
   );
 }
@@ -39,7 +47,6 @@ function Page({ v, t, f }: { v: StockTransfers; t: ShellT; f: Fmt }) {
   /** Hộp đề nghị đang mở; `of` null = lập mới. */
   const [form, setForm] = useState<{ of: string | null } | null>(null);
   const [said, setSaid] = useState('');
-  if (v.mustPick) return <BranchPick v={v} t={t} />;
   const all = v.focus ? v.flows.filter(needsAction) : v.flows, rows = filterFlow(all, v.focus ? 'all' : stage, text), counts = stageCounts(v.flows), bad = badDays(draft);
   const excel = () => {
     setEmpty(rows.length === 0);
