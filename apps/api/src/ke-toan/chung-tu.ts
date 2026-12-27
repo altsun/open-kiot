@@ -17,7 +17,9 @@ export const OFFSET_METHOD = 'DOI_TRU';
 /** Phương thức Kiot được phép gửi → mã phương thức ở Kế toán. */
 export const PAYMENT_METHODS: Readonly<Record<string, string>> = { TM: 'TM', CK: 'CK', QR: 'QR', POS: 'POS', VOUCHER: 'VOUCHER' };
 
-export interface LedgerPayment { method: string; amount: string; reference?: string | null; paidAt?: string | null; /** Mã khoản thu đã lưu (kiot_sale_payment.collection_id, migration 0209); bắt buộc với đơn bán, không tự sinh ở đây. */
+export interface LedgerPayment { method: string; amount: string; reference?: string | null;
+  /** [2026-12-27 06:25 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — dòng voucher hãng: mã hình thức kế toán khai ở đợt phát, chụp lúc bán; Kế toán ghi đúng mã này (open-ketoan modules/pos/api/domain/order.ts:347). Dòng khác không có. */
+  ledgerMethod?: string | null; paidAt?: string | null; /** Mã khoản thu đã lưu (kiot_sale_payment.collection_id, migration 0209); bắt buộc với đơn bán, không tự sinh ở đây. */
   collectionId?: string | null;
   /** Lúc bán chưa có tiền (QR chờ xác nhận): không vào phiếu bán, thu bằng `customer_payment` khi tiền về. Giá trị cố định theo lúc bán. */
   awaiting?: boolean }
@@ -75,7 +77,7 @@ const isOpen = (p: LedgerPayment) => p.method === OFFSET_METHOD || p.awaiting ==
 const total = (ps: readonly { amount: string }[]) => ps.reduce((t, p) => t + toScaled(p.amount, SCALE.money), 0n);
 const mapPayments = (payments: readonly LedgerPayment[]) => payments.flatMap((p, i) => {
   if (isOpen(p)) return [];
-  const methodCode = Object.hasOwn(PAYMENT_METHODS, p.method) ? PAYMENT_METHODS[p.method] : undefined;
+  const methodCode = (p.method === 'VOUCHER' && p.ledgerMethod) || (Object.hasOwn(PAYMENT_METHODS, p.method) ? PAYMENT_METHODS[p.method] : undefined);
   if (!methodCode) throw new LedgerBlockedError('MAP_METHOD_UNKNOWN', `Phương thức thanh toán "${p.method}" chưa có ánh xạ sang Kế toán`, `payments[${i}].methodCode`);
   return [{ methodCode, amount: exactNumber(p.amount, `payments[${i}].amount`), ...(p.reference ? { reference: p.reference } : {}),
     ...(p.paidAt ? { paidAt: p.paidAt } : {}), ...(p.collectionId ? { collectionId: p.collectionId } : {}) }];
