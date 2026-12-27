@@ -33,8 +33,8 @@ export const isRequestsHash = (hash: string): boolean => /^#\/?hoan-hang\/yeu-ca
 /** Bước của hộp Hoàn hàng: lập phiếu luôn, phải xin duyệt, đang chờ, đã duyệt (khoá nội dung), hoặc không trả ở đây được. */
 export interface Gate { step: 'direct' | 'ask' | 'wait' | 'approved' | 'stop'; why: 'late' | 'cross_shop' | null; /** Câu của máy chủ khi không trả ở đây được. */ stop: string | null; /** Yêu cầu đang xét, hoặc yêu cầu vừa bị từ chối. */ request: ReturnRequest | null }
 export function gateOf(x: { late: boolean; blocks: readonly Block[]; requests: readonly ReturnRequest[] }): Gate {
-  const hard = x.blocks.find((b) => !b.approvable);
-  if (hard) return { step: 'stop', why: null, stop: hard.message, request: null };
+  const hard = x.blocks.filter((b) => !b.approvable);
+  if (hard.length) return { step: 'stop', why: null, stop: hard.map((b) => b.message).join('. '), request: null };
   const why = x.blocks.length > 0 ? 'cross_shop' as const : x.late ? 'late' as const : null;
   if (!why) return { step: 'direct', why, stop: null, request: null };
   const open = x.requests.find((r) => r.status === 'pending' || r.status === 'approved');

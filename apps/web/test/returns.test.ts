@@ -46,11 +46,8 @@ describe('L1-TRA tiền hoàn', () => {
   });
 });
 
-it('L1-TRA thiếu gì báo nấy: hàng, rồi lý do, rồi lý do duyệt khi quá hạn', () => {
-  const ok = { picked: 1, reason: 'lỗi', late: false, approval: '' };
-  expect(missing({ ...ok, picked: 0, reason: '' })).toBe('return_need_qty');
-  expect(missing({ ...ok, reason: '  ' })).toBe('return_need_reason');
-  expect(missing({ ...ok, late: true, approval: 'ab' })).toBe('return_need_approval');
-  expect(missing({ ...ok, late: true, approval: 'chủ đồng ý' })).toBeNull();
-  expect(missing(ok)).toBeNull();
+it('L1-TRA thiếu gì báo nấy: hàng, rồi lý do; quá hạn đi đường yêu cầu duyệt nên không đòi thêm ở đây', () => {
+  expect(missing({ picked: 0, reason: '' })).toBe('return_need_qty');
+  expect(missing({ picked: 1, reason: '  ' })).toBe('return_need_reason');
+  expect(missing({ picked: 1, reason: 'lỗi' })).toBeNull();
 });

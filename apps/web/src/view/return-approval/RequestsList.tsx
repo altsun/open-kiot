@@ -14,13 +14,13 @@ import { showMoney, showQty, type Fmt } from '../../model/sale/money';
 import { returnHash } from '../../model/route';
 import { AskSheet } from '../stock/AskSheet';
 
-const TONE = { pending: 'warning', approved: 'success', rejected: 'danger', used: 'neutral' } as const;
+const TONE = { pending: 'warning', approved: 'success', rejected: 'danger', used: undefined } as const;
 const goodsOf = (r: ReturnRequest, t: ShellT, f: Fmt) => r.lines.map((l) => `${showQty(l.qty, f)} ${l.unit} ${l.name}${l.condition === 'bad' ? ` (${t('ra_bad')})` : ''}`).join(', ');
 
 export function RequestsList({ r, t, f }: { r: Returns; t: ShellT; f: Fmt }) {
   const api = useMemo(() => approvalApi(r.call), [r.call]), [status, setStatus] = useState<RequestStatus | ''>(''), [turn, setTurn] = useState(0), [ask, setAsk] = useState<{ x: ReturnRequest; approve: boolean } | null>(null);
   const { got, busy } = useLoaded<ReturnRequest[]>(JSON.stringify([r.range, status, turn, r.turn]), () => api.list(r.range.from, r.range.to, status));
-  const canDecide = Boolean(r.who?.permissions?.includes('kiot:tra-hang-duyet')), me = r.who?.id === undefined ? null : `user:${r.who.id}`;
+  const canDecide = Boolean(r.who?.permissions?.includes('kiot:tra-hang-duyet')), me = r.who ? `user:${r.who.userId}` : null;
   const reload = () => { setAsk(null); setTurn((n) => n + 1); };
   const columns: Column<ReturnRequest>[] = [
     { key: 'requested_at', header: t('return_date'), width: 135, value: (x) => dateTime(x.requested_at, f) },

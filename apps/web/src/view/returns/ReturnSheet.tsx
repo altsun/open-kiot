@@ -12,7 +12,7 @@ import { cannotReturn, clampQty, missing, planReturn, type ReturnLine } from '..
 import { SALE_HASH } from '../../model/route';
 import { customerOf } from '../../model/sale/customer';
 import { handOver } from '../../model/sale/exchange';
-import { cashierError } from '../../model/sale/errors';
+import { returnError, returnLoadError } from '../../model/returns/errors';
 import { ApprovalNote } from '../return-approval/ApprovalNote';
 import { ReturnTax } from '../einvoice/ReturnTax';
 import { sendNote } from '../send-note';
@@ -25,7 +25,7 @@ export function ReturnSheet(p: Props) {
   const form = useReturnForm(p.r, p.quay, order.no, order.id);
   const { got, done } = form;
   if (got && 'data' in got && !done) return <Form {...p} form={form} info={got.data} />;
-  const failed = got && 'error' in got ? cashierError(got.error, [], t, f) : null;
+  const failed = got && 'error' in got ? returnLoadError(got.error, t, f) : null;
   const unknown = got && 'error' in got && (got.error as { status?: number }).status === 404;
   return (
     <Sheet open title={t('return_title', { no: order.no })} onClose={onClose} footer={<>{done ? <ReturnTax call={p.r.call} returnNo={done.return_no} t={t} /> : null}<Btn tone="primary" autoFocus onClick={onClose}>{t('o_close')}</Btn></>}>
@@ -53,6 +53,7 @@ function Form({ r, quay, info, form, onClose, t, f }: Props & { info: Returnable
   const blocked = held ? null : cannotReturn(info.status) ? t(`return_blocked_${info.status}`) : nothingLeft ? t('return_all_done') : !can('kiot:tra-hang-lap') ? t('return_denied') : gate.stop;
   const need = held ? null : missing({ picked: plan.picked.length, reason });
   const lines = plan.picked.map((x) => ({ line_key: x.line.key, qty: x.qty, condition: (bad[x.line.key] ? 'bad' : 'good') as Condition })), approved = fixed ? { approval_id: fixed.request_id } : {};
+  const why = (e: unknown) => returnError(e, t, f);
   const close = () => { onClose(); if (held || ask.held) r.refresh(); };
   const swap = () => {
     setAsked('swap');
@@ -72,7 +73,7 @@ function Form({ r, quay, info, form, onClose, t, f }: Props & { info: Returnable
     void send.submit({ total: plan.total, rows: Object.fromEntries(plan.rows.map((x) => [x.line.key, { qty: x.qty, refund: x.refund }])), body: { quay, sale_no: info.saleNo, lines, reason: reason.trim(), refund_method: method, ...(note.trim() ? { note: note.trim() } : {}), ...approved } });
   };
   return (
-    <Sheet open title={t('return_title', { no: info.saleNo })} onClose={close} error={sendNote(send, t, f) ?? sendNote(ask, t, f) ?? (asked && need && !blocked ? t(asked === 'swap' && need === 'return_need_qty' ? 'exchange_need_qty' : asked === 'swap' && need === 'return_need_reason' ? 'exchange_need_reason' : need) : null)}
+    <Sheet open title={t('return_title', { no: info.saleNo })} onClose={close} error={sendNote(send, t, f, why) ?? sendNote(ask, t, f, why) ?? (asked && need && !blocked ? t(asked === 'swap' && need === 'return_need_qty' ? 'exchange_need_qty' : asked === 'swap' && need === 'return_need_reason' ? 'exchange_need_reason' : need) : null)}
       footer={<><Btn onClick={close}>{t('cancel')}</Btn><Btn disabled={send.busy || !send.ready || held !== null || asking || waiting || blocked !== null || !can('kiot:ban-hang-lap')} onClick={swap}>{t('exchange')}</Btn>{waiting ? <Btn tone="primary" onClick={form.again}>{t('ra_check')}</Btn> : <Btn type="submit" form="ks-return" tone="primary" disabled={send.busy || ask.busy || !send.ready || !ask.ready || blocked !== null}>{t(send.busy || ask.busy ? 'return_sending' : held || ask.held ? 'send_again' : asking ? 'ra_send' : 'return_submit')}</Btn>}</>}>
       <form id="ks-return" className="ks-form ks-return" data-testid="return" onSubmit={(x) => { x.preventDefault(); submit(); }}>
         <small>{[info.order ? info.order.partner_name || t('walk_in') : null, info.order ? t('return_paid', { amount: showMoney(info.order.totals.total, f) }) : null, t('return_deadline', { date: date(info.deadline, f) })].filter(Boolean).join(' · ')}</small>
@@ -86,7 +87,7 @@ function Form({ r, quay, info, form, onClose, t, f }: Props & { info: Returnable
                 <tr key={l.key}>
                   <td>{l.name} {l.gift ? <em>{t('o_gift')}</em> : null}<small>{[l.sku, l.unit].filter(Boolean).join(' · ')}</small></td>
                   <td className="ks-num">{showQty(l.sold, f)}</td><td className="ks-num">{showQty(l.returned, f)}</td>
-                  <td className="ks-num">{sent ? showQty(sent.rows[l.key]?.qty ?? '0', f) : sign(l.left) > 0 ? <QtyInput line={l} value={qty} label={t('return_qty_of', { name: l.name })} disabled={blocked !== null || locked} f={f} onValue={(v) => setTyped((x) => ({ ...x, [l.key]: v }))} /> : t('return_out')}</td>
+                  <td className="ks-num">{sent ? showQty(sent.rows[l.key]?.qty ?? '0', f) : sign(l.left) > 0 ? <QtyInput line={l} value={qty} label={t('return_qty_of', { name: l.name })} disabled={blocked !== null || locked} f={f} onValue={(v) => setTyped((x) => ({ ...x, [l.key]: v }))} /> : t(l.pointGift ? 'return_point_gift' : 'return_out')}</td>
                   <td>{sign(l.left) > 0 || sent ? <select aria-label={t('ra_condition_of', { name: l.name })} disabled={blocked !== null || locked} value={(sent ? sent.body.lines.find((y) => y.line_key === l.key)?.condition === 'bad' : bad[l.key]) ? 'bad' : 'good'} onChange={(e) => setBad((x) => ({ ...x, [l.key]: e.target.value === 'bad' }))}><option value="good">{t('ra_good')}</option><option value="bad" disabled={!info.badKho}>{t('ra_bad')}</option></select> : null}</td>
                   <td className="ks-num">{showMoney(sent ? sent.rows[l.key]?.refund ?? '0' : refund, f)}{forced ? <small>{t('return_gift_too')}</small> : null}</td>
                 </tr>

@@ -6,7 +6,7 @@ import { parseNum } from '@bizcity/web-shell/format';
 import { SCALE, fromScaled, refundFor, requiredGiftReturns, toScaled, type ProgramGift, type ReturnableLine } from '@open-kiot/retail-kernel';
 import type { Fmt } from '../sale/money';
 
-export interface ReturnLine { key: string; itemId: string; name: string; sku: string; unit: string; gift: boolean; sold: string; returned: string; /** Còn trả được. */ left: string; /** Tiền dòng đã trả. */ total: string; refunded: string; /** Tỉ lệ ĐVT bán ra ĐVT gốc. */ ratio?: string; /** Quà của chương trình nào; không có = quà tay. */ program?: ProgramGift }
+export interface ReturnLine { key: string; itemId: string; name: string; sku: string; unit: string; gift: boolean; sold: string; returned: string; /** Còn trả được. */ left: string; /** Tiền dòng đã trả. */ total: string; refunded: string; /** Tỉ lệ ĐVT bán ra ĐVT gốc. */ ratio?: string; /** Quà của chương trình nào; không có = quà tay. */ program?: ProgramGift; /** Quà đổi điểm: không trả được. */ pointGift?: boolean }
 export interface Picked { line: ReturnLine; qty: string; refund: string; /** Quà phải trả theo hàng mua. */ forced: boolean }
 
 const Q = (v: string) => toScaled(v, SCALE.qty);

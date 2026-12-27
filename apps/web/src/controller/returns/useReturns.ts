@@ -4,7 +4,7 @@
 import { useMemo, useState } from 'react';
 import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
-import { returnsApi, type Returnable, type ReturnBody, type ReturnDone, type ReturnRow } from '../../model/returns/api';
+import { returnsApi, type Returnable, type ReturnBody, type ReturnDone, type ReturnsFound } from '../../model/returns/api';
 import { approvalApi, type RequestBody, type ReturnRequest } from '../../model/return-approval/api';
 import { returnOf } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
@@ -17,7 +17,7 @@ export function useReturns(call: KeyedCall, hash: string, known?: Identity) {
   const counter = useCounter(useMemo(() => saleApi(call), [call]), known);
   const [range, setRange] = useState(() => { const d = todayIso(); return { from: d, to: d }; });
   const [turn, setTurn] = useState(0);
-  const list = useLoaded<ReturnRow[]>(counter.quay ? JSON.stringify([range, turn]) : null, () => api.list(range.from, range.to));
+  const list = useLoaded<ReturnsFound>(counter.quay ? JSON.stringify([range, turn]) : null, () => api.list(range.from, range.to));
   return { ...counter, call, api, range, setRange: (from: string, to: string) => { if (from && to) setRange({ from, to }); }, list, turn, order: returnOf(hash), refresh: () => setTurn((n) => n + 1) };
 }
 export type Returns = ReturnType<typeof useReturns>;
