@@ -72,6 +72,7 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 | R07 | positive | `apps/web/e2e/mat-tra-loi.e2e.ts` | khoản quỹ: đóng hộp rồi ghi lại, kể cả sau khi tải lại trang, vẫn đúng một khoản; khoản sau là khoản mới |
 | R07 | negative | `apps/web/e2e/mat-tra-loi.e2e.ts` | hoàn hàng: đóng hộp rồi hoàn lại vẫn đúng một phiếu, kể cả khi lần trước đã hoàn hết đơn |
 | R07 | detects | `apps/web/e2e/mat-tra-loi.e2e.ts` | nhận thiếu hàng chuyển kho: đóng hộp hỏi rồi nhận lại không cộng tồn hai lần; phần còn lại vẫn nhận được |
+| R03 | detects | `apps/web/e2e/het-gio.e2e.ts` | thu tiền mà cả bốn lần gửi đều hết giờ: báo chưa rõ đơn đã tạo hay chưa, giỏ khoá; Gửi lại ra đúng một đơn |
 
 ## Nguồn
 
