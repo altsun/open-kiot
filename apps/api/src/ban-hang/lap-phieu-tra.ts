@@ -65,10 +65,10 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
   const returnNo = await ctx.documents.nextNumber('TH', { date: businessDate });
   const ins = await sql<{ id: string; collection_id: string | null }>`
     INSERT INTO kiot_return (tenant_id, doc_ref, return_no, sale_id, quay_id, business_date, reason, note, refund_method, before_tax, tax, total, late,
-                             approved_by, approval_note, created_by)
+                             approved_by, approval_note, created_by, created_by_name)
     VALUES (${t}::bigint, ${docRef}, ${returnNo}, ${s.id}::bigint, ${quay.id}::bigint, ${businessDate}::date, ${input.reason.trim()}, ${input.note ?? ''},
             ${input.refund_method}, ${r.net}::numeric, ${r.tax}::numeric, ${r.refund}::numeric, ${late},
-            ${late ? ctx.actor.id : null}, ${late ? approvalNote : null}, ${ctx.actor.id})
+            ${late ? ctx.actor.id : null}, ${late ? approvalNote : null}, ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)})
     RETURNING id::text, collection_id`.execute(tx);
   const returnId = ins.rows[0]!.id;
   const byKey = new Map(rows.map((l) => [l.line_key, l]));

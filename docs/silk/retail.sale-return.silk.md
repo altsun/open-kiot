@@ -4,10 +4,10 @@ id: retail.sale-return
 title: Phiếu trả hàng tại quầy
 intent: Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng trả, tách chưa thuế / thuế, lần trả nốt khớp đúng tiền dòng, hàng về kho, quá hạn phải có người duyệt — cùng số với module pos của open-ketoan và luật hoàn hàng của open-pos.
 keywords: [trả hàng, hoàn tiền, hạn đổi trả, quà tặng, return, refund]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e80aa793b21804ba9c4d8ac148b7f27ab84e151b
+commit: 355acc76b8e9267dc86f1715b80590b8b1673330
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -45,9 +45,11 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 | R08 | Tiền trả khách của phiếu trả có mã khoản hoàn duy nhất theo doanh nghiệp; phiếu trả của đổi hàng ghi hình thức DOI_TRU, không có mã và không vào két | `db/migrations/0211_kiot_doi_hang.sql` · `packages/retail-kernel/src/shift.ts#shiftNumbers` |
 | R09 | Quà theo chương trình: suất còn được giữ là phần nguyên của quà đã tặng nhân hàng mua khách còn giữ chia hàng mua đã bán; giữ quá suất thì phải trả phần vượt, dòng quà đầu trước | `packages/retail-kernel/src/returns.ts#requiredGiftReturns` |
 | R10 | Hàng mua của chương trình là danh sách chụp lúc bán, trống nghĩa là cả đơn; sửa chương trình sau đó không đổi quà phải trả của đơn cũ | `apps/api/src/khuyen-mai/nap.ts#loadPrograms` · `apps/api/src/ban-hang/tra-hang-nap.ts#loadLines` |
+| R11 | Phiếu trả chỉ hiện với người thuộc chi nhánh của quầy lập phiếu, và quầy đã gán người thì phải có tên; mở thẳng phiếu ngoài phạm vi trả 404 như không có | `apps/api/src/actions/phieu-tra-doc.ts#returnListAction` · `apps/api/src/actions/phieu-tra-doc.ts#returnGetAction` |
 
 ## Lịch sử
 
+- 2026-12-27: 0.4.0, thêm R11 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `355acc76b`.
 - 2026-12-27: 0.3.0, thêm R09–R10 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `bc5d6c568`.
 - 2026-12-27: đọc lại ở 0.2.0 sau khi nguồn đổi (`shift.ts` bỏ đơn chờ tiền khỏi doanh thu, tiền hoàn trong ca không đổi); luật không đổi. Ghim lại `3eaf2afb7`.
 <!-- [2026-12-27 11:46 AM Johnny Chu - Chu Hoàng Anh] L2-DH — bỏ trùng luật tiền hoàn với sợi nguồn của open-ketoan -->
@@ -64,6 +66,7 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 
 - gh:H-Joyy — làm ra R07–R08 trong hoanganh8389/open-ketoan@d49c93631e28b02179dcfc5dbef044dd0b0569a1
 - gh:H-Joyy — làm ra R09–R10 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+- gh:H-Joyy — làm ra R11 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
 
 ## Kiểm chứng
 
@@ -88,6 +91,8 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 | R07 | positive | `apps/web/e2e/doi-hang.e2e.ts` | đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả phần chênh, chặn QR, một lần ghi cả phiếu hoàn và đơn mới |
 | R07 | negative | `apps/web/e2e/doi-hang.e2e.ts` | hàng mới chưa đủ bù thì không thanh toán được; đủ đúng giá thì xong không thu tiền; Bỏ phần hoàn thì thành đơn bán thường |
 | R07 | detects | `apps/web/e2e/doi-hang.e2e.ts` | khách quen đổi hàng: đơn mới giữ khách của đơn gốc, ghi nợ phần chênh; mất trả lời rồi gửi lại vẫn một phiếu hoàn, một đơn |
+| R11 | negative | `apps/api/test/doc-cho-man.test.ts` | chi nhánh khác, người không đứng quầy, cửa hàng khác: không thấy ở danh sách, mở thẳng thì 404 |
+| R11 | positive | `apps/api/test/doc-cho-man.test.ts` | chi tiết: từng dòng đúng tiền của phiếu lúc lập, đơn gốc, ghi chú; phiếu của lần đổi hàng chỉ ra đơn mới |
 
 ## Nguồn
 
@@ -99,3 +104,4 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 - `packages/retail-kernel/src/shift.ts`
 - `apps/api/src/khuyen-mai/nap.ts`
 - `apps/api/src/ban-hang/tra-hang-nap.ts`
+- `apps/api/src/actions/phieu-tra-doc.ts`

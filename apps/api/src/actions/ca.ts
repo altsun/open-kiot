@@ -46,27 +46,27 @@ const DEC = z.string().regex(/^\d+(\.\d{1,2})?$/, 'Số tiền dạng chuỗi, k
 const Quay = z.string().regex(/^[A-Z0-9_.-]{1,20}$/);
 const methodOut = z.object({ method: z.string(), amount: z.string() });
 const summaryOut = z.object({
-  ca_id: z.string(), quay: z.string(), status: z.enum(['open', 'closed']), opened_at: z.string(), opened_by: z.string(), opening_cash: z.string(),
+  ca_id: z.string(), quay: z.string(), status: z.enum(['open', 'closed']), opened_at: z.string(), opened_by: z.string(), opened_by_name: z.string(), opening_cash: z.string(),
   order_count: z.number(), total: z.string(), by_payment: z.array(methodOut), cash_sales: z.string(), return_count: z.number(), cash_refunds: z.string(), expected_cash: z.string(),
   debt_sales: z.string(), debt_order_count: z.number(),
   // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — việc dở của ca: đơn còn chờ tiền QR; còn việc dở thì chốt ca phải chọn chốt bất chấp và ghi lý do
   blockers: z.array(z.object({ kind: z.literal('awaiting_payment'), ref: z.string(), message: z.string() })),
 });
 const reportOut = summaryOut.extend({
-  closed_at: z.string(), closed_by: z.string(), counted_cash: z.string(), difference: z.string(), note: z.string(), forced: z.boolean(),
+  closed_at: z.string(), closed_by: z.string(), closed_by_name: z.string(), counted_cash: z.string(), difference: z.string(), note: z.string(), forced: z.boolean(),
   cash_count: z.array(z.object({ denom: z.number(), qty: z.number() })).nullable(), cash_other: z.string().nullable(),
 });
 
-interface CaRow { id: string; quay_id: string; quay: string; status: 'open' | 'closed'; opened_at: Date; opened_by: string; opening_cash: string; closed_at: Date | null; report: unknown }
+interface CaRow { id: string; quay_id: string; quay: string; status: 'open' | 'closed'; opened_at: Date; opened_by: string; opened_by_name: string; opening_cash: string; closed_at: Date | null; report: unknown }
 
 const caSelect = (tx: Tx, tenantId: string, where: ReturnType<typeof sql>) => sql<CaRow>`
-  SELECT c.id::text, c.quay_id::text, q.code AS quay, c.status, c.opened_at, c.opened_by, c.opening_cash::text, c.closed_at, c.report
+  SELECT c.id::text, c.quay_id::text, q.code AS quay, c.status, c.opened_at, c.opened_by, c.opened_by_name, c.opening_cash::text, c.closed_at, c.report
     FROM kiot_ca c JOIN kiot_quay q ON q.id = c.quay_id AND q.tenant_id = c.tenant_id
    WHERE c.tenant_id = ${tenantId}::bigint AND ${where}`.execute(tx);
 
 /** Ca đang mở của một quầy (theo id quầy) — dùng cả ở bán hàng (bắt buộc mở ca). */
 export async function openCaOf(tx: Tx, tenantId: string, quayId: string, lock = false): Promise<CaRow | null> {
-  const r = await sql<CaRow>`SELECT c.id::text, c.quay_id::text, '' AS quay, c.status, c.opened_at, c.opened_by, c.opening_cash::text, c.closed_at, c.report
+  const r = await sql<CaRow>`SELECT c.id::text, c.quay_id::text, '' AS quay, c.status, c.opened_at, c.opened_by, c.opened_by_name, c.opening_cash::text, c.closed_at, c.report
     FROM kiot_ca c WHERE c.tenant_id = ${tenantId}::bigint AND c.quay_id = ${quayId}::bigint AND c.status = 'open' ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx);
   return r.rows[0] ?? null;
 }
@@ -86,7 +86,7 @@ async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null)
        AND (${until}::timestamptz IS NULL OR r.created_at <= ${until}::timestamptz) ORDER BY r.id`.execute(tx)).rows;
   const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ ref: s.sale_no, status: s.sale_status, total: s.total, debt: s.debt, payments: s.payments })), refunds });
   return {
-    ca_id: c.id, quay: c.quay, status: c.status, opened_at: c.opened_at.toISOString(), opened_by: c.opened_by, opening_cash: money(c.opening_cash),
+    ca_id: c.id, quay: c.quay, status: c.status, opened_at: c.opened_at.toISOString(), opened_by: c.opened_by, opened_by_name: c.opened_by_name, opening_cash: money(c.opening_cash),
     order_count: n.orderCount, total: n.total, by_payment: n.byPayment, cash_sales: n.cashSales, return_count: n.returnCount, cash_refunds: n.cashRefunds, expected_cash: n.expectedCash,
     debt_sales: n.debtSales, debt_order_count: n.debtOrderCount, blockers: n.blockers,
   };
@@ -125,8 +125,8 @@ export const caOpenAction = defineAction({
     await sql`SELECT pg_advisory_xact_lock(hashtext(${`kiot:ca:${ctx.tenant.id}:${quay.id}`}))`.execute(tx);
     const cur = await openCaOf(tx, ctx.tenant.id, quay.id);
     if (cur) throw Errors.conflict(`Quầy ${quay.code} đang có ca mở — chốt ca đó trước`, { code: 'SHIFT_ALREADY_OPEN', ca_id: cur.id });
-    const id = (await sql<{ id: string }>`INSERT INTO kiot_ca (tenant_id, quay_id, status, opened_by, opening_cash)
-      VALUES (${ctx.tenant.id}::bigint, ${quay.id}::bigint, 'open', ${ctx.actor.id}, ${input.opening_cash}::numeric) RETURNING id::text`.execute(tx)).rows[0]!.id;
+    const id = (await sql<{ id: string }>`INSERT INTO kiot_ca (tenant_id, quay_id, status, opened_by, opened_by_name, opening_cash)
+      VALUES (${ctx.tenant.id}::bigint, ${quay.id}::bigint, 'open', ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)}, ${input.opening_cash}::numeric) RETURNING id::text`.execute(tx)).rows[0]!.id;
     await ctx.events.emit('kiot.shift.opened', { ca_id: id, quay: quay.code, opening_cash: input.opening_cash }, { subject: `kiot-ca:${id}` });
     const c = (await caSelect(tx, ctx.tenant.id, sql`c.id = ${id}::bigint`)).rows[0]!;
     return summaryOf(tx, ctx.tenant.id, c, null);
@@ -173,11 +173,11 @@ export const caCloseAction = defineAction({
     if (refs.length && !note) throw Errors.validation('Chốt bất chấp phải ghi lý do', { code: 'SHIFT_BLOCKED', items: refs });
     const counted = money(input.counted_cash);
     const report = {
-      ...s, status: 'closed' as const, closed_at: closedAt.toISOString(), closed_by: ctx.actor.id, counted_cash: counted,
+      ...s, status: 'closed' as const, closed_at: closedAt.toISOString(), closed_by: ctx.actor.id, closed_by_name: ctx.actor.name, counted_cash: counted,
       difference: cashDifference(counted, s.expected_cash), note, forced: refs.length > 0,
       cash_count: input.cash_count?.filter((l) => l.qty > 0) ?? null, cash_other: input.cash_count ? (input.cash_other ?? '0') : null,
     };
-    await sql`UPDATE kiot_ca SET status = 'closed', closed_at = ${closedAt}, closed_by = ${ctx.actor.id}, counted_cash = ${input.counted_cash}::numeric,
+    await sql`UPDATE kiot_ca SET status = 'closed', closed_at = ${closedAt}, closed_by = ${ctx.actor.id}, closed_by_name = ${ctx.actor.name.slice(0, 200)}, counted_cash = ${input.counted_cash}::numeric,
       expected_cash = ${s.expected_cash}::numeric, difference = ${report.difference}::numeric, note = ${report.note}, report = ${JSON.stringify(report)}::jsonb
       WHERE tenant_id = ${ctx.tenant.id}::bigint AND id = ${row.id}::bigint`.execute(tx);
     await ctx.events.emit('kiot.shift.closed', { ca_id: row.id, quay: c.quay, expected_cash: s.expected_cash, counted_cash: counted, difference: report.difference },
