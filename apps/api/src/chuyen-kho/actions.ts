@@ -58,7 +58,7 @@ export async function xong(ctx: ActionContext, v: Viec, transferRef: string, eve
   if (version !== p.version) throw Errors.conflict('Phiên bản chứng từ lệch với phiếu', { code: 'VERSION_MISMATCH' });
   if (event) {
     const ledger = await khoLedger(v.tx, v.t, [dauGui(p), dauNhan(p)]);
-    await ctx.events.emit(`kiot.transfer.${event}`, { transfer_ref: transferRef, transfer_no: p.transfer_no, version, doc_date: p.doc_date, status: p.status, return_of: p.return_of, from_branch: p.from_branch, from_kho: p.from_kho,
+    await ctx.events.emit(`kiot.transfer.${event}`, { transfer_ref: transferRef, transfer_no: p.transfer_no, version, doc_date: p.doc_date, status: p.status, return_of: p.return_of, dot: p.dot, from_branch: p.from_branch, from_kho: p.from_kho,
       to_branch: p.to_branch, to_kho: p.to_kho, lines: view.lines.map(({ line_key, item_id, sku, unit, qty_base, received, settled, pending }) => ({ line_key, item_id, sku, unit, qty_base, received, settled, pending })), ...extra, ledger },
     { subject: transferRef, version, dedupeKey: `${transferRef}@${version}` });
   }

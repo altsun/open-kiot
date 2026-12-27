@@ -5,7 +5,7 @@
 //   Trừ tồn dùng takeStock của bán hàng ⇒ cùng chính sách tồn âm của cửa hàng.
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import { backToSender, pendingQty, type QtyLine, type SettleCause } from '@open-kiot/retail-kernel';
+import { backToSender, pendingQty, roundKey, type QtyLine, type SettleCause } from '@open-kiot/retail-kernel';
 import type { StockPolicy } from '../ban-hang/ghi.js';
 import { takeStock } from '../ban-hang/ghi.js';
 import type { Tx } from '../ban-hang/nap.js';
@@ -76,7 +76,7 @@ const items = (p: Phieu) => p.lines.map((l) => l.item_id);
 /** Xuất: trừ kho gửi (`moi` = lập và xuất cùng lệnh, chưa có bản nháp nào được lưu). Kho nhận chưa đổi, hàng nằm "đang đi đường". */
 export async function xuat(v: Viec, p: Phieu, moi: boolean) {
   await khoa(v, [p.from_kho, p.to_kho], items(p));
-  await tru(v, p.transfer_ref, p.from_kho, 'transfer_out', dich(p, dongQty(p), (k) => k));
+  await tru(v, p.transfer_ref, p.from_kho, 'transfer_out', dich(p, dongQty(p), (k) => roundKey(p.dot, k)));
   await sql`UPDATE kiot_chuyen_kho SET status = 'shipped', shipped_by = ${v.actor}, shipped_at = now(), version = version + ${moi ? 0 : 1}, updated_at = now() WHERE tenant_id = ${v.t}::bigint AND id = ${p.id}::bigint`.execute(v.tx);
 }
 
@@ -138,7 +138,22 @@ export async function dong(v: Viec, p: Phieu, status: 'rejected' | 'cancelled', 
     for (const n of lanConHieuLuc(p)) await boLan(v, p, n, true);
     // phần biên bản đã trả về kho gửi thì không trả lần nữa
     const con = [...pendingQty(dongQty(p), veKhoGui(p))].map(([lineKey, qty]) => ({ lineKey, qty })).filter((l) => l.qty !== '0');
-    await cong(v, p.transfer_ref, p.from_kho, 'transfer_return', dich(p, con, (k) => k));
+    await cong(v, p.transfer_ref, p.from_kho, 'transfer_return', dich(p, con, (k) => roundKey(p.dot, k)));
   }
   await datTrangThai(v, p, status, reason);
+}
+
+// [2026-12-28 02:17 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-LAI — làm lại phiếu: đợt cũ khép bằng chuyển động ngược, đợt mới mang khoá riêng. Chỉ khi không còn lần nhận nào hiệu lực.
+/** Quay lại chờ duyệt: hàng đang đi trả đủ về kho gửi, phiếu thành nháp của đợt sau. */
+export async function boXuat(v: Viec, p: Phieu) {
+  await khoa(v, [p.from_kho, p.to_kho], items(p));
+  await cong(v, p.transfer_ref, p.from_kho, 'transfer_return', dich(p, dongQty(p), (k) => roundKey(p.dot, k)));
+  await sql`UPDATE kiot_chuyen_kho SET status = 'draft', dot = dot + 1, shipped_by = NULL, shipped_at = NULL, version = version + 1, updated_at = now() WHERE tenant_id = ${v.t}::bigint AND id = ${p.id}::bigint`.execute(v.tx);
+}
+/** Khôi phục phiếu bị từ chối: kho gửi xuất lại đúng số trên phiếu (thiếu tồn thì chặn). Nhận là bước riêng. */
+export async function xuatLai(v: Viec, p: Phieu) {
+  const q = { ...p, dot: p.dot + 1 };
+  await khoa(v, [p.from_kho, p.to_kho], items(p));
+  await tru(v, p.transfer_ref, p.from_kho, 'transfer_out', dich(q, dongQty(q), (k) => roundKey(q.dot, k)));
+  await sql`UPDATE kiot_chuyen_kho SET status = 'shipped', dot = dot + 1, close_reason = '', shipped_by = ${v.actor}, shipped_at = now(), version = version + 1, updated_at = now() WHERE tenant_id = ${v.t}::bigint AND id = ${p.id}::bigint`.execute(v.tx);
 }

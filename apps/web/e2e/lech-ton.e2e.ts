@@ -11,7 +11,7 @@ test.beforeAll(async () => {
   await query("INSERT INTO kiot_quay (tenant_id, code, name, kho, chi_nhanh, created_by) VALUES (9001, 'LTA', 'Quầy LTA', 'KLT', 'CNLT', 'e2e')");
   await query("INSERT INTO kiot_stock_balance (tenant_id, item_id, kho, qty_base) SELECT tenant_id, id, 'KLT', CASE code WHEN $1 THEN 20 ELSE 7 END FROM cc_items WHERE tenant_id = 9001 AND code IN ($1, $2)", [HANG.ao.sku, HANG.mu.sku]);
 });
-test.afterAll(() => query('UPDATE kiot_chan_ban_lech_ton SET bat = false WHERE tenant_id = 9001'));
+test.afterAll(async () => { await query('UPDATE kiot_chan_ban_lech_ton SET bat = false WHERE tenant_id = 9001'); await query("UPDATE kiot_quay SET archived_at = now() WHERE tenant_id = 9001 AND code = 'LTA'"); });
 
 test('chủ bật chặn bán và nạp bản đối chiếu; thu ngân bị chặn, giải trình, cân hàng rồi bán tiếp với đúng giỏ cũ', async ({ page, browser }) => {
   await open(page, LTA, CHU);

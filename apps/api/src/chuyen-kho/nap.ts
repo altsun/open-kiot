@@ -51,7 +51,7 @@ export interface LanNhan { n: number; line_key: string; qty_base: string; note: 
 export interface PhieuTra { transfer_ref: string; transfer_no: string; status: TransferStatus; lines: QtyLine[] }
 export interface Phieu {
   id: string; transfer_ref: string; transfer_no: string; version: number; doc_date: string; from_branch: string | null; from_kho: string; to_branch: string | null; to_kho: string;
-  status: TransferStatus; note: string; close_reason: string; created_by: string; edited_by: string; shipped_by: string | null; return_of: string | null; lines: Dong[]; receipts: LanNhan[]; returns: PhieuTra[];
+  status: TransferStatus; note: string; close_reason: string; created_by: string; edited_by: string; shipped_by: string | null; return_of: string | null; /** đợt xuất thứ mấy */ dot: number; lines: Dong[]; receipts: LanNhan[]; returns: PhieuTra[];
 }
 export const dauGui = (p: Phieu): Dau => ({ branch: p.from_branch, kho: p.from_kho });
 export const dauNhan = (p: Phieu): Dau => ({ branch: p.to_branch, kho: p.to_kho });
@@ -65,7 +65,7 @@ export function phiaXem(p: Phieu, scope: readonly string[] | null): 'in' | 'out'
 }
 export async function loadPhieu(tx: Tx, t: string, ref: string, lock = false): Promise<Phieu> {
   const h = (await sql<Omit<Phieu, 'lines' | 'receipts' | 'returns'>>`SELECT id::text, transfer_ref, transfer_no, version, to_char(doc_date, 'YYYY-MM-DD') AS doc_date, from_branch, from_kho, to_branch, to_kho,
-      status, note, close_reason, created_by, edited_by, shipped_by, return_of FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND transfer_ref = ${ref} ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx)).rows[0];
+      status, note, close_reason, created_by, edited_by, shipped_by, return_of, dot FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND transfer_ref = ${ref} ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx)).rows[0];
   if (!h) throw Errors.notFound(`phiếu chuyển kho ${ref}`);
   const lines = await sql<Dong>`SELECT line_key, item_id, sku, name, unit, qty_base::text, note, lot_no, to_char(exp_date, 'YYYY-MM-DD') AS exp_date FROM kiot_chuyen_kho_dong WHERE tenant_id = ${t}::bigint AND transfer_id = ${h.id}::bigint ORDER BY pos`.execute(tx);
   const nhan = await sql<LanNhan>`SELECT n, line_key, qty_base::text, note, received_by, received_at, cancelled_at, cause FROM kiot_chuyen_kho_nhan

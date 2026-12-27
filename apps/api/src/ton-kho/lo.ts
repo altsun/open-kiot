@@ -4,7 +4,7 @@
 //   kiot_stock_balance của (kho, mặt hàng): khoá đó nối đuôi các phiếu nên hai phiếu không cùng lấy một lô. Mặt hàng chưa từng có lô thì không ghi gì.
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import { checkLotCount, fillLots, lotCountDiff, pickLots, type ChosenLot, type CountedLot, type LotOnHand, type LotQty } from '@open-kiot/retail-kernel';
+import { checkLotCount, fillLots, lotCountDiff, pickLots, previousRoundKey, type ChosenLot, type CountedLot, type LotOnHand, type LotQty } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { khoLedger } from '../chuyen-kho/nap.js';
 
@@ -47,7 +47,9 @@ export async function tonLo(tx: Tx, t: string, kho: string, item: string): Promi
 async function loGoc(tx: Tx, t: string, p: PhanLo, m: Move): Promise<LotQty[]> {
   const dong = m.key.replace(/^.*:/, ''), ck = p.ref.startsWith('kiot.transfer:');
   const cua = async (reason: string, key: string) => (await sql<LotQty>`SELECT x.lot_id::text AS "lotId", abs(x.qty_base)::text AS qty FROM kiot_lot_move x JOIN kiot_stock_move s ON s.id = x.move_id
-    WHERE s.tenant_id = ${t}::bigint AND s.source_doc_ref = ${p.ref} AND s.reason = ${reason} AND s.source_line_key = ${key} ORDER BY x.id`.execute(tx)).rows;
+    WHERE s.tenant_id = ${t}::bigint AND s.source_doc_ref = ${p.ref} AND s.reason = ${reason} AND s.source_line_key = ${key} AND s.item_id = ${m.item_id} ORDER BY x.id`.execute(tx)).rows;
+  const truoc = p.reason === 'transfer_out' ? previousRoundKey(m.key) : null; // [2026-12-28 02:17 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-LAI — xuất lại: ưu tiên đúng lô đã quay về ở đợt trước
+  if (truoc) return cua('transfer_return', truoc);
   switch (p.reason) {
     case 'sale_void': return cua('sale', m.key);
     case 'sale_return': return conLai(tx, t, dong, sql`s.reason IN ('sale', 'sale_return') AND s.source_doc_ref IN (SELECT d.ref FROM kiot_return r JOIN kiot_sale b ON b.tenant_id = r.tenant_id AND b.id = r.sale_id

@@ -58,7 +58,8 @@ export async function kiotDay(tx: Tx, tenantId: string, date: string): Promise<K
           UNION ALL SELECT issue_ref, issue_no, 0, status = 'cancelled' FROM kiot_xuat_dc WHERE tenant_id = ${tenantId}::bigint AND doc_date = ${date}::date
           UNION ALL SELECT DISTINCT source_doc_ref, 'KK-' || right(source_doc_ref, 10), 0, false FROM kiot_stock_move WHERE tenant_id = ${tenantId}::bigint AND reason = 'adjust' AND starts_with(source_doc_ref, ${COUNT_PREFIX})
             AND created_at >= ${date}::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND created_at < (${date}::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'
-          UNION ALL SELECT transfer_ref, transfer_no, 0, status IN ('rejected', 'cancelled') FROM kiot_chuyen_kho WHERE tenant_id = ${tenantId}::bigint AND status <> 'draft' AND doc_date = ${date}::date
+          UNION ALL SELECT transfer_ref || CASE WHEN x.d > 1 THEN ':xuat:' || x.d ELSE '' END, transfer_no, 0, x.d < dot OR status IN ('rejected', 'cancelled') FROM kiot_chuyen_kho, LATERAL generate_series(1, dot) AS x(d)
+            WHERE tenant_id = ${tenantId}::bigint AND NOT (status = 'draft' AND x.d = dot) AND doc_date = ${date}::date
           UNION ALL SELECT c.transfer_ref || CASE WHEN n.cause = '' THEN ':nhan:' ELSE ':bb:' END || n.n, c.transfer_no, 0, bool_and(n.cancelled_at IS NOT NULL)
             FROM kiot_chuyen_kho_nhan n JOIN kiot_chuyen_kho c ON c.tenant_id = n.tenant_id AND c.id = n.transfer_id
            WHERE n.tenant_id = ${tenantId}::bigint AND n.cause NOT IN ('sender_short', 'returned') AND (n.received_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = ${date}::date GROUP BY 1, 2
