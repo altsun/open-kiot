@@ -7,7 +7,7 @@ keywords: [VietQR, EMVCo, nội dung chuyển khoản, đối chiếu ngân hàn
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3cea46e7c7ea1b16ff73702d25a6c74c70a27045
+commit: f100b49f11ebf7f60884837f5e8cd8755590983a
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

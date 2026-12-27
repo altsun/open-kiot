@@ -9,7 +9,7 @@ import { documentSpine } from '@bizcity/platform/core/document-spine';
 import { addDiscount, capabilitiesOf, fromScaled, QR_HOLD_MS, quoteSale, settleExchange, settlePayments, splitWaiting, stockNeeds, toScaled, type Buyer, type Quote, type QuoteLineInput } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE, saleDocRef } from '@open-kiot/module-ban-hang';
 import type { confirmIn, quoteIn } from '../actions/ban-hang.js';
-import { checkBillZ, giftTaxWarnings, zCodeOf, zKeys } from './bill-z.js';
+import { checkBillZ, giftTaxWarnings, splitYoungGifts, zCodeOf, zKeys } from './bill-z.js';
 import { openCaOf, requireShift } from '../actions/ca.js';
 import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
 import { collectionIds, insertSale, takeStock } from './ghi.js';
@@ -31,7 +31,7 @@ type Ctx = ActionContext;
 
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — có `promo` ⇒ tính khuyến mại rồi báo giá lại trên các dòng đã giảm / tách quà; không gửi ⇒ như trước
 /** Báo giá dùng chung cho quote và confirm: luật bán sai ⇒ VALIDATION_ERROR có mã + dòng. */
-export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ quay: Awaited<ReturnType<typeof loadQuay>>; quote: Quote; promo: PromoResult | null; /** Báo giá trước mọi khuyến mại. */ base: Quote; redeem: RedeemPlan | null; vouchers: ShopPlan | null }> {
+export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ quay: Awaited<ReturnType<typeof loadQuay>>; quote: Quote; promo: PromoResult | null; /** Báo giá trước mọi khuyến mại. */ base: Quote; /** Quà của hàng dưới 24 tháng vừa tách sang bill Z. */ young: ReadonlySet<string>; redeem: RedeemPlan | null; vouchers: ShopPlan | null }> {
   const tx = ctx.data.tx as unknown as Tx;
   await assertManualRight(ctx, input.lines);
   const quay = await loadQuay(tx, ctx.tenant.id, input.quay);
@@ -52,7 +52,9 @@ export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ qua
     // [2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — voucher cửa hàng / hãng trừ sau khuyến mại và voucher đổi điểm
     const vouchers = await planVouchers(tx, t, { customer, phone: await phoneOf(tx, t, input), branch: quay.chiNhanh, codes: input.vouchers ?? [], total: after.totals.total }, base, confirm);
     if (vouchers && confirm) assertVouchers(vouchers);
-    return { quay, quote: vouchers?.discounts.size ? quoteSale(withDiscounts(cur.lines, vouchers), cur.items) : base, base: quote, redeem, vouchers, promo: shown };
+    // [2026-12-27 11:40 PM Johnny Chu - Chu Hoàng Anh] L2-Z24 — tách sau mọi khoản giảm: chỉ đổi cờ gửi thuế của dòng quà, không đổi tiền và số lượng
+    const split = await splitYoungGifts(tx, t, vouchers?.discounts.size ? quoteSale(withDiscounts(cur.lines, vouchers), cur.items) : base, promo);
+    return { quay, ...split, base: quote, redeem, vouchers, promo: shown };
   } catch (e) { throw saleRuleError(e); }
 }
 
@@ -76,13 +78,13 @@ export interface ExchangeCredit { key: string; credit: string; returnId: string;
 /** Ghi một đơn: kiểm quyền, cổng cắt chuyển, ca, giá, tiền, khách ⇒ trừ kho ⇒ đơn + chứng từ + sự kiện. */
 export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit, priced?: Priced) {
   const tx = ctx.data.tx as unknown as Tx;
-  const { quay, quote, promo, redeem, vouchers } = priced ?? await price(ctx, input, true);
+  const { quay, quote, promo, redeem, vouchers, young } = priced ?? await price(ctx, input, true);
   if (input.online_id) await claimOnline(ctx, input.online_id, quay.chiNhanh); // L2-ONLINE — khoá đơn online trước mọi khoá khác
   await assertSaleWindow(ctx, quay); // P5-KG — ngoài khung giờ thì không ra đơn
   await assertMinTotal(ctx, quote.totals.total); // P5-TT — đơn 0đ hoặc dưới mức tối thiểu thì không ra
   assertManualReasons(input.lines);
   // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z chỉ nhận quà 0đ và phải đi kèm hàng mua; quà mã còn gửi thuế thì chặn nếu cửa hàng bật
-  try { await checkBillZ(tx, ctx.tenant.id, quote, new Set(input.lines.filter((l) => l.bill_z).map((l) => l.line_key))); } catch (e) { throw saleRuleError(e); }
+  try { await checkBillZ(tx, ctx.tenant.id, quote, new Set(input.lines.filter((l) => l.bill_z).map((l) => l.line_key)), young); } catch (e) { throw saleRuleError(e); }
   // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — cửa hàng đang để Open POS ghi (legacy / frozen / rollback) ⇒ Kiot không bán thật; shadow bán nhưng không gửi sổ
   // [2026-12-26 11:48 PM Johnny Chu - Chu Hoàng Anh] SR-K4B — đọc ở bậc quầy (quầy đặt riêng thắng, không thì cửa hàng); báo giá chỉ đọc nên chạy trước để biết quầy
   const cutover = (await cutoverAt(tx as never, ctx.tenant.id, quay.id)).state;
@@ -134,7 +136,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
     { key, status: qr ? 'awaiting_payment' : 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
   const lines = viewLines(quote);
   const out = {
-    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), points_earned: pointsEarned, loyalty: await saleLoyalty(tx, ctx.tenant.id, docRef), vouchers: await saleVouchers(tx, ctx.tenant.id, docRef), note, source_code: source.code, source_name: source.name,
+    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines, young), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), points_earned: pointsEarned, loyalty: await saleLoyalty(tx, ctx.tenant.id, docRef), vouchers: await saleVouchers(tx, ctx.tenant.id, docRef), note, source_code: source.code, source_name: source.name,
     paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
     qr: qr ? { amount: qr.amount, status: 'waiting', expires_at: qr.expiresAt.toISOString(), paid_at: null, source: '', payment_ref: '' } : null, accounting_status: 'not_configured',
     payments: payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null })),

@@ -5,6 +5,7 @@ import { newId, type KeyedCall } from '../http';
 import type { ShopInfo } from '../print/shop';
 
 export interface Theme { primary: string; dark: string; weak: string; line: string; card: string; canvas: string; strip?: readonly [string, string] }
+const HEX = /^#[0-9a-f]{6}$/;
 export const DEFAULT_THEME = 'mac_dinh';
 const p = (primary: string, dark: string, weak: string, line: string, card: string, canvas: string, strip?: readonly [string, string]): Theme => ({ primary, dark, weak, line, card, canvas, strip });
 /** null = dùng nguyên màu của lõi. */
@@ -28,6 +29,12 @@ export function themeAt(info: ShopInfo | null, quay: string | null | undefined):
   return key && Object.hasOwn(THEMES, key) ? (key as ThemeKey) : DEFAULT_THEME;
 }
 
+/** Màu chủ đạo riêng của chi nhánh có quầy này; trống = theo giao diện. */
+export function accentAt(info: ShopInfo | null, quay: string | null | undefined): string {
+  const branch = info?.counters.find((c) => c.code === quay)?.branch, a = info?.branches.find((b) => b.branch === branch)?.accent ?? '';
+  return HEX.test(a) ? a : '';
+}
+
 /** Dải hai màu ở mép trên đầu trang. */
 export const stripOf = (t: Theme): string => (t.strip ? `repeating-linear-gradient(90deg,${t.strip[0]} 0 24px,${t.strip[1]} 24px 48px)` : '');
 export function themeCss(key: ThemeKey): string {
@@ -36,5 +43,21 @@ export function themeCss(key: ThemeKey): string {
   return `:root{--primary:${t.primary};--primary-hover:${t.dark};--primary-soft:${t.weak};--accent:${t.weak};--border:${t.line};--card:${t.card};--background:${t.canvas}}${t.strip ? `.ks::before{content:'';display:block;height:4px;background:${stripOf(t)}}` : ''}`;
 }
 
+/** Độ sáng tương đối theo WCAG. */
+const lum = (hex: string): number => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((t, c, i) => t + c * [0.2126, 0.7152, 0.0722][i]!, 0);
+/** Tương phản với nền trắng: dưới 4,5 thì chữ mang màu này khó đọc. */
+export const onWhite = (hex: string): number => 1.05 / (lum(hex) + 0.05);
+/** Màu chủ đạo đè lên giao diện; chữ trên nút tự chọn trắng hay đen, bên nào rõ hơn. */
+export const accentCss = (hex: string): string => (HEX.test(hex) ? `:root{--primary:${hex};--primary-hover:color-mix(in srgb,${hex} 82%,#000);--primary-soft:color-mix(in srgb,${hex} 10%,#fff);--accent:color-mix(in srgb,${hex} 10%,#fff);--primary-foreground:${onWhite(hex) >= 4.5 ? '#ffffff' : '#000000'}}` : '');
+/** #rgb hay #rrggbb, có hay không có dấu thăng; không đọc được thì null. */
+export function readHex(text: string): string | null {
+  const s = text.trim().toLowerCase().replace(/^#/, '');
+  return /^[0-9a-f]{6}$/.test(s) ? `#${s}` : /^[0-9a-f]{3}$/.test(s) ? `#${[...s].map((c) => c + c).join('')}` : null;
+}
+
+export interface ThemeReport { counts: { untouched: number; default: number; changed: number }; rows: { branch: string; name: string; theme: ThemeKey; accent: string; state: 'untouched' | 'default' | 'changed' }[] }
+export const themeReport = async (call: KeyedCall): Promise<ThemeReport> => (await call('kiot.shop-theme.report', {}, { timeoutMs: 20_000 })) as ThemeReport;
+export const saveAccent = async (call: KeyedCall, branch: string, color: string): Promise<string> =>
+  ((await call('kiot.shop-accent.set', { branch, color }, { key: newId(), timeoutMs: 20_000 })) as { color: string }).color;
 export const saveTheme = async (call: KeyedCall, branch: string, theme: ThemeKey): Promise<ThemeKey> =>
   ((await call('kiot.shop-theme.set', { branch, theme }, { key: newId(), timeoutMs: 20_000 })) as { theme: ThemeKey }).theme;
