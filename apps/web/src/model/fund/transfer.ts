@@ -20,6 +20,10 @@ export interface Draft { from: string; to: string; fromBank: string; toBank: str
 export function startDraft(s: TransferForm): Draft {
   const e = s.editing?.can_edit ? s.editing : null, d = s.defaults;
   if (!e) return { from: labelOf(s.branches, d.from_code), to: '', fromBank: '', toBank: '', amount: null, shift: d.shift, reason: d.reason_code, recvReason: d.recv_reason_code, note: d.description, noteTyped: false };
+  return draftOf(e, s);
+}
+/** Điền lại form từ nội dung đã lưu hoặc đã gửi mà chưa rõ kết quả. */
+export function draftOf(e: TransferBody, s: Pick<TransferForm, 'branches' | 'banks'>): Draft {
   return { from: labelOf(s.branches, e.from_code), to: labelOf(s.branches, e.to_code), fromBank: labelOf(s.banks, e.from_bank), toBank: labelOf(s.banks, e.to_bank), amount: e.amount,
     shift: e.shift, reason: e.reason_code, recvReason: e.recv_reason_code, note: e.description, noteTyped: true };
 }

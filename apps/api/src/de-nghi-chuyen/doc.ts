@@ -4,6 +4,7 @@
 import { sql } from 'kysely';
 import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';
+import { Errors } from '@bizcity/platform/core/errors';
 import { REQUEST_STATUS_LABEL, requestDayBlocked, stockFirst, unitPriceOf, wholeDong, type RequestStatus } from '@open-kiot/retail-kernel';
 import { findItems } from '../ban-hang/doc.js';
 import { loadItemHeads, type Tx } from '../ban-hang/nap.js';
@@ -32,14 +33,24 @@ export const deNghiDanhMucAction = defineAction({
   },
 });
 
+/** Một mã khớp nhiều mặt hàng thì trả hết: người hỏi phải thấy là không rõ. */
+async function dungMa(tx: Tx, t: string, kho: string, codes: string): Promise<{ id: string; qty: string; barcodes: string[] }[]> {
+  const ma = [...new Set(codes.split(',').map((x) => x.trim().toUpperCase()).filter(Boolean))];
+  return (await sql<{ id: string; qty: string; barcodes: string[] }>`SELECT i.id, coalesce(b.qty_base, 0)::text AS qty, ARRAY(SELECT c.code FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id AND c.kind = 'barcode' AND c.valid_to IS NULL ORDER BY c.id) AS barcodes
+      FROM cc_items i LEFT JOIN kiot_stock_balance b ON b.tenant_id = i.tenant_id AND b.item_id = i.id AND b.kho = ${kho}
+     WHERE i.tenant_id = ${t}::bigint AND i.status <> 'retired' AND (upper(i.code) = ANY(${ma}::text[]) OR EXISTS (SELECT 1 FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id AND c.kind IN ('sku', 'barcode') AND c.valid_to IS NULL AND upper(c.code) = ANY(${ma}::text[])))
+     ORDER BY i.code`.execute(tx)).rows;
+}
+
 export const deNghiHangAction = defineAction({
   id: 'kiot.transfer-request.items', title: 'Tìm hàng kèm tồn kho xuất để đề nghị điều chuyển', ...doc, expose: get('/hang'),
-  input: z.object({ chi_nhanh: Cn.optional(), q: z.string().trim().min(1).max(100), limit: z.coerce.number().int().min(1).max(100).default(20) }),
-  output: z.object({ kho: z.string(), items: z.array(z.object({ item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), barcodes: z.array(z.string()), price: z.string(), units: z.array(z.object({ unit: z.string(), ratio: z.string() })) })) }),
+  input: z.object({ chi_nhanh: Cn.optional(), q: z.string().trim().max(100).default(''), codes: z.string().trim().max(2000).optional().describe('Khớp đúng mã hàng hoặc mã vạch, không phân biệt hoa thường, cách nhau dấu phẩy'), limit: z.coerce.number().int().min(1).max(100).default(20) }),
+  output: z.object({ kho: z.string(), items: z.array(z.object({ item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), barcodes: z.array(z.string()), price: z.string(), units: z.array(z.object({ unit: z.string(), ratio: z.string(), price: z.string() })) })) }),
   async handler(ctx, i) {
+    if (!i.q && !i.codes) throw Errors.validation('Cần chữ tìm hoặc danh sách mã', { code: 'QUERY_REQUIRED' });
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, kho = await khoBanCua(tx, t, await chiNhanh(tx, t, ctx.branchScope, i.chi_nhanh));
-    const thay = stockFirst(await findItems(tx, t, kho, i.q, 200), i.limit), heads = await loadItemHeads(tx, t, thay.map((x) => x.id), kho);
-    return { kho, items: thay.map((x) => { const h = heads.get(x.id)!, u = h.units[0]!.unit; return { item_id: x.id, sku: h.sku, name: h.name, unit: u, qty: qty(x.qty), barcodes: x.barcodes, price: wholeDong(unitPriceOf(h, u)), units: h.units.map((y) => ({ unit: y.unit, ratio: y.ratio })) }; }) };
+    const thay = i.codes ? await dungMa(tx, t, kho, i.codes) : stockFirst(await findItems(tx, t, kho, i.q, 200), i.limit), heads = await loadItemHeads(tx, t, thay.map((x) => x.id), kho);
+    return { kho, items: thay.map((x) => { const h = heads.get(x.id)!, u = h.units[0]!.unit; return { item_id: x.id, sku: h.sku, name: h.name, unit: u, qty: qty(x.qty), barcodes: x.barcodes, price: wholeDong(unitPriceOf(h, u)), units: h.units.map((y) => ({ unit: y.unit, ratio: y.ratio, price: wholeDong(unitPriceOf(h, y.unit)) })) }; }) };
   },
 });
 

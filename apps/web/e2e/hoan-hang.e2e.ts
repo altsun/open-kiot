@@ -3,7 +3,7 @@
 // [2026-12-27 01:51 PM Johnny Chu - Chu Hoàng Anh] L1-TRA — E2E hoàn hàng trên API + PostgreSQL thật: hoàn từng phần rồi hoàn nốt, quà trả theo, gửi lại không thành hai phiếu, quá hạn phải có lý do duyệt, danh sách phiếu.
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
-import { HANG, client, dialog, itemId, open } from './mau';
+import { HANG, HANG_RIENG, client, dialog, itemId, open } from './mau';
 
 const QL = 'quan-ly@vi-du.test';
 const submit = (p: Page) => dialog(p).getByRole('button', { name: 'Xác nhận hoàn' });
@@ -76,9 +76,9 @@ test('phiếu hoàn đã ghi mà trả lời bị mất: bấm lại cùng khoá
   await qty(page, HANG.khan.name).fill('1');
   await dialog(page).getByLabel('Lý do').fill('mua nhầm');
   await submit(page).click();
-  await expect(dialog(page)).toContainText('Mất kết nối');
+  await expect(dialog(page)).toContainText('Chưa nhận được trả lời của máy chủ');
   expect(lost).toBe(201);
-  await submit(page).click();
+  await dialog(page).getByRole('button', { name: 'Gửi lại' }).click();
   await expect(page.getByTestId('return-total')).toHaveText('35.000');
   expect(await returnsOf(sale.sale_no!)).toHaveLength(1);
 });
@@ -176,21 +176,21 @@ test('từ lịch sử khách: đơn hoàn tất có Hoàn hàng, trả một ph
 
 test('quà của chương trình: trả một phần hàng mua thì số quà phải trả theo tự điền theo tỉ lệ, máy chủ nhận đúng số đó', async ({ page, request }) => {
   const post = await client(request);
-  const [ao, mu] = await Promise.all([HANG.ao, HANG.mu].map((x) => itemId(x.sku)));
-  const km = await post('/api/v1/kiot/khuyen-mai', { code: 'TRAKM', name: 'Mua 2 tặng 1', kind: 'buy_get', active: true, allow_stack: false, rules: [{ type: 'buy_get', buy: [{ item_id: ao, qty: '2' }], gifts: [{ item_id: mu, qty: 1 }] }] });
+  const [mua, qua] = await Promise.all([HANG_RIENG.TRAQUA_1, HANG_RIENG.TRAQUA_2].map((x) => itemId(x.sku)));
+  const km = await post('/api/v1/kiot/khuyen-mai', { code: 'TRAKM', name: 'Mua 2 tặng 1', kind: 'buy_get', active: true, allow_stack: false, rules: [{ type: 'buy_get', buy: [{ item_id: mua, qty: '2' }], gifts: [{ item_id: qua, qty: 1 }] }] });
   try {
-    const lines = [{ line_key: 'a', item_id: ao, unit: 'Cái', qty: '4' }];
+    const lines = [{ line_key: 'a', item_id: mua, unit: 'Cái', qty: '4' }];
     const quote = (await post('/api/v1/kiot/ban-hang/bao-gia', { quay: 'TRAQUA', lines, promo: {} })) as unknown as { promo: { rows: { key: string }[] } };
     const sale = await post('/api/v1/kiot/ban-hang', { quay: 'TRAQUA', lines, payments: [{ method: 'TM', amount: '400000' }], promo: { selected: [quote.promo.rows[0]!.key] } });
     await open(page, 'TRAQUA', QL);
     await page.goto(`/#/hoan-hang?don=${sale.sale_no}`);
-    await expect(line(page, HANG.mu.name)).toContainText('Quà');
-    await qty(page, HANG.ao.name).fill('1');
-    await expect(qty(page, HANG.mu.name)).toHaveValue('1');
-    await qty(page, HANG.ao.name).fill('3');
-    await expect(qty(page, HANG.mu.name)).toHaveValue('2');
-    await qty(page, HANG.ao.name).fill('2');
-    await expect(qty(page, HANG.mu.name)).toHaveValue('1');
+    await expect(line(page, HANG_RIENG.TRAQUA_2.name)).toContainText('Quà');
+    await qty(page, HANG_RIENG.TRAQUA_1.name).fill('1');
+    await expect(qty(page, HANG_RIENG.TRAQUA_2.name)).toHaveValue('1');
+    await qty(page, HANG_RIENG.TRAQUA_1.name).fill('3');
+    await expect(qty(page, HANG_RIENG.TRAQUA_2.name)).toHaveValue('2');
+    await qty(page, HANG_RIENG.TRAQUA_1.name).fill('2');
+    await expect(qty(page, HANG_RIENG.TRAQUA_2.name)).toHaveValue('1');
     await dialog(page).getByLabel('Lý do').fill('chật');
     await submit(page).click();
     await expect(page.getByTestId('return-total')).toHaveText('200.000');

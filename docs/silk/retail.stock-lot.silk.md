@@ -4,10 +4,10 @@ id: retail.stock-lot
 title: Lô và hạn dùng của hàng tồn trong Kiot
 intent: Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn ra trước, hàng quay lại về đúng lô đã đi, và cửa hàng không quản lô thì không thấy gì khác.
 keywords: [lo-hang, han-dung, fefo, ton-theo-lo, dem-theo-lo, sap-het-han, stock-lot]
-version: 0.3.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f7bf8a830c5671e930e0938b98866d7e3e65d584
+commit: c72a0d7b986e46c6343fefc197073fbe3edc4053
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -41,6 +41,8 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 | R07 | Xem tồn từng lô theo kho, hạn gần trước, có số ngày còn lại và phần không lô; chỉ kho thuộc phạm vi chi nhánh của mình | `apps/api/src/ton-kho/lo-doc.ts` |
 | R08 | Hàng sắp hết hạn: các lô còn tồn có hạn trong số ngày đã chọn, gồm cả lô đã quá hạn, gần hạn trước; 0 ngày là không giới hạn; hàng không có hạn xếp sau cùng và bỏ được bằng bộ lọc; cùng lô ở nhiều kho của chi nhánh gộp một dòng | `packages/retail-kernel/src/han-dung.ts#expiryEntries` · `apps/api/src/ton-kho/sap-het-han.ts` |
 | R09 | Người lập chọn được lô cho dòng chuyển kho: chỉ lô có số, còn tồn ở kho xuất; hạn lấy theo lô; các dòng cùng lô cộng lại không quá tồn lô; lúc xuất chỉ lấy lô đã chọn, thiếu thì phần thiếu là phần không lô, không tự lấy lô khác | `packages/retail-kernel/src/chon-lo.ts#chooseLots` · `apps/api/src/ton-kho/lo-chon.ts#ganLo` · `db/migrations/0261_kiot_lo_chon.sql` |
+| R10 | Màn Hàng sắp hết hạn: đỏ khi quá hạn hoặc còn tới 7 ngày, vàng khi còn tới 15 ngày; lọc theo đúng chữ hiện trên màn; tệp Excel mỗi lô một dòng của phần đang hiện | `apps/web/src/model/stock/expiry.ts` · `apps/web/src/view/stock/ExpiryTab.tsx` |
+| R11 | Đơn bán có khuyến mại theo lô chỉ định lô đã tính cho từng dòng: các dòng đó được phân lô trước, lô hết hạn trước ngày bán bị bỏ qua, thiếu thì lấy theo hạn như thường; phiếu khác không dùng được | `apps/api/src/ton-kho/lo.ts#phanLo` |
 
 ## Ghi công
 
@@ -48,9 +50,11 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 
 ## Lịch sử
 
+- 2026-12-27: L4-MAN-HAN thêm R10 cùng màn Hàng sắp hết hạn.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0, thêm R08 (hàng sắp hết hạn) từ hoanganh8389/open-pos@104b3075.
 - 2026-12-27: 0.3.0, thêm R09 (người lập chọn lô) từ hoanganh8389/open-ketoan@e387cf7f4.
+- 2026-12-27: 0.5.0, thêm R11 (lô ưu tiên của đơn có khuyến mại theo lô), việc L2-KM5; 0.4.0 / R10 ở việc của Lane 4.
 
 ## Kiểm chứng
 
@@ -84,6 +88,13 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 | R09 | negative | `apps/api/test/lo-chon.test.ts` | lô đã chọn bị bán bớt trước lúc xuất: phần thiếu là không lô, không tự lấy lô khác; phiếu trả về vẫn theo lô đã nhận |
 | R09 | positive | `packages/retail-kernel/test/chon-lo.test.ts` | lô đã chọn: chỉ lấy lô đó dù có lô hạn gần hơn; thiếu thì thôi, không lấy lô khác |
 | R09 | negative | `packages/retail-kernel/test/chon-lo.test.ts` | kiểm lô chọn: không phân biệt hoa thường, hạn theo lô; cộng các dòng cùng lô; lô không số không chọn được |
+| R08 | positive | `apps/web/e2e/kho-han.e2e.ts` | hàng sắp hết hạn: tô theo ngày còn lại, chọn khoảng ngày, lọc cột, xem từng lô, Excel theo phần đang hiện |
+| R10 | positive | `apps/web/e2e/kho-han.e2e.ts` | hàng sắp hết hạn: tô theo ngày còn lại, chọn khoảng ngày, lọc cột, xem từng lô, Excel theo phần đang hiện |
+| R10 | positive | `apps/web/test/expiry.test.ts` | ngưỡng như OpenPOS: quá hạn tới 7 ngày là gấp, 8 tới 15 ngày là sắp tới, xa hơn hoặc không hạn thì thường |
+| R10 | negative | `apps/web/test/expiry.test.ts` | lọc theo chữ hiện trên màn, không dấu: tiền và số có dấu chấm, ngày kiểu Việt, câu còn lại |
+| R11 | positive | `apps/api/test/khuyen-mai-lo-chot.test.ts` | dòng có lô ưu tiên lấy trước dòng ghi trước nó; dòng thường nhận phần còn lại |
+| R11 | negative | `apps/api/test/khuyen-mai-lo-chot.test.ts` | lô ưu tiên đã hết hạn trước ngày bán thì không xuất, lấy lô còn hạn |
+| R11 | negative | `apps/api/test/khuyen-mai-lo-chot.test.ts` | không phải phiếu bán thì bỏ qua lô ưu tiên |
 
 ## Nguồn
 
@@ -95,6 +106,9 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 - `db/migrations/0261_kiot_lo_chon.sql`
 - `packages/retail-kernel/src/han-dung.ts`
 - `apps/api/src/ton-kho/sap-het-han.ts`
+- `apps/web/src/model/stock/expiry.ts`
+- `apps/web/src/view/stock/ExpiryTab.tsx`
+- Màn: `hoanganh8389/open-pos@104b3075:templates/front/pos-expiring.php`
 - Nguồn luật hàng sắp hết hạn: `hoanganh8389/open-pos@104b3075:include/class-tgs-pos-expiring-products.php`
 - Nguồn luật: `hoanganh8389/open-ketoan@e387cf7f4:packages/kernel/src/modules/inventory/lot.service.ts`
 - Nguồn luật chọn lô trên phiếu: `hoanganh8389/open-ketoan@e387cf7f4:modules/de-nghi-dieu-chuyen/api/service.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/khoChuyen/ChonLo.tsx`
@@ -112,4 +126,4 @@ Thứ tự chọn lô lấy từ `hoanganh8389/open-ketoan:inventory.fefo-pickin
 - Khi hàng đã nhận bị bán mất rồi mới bỏ nhận, Kiot lấy lô khác đang có thay vì chặn; tổng tồn vẫn do chính sách tồn âm quyết định.
 - Danh sách hàng sắp hết hạn của OpenPOS xếp theo nhóm chiến lược, có ảnh, mã vạch, nhãn hàng; Kiot chưa có các dữ liệu đó nên xếp theo tên.
 - Hai lô cùng số khác hạn: Kế toán nhận lô hạn gần nhất; Kiot nhận thêm hạn dùng để chọn đúng lô.
-- Chưa có: nhập ảnh tồn lô lúc cắt chuyển, chọn lô trên phiếu xuất điều chỉnh, khuyến mại theo lô.
+- Chưa có: nhập ảnh tồn lô lúc cắt chuyển, chọn lô trên phiếu xuất điều chỉnh.

@@ -38,7 +38,7 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
           const r = await (sent.exchange ? api.exchange(sent.exchange, sent.body, sent.key) : api.confirm(sent.body, sent.key));
           apply((s, e) => resetTab(s, tabId, e));
           await flush();
-          setReceipts((x) => [...x, { receipt: r, sends: sent.sends }]);
+          setReceipts((x) => [...x, { receipt: { ...r, partner_name: r.partner_name || sent.body.partner_name }, sends: sent.sends }]);
           return;
         } catch (error) {
           if (classify(error, sent.sends) === 'rejected') {

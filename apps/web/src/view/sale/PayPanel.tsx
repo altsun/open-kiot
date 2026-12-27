@@ -11,6 +11,7 @@ import { addTab } from '../../model/sale/cart';
 import { dueOf, tooLow } from '../../model/sale/exchange';
 import type { CashierError } from '../../model/sale/errors';
 import { showMoney, type Fmt } from '../../model/sale/money';
+import { PointsPanel, RedeemProblems } from './PointsPanel';
 import { PromoPanel } from './PromoPanel';
 import { MoneySummary, NoteField } from './SummaryParts';
 
@@ -31,7 +32,7 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
       {failure && !(tab.attempt && failure.code === 'NETWORK_ERROR') ? <Problem e={failure} /> : quoteError ? <Problem e={quoteError} action={<Btn size="sm" onClick={s.requote}>{t('retry')}</Btn>} /> : null}
       <OtherTab s={s} t={t} />
       <Btn aria-expanded={s.promo.panel} disabled={empty} title={empty ? t('promo_need_lines') : undefined} onClick={s.promo.togglePanel}>{t('promo_button', { n: s.promo.count })}</Btn>
-      {s.promo.panel && !empty ? <PromoPanel s={s} t={t} f={f} /> : null}
+      {s.promo.panel && !empty ? <><PointsPanel s={s} t={t} f={f} /><PromoPanel s={s} t={t} f={f} /></> : <RedeemProblems s={s} t={t} f={f} />}
       <NoteField s={s} t={t} />
       <MoneySummary s={s} quote={empty ? undefined : priced} due={show(due)} show={show} stale={quote.status === 'loading'} t={t} />
       {tab.exchange ? (

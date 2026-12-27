@@ -67,6 +67,8 @@ describe('L2-KM2 giảm giá', () => {
     };
     await thu('GIACD', 'fixed_price', [{ type: 'fixed_price', item_id: AO, price: '80000', min_qty: 2 }], [dong(AO, '2')], '160000');
     await thu('BO', 'percent', [{ type: 'percent', item_id: BUT, unit: 'Hộp', amount: '50000' }], [dong(BUT, '25')], '650000');
+    await thu('DVTHOA', 'percent', [{ type: 'percent', item_id: BUT, unit: ' hộp ', amount: '50000' }], [dong(BUT, '25')], '650000');
+    await thu('DVTLA', 'percent', [{ type: 'percent', item_id: BUT, unit: 'Thùng', amount: '50000' }], [dong(BUT, '25')], '750000');
     await thu('TRAN', 'percent', [{ type: 'percent', item_id: AO, pct: '50', max_discount: '20000', max_mode: 'unit' }], [dong(AO, '3')], '240000');
     await thu('COMBO', 'pool_combo', [{ type: 'pool_combo', items: [AO, BUT], tiers: [{ min_qty: 1, pct: '5' }], combo_pct: '20' }], [dong(AO), dong(BUT, '1', '2')], '104000');
     await thu('BAC', 'pool_combo', [{ type: 'pool_combo', items: [AO, BUT], tiers: [{ min_qty: 1, pct: '5' }], combo_pct: '20' }], [dong(AO)], '95000');
