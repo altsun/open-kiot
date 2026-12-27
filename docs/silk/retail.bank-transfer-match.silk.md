@@ -7,7 +7,7 @@ keywords: [VietQR, EMVCo, nội dung chuyển khoản, đối chiếu ngân hàn
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 5b8f3d371dabd744e06061b143a4ac8ffa0bbcfa
+commit: 37518165569e6dd090abb39a39b72f5410710481
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -35,7 +35,7 @@ Khách quét mã VietQR có sẵn số tiền và mã phiếu; máy đọc giao 
 | R03 | Đúng mã mà sai số tiền thì báo thu ngân, không ghi đã thu; có thêm khoản đúng cả hai thì khoản đó thắng | `packages/retail-kernel/src/vietqr.ts#matchTransfer` · `apps/api/src/qr/actions-tien.ts#saleQrCheckAction` |
 | R04 | Chỉ đơn đang chờ chuyển khoản mới tự nhận tiền; gọi lại hay hai máy cùng hỏi vẫn một khoản thu; phần còn nợ thu ở màn Thu nợ | `apps/api/src/qr/actions-tien.ts#saleQrCheckAction` |
 | R05 | Chỉ tài khoản đã được duyệt mới tạo mã; thiếu thì nêu việc phải làm | `apps/api/src/qr/actions-tien.ts#saleQrCodeAction` |
-| R06 | Mỗi tài khoản hỏi ngân hàng một lần một lúc, có kết quả thì các quầy dùng chung 3 giây; một trang quá 8 giây hoặc cả lượt quá 15 giây thì thôi, báo lỗi không lộ chi tiết | `apps/api/src/qr/cong.ts#findTransfer` · `apps/api/src/qr/cong.ts#listTxns` |
+| R06 | Mỗi tài khoản hỏi ngân hàng một lần một lúc, có kết quả tìm tiền thì các quầy dùng chung 3 giây; danh sách đã xem rồi thì bấm lại là hỏi mới; một trang quá 8 giây hoặc cả lượt quá 15 giây thì thôi, báo lỗi không lộ chi tiết | `apps/api/src/qr/cong.ts#findTransfer` · `apps/api/src/qr/cong.ts#listTxns` |
 | R07 | Ngân hàng chậm không giữ giao dịch CSDL: yêu cầu chờ tối đa 1 giây (danh sách 3 giây) rồi trả lời đang hỏi; lời gọi chạy tiếp ở nền, lần hỏi sau đọc kết quả | `apps/api/src/qr/cong.ts#findTransfer` · `apps/api/src/qr/actions-tien.ts#saleQrStatusAction` |
 
 ## Khác biệt đã biết
