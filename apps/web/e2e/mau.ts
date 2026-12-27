@@ -25,7 +25,7 @@ export const dialog = (p: Page) => p.getByRole('dialog');
 export const confirm = (p: Page) => dialog(p).getByRole('button', { name: 'Xác nhận (Enter)' });
 export const receipt = (p: Page) => p.getByTestId('receipt');
 
-// [2026-12-27 02:52 PM Johnny Chu - Chu Hoàng Anh] P4-3 — cả bộ đăng nhập hơn 50 lần từ một IP trong 15 phút nên chạm hạn của lõi (auth-policy login.ip): xoá bộ đếm ở CSDL E2E, hạn của sản phẩm không đổi.
+// [2026-12-27 02:40 PM Johnny Chu - Chu Hoàng Anh] P4-3 — cả bộ đăng nhập hơn 50 lần từ một IP trong 15 phút nên chạm hạn của lõi (auth-policy login.ip): xoá bộ đếm ở CSDL E2E, hạn của sản phẩm không đổi.
 export async function signIn(p: Page, email = 'lan@vi-du.test') {
   await query('DELETE FROM auth_throttle');
   await p.goto('/#/ban-hang');
