@@ -6,6 +6,7 @@ import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
 import { isAdminHash, isCustomersHash, isEinvoicesHash, isFundHash, isHomeHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
+import { isBankTxnHash } from '../model/bank-txn/api';
 import { isQrSetupHash } from '../model/qr-config/api';
 import { SalePage } from './sale/SalePage';
 import { isStockHash } from '../model/stock/route';
@@ -32,6 +33,7 @@ const QrConfigPage = lazy(() => import('./qr-config/QrConfigPage').then((m) => (
 const OverviewPage = lazy(() => import('./report/OverviewPage').then((m) => ({ default: m.OverviewPage })));
 const ReportsPage = lazy(() => import('./report/ReportsPage').then((m) => ({ default: m.ReportsPage })));
 const TrainingPage = lazy(() => import('./training/TrainingPage').then((m) => ({ default: m.TrainingPage })));
+const BankTxnPage = lazy(() => import('./bank-txn/BankTxnPage').then((m) => ({ default: m.BankTxnPage })));
 
 export interface ScreenProps { call: KeyedCall; identity?: Identity; hash: string; onSignedOut?: () => void }
 /** Mỗi màn quầy một dòng; thêm màn thì thêm dòng ở đây, ở route.ts và ở MENU của CounterFrame. */
@@ -49,6 +51,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isStockMoveHash, StockTransferPage],
   [isShiftHash, ShiftPage],
   [isQrSetupHash, QrConfigPage],
+  [isBankTxnHash, BankTxnPage],
   [isEinvoicesHash, EinvoicesPage],
   [isSettingsHash, SettingsPage],
 ];
