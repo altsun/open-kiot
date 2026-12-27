@@ -42,6 +42,8 @@ export const saleEn: Record<keyof typeof saleVi, string> = {
   'err.PRICE_CHANGED': 'Prices just changed, the new total is {total}', 'err.PRICE_CHANGED.hint': 'Tell the customer, then take the payment.',
   'err.STOCK_INSUFFICIENT': 'Not enough stock: {items}', 'err.STOCK_INSUFFICIENT.hint': 'Reduce the quantity or remove the line, then pay again.',
   'err.SHIFT_REQUIRED': 'No shift is open at counter {quay}', 'err.SHIFT_REQUIRED.hint': 'Open a shift and pay again; the cart is kept.',
+  'err.BELOW_MIN_TOTAL': 'The total must be at least {min} VND', 'err.BELOW_MIN_TOTAL.hint': 'If the order only has gifts, add one paid item and try again. The cart is kept.',
+  'err.SALE_WINDOW_CLOSED': 'Outside selling hours. The shop sells from {open} to {close}', 'err.SALE_WINDOW_CLOSED.hint': 'The cart is kept. To sell outside these hours, ask an administrator to change Settings › Selling hours.',
   'err.CUTOVER_NO_SELL': 'Counter {quay} cannot sell on Kiot yet', 'err.CUTOVER_NO_SELL.hint': 'Sell with Open POS, or ask a manager to change the counter state.',
   'err.QUAY_NOT_ASSIGNED': 'You are not assigned to this counter', 'err.QUAY_NOT_ASSIGNED.hint': 'Choose another counter or ask a manager to assign you.',
   'err.QUAY_OFF': 'Selling is off at this counter', 'err.QUAY_OFF.hint': 'Ask a manager to turn it on.',

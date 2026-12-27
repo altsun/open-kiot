@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-HDDT-DC",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "aff8d3d2ffca46d379eb05e34b97b7d15461cc82",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hoá đơn điều chỉnh giảm khi khách trả hàng",
+      "status": "OK",
+      "ids": [
+        "retail.e-invoice",
+        "retail.stock-transfer",
+        "retail.awaiting-transfer"
+      ],
+      "result_digest": "sha256:e4abc5f6c64c5425cf071f0adca68fa7f5d3969d11105bfc28ac06440657b9cf",
+      "at": "2026-12-27T10:33:28.868Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hoá đơn điều chỉnh giảm khi khách trả hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:33:28.868Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hoá đơn điều chỉnh giảm khi khách trả hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:33:28.868Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.e-invoice"
+    ]
+  }
+}

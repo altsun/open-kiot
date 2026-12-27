@@ -1,0 +1,47 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 06:25 PM Johnny Chu - Chu Hoàng Anh] P5-MP — VIEW màn Thiết lập của cửa hàng; mỗi mục một thẻ, thêm mục thì thêm một dòng ở SECTIONS.
+import { State } from '@bizcity/web-shell/ui-kit';
+import { useMemo, type ComponentType } from 'react';
+import type { ShellT } from '@bizcity/web-shell/i18n-core';
+import { useCounter } from '../../controller/sale/useCounter';
+import { useSaleT } from '../../i18n/sale';
+import type { KeyedCall } from '../../model/http';
+import { saleApi, type Identity } from '../../model/sale/api';
+import type { Fmt } from '../../model/sale/money';
+import { SETTINGS_HASH, SETTINGS_READ, SETTINGS_WRITE } from '../../model/settings/doc-code';
+import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { ActivitySection } from './ActivitySection';
+import { CounterUsersSection } from './CounterUsersSection';
+import { DocCodeSection } from './DocCodeSection';
+import { MinTotalSection } from './MinTotalSection';
+import { SaleWindowSection } from './SaleWindowSection';
+import { ShopInfoSection } from './ShopInfoSection';
+import { ThemeSection } from './ThemeSection';
+
+export interface SectionProps { call: KeyedCall; /** Đơn vị và người đang đăng nhập: chỗ giữ ý định gửi dở. */ scope: string; quay: string; canEdit: boolean; t: ShellT; f: Fmt }
+const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>, open?: boolean])[] = [
+  ['ma-phieu', 'dc_title', DocCodeSection],
+  ['cua-hang', 'si_title', ShopInfoSection],
+  ['khung-gio', 'sw_title', SaleWindowSection],
+  ['don-toi-thieu', 'mt_title', MinTotalSection],
+  ['nguoi-quay', 'nq_title', CounterUsersSection],
+  ['giao-dien', 'th_title', ThemeSection, true], // ai bán hàng cũng chọn được, như OpenPOS
+  ['nhat-ky', 'ac_title', ActivitySection, true], // ai đứng quầy cũng xem được số của chi nhánh mình
+];
+
+export function SettingsPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
+  const c = useCounter(useMemo(() => saleApi(call), [call]), identity), { t, f } = useSaleT();
+  const slug = hash.split('/')[2]?.split('?')[0], [here, , Section, open] = SECTIONS.find(([s]) => s === slug) ?? SECTIONS[0]!;
+  const can = (p: string) => Boolean(c.who?.permissions?.includes(p));
+  return (
+    <CounterFrame c={c} here="settings" call={call} onSignedOut={onSignedOut} anyCounter={!open} t={t} f={f}>
+      {(quay) => (
+        <main className="ks-orders">
+          <nav className="ks-chips" aria-label={t('settings')}>{SECTIONS.map(([s, label]) => <a key={s} className="bz-btn" href={`${SETTINGS_HASH}/${s}`} aria-current={s === here ? 'page' : undefined}>{t(label)}</a>)}</nav>
+          {open || can(SETTINGS_READ) ? <Section call={call} scope={c.scope} quay={quay} canEdit={can(SETTINGS_WRITE)} t={t} f={f} /> : <State kind="denied" title={t('st_forbidden')} />}
+        </main>
+      )}
+    </CounterFrame>
+  );
+}
