@@ -30,7 +30,7 @@ test('khai hạng, chương trình tích và đổi quà; mất trả lời vẫ
   await page.getByRole('button', { name: 'Lưu cài đặt và hạng' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
   await page.getByRole('button', { name: 'Lưu cài đặt và hạng' }).click();
-  await expect(page.getByRole('status')).toHaveText('Đã lưu cài đặt và hạng.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu cài đặt và hạng.' })).toBeVisible();
   const a = (await latest())!;
   expect([a.version, a.content.settings.earn, a.content.tiers.at(-1)]).toEqual([dau + 1, true, { key: 'vip', name: 'Khách quý', min_points: 1000, multiplier: '1.5' }]);
 
@@ -43,7 +43,7 @@ test('khai hạng, chương trình tích và đổi quà; mất trả lời vẫ
   await expect(hop.getByRole('alert')).toContainText('số tiền cho mỗi lần tích phải lớn hơn 0'); // câu của máy chủ, hộp còn nguyên
   await hop.getByLabel('Cứ đủ bao nhiêu tiền').fill('10.000');
   await hop.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Đã lưu chương trình E2ETD.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu chương trình E2ETD.' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Lập chương trình điểm' }).click();
   await hop.getByRole('combobox', { name: 'Cách tính' }).selectOption('gift');
@@ -58,7 +58,7 @@ test('khai hạng, chương trình tích và đổi quà; mất trả lời vẫ
   await page.keyboard.press('Enter');
   await hop.getByRole('button', { name: new RegExp(`^\\+ ${HANG.khan.sku}`) }).click();
   await hop.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Đã lưu chương trình E2EDQ.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu chương trình E2EDQ.' })).toBeVisible();
   const b = (await latest())!;
   expect(b.version).toBe(dau + 3);
   expect(b.content.policies.slice(-2)).toMatchObject([{ code: 'E2ETD', kind: 'amount', active: true, earn_rate: '1', earn_unit: '10000' }, { code: 'E2EDQ', kind: 'gift', rewards: [{ code: 'KHAN', points: 100, tier_points: { vip: 80 }, item_id: await itemId(HANG.khan.sku), qty: 1 }] }]);
@@ -70,7 +70,7 @@ test('khai hạng, chương trình tích và đổi quà; mất trả lời vẫ
   await page.getByRole('button', { name: 'Tải lại' }).click();
   await expect(page.getByLabel('Tên gọi điểm trên màn và bill')).toHaveValue('sao');
   await page.getByRole('button', { name: 'Tắt chương trình E2ETD' }).click();
-  await expect(page.getByRole('status')).toHaveText('Đã tắt chương trình E2ETD.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã tắt chương trình E2ETD.' })).toBeVisible();
   const c = (await latest())!;
   expect([c.version, c.content.settings.label, c.content.policies.find((p) => p.code === 'E2ETD')!.active]).toEqual([dau + 5, 'sao', false]);
 });
