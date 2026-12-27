@@ -7,7 +7,7 @@ keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 69c00dda13811973e2296f74d1f74dcd5bf6c58c
+commit: d7ba282d3a6d8c9406f4882d8707850cec4a4507
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -20,6 +20,8 @@ contributors: [gh:Thuy2k]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L4-DANH-MUC); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-28 02:19 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — đọc lại và ghim d7ba282d3: thêm R06, R07; nap.ts và doc.ts không đổi luật, chỉ thêm cờ bán số lẻ vào ĐVT trả ra -->
 
 # Silk — Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 
