@@ -19,3 +19,6 @@ export type { CashCountLine, ShiftSale, ShiftNumbers, MethodAmount } from './shi
 // [2026-12-27 10:34 AM Johnny Chu - Chu Hoàng Anh] POS-TR — phiếu trả hàng
 export { computeReturn, returnableLines, refundFor, splitRefund, daysSince, returnDeadline, requiredGiftReturns, ReturnRuleError } from './returns.js';
 export type { SoldLine, ReturnedSoFar, ReturnableLine, ReturnRequestLine, ReturnLineResult, ReturnResult, ReturnInput } from './returns.js';
+// [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
+export { FUND_ENTRY_TYPES, CASH_STEP, DEFAULT_ALERT_AMOUNT, DEFAULT_ALERT_DAYS, FundRuleError, isFundEntryType, checkFundEntry, cashBook, fundStatus } from './quy.js';
+export type { FundDirection, FundEntryType, ManualEntry, CashBookInput, CashBookRow, FundStatusCode } from './quy.js';

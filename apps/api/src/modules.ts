@@ -29,6 +29,8 @@ import { caCloseAction, caCurrentAction, caOpenAction, caRuleGetAction, caRuleSe
 // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — trả hàng
 import { returnCreateAction, returnListAction, returnPrepareAction } from './actions/tra-hang.js';
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
+// [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
+import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
 
 export const MODULES_DIR = process.env.KIOT_MODULES_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../modules');
 const manifest = JSON.parse(readFileSync(path.join(MODULES_DIR, 'bizcity.module.json'), 'utf8')) as ModuleManifestLike & { version: string };
@@ -44,7 +46,7 @@ export const KiotModule = {
     screens: [ManQuay, ManQuayNguoi, ManHangBan, ManGia],
     settings: KIOT_SETTINGS,
     permissions: KIOT_PERMISSIONS.map((p) => p.key),
-    actions: [systemInfoAction, saleQuoteAction, saleConfirmAction, stockCountAction, stockPolicyGetAction, stockPolicySetAction, cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, returnPrepareAction, returnCreateAction, returnListAction, ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions)] as Parameters<typeof defineModule>[0]['actions'],
+    actions: [systemInfoAction, saleQuoteAction, saleConfirmAction, stockCountAction, stockPolicyGetAction, stockPolicySetAction, cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, returnPrepareAction, returnCreateAction, returnListAction, quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions)] as Parameters<typeof defineModule>[0]['actions'],
   }),
   dir: MODULES_DIR,
   required: true, // module gốc của app: không tắt ở cửa hàng, không gỡ khỏi bản cài
