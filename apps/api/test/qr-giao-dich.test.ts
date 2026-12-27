@@ -90,12 +90,18 @@ describe('L2-QR-GD mã QR của đơn', () => {
     expect([r[0]!.check.state, r[0]!.sale, r[1]!.state, Date.now() - t0 < 4000]).toEqual(['checking', null, 'checking', true]);
     expect(await ma(ds())).toEqual([409, 'BANK_SLOW']);
     expect(await pgq("SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND state LIKE 'idle in transaction%' AND now() - xact_start > interval '900 milliseconds'")).toEqual([{ n: 0 }]);
-    expect([goi, await thu(s)]).toEqual([2, []]); // một lần quét đơn, một lần xem danh sách
+    expect([(await xem(s)).state, goi, await thu(s)]).toEqual(['checking', 2, []]); // một lần quét đơn, một lần xem danh sách; hỏi lại khi còn đang chờ quá 3 giây cũng không gọi thêm
     tra({ total: 1, rows: [gd({ number: 'FT5', description: s.sale_no })] });
     expect((await kiem(s)).sale.sale_status).toBe('confirmed');
     expect([goi, (await k.ok(ds())).rows.length, await thu(s)]).toEqual([2, 1, [{ m: 'QR', a: 100000, r: 'FT5' }]]);
     await k.ok(ds()); // đã xem kết quả rồi thì bấm tìm lại là hỏi mới, không đưa danh sách cũ
     expect(goi).toBe(3);
+  });
+  it('hai người xem hai trang danh sách cùng lúc: mỗi trang một câu hỏi, không lẫn kết quả', async () => {
+    const hoiTrang: number[] = [];
+    go = registerBankGateway({ name: 'Hơi chậm', list: async (q) => { hoiTrang.push(q.size); await new Promise((r) => setTimeout(r, 700)); return { total: 15, rows: Array.from({ length: Math.min(15, q.size) }, (_, i) => gd({ number: `FT${i}` })) } as never; } });
+    const [a, b] = await Promise.all([k.ok(ds({ size: '10' })), k.ok(ds({ size: '20' }))]);
+    expect([a.rows.length, b.rows.length, hoiTrang.sort()]).toEqual([10, 15, [10, 20]]);
   });
   it('máy chủ khởi động lại giữa lúc đang hỏi: đơn vẫn chờ, chưa thu; hỏi lại từ đầu thì chốt được', async () => {
     const s = await ban();
