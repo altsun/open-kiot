@@ -59,10 +59,7 @@ export interface Settlement { paidTotal: string; debt: string; change: string; p
 
 /** Lỗi nghiệp vụ có mã (tầng app đổi thành lỗi chuẩn bizcity_errors@1). */
 export class SaleRuleError extends Error {
-  constructor(readonly code: string, message: string, readonly lineKey?: string) {
-    super(message);
-    this.name = 'SaleRuleError';
-  }
+  constructor(readonly code: string, message: string, readonly lineKey?: string) { super(message); this.name = 'SaleRuleError'; }
 }
 
 // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — bỏ CONGNO khỏi hình thức thu: ghi nợ là số riêng `debt`, không phải tiền đã thu (open-ketoan@e387cf7f4:modules/pos/api/domain/order.ts:379-382)
