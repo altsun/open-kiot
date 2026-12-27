@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Thêm (liên thông quyền với Open Kế toán)
+- 2026-12-27 — <!-- [2026-12-27 09:47 AM Johnny Chu - Chu Hoàng Anh] SR-K2A --> Kiot chạy được hai cách theo bizcity-platform ADR-0009 (chủ duyệt 2026-12-27). **Cài một mình** (mặc định): quản trị Kiot tự tạo người dùng, gán vai bằng action của lõi. **Nối WordPress + Open Kế toán**: quản trị bật từng trục (`PUT /api/v1/kiot/lien-thong`, trục `users` / `roles`); Kế toán gửi lệnh cấp quyền tới `POST /api/v1/kiot/lien-thong/cap-quyen` bằng khoá máy có `kiot:lien-thong-nhan`. Lệnh áp theo phiên bản (trùng ⇒ duplicate, cũ ⇒ stale, cùng phiên bản khác nội dung ⇒ VERSION_CONFLICT, vai không phải của Kiot ⇒ 400); khoá ⇒ tắt tài khoản cục bộ và thu hồi phiên ngay. Trục đã giao thì `core.users.create/update/lock/unlock/invite.resend`, `core.roles.assign/revoke` ở Kiot trả 409 AXIS_MANAGED_BY_ERP. Migration 0206 (`kiot_erp_grant`), quyền mới `kiot:lien-thong-nhan`.
+- 2026-12-27 — <!-- [2026-12-27 09:47 AM Johnny Chu - Chu Hoàng Anh] SR-K2A --> Biên nhận lượt chạy chuyển sang sổ bằng chứng chung `docs/trust/bien-nhan/runs/<run_id>/manifest.json` (khuôn open-silk, Platform đọc bằng `silk.mjs maturity --evidence`). Ghim `@bizcity/testing` 0.9.15 vào `opensilk.lock.json` (thiếu từ PR #63, `kiem-loi` báo TRƯỢT).
+
 ### Thêm (biên nhận lượt chạy)
 
 - 2026-12-27 — <!-- [2026-12-27 12:05 AM Johnny Chu - Chu Hoàng Anh] VR-KIOT --> Bộ test chạy bằng `bizcity-test` của lõi (`@bizcity/testing` 0.9.15, `bizcity.test.json`): mỗi lượt có CSDL riêng và manifest máy theo `bizcity_verification_run@1`. Lượt đầu `20261226T170407447Z-736f9893e025f490` (183/183, PASS) chép vào `docs/nghiem-thu/runs/`, gắn vào các mục SR-ACCEPTANCE đang partial. Chạy: `TEST_DATABASE_URL=<máy chủ test> npx bizcity-test run --workers 1`.
