@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-CHUYEN-KHO",
+  "ref": "L1-CHUYEN-KHO",
+  "target_branch": "main",
+  "base_sha": "cb86835e59cf14616564bf7d9430bbe27a432dcd",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phiếu chuyển kho đề nghị điều chuyển nhận hàng thiếu",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer",
+        "retail.stock-issue",
+        "retail.stock-max"
+      ],
+      "result_digest": "sha256:5a2715a47c2aff10189210c611b4a1bef15247f656be794ac1ee5db3ece13f5f",
+      "at": "2026-12-27T08:47:07.072Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phiếu chuyển kho đề nghị điều chuyển nhận hàng thiếu",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:47:07.072Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phiếu chuyển kho đề nghị điều chuyển nhận hàng thiếu",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.transfer-request",
+        "hoanganh8389/open-ketoan:inventory.short-receipt-return"
+      ],
+      "result_digest": "sha256:9423648d8b9a8692ca700e8ba7d985b8ba5d9c274a1285ba337598925fd2499c",
+      "at": "2026-12-27T08:47:07.072Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
