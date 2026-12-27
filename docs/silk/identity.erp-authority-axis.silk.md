@@ -7,7 +7,7 @@ keywords: [lien-thong, erp, authority, sso, grant, configure-once]
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9b4192aec15ce82896ea67acecc5469ec7dfd34f
+commit: 108ae6471eeb0582c03820e381a9a6cb37ef7899
 updated: 2026-12-27
 origin: native
 spec: proposed

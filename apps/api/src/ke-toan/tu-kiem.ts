@@ -9,6 +9,7 @@ import { LedgerBlockedError } from './loi.js';
 import type { ShopConnection } from './ket-noi.js';
 import { loadDocument } from './nap-chung-tu.js';
 import { queueSummary } from './gui-lai.js';
+import { checkCatalogs } from './tu-kiem-danh-muc.js';
 
 export type Level = 'ok' | 'warn' | 'fail';
 export interface CheckLine { code: string; level: Level; message: string }
@@ -44,6 +45,7 @@ export async function selfCheck(tx: Tx, tenantId: string, shop: ShopConnection, 
 
   const noBranch = (await sql<{ code: string }>`SELECT code FROM kiot_quay WHERE tenant_id = ${tenantId}::bigint AND archived_at IS NULL AND btrim(coalesce(chi_nhanh, '')) = '' ORDER BY code`.execute(tx)).rows;
   add('BRANCH', noBranch.length ? 'fail' : 'ok', noBranch.length ? `Quầy chưa khai chi nhánh Kế toán: ${noBranch.map((r) => r.code).join(', ')}` : 'Mọi quầy đã khai chi nhánh');
+  if (reachable) out.push(...await checkCatalogs(tx, tenantId, port));
 
   if (reachable) {
     const sample = (await sql<{ doc_ref: string }>`SELECT doc_ref FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND sale_status <> 'voided' ORDER BY kiot_sale.id DESC LIMIT ${SAMPLE}`.execute(tx)).rows;

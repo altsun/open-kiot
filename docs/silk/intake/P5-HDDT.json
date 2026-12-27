@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-HDDT",
+  "ref": "Hoá đơn, hoá đơn điện tử: luật số khai, người mua, dòng gửi thuế",
+  "target_branch": "main",
+  "base_sha": "509427ef7a68c1a15c4d917940a9ccff321d6fc1",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Luật hoá đơn điện tử: số khai từng dòng, người mua, dòng không gửi thuế",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:06:55.168Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Luật hoá đơn điện tử: số khai từng dòng, người mua, dòng không gửi thuế",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:06:55.168Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Luật hoá đơn điện tử: số khai từng dòng, người mua, dòng không gửi thuế",
+      "status": "LIBRARY_ONLY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price"
+      ],
+      "result_digest": "sha256:9fd080fbca0da1f95fc21a2fe583f95ed73d7befe69c2acd5aa865dd564a7867",
+      "at": "2026-12-27T10:06:55.168Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}

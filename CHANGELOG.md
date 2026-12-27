@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Thêm (thu nợ, Kho, bill Z, điểm thành viên)
+- 2026-12-27 — <!-- [2026-12-27 06:02 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-6 --> **Màn thu nợ đơn và sửa hình thức khoản đã thu** (#138): mất trả lời rồi đóng hộp mở lại vẫn một phiếu.
+- **Màn Kho** (#141): báo cáo tồn, sổ kho theo mặt hàng, thẻ kho, kiểm tổng, kiểm đặc biệt, xuất Excel.
+- **Màn bán** (#142): ghi chú tổng, nguồn bán, dòng Tổng hợp, báo mã vừa đổi giá, Toàn cảnh.
+- **Bill Z in cùng lượt với bill chính**, combo gom theo bộ trên bill (#145).
+- **Điểm thành viên** (#147): bốn cách tích, hạng, hạn dùng theo lô, hoàn điểm khi trả hàng. Mới có API. Migration 0223.
+- **Gửi Open Kế toán**: đổi hoặc chia hình thức thu (#143); kéo danh mục, xác nhận chuyển tiền, tự kiểm mã kho (#148).
+
+### Đổi
+- Test chỉ chạy khi có `TEST_DATABASE_URL` trỏ tới CSDL `kiot_test*` (#144).
+
 ### Thêm (sổ quỹ, chuyển tiền, lô, thu nợ, gửi Kế toán)
 - 2026-12-27 — <!-- [2026-12-27 05:19 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-5 --> **Màn Quản lý quỹ** (#119) và **màn Phiếu chuyển tiền** (#125): tiền trong két, sổ theo ngày, ghi và xoá khoản tay, xuất Excel, lập và sửa phiếu nộp ngân hàng.
 - **Lô và hạn dùng** (#122, #127): đếm tồn theo lô, bán lấy hạn gần trước, trả và huỷ về đúng lô, hàng sắp hết hạn. Mới có API. Chưa gửi lô sang Kế toán.

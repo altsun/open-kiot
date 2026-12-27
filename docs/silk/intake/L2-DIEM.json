@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-DIEM",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "aca8341f078683fbd052cd26fc158f757245c714",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "điểm thành viên tích điểm hạng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:36:38.170Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "điểm thành viên tích điểm hạng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:36:38.170Z"
+    },
+    {
+      "op": "library.search",
+      "query": "điểm thành viên tích điểm hạng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:36:38.170Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.loyalty-points"
+    ]
+  }
+}

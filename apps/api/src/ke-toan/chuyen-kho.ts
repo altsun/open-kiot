@@ -3,6 +3,7 @@
 // [2026-12-27 03:14 PM Johnny Chu - Chu Hoàng Anh] P4-3CK — phiếu chuyển kho → chứng từ `transfer` từng đầu, như KHO01 của Kế toán (open-ketoan@e387cf7f4:apps/api/src/phan-he/kho/phieu-chuyen-kho.ts:396-440):
 //   đầu xuất một chứng từ (docKey = mã phiếu), mỗi lần nhận một chứng từ (mã phiếu + ":nhan:n"). Bỏ nhận, từ chối, huỷ ⇒ huỷ đúng chứng từ đó. Chỉ có lượng, giá trị 0: Kế toán tính giá vốn.
 //   Biên bản chênh lệch: hàng chưa rời hoặc đã về kho gửi ⇒ bản kế tiếp của đầu xuất với lượng còn lại (như postOutTheoBienBan). Hàng mất hẳn ⇒ Kế toán đòi mục đích xuất, Kiot không có ⇒ chặn, chờ người lập ở Kế toán.
+// [2026-12-27 05:01 PM Johnny Chu - Chu Hoàng Anh] P4-3XK — dòng người lập đã chọn lô thì mang số lô và hạn ở cả hai đầu, như KHO01 (open-ketoan@11cc2b1e0 cùng tệp :404). Lô Kiot tự lấy theo hạn gần thì không gửi (ADR-0012 §10).
 import { sql } from 'kysely';
 import { SCALE, backToSender, fromScaled, toScaled, type SettleCause } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
@@ -16,7 +17,7 @@ import { exactNumber } from './so.js';
 /** Phần dùng tới của bản phiếu ở document_versions (chuyen-kho/nap.ts › viewPhieu). */
 export interface StockTransferSnapshot {
   transfer_ref: string; transfer_no: string; version: number; doc_date: string; from_branch: string | null; from_kho: string; to_branch: string | null; to_kho: string; note: string;
-  lines: { line_key: string; sku: string; name: string; unit: string; qty_base: string }[];
+  lines: { line_key: string; sku: string; name: string; unit: string; qty_base: string; lot_no?: string; exp_date?: string | null }[];
   receipts: { n: number; kind: 'receipt' | 'settlement'; note: string; received_at: string; cancelled: boolean; lines: { line_key: string; qty: string; cause: SettleCause | '' }[] }[];
 }
 const REF = /^(kiot\.transfer:[0-9A-Z]{26})(?::(nhan|bb):(\d+))?$/;
@@ -39,7 +40,7 @@ export function toStockTransferDocument(p: StockTransferSnapshot, version: numbe
   const warehouseCode = receipt ? p.to_kho : p.from_kho;
   const lines = qtys.filter((q) => q.qty > 0n).map((q, i) => {
     const l = p.lines.find((x) => x.line_key === q.key)!;
-    return { lineKey: l.line_key, sku: l.sku, name: l.name, unit: l.unit, qty: exactNumber(fromScaled(q.qty, SCALE.qty), `lines[${i}].qty`, SCALE.qty), amount: 0, warehouseCode };
+    return { lineKey: l.line_key, sku: l.sku, name: l.name, unit: l.unit, qty: exactNumber(fromScaled(q.qty, SCALE.qty), `lines[${i}].qty`, SCALE.qty), amount: 0, warehouseCode, ...(l.lot_no ? { lotNo: l.lot_no, ...(l.exp_date ? { expDate: l.exp_date } : {}) } : {}) };
   });
   const [mine, other] = receipt ? [p.to_branch, p.from_branch] : [p.from_branch, p.to_branch];
   const doc = parse({ docType: 'transfer', leg: receipt ? 'in' : 'out',
