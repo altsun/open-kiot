@@ -39,6 +39,12 @@
     "kiot.quy.so",
     "kiot.quy.ghi",
     "kiot.quy.xoa",
-    "kiot.quy.cai-dat"
+    "kiot.quy.cai-dat",
+    "kiot.quy.chuyen-tien.list",
+    "kiot.quy.chuyen-tien.form",
+    "kiot.quy.chuyen-tien.lap",
+    "kiot.quy.chuyen-tien.sua",
+    "kiot.quy.chuyen-tien.xac-nhan",
+    "kiot.quy.danh-muc"
   ]
 }

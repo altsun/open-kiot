@@ -3,6 +3,7 @@
 // [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — bỏ ca "chưa mở sổ" (open-pos chốt ngày mở sổ ngay lần xem đầu) và ca quá 366 ngày (open-pos không giới hạn); thêm phiếu chuyển tiền, khoảng xem, đối chiếu ngẫu nhiên với daily_book.
 import { describe, expect, it } from 'vitest';
 import { cashBook, checkFundEntry, fundRange, fundStatus, FundRuleError, FUND_ENTRY_TYPES } from '../src/index.js';
+import { checkCashTransfer, defaultTransferNote, transferShift } from '../src/quy.js';
 
 const code = (f: () => unknown) => { try { f(); } catch (e) { return e instanceof FundRuleError ? e.code : String(e); } return 'NONE'; };
 
@@ -101,5 +102,23 @@ describe('L4-QUY tình trạng quỹ', () => {
       note: 'Lần nộp gần nhất: 24/12/2026. Nên đi nộp để tiền không dồn trong két.' });
     expect(fundStatus({ ...s, balance: '100000' }).code).toBe('good');
     expect(fundStatus({ ...s, balance: '100000', lastDeposit: null }).code).toBe('good');
+  });
+});
+
+// [2026-12-27 11:40 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-TIEN — nguồn: open-pos@104b3075 react/src/features/quy/{quy.ts:108,116; ketoanQuy.ts:52,176}
+describe('phiếu chuyển tiền', () => {
+  it('tiền mặt nhận từ chi nhánh khác vào cột thu tay, chỉ từ ngày mở sổ', () => {
+    const b = cashBook({ from: '2026-12-01', to: '2026-12-05', openDate: '2026-12-02', manual: [], sales: {}, refunds: {}, vouchers: { '2026-12-03': '40' }, received: { '2026-12-01': '7', '2026-12-03': '100' } });
+    expect(b.rows).toEqual([{ date: '2026-12-03', opening: '0', cash_sale: '0', manual_in: '100', cash_refund: '0', deposit: '40', manual_out: '0', closing: '60' }]);
+  });
+  it('ca theo giờ: trước 14h ca 1, từ 14h ca 2; diễn giải mặc định', () => {
+    expect([0, 13, 14, 23].map(transferShift)).toEqual(['Ca 1', 'Ca 1', 'Ca 2', 'Ca 2']);
+    expect(defaultTransferNote({ code: 'CN1', name: 'Cửa hàng Một' }, '2026-12-07')).toBe('CN1 Cửa hàng Một nộp tiền doanh số ngày 07/12/2026');
+  });
+  it('phải có hai chi nhánh khác nhau, số tiền nguyên > 0, không áp bước 1.000', () => {
+    const bad = (t: Partial<{ from: string; to: string; amount: string }>) => { try { return checkCashTransfer({ from: 'A', to: 'B', amount: '1', ...t }); } catch (e) { return (e as { code: string }).code; } };
+    expect([bad({ from: '' }), bad({ to: '' }), bad({ to: 'a' }), bad({ amount: '0' }), bad({ amount: '-5' }), bad({ amount: '1.5' }), bad({ amount: '' })])
+      .toEqual(['FROM_REQUIRED', 'TO_REQUIRED', 'SAME_BRANCH', 'AMOUNT_INVALID', 'AMOUNT_INVALID', 'AMOUNT_INVALID', 'AMOUNT_INVALID']);
+    expect(checkCashTransfer({ from: 'A', to: 'B', amount: '000500500' })).toBe('500500');
   });
 });

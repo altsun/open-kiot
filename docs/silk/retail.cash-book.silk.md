@@ -3,11 +3,11 @@ silk: bizcity_silk_thread@1
 id: retail.cash-book
 title: Sổ quỹ két của cửa hàng
 intent: Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.
-keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so]
-version: 0.1.0
+keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, phieu-chuyen-tien]
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 47264853bae0463c2b104874efb3410e2b98880f
+commit: 626a32612a03b00829d882e445f57fa942079865
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -39,6 +39,10 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R06 | Mỗi chi nhánh một sổ, gồm mọi quầy của chi nhánh; cửa hàng một chi nhánh thì không phải chọn, nhiều chi nhánh thì phải chọn, ngoài phạm vi thì 403 | `apps/api/src/quy/nap.ts#fundBranch` |
 | R07 | Tình trạng quỹ theo thứ tự: âm, vượt mốc tiền (mặc định 20 triệu), quá số ngày chưa nộp (mặc định 3, tối đa 60), còn lại tốt; chỉ nhắc, không chặn | `packages/retail-kernel/src/quy.ts#fundStatus` |
 | R08 | Gửi lại cùng khoá nhận đúng khoản cũ; cửa hàng đang để Open POS ghi thì Kiot chỉ xem; sự kiện mang ledger post hoặc hold cho bên gửi Kế toán, Kiot không tự ghi bút toán | `apps/api/src/quy/actions.ts#quyGhiAction` · `apps/api/src/quy/nap.ts#fundLedger` |
+| R09 | Phiếu chuyển tiền do chi nhánh này gửi mà không chọn ngân hàng gửi thì rút két ngay khi lập, vào cột nộp, và là một lần nộp; rút từ ngân hàng không đụng két; ngày phiếu luôn là hôm nay | `apps/api/src/quy/chuyen-tien-nap.ts#cashOut` · `apps/api/src/quy/chuyen-tien.ts#chuyenTienLapAction` |
+| R10 | Chi nhánh gửi và nhận khác nhau, có trong danh mục Kế toán; ngân hàng và lý do cũng vậy; chưa có danh mục thì không lập được; số tiền nguyên đồng lớn hơn 0, không áp bước 1.000 | `packages/retail-kernel/src/quy.ts#checkCashTransfer` · `apps/api/src/quy/chuyen-tien-nap.ts#pick` |
+| R11 | Chỉ bên gửi sửa, trong ngày lập, khi Kế toán chưa xác nhận; sửa giữ mã và số, tăng version, mỗi version một sự kiện | `apps/api/src/quy/chuyen-tien.ts#chuyenTienSuaAction` · `db/migrations/0251_kiot_quy_chuyen_tien.sql#kiot_quy_chuyen_khoa` |
+| R12 | Xác nhận đã nhận tiền là việc của Kế toán, không vai nào của cửa hàng có; đúng version mới nhận; khi đó két bên nhận tiền mặt mới tăng và phiếu khoá; bỏ xác nhận thì trừ lại | `apps/api/src/quy/chuyen-tien-ke-toan.ts#chuyenTienXacNhanAction` · `apps/api/src/quy/chuyen-tien-nap.ts#cashIn` |
 
 ## Ghi công
 
@@ -46,6 +50,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 
 ## Lịch sử
 
+- 2026-12-27: 0.2.0 thêm R09–R12 phiếu chuyển tiền / nộp ngân hàng (L4-CHUYEN-TIEN), từ OpenPOS, không phải bằng chứng native.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@6c155449 (sổ quỹ), hoanganh8389/open-pos@0cbfaaa8 (màn React); không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -67,6 +72,14 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R07 | positive | `packages/retail-kernel/test/quy.test.ts` | âm ⇒ negative; ≥ mốc tiền ⇒ too_much; ≥ số ngày chưa nộp ⇒ stale; còn lại good |
 | R08 | positive | `apps/api/test/quy.test.ts` | ghi tay: sai bước 1.000 / tương lai / ngày không có / loại lạ ⇒ 400; thu ngân ghi công ty cấp quỹ ngày trước; gửi lại cùng khoá ⇒ cùng khoản |
 | R08 | negative | `apps/api/test/quy.test.ts` | Open POS đang ghi (legacy) ⇒ Kiot chỉ xem, không ghi / xoá khoản (một người ghi) |
+| R09 | positive | `apps/api/test/quy-chuyen-tien.test.ts` | nộp tiền mặt ⇒ quỹ giảm ngay vào cột nộp, số lẻ vẫn nhận, gửi lại cùng khoá ⇒ một phiếu; rút từ ngân hàng không đụng két |
+| R09 | negative | `apps/api/test/quy-chuyen-tien.test.ts` | phiếu nộp là lần nộp gần nhất: đã quá số ngày nhắc ⇒ stale; phiếu trước ngày mở sổ không trừ quỹ nhưng vẫn hiện trong kỳ |
+| R10 | positive | `apps/api/test/quy-chuyen-tien.test.ts` | chưa có danh mục Kế toán ⇒ 400 CATALOG_EMPTY; danh mục chỉ khoá máy nạp được; gửi lại không đổi, mã vắng mặt ngưng dùng |
+| R10 | negative | `apps/api/test/quy-chuyen-tien.test.ts` | thiếu / trùng chi nhánh, số tiền 0, mã lạ ⇒ 400; không quyền, sai chi nhánh ⇒ 403; không phiếu nào được ghi |
+| R11 | positive | `apps/api/test/quy-chuyen-tien.test.ts` | sửa trong ngày: cùng mã, version + 1, quỹ theo số mới; bản cũ ⇒ 409; chi nhánh nhận hoặc ngoài phạm vi không sửa được |
+| R11 | negative | `apps/api/test/quy-chuyen-tien.test.ts` | lọc danh sách không phân biệt dấu, hoa thường; mới nhất trước; cửa hàng khác không thấy; Open POS đang ghi ⇒ 409 |
+| R12 | positive | `apps/api/test/quy-chuyen-tien.test.ts` | Kế toán xác nhận ⇒ két bên nhận tiền mặt cộng, phiếu khoá; nhận hai lần không cộng hai; bỏ xác nhận ⇒ trừ lại, sửa được |
+| R12 | negative | `packages/retail-kernel/test/quy.test.ts` | tiền mặt nhận từ chi nhánh khác vào cột thu tay, chỉ từ ngày mở sổ |
 
 ## Nguồn
 
@@ -74,6 +87,11 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 - `apps/api/src/quy/nap.ts`
 - `apps/api/src/quy/actions.ts`
 - `db/migrations/0250_kiot_quy.sql`
+- `apps/api/src/quy/chuyen-tien-nap.ts`
+- `apps/api/src/quy/chuyen-tien.ts`
+- `apps/api/src/quy/chuyen-tien-ke-toan.ts`
+- `db/migrations/0251_kiot_quy_chuyen_tien.sql`
+- Nguồn luật phiếu chuyển tiền: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-transfer-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/quy/ketoanQuy.ts`
 - Nguồn luật ở hệ cũ: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-fund-service.php`
 - Tham khảo, chưa có trong thư viện (declared): `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.internal-transfer.silk.md` (tiền rời két đi ngân hàng / chi nhánh khác), `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.one-collection-one-entry.silk.md` (một lần thu ghi một lần)
 
@@ -81,3 +99,5 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 
 - OpenPOS một site một sổ; Kiot một chi nhánh một sổ. Cửa hàng một chi nhánh cho cùng số: `apps/api/test/quy-mot-cua-hang.test.ts`.
 - R08 phần "một người ghi" là luật mới của Kiot (`docs/adr/ADR-0010-chuyen-doi-tung-shop.md`), không có ở OpenPOS.
+- Hai đường của OpenPOS khác nhau: máy chủ cũ không cộng tiền nhận vào quỹ, đường React nối Kế toán có cộng (`transferIn`). Kiot theo đường React.
+- OpenPOS đường React không kiểm bản đang sửa; Kiot trả 409 khi phiếu vừa được sửa ở nơi khác. OpenPOS cũ lập phiếu thay cho chi nhánh khác; Kiot chỉ cho chi nhánh trong phạm vi của người lập.

@@ -5,6 +5,8 @@
 //   balance_before (718: ghi tay tính từ đầu, tự động chỉ từ ngày mở sổ), daily_book (790: bỏ ngày không phát sinh, mới nhất trước), fund_status (874).
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — theo đúng open-pos: gợi ý từng loại, khoảng ngược kéo "từ" về "đến" (get_state:938), không giới hạn độ dài khoảng,
 //   chữ tình trạng quỹ (fund_status:874), tiền ra két theo phiếu chuyển tiền (voucher_daily:688) vào cột nộp, chỉ từ ngày mở sổ.
+// [2026-12-27 11:36 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-TIEN — tiền mặt nhận từ phiếu chuyển tiền đã được Kế toán xác nhận vào cột thu tay (ketoanQuy.ts:52 manual_in = otherIn + transferIn);
+//   kiểm phiếu chuyển tiền (quy.ts:116 transferProblem), ca theo giờ < 14h (ketoanQuy.ts:176), diễn giải mặc định (quy.ts:108).
 //   Tiền là chuỗi số nguyên đồng (bigint), không float. Nộp ngân hàng ghi tay vào cột "nộp ngân hàng", không gộp vào chi khác.
 
 import { fromScaled, SCALE, toScaled } from './decimal.js';
@@ -67,6 +69,8 @@ export interface CashBookInput {
   sales: Daily; refunds: Daily;
   /** Phiếu chuyển tiền rút từ két, theo ngày. */
   vouchers: Daily;
+  /** Tiền mặt nhận từ chi nhánh khác, phiếu đã được Kế toán xác nhận, theo ngày phiếu. */
+  received?: Daily;
 }
 export interface CashBookRow { date: string; opening: string; cash_sale: string; manual_in: string; cash_refund: string; deposit: string; manual_out: string; closing: string }
 
@@ -83,7 +87,7 @@ export function cashBook(i: CashBookInput): { opening: string; closing: string; 
   };
   // ghi tay tính từ đầu; tự động chỉ từ ngày mở sổ
   for (const e of i.manual) add(day(e.date), e.type === 'bank_deposit' ? 'dep' : FUND_ENTRY_TYPES[e.type].direction === 'out' ? 'out' : 'inn', big(e.amount));
-  for (const [m, k] of [[i.sales, 'sale'], [i.refunds, 'refund'], [i.vouchers, 'dep']] as const) {
+  for (const [m, k] of [[i.sales, 'sale'], [i.refunds, 'refund'], [i.vouchers, 'dep'], [i.received ?? {}, 'inn']] as const) {
     for (const [d, a] of Object.entries(m)) if (day(d) >= open) add(day(d), k, big(a));
   }
   let bal = 0n, opening = 0n;
@@ -122,4 +126,19 @@ export function fundStatus(s: { balance: string; alertAmount: string; alertDays:
     }
   }
   return { code: 'good', tone: 'good', label: 'Quỹ đang ở trạng thái tốt', note: 'Số dư khớp sổ và tiền mặt không bị dồn quá lâu trong két.' };
+}
+
+// ---- phiếu chuyển tiền / nộp ngân hàng ----
+export const TRANSFER_SHIFTS = ['Ca 1', 'Ca 2'] as const;
+export const DEFAULT_REASON = 'CPCT', DEFAULT_RECV_REASON = 'TPCT';
+/** Ca theo giờ Việt Nam: trước 14h là ca 1. */
+export const transferShift = (hour: number): (typeof TRANSFER_SHIFTS)[number] => (hour < 14 ? 'Ca 1' : 'Ca 2');
+export const defaultTransferNote = (b: { code: string; name: string }, date: string) => `${b.code} ${b.name} nộp tiền doanh số ngày ${date.split('-').reverse().join('/')}`;
+/** Kiểm phiếu; trả số tiền chuẩn. Không áp bước 1.000 (chuyển khoản có thể lẻ). */
+export function checkCashTransfer(t: { from: string; to: string; amount: string }): string {
+  if (!t.from) throw new FundRuleError('FROM_REQUIRED', 'Chọn chi nhánh gửi trong danh sách.');
+  if (!t.to) throw new FundRuleError('TO_REQUIRED', 'Chọn chi nhánh nhận trong danh sách.');
+  if (t.from.toUpperCase() === t.to.toUpperCase()) throw new FundRuleError('SAME_BRANCH', 'Chi nhánh gửi và nhận trùng nhau.');
+  if (!/^\d{1,15}$/.test(t.amount) || BigInt(t.amount) <= 0n) throw new FundRuleError('AMOUNT_INVALID', 'Nhập số tiền hợp lệ.');
+  return BigInt(t.amount).toString();
 }
