@@ -17,9 +17,15 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   { key: 'kiot:don-huy', label: 'Huỷ đơn đang chờ tiền chuyển khoản', risk: 'high' },
   // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — ngân hàng báo có: chỉ khoá máy của cổng thanh toán, không vai nào của cửa hàng có (ở module pos ai bán được cũng khai được "ngân hàng báo có")
   { key: 'kiot:qr-bao-co', label: 'Báo tiền chuyển khoản đã về (khoá máy của cổng thanh toán)', risk: 'low' },
+  // [2026-12-27 11:12 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE — đơn online: cửa hàng xử lý; người điều phối chia đơn; bot chỉ dùng khoá máy, không vai nào của cửa hàng có
+  { key: 'kiot:don-online', label: 'Xem, lập, xử lý đơn online của cửa hàng', risk: 'low' },
+  { key: 'kiot:don-online-chia', label: 'Chia đơn online cho cửa hàng, bật tự chia', risk: 'low' },
+  { key: 'kiot:don-online-bot', label: 'Gửi, sửa, huỷ đơn online và hỏi cập nhật (khoá máy của bot bán hàng)', risk: 'low' },
   { key: 'kiot:tra-hang-lap', label: 'Nhận trả / đổi hàng, hoàn tiền', risk: 'high' },
   // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — duyệt trả quá hạn (OpenPOS: kế toán trưởng / bộ phận kinh doanh duyệt, POS-RULE-116)
-  { key: 'kiot:tra-hang-duyet', label: 'Duyệt trả hàng quá hạn', risk: 'high' },
+  { key: 'kiot:tra-hang-duyet', label: 'Duyệt trả hàng quá hạn, trả đơn của cửa hàng khác', risk: 'high' },
+  // [2026-12-28 12:11 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET — như open-pos và open-ketoan: máy bán không trả đơn đã lên hoá đơn có mã số thuế, kế toán làm kèm hoá đơn điều chỉnh; không vai cửa hàng nào có sẵn
+  { key: 'kiot:tra-hang-hoa-don', label: 'Trả / đổi hàng của đơn đã lên hoá đơn có mã số thuế (kế toán)', risk: 'high' },
   // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4): như open-pos, người dùng POS (thu ngân) xem, ghi, xoá khoản tay, cài đặt sổ
   { key: 'kiot:quy-xem', label: 'Xem sổ quỹ két', risk: 'low' },
   { key: 'kiot:quy-ghi', label: 'Ghi / xoá khoản tay, cài đặt sổ quỹ két', risk: 'low' },
@@ -63,14 +69,14 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
 ];
 
 // [2026-12-02 01:05 AM Johnny Chu - Chu Hoàng Anh] P2-2a — thu ngân xem danh mục (tìm hàng khi bán); quản lý sửa danh mục cục bộ (catalog:write).
-const CASHIER = ['kiot:ban-hang-xem', 'kiot:ban-hang-lap', 'kiot:ca-mo', 'kiot:ca-khoa', 'catalog:read', 'kiot:quy-xem', 'kiot:quy-ghi', 'kiot:chuyen-kho-xem', 'kiot:chuyen-kho-lap', 'kiot:chuyen-kho-nhan', 'kiot:ton-kho-xem', 'kiot:ton-max-xem', 'kiot:ton-max-lap', 'kiot:de-nghi-chuyen-xem', 'kiot:de-nghi-chuyen-lap', 'kiot:xuat-dc-xem', 'kiot:xuat-dc-lap', 'kiot:ke-kiem-sua', 'kiot:hoa-don-xem', 'kiot:hoa-don-lap']; // [2026-12-27 11:50 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — thêm chuyển kho ·  [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — thêm kiot:quy-xem, kiot:quy-ghi
+const CASHIER = ['kiot:ban-hang-xem', 'kiot:ban-hang-lap', 'kiot:ca-mo', 'kiot:ca-khoa', 'catalog:read', 'kiot:quy-xem', 'kiot:quy-ghi', 'kiot:chuyen-kho-xem', 'kiot:chuyen-kho-lap', 'kiot:chuyen-kho-nhan', 'kiot:ton-kho-xem', 'kiot:ton-max-xem', 'kiot:ton-max-lap', 'kiot:de-nghi-chuyen-xem', 'kiot:de-nghi-chuyen-lap', 'kiot:xuat-dc-xem', 'kiot:xuat-dc-lap', 'kiot:ke-kiem-sua', 'kiot:hoa-don-xem', 'kiot:hoa-don-lap', 'kiot:don-online']; // [2026-12-27 11:50 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — thêm chuyển kho ·  [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — thêm kiot:quy-xem, kiot:quy-ghi
 
 export const KIOT_ROLES = [
   { key: 'kiot_thu_ngan', label: 'Thu ngân', permissions: CASHIER },
   {
     key: 'kiot_quan_ly',
     label: 'Quản lý cửa hàng',
-    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:tra-hang-lap', 'kiot:tra-hang-duyet', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua', 'kiot:chuyen-kho-duyet', 'kiot:chuyen-kho-huy', 'kiot:chuyen-kho-chenh-lech', 'kiot:ton-max-duyet', 'kiot:de-nghi-chuyen-duyet', 'kiot:xuat-dc-huy', 'kiot:hoa-don-sua',
+    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:don-online-chia', 'kiot:tra-hang-lap', 'kiot:tra-hang-duyet', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua', 'kiot:chuyen-kho-duyet', 'kiot:chuyen-kho-huy', 'kiot:chuyen-kho-chenh-lech', 'kiot:ton-max-duyet', 'kiot:de-nghi-chuyen-duyet', 'kiot:xuat-dc-huy', 'kiot:hoa-don-sua',
       'kiot:cau-hinh-xem', 'kiot:ke-toan-xem', 'catalog:write'],
   },
 ] as const;

@@ -1,0 +1,43 @@
+/* Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE. */
+/* [2026-12-27 11:49 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE-MAN — màn Đơn online */
+.ol-wrap { overflow-x: auto; }
+.ol-wrap td { vertical-align: top; }
+.ol-wrap td small, .ol-status small { display: block; }
+.ol-link { border: 0; padding: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
+.ol-act { white-space: nowrap; }
+.ol [data-num] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ol-counts, .ol-news, .ol-said { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0; }
+.ol-news { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--warning-soft); }
+.ol [data-warn] { color: var(--warning); }
+.ol [data-bad] { color: var(--destructive); }
+.ol-status { display: grid; gap: var(--space-1); justify-items: start; }
+.ol-steps ol { display: flex; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.ol-steps li { flex: 1; padding-top: var(--space-1); border-top: 4px solid var(--border); color: var(--muted-foreground); font-size: var(--fs-sm); }
+.ol-steps li[data-past] { border-color: var(--success); }
+.ol-steps li[aria-current] { border-color: var(--primary); color: var(--foreground); font-weight: 700; }
+.ol-steps p { margin: var(--space-2) 0 0; }
+.ol-detail, .ol-form, .ol-two > div { display: grid; gap: var(--space-3); align-content: start; }
+.ol-form .bz-field { display: grid; gap: var(--space-1); }
+.ol-two { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.ol-box { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.ol-box[data-tone='warn'] { border-color: var(--warning); }
+.ol-box[data-tone='bad'] { border-color: var(--destructive); }
+.ol-box h3 { margin: 0; font-size: var(--fs-sm); color: var(--muted-foreground); }
+.ol-box p, .ol-form p { margin: 0; }
+.ol-box ul { margin: var(--space-2) 0 0; padding-left: var(--space-4); }
+.ol-money { display: flex; justify-content: space-between; }
+.ol-money[data-differs] { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--warning-soft); }
+.ol-line { display: flex; align-items: center; gap: var(--space-2); }
+.ol-line > span { flex: 1; }
+.ol-line input { width: 80px; text-align: right; }
+.ol-talk { display: grid; gap: var(--space-2); max-height: 320px; overflow-y: auto; }
+.ol-talk > div { max-width: 90%; justify-self: end; padding: var(--space-2); border-radius: var(--radius-sm); background: var(--primary-soft); }
+.ol-talk > [data-sender='customer'] { justify-self: start; background: var(--muted); }
+.ol-pre { white-space: pre-wrap; }
+.ol-img { max-width: 100%; max-height: 280px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.ol-preview, .ol-complaint { display: grid; gap: var(--space-2); }
+.ol-check { display: flex; align-items: center; gap: var(--space-2); }
+.ol table { width: 100%; border-collapse: collapse; background: var(--card); }
+.ol th, .ol td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); text-align: left; }
+.ol th { font-size: var(--fs-sm); color: var(--muted-foreground); white-space: nowrap; }
+.ol-complaint .bz-field { display: grid; gap: var(--space-1); }

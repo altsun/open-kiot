@@ -47,6 +47,8 @@ export const confirmIn = quoteIn.extend({
   qr_wait: z.boolean().optional(),
   // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — ghi chú hoá đơn (đầu cuối bỏ khoảng trắng); nguồn bán theo mã, không gửi ⇒ Gần shop
   note: z.string().trim().max(1000).optional(),
+  // [2026-12-27 11:12 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE — hoá đơn lập từ đơn online: chốt xong thì đơn online hoàn tất trong cùng giao dịch
+  online_id: z.string().regex(/^\d{1,18}$/).optional(),
   /** Tổng màn hình đang hiện; lệch tổng máy chủ ⇒ PRICE_CHANGED, thu ngân báo giá lại. */
   expected_total: DEC.optional(),
 });

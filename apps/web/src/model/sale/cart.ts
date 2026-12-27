@@ -3,7 +3,7 @@
 // [2026-12-27 11:10 AM Johnny Chu - Chu Hoàng Anh] P3-2 — MODEL thuần: giỏ nhiều tab. Không React, không fetch, không tính tiền (tiền do kiot.sale.quote trả).
 //   Theo open-pos@104b3075:react/src/features/cart/cartLogic.ts (tab, hạn 8 giờ, tối đa 10 tab); viết lại vì giỏ Kiot không giữ giá, thuế, khuyến mại.
 //   Tab đang có ý định trả tiền (`attempt`) bị khoá: sửa giỏ lúc chưa rõ kết quả là mất đường gửi lại đúng nội dung.
-import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
+import { SCALE, fromScaled, isWholeQty, qtyDecimalsOf, qtyForUnit, toScaled } from '@open-kiot/retail-kernel';
 import type { Attempt } from './attempt';
 import type { CartCustomer } from './customer';
 import type { Exchange } from './exchange';
@@ -14,7 +14,7 @@ import type { PayChoice } from './split';
 export const MAX_TABS = 10;
 export const TAB_TTL_MS = 8 * 3600_000;
 
-export interface SaleUnit { unit: string; ratio: string; price_gross: string | null }
+export interface SaleUnit { unit: string; ratio: string; price_gross: string | null; /** Được bán số lẻ (L1-SO-LE); giỏ lưu từ trước thì chưa có = chỉ số nguyên. */ decimal?: boolean }
 /** Một mặt hàng tìm được (hợp đồng v0 `kiot.sale.search-items`). */
 export interface FoundItem {
   item_id: string; sku: string; barcodes: string[]; name: string; tax_code: string | null; qty_available: string; units: SaleUnit[]; exact?: boolean;
@@ -92,19 +92,22 @@ export function addItem(s: CartState, it: FoundItem, env: Env, tabId?: string): 
 export const setQty = (s: CartState, key: string, qty: string, env: Env): CartState =>
   (validQty(qty) ? editLines(s, env, (ls) => ls.map((l) => (l.key === key ? { ...l, qty: fromScaled(toScaled(qty, SCALE.qty), SCALE.qty) } : l))) : s);
 
-/** Bấm + / −: không xuống dưới 1; muốn bỏ dòng thì bấm × (LegacyCartTable.tsx nút "Bớt 1"). */
+/** Số chữ số lẻ được gõ ở dòng này. */
+export const decimalsOf = (l: Pick<CartLine, 'unit' | 'units'>): number => qtyDecimalsOf(l.units.find((u) => u.unit === l.unit)?.decimal);
+/** Còn hơn 1 thì mới bớt được; 1,5 bớt 1 còn 0,5. Muốn bỏ dòng thì bấm × (LegacyCartTable.tsx nút "Bớt 1"). */
+export const canLess = (l: Pick<CartLine, 'qty'>): boolean => toScaled(l.qty, SCALE.qty) > toScaled('1', SCALE.qty);
 export function stepQty(s: CartState, key: string, delta: '1' | '-1', env: Env): CartState {
   const l = activeTab(s).lines.find((x) => x.key === key);
-  if (!l) return s;
-  const q = plus(l.qty, delta);
-  return delta === '-1' && (!validQty(q) || toScaled(q, SCALE.qty) < toScaled('1', SCALE.qty)) ? s : setQty(s, key, q, env);
+  return !l || (delta === '-1' && !canLess(l)) ? s : setQty(s, key, plus(l.qty, delta), env);
 }
 
+/** Số lượng của dòng nếu đổi sang ĐVT này: đang lẻ mà ĐVT mới chỉ bán số nguyên thì làm tròn xuống, tối thiểu 1 (cartLogic.ts:475 qtyForUnit). */
+export const qtyIn = (l: CartLine, unit: string): string => (isWholeQty(l.qty) ? l.qty : qtyForUnit(l.qty, l.units.find((u) => u.unit === unit)?.decimal));
 /** Đổi ĐVT của dòng, giữ số lượng đã gõ (cartLogic.ts setUnit). */
 export function setUnit(s: CartState, key: string, unit: string, env: Env): CartState {
   const cur = activeTab(s).lines.find((l) => l.key === key);
   if (!cur || cur.unit === unit || !cur.units.some((u) => u.unit === unit)) return s;
-  return editLines(s, env, (ls) => ls.map((l) => (l.key === key ? { ...l, unit } : l)));
+  return editLines(s, env, (ls) => ls.map((l) => (l.key === key ? { ...l, unit, qty: qtyIn(l, unit) } : l)));
 }
 
 export const removeLine = (s: CartState, key: string, env: Env): CartState => editLines(s, env, (ls) => ls.filter((l) => l.key !== key));

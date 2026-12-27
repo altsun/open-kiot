@@ -81,6 +81,32 @@ describe('L2-QR-GD mã QR của đơn', () => {
     expect([await kiem(h), await thu(h)]).toEqual([{ check: { state: 'closed', message: '', txn: null }, sale: null }, []]);
   });
 
+  // [2026-12-28 01:33 AM Johnny Chu - Chu Hoàng Anh] L2-QR-CHO
+  it('ngân hàng chậm: trả lời đang hỏi sau một giây, giao dịch CSDL đã đóng, chưa thu; có kết quả thì lần hỏi sau tự chốt, vẫn một lần gọi', async () => {
+    let tra = (_: Row): void => {}, goi = 0;
+    const cham = new Promise<Row>((ok) => { tra = ok; }), s = await ban();
+    go = registerBankGateway({ name: 'Ngân hàng chậm', list: () => { goi++; return cham as never; } });
+    const t0 = Date.now(), r = await Promise.all([kiem(s), xem(s)]);
+    expect([r[0]!.check.state, r[0]!.sale, r[1]!.state, Date.now() - t0 < 4000]).toEqual(['checking', null, 'checking', true]);
+    expect(await ma(ds())).toEqual([409, 'BANK_SLOW']);
+    expect(await pgq("SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND state LIKE 'idle in transaction%' AND now() - xact_start > interval '900 milliseconds'")).toEqual([{ n: 0 }]);
+    expect([goi, await thu(s)]).toEqual([2, []]); // một lần quét đơn, một lần xem danh sách
+    tra({ total: 1, rows: [gd({ number: 'FT5', description: s.sale_no })] });
+    expect((await kiem(s)).sale.sale_status).toBe('confirmed');
+    expect([goi, (await k.ok(ds())).rows.length, await thu(s)]).toEqual([2, 1, [{ m: 'QR', a: 100000, r: 'FT5' }]]);
+    await k.ok(ds()); // đã xem kết quả rồi thì bấm tìm lại là hỏi mới, không đưa danh sách cũ
+    expect(goi).toBe(3);
+  });
+  it('máy chủ khởi động lại giữa lúc đang hỏi: đơn vẫn chờ, chưa thu; hỏi lại từ đầu thì chốt được', async () => {
+    const s = await ban();
+    go = registerBankGateway({ name: 'Treo', list: () => new Promise(() => {}) });
+    expect((await kiem(s)).check.state).toBe('checking');
+    expect([(await k.ok(k.goi('tn', 'GET', `/kiot/ban-hang/${s.sale_id}`))).sale_status, await thu(s)]).toEqual(['awaiting_payment', []]);
+    sao = [gd({ number: 'FT6', description: s.sale_no })]; moi(); // bộ nhớ trống như tiến trình mới
+    expect((await kiem(s)).sale.sale_status).toBe('confirmed');
+    expect(await thu(s)).toEqual([{ m: 'QR', a: 100000, r: 'FT6' }]);
+  });
+
   it('phần còn nợ của đơn: có mã đúng số còn nợ, nhưng không tự nhận tiền', async () => {
     noi();
     await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/ban-hang', { sell_on_credit: true, reason: 'thử' }));
@@ -110,13 +136,21 @@ describe('L2-QR-GD giao dịch thanh toán', () => {
   it('tìm tiền qua nhiều trang; kết quả dùng chung 3 giây rồi hỏi lại; ngân hàng treo thì thôi chờ', async () => {
     noi(); sao = [...Array.from({ length: 150 }, (_, i) => gd({ id: String(i) })), gd({ id: 'x', description: 'HD77' })];
     const q = { tenantId: '1', branch: '', bin: '970415', account: '1', from: day(0), to: day(0) };
-    expect((await findTransfer(q, 'HD77', '100000', 1000))?.state).toBe('match');
-    await findTransfer(q, 'HD77', '100000', 3999);
+    expect(await findTransfer(q, 'HD77', '100000', 1000)).toMatchObject({ state: 'match' });
+    await findTransfer(q, 'HD77', '100000', 3500);
     expect(hoi.map((x) => x.page)).toEqual([0, 1]);
-    await findTransfer(q, 'HD77', '100000', 4000);
+    await findTransfer(q, 'HD77', '100000', 4500);
     expect(hoi).toHaveLength(4);
     go(); go = registerBankGateway({ name: 'Treo', list: () => new Promise(() => {}) });
     vi.useFakeTimers();
-    try { const cho = expect(findTransfer(q, 'HD77', '1')).rejects.toMatchObject({ details: { code: 'BANK_UNAVAILABLE' } }); await vi.advanceTimersByTimeAsync(8000); await cho; } finally { vi.useRealTimers(); }
+    try {
+      const cho = findTransfer(q, 'HD77', '1', 1000);
+      await vi.advanceTimersByTimeAsync(1000); expect(await cho).toBe('checking');
+      await vi.advanceTimersByTimeAsync(7000); await expect(findTransfer(q, 'HD77', '1', 9000)).rejects.toMatchObject({ details: { code: 'BANK_UNAVAILABLE' } });
+      // mỗi trang 6 giây, còn nhiều trang: dừng sau 15 giây
+      let trang = 0; go(); go = registerBankGateway({ name: 'Chậm', list: () => new Promise((ok) => { trang++; setTimeout(() => ok({ total: 5000, rows: Array.from({ length: 100 }, () => gd()) as never }), 6000); }) });
+      void findTransfer(q, 'HD77', '1', 1000); await vi.advanceTimersByTimeAsync(60_000);
+      expect(trang).toBe(3);
+    } finally { vi.useRealTimers(); }
   });
 });

@@ -1,0 +1,46 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-DONG-GIO",
+  "ref": "L1-DONG-GIO",
+  "target_branch": "main",
+  "base_sha": "2c07a490abb69810916fa01a88e86be76962601b",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hàng chưa khai thuế trong giỏ",
+      "status": "OK",
+      "ids": [
+        "retail.unsent-invoice-reminder",
+        "retail.counter-item",
+        "retail.e-invoice",
+        "retail.sale-return",
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:013c2f230b5b5214916b106b2f406bc138548f9f39643b59002ac4b207986bc9",
+      "at": "2026-12-27T19:23:28.254Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hàng chưa khai thuế trong giỏ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:23:28.254Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hàng chưa khai thuế trong giỏ",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:sales.pos-line-money",
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price"
+      ],
+      "result_digest": "sha256:a0e04063f2b921f3bb4875101ad4a5f0af6513aaf853656619a19dca9ef46280",
+      "at": "2026-12-27T19:23:28.254Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

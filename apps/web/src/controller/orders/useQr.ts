@@ -5,6 +5,7 @@
 //   Mỗi việc giữ một khoá cho tới khi máy chủ trả lời, nên bấm lại sau mất mạng không làm hai lần.
 import { useEffect, useRef, useState } from 'react';
 import { newId } from '../../model/http';
+import { useClockSkew } from '../useClock';
 import type { Cancelled, OrderDetail, OrdersApi, QrCode } from '../../model/orders/api';
 import type { Receipt } from '../../model/sale/api';
 import { QR_POLL_MS, confirmKey, isWaiting, secondsLeft } from '../../model/sale/qr';
@@ -16,7 +17,7 @@ export function useQr(api: OrdersApi, first: Receipt, on: QrEvents) {
   const [order, setOrder] = useState<Receipt>(first);
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<unknown>(null);
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now()), skew = useClockSkew(); // hạn mã là giờ máy chủ
   const [code, setCode] = useState<{ data: QrCode } | { error: unknown } | null>(null);
   /** Khách chuyển đúng mã mà sai số tiền: lời nhắc của máy chủ. */
   const [mismatch, setMismatch] = useState('');
@@ -48,7 +49,7 @@ export function useQr(api: OrdersApi, first: Receipt, on: QrEvents) {
       if (over.current || !auto.current) return;
       const c = await api.qrStatus(id);
       if (off) return;
-      setMismatch(c.state === 'mismatch' ? c.message : '');
+      if (c.state !== 'checking') setMismatch(c.state === 'mismatch' ? c.message : '');
       if (c.state !== 'match') return;
       const r = await api.qrCheck(id, newId()); // máy chủ đọc lại ngân hàng; gọi nhiều lần vẫn một khoản thu
       if (!off && r.sale) settle(r.sale);
@@ -74,7 +75,7 @@ export function useQr(api: OrdersApi, first: Receipt, on: QrEvents) {
   };
   const key = (what: 'renew' | 'cancel') => (keys.current[what] ??= newId());
   return {
-    order, busy, error, code, mismatch, left: secondsLeft(order.qr!.expires_at, now),
+    order, busy, error, code, mismatch, left: secondsLeft(order.qr!.expires_at, now + skew),
     confirm: (note: string) => run('confirm', () => api.qrConfirm(id, order.qr!.amount, note.trim(), confirmKey(id))),
     renew: () => run('renew', () => api.qrRenew(id, key('renew'))),
     cancel: () => run('cancel', () => api.cancel(id, key('cancel'))),
