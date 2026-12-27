@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:54 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — hợp đồng đọc đơn của quầy: kiot.sale.list (theo con trỏ), kiot.sale.get. Tiền là chuỗi thập phân.
+import type { DebtPart, PaidLine } from '../debt/api';
 import type { KeyedCall } from '../http';
 import type { Receipt } from '../sale/api';
 
@@ -10,7 +11,7 @@ export interface OrderRow { sale_id: string; sale_no: string; business_date: str
 export type OrderState = 'completed' | 'awaiting_payment' | 'cancelled';
 export const ORDER_STATES: readonly OrderState[] = ['completed', 'awaiting_payment', 'cancelled'];
 export const stateOf = (o: { sale_status: string }): OrderState => (o.sale_status === 'awaiting_payment' ? 'awaiting_payment' : o.sale_status === 'voided' ? 'cancelled' : 'completed')
-export interface OrderDetail extends Receipt { partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_by_name: string; created_at: string; void_reason: string }
+export interface OrderDetail extends Receipt, DebtPart { payments: (Receipt['payments'][number] & PaidLine)[]; partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_by_name: string; created_at: string; void_reason: string }
 /** Đơn vừa huỷ; refund_due = phần đã thu bằng hình thức khác, phải trả lại khách. */
 export type Cancelled = OrderDetail & { refund_due?: string }
 export interface OrderPage { rows: OrderRow[]; truncated: boolean }

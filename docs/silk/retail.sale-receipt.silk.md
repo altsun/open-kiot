@@ -7,7 +7,7 @@ keywords: [bill, in lại bill, phiếu bán hàng, biên lai, receipt, thuế t
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: fed4cb7b4e3b6858a9c8be1a3ee615b2e5a2b269
+commit: e303bb5dc97c2d2404c0b01e0d8fe87450033b62
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,10 @@ related: [retail.line-money, retail.sell-on-credit]
 <!-- sinh bằng silk.mjs new (việc L1-BILL); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 01:35 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đọc lại và ghim fed4cb7b4: R01, R03, R05 giữ nguyên: bill thêm dòng chờ chuyển khoản, tiêu đề đơn huỷ, tên người lập do máy chủ lưu -->
+
+<!-- [2026-12-27 04:42 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — đọc lại và ghim 2cc4e5616: bill thêm dòng Ghi chú lấy từ đơn đã lưu (R01); cách in nợ không đổi (R03) -->
+
+<!-- [2026-12-27 05:06 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim e043d189c: bill chính bỏ dòng bill Z (0đ), thêm phiếu bill Z, vẫn dựng từ đơn đã lưu (R01); phần tiền trả của R03 không đổi. -->
 
 # Silk — Bill bán hàng in từ đơn đã lưu
 
@@ -49,6 +53,8 @@ Bill in lúc bán và in lại sau này cùng một nội dung, lấy từ số 
 | R03 | positive | `apps/web/test/bill.test.ts` | đơn đổi hàng: tiền hàng trả đối trừ là một dòng, đối trừ hết thì không ghi chưa thanh toán |
 | R04 | negative | `apps/web/test/bill.test.ts` | số điện thoại khách chỉ hiện 4 số cuối; khách lẻ không có dòng khách |
 | R05 | negative | `apps/web/e2e/don-hang.e2e.ts` | người khác in lại: không ghi tên thu ngân thay người bán; đơn không có thì báo không tìm thấy |
+| R01 | positive | `apps/web/test/extras.test.ts` | L1-BAN2 bill in ghi chú khi có, không có thì không để dòng trống |
+| R01 | positive | `apps/web/test/bill-z.test.ts` | đơn có hàng bill Z ra hai phiếu: bill chính không còn dòng quà và không tính giá quà vào giảm giá; phiếu Z không có tiền |
 
 ## Nguồn
 

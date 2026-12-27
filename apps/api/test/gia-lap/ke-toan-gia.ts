@@ -5,6 +5,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { canonicalJson } from '@bizcity/platform/core/sync-wire'; // cột jsonb đổi thứ tự khoá: so nội dung, không so chuỗi
+import { FakeMoneyLedger, type MoneyDoc } from './so-tien-gia.js';
 
 /** Kịch bản cho MỘT lần gọi. `*-sau` = đã ghi chứng từ rồi mới hỏng; `*-truoc` = hỏng khi chưa ghi. */
 export type Fault = 'ok' | 'chet-truoc' | 'chet-sau' | '500-truoc' | '500-sau' | '409' | '429' | '401' | 'cut' | 'thieu-dong' | 'cham' | 'cho-duyet';
@@ -18,6 +19,8 @@ export class FakeKetoan {
   /** Các nội dung khác nhau đã nhận theo docKey@version. */
   readonly bodies = new Map<string, Set<string>>();
   readonly keys = new Set<string>();
+  /** Tiền đã ghi, theo luật một lần thu ghi một lần. */
+  readonly money = new FakeMoneyLedger((k) => { const s = this.docs.get(k)?.status; return s !== undefined && s !== 'cancelled'; }); // chờ duyệt huỷ hay chờ duyệt bản mới thì bút toán cũ vẫn còn
   faults: Fault[] = [];
   /** Hỏng của riêng lời gọi huỷ. */
   cancelFaults: Fault[] = [];
@@ -37,6 +40,12 @@ export class FakeKetoan {
     return { arrived: seen, release };
   }
   batchSizes: number[] = [];
+  /** Danh mục theo đường dẫn; thiếu quyền thì đặt `denied`. */
+  lists: Record<string, Record<string, unknown>[]> = {};
+  denied = '';
+  /** Xác nhận đã nhận tiền theo docKey (cửa receipt-confirmations chỉ trả phiếu CÓ xác nhận). */
+  confirmations = new Map<string, { confirmedBy: string; confirmedAt: string; valid: boolean }>();
+  asked: string[][] = [];
   /** docKey mà gặp trong lô thì cả lô bị 400 (khuôn sai). */
   poison = new Set<string>();
   tenant = 'gia';
@@ -52,17 +61,20 @@ export class FakeKetoan {
     return this;
   }
   stop(): Promise<void> { this.server.closeAllConnections(); return new Promise((r) => { this.server.close(() => r()); }); }
-  reset(): void { this.faults = []; this.cancelFaults = []; this.cancels = []; this.approval = false; this.posts = 0; this.batchSizes = []; this.poison.clear(); this.unknownBranch = ''; this.tenant = 'gia'; }
+  reset(): void { this.faults = []; this.cancelFaults = []; this.cancels = []; this.approval = false; this.posts = 0; this.batchSizes = []; this.poison.clear(); this.unknownBranch = ''; this.tenant = 'gia'; this.denied = ''; this.asked = []; }
 
   private store(d: Doc, pending: boolean): { docKey: string; version: number; status: string; error?: object } {
     const id = `${d.docKey}@${d.version}`, old = this.docs.get(d.docKey);
     (this.bodies.get(id) ?? this.bodies.set(id, new Set()).get(id)!).add(canonicalJson(d));
-    if (old && old.version === d.version) return { docKey: d.docKey, version: d.version, status: 'unchanged' };
+    if (old && old.version === d.version) { // cùng phiên bản khác nội dung ⇒ từ chối (document.service.ts:507-516)
+      return this.bodies.get(id)!.size > 1 ? { docKey: d.docKey, version: d.version, status: 'error', error: { code: 'CONFLICT', message: 'IN-BIZ-005' } } : { docKey: d.docKey, version: d.version, status: 'unchanged' };
+    }
     if (old && old.version > d.version) return { docKey: d.docKey, version: d.version, status: 'error', error: { code: 'CONFLICT', message: 'phiên bản cũ' } };
-    const status = pending ? 'pending' : 'posted';
+    const hold = pending ? '' : this.money.post(d as unknown as MoneyDoc);
+    const status = pending || hold ? 'pending' : 'posted';
     this.docs.set(d.docKey, { version: d.version, status, type: d.docType, docNo: d.docNo, date: d.docDate, total: d.totals.total });
     this.created.set(id, (this.created.get(id) ?? 0) + 1);
-    return { docKey: d.docKey, version: d.version, status };
+    return { docKey: d.docKey, version: d.version, status, ...(hold ? { error: { code: hold, message: `Mã khoản thu đang ở chứng từ khác (${hold})` } } : {}) };
   }
 
   private cancel(docKey: string): { requested: boolean; reversed: number; cancelled?: boolean } | null {
@@ -82,6 +94,13 @@ export class FakeKetoan {
     for await (const c of q) chunks.push(c as Buffer);
     const u = new URL(q.url ?? '/', 'http://x');
     if (u.pathname === '/api/v1/tenant') return send(200, { data: { code: this.tenant, name: 'Kế toán giả' } });
+    if (q.method === 'GET' && this.denied && u.pathname === this.denied) return send(403, { error: { code: 'FORBIDDEN', message: 'Khoá thiếu quyền' } });
+    if (q.method === 'GET' && !u.pathname.startsWith('/api/v1/documents')) return send(200, { data: this.lists[u.pathname] ?? [] });
+    if (u.pathname.endsWith('/receipt-confirmations')) {
+      const keys = (u.searchParams.get('docKeys') ?? '').split(',').filter(Boolean);
+      this.asked.push(keys);
+      return send(200, { data: keys.flatMap((docKey) => (this.confirmations.has(docKey) ? [{ docKey, amount: 0, ...this.confirmations.get(docKey) }] : [])) });
+    }
     if (q.method === 'GET' && u.searchParams.has('sourceSystem')) {
       const size = Number(u.searchParams.get('pageSize')), page = Number(u.searchParams.get('page')), day = u.searchParams.get('from');
       const rows = [...this.docs].filter(([, r]) => r.date === day).map(([docKey, r]) => ({ docKey, docNo: r.docNo, status: r.status, total: r.total, version: r.version }));

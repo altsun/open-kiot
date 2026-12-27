@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-BILLZ",
+  "ref": "L1-BILLZ",
+  "target_branch": "main",
+  "base_sha": "b5c1515d0a13dc12fddbe92a82b2ad19c687116e",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "bill Z phiếu hàng tặng in cùng lượt với bill chính, combo giá cố định trên bill",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:03:31.539Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "bill Z phiếu hàng tặng in cùng lượt với bill chính, combo giá cố định trên bill",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:03:31.539Z"
+    },
+    {
+      "op": "library.search",
+      "query": "bill Z phiếu hàng tặng in cùng lượt với bill chính, combo giá cố định trên bill",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:03:31.539Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

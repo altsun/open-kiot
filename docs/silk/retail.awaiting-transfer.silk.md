@@ -7,7 +7,7 @@ keywords: [QR, chuyển khoản, chờ tiền, awaiting payment, huỷ đơn, ca
 version: 0.2.2
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f7bf8a830c5671e930e0938b98866d7e3e65d584
+commit: f4e441030314dffe8f6b209401c084bf5b2a8b9c
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -24,6 +24,10 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L1-QR — đọc lại và ghim 0500c9a41: R06 chỉ thêm quyền chuyển kho, R07 chỉ thêm tên người lập đơn -->
 
 <!-- [2026-12-27 12:49 PM Johnny Chu - Chu Hoàng Anh] L1-QR — đọc lại và ghim a3a86967b: R06 không đổi, authz chỉ thêm quyền khác -->
+
+<!-- [2026-12-27 04:42 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — đọc lại và ghim 2cc4e5616: chỉ dời dòng, không đổi luật -->
+
+<!-- [2026-12-27 05:05 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim fd2f5c076: loadDocument thêm nhánh phiếu thu nợ (#136), đường phiếu bán và phiếu thu QR của R08 không đổi. -->
 
 # Silk — Đơn chờ tiền chuyển khoản và huỷ đơn chờ
 
