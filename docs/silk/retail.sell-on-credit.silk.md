@@ -4,10 +4,10 @@ id: retail.sell-on-credit
 title: Thu tiền và bán ghi nợ tại quầy
 intent: Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ ghi nợ khi cửa hàng cho phép và biết ai nợ; mỗi khoản thu có một mã cố định để Kế toán không ghi tiền hai lần. Quầy thu nợ theo từng đơn; số dư công nợ thuộc Kế toán.
 keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu, collectionId, sell on credit, POS]
-version: 0.5.0
+version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 6a5d59b62b4e0fe9f83ad18649d05003b8179a49
+commit: 0bf48c6bf651564b17bfd0160830bd80dd3d1141
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -41,6 +41,7 @@ Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ g
 | R06 | Còn nợ của đơn bằng nợ lúc bán trừ các phiếu thu đã chia vào đơn; số lúc bán không đổi; đơn chờ tiền và đơn huỷ không thu nợ được; hai lần thu cùng lúc phải lần lượt | `apps/api/src/ban-hang/cong-no.ts#debtOrders` |
 | R07 | Khoản đã thu (tiền của đơn, phiếu thu nợ) đổi hoặc chia hình thức được, tổng đúng bằng số đã thu; dòng gốc và phần chia về đơn không đổi, mỗi lần sửa một nhật ký, bộ mới nhất có hiệu lực; khoản ngân hàng báo có và đơn huỷ không sửa được | `packages/retail-kernel/src/payment-fix.ts#checkPaymentFix` · `apps/api/src/actions/sua-hinh-thuc.ts#paymentFixAction` · `db/migrations/0222_kiot_sua_hinh_thuc.sql` |
 | R08 | Mỗi phiếu thu nợ sang Kế toán là một chứng từ thu, đúng một lần, tới sau mọi đơn nó trừ. Khoản nợ không nằm ở sổ thì phiếu không gửi: không đơn nào ở sổ thì giữ, có đơn ở đơn không thì chặn chờ người, không gửi thiếu | `apps/api/src/ke-toan/su-kien.ts#onDebtCollected` · `apps/api/src/ke-toan/nap-chung-tu.ts#debtReceipt` |
+| R09 | Khoản đã thu đổi hoặc chia hình thức thì Kế toán theo: đơn là phiên bản kế tiếp của cùng phiếu; phiếu thu thì phần đầu là phiên bản kế tiếp giữ mã gốc, mỗi phần sau là phiếu riêng mã `:s<n>` gửi sau phần đầu, phần không còn thì báo huỷ. Tổng tiền ở sổ luôn bằng số đã thu | `apps/api/src/ke-toan/doi-hinh-thuc.ts#receiptChanged` · `apps/api/src/ke-toan/ban-ke-tiep.ts#contentChanged` |
 
 ## Đối chiếu với sợi của open-ketoan (declared: chưa có trong thư viện ở bản này, đọc thẳng nguồn)
 
@@ -52,7 +53,7 @@ Mã khoản thu (R04) đối chiếu với `cash.one-collection-one-entry` 0.1.0
 |---|---|
 | R01 mã do bên nhận tiền cấp, duy nhất theo (đơn vị, mã, chiều) | Khớp cả hai chiều: Kiot là bên nhận tiền, mã `kiot:<ULID đơn>:<n>`; chiều hoàn `kiot:<ULID phiếu trả>:1` (`retail.sale-return` R08) |
 | R02 phiếu thu đến sau chứng từ đã ghi tiền thì giữ chờ | Việc của bên ghi sổ; Kiot gửi khoản thu lúc bán trong phiếu bán, khoản thu nợ là phiếu riêng có mã riêng (R08) |
-| R03 cùng mã khác số tiền thì giữ chờ | Không xảy ra từ phía Kiot: dòng thu chỉ thêm, sửa bị CSDL từ chối |
+| R03 cùng mã khác số tiền thì giữ chờ | Không xảy ra từ phía Kiot: dòng thu chỉ thêm; đổi hình thức thì gửi phiên bản kế tiếp của chính chứng từ đang giữ mã (R09) |
 | R04 thiếu mã thì chỉ nhắc nghi trùng | Không cần: đơn Kiot luôn có mã |
 
 Số dư và đối trừ công nợ của khách: `accounting.debt-reconciliation` của open-ketoan. Kiot không giữ sổ công nợ thứ hai: chỉ ghi phiếu thu tại quầy và phần chia về đơn. Module `pos` chặn thu theo số dư 131; Kiot chạy một mình không có số đó nên chặn theo tổng còn nợ của các đơn, và chưa biết lần kế toán tự thu.
@@ -72,8 +73,9 @@ Số dư và đối trừ công nợ của khách: `accounting.debt-reconciliati
 
 ## Lịch sử
 
-- 2026-12-27: 0.4.0, thêm R07 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `908e5a365`.
+- 2026-12-27: 0.6.0, thêm R09 (P4-3HT), đọc theo `hoanganh8389/open-ketoan@11cc2b1e0:packages/kernel/src/modules/intake/collection.ts:57-98`.
 - 2026-12-27: 0.5.0, thêm R08 (P4-3TN; R07 và 0.4.0 là của L2-HTT), đối chứng `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/debt.ts:114-156`.
+- 2026-12-27: 0.4.0, thêm R07 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `908e5a365`.
 - 2026-12-27: 0.3.0, thêm R05–R06 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `57569f14b`.
 - 2026-12-27: đọc lại ở 0.2.1 sau khi nguồn đổi (`ghi.ts` thêm tên người lập); luật không đổi. Ghim lại `3eaf2afb7`.
 - 2026-12-27: 0.2.1, ghi hai khác biệt đã biết (L2-HUY); luật R01–R04 không đổi. Ghim lại `9483c1c8a`.
@@ -108,6 +110,11 @@ Số dư và đối trừ công nợ của khách: `accounting.debt-reconciliati
 | R08 | negative | `apps/api/test/ke-toan-thu-no.test.ts` | một lần thu trừ vào đơn có ở Kế toán và đơn không có: chặn chờ người, không gửi thiếu; gửi lại cũng không lọt |
 | R08 | negative | `apps/api/test/ke-toan-thu-no.test.ts` | bán nợ trước khi nối Kế toán: thu nợ sau đó giữ lại, vì khoản nợ không nằm ở sổ đó |
 | R08 | negative | `apps/api/test/ke-toan-thu-no.test.ts` | đơn đang bị giữ: quầy được ghi sổ trở lại rồi mới thu nợ thì phiếu thu vẫn giữ theo đơn |
+| R09 | positive | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | đơn đã ghi sổ: chia rồi đổi lại ⇒ mỗi lần một phiên bản kế tiếp của cùng phiếu, phần đầu giữ mã gốc; sự kiện lặp không thêm bản |
+| R09 | positive | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | phiếu thu nợ đã ghi sổ: phần đầu là bản kế tiếp của phiếu gốc, phần sau là phiếu riêng gửi sau; chia về đơn nối tiếp; đối soát khớp |
+| R09 | positive | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | tiền QR thu ngân tự xác nhận: đổi thành tiền mặt và chuyển khoản, phiếu bán không đổi |
+| R09 | negative | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | lời báo huỷ phần sau chưa có trả lời mà lại chia lần nữa: chờ người, không gửi đè; huỷ xong gửi lại thì đủ tiền |
+| R09 | negative | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | phiếu gốc đang bị giữ thì phần sau cũng giữ; quầy đã trả quyền ghi sổ thì bản ở Kế toán giữ nguyên |
 
 ## Nguồn
 
