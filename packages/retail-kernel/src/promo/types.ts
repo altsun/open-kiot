@@ -1,14 +1,18 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer kernel
 // [2026-12-27 12:29 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuôn chương trình khuyến mại của Kiot. Luật lấy theo open-pos react/packages/pos-core/src/promo (engine, selection, apply); bỏ các định dạng luật cũ của PHP.
-//   Tiền, giá, số lượng là chuỗi thập phân; mã hàng so nguyên văn. Chưa port: giá theo lô (loại 4), lọc HSD, hạng VIP (loại 7) — Kiot chưa có lô và hạng.
+//   Tiền, giá, số lượng là chuỗi thập phân; mã hàng so nguyên văn. Lọc lô / HSD ở lots.ts. Chưa port: hạng VIP (loại 7).
+
+import type { LineLot, LotFilter } from './lots.js';
 
 export type PromoKind = 'fixed_price' | 'percent' | 'mixed' | 'buy_get' | 'order_gift' | 'cheapest_free' | 'pool_combo' | 'bundle_combo' | 'voucher';
 
 /** Mã + ĐVT của luật; không nêu ĐVT ⇒ ĐVT mặc định của mặt hàng. */
 export interface UnitRef { sku: string; unit?: string }
-export interface FixedPriceRule extends UnitRef { type: 'fixed_price'; price: string; minQty?: number }
-export interface PercentRule extends UnitRef {
+/** Luật theo lô / hạn dùng: chỉ phần hàng thuộc lô khớp được đếm và được giảm. */
+export interface LotRule { lots?: LotFilter }
+export interface FixedPriceRule extends UnitRef, LotRule { type: 'fixed_price'; price: string; minQty?: number }
+export interface PercentRule extends UnitRef, LotRule {
   type: 'percent';
   pct?: string;
   /** Giảm tiền cố định cho mỗi ĐVT của luật; có thì thay cho `pct`. */
@@ -20,8 +24,8 @@ export interface PercentRule extends UnitRef {
 }
 export interface BuyRef extends UnitRef { qty: string }
 export interface GiftRef extends UnitRef { qty: number }
-export interface BuyGetRule { type: 'buy_get'; buy: readonly BuyRef[]; gifts: readonly GiftRef[] }
-export interface OrderGiftRule { type: 'order_gift'; gifts: readonly GiftRef[] }
+export interface BuyGetRule extends LotRule { type: 'buy_get'; buy: readonly BuyRef[]; gifts: readonly GiftRef[] }
+export interface OrderGiftRule extends LotRule { type: 'order_gift'; gifts: readonly GiftRef[] }
 export interface CheapestFreeRule { type: 'cheapest_free'; skus: readonly string[]; required: number; giftQty: number }
 export interface PoolComboRule { type: 'pool_combo'; skus: readonly string[]; tiers: readonly { minQty: number; pct: string }[]; comboPct?: string; minDistinct?: number }
 // [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — một bộ = các mã + số lượng + giá trọn bộ (gồm VAT); một chương trình có nhiều bộ, xét theo thứ tự khai
@@ -46,7 +50,7 @@ export interface PromoProgram {
   branches: readonly string[];
   allowStack: boolean;
   schedule?: { weekdays?: readonly number[]; timeStart?: string; timeEnd?: string };
-  conditions?: { minOrderTotal?: string; orderTypes?: readonly string[]; birthday?: 'day' | 'week' | 'month' };
+  conditions?: { minOrderTotal?: string; orderTypes?: readonly string[]; /** Mã kênh bán, loại kênh; trống = mọi kênh. */ channels?: readonly string[]; channelKinds?: readonly string[]; birthday?: 'day' | 'week' | 'month' };
   /** Giỏ phải có ít nhất một mã trong đây (trống = không xét). */
   scopeSkus?: readonly string[];
   /** Kho quà chung giữa các chương trình cùng khoá. Quà theo tổng đơn mặc định dùng chung. */
@@ -66,6 +70,8 @@ export interface PromoLine {
   qty: string;
   /** Dòng giảm tay / quà tay: vẫn tính vào tổng đơn nhưng không nhận khuyến mại. */
   excluded?: boolean;
+  /** Lô dự kiến xuất của dòng; không có thì dòng không hưởng luật theo lô. */
+  lots?: readonly LineLot[];
 }
 
 export interface PromoLookups {
@@ -86,6 +92,8 @@ export interface PromoInput {
   now: { ms: number; weekday: number; time: string; date: string };
   branch: string;
   orderType?: string;
+  /** Kênh bán của đơn. */
+  channel?: { code: string; kind: string };
   customer?: { code: string; birthday?: string | null };
   lines: readonly PromoLine[];
   /** Khoá các dòng khuyến mại đang chọn. */
@@ -139,6 +147,8 @@ export interface PromoOutcome {
   couponErrors: Record<string, CouponError>;
   lineDiscounts: Record<string, LineDiscount>;
   gifts: PromoGift[];
+  /** Số lượng (ĐVT nhỏ nhất) của dòng được giảm theo lô; dòng giảm thường không có ở đây. */
+  lotParts?: { programId: string; lineKey: string; qtyBase: string }[];
   /** Bộ combo đã áp: dòng góp hàng, số lượng thuộc bộ (ĐVT nhỏ nhất), tiền giảm chia vào dòng. */
   bundles: { programId: string; code: string; name: string; times: number; discount: string; parts: { lineKey: string; qtyBase: string; amount: string }[] }[];
   /** Vì sao bộ combo chưa thành ("Thiếu 0,02 kg … để thành bộ …"). */
