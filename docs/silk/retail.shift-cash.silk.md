@@ -4,10 +4,10 @@ id: retail.shift-cash
 title: Ca bán theo quầy và đếm két
 intent: Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phải có tính từ đơn trong ca, chênh lệch ghi vào biên bản; cửa hàng có thể bắt buộc mở ca trước khi bán.
 keywords: [ca-ban, shift, dem-ket, cash-count, pos]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e80aa793b21804ba9c4d8ac148b7f27ab84e151b
+commit: 57569f14b874fcb84edd6d1f74a7eeb95444cc8e
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -41,9 +41,11 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 | R05 | Cửa hàng bật bắt buộc mở ca thì quầy chưa mở ca không bán được (409 SHIFT_REQUIRED); mặc định tắt là ca theo ngày | `apps/api/src/actions/ca.ts#requireShift` · `apps/api/src/ban-hang/lap-don.ts#confirmSale` |
 | R06 | Phần khách nợ của đơn trong ca không vào két và không vào hình thức thu nào; ca hiện riêng tổng ghi nợ và số đơn ghi nợ | `packages/retail-kernel/src/shift.ts#shiftNumbers` · `apps/api/src/actions/ca.ts#caCurrentAction` |
 | R07 | Đơn chờ tiền QR không vào số liệu ca, kể cả phần đã thu; còn đơn chờ thì chốt ca bị chặn (409 SHIFT_BLOCKED), chốt bất chấp phải ghi lý do và biên bản ghi rõ; đơn đổi trạng thái sau khi chốt không sửa biên bản | `packages/retail-kernel/src/shift.ts#shiftNumbers` · `apps/api/src/actions/ca.ts#caCloseAction` |
+| R08 | Tiền mặt thu nợ cũ trong ca cộng vào két phải có nhưng không phải doanh thu; ca hiện riêng thu nợ theo hình thức | `packages/retail-kernel/src/shift.ts#shiftNumbers` · `apps/api/src/actions/ca.ts#caCurrentAction` |
 
 ## Lịch sử
 
+- 2026-12-27: 0.4.0, thêm R08 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `57569f14b`.
 - 2026-12-27: đọc lại ở 0.3.0 sau khi nguồn đổi (`lap-don.ts` thêm tên người lập); luật không đổi. Ghim lại `3eaf2afb7`.
 - 2026-12-27: 0.3.0, thêm R07 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `9483c1c8a`; đã đọc lại R01–R06, R05 trỏ sang `lap-don.ts` nơi mã đang nằm.
 - 2026-12-27: 0.2.0, thêm R06 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81; không tính là bằng chứng native (UIU-05b). Ghim lại `449e96c31`.
@@ -52,6 +54,7 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 
 - gh:H-Joyy — làm ra R06 trong hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81
 - gh:H-Joyy — làm ra R07 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
+- gh:H-Joyy — làm ra R08 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
 
 ## Kiểm chứng
 

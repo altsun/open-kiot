@@ -4,10 +4,10 @@ id: retail.sell-on-credit
 title: Thu tiền và bán ghi nợ tại quầy
 intent: Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ ghi nợ khi cửa hàng cho phép và biết ai nợ; mỗi khoản thu có một mã cố định để Kế toán không ghi tiền hai lần. Số dư và thu nợ thuộc Kế toán.
 keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu, collectionId, sell on credit, POS]
-version: 0.2.1
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e80aa793b21804ba9c4d8ac148b7f27ab84e151b
+commit: 57569f14b874fcb84edd6d1f74a7eeb95444cc8e
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -37,6 +37,8 @@ Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ g
 | R02 | Cửa hàng bật mới bán ghi nợ được, mặc định tắt (DEBT_OFF); đã bật thì người có quyền bán là đủ, không cần quyền riêng | `apps/api/src/ban-hang/khach-va-quyen.ts#buyerOf` · `apps/api/src/actions/cai-dat-ban.ts#saleRuleSetAction` |
 | R03 | Đơn có nợ phải biết ai nợ: đủ tên và SĐT, khách lẻ nhập tên + SĐT thì mã khách là SĐT, mã khách phải có trong danh mục khách | `packages/retail-kernel/src/quote.ts#resolveBuyer` |
 | R04 | Mỗi khoản thu của đơn có mã do Kiot cấp, duy nhất theo doanh nghiệp, không đổi qua các version chứng từ; dòng thu chỉ thêm, không sửa | `apps/api/src/ban-hang/ghi.ts#collectionIds` · `db/migrations/0209_kiot_ma_khoan_thu.sql` |
+| R05 | Thu nợ tại quầy trừ vào đơn cũ trước, hoặc chỉ một đơn khi thu ngân chọn; tổng thu không vượt phần còn nợ; chỉ tiền mặt, chuyển khoản, thẻ, mỗi hình thức một phiếu thu | `packages/retail-kernel/src/collect-debt.ts#collectDebt` · `apps/api/src/actions/thu-no.ts#debtCollectAction` |
+| R06 | Còn nợ của đơn bằng nợ lúc bán trừ các phiếu thu đã chia vào đơn; số lúc bán không đổi; đơn chờ tiền và đơn huỷ không thu nợ được; hai lần thu cùng lúc phải lần lượt | `apps/api/src/ban-hang/cong-no.ts#debtOrders` |
 
 ## Đối chiếu với sợi của open-ketoan (declared: chưa có trong thư viện ở bản này, đọc thẳng nguồn)
 
@@ -63,9 +65,11 @@ Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliatio
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81
+- gh:H-Joyy — làm ra R05–R06 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
 
 ## Lịch sử
 
+- 2026-12-27: 0.3.0, thêm R05–R06 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `57569f14b`.
 - 2026-12-27: đọc lại ở 0.2.1 sau khi nguồn đổi (`ghi.ts` thêm tên người lập); luật không đổi. Ghim lại `3eaf2afb7`.
 - 2026-12-27: 0.2.1, ghi hai khác biệt đã biết (L2-HUY); luật R01–R04 không đổi. Ghim lại `9483c1c8a`.
 - 2026-12-27: 0.2.0, R01 thêm phần đối trừ của đổi hàng (L2-DH, `retail.sale-return` R07); mã khoản tiền có cả chiều hoàn.
@@ -95,3 +99,6 @@ Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliatio
 - `apps/api/src/actions/cai-dat-ban.ts`
 - `apps/api/src/ban-hang/ghi.ts`
 - `db/migrations/0209_kiot_ma_khoan_thu.sql`
+- `packages/retail-kernel/src/collect-debt.ts`
+- `apps/api/src/actions/thu-no.ts`
+- `apps/api/src/ban-hang/cong-no.ts`
