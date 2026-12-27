@@ -35,18 +35,18 @@ export const quoteIn = z.object({ quay: z.string().regex(/^[A-Z0-9_.-]{1,20}$/),
   redeem: redeemIn.optional(),
   // [2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — mã voucher của cửa hàng / của hãng khách dùng ở đơn này
   vouchers: vouchersIn.optional(),
-  partner_code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/).optional(), partner_phone: z.string().max(30).optional() });
+  partner_code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/).optional(), partner_phone: z.string().max(30).optional(), partner_name: z.string().max(200).optional(),
+  /** Nguồn bán theo mã, không gửi ⇒ Gần shop; chương trình theo kênh bán xét theo nguồn này. */
+  source: z.string().max(100).optional() });
 const payIn = z.object({ method: z.string().max(32), amount: DEC, tendered: DEC.optional(), reference: z.string().max(120).optional() });
 export const confirmIn = quoteIn.extend({
   // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — bán ghi nợ: Σ payments + debt = tổng; nợ hết thì payments rỗng
   payments: z.array(payIn).max(10),
   debt: DEC.optional(),
-  partner_name: z.string().max(200).optional(),
   /** true: phần QR chưa thấy tiền về ⇒ đơn chờ chuyển khoản (giữ hàng, chưa ghi thu phần QR). Không gửi: thu ngân đã thấy tiền mới bấm bán. */
   qr_wait: z.boolean().optional(),
   // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — ghi chú hoá đơn (đầu cuối bỏ khoảng trắng); nguồn bán theo mã, không gửi ⇒ Gần shop
   note: z.string().trim().max(1000).optional(),
-  source: z.string().max(100).optional(),
   /** Tổng màn hình đang hiện; lệch tổng máy chủ ⇒ PRICE_CHANGED, thu ngân báo giá lại. */
   expected_total: DEC.optional(),
 });
