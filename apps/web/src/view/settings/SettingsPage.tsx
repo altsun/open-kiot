@@ -19,8 +19,8 @@ import { ShopInfoSection } from './ShopInfoSection';
 
 export interface SectionProps { call: KeyedCall; quay: string; canEdit: boolean; t: ShellT; f: Fmt }
 const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>, open?: boolean])[] = [
-  ['cua-hang', 'si_title', ShopInfoSection],
   ['ma-phieu', 'dc_title', DocCodeSection],
+  ['cua-hang', 'si_title', ShopInfoSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
   ['nhat-ky', 'ac_title', ActivitySection, true], // ai đứng quầy cũng xem được số của chi nhánh mình

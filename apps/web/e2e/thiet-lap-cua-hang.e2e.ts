@@ -40,7 +40,7 @@ test('lưu thông tin chung và riêng chi nhánh: bill xem trước và bill in
   await save.click();
   await expect(page.getByText('Đã lưu.')).toBeVisible();
 
-  await page.goto('/#/');
+  await page.goto('/#/ban-hang');
   await scan(page, HANG.ao.barcode);
   await page.keyboard.press('F7');
   await confirm(page).click();
@@ -63,7 +63,7 @@ test('logo không tải được thì bill vẫn in, không có ảnh; người 
   await page.goto('/#/thiet-lap/cua-hang');
   await expect(page.getByLabel('Tên cửa hàng', { exact: true })).toHaveAttribute('readonly', '');
   await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toHaveCount(0);
-  await page.goto('/#/');
+  await page.goto('/#/ban-hang');
   await scan(page, HANG.ao.barcode);
   await page.keyboard.press('F7');
   await confirm(page).click();
