@@ -99,7 +99,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
+      "commit": "7c56cf3c4a8d13b50ed526e78297f031b18d0b37",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -175,14 +175,14 @@
         "hoá đơn thuế",
         "tồn thuế"
       ],
-      "version": "0.4.0",
+      "version": "0.5.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f82844c21edca40e24394ec37f486695f0b46ce5",
+      "commit": "7c56cf3c4a8d13b50ed526e78297f031b18d0b37",
       "path": "docs/silk/retail.bill-z.silk.md",
       "relations": {
         "requires": [],
@@ -388,7 +388,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
+      "commit": "7c56cf3c4a8d13b50ed526e78297f031b18d0b37",
       "path": "docs/silk/retail.counter-item.silk.md",
       "relations": {
         "requires": [],
@@ -428,7 +428,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
+      "commit": "7c56cf3c4a8d13b50ed526e78297f031b18d0b37",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -842,7 +842,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
+      "commit": "7c56cf3c4a8d13b50ed526e78297f031b18d0b37",
       "path": "docs/silk/retail.return-approval.silk.md",
       "relations": {
         "requires": [],
@@ -1472,7 +1472,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
+      "commit": "7c56cf3c4a8d13b50ed526e78297f031b18d0b37",
       "path": "docs/silk/retail.stock-report.silk.md",
       "relations": {
         "requires": [],
