@@ -62,6 +62,7 @@ Mỗi cửa hàng gửi ảnh mã QR đang dùng, ảnh phiếu bán, người l
 | R04 | negative | `apps/api/test/cau-hinh-qr.test.ts` | duyệt: yêu cầu gửi lại phải có ghi chú; bản đang xem đã cũ thì phải tải lại; thu ngân không duyệt được |
 | R05 | positive | `apps/api/test/cau-hinh-qr.test.ts` | tổng hợp: có cả cửa hàng chưa gửi, nhóm theo tình trạng; dữ liệu cũ thiếu ảnh thì không đồng ý được |
 | R05 | negative | `apps/api/test/cau-hinh-qr.test.ts` | phạm vi: chi nhánh khác, đơn vị khác không xem, không gửi, không duyệt, không tải ảnh được |
+| R03 | positive | `apps/api/test/cau-hinh-qr.test.ts` | sáu máy cùng gửi lần đầu: một cấu hình, đủ sáu lần gửi, ảnh đang dùng là của bản sau |
 
 ## Nguồn
 

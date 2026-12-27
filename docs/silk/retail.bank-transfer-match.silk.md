@@ -37,6 +37,13 @@ Khách quét mã VietQR có sẵn số tiền và mã phiếu; máy đọc giao 
 | R05 | Chỉ tài khoản đã được duyệt mới tạo mã; thiếu thì nêu việc phải làm | `apps/api/src/qr/actions-tien.ts#saleQrCodeAction` |
 | R06 | Mỗi tài khoản hỏi ngân hàng nhiều nhất một lần trong 3 giây, các quầy dùng chung kết quả; ngân hàng không trả lời thì thôi chờ, báo lỗi không lộ chi tiết | `apps/api/src/qr/cong.ts#findTransfer` · `apps/api/src/qr/cong.ts#listTxns` |
 
+## Khác biệt đã biết
+
+<!-- [2026-12-27 11:09 PM Johnny Chu - Chu Hoàng Anh] L2-QR-GD -->
+- Chưa nối ngân hàng thật nào: test và E2E dùng cổng giả lập. Gắn cổng thật qua `registerBankGateway`.
+- POS dựng ảnh mã ở máy chủ của cổng; Kiot vẽ mã ngay trên máy quầy từ chuỗi EMVCo.
+- POS chỉ nhận mã liền một khối; Kiot nhận cả khi ngân hàng giữ hoặc đổi dấu gạch của mã phiếu.
+
 ## Ghi công
 
 - gh:Thuy2k, gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
@@ -44,6 +51,21 @@ Khách quét mã VietQR có sẵn số tiền và mã phiếu; máy đọc giao 
 ## Lịch sử
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `packages/retail-kernel/test/vietqr.test.ts` | đúng tài khoản, số tiền, nội dung và mã kiểm; phần lẻ .00 vẫn là đồng chẵn |
+| R01 | negative | `packages/retail-kernel/test/vietqr.test.ts` | số tiền có xu, bằng 0, tài khoản sai thì không dựng mã |
+| R02 | positive | `packages/retail-kernel/test/vietqr.test.ts` | mã phải đứng riêng, đúng số tiền; sai tiền thì báo; đúng cả hai luôn thắng dù đứng sau |
+| R02 | negative | `packages/retail-kernel/test/vietqr.test.ts` | khoản ghi nợ, giao dịch lỗi, số tiền không đọc được thì bỏ qua |
+| R03 | positive | `apps/api/test/qr-giao-dich.test.ts` | ngân hàng báo có đúng mã đúng tiền: máy tự chốt đơn một lần, ghi mã giao dịch; gọi lại không thu thêm |
+| R04 | positive | `apps/api/test/qr-giao-dich.test.ts` | hai máy cùng hỏi: một lần gọi ngân hàng, một khoản thu; đơn đã huỷ thì không nhận |
+| R04 | negative | `apps/api/test/qr-giao-dich.test.ts` | phần còn nợ của đơn: có mã đúng số còn nợ, nhưng không tự nhận tiền |
+| R05 | negative | `apps/api/test/qr-giao-dich.test.ts` | chưa gửi, chưa duyệt, thiếu tài khoản thì chưa có mã và nói rõ phải làm gì; duyệt rồi thì có |
+| R06 | positive | `apps/api/test/qr-giao-dich.test.ts` | tìm tiền qua nhiều trang; kết quả dùng chung 3 giây rồi hỏi lại; ngân hàng treo thì thôi chờ |
+| R06 | negative | `apps/api/test/qr-giao-dich.test.ts` | chưa nối cổng, khoảng ngày sai, cửa hàng chưa duyệt tài khoản, ngân hàng hỏng: báo rõ, không lộ lỗi trong |
 
 ## Nguồn
 
