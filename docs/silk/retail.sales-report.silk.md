@@ -4,10 +4,10 @@ id: retail.sales-report
 title: Báo cáo bán hàng của chi nhánh
 intent: Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên số khớp nhau: hàng trả trừ lại đúng dấu, đơn chưa thu tiền và đơn đã huỷ không lọt vào, người xem chỉ thấy chi nhánh của mình và không thấy giá vốn.
 keywords: [bao-cao-ban-hang, doanh-thu, thu-tien, danh-muc, doanh-so-theo-ngay, sales-report]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 57afe406e656bec9e4db4966c37132c7daa314f7
+commit: 40b8e68aa722ac18004f23ababcaefca1e2469ad
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -43,6 +43,10 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R10 | Lọc trên cột chỉ lọc các dòng của trang đang xem; khi đó chân bảng cộng các dòng đang hiện, không lọc thì lấy tổng của cả khoảng do máy chủ tính | `apps/web/src/model/report/grid.ts#footOf` · `apps/web/src/model/report/grid.ts#filterRows` |
 | R11 | Xuất Excel lấy mọi trang của khoảng lọc theo đúng thứ tự; quá 20.000 dòng thì không xuất và báo thu hẹp khoảng ngày | `apps/web/src/model/report/grid.ts#loadAll` |
 | R12 | Địa chỉ trang giữ khoảng ngày, loại, từ tìm và trang; giá trị lạ trở về mặc định là hôm nay, hàng bán, trang một | `apps/web/src/model/report/route.ts#queryHash` |
+| R13 | Sổ chăm sóc khách hàng chỉ có dòng hàng của phiếu bán đã ghi, số lượng theo ĐVT cơ bản; địa chỉ và ngày sinh lấy từ hồ sơ khách, tên và số điện thoại là của phiếu; phải có quyền lập đơn mới xem được | `apps/api/src/bao-cao/cskh.ts` |
+| R14 | Chính sách đang chạy là chương trình bật, áp ở chi nhánh, còn hiệu lực trong hôm nay theo giờ cửa hàng và có áp cho đơn lẻ; ngày cuối là ngày còn áp dụng | `apps/api/src/bao-cao/chinh-sach.ts` |
+| R15 | Chương trình có luật không đọc được hoặc nêu mặt hàng không còn trong danh mục vẫn hiện, kèm câu báo lỗi, không làm hỏng cả màn | `apps/api/src/bao-cao/chinh-sach.ts` |
+| R16 | Còn từ 3 ngày trở xuống là sắp hết hạn; chương trình không có ngày cuối là không thời hạn | `apps/web/src/model/report/policy.ts#expiryOf` |
 
 ## Ghi công
 
@@ -52,6 +56,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0 thêm R10–R12 của năm màn báo cáo (L4-BCB-2).
+- 2026-12-27: 0.3.0 thêm R13–R16 của sổ chăm sóc khách hàng và chính sách bán hàng (L4-BCB-3).
 
 ## Kiểm chứng
 
@@ -75,6 +80,13 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R10 | negative | `apps/web/test/report.test.ts` | ô chữ bỏ dấu và chứa là khớp; ô số chỉ so chữ số nên gõ 150.000 vẫn khớp, gõ chữ thì không khớp dòng nào |
 | R11 | positive | `apps/web/test/report.test.ts` | tải đủ mọi trang theo thứ tự; quá 20.000 dòng thì dừng ngay ở trang đầu, đúng 20.000 thì vẫn xuất |
 | R12 | positive | `apps/web/test/report.test.ts` | địa chỉ giữ đủ ô lọc để F5 và quay lại vẫn đúng; phần lạ về mặc định |
+| R13 | positive | `apps/api/test/chinh-sach-cskh.test.ts` | một dòng một mặt hàng đã bán, số lượng quy về ĐVT cơ bản, kèm địa chỉ và ngày sinh trong hồ sơ; phiếu trả, đơn chờ tiền và chi nhánh khác không có |
+| R13 | negative | `apps/api/test/chinh-sach-cskh.test.ts` | có thông tin khách nên cần quyền lập đơn; chi nhánh khác 403; cửa hàng khác không thấy gì |
+| R14 | positive | `apps/api/test/chinh-sach-cskh.test.ts` | chỉ chương trình bật, đúng chi nhánh, còn hiệu lực trong hôm nay theo giờ cửa hàng, có áp cho đơn lẻ; ưu tiên trước |
+| R14 | positive | `apps/api/test/chinh-sach-cskh.test.ts` | kết thúc đúng 0 giờ thì ngày cuối là hôm trước |
+| R14 | negative | `apps/api/test/chinh-sach-cskh.test.ts` | chi nhánh khác 403, thiếu quyền 403, cửa hàng khác không thấy gì |
+| R15 | negative | `apps/api/test/chinh-sach-cskh.test.ts` | luật không đọc được hoặc mặt hàng không còn trong danh mục thì vẫn hiện chương trình kèm mã lỗi, không ném lỗi |
+| R16 | positive | `apps/web/test/report-policy.test.ts` | hạn: còn từ 3 ngày trở xuống là sắp hết; ngày cuối ghi hết hôm nay; không có ngày cuối là không thời hạn |
 
 ## Nguồn
 
@@ -86,7 +98,10 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - `apps/web/src/model/report/grid.ts`
 - `apps/web/src/model/report/columns.ts`
 - `apps/web/src/view/report/ReportsPage.tsx`
-- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/reports/salesFacts.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/sales-report.ts`
+- `apps/api/src/bao-cao/cskh.ts`
+- `apps/api/src/bao-cao/chinh-sach.ts`
+- `apps/web/src/model/report/policy.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/reports/salesFacts.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/sales-report.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/backoffice/policyRows.ts`
 
 ## Khác hệ cũ
 
@@ -95,3 +110,4 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - Đơn chờ tiền chuyển khoản chưa về không tính vào báo cáo.
 - Doanh số theo ngày hỏi thẳng một khoảng ngày thay vì từng tháng.
 - Chưa có cột Ngân hàng ở báo cáo thu tiền: Kiot chưa gắn tài khoản ngân hàng cho hình thức thu. Chưa có giá vốn.
+- Màn Chính sách bán hàng đọc chương trình khuyến mại của Kiot, không đọc từ kế toán; Excel có số bản nhưng không có mã băm nội dung vì Kiot không lưu băm.
