@@ -17,6 +17,7 @@ import { cutoverAt } from './cai-dat.js';
 import { phanLo } from '../ton-kho/lo.js';
 import { lockStock } from './ghi.js';
 import { assertCounterStaff, loadQuay, type Tx } from './nap.js';
+import { revokeForReturn } from '../voucher/tren-don.js';
 import { loadLines, loadSale, returnDays, type SaleRow } from './tra-hang-nap.js';
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
@@ -86,6 +87,10 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
       VALUES (${t}::bigint, ${l.itemId}, ${quay.kho}, ${qtyBase}::numeric, 'sale_return', ${docRef}, ${l.lineKey}, ${ctx.actor.id})`.execute(tx);
     moves.push([l.itemId, qtyBase]);
   }
+  // đơn gốc: trả hết mọi dòng ⇒ returned, không thì partially_returned
+  const after = await loadLines(tx, t, s.id);
+  const all = returnableLines(after.sold, after.done).every((l) => /^0(\.0+)?$/.test(l.returnableQty));
+  await revokeForReturn(tx, t, { saleId: s.id, saleNo: s.sale_no, returnNo, all, by: ctx.actor.id }); // L2-VOUCHER — thu hồi voucher lần mua sau; trước khi khoá kho
   // đổi hàng: khoá luôn số dư các mặt hàng của đơn mới, để hai lần đổi chéo nhau không khoá chéo
   await lockStock(tx, t, quay.kho, [...moves.map(([i]) => i), ...(ex?.itemIds ?? [])]);
   // số dư kho: cộng lại theo thứ tự item_id (cùng thứ tự khoá với bán, tránh khoá chéo)
@@ -94,9 +99,6 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
       ON CONFLICT (tenant_id, item_id, kho) DO UPDATE SET qty_base = kiot_stock_balance.qty_base + EXCLUDED.qty_base, updated_at = now()`.execute(tx);
   }
   await phanLo(tx, t, { ref: docRef, reason: 'sale_return' }); // [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — ADR-0012: hàng về đúng lô đã bán
-  // đơn gốc: trả hết mọi dòng ⇒ returned, không thì partially_returned
-  const after = await loadLines(tx, t, s.id);
-  const all = returnableLines(after.sold, after.done).every((l) => /^0(\.0+)?$/.test(l.returnableQty));
   const saleStatus = all ? 'returned' : 'partially_returned';
   await reverseForReturn(tx, t, { saleId: s.id, returnId, docRef, refund: r.refund, by: ctx.actor.id }); // L2-DIEM
   await sql`UPDATE kiot_sale SET sale_status = ${saleStatus}, updated_at = now() WHERE tenant_id = ${t}::bigint AND id = ${s.id}::bigint`.execute(tx);

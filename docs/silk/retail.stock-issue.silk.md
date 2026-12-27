@@ -7,7 +7,7 @@ keywords: [xuat-dieu-chinh, xuat-su-dung, huy-hang-hong, xuat-tang, ly-do-xuat, 
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 108ae6471eeb0582c03820e381a9a6cb37ef7899
+commit: 3a43685d16cf4f3fa15831b248123011912ea5ab
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -50,6 +50,7 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 
 ## Lịch sử
 
+- 2026-12-27: 0.2.1, ghi quyết định nhập tay 8 lý do xuất, thêm ca kiểm cho R08 (P4-3XKT).
 - 2026-12-27: 0.2.0, thêm R08, R09 (P4-3XK) — hồi cứu từ hoanganh8389/open-ketoan@11cc2b1e0; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: L4-MAN-XDC thêm R10 tới R12 (R08, R09 thuộc #151) cùng màn React; R01, R02, R04, R05 có thêm bài kiểm trên màn.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
@@ -73,6 +74,7 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 | R08 | positive | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | đúng khuôn BH06: giảm kho, giá trị 0, lý do kèm mục đích xuất, đúng một lần; huỷ phiếu thì huỷ chứng từ |
 | R08 | positive | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | huỷ trước khi gửi: không gửi gì sang |
 | R08 | negative | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | lý do Kế toán chưa có mục đích xuất: chặn chờ người, không đoán; xuất kiểm kê thì gửi không kèm mục đích |
+| R08 | negative | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | 8 lý do nhập tay: không phiếu nào sang Kế toán, màn hàng đợi nói rõ phải nhập tay; gửi lại vẫn chặn |
 | R09 | positive | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | chỉ gửi phần chênh có dấu; tồn đầu kỳ và mặt hàng không lệch thì không; đối soát ngày khớp |
 | R09 | positive | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | đếm theo lô: mỗi lô một dòng, phần không lô một dòng, tổng đúng bằng phần chênh |
 | R09 | negative | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | kho không rõ thuộc chi nhánh nào thì chặn chờ người; Open POS đang ghi thì giữ lại |
@@ -115,5 +117,6 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 - Ô lọc số của OpenPOS bỏ mọi ký tự không phải số (gõ 1,5 thành 15); Kiot giữ dấu thập phân.
 - OpenPOS không có nút huỷ; Kế toán có. Kiot có huỷ, dành cho quản lý.
 - Lý do lạ: OpenPOS lặng lẽ đổi về lý do đầu danh sách; Kiot báo lỗi.
-- Màn BH06 của Kế toán không cho chọn XKK và các lý do chưa có mục đích xuất (vd XDC, CPMAR). Kiot vẫn lập được đủ danh sách của OpenPOS; khi gửi thì XKK đi không kèm mục đích như phiếu kiểm kê, các lý do còn lại bị chặn. Mới thử với Kế toán giả lập.
+- Màn BH06 của Kế toán không cho chọn XKK và các lý do chưa có mục đích xuất (vd XDC, CPMAR). Kiot vẫn lập được đủ danh sách của OpenPOS; khi gửi thì XKK đi không kèm mục đích như phiếu kiểm kê. Mới thử với Kế toán giả lập.
+- Quyết định của chủ dự án, 2026-12-27: 8 lý do chưa có mục đích xuất bên Kế toán (CPMAR, XTA, XTA1.2, XTA_64113, XTA_642, XDT_642, XHH03, XDC) thì chặn và nhập tay bên Kế toán, không đoán ánh xạ. Phiếu Kiot vẫn trừ tồn; màn Gửi Kế toán báo rõ phải nhập tay, bấm Gửi lại vẫn chặn. Đối soát ngày vẫn tính phiếu đó là chưa gửi, vì Kiot không biết phiếu nhập tay.
 - Chưa có: lưu nháp, phiếu có giá, lô và hạn dùng.

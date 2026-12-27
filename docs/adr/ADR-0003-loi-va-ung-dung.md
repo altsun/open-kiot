@@ -62,3 +62,9 @@ Chính sách:
 
 - Bản ghim hiện hành: **v0.9.15** (tag v0.9.15 → 3483497a, release ký bởi hoanganh8389). Tiêu đề ADR còn ghi v0.7.7 là mốc lúc chấp nhận.
 - Cách nâng chuẩn: `bizcity upgrade plan --to <ver> --release <thư mục tài sản> --core <checkout open-silk có tag>` → `upgrade apply --plan <tệp ngoài app>` (ADR-0019 open-silk). CLI chỉ sửa chuỗi ghim trong `package.json`; **`opensilk.lock.json` phải sửa tay cùng PR** (sha256 từ `SHA256SUMS`), rồi `pnpm install` và `pnpm kiem-loi`. UIU-08 (0.9.0) quên bước này nên lock còn 0.8.1 tới 26/12.
+
+## Bổ sung 27/12/2026 — lõi 0.9.17
+
+<!-- [2026-12-27 07:04 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.17 -->
+- Nâng 0.9.15 → 0.9.17 theo đúng cách ở mục 26/12 (plan `sha256:eadf02f5…`, tag v0.9.17 → fbfc5921, ký bởi hoanganh8389).
+- `upgrade apply` phải nhận lại **đúng** các cờ `--to / --release / --core` đã dùng khi lập plan; thiếu cờ thì CLI báo `UIU_PLAN_STALE` và không ghi gì.
