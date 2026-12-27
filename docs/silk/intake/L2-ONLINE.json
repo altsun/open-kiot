@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-ONLINE",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "f1d31aaf6fea70f6024cb38101ff97b57b268466",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đơn online từ bot tới hoá đơn",
+      "status": "OK",
+      "ids": [
+        "retail.sale-source",
+        "retail.e-invoice",
+        "retail.unsent-invoice-reminder"
+      ],
+      "result_digest": "sha256:38deb0e0dce27b3c5e81b04e2468f93235417834855f8be8296aeaba954eb4d8",
+      "at": "2026-12-27T16:11:51.499Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đơn online từ bot tới hoá đơn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:11:51.499Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đơn online từ bot tới hoá đơn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:11:51.499Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.online-order"
+    ]
+  }
+}
