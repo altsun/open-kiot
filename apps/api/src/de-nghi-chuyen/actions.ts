@@ -13,13 +13,15 @@ import { lapPhieu, luuPhieu } from '../chuyen-kho/actions.js';
 import { assertSide, loadDau, qty, type Dau } from '../chuyen-kho/nap.js';
 import { chiNhanh, goiY, khoBanCua } from '../dinh-muc/nap.js';
 import { today } from '../quy/nap.js';
+import { ganLo } from '../ton-kho/lo-chon.js';
+import { loXin } from '../ton-kho/lo-dong.js';
 import { Cn, deNghiOut, PERM_DUYET, Ref } from './doc.js';
 import { chenDeNghi, gui, lam, loadDeNghi, LY_DO, nhan, quyetDinh, suaDeNghi, xemDeNghi, type DauDN, type DeNghi, type DongDN } from './nap.js';
 
 const QTY = z.string().regex(/^\d{1,14}(\.\d{1,4})?$/, 'Số lượng ≥ 0, tối đa 4 số lẻ, theo ĐVT nhỏ nhất'), REASON = LY_DO.map((r) => r.code) as [string, ...string[]];
 const body = z.object({ to_chi_nhanh: Cn.optional(), to_kho: z.string().regex(/^[A-Z0-9_.-]{1,20}$/).optional().describe('Bỏ trống = kho bán của chi nhánh nhận; kho tổng phải nêu mã'),
   partner_code: z.string().trim().max(64).default(''), partner_name: z.string().trim().max(200).default(''), reason_code: z.enum(REASON).default(LY_DO[0].code), note: z.string().trim().max(1000).default(''),
-  lines: z.array(z.object({ line_key: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/), item_id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/).optional(), qty: QTY, note: z.string().trim().max(500).default('') })).max(500) });
+  lines: z.array(z.object({ line_key: z.string().regex(/^[A-Za-z0-9_-]{1,40}$/), item_id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/).optional(), qty: QTY, note: z.string().trim().max(500).default(''), ...loXin })).max(500) });
 const ref = z.object({ request_ref: Ref });
 
 async function kiem(tx: Tx, t: string, from: Dau, i: z.infer<typeof body>): Promise<{ h: DauDN; lines: DongDN[] }> {
@@ -37,7 +39,7 @@ async function kiem(tx: Tx, t: string, from: Dau, i: z.infer<typeof body>): Prom
   });
   const qua = overStock(xin, ton);
   if (qua) throw Errors.validation(`Sản phẩm ${heads.get(qua.itemId)!.sku} chỉ còn ${qua.have}, không thể điều chuyển ${qua.asked}`, { code: 'OVER_STOCK', item_id: qua.itemId, have: qua.have, asked: qua.asked });
-  return { h: { to, partner_code: i.partner_code, partner_name: i.partner_name, reason_code: i.reason_code, note: i.note }, lines };
+  return { h: { to, partner_code: i.partner_code, partner_name: i.partner_name, reason_code: i.reason_code, note: i.note }, lines: await ganLo(tx, t, from.kho, lines, new Map(xin.map((l) => [l.line_key, l]))) };
 }
 const tx = (ctx: ActionContext) => ctx.data.tx as unknown as Tx;
 async function xong(ctx: ActionContext, r: string, event: string) {
