@@ -26,7 +26,7 @@ async function main() {
   const server = await createKiotServer();
   await query('INSERT INTO tenants (id, code, name) VALUES ($1, $2, $3)', [TENANT, 'e2e', 'Cửa hàng E2E']);
   const h = await hashPassword(MAT_KHAU);
-  for (const [email, name, role] of [['lan@vi-du.test', 'Lan', 'kiot_thu_ngan'], ['minh@vi-du.test', 'Minh', 'kiot_thu_ngan'], ['quan-ly@vi-du.test', 'Quản lý', 'kiot_quan_ly']]) {
+  for (const [email, name, role] of [['lan@vi-du.test', 'Lan', 'kiot_thu_ngan'], ['minh@vi-du.test', 'Minh', 'kiot_thu_ngan'], ['quan-ly@vi-du.test', 'Quản lý', 'kiot_quan_ly'], ['doi-mk@vi-du.test', 'Hà', 'kiot_thu_ngan']]) {
     await query('INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) VALUES ($1, $2, $3, $4, $5, now())', [TENANT, email, name, h, role]);
   }
   for (const code of QUAY) await query(`INSERT INTO kiot_quay (tenant_id, code, name, kho, created_by) VALUES ($1, $2, $3, 'KE2E', 'e2e')`, [TENANT, code, `Quầy ${code}`]);

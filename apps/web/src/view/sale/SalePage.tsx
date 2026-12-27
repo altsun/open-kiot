@@ -34,7 +34,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
   const s = useSale(call, identity, sellNextOf(hash), sellToOf(hash));
   const { t, f } = useSaleT();
   return (
-    <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} call={call} onSignedOut={onSignedOut} t={t} f={f}>
+    <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} shift={s.quay ? { open: s.shift === undefined ? undefined : s.shift !== null, onClick: s.openShift } : undefined} call={call} onSignedOut={onSignedOut} t={t} f={f}>
       {(quay) => (
         <>
           <PrintNotice t={t} />

@@ -64,6 +64,7 @@ test('đăng xuất sau khi vé hết hạn vẫn thoát được và đóng phi
   await open(page, 'TRONG');
   await expect(search(page)).toBeFocused();
   ve.batDau();
+  await page.getByRole('button', { name: 'Nhân viên phụ trách' }).click();
   await page.getByRole('button', { name: 'Đăng xuất' }).click();
   await expect(page.locator('input[type="password"]')).toBeVisible();
   await page.reload();

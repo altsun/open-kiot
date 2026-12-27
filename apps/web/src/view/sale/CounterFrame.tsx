@@ -3,7 +3,6 @@
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — VIEW khung chung của các màn quầy: đầu trang (chọn quầy, chuyển màn, thu ngân) và các trạng thái trước khi có quầy (tách từ SalePage).
 import type { ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
-import { SignOutButton } from '@bizcity/web-shell/auth-screen';
 import { LocaleSwitch } from '@bizcity/web-shell/i18n';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
@@ -22,6 +21,8 @@ import { QR_SETUP_HASH } from '../../model/qr-config/api';
 import { BANK_TXN_HASH } from '../../model/bank-txn/api';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
+import { AccountCard, type ShiftButton } from '../shell/AccountCard';
+import { AdminMenu } from '../shell/AdminMenu';
 import { CounterBell } from '../CounterBell'; // P5-NHAC
 import './sale.css';
 
@@ -46,16 +47,16 @@ const MENU = [
   ['training', TRAINING_HASH, 'dao_title'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
-interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
+interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; /** Nút Mở ca / Chốt ca (chỉ màn bán). */ shift?: ShiftButton; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
-export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
+export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
   const shop = useShopInfo(), theme = themeAt(shop, c.quay);
   const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting'); // P5-HDDT-CT
   return (
     <div className="ks" data-giao-dien={theme}>
       <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}{accentCss(accentAt(shop, c.quay))}</style>
       <header className="ks-top">
-        <b>Open-Kiot</b>
+        <b>{c.who?.tenantName ?? 'Open-Kiot'}</b>
         <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
@@ -66,11 +67,10 @@ export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, ov
           </label>
         ) : null}
         <span className="ks-gap" />
-        <a href="#/">{t('admin')}</a>
         {c.who ? <CounterBell call={call} /> : null}
-        {c.who ? <span className="ks-who">{t('cashier')}: <b>{c.who.userName}</b></span> : null}
         <LocaleSwitch className="ks-locale" />
-        {onSignedOut ? <SignOutButton call={call} onSignedOut={onSignedOut} /> : null}
+        <AdminMenu call={call} t={t} />
+        {c.who ? <AccountCard who={c.who} call={call} shift={shift} onSignedOut={onSignedOut} t={t} /> : null}
       </header>
       <Gate c={c} anyCounter={anyCounter} t={t} f={f}>{children}</Gate>
       {overlay}
