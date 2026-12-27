@@ -41,10 +41,14 @@ function shared<T>(key: string, make: () => Promise<T>, now: number): Promise<T>
   }
   return s.got as Promise<T>;
 }
+/** Trang danh sách: đã đưa kết quả cho người xem thì lần bấm sau hỏi lại ngân hàng; chỉ giữ kết quả tới sau hạn chờ để lần sau đọc. */
 export async function listTxns(q: BankQuery, now = Date.now()): Promise<BankPage> {
   const g = gateway;
   if (!g) throw Errors.conflict('Chưa nối cổng ngân hàng: chưa xem được giao dịch. Kiểm tiền trên ứng dụng ngân hàng', { code: 'BANK_NOT_CONNECTED' });
-  return within(shared(JSON.stringify(q), () => ask(g, q), now), LIST_WAIT_MS, () => { throw Errors.conflict(`${g.name} trả lời chậm: bấm xem lại sau ít giây`, { code: 'BANK_SLOW' }); });
+  const key = JSON.stringify(q);
+  const page = await within(shared(key, () => ask(g, q), now), LIST_WAIT_MS, () => { throw Errors.conflict(`${g.name} trả lời chậm: bấm xem lại sau ít giây`, { code: 'BANK_SLOW' }); });
+  shots.delete(key);
+  return page;
 }
 
 async function scan(g: BankGateway, q: Omit<BankQuery, 'page' | 'size'>): Promise<BankTxn[]> {

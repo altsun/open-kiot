@@ -94,6 +94,8 @@ describe('L2-QR-GD mã QR của đơn', () => {
     tra({ total: 1, rows: [gd({ number: 'FT5', description: s.sale_no })] });
     expect((await kiem(s)).sale.sale_status).toBe('confirmed');
     expect([goi, (await k.ok(ds())).rows.length, await thu(s)]).toEqual([2, 1, [{ m: 'QR', a: 100000, r: 'FT5' }]]);
+    await k.ok(ds()); // đã xem kết quả rồi thì bấm tìm lại là hỏi mới, không đưa danh sách cũ
+    expect(goi).toBe(3);
   });
   it('máy chủ khởi động lại giữa lúc đang hỏi: đơn vẫn chờ, chưa thu; hỏi lại từ đầu thì chốt được', async () => {
     const s = await ban();
