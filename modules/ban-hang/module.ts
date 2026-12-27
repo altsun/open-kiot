@@ -84,6 +84,8 @@ export const HangBan = defineEntity({
     noi_bo: field.bool('Hàng nội bộ (bán 0đ, không lên hoá đơn)', { default: false }),
     // [2026-12-27 10:01 PM Johnny Chu - Chu Hoàng Anh] L4-KHO-R — open-pos@104b3075:functions/class-tgs-pos-material-policy.php:607; OpenPOS lấy cờ từ HTsoft (chỉ vật tư, tài sản), Kiot mặc định cho xuất và cửa hàng tự tắt
     cho_xuat_dc: field.bool('Cho xuất điều chỉnh', { default: true }),
+    // [2026-12-28 01:24 AM Johnny Chu - Chu Hoàng Anh] L3-QUET-MAY-CHU — open-pos@104b3075:functions/class-tgs-pos-material-policy.php:541-550: vật tư cấm bán thì luôn được xuất điều chỉnh, kể cả khi ô trên tắt
+    khong_ban: field.bool('Không được bán (vật tư, tài sản; chỉ xuất điều chỉnh)', { default: false }),
   },
 });
 
@@ -103,7 +105,7 @@ export const Gia = defineEntity({
 });
 
 export const ManHangBan = defineScreen({
-  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh', 'gui_thue', 'khai_thue', 'noi_bo', 'cho_xuat_dc'],
+  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh', 'gui_thue', 'khai_thue', 'noi_bo', 'cho_xuat_dc', 'khong_ban'],
   actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Thuế suất mặt hàng', order: 30 },
 });
 

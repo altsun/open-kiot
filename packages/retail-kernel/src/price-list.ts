@@ -16,6 +16,14 @@ export interface UnitDef {
   ratio: string;
 }
 
+// [2026-12-28 01:24 AM Johnny Chu - Chu Hoàng Anh] L3-QUET-MAY-CHU
+/** ĐVT theo tên: đúng từng chữ trước, rồi không phân biệt hoa thường và khoảng trắng hai đầu; không đưa tên ⇒ ĐVT gốc. */
+export function findUnit<U extends { unit: string }>(units: readonly U[], unit: string | undefined): U | undefined {
+  if (unit === undefined) return units[0];
+  const key = unit.trim().toLowerCase();
+  return units.find((u) => u.unit === unit) ?? units.find((u) => u.unit.trim().toLowerCase() === key);
+}
+
 /** ĐVT → giá gồm VAT của cả ĐVT đó (chuỗi thập phân); ĐVT không khai thì không có khoá. */
 export type PriceMap = Readonly<Record<string, string>>;
 

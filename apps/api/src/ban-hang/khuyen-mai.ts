@@ -6,7 +6,7 @@ import { sql } from 'kysely';
 import { z } from 'zod';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { applyPromoLimits, bundleGroups, computePromotions, limitNote, fromScaled, normalizePhone, promoOrderLines, toScaled, WALK_IN, type LineLot, type PromoOutcome, type PromoUse, type Quote, type QuoteLineInput, type SaleItem } from '@open-kiot/retail-kernel';
+import { applyPromoLimits, bundleGroups, computePromotions, findUnit, limitNote, fromScaled, normalizePhone, promoOrderLines, toScaled, WALK_IN, type LineLot, type PromoOutcome, type PromoUse, type Quote, type QuoteLineInput, type SaleItem } from '@open-kiot/retail-kernel';
 import { loadPrograms, type LoadedPrograms } from '../khuyen-mai/nap.js';
 import { assertCustomer, lineLots, needCustomer, soldLots, type BuyerInput, type NeedCustomer } from '../khuyen-mai/dieu-kien.js';
 import { buyerByCode } from './ho-so-khach.js';
@@ -94,7 +94,7 @@ export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn,
       used: (id) => loaded.used.get(id) ?? { total: 0, byCustomer: 0 },
     },
   });
-  const r = applyPromoLimits(promoOrderLines(lines, priced, full, (sku) => bySku.get(sku)!.itemId), (l) => { const u = items.get(l.itemId)!.units; return (l.unit === undefined ? u[0] : u.find((x) => x.unit === l.unit))!.ratio; }, loaded.remaining);
+  const r = applyPromoLimits(promoOrderLines(lines, priced, full, (sku) => bySku.get(sku)!.itemId), (l) => { const u = items.get(l.itemId)!.units; return findUnit(u, l.unit)!.ratio; }, loaded.remaining);
   const { outcome, limits } = afterLimits(full, r);
   const fingerprint = createHash('sha256').update(JSON.stringify([r.lines.map((l) => [l.lineKey, l.itemId, l.unit ?? '', l.qty, l.discountGross ?? '0', l.isGift ?? false]), r.uses])).digest('hex').slice(0, 32);
   const need = await needCustomer(tx, t, outcome.applied, loaded.required, buyer);

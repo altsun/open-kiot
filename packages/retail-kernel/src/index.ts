@@ -5,7 +5,7 @@ export { SCALE, DecimalError, toScaled, fromScaled, divRound } from './decimal.j
 export { priceLine, sumLines, sumAmounts, partialRefunds, taxCodeOf } from './money.js';
 export type { LineInput, LineResult, Totals, TaxRate } from './money.js';
 // [2026-12-02 12:30 AM Johnny Chu - Chu Hoàng Anh] P2-3 — bộ giải giá DM14
-export { resolveUnitPrices } from './price-list.js';
+export { findUnit, resolveUnitPrices } from './price-list.js';
 export type { UnitDef, PriceMap, ResolveInput } from './price-list.js';
 // [2026-12-15 01:55 PM Johnny Chu - Chu Hoàng Anh] P3-1 — báo giá + khớp thanh toán + nhu cầu kho của một đơn bán (thuần)
 export { quoteSale, unitPriceOf, normalizePhone, resolveBuyer, WALK_IN, settlePayments, stockNeeds, rateOfTaxCode, SaleRuleError } from './quote.js';

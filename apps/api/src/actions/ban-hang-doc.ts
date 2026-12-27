@@ -17,6 +17,7 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Mi
 
 const foundItems = z.object({ items: z.array(z.object({
   item_id: z.string(), sku: z.string(), barcodes: z.array(z.string()), name: z.string(), tax_code: z.string().nullable(), qty_available: z.string(), exact: z.boolean(),
+  /** Mã quy định không được bán: vẫn tìm thấy để biết, thêm vào đơn thì bị chặn. */ not_for_sale: z.boolean(),
   units: z.array(z.object({ unit: z.string(), ratio: z.string(), price_gross: z.string().nullable() })),
 })) });
 /** Người đứng quầy hỏi hàng của quầy mình: tồn, ĐVT, giá, thuế cùng cửa với báo giá. */
@@ -28,7 +29,7 @@ async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (tx: Tx, 
   const items = await loadItemHeads(tx, ctx.tenant.id, hits.map((h) => h.id), quay.kho);
   return { items: hits.flatMap((h) => {
     const i = items.get(h.id);
-    return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact,
+    return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact, not_for_sale: i.noSale === true,
       units: i.units.map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit) })) }] : [];
   }) };
 }
