@@ -7,7 +7,7 @@ keywords: [QR, chuyển khoản, chờ tiền, awaiting payment, huỷ đơn, ca
 version: 0.2.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: ca0ba802bafb09763bff2e305621f96961975abf
+commit: aee1ef55f58484c84dca93d730a883ba77f91d24
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -86,6 +86,7 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 | R02 | positive | `apps/web/e2e/qr.e2e.ts` | QR: lập đơn chờ, hết hạn, gia hạn, xác nhận đã nhận tiền kèm ghi chú; bấm đôi vẫn một khoản thu |
 | R05 | positive | `apps/web/e2e/qr.e2e.ts` | huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu |
 | R06 | negative | `apps/web/e2e/qr.e2e.ts` | huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu |
+| R09 | detects | `apps/api/test/ke-toan-huy-mat-tra-loi.test.ts` | mất trả lời: ghi là chưa rõ, vẫn giữ việc huỷ; mạng thông thì tự về đã huỷ, không cần người |
 
 ## Nguồn
 
