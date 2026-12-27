@@ -32,6 +32,7 @@ import { cutoverGetAction, cutoverSetAction } from './actions/cat-chuyen.js';
 import { caCloseAction, caCurrentAction, caOpenAction, caRuleGetAction, caRuleSetAction } from './actions/ca.js';
 import { docCodeListAction, docCodeSetAction } from './ma-phieu/actions.js';
 import { saleWindowListAction, saleWindowSetAction } from './khung-gio/actions.js';
+import { saleBrowseAction, saleGroupsAction, shownGroupsListAction, shownGroupsSetAction } from './duyet-nhom/actions.js'; // L3-DANH-MUC-BAN
 import { minTotalGetAction, minTotalSetAction } from './khung-gio/tong-toi-thieu.js';
 import { activityReportAction, activityTrackAction } from './nhat-ky/actions.js';
 import { accentSetAction, themeReportAction, themeSetAction } from './cua-hang/giao-dien.js';
@@ -145,6 +146,7 @@ export const KiotModule = {
       tonLoAction, sapHetHanAction, // lô và hạn dùng
       einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, under24ListAction, under24SetAction, bookCloseListAction, bookCloseSetAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
+      saleGroupsAction, saleBrowseAction, shownGroupsListAction, shownGroupsSetAction, // duyệt hàng theo nhóm ở màn bán
       tonCungVungAction, // tồn chi nhánh cùng vùng
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(TaiKhoanThu.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), ...Object.values(NhomChienLuoc.actions), ...Object.values(MaVachLo.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],

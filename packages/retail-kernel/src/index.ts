@@ -111,3 +111,6 @@ export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, Lin
 export { ACTIVITY, activityBand, activityBoard, type HourBucket, dayGoal, daysBetween, hourBuckets, placeActivity, rankBranches, sessionMinutes, summarizeActivity, summarizeBuckets, vnDate, type ActivityBand, type ActivityEvent, type BranchActivity, type DayActivity, type Device } from './activity.js';
 export { autoCampaigns, keepsVoucher, planShopVouchers, qualifyingQty, shopVoucherBlock, voucherExpiry } from './shop-voucher.js';
 export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode, VoucherOrder, VoucherPlan, VoucherUse } from './shop-voucher.js';
+// [2026-12-28 02:05 AM Johnny Chu - Chu Hoàng Anh] L3-DANH-MUC-BAN — duyệt hàng theo nhóm ở màn bán
+export { backDays, BEST_SELLING_DAYS, bestSellingPeriod, BROWSE_MAX, browseTree, IDLE_CANDIDATES, IDLE_DAYS, IDLE_LOOKBACK_DAYS, idleItems, idlePeriod } from './browse.js';
+export type { BrowseNode, IdleItem, StockedItem } from './browse.js';
