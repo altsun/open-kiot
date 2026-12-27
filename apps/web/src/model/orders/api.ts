@@ -6,7 +6,8 @@ import type { KeyedCall } from '../http';
 import type { Receipt } from '../sale/api';
 
 export interface OrderRow { sale_id: string; sale_no: string; business_date: string; quay: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
-  partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; /** Phần QR chưa về. */ qr_waiting: string; items: string; created_at: string; created_by_name: string }
+  partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; /** Phần QR chưa về. */ qr_waiting: string; items: string; created_at: string; created_by_name: string;
+  /** Nợ còn lại sau các lần thu. */ debt_remaining: string; source_name: string; /** Mã bill Z, trống = không có. */ z_code: string }
 /** Bộ lọc trạng thái của máy chủ; bỏ trống = mọi đơn. */
 export type OrderState = 'completed' | 'awaiting_payment' | 'cancelled';
 export const ORDER_STATES: readonly OrderState[] = ['completed', 'awaiting_payment', 'cancelled'];
@@ -16,7 +17,7 @@ export interface PromoUse { line_key: string; program_id: string; code: string; 
 export interface OrderDetail extends Receipt, DebtPart { payments: (Receipt['payments'][number] & PaidLine)[]; partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_by_name: string; created_at: string; void_reason: string; source_name: string; promotions: PromoUse[]; /** Tổng các phiếu trả hàng của đơn. */ returned_total: string }
 /** Đơn vừa huỷ; refund_due = phần đã thu bằng hình thức khác, phải trả lại khách. */
 export type Cancelled = OrderDetail & { refund_due?: string }
-export interface OrderPage { rows: OrderRow[]; truncated: boolean }
+export interface OrderPage { rows: OrderRow[]; truncated: boolean; /** Số đơn của cả bộ lọc, kể cả phần chưa tải. */ total: number }
 
 const READ = { timeoutMs: 10_000 };
 const WRITE_MS = 20_000;
@@ -27,16 +28,17 @@ export const PAGE = 200;
 export const MAX_PAGES = 25;
 
 export const ordersApi = (call: KeyedCall) => ({
-  async list(quay: string, from: string, to: string, status: OrderState | '' = '', stopped: () => boolean = () => false): Promise<OrderPage> {
+  async list(quay: string, from: string, to: string, status: OrderState | '' = '', stopped: () => boolean = () => false, source = ''): Promise<OrderPage> {
     const rows: OrderRow[] = [];
-    let cursor: string | null = null;
+    let cursor: string | null = null, total = 0;
     for (let n = 0; n < MAX_PAGES && !stopped(); n++) {
-      const r = (await call('kiot.sale.list', { quay, from: from || EARLIEST, ...(to ? { to } : {}), limit: PAGE, ...(status ? { status } : {}), ...(cursor ? { cursor } : {}) }, READ)) as { items: OrderRow[]; next_cursor: string | null };
+      const r = (await call('kiot.sale.list', { quay, from: from || EARLIEST, ...(to ? { to } : {}), limit: PAGE, ...(status ? { status } : {}), ...(source ? { source } : {}), ...(cursor ? { cursor } : {}) }, READ)) as { items: OrderRow[]; next_cursor: string | null; total: number };
+      if (n === 0) total = r.total;
       rows.push(...r.items);
       cursor = r.next_cursor;
       if (!cursor) break;
     }
-    return { rows, truncated: cursor !== null };
+    return { rows, truncated: cursor !== null, total };
   },
   /** Mã đơn tới tay đủ số phiếu của đơn; không thấy ở quầy này ⇒ null. */
   find: async (quay: string, saleNo: string): Promise<string | null> => ((await call('kiot.sale.list', { quay, from: EARLIEST, q: saleNo, limit: 20 }, READ)) as { items: OrderRow[] }).items.find((r) => r.sale_no === saleNo)?.sale_id ?? null,
