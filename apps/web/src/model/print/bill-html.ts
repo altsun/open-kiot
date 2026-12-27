@@ -24,6 +24,7 @@ export const BILL_CSS = `
 .bill th + th, .bill td + td { padding-left: 4px; white-space: nowrap; }
 .bill .b-sub { font-size: 9px; }
 .bill .b-foot { text-align: center; font-size: 10px; margin-top: 4px; }
+.bill .b-sign { display: flex; justify-content: space-around; padding-bottom: 15mm; }
 .bill .b-foot > div { margin-bottom: 4px; }
 `;
 
@@ -34,10 +35,10 @@ export function renderBill(m: BillModel): string {
   const items = m.items.map((i) => `<tr><td><div>${esc(i.name)}</div><div class="b-sub">${esc(i.sku)} · ${esc(i.unit)}</div></td><td>${esc(i.qty)}</td><td>${esc(i.price)}</td><td>${esc(i.discount)}</td><td>${esc(i.total)}</td></tr>`).join('');
   return `<div class="bill"><div class="b-center"><div class="b-store">${esc(m.store)}</div><div class="b-title">${esc(m.title)}</div></div>
 ${m.meta.map(row).join('')}<div class="b-div"></div>
-<table><thead><tr><th>Tên hàng</th><th>SL</th><th>Đơn giá</th><th>CK</th><th>Thành tiền</th></tr></thead><tbody>${items}</tbody></table><div class="b-div"></div>
+${m.items.length === 0 ? '' : `<table><thead><tr><th>Tên hàng</th><th>SL</th><th>Đơn giá</th><th>CK</th><th>Thành tiền</th></tr></thead><tbody>${items}</tbody></table><div class="b-div"></div>`}
 ${m.summary.map(row).join('')}<div class="b-div"></div>
-${m.payment.map(row).join('')}<div class="b-div"></div>
-<div class="b-foot">${m.footer.map((g) => `<div>${g.map((l) => `<div>${esc(l)}</div>`).join('')}</div>`).join('')}</div></div>`;
+${m.payment.map(row).join('')}<div class="b-div"></div>${m.extra?.length ? `${m.extra.map(row).join('')}<div class="b-div"></div>` : ''}
+<div class="b-foot">${m.footer.map((g) => `<div>${g.map((l) => `<div>${esc(l)}</div>`).join('')}</div>`).join('')}</div>${m.sign ? `<div class="b-sign">${m.sign.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : ''}</div>`;
 }
 
 /** Khổ trang theo chiều cao bill đo được. "80mm auto" không hợp lệ nên trình duyệt sẽ in ra A4; +2 mm để máy in không cắt dòng cuối. */

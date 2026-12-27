@@ -10,6 +10,9 @@ const env = (): Env => ({ now: Date.now(), id: newId });
 let store: LocalStore | null = null;
 const cartStore = () => (store ??= openLocalStore('open-kiot-ban', 'gio'));
 
+/** Đọc giỏ đã lưu mà không giành quyền giữ giỏ (màn ca đếm hoá đơn còn giữ). */
+export const peekCart = async (scope: string): Promise<CartState> => reviveCart(await cartStore().get(scope), env());
+
 export interface CartHandle {
   /** loading: đang đọc; waiting: cửa sổ khác đang giữ giỏ này. */
   phase: 'loading' | 'waiting' | 'ready';

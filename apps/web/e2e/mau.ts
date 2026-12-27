@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] P3-2 — dữ liệu mẫu và thao tác chung của E2E màn bán. Mỗi bài dùng một quầy riêng để đếm đơn độc lập.
-import { expect, type Page, type Request } from '@playwright/test';
+import { expect, type APIRequestContext, type Page, type Request } from '@playwright/test';
+import { query } from './csdl';
 
 export const MAT_KHAU = 'Mat-khau-e2e-123!';
-export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM'] as const;
+export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC'] as const;
 export const KHACH = { code: 'KH-HOA', name: 'Chị Hoa', phone: '0900000111' } as const;
 export const HANG = {
   sua: { sku: 'SUA900', name: 'Sữa bột 900g', unit: 'Lon', barcode: '8930000000017', tax: 'R08', price: '430000', stock: '500' },
@@ -62,3 +63,28 @@ export async function loseReplies(p: Page, times: number, hang = false) {
   });
   return state;
 }
+/** Ghi lại trang in thay cho hộp in của trình duyệt (chạy trong cả khung ẩn). */
+export async function spyPrint(p: Page) {
+  const printed: { page: string; text: string; width: number }[] = [];
+  await p.exposeFunction('ghiTrangIn', (x: (typeof printed)[number]) => { printed.push(x); });
+  await p.addInitScript(() => {
+    window.print = function print(this: Window) {
+      const w = this ?? window, d = w.document;
+      void (window.top as unknown as { ghiTrangIn: (x: unknown) => void }).ghiTrangIn({ page: d.getElementById('bill-page')?.textContent ?? '', text: d.body.innerText || d.body.textContent || '', width: d.querySelector('.bill')?.getBoundingClientRect().width ?? 0 });
+      w.dispatchEvent(new Event('afterprint'));
+    };
+  });
+  return printed;
+}
+/** Gọi API thật bằng tài khoản quản lý, để dựng dữ liệu nhanh. */
+let n = 0;
+export async function client(request: APIRequestContext) {
+  const login = await request.post('/api/v1/auth/login', { data: { email: 'quan-ly@vi-du.test', password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
+  const token = (await login.json()).data.accessToken as string;
+  return async (path: string, data: object) => {
+    const r = await request.post(path, { data, headers: { authorization: `Bearer ${token}`, 'idempotency-key': `e2e-ds-${++n}` } });
+    if (!r.ok()) throw new Error(`${path}: ${r.status()} ${await r.text()}`);
+    return (await r.json()).data as Record<string, string>;
+  };
+}
+export const itemId = async (sku: string) => String((await query('SELECT id FROM cc_items WHERE code = $1', [sku]))[0]!.id);

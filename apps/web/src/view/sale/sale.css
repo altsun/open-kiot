@@ -130,3 +130,29 @@
 .ks-owe label { display: grid; gap: var(--space-1); }
 @media (max-width: 860px) { .ks-customer { grid-template-columns: 1fr; } .ks-customer > .ks-field { display: none; } }
 .ks-owed { color: var(--destructive); }
+/* [2026-12-27 01:01 PM Johnny Chu - Chu Hoàng Anh] L1-CA — ca bán: số liệu, đếm két, việc dở */
+.ks .ks-click { cursor: pointer; }
+.ks-h1 { margin: 0; font-size: var(--fs-lg); }
+.ks-shift { display: grid; gap: var(--space-3); max-width: 720px; }
+.ks-shift p { margin: 0; }
+.ks-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2); margin: 0; }
+.ks-stats > div { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.ks-stats dt { font-size: var(--fs-sm); }
+.ks-stats dd { margin: 0; font-weight: 700; }
+.ks-by-method { list-style: none; margin: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.ks-by-method li { display: flex; justify-content: space-between; }
+.ks-shift-close { display: grid; gap: var(--space-3); }
+.ks-shift-close > label { display: grid; gap: var(--space-1); }
+.ks-count { width: 100%; max-width: 420px; border-collapse: collapse; }
+.ks-count :is(th, td) { padding: 2px var(--space-2); text-align: right; border-bottom: 1px solid var(--border); }
+.ks-count :is(th, td):first-child { text-align: left; }
+.ks .ks-count input { width: 96px; text-align: right; }
+.ks-count tfoot td { font-weight: 700; }
+.ks-diff { font-weight: 700; }
+.ks-diff[data-sign='0'] { color: var(--success); }
+.ks-diff[data-sign='-1'] { color: var(--destructive); }
+.ks-diff[data-sign='1'] { color: var(--warning); }
+.ks-block { padding: var(--space-3); border: 1px solid var(--destructive); border-radius: var(--radius-sm); }
+.ks-block ul { margin: var(--space-1) 0; }
+.ks-carry { padding: var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
+.ks-shift-done { padding: var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
