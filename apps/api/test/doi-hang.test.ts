@@ -135,13 +135,17 @@ describe('L2-DH kiot.exchange.create', () => {
     expectErr(await doi(no, { lines: [{ line_key: 'n1', item_id: TA, qty: '2', discount_gross: '1000' }], payments: [{ method: 'TM', amount: '105000' }] }), 400, 'MANUAL_REASON_REQUIRED');
   });
 
-  it('hai chiều đổi chéo nhau cùng lúc (sữa ⇄ tã) không khoá chéo, tồn khớp', async () => {
-    const nos = await Promise.all(Array.from({ length: 6 }, async (_, i) => (await (i % 2 ? sell([[TA, '2']], '430000') : sell([[SUA, '1']], '324000'))).json().data.sale_no as string));
+  it('đổi tã lấy sữa cùng lúc với nhiều đơn bán sữa + tã: không khoá chéo, tồn khớp', async () => {
+    const nos: string[] = [];
+    for (let i = 0; i < 6; i++) nos.push((await sell([[TA, '2']], '430000')).json().data.sale_no);
     const truoc = [await stock(SUA), await stock(TA)];
-    const rs = await Promise.all(nos.map((no, i) => (i % 2 ? doi(no, { lines: [{ line_key: 'n1', item_id: SUA, qty: '2' }], payments: [{ method: 'TM', amount: '218000' }] }, K.ql, { lines: [{ line_key: '1', qty: '2' }] })
-      : doi(no, { ...goi('2'), payments: [{ method: 'TM', amount: '106000' }] }))));
-    expect(rs.map((r) => r.statusCode), rs.map((r) => r.body).join('\n')).toEqual(Array(6).fill(201));
-    expect([await stock(SUA), await stock(TA)]).toEqual([truoc[0]! + 3 - 6, truoc[1]! - 6 + 6]);
+    // đơn bán khoá SUA rồi TA (thứ tự mã); lần đổi trả TA về trước rồi mới lấy SUA ⇒ thiếu khoá gộp là khoá chéo
+    const rs = await Promise.all(nos.flatMap((no) => [
+      doi(no, { lines: [{ line_key: 'n1', item_id: SUA, qty: '2' }], payments: [{ method: 'TM', amount: '218000' }] }, K.ql, { lines: [{ line_key: '1', qty: '2' }] }),
+      sell([[SUA, '1'], [TA, '1']], '539000'), sell([[SUA, '1'], [TA, '1']], '539000'),
+    ]));
+    expect(rs.map((r) => r.statusCode), rs.map((r) => r.body).join('\n')).toEqual(Array(18).fill(201));
+    expect([await stock(SUA), await stock(TA)]).toEqual([truoc[0]! - 12 - 12, truoc[1]! + 12 - 12]);
   });
 
   it('phiếu trả thường có mã khoản hoàn; phiếu của đổi hàng thì không; một phiếu trả chỉ đối trừ một đơn', async () => {
