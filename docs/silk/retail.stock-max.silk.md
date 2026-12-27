@@ -7,7 +7,7 @@ keywords: [dinh-muc-ton, ton-max, dang-ky-max, toc-do-ban, can-nhap, goi-y-nhap,
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 181e7ea56a5624585bf8802ef9c1d72bc5c78db2
+commit: bb743a64350cca7db838890b2cd19aae58d9ad57
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
