@@ -4,10 +4,10 @@ id: retail.checkout-attempt
 title: Một ý định trả tiền ở màn bán
 intent: Mỗi lần thu ngân xác nhận trả tiền là một ý định có một khoá và một nội dung; màn bán giữ nguyên cả hai qua mất mạng, hết giờ, tải lại trang cho tới khi máy chủ trả lời dứt khoát, để không bán trùng và không mất đơn.
 keywords: [ý định trả tiền, chống bấm đôi, gửi lại cùng khoá, chưa rõ đơn đã tạo hay chưa, khoá giỏ, checkout attempt, idempotency key, POS]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e303bb5dc97c2d2404c0b01e0d8fe87450033b62
+commit: 999767c53d85382302804ce98a520d21d91879b2
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -26,6 +26,8 @@ related: [retail.store-cutover]
 
 <!-- [2026-12-27 04:42 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — đọc lại và ghim 2cc4e5616: nội dung chốt lúc bấm có thêm ghi chú và nguồn, vẫn một khoá một nội dung (R01); thứ tự ghi kho bền rồi mới gửi giữ nguyên (R02) -->
 
+<!-- [2026-12-27 05:29 PM Johnny Chu - Chu Hoàng Anh] L1-KIEM-GIO — đọc lại và ghim 999767c53: thêm R06 kiểm giỏ trước khi thu tiền; R01–R05 không đổi. -->
+
 # Silk — Một ý định trả tiền ở màn bán
 
 ## Ý định
@@ -41,6 +43,7 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 | R03 | Ý định chỉ kết thúc khi có biên nhận hoặc khi máy chủ chắc chắn không tạo đơn; lỗi mạng, 5xx, và ở lần gửi lại cả lỗi trả trước lớp chống trùng (vé, quyền, khuôn đầu vào) đều là chưa rõ, phải giữ khoá | `apps/web/src/model/sale/attempt.ts#classify` |
 | R04 | Hoá đơn đang chờ xác nhận bị khoá: không thêm, sửa, đổi hình thức, đóng; thu ngân mở hoá đơn khác để bán tiếp | `apps/web/src/model/sale/cart.ts#isLocked` |
 | R05 | Quá hạn máy chủ giữ khoá thì cùng khoá sẽ tạo đơn mới, nên màn bán không gửi lại nữa mà buộc tra đơn trước khi bỏ chờ | `apps/web/src/model/sale/attempt.ts#isExpired` |
+| R06 | Bấm thanh toán thì hỏi tồn, ĐVT, giá, thuế mới nhất của giỏ trước khi mở hộp trả tiền; sửa được thì sửa, báo cũ và mới rồi chờ thu ngân bấm lại; chỉ chặn khi không bán được; hỏi không được thì cảnh báo và vẫn cho bán vì máy chủ kiểm lần cuối lúc chốt | `apps/web/src/model/sale/verify.ts#verifyCart` · `apps/web/src/controller/sale/useVerify.ts#useVerify` · `apps/api/src/actions/ban-hang-doc.ts#saleItemsNowAction` |
 
 ## Kiểm chứng
 
@@ -58,6 +61,9 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 | R04 | negative | `apps/web/test/sale-cart.test.ts` | hàng, quà, khách, giảm tay vào hoá đơn đã nhắm chứ không phải hoá đơn đang mở; hoá đơn đã đóng, đã bán hoặc đang chờ thì không đổi gì |
 | R01 | positive | `apps/web/e2e/quay-ban.e2e.ts` | mạng chập chờn: gửi lại sau 0,5 rồi 1 rồi 2 giây cùng một khoá, có câu báo từng lần, chỉ một đơn |
 | R04 | positive | `apps/web/e2e/quay-ban.e2e.ts` | đóng hoá đơn còn hàng phải xác nhận; còn một hoá đơn hoặc hoá đơn đang gửi thì không có nút đóng; xoá giỏ hỏi lại rồi mới xoá |
+| R06 | positive | `apps/web/e2e/kiem-gio.e2e.ts` | tồn không đủ: kẹp số lượng, rồi hạ ĐVT; giỏ được sửa và phải bấm thanh toán lần nữa |
+| R06 | negative | `apps/web/e2e/kiem-gio.e2e.ts` | hàng vừa hết: chặn thanh toán, nêu tên và lý do; bấm bỏ các dòng không bán được thì bán tiếp phần còn lại |
+| R06 | detects | `apps/web/test/verify.test.ts` | mọi giỏ, mọi mức tồn: sau khi tự sửa, tổng lượng gốc của hoá đơn không vượt tồn trừ phần hoá đơn khác giữ, hoặc có lý do chặn |
 
 ## Nguồn
 

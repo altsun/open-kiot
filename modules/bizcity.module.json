@@ -22,6 +22,7 @@
     "kiot.sale.move-to-z",
     "kiot.sale.confirm",
     "kiot.sale.search-items",
+    "kiot.sale.items-now",
     "kiot.sale.list",
     "kiot.sale.get",
     "kiot.sale.cancel",

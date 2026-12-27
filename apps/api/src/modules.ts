@@ -18,7 +18,7 @@ import { systemInfoAction } from './actions/system-info.js';
 // [2026-12-15 01:55 PM Johnny Chu - Chu Hoàng Anh] P3-1 — action bán: báo giá + xác nhận đơn
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — action đọc cho màn bán
 import { saleRuleGetAction, saleRuleSetAction } from './actions/cai-dat-ban.js';
-import { counterMineAction, saleGetAction, saleListAction, saleSearchItemsAction } from './actions/ban-hang-doc.js';
+import { counterMineAction, saleGetAction, saleItemsNowAction, saleListAction, saleSearchItemsAction } from './actions/ban-hang-doc.js';
 import { saleConfirmAction, saleQuoteAction } from './actions/ban-hang.js';
 import { qrConfirmAction, qrReceivedAction, qrRenewAction, saleCancelAction } from './actions/cho-tien.js'; // L2-HUY
 // [2026-12-15 02:13 PM Johnny Chu - Chu Hoàng Anh] P3-1c — nhập tồn đầu kỳ / kiểm kê
@@ -86,7 +86,7 @@ export const KiotModule = {
     permissions: KIOT_PERMISSIONS.map((p) => p.key),
     actions: [ // mỗi nhóm một dòng: nhiều nhánh cùng thêm action mà không đụng nhau
       systemInfoAction, // nền
-      saleQuoteAction, saleConfirmAction, saleSearchItemsAction, saleListAction, saleGetAction, counterMineAction, saleRuleGetAction, saleRuleSetAction, saleCancelAction, qrConfirmAction, qrReceivedAction, qrRenewAction, // bán hàng
+      saleQuoteAction, saleConfirmAction, saleSearchItemsAction, saleItemsNowAction, saleListAction, saleGetAction, counterMineAction, saleRuleGetAction, saleRuleSetAction, saleCancelAction, qrConfirmAction, qrReceivedAction, qrRenewAction, // bán hàng
       stockCountAction, stockPolicyGetAction, stockPolicySetAction, // tồn kho
       cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, // chuyển đổi, liên thông
       promoListAction, promoSaveAction, promoArchiveAction, // khuyến mại
