@@ -15,7 +15,7 @@ export function methodName(code: string, { t }: Pick<Words, 't'>): string {
 }
 const methods = (r: { methods: readonly string[] }, w: Words) => r.methods.map((m) => methodName(m, w)).join(', ');
 const staffId = (r: { created_by: string }) => r.created_by.replace(/^user:/, '');
-const yes = (on: boolean, { t }: Words) => (on ? t('bc_yes') : '');
+const yes = (on: boolean, { t }: Words) => (on ? t('rp_yes') : '');
 /** Dòng xuất nhiều lô thì kèm số lượng từng lô. */
 export const lotText = (r: Pick<LineRow, 'lots'>, w: Words): string => (r.lots.length < 2 ? (r.lots[0]?.lot_no ?? '') : r.lots.map((l) => `${l.lot_no} (${showQty(l.qty, w.f)})`).join(', '));
 export const expText = (r: Pick<LineRow, 'lots'>): string => [...new Set(r.lots.map((l) => vnDay(l.exp_date)).filter(Boolean))].join(', ');
@@ -39,8 +39,8 @@ export const DOC_COLS: readonly Col<DocRow>[] = [
 export const collectCols = (branch: string): Col<CollectRow>[] => [
   { k: 'receipt_no', get: (r) => r.receipt_no }, { k: 'receipt_date', get: (r, w) => dateTime(r.received_at, w.f) }, { k: 'sale_no', get: (r) => r.sale_no }, { k: 'sale_date', get: (r, w) => (r.sale_at ? dateTime(r.sale_at, w.f) : '') },
   { k: 'amount', get: (r) => r.amount, kind: 'money', sum: 'amount' }, { k: 'customer_code', get: (r) => r.partner_code }, { k: 'customer_name', get: (r) => r.partner_name }, { k: 'branch', get: () => branch },
-  { k: 'method', get: (r, w) => methodName(r.method, w) }, { k: 'sale_branch', get: (r) => r.sale_branch }, { k: 'collect_reason', get: (r) => (r.method === 'TM' ? 'TBHTM' : 'TTBHK') }, { k: 'collect_note', get: (r, w) => r.note || (r.kind === 'sale' ? w.t('bc_paid_now') : '') },
-  { k: 'type', get: (r, w) => w.t(`bc_type_${r.kind}`) }, { k: 'collector', get: (r) => r.created_by_name },
+  { k: 'method', get: (r, w) => methodName(r.method, w) }, { k: 'sale_branch', get: (r) => r.sale_branch }, { k: 'collect_reason', get: (r) => (r.method === 'TM' ? 'TBHTM' : 'TTBHK') }, { k: 'collect_note', get: (r, w) => r.note || (r.kind === 'sale' ? w.t('rp_paid_now') : '') },
+  { k: 'type', get: (r, w) => w.t(`rp_type_${r.kind}`) }, { k: 'collector', get: (r) => r.created_by_name },
 ];
 export const CARE_COLS: readonly Col<CareRow>[] = [
   { k: 'sale_doc', get: (r) => r.doc }, { k: 'date', get: (r, w) => dateTime(r.created_at, w.f) }, { k: 'sku', get: (r) => r.sku }, { k: 'name', get: (r) => r.name }, { k: 'quantity', get: (r) => r.qty, kind: 'qty', sum: 'qty' }, { k: 'base_unit', get: (r) => r.base_unit },

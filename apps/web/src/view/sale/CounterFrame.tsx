@@ -31,7 +31,7 @@ const MENU = [
   ['stock', STOCK_HASH, 'stock_screen'],
   ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
   ['overview', OVERVIEW_HASH, 'tq_title'],
-  ['reports', REPORT_HASH, 'bc_title'],
+  ['reports', REPORT_HASH, 'rp_title'],
   ['einvoices', EINVOICES_HASH, 'einvoices'],
 ] as const;
 type Screen = (typeof MENU)[number][0];

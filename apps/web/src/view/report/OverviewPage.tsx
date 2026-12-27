@@ -38,7 +38,7 @@ function Body({ v, x, w }: { v: ReportsView; x: OverviewQuery; w: Words }) {
   return (
     <>
       <div className="ks-filters"><BranchSelect v={v} t={t} /><RangePick value={x} onChange={set} quick w={w} /><span className="ks-gap" /><Btn disabled={problem !== null || busy} onClick={() => { now.again(); was.again(); }}>{t(busy ? 'o_refreshing' : 'o_refresh')}</Btn></div>
-      {problem ? <p className="ks-warn" role="alert">{t(`bc_${problem.code}`, problem.code === 'RANGE_TOO_LONG' ? { days: problem.days, max: REPORT_MAX_DAYS } : undefined)}</p> : !d ? <Waiting error={now.error} title="tq_failed" retry={now.again} t={t} f={f} /> : (
+      {problem ? <p className="ks-warn" role="alert">{t(`rp_${problem.code}`, problem.code === 'RANGE_TOO_LONG' ? { days: problem.days, max: REPORT_MAX_DAYS } : undefined)}</p> : !d ? <Waiting error={now.error} title="tq_failed" retry={now.again} t={t} f={f} /> : (
         <>
           <Stale error={now.error} t={t} f={f} />
           <dl className="bc-stats">{([['tq_orders', show('qty', String(d.orders), f)], ['tq_promo', show('money', d.promo, f)], ['tq_tax', show('money', d.tax, f)], ['tq_return_docs', show('qty', String(d.returns.count), f)]] as const).map(([k, s]) => <div key={k} className="ks-card"><dt>{t(k)}</dt><dd>{s}</dd></div>)}</dl>
@@ -96,11 +96,11 @@ function Promos({ d, w: { t, f } }: { d: Overview; w: Words }) {
 }
 function Products({ d, x, w }: { d: Overview; x: OverviewQuery; w: Words }) {
   const { t } = w, [typed, setTyped] = useState<Filters>({}), [none, setNone] = useState(false), got = useMemo(() => topGrid(d), [d]), rows = filterRows(d.top, TOP_COLS, typed, w);
-  const save = () => { setNone(rows.length === 0); if (rows.length) saveFile(sheetFile(`thong-ke-san-pham-${x.from}-${x.to}-${fileStamp()}`, gridSheet(TOP_COLS, rows, 'bc_u_items', w))); };
+  const save = () => { setNone(rows.length === 0); if (rows.length) saveFile(sheetFile(`thong-ke-san-pham-${x.from}-${x.to}-${fileStamp()}`, gridSheet(TOP_COLS, rows, 'rp_u_items', w))); };
   return (
     <Card title={t('tq_products')} more={<Btn size="sm" onClick={save}>{t('fund_excel')}</Btn>}>
       <small>{t('tq_products_hint')}</small>{none && rows.length === 0 ? <p className="st-note" role="status">{t('tq_nothing')}</p> : null}
-      {d.top.length === 0 ? <State kind="empty" title={t('tq_none')} /> : <ReportGrid title={t('tq_products')} got={got} cols={TOP_COLS} unit="bc_u_items" filters={typed} setFilters={setTyped} keyOf={(r) => r.sku} w={w} />}
+      {d.top.length === 0 ? <State kind="empty" title={t('tq_none')} /> : <ReportGrid title={t('tq_products')} got={got} cols={TOP_COLS} unit="rp_u_items" filters={typed} setFilters={setTyped} keyOf={(r) => r.sku} w={w} />}
     </Card>
   );
 }

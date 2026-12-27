@@ -31,7 +31,7 @@ describe('L4-BCB địa chỉ và khoảng ngày', () => {
 describe('L4-BCB cột', () => {
   it('cột Trả lại chỉ có khi xem Tất cả; không báo cáo nào có cột giá vốn', () => {
     expect([lineCols('sale'), lineCols('return'), lineCols('all')].map((c) => c.some((x) => x.k === 'returned'))).toEqual([false, false, true]);
-    expect([...lineCols('all'), ...DOC_COLS].map((c) => w.t(`bc_${c.k}`)).filter((x) => /vốn|bc_/i.test(x))).toEqual([]);
+    expect([...lineCols('all'), ...DOC_COLS].map((c) => w.t(`rp_${c.k}`)).filter((x) => /vốn|rp_/i.test(x))).toEqual([]);
   });
   it('hình thức hiện bằng tên, mã lạ hiện chính mã; đối trừ đổi hàng và ghi nợ có tên riêng; mã nhân viên bỏ tiền tố', () => {
     expect([methodName('CK', w), methodName('MOMO', w), o1(lineCols('sale'), 'payment', dong())]).toEqual(['Chuyển khoản', 'MOMO', 'Tiền mặt, Đối trừ (đổi hàng), Ghi nợ']);
@@ -65,11 +65,11 @@ describe('L4-BCB bảng', () => {
     expect([ngay('100'), ngay('0'), percent('33.3', w.f), show('percent', '100', w.f)]).toEqual(['100', '0', '33,30%', '100,00%']);
   });
   it('Excel: STT, mã giữ số 0 đầu, ô số mang giá trị gốc, tỉ trọng là chữ, dòng cuối là tổng của các dòng xuất', () => {
-    const s = gridSheet(cols, [a, b], 'bc_u_lines', w);
+    const s = gridSheet(cols, [a, b], 'rp_u_lines', w);
     expect([s.length, s[0]!.slice(0, 3), s[1]!.slice(0, 3), s[3]!.slice(0, 2)]).toEqual([4, ['STT', 'Mã hàng', 'Tên hàng'], [num('1'), '0012', 'Sữa đặc'], ['', 'Tổng 2 dòng']]);
     expect(s[1]!.slice(6, 9)).toEqual([num('2.5'), 'Lon', num('150000')]);
     expect(s[3]!.slice(10, 12)).toEqual([num('395000'), num('355000')]);
-    expect(gridSheet(DAY_COLS, [{ date: '2026-12-27', qty: '1', revenue: '5', share: '100' }], 'bc_u_days', w)).toEqual([['STT', 'Ngày', 'Số lượng', 'Doanh thu', 'Tỉ trọng'], [num('1'), '27/12/2026', num('1'), num('5'), '100,00%'], ['', 'Tổng 1 ngày', num('1'), num('5'), '100,00%']]);
+    expect(gridSheet(DAY_COLS, [{ date: '2026-12-27', qty: '1', revenue: '5', share: '100' }], 'rp_u_days', w)).toEqual([['STT', 'Ngày', 'Số lượng', 'Doanh thu', 'Tỉ trọng'], [num('1'), '27/12/2026', num('1'), num('5'), '100,00%'], ['', 'Tổng 1 ngày', num('1'), num('5'), '100,00%']]);
   });
   it('tải đủ mọi trang theo thứ tự; quá 20.000 dòng thì dừng ngay ở trang đầu, đúng 20.000 thì vẫn xuất', async () => {
     const hoi: number[] = [], trang = (tong: number, size: number) => (page: number): Promise<Got<number>> => { hoi.push(page); return Promise.resolve({ branch: '', total: tong, page, size, sums: {}, items: Array.from({ length: Math.max(0, Math.min(size, tong - (page - 1) * size)) }, (_, i) => (page - 1) * size + i) }); };
