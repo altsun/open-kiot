@@ -106,6 +106,14 @@ describe('xác nhận đã nhận tiền', () => {
     await send(); // bản 2 đã tới: xác nhận lúc này là của bản 2
     expect(await pull(T)).toMatchObject({ confirmed: 1 });
   });
+  it('bản mới gửi mà mất trả lời: chưa biết Kế toán đã nhận thì chưa hỏi xác nhận', async () => {
+    const p = await lap(); await send();
+    fake.confirmations.set(p.transfer_ref, YES); // xác nhận của bản 1
+    await k.ok(suaRaw(p, { amount: '800000' }));
+    fake.faults = ['chet-truoc']; await send();
+    expect(await pull(T)).toMatchObject({ confirmed: 0 });
+    expect(fake.asked.flat()).not.toContain(p.transfer_ref);
+  });
   it('Kế toán hỏng lúc hỏi: xác nhận đã có giữ nguyên, không bị coi là bỏ xác nhận', async () => {
     const p = await lap(); await send();
     fake.confirmations.set(p.transfer_ref, YES);
