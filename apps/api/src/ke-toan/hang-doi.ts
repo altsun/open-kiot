@@ -47,6 +47,7 @@ export async function dueShops(tx: Tx, limit = 50): Promise<string[]> {
     ORDER BY s.last_ok_at NULLS FIRST LIMIT ${limit}`.execute(tx)).rows.map((r) => r.tenant_id);
 }
 
+// [2026-12-27 02:16 PM Johnny Chu - Chu Hoàng Anh] P4-2B — nhận việc báo huỷ thì ghi `unknown_timeout` TRƯỚC khi gọi mạng: Kế toán huỷ ngay khi nhận, mất trả lời mà còn `posted` là báo sai sổ.
 /** Nhận việc đến hạn, cũ trước. Việc còn chờ chứng từ khác (đơn gốc, phiếu trả đối trừ) tới Kế toán thì chưa nhận. */
 export async function claim(tx: Tx, tenantId: string, step: 'send' | 'lookup' | 'cancel', limit: number): Promise<ClaimedDelivery[]> {
   const { rows } = await sql<ClaimedDelivery>`
@@ -58,12 +59,14 @@ export async function claim(tx: Tx, tenantId: string, step: 'send' | 'lookup' | 
              WHERE x.tenant_id = d.tenant_id AND x.doc_ref = need.ref AND x.status IN ('pending', 'posted'))))
        ORDER BY d.next_at, d.id LIMIT ${limit} FOR UPDATE SKIP LOCKED)
     UPDATE kiot_accounting_delivery d SET lease_token = gen_random_uuid(), lease_until = ${dbAfterMs(LEASE_MS)}, updated_at = now(),
-           status = CASE WHEN ${step} = 'send' THEN 'sending' ELSE d.status END
+           status = CASE ${step} WHEN 'send' THEN 'sending' WHEN 'cancel' THEN 'unknown_timeout' ELSE d.status END
       FROM due WHERE d.id = due.id
     RETURNING d.id::text, d.doc_ref, d.doc_type, d.version, d.source_version, d.status, d.payload, d.payload_hash, d.attempts, d.sent_count, d.lease_token::text,
       d.cancel_requested_at IS NOT NULL AS cancelling, d.cancel_reason`.execute(tx);
   // RETURNING không giữ thứ tự: xếp theo id để gửi cũ trước và mọi lượt chốt khoá dòng theo cùng một thứ tự
-  return rows.sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+  rows.sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));
+  if (step === 'cancel') for (const r of rows) await mirrorSaleStatus(tx, tenantId, r.doc_ref, r.status);
+  return rows;
 }
 
 /** Ghi nội dung sẽ gửi TRƯỚC khi gọi mạng: từ đây lần gửi lại nào cũng đúng bản này. false = đã mất việc cho worker khác. */
