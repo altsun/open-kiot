@@ -4,10 +4,10 @@ id: retail.sale-return
 title: Phiếu trả hàng tại quầy
 intent: Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng trả, tách chưa thuế / thuế, lần trả nốt khớp đúng tiền dòng, hàng về kho, quá hạn phải có người duyệt — cùng số với module pos của open-ketoan và luật hoàn hàng của open-pos.
 keywords: [trả hàng, hoàn tiền, hạn đổi trả, quà tặng, return, refund]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3eaf2afb7c58f194ea6eea4d1905206808e13beb
+commit: bc5d6c56810aa3c73798d1e75586157bae9faab4
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -39,9 +39,12 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 | R06 | Một phiếu trả ghi trong một giao dịch có khoá đơn gốc: hai phiếu trả cùng đơn ghi lần lượt; hàng về kho quầy nhận trả; đơn gốc thành trả một phần / đã trả; đơn huỷ không trả được | `apps/api/src/actions/tra-hang.ts#returnCreateAction` |
 | R07 | Đổi hàng là phiếu trả (không chi tiền) và đơn mới đối trừ phiếu trả trong một giao dịch, một bên lỗi thì không ghi gì; đối trừ đúng bằng tiền hàng trả, đối trừ + đã thu + còn nợ = tổng đơn mới; đơn mới không rẻ hơn hàng trả; khách của đơn mới là khách đơn gốc; không trả riêng bằng QR | `packages/retail-kernel/src/exchange.ts#settleExchange` · `apps/api/src/actions/doi-hang.ts#exchangeCreateAction` · `db/migrations/0211_kiot_doi_hang.sql` |
 | R08 | Tiền trả khách của phiếu trả có mã khoản hoàn duy nhất theo doanh nghiệp; phiếu trả của đổi hàng ghi hình thức DOI_TRU, không có mã và không vào két | `db/migrations/0211_kiot_doi_hang.sql` · `packages/retail-kernel/src/shift.ts#shiftNumbers` |
+| R09 | Quà theo chương trình: suất còn được giữ là phần nguyên của quà đã tặng nhân hàng mua khách còn giữ chia hàng mua đã bán; giữ quá suất thì phải trả phần vượt, dòng quà đầu trước | `packages/retail-kernel/src/returns.ts#requiredGiftReturns` |
+| R10 | Hàng mua của chương trình là danh sách chụp lúc bán, trống nghĩa là cả đơn; sửa chương trình sau đó không đổi quà phải trả của đơn cũ | `apps/api/src/khuyen-mai/nap.ts#loadPrograms` · `apps/api/src/ban-hang/tra-hang-nap.ts#loadLines` |
 
 ## Lịch sử
 
+- 2026-12-27: 0.3.0, thêm R09–R10 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `bc5d6c568`.
 - 2026-12-27: đọc lại ở 0.2.0 sau khi nguồn đổi (`shift.ts` bỏ đơn chờ tiền khỏi doanh thu, tiền hoàn trong ca không đổi); luật không đổi. Ghim lại `3eaf2afb7`.
 <!-- [2026-12-27 11:46 AM Johnny Chu - Chu Hoàng Anh] L2-DH — bỏ trùng luật tiền hoàn với sợi nguồn của open-ketoan -->
 - 2026-12-27: R01, R02 thôi chép lại câu luật, trỏ về sợi nguồn; mã và số tiền không đổi.
@@ -50,6 +53,7 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 ## Ghi công
 
 - gh:H-Joyy — làm ra R07–R08 trong hoanganh8389/open-ketoan@d49c93631e28b02179dcfc5dbef044dd0b0569a1
+- gh:H-Joyy — làm ra R09–R10 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 
 ## Kiểm chứng
 
@@ -71,3 +75,5 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 - `apps/api/src/actions/doi-hang.ts`
 - `db/migrations/0211_kiot_doi_hang.sql`
 - `packages/retail-kernel/src/shift.ts`
+- `apps/api/src/khuyen-mai/nap.ts`
+- `apps/api/src/ban-hang/tra-hang-nap.ts`
