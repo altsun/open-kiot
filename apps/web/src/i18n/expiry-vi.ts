@@ -26,4 +26,5 @@ export const expiryVi = {
   hh_lots: '{qty} {unit} trong {n} lô / hạn dùng',
   hh_lots_of: 'Các lô của {sku}',
   st_exp: 'Hạn dùng',
+  hh_groups: 'Nhóm hàng chiến lược',
 };

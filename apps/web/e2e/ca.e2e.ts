@@ -93,7 +93,7 @@ test('còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị ch
   await page.getByLabel('Tiền lẻ khác').fill('0');
   const post = await client(request);
   const cho = await post('/api/v1/kiot/ban-hang', { quay: 'CADO', lines: [{ line_key: 'a', item_id: await itemId(HANG.khan.sku), unit: 'Gói', qty: '1' }], payments: [{ method: 'QR', amount: '35000' }], qr_wait: true });
-  await btn(page, 'Chốt ca').click();
+  await dialog(page).getByRole('button', { name: 'Chốt ca', exact: true }).click();
   await expect(page.getByTestId('shift-blockers')).toContainText('Còn 1 việc chưa xong trong ca:');
   await expect(page.getByTestId('shift-blockers')).toContainText(cho.sale_no!);
   await expect(page.getByLabel('Tiền lẻ khác')).toHaveValue('0');

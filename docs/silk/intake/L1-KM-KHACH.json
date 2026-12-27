@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-KM-KHACH",
+  "ref": "L1-KM-KHACH",
+  "target_branch": "main",
+  "base_sha": "cbb94ea438a1d8ef40d0288f9f9ae7a60ffbb31f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "báo giá theo nguồn bán, chương trình theo kênh",
+      "status": "OK",
+      "ids": [
+        "retail.sale-source",
+        "retail.promotion"
+      ],
+      "result_digest": "sha256:0cb70f47cd4c81e04e606277847bd8b421329e8ab3069ca0fa027b14691488e4",
+      "at": "2026-12-27T14:22:48.573Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "báo giá theo nguồn bán, chương trình theo kênh",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T14:22:48.573Z"
+    },
+    {
+      "op": "library.search",
+      "query": "báo giá theo nguồn bán, chương trình theo kênh",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:sales.pos-line-money"
+      ],
+      "result_digest": "sha256:d6c5f82f0626cf58843a847cbe165b3ecdbe3241794db01f09ebcd184d35e07f",
+      "at": "2026-12-27T14:22:48.573Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
