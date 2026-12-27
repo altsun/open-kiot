@@ -14,7 +14,7 @@ import { openCaOf, requireShift } from '../actions/ca.js';
 import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
 import { collectionIds, insertSale, takeStock } from './ghi.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
-import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
+import { customerCode, insertPromoUses, shopNow, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
 import { insertShortfalls, viewShortfalls } from './tang-thieu.js';
 import { assertRedeem, planRedeem, typedVouchers, type RedeemPlan } from '../diem/doi-diem.js';
 import { assertLots, lotsToTake } from '../khuyen-mai/dieu-kien.js';
@@ -71,7 +71,6 @@ export const viewLines = (q: Quote, z = zKeys(q)) => q.lines.map((l) => ({
 /** Số khách còn phải trả sau khi voucher hãng trả thay. */
 export const dueOf = (q: Quote, v: ShopPlan | null) => fromScaled(toScaled(q.totals.total, 2) - toScaled(v?.paid ?? '0', 2), 2);
 export const viewTotals = (q: Quote) => ({ before_tax: q.totals.beforeTax, tax: q.totals.tax, total: q.totals.total });
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 
 export const newSaleKey = () => ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)));
 /** Đổi hàng: tiền hàng trả đối trừ vào đơn này; khách của đơn mới là khách của đơn gốc. */
@@ -120,7 +119,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   // [2026-12-15 02:31 PM Johnny Chu - Chu Hoàng Anh] P3-1b — chính sách tồn theo cài đặt của cửa hàng (mặc định block)
   const policy = asStockPolicy(await ctx.settings.get(STOCK_POLICY_KEY));
   await takeStock(tx, ctx.tenant.id, quay.kho, stockNeeds(quote.lines), policy);
-  const businessDate = today();
+  const businessDate = shopNow().date;
   const key = ex?.key ?? newSaleKey();
   const docRef = saleDocRef(key);
   const saleNo = await nextSaleNo(ctx, quay, businessDate); // P5-MP — kiểu mã theo chi nhánh

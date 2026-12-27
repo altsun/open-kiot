@@ -38,7 +38,7 @@ import { useVerify } from './useVerify';
 export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | 'redeem' | 'gift_reason' | 'verifying' | null;
 
 /** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
-export type QrNotice = { kind: 'open' | 'cancelled' | 'busy' | 'exchange' | 'exchange_full' | 'exchange_qr' | 'qr_off'; no: string; refund: string };
+export type QrNotice = { kind: 'next_found' | 'next_new' | 'next_unsure' | 'open' | 'cancelled' | 'busy' | 'exchange' | 'exchange_full' | 'exchange_qr' | 'qr_off'; no: string; refund: string };
 /** Món không vào được hoá đơn đã nhắm: đã đóng, đã bán xong, đang chờ xác nhận hoặc đã đổi quầy. */
 export interface Lost { code: 'gone'; items: { name: string; no: number }[] }
 export type NotAdded = AddBlock | { code: 'locked' } | Lost;
@@ -91,7 +91,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const care = useCustomerCare(customers, cart, { credit: rule?.sell_on_credit === true, edit: rule?.customer_edit === true, sold: checkout.receipt?.receipt.sale_id ?? null, lost, changed: requote });
   const need = useNeed(quote, tab, care, customer, asked !== null && !due && promo.lacks, closePay);
   const points = usePoints(customers, cart, tab, quote, care.code, checkout.receipt?.receipt.sale_id ?? null);
-  useNextCustomer(cart, orders, customers, nextFor, nextCode, useCallback((no) => setNotice({ kind: 'busy', no, refund: '0' }), []));
+  useNextCustomer(cart, orders, customers, nextFor, nextCode, useCallback((how, no) => setNotice({ kind: how === 'busy' ? how : `next_${how}`, no, refund: '0' }), []));
   const canManual = Boolean(rule?.manual_promo_all || who?.permissions?.includes('kiot:chiet-khau-sua'));
   const { clearFailure, failure } = checkout, wrong = quote.status === 'error' ? quote.error : failure?.error;
   // Cửa hàng bắt buộc mở ca mà quầy chưa mở ⇒ bật luôn hộp Mở ca; đơn vẫn giữ trong giỏ
