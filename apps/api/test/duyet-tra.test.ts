@@ -128,7 +128,6 @@ describe('L2-TRA-DUYET đơn của cửa hàng khác', () => {
     expect(await ma(tra(s, '1', { approval_id: z.request_id }, 'cn2', Q2))).toEqual([409, 'RETURN_OTHER_SHOP', 'OFF']);
     await k.ok(luat('CN2'));
   });
-
   it('người theo chi nhánh: chỉ thấy, chỉ quyết yêu cầu nhận trả ở chi nhánh mình; danh sách lọc theo trạng thái và ngày gửi', async () => {
     const s = await ban('1', 10), y: Row = await k.ok(xin(s));
     const ds = async (ten: string, q = '') => ((await k.ok(k.goi(ten, 'GET', `/kiot/tra-hang/yeu-cau${q}`))).items as Row[]).map((r) => r.request_id);

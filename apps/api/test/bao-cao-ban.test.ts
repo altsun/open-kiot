@@ -26,6 +26,7 @@ beforeAll(async () => {
   await ban('A', { lines: [{ line_key: 'a', item_id: Y, qty: '9' }], payments: [{ method: 'QR', amount: '900000' }], qr_wait: true }); // còn chờ tiền
   s4 = await ban('B', { lines: [{ line_key: 'a', item_id: Y, qty: '2' }], payments: [{ method: 'CK', amount: '200000' }] });
   await pgq('UPDATE kiot_sale SET business_date = $3 WHERE tenant_id = $1 AND doc_ref = $2', [A, s1.sale_id, D1], true);
+  for (const branch of ['CN1', 'CN2']) await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/tra-hang', { branch, tax_code: '0101243150', bad_kho: '', return_days: null, accept_other: true, reason: 'hai chi nhánh cùng mã số thuế' }));
   t1 = await tra('A', s1, '1'); t4 = await tra('A', s4, '1');
   no = await k.ok(k.goi('ql', 'POST', '/kiot/thu-no', { quay: `A${k.RUN}`, partner_code: khach.partner_phone, payments: [{ method: 'CK', amount: '50000', reference: 'FT77' }], note: 'trả bớt' }));
 });
