@@ -120,8 +120,9 @@ describe('phiếu chuyển tiền sang Kế toán', () => {
     await send(); // xếp lúc còn ghi sổ, tới lúc gửi thì không
     expect((await rows(live.transfer_ref))[0]).toMatchObject({ ledger: 'hold', code: 'CUTOVER_NO_POST', sent_count: 0 });
     const p = await lap();
-    await sync();
+    await pump(T); // giữ lại ngay khi xếp, không đợi tới lúc gửi
     expect((await rows(p.transfer_ref))[0]).toMatchObject({ ledger: 'hold', status: 'not_configured' });
+    await send();
     await cutover('shadow', 'frozen');
     await cutover('frozen', 'kiot', { pos_shifts_closed: true, pos_pending_posting: 0, reconciliation_run_id: 'run-p4-3ct' });
     await sua(p, { amount: '700000' });
