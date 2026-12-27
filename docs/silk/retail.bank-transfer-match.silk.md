@@ -7,7 +7,7 @@ keywords: [VietQR, EMVCo, nội dung chuyển khoản, đối chiếu ngân hàn
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 23f6c7e3db45c84f27bc9c6b56efe5b5cf02d6ee
+commit: 5b8f3d371dabd744e06061b143a4ac8ffa0bbcfa
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -70,6 +70,7 @@ Khách quét mã VietQR có sẵn số tiền và mã phiếu; máy đọc giao 
 | R06 | negative | `apps/api/test/qr-giao-dich.test.ts` | chưa nối cổng, khoảng ngày sai, cửa hàng chưa duyệt tài khoản, ngân hàng hỏng: báo rõ, không lộ lỗi trong |
 | R07 | positive | `apps/api/test/qr-giao-dich.test.ts` | ngân hàng chậm: trả lời đang hỏi sau một giây, giao dịch CSDL đã đóng, chưa thu; có kết quả thì lần hỏi sau tự chốt, vẫn một lần gọi |
 | R07 | negative | `apps/api/test/qr-giao-dich.test.ts` | tìm tiền qua nhiều trang; kết quả dùng chung 3 giây rồi hỏi lại; ngân hàng treo thì thôi chờ |
+| R07 | positive | `apps/api/test/qr-giao-dich.test.ts` | máy chủ khởi động lại giữa lúc đang hỏi: đơn vẫn chờ, chưa thu; hỏi lại từ đầu thì chốt được |
 
 ## Nguồn
 
