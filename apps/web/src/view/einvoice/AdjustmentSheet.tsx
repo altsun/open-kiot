@@ -9,6 +9,7 @@ import { failed, friendlyKey, running, type Adjustment, type EinvoiceApi } from 
 import { einvoiceHash } from '../../model/route';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, showQty, type Fmt } from '../../model/sale/money';
+import { EinvoicePaper } from './EinvoicePaper';
 import { Log } from './EinvoiceSheet';
 import { toneOf } from './EinvoicesPage';
 
@@ -27,7 +28,7 @@ export function AdjustmentSheet({ api, returnNo, onChanged, onClose, t, f }: { a
   );
   return (
     <Sheet open title={t('ei_adjust_title', { no: returnNo })} onClose={onClose} error={err && x ? [err.title, err.hint].filter(Boolean).join('. ') : null} footer={footer}>
-      {x ? <Paper x={x} t={t} f={f}><Log e={e} t={t} f={f} /></Paper>
+      {x ? <Paper x={x} t={t} f={f}>{x.invoice_no ? <EinvoicePaper key={x.invoice_no} api={api} saleId={x.sale_id} returnNo={returnNo} canMail={false} t={t} f={f} /> : null}<Log e={e} t={t} f={f} /></Paper>
         : err ? <State kind="error" error={{ message: err.title, hint: err.hint, code: err.code }} action={<Btn tone="primary" onClick={() => void e.reload()}>{t('retry')}</Btn>} /> : <State kind="loading" />}
     </Sheet>
   );
