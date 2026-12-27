@@ -4,10 +4,10 @@ id: retail.sell-on-credit
 title: Thu tiền và bán ghi nợ tại quầy
 intent: Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ ghi nợ khi cửa hàng cho phép và biết ai nợ; mỗi khoản thu có một mã cố định để Kế toán không ghi tiền hai lần. Số dư và thu nợ thuộc Kế toán.
 keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu, collectionId, sell on credit, POS]
-version: 0.2.0
+version: 0.2.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8b5227e84e78327264ae8d596561fc5220005408
+commit: 862856e3506572449cbef3d8d5008e764789fd94
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -15,7 +15,7 @@ implementation: partial
 verification: none
 acceptance: not-recorded
 sharing: repo
-related: [retail.shift-cash, retail.line-money]
+related: [retail.shift-cash, retail.line-money, retail.awaiting-transfer]
 contributors: [gh:H-Joyy]
 ---
 
@@ -52,12 +52,19 @@ Mã khoản thu (R04) đối chiếu với `cash.one-collection-one-entry` 0.1.0
 Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliation` của open-ketoan. Kiot không giữ sổ công nợ thứ hai.
 `sales.manual-sale-doc` R02 (lý do giảm tay chỉ là ghi chú) là phiếu nhập tay BH10; máy bán bắt buộc lý do, xem `retail.counter-scope` R05.
 
+## Khác biệt đã biết
+
+<!-- [2026-12-27 12:10 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — chủ dự án chốt 27/12: theo POS -->
+- Trả hàng của đơn còn nợ: tiền hoàn không bị chặn theo số khách đã trả, đúng như module `pos` (`open-ketoan@e387cf7f4:modules/pos/api/return-service.ts`). Phần nợ còn lại do Kế toán đối trừ.
+- Phần QR chưa về không phải ghi nợ, cũng chưa phải đã thu: xem `retail.awaiting-transfer` R01.
+
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81
 
 ## Lịch sử
 
+- 2026-12-27: 0.2.1, ghi hai khác biệt đã biết (L2-HUY); luật R01–R04 không đổi. Ghim lại `862856e35`.
 - 2026-12-27: 0.2.0, R01 thêm phần đối trừ của đổi hàng (L2-DH, `retail.sale-return` R07); mã khoản tiền có cả chiều hoàn.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81; không tính là bằng chứng native (UIU-05b).
 
