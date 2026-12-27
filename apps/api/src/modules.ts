@@ -40,6 +40,8 @@ import { notificationListAction, notificationReadAction } from './cua-hang/thong
 import { counterLimitAction, counterUserSetAction, counterUsersAction } from './cua-hang/nguoi-quay.js';
 // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — trả hàng
 import { returnCreateAction, returnPrepareAction } from './actions/tra-hang.js';
+import { returnRequestCreateAction, returnRequestDecideAction, returnRequestListAction } from './tra-hang/yeu-cau-actions.js';
+import { returnRuleListAction, returnRuleSetAction } from './tra-hang/luat-actions.js';
 import { returnGetAction, returnListAction } from './actions/phieu-tra-doc.js';
 // [2026-12-27 11:41 AM Johnny Chu - Chu Hoàng Anh] L2-DH — đổi hàng
 import { exchangeCreateAction } from './actions/doi-hang.js';
@@ -49,6 +51,7 @@ import { customerCreateAction, customerUpdateAction } from './actions/khach-sua.
 import { customerDebtAction, debtCollectAction } from './actions/thu-no.js'; // L2-TNO
 import { paymentFixAction } from './actions/sua-hinh-thuc.js'; // L2-HTT
 import { customerPointsAction, pointProgramGetAction, pointProgramSaveAction } from './diem/actions.js'; // L2-DIEM
+import { bankTxnListAction, qrReadyAction, saleQrCheckAction, saleQrCodeAction, saleQrStatusAction } from './qr/actions-tien.js'; // L2-QR-GD
 import { qrConfigGetAction, qrConfigImageAction, qrConfigOverviewAction, qrConfigReviewAction, qrConfigSubmitAction } from './qr/actions.js';
 import { voucherCampaignListAction, voucherCampaignSaveAction, voucherCodeListAction, voucherIssueAction, voucherReportAction, voucherRevokeAction } from './voucher/actions.js'; // L2-VOUCHER
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — chương trình khuyến mại
@@ -116,11 +119,13 @@ export const KiotModule = {
       cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, // chuyển đổi, liên thông
       promoListAction, promoSaveAction, promoArchiveAction, // khuyến mại
       pointProgramGetAction, pointProgramSaveAction, customerPointsAction, // điểm thành viên
+      qrReadyAction, saleQrCodeAction, saleQrStatusAction, saleQrCheckAction, bankTxnListAction, // chuyển khoản QR, giao dịch ngân hàng
       qrConfigGetAction, qrConfigSubmitAction, qrConfigImageAction, qrConfigOverviewAction, qrConfigReviewAction,
       voucherCampaignListAction, voucherCampaignSaveAction, voucherIssueAction, voucherCodeListAction, voucherRevokeAction, voucherReportAction, // voucher
       saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, activityReportAction, activityTrackAction, shopInfoGetAction, shopInfoSetAction, themeSetAction, accentSetAction, themeReportAction, counterUsersAction, counterUserSetAction, counterLimitAction, // ca, mã phiếu, khung giờ, đơn tối thiểu, nhật ký, thông tin in, giao diện
   notificationListAction, notificationReadAction,
+      returnRequestCreateAction, returnRequestDecideAction, returnRequestListAction, returnRuleListAction, returnRuleSetAction, // [2026-12-28 12:11 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET — duyệt trả, luật nhận trả
       returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, paymentFixAction, // khách tại quầy
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ

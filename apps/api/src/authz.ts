@@ -19,7 +19,9 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   { key: 'kiot:qr-bao-co', label: 'Báo tiền chuyển khoản đã về (khoá máy của cổng thanh toán)', risk: 'low' },
   { key: 'kiot:tra-hang-lap', label: 'Nhận trả / đổi hàng, hoàn tiền', risk: 'high' },
   // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — duyệt trả quá hạn (OpenPOS: kế toán trưởng / bộ phận kinh doanh duyệt, POS-RULE-116)
-  { key: 'kiot:tra-hang-duyet', label: 'Duyệt trả hàng quá hạn', risk: 'high' },
+  { key: 'kiot:tra-hang-duyet', label: 'Duyệt trả hàng quá hạn, trả đơn của cửa hàng khác', risk: 'high' },
+  // [2026-12-28 12:11 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET — như open-pos và open-ketoan: máy bán không trả đơn đã lên hoá đơn có mã số thuế, kế toán làm kèm hoá đơn điều chỉnh; không vai cửa hàng nào có sẵn
+  { key: 'kiot:tra-hang-hoa-don', label: 'Trả / đổi hàng của đơn đã lên hoá đơn có mã số thuế (kế toán)', risk: 'high' },
   // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4): như open-pos, người dùng POS (thu ngân) xem, ghi, xoá khoản tay, cài đặt sổ
   { key: 'kiot:quy-xem', label: 'Xem sổ quỹ két', risk: 'low' },
   { key: 'kiot:quy-ghi', label: 'Ghi / xoá khoản tay, cài đặt sổ quỹ két', risk: 'low' },
