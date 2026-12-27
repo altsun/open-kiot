@@ -8,7 +8,7 @@ import type { Tx } from '../ban-hang/nap.js';
 
 export const TRACK_ID = 'kiot.activity.track';
 /** Việc chỉ xem do máy bán báo (open-pos@104b3075:includes/class-tgs-pos-activity-logger.php:27-90). */
-export const TRACKED = { app_open: 'Mở phần mềm', product_search: 'Tìm kiếm sản phẩm', customer_search: 'Tìm kiếm khách hàng', order_reopen: 'Mở lại đơn cũ', order_print: 'In hóa đơn', order_list: 'Xem danh sách đơn', report_view: 'Xem báo cáo', report_export: 'Xuất báo cáo' } as const;
+export const TRACKED = { app_open: 'Mở phần mềm', product_search: 'Tìm kiếm sản phẩm', customer_search: 'Tìm kiếm khách hàng', order_reopen: 'Mở lại đơn cũ', order_print: 'In hóa đơn', order_list: 'Xem danh sách đơn', report_view: 'Xem báo cáo', report_export: 'Xuất báo cáo', signed_out: 'Bị đưa về màn đăng nhập' } as const;
 export type Tracked = keyof typeof TRACKED;
 export interface TrackInput { quay?: string; device: Device; events: { type: Tracked; ago: number; ref?: string }[] }
 
@@ -18,6 +18,12 @@ const ORDER = new Set(['kiot.sale.confirm', 'kiot.exchange.create']);
 export const DEVICES: Record<Device, string> = { pc: 'Máy tính', tablet: 'Máy tính bảng', mobile: 'Điện thoại' };
 
 export interface LoggedEvent extends ActivityEvent { id: string; action: string; ref: string }
+const EXPELLED: Record<string, string> = { AUTH_SESSION_REVOKED: 'Phiên đã đóng, hết hạn hoặc trình duyệt không còn giữ phiên', AUTH_REFRESH_REUSED: 'Phiên bị dùng ở hai nơi nên đã khoá', AUTH_ACCOUNT_DISABLED: 'Tài khoản đã bị khoá', NETWORK: 'Mất mạng khi làm mới phiên' };
+/** `ref` là "<lý do> <lệnh châm ngòi>". Chữ do máy bán gửi nên chỉ nhận mã đúng dạng. */
+function expelledText(ref: string): string {
+  const [, code = '', action = ''] = /^([A-Z0-9_]{1,40})(?: ([a-z0-9._-]{1,59}))?$/.exec(ref) ?? [];
+  return [code && (EXPELLED[code] ?? `Mã ${code}`), action && `Lúc gọi: ${findAction(action)?.title ?? action}`].filter(Boolean).join(' · ');
+}
 interface Raw { id: string; at: number; actor: string; action: string; ok: boolean; quay: string | null; kho: string | null; branch: string | null; object_id: string | null; track: TrackInput | null }
 
 export interface Counters { branches: Map<string, string>; stores: Map<string, string>; only: string | null; /** Đổi thì mọi số đã nhớ phải tính lại. */ sign: string }
@@ -53,7 +59,7 @@ export async function describe(ctx: Pick<ActionContext, 'data' | 'tenant'>, rows
   const names = new Map((await sql<{ id: string; name: string }>`SELECT id::text, full_name AS name FROM users WHERE tenant_id = ${t}::bigint AND id = ANY(${users}::bigint[])`.execute(tx)).rows.map((r) => [`user:${r.id}`, r.name]));
   return rows.map((r) => {
     const m = more.get(r.id);
-    const bits = [numbers.get(r.ref), m?.quay && `Quầy ${m.quay}`, m?.lines && `${m.lines} dòng hàng`, m?.reason?.slice(0, 200), m && !m.ok && `Không thành công (${m.code ?? ''})`];
+    const bits = [r.action === 'signed_out' ? expelledText(r.ref) : numbers.get(r.ref), m?.quay && `Quầy ${m.quay}`, m?.lines && `${m.lines} dòng hàng`, m?.reason?.slice(0, 200), m && !m.ok && `Không thành công (${m.code ?? ''})`];
     return { at: new Date(r.at * 1000).toISOString(), user: names.get(r.actor) ?? '', action: r.action, label: labelOf(r.action), device: r.device ? DEVICES[r.device] : '', detail: bits.filter(Boolean).join(' · ') };
   });
 }

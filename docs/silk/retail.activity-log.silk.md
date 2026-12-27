@@ -4,10 +4,10 @@ id: retail.activity-log
 title: Nhật ký hoạt động của chi nhánh
 intent: Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai làm gì lúc nào, mở suốt ca hay không, mà không phải ghi thêm bước nào và không biến thành cuộc đua số đơn.
 keywords: [nhật ký hoạt động, giờ dùng phần mềm, phủ ca, mức tương tác, activity-log]
-version: 0.1.1
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8c0a682dc66373dcdce2445ebdfc440571129858
+commit: b5111fb34eafc7b5a17c8a225fa01c5adc3c11f8
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -38,6 +38,7 @@ Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai l�
 | R05 | Mục tiêu hôm nay là số đơn hôm qua của chính chi nhánh | `packages/retail-kernel/src/activity.ts#dayGoal` |
 | R06 | Nhật ký không hiện tên hay số điện thoại khách, cũng không giữ từ khoá đã gõ | `apps/api/src/nhat-ky/nap.ts#describe` |
 | R07 | Thao tác không ghi chi nhánh hay loại máy thì lấy theo thao tác gần nhất của cùng người trong 12 giờ; vẫn không biết thì nói rõ còn bao nhiêu | `packages/retail-kernel/src/activity.ts#placeActivity` |
+| R08 | Máy bị đưa về màn đăng nhập thì giữ lý do đầu tiên và việc đang làm, chỉ gửi sau khi đăng nhập lại được, đúng một lần; quá một ngày thì bỏ | `apps/web/src/model/activity/tracker.ts#createTracker` · `apps/web/src/model/session.ts#expelReason` |
 
 ## Ghi công
 
@@ -46,6 +47,7 @@ Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai l�
 ## Lịch sử
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
+- 2026-12-27: 0.2.0, thêm R08 (việc P5-DAYRA).
 
 ## Nguồn
 
@@ -54,7 +56,7 @@ Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai l�
 - `apps/web/src/model/activity/tracker.ts`
 - `apps/api/src/nhat-ky/actions.ts`
 - `packages/retail-kernel/src/activity.ts`
-- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-activity-stats.php:35` (phiên 30 phút, đệm 5 phút), `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-activity-hook.php:24` (việc được ghi), `hoanganh8389/open-pos@104b3075:assets/js/pos-activity-beacon.js:1` (gửi theo lô)
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-activity-stats.php:35` (phiên 30 phút, đệm 5 phút), `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-activity-hook.php:24` (việc được ghi), `hoanganh8389/open-pos@104b3075:assets/js/pos-activity-beacon.js:1` (gửi theo lô), `hoanganh8389/open-pos@104b3075:include/class-tmdpos-init.php:679` (lý do bị đẩy ra)
 
 ## Khác hệ cũ
 
@@ -62,7 +64,8 @@ Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai l�
 - OpenPOS ghi cả từ khoá tìm, tên và số điện thoại khách. Kiot không đưa các thứ đó vào nhật ký vì bằng chứng không xoá được.
 - OpenPOS so các shop trong mạng. Kiot so các chi nhánh trong cùng cửa hàng.
 - Khoảng ngày dài quá 31 ngày: OpenPOS giữ 31 ngày đầu, Kiot giữ 31 ngày gần nhất.
-- Chưa có: ghi việc đổi màu, sửa phiếu trả, đổi thông tin in trên phiếu, vì Kiot chưa có các việc đó.
+- OpenPOS mở một cổng không cần đăng nhập để ghi lý do bị đẩy ra vào tệp. Kiot giữ ở máy rồi ghi sau khi đăng nhập lại, nên dòng đó mang tên người đăng nhập lại; không ai đăng nhập lại trên máy đó trong một ngày thì mất dòng.
+- Chưa có: ghi việc sửa phiếu trả, vì Kiot chưa có việc đó.
 
 ## Kiểm chứng
 
@@ -79,3 +82,6 @@ Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai l�
 | R05 | positive | `packages/retail-kernel/test/activity.test.ts` | mục tiêu hôm nay bằng số đơn hôm qua |
 | R06 | negative | `apps/api/test/nhat-ky-viec.test.ts` | lưu khách: có dòng, không lộ tên và số điện thoại khách |
 | R07 | positive | `packages/retail-kernel/test/activity.test.ts` | thao tác thiếu chi nhánh hoặc loại máy lấy theo thao tác gần nhất của cùng người trong 12 giờ |
+| R08 | positive | `apps/web/e2e/phien.e2e.ts` | phiên bị đóng giữa ca: về màn đăng nhập; đăng nhập lại thì nhật ký có lý do và việc đang làm |
+| R08 | limit | `apps/web/test/activity.test.ts` | bị đẩy ra: giữ lý do đầu tiên, không gửi khi chưa đăng nhập lại; tải lại trang rồi đăng nhập thì gửi đúng một lần, đúng giờ và đúng quầy; quá một ngày thì bỏ |
+| R08 | negative | `apps/api/test/nhat-ky-viec.test.ts` | máy bị đưa về màn đăng nhập: nhật ký nói lý do và việc đang làm; mã lạ hiện nguyên mã, chữ không đúng dạng thì bỏ |

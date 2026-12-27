@@ -17,7 +17,7 @@ import { OVERVIEW_HASH } from '../../model/report/overview';
 import { REPORT_HASH } from '../../model/report/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { SETTINGS_HASH } from '../../model/settings/doc-code';
-import { themeAt, themeCss } from '../../model/settings/theme';
+import { accentAt, accentCss, themeAt, themeCss } from '../../model/settings/theme';
 import { QR_SETUP_HASH } from '../../model/qr-config/api';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
@@ -51,7 +51,7 @@ export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, ov
   const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting'); // P5-HDDT-CT
   return (
     <div className="ks" data-giao-dien={theme}>
-      <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}</style>
+      <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}{accentCss(accentAt(shop, c.quay))}</style>
       <header className="ks-top">
         <b>Open-Kiot</b>
         <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>

@@ -18,7 +18,7 @@ afterAll(() => env?.server.close());
 
 describe('P5-TC thông tin cửa hàng in trên phiếu', () => {
   it('chưa khai thì mọi ô trống, không có số mẫu; thu ngân đọc được để in', async () => {
-    expect(await get(A.cashier)).toEqual({ shop: TRONG, branches: [{ branch: 'CN01', ...TRONG, theme: '' }], counters: [{ code: A.quay, branch: 'CN01' }], einvoice_issuer: 'none' });
+    expect(await get(A.cashier)).toEqual({ shop: TRONG, branches: [{ branch: 'CN01', ...TRONG, theme: '', accent: '' }], counters: [{ code: A.quay, branch: 'CN01' }], einvoice_issuer: 'none' });
   });
   it('lưu chung và lưu riêng chi nhánh: làm sạch chữ, ô không gửi thì giữ nguyên, cửa hàng khác không đổi, có dòng nhật ký', async () => {
     expect((await put({ branch: '*', name: '  Sữa <b>Mẫu</b>\n ', phone: '19001234', hours: '7h - 21h30', logo: 'https://anh.mau/l.png' })).statusCode).toBe(200);
@@ -46,6 +46,27 @@ describe('P5-TC thông tin cửa hàng in trên phiếu', () => {
     expect(await of(A)).toMatchObject({ theme: 'noel', phone: '19005678' }); // lưu thông tin in không làm mất giao diện
     expect([await theme('CN01', 'la'), await theme('CN01', 'dien_thoai'), await theme('LA', 'noel')].map((r) => r.statusCode)).toEqual([400, 400, 404]);
     expect((await theme('CN01', 'mac_dinh')).statusCode).toBe(200);
-    expect((await of(A)).theme).toBe('');
+    expect((await of(A)).theme).toBe('mac_dinh');
+  });
+  it('màu chủ đạo: chủ đặt và bỏ được, nhận mã ngắn, không đụng giao diện; mã sai, chi nhánh lạ, thu ngân bị từ chối', async () => {
+    const color = (v: string, key = A.key, branch = 'CN01') => env.req('PUT', '/api/v1/kiot/cai-dat/mau-chu-dao', key, { branch, color: v }), of = async (s: Shop) => (await get(s.key)).branches[0];
+    const before = await of(A);
+    expect((await color('#2B5BA8')).json().data).toEqual({ branch: 'CN01', color: '#2b5ba8' });
+    expect(await of(A)).toEqual({ ...before, accent: '#2b5ba8' });
+    expect((await of(B)).accent).toBe('');
+    expect((await color('#a1C')).json().data.color).toBe('#aa11cc');
+    expect([await color('do'), await color('#12345'), await color('#000;}'), await color('#000000', A.key, 'LA'), await color('#000000', A.cashier)].map((r) => r.statusCode)).toEqual([400, 400, 400, 404, 403]);
+    expect((await of(A)).accent).toBe('#aa11cc');
+    expect((await color('')).statusCode).toBe(200);
+    expect(await of(A)).toEqual(before);
+  });
+  it('báo cáo giao diện: tách chi nhánh chưa động vào, đã chọn mặc định và đã đổi; thu ngân không xem được, cửa hàng khác không lẫn', async () => {
+    const report = async (key: string) => env.req('GET', '/api/v1/kiot/cai-dat/giao-dien/chi-nhanh', key), set = (theme: string) => env.req('PUT', '/api/v1/kiot/cai-dat/giao-dien', A.key, { branch: 'CN01', theme });
+    expect((await report(B.key)).json().data).toEqual({ counts: { untouched: 1, default: 0, changed: 0 }, rows: [{ branch: 'CN01', name: '', theme: 'mac_dinh', accent: '', state: 'untouched' }] });
+    await set('mac_dinh');
+    expect((await report(A.key)).json().data).toMatchObject({ counts: { untouched: 0, default: 1, changed: 0 }, rows: [{ theme: 'mac_dinh', state: 'default' }] });
+    await set('noel');
+    expect((await report(A.key)).json().data).toMatchObject({ counts: { untouched: 0, default: 0, changed: 1 }, rows: [{ theme: 'noel', state: 'changed' }] });
+    expect((await report(A.cashier)).statusCode).toBe(403);
   });
 });
