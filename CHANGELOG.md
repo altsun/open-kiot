@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+### Thêm (báo cáo, tổng quan, đào tạo, khoá sổ)
+- 2026-12-27 — <!-- [2026-12-28 12:35 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-10 --> **Báo cáo bán hàng** (#194, #195): theo dòng, theo phiếu, thu tiền, theo danh mục, theo ngày; xuất Excel. **Sổ chăm sóc khách hàng, Chính sách bán hàng** (#196). **Tổng quan chi nhánh** (#197).
+- **Tìm hàng ở quầy** theo thứ tự của OpenPOS, một ô nhiều mã vạch; **hàng nội bộ** 0đ, ô Khai thuế (#199). Migration 0262.
+- **Đào tạo nhân viên** (#200), **Cho xuất điều chỉnh** (#201), **Vùng bán và tồn chi nhánh cùng vùng** (#203). Migration 0263–0265.
+- **Hoá đơn**: PDF, email cho khách, tra mã số thuế (#189); **hàng dưới 24 tháng** phải xác nhận trước khi gửi thuế (#202). Migration 0243, 0244. Vẫn chỉ có nhà cung cấp giả lập.
+- **Khoá sổ theo chi nhánh** (#204): phiếu lập trước mốc không thu nợ thêm, không sửa hình thức thanh toán, không gửi thuế. Migration 0245.
+- **Cấu hình nhận tiền QR** và duyệt tài khoản (#190). Migration 0226.
+
+### Sửa
+- Chọn "Chưa khai chi nhánh" không còn bị hỏi lại mãi (#198).
+
 - 2026-12-27 — <!-- [2026-12-27 11:32 PM Johnny Chu - Chu Hoàng Anh] OBM-3 --> Tài liệu: repo lõi đổi tên thành `hoanganh8389/open-backend`; khối README sinh lại để link trỏ tên mới. Ghim lõi giữ URL cũ (vẫn chuyển hướng) tới bản phát hành kế tiếp.
 
 - 2026-12-27 — <!-- [2026-12-27 11:10 PM Johnny Chu - Chu Hoàng Anh] OBM-1 --> Tài liệu: tên hiển thị OpenSilk → **Open Backend** (trước đây là OpenSilk) trong README và AGENTS; khối README sinh lại từ opensilk-growth. Định danh, URL ghim lõi và lịch sử không đổi.

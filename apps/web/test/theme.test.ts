@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { saleT } from '../src/i18n/sale';
 import type { ShopInfo } from '../src/model/print/shop';
-import { themeAt, themeCss, THEMES, THEME_KEYS, type Theme } from '../src/model/settings/theme';
+import { accentAt, accentCss, onWhite, readHex, themeAt, themeCss, THEMES, THEME_KEYS, type Theme } from '../src/model/settings/theme';
 import { THEMES as SERVER } from '../../api/src/cua-hang/giao-dien';
 
 const lum = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((t, c, i) => t + c * [0.2126, 0.7152, 0.0722][i]!, 0);
@@ -33,5 +33,14 @@ describe('P5-GD giao diện máy bán', () => {
     expect(['QA', 'QB', 'QC', 'LA', null].map((q) => themeAt(info, q))).toEqual(['noel', 'mac_dinh', 'mac_dinh', 'mac_dinh', 'mac_dinh']);
     expect([themeAt(null, 'QA'), themeCss('mac_dinh')]).toEqual(['mac_dinh', '']);
     expect(themeCss('noel')).toContain('--primary:#1E6B3A');
+  });
+  it('màu chủ đạo riêng: chữ trên nút luôn đủ tương phản, mã lạ thì không thêm màu; ô gõ nhận mã ngắn và mã thiếu dấu thăng', () => {
+    for (const c of ['#000000', '#2b5ba8', '#767676', '#777777', '#ffd400', '#ffffff']) { const css = accentCss(c), fg = /--primary-foreground:(#\w{6})/.exec(css)![1]!; expect(css).toContain(`--primary:${c};`); expect(ratio(fg, c)).toBeGreaterThanOrEqual(4.5); }
+    expect([onWhite('#2b5ba8') > 4.5, onWhite('#ffd400') < 4.5]).toEqual([true, true]);
+    expect([accentCss(''), accentCss('red;}'), accentCss('#fff')]).toEqual(['', '', '']);
+    expect(['#2B5BA8', ' 2b5ba8 ', '#a1c', 'xanh', '#12345', ''].map(readHex)).toEqual(['#2b5ba8', '#2b5ba8', '#aa11cc', null, null, null]);
+    const o = { name: '', phone: '', address: '', hours: '', website: '', logo: '' };
+    const info: ShopInfo = { shop: o, branches: [{ branch: 'A', ...o, accent: '#2b5ba8' }, { branch: 'B', ...o, accent: 'x' }], counters: [{ code: 'QA', branch: 'A' }, { code: 'QB', branch: 'B' }] };
+    expect(['QA', 'QB', 'LA', null].map((q) => accentAt(info, q))).toEqual(['#2b5ba8', '', '', '']);
   });
 });

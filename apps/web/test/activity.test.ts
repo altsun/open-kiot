@@ -3,13 +3,13 @@
 // [2026-12-27 07:09 PM Johnny Chu - Chu Hoàng Anh] P5-NK — ghi việc chỉ xem theo lô và số liệu vẽ màn Nhật ký hoạt động (open-pos@104b3075:react/src/features/backoffice/backoffice.test.ts, assets/js/pos-activity-beacon.js).
 import { describe, expect, it } from 'vitest';
 import { boardView, coverTone, hourBars, minutesText, type ActivityBranch } from '../src/model/activity/report';
-import { createTracker, deviceOf, IDLE_MS, REPEAT_MS, SETTLE_MS } from '../src/model/activity/tracker';
+import { createTracker, type Expelled, deviceOf, IDLE_MS, REPEAT_MS, SETTLE_MS } from '../src/model/activity/tracker';
 
 /** Đồng hồ giả: chạy tới đâu thì việc hẹn tới đó mới chạy. */
-function setup(fail = false) {
+function setup(fail = false, kept: { x: Expelled | null } = { x: null }) {
   let now = 1_000_000;
   const jobs = new Set<{ at: number; f: () => void }>(), sent: { quay?: string; device: string; events: { type: string; ago: number; ref?: string }[] }[] = [];
-  const tr = createTracker({ device: () => 'pc', now: () => now, later: (f, ms) => { const j = { at: now + ms, f }; jobs.add(j); return () => jobs.delete(j); } });
+  const tr = createTracker({ device: () => 'pc', now: () => now, later: (f, ms) => { const j = { at: now + ms, f }; jobs.add(j); return () => jobs.delete(j); }, expelled: { get: () => kept.x, set: (x) => { kept.x = x; } } });
   const call = tr.watch(async (id, input) => { if (id === 'kiot.activity.track') { sent.push(input as never); if (fail) throw new Error('mất mạng'); } if (id === 'hong') throw new Error('hỏng'); return id; });
   const run = (ms: number) => { const end = now + ms; for (;;) { const j = [...jobs].filter((x) => x.at <= end).sort((a, b) => a.at - b.at)[0]; if (!j) break; jobs.delete(j); now = j.at; j.f(); } now = end; };
   return { tr, call, run, sent, types: () => sent.flatMap((s) => s.events.map((e) => e.type)) };
@@ -40,6 +40,22 @@ describe('P5-NK ghi việc chỉ xem', () => {
     s.run(IDLE_MS); await Promise.resolve();
     expect(s.types()).toEqual(['app_open']);
     expect(await s.call('kiot.sale.list', { quay: 'Q1' })).toBe('kiot.sale.list');
+  });
+  it('bị đẩy ra: giữ lý do đầu tiên, không gửi khi chưa đăng nhập lại; tải lại trang rồi đăng nhập thì gửi đúng một lần, đúng giờ và đúng quầy; quá một ngày thì bỏ', async () => {
+    const kept: { x: Expelled | null } = { x: null }, a = setup(false, kept);
+    await a.call('kiot.sale.list', { quay: 'Q1' }); a.run(IDLE_MS);
+    a.tr.push('order_print');
+    a.tr.expelled('AUTH_REFRESH_REUSED', 'kiot.sale.get'); a.tr.expelled('AUTH_SESSION_REVOKED', 'kiot.sale.list');
+    a.run(60_000);
+    expect(a.sent).toHaveLength(1);
+    const b = setup(false, kept); b.run(90_000); // trang mới, cùng gốc giờ
+    await b.call('kiot.sale.mine', {}); b.run(IDLE_MS);
+    await b.call('kiot.sale.mine', {}); b.tr.flush();
+    expect(b.sent.flatMap((s) => s.events).filter((e) => e.type === 'signed_out')).toEqual([{ type: 'signed_out', ago: 90, ref: 'AUTH_REFRESH_REUSED kiot.sale.get' }]);
+    expect([b.sent[0]!.quay, kept.x]).toEqual(['Q1', null]);
+    const c = setup(false, { x: { at: 1_000_000 - 90_000_000, ref: 'NETWORK', quay: 'Q1' } });
+    await c.call('kiot.sale.mine', {}); c.tr.flush();
+    expect(c.types()).toEqual(['app_open']);
   });
   it('khổ màn', () => { expect([390, 820, 1366].map(deviceOf)).toEqual(['mobile', 'tablet', 'pc']); });
 });
