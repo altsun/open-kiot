@@ -1,0 +1,46 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-TQ",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "3faca70fd109c3d9ee848b2b5d85980ce94ce6e7",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "trả hàng có quà tặng",
+      "status": "OK",
+      "ids": [
+        "retail.sale-return",
+        "retail.stock-transfer",
+        "retail.awaiting-transfer",
+        "retail.checkout-attempt"
+      ],
+      "result_digest": "sha256:1846c829a896148a15b11b5f07fc64bbd0d5bd9eb2851bd3d78900b41f7ceb4a",
+      "at": "2026-12-27T07:18:39.850Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "trả hàng có quà tặng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:18:39.850Z"
+    },
+    {
+      "op": "library.search",
+      "query": "trả hàng có quà tặng",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:catalog.combo-identity"
+      ],
+      "result_digest": "sha256:fa27250cfed30c8bf66fa7237f119112539de3a82a1a07855b45ccf556e68ca6",
+      "at": "2026-12-27T07:18:39.850Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sale-return"
+    ]
+  }
+}
