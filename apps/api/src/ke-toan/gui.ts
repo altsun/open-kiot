@@ -78,7 +78,13 @@ function take(tenantId: string, step: 'send' | 'cancel' | 'lookup', limit: numbe
   return inTx(async (tx) => {
     const shop = await shopConnection(tx, tenantId);
     if (!shop?.ready) return null;
-    const apiKey = await readApiKey(tx, tenantId);
+    // kho bí mật không mở được (thiếu / đổi BIZCITY_SECRETS_KEY): dừng cửa hàng kèm lý do thay vì lỗi lặp mỗi vòng
+    let apiKey: string | null;
+    try { apiKey = await readApiKey(tx, tenantId); } catch (e) {
+      if ((e as { code?: string }).code !== 'NOT_READY') throw e;
+      await pauseShop(tx, tenantId, 'SECRETS_KEY: kho bí mật chưa mở được khoá API', SYSTEM);
+      return null;
+    }
     if (!apiKey) { await pauseShop(tx, tenantId, 'NO_API_KEY: chưa có khoá API', SYSTEM); return null; }
     // mạch vừa mở lại: thử một việc trước (việc nào cũng được — chỉ còn việc tra thì vẫn phải thử)
     const rows = await claim(tx, tenantId, step, shop.failures >= BREAKER_THRESHOLD ? 1 : limit);
@@ -102,7 +108,7 @@ async function runInTenant(tenantId: string, makePort: PortFactory): Promise<Run
   }
   const look = await take(tenantId, 'lookup', LOOKUP_BATCH, makePort);
   if (look) {
-    await finish(tenantId, look.rows, await look.port.status(look.rows.map((c) => ({ docKey: c.doc_ref, version: c.version }))), out);
+    await finish(tenantId, look.rows, await look.port.status(look.rows.map((c) => ({ docKey: c.doc_ref, version: c.cancelling ? 1 : c.version }))), out); // đang huỷ: bản nào ở Kế toán cũng là bản cần huỷ
     out.looked = look.rows.length;
   }
   if (bug) throw bug; // vòng nền ghi log; việc đã được hẹn lại

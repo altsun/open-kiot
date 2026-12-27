@@ -5,7 +5,7 @@ import { expect, type APIRequestContext, type Page, type Request } from '@playwr
 import { query } from './csdl';
 
 export const MAT_KHAU = 'Mat-khau-e2e-123!';
-export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN'] as const;
+export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN', 'KETOAN'] as const;
 export const KHACH = { code: 'KH-HOA', name: 'Chị Hoa', phone: '0900000111' } as const;
 export const HANG = {
   sua: { sku: 'SUA900', name: 'Sữa bột 900g', unit: 'Lon', barcode: '8930000000017', tax: 'R08', price: '430000', stock: '500' },
@@ -25,7 +25,9 @@ export const dialog = (p: Page) => p.getByRole('dialog');
 export const confirm = (p: Page) => dialog(p).getByRole('button', { name: 'Xác nhận (Enter)' });
 export const receipt = (p: Page) => p.getByTestId('receipt');
 
+// [2026-12-27 02:40 PM Johnny Chu - Chu Hoàng Anh] P4-3 — cả bộ đăng nhập hơn 50 lần từ một IP trong 15 phút nên chạm hạn của lõi (auth-policy login.ip): xoá bộ đếm ở CSDL E2E, hạn của sản phẩm không đổi.
 export async function signIn(p: Page, email = 'lan@vi-du.test') {
+  await query('DELETE FROM auth_throttle');
   await p.goto('/#/ban-hang');
   await p.locator('input[type="email"], input[name="email"]').first().fill(email);
   await p.locator('input[type="password"]').first().fill(MAT_KHAU);

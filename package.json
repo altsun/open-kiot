@@ -24,6 +24,7 @@
     "api:dev": "pnpm --filter @open-kiot/api run dev",
     "authz:manifest": "tsx apps/api/src/authz-manifest.ts",
     "api:seed": "pnpm --filter @open-kiot/api run seed",
+    "kiot:selfcheck": "pnpm --filter @open-kiot/api run selfcheck",
     "web:dev": "pnpm --filter @open-kiot/web run dev",
     "e2e:web": "playwright test -c apps/web/e2e/playwright.config.ts"
   },

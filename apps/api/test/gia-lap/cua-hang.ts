@@ -16,7 +16,7 @@ export async function q<T = Record<string, unknown>>(text: string, p: unknown[] 
   return (await pool.query(text, p)).rows as T[];
 }
 
-export interface Shop { tenant: string; quay: string; key: string; item: string; sell(qty?: string, extra?: object): Promise<{ status: number; ref: string; no: string }>; giveBack(saleNo: string, qty: string): Promise<string>; exchange(saleNo: string, back: string, take: string): Promise<{ ret: string; sale: string }>;
+export interface Shop { tenant: string; quay: string; key: string; cashier: string; item: string; sell(qty?: string, extra?: object): Promise<{ status: number; ref: string; no: string }>; giveBack(saleNo: string, qty: string): Promise<string>; exchange(saleNo: string, back: string, take: string): Promise<{ ret: string; sale: string }>;
   /** Đơn chờ tiền: `cash` tiền mặt, phần còn lại chờ chuyển khoản QR. */
   sellQr(cash?: string): Promise<{ ref: string; no: string; waiting: string }>; qrPaid(ref: string, amount: string, by?: 'bank' | 'manual', extra?: object): Promise<void>; voidSale(ref: string, reason?: string): Promise<void> }
 
@@ -28,9 +28,11 @@ export async function openShops(prefix: string, ids: readonly number[], branch =
   const server = await createKiotServer();
   const { registerApiKeyResolver, rolePermissions } = await import('@bizcity/platform/core/auth');
   const keyOf = (id: number) => `${prefix}_ql_${id}_0000000000`;
+  const cashier = (id: number) => `${prefix}_tn_${id}_0000000000`;
   const perms = new Set([...rolePermissions('kiot_quan_ly'), 'kiot:cau-hinh-sua', 'kiot:ke-toan-xem', 'kiot:ke-toan-gui', 'kiot:qr-bao-co']);
   registerApiKeyResolver({ prefix: `${prefix}_`, async resolve(_r, k) {
-    const id = ids.find((x) => keyOf(x) === k);
+    const id = ids.find((x) => keyOf(x) === k), tn = ids.find((x) => cashier(x) === k);
+    if (tn) return { tenantId: String(tn), actor: `user:${k}`, actorName: 'thu ngân', kind: 'user', role: 'kiot_thu_ngan', permissions: rolePermissions('kiot_thu_ngan') } as never;
     return id ? ({ tenantId: String(id), actor: `user:${k}`, actorName: 'quản lý', kind: 'user', role: 'kiot_quan_ly', permissions: perms } as never) : null;
   } });
   let seq = 0;
@@ -46,7 +48,7 @@ export async function openShops(prefix: string, ids: readonly number[], branch =
     expect((await req('POST', '/api/v1/kiot/hang-ban', key, { item_id: item, tax_code: 'R08' })).statusCode).toBe(200);
     expect((await req('POST', '/api/v1/kiot/gia', key, { item_id: item, unit: 'Chai', kho: '', gia: '108000' })).statusCode).toBe(200);
     expect((await req('POST', '/api/v1/kiot/ton-kho/kiem-ke', key, { kho, lines: [{ item_id: item, counted: '5000' }] })).statusCode).toBe(201);
-    shops.push({ tenant: String(id), quay, key, item,
+    shops.push({ tenant: String(id), quay, key, cashier: cashier(id), item,
       async sell(qty = '1', extra) {
         const s = await req('POST', '/api/v1/kiot/ban-hang', key, { quay, lines: [{ line_key: '1', item_id: item, qty }], payments: [{ method: 'TM', amount: String(108000 * Number(qty)) }], ...extra });
         const d = s.json().data ?? {};
@@ -99,9 +101,9 @@ export async function pump(tenant: string): Promise<void> {
   for (let i = 0; i < 20; i++) if ((await dispatchOnce({ consumers: ['kiot.accounting-queue'], tenantId: tenant, limit: 200 })).done === 0) return;
 }
 
-export async function connect(tenant: string, baseUrl: string, apiKey: string): Promise<void> {
+export async function connect(tenant: string, baseUrl: string, apiKey: string, remoteTenant = 'gia'): Promise<void> {
   const { db } = await import('@bizcity/platform/db/client');
   const { withRequestContext } = await import('@bizcity/platform/core/request-context');
   const { saveConnection } = await import('../../src/ke-toan/ket-noi.js');
-  await withRequestContext({ requestId: 'test', correlationId: 'test', tenantId: tenant }, () => db.transaction().execute((tx) => saveConnection(tx as never, tenant, { baseUrl, remoteTenant: 'gia', apiKey }, 'test')));
+  await withRequestContext({ requestId: 'test', correlationId: 'test', tenantId: tenant }, () => db.transaction().execute((tx) => saveConnection(tx as never, tenant, { baseUrl, remoteTenant, apiKey }, 'test')));
 }
