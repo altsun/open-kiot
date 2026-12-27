@@ -7,7 +7,7 @@ keywords: [trả quá hạn, duyệt trả hàng, trả khác cửa hàng, mã s
 version: 0.1.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: b9c9f19178d1919982626b7a5f6236d3b30991a4
+commit: f87930bc49c3bfd95bdb885da84b7528186fbdfa
 updated: 2026-12-28
 origin: retrospective
 spec: proposed

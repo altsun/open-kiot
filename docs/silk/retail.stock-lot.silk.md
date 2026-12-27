@@ -7,7 +7,7 @@ keywords: [lo-hang, han-dung, fefo, ton-theo-lo, dem-theo-lo, sap-het-han, stock
 version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9b793463ecdd87b289239bf1b8e38ffd02e5c269
+commit: f87930bc49c3bfd95bdb885da84b7528186fbdfa
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
