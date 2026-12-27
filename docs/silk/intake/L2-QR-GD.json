@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-QR-GD",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "87af0a9e0f16f37f7d3f89db2cac88d7858b5018",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "VietQR khớp giao dịch ngân hàng với phiếu bán",
+      "status": "OK",
+      "ids": [
+        "retail.qr-setup"
+      ],
+      "result_digest": "sha256:0ce5cc7dfe19f454215df1d3565da8cb8b7ec863db3d682cc73f51b4544eb4fd",
+      "at": "2026-12-27T15:14:09.971Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "VietQR khớp giao dịch ngân hàng với phiếu bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:14:09.971Z"
+    },
+    {
+      "op": "library.search",
+      "query": "VietQR khớp giao dịch ngân hàng với phiếu bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:14:09.971Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.bank-transfer-match"
+    ]
+  }
+}
