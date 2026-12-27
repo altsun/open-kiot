@@ -111,7 +111,7 @@ describe('L2-TNO thu nợ', () => {
 
   it('đơn đang bị lần thu khác giữ thì chờ, thấy phần vừa thu rồi mới tính', async () => {
     const TAM = '0955000008', s = await no(TAM, '1', '100000');
-    const c = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL });
+    const c = new pg.Client({ connectionString: process.env.DATABASE_URL });
     await c.connect();
     try {
       await c.query('BEGIN');

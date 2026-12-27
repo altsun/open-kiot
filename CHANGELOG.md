@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Thêm (sổ quỹ, chuyển tiền, lô, thu nợ, gửi Kế toán)
+- 2026-12-27 — <!-- [2026-12-27 05:19 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-5 --> **Màn Quản lý quỹ** (#119) và **màn Phiếu chuyển tiền** (#125): tiền trong két, sổ theo ngày, ghi và xoá khoản tay, xuất Excel, lập và sửa phiếu nộp ngân hàng.
+- **Lô và hạn dùng** (#122, #127): đếm tồn theo lô, bán lấy hạn gần trước, trả và huỷ về đúng lô, hàng sắp hết hạn. Mới có API. Chưa gửi lô sang Kế toán.
+- **Thu nợ khách tại quầy** (#130): trừ đơn cũ trước hoặc một đơn, nhiều hình thức, két phải có tính cả tiền mặt thu nợ. Két của ca và sổ quỹ tính cả phần này (#135), phiếu thu sang Kế toán sau các đơn liên quan (#136). Mới có API. Migration 0221.
+- **Đổi hoặc chia hình thức của khoản đã thu** (#134): tổng tiền không đổi, có nhật ký; khoản ngân hàng đã báo có thì không sửa. Mới có API; Kế toán chưa nhận thay đổi này. Migration 0222.
+- **Màn Phiếu chuyển kho** (#137): đề nghị và phiếu trong một danh sách, duyệt, nhận thiếu, từ chối, huỷ, ghi chú, xuất Excel.
+- **Chọn lô khi chuyển kho** (#132): mới có API. Migration 0261.
+- **Gửi Open Kế toán**: phiếu chuyển tiền và chuyển kho (#124, migration 0233), dòng không lên hoá đơn và bản kế tiếp (#116), form nhập khoá API một chiều (#129).
+- **Màn Đơn hàng, Hoàn hàng**: tổng tiền theo bộ lọc, chi tiết phiếu trả ở máy chủ (#121).
+
+### Sửa
+- Danh sách phiếu trả (#121) và kiểm kê kho (#128) chỉ trong phạm vi chi nhánh của người dùng.
+
 ### Thêm (khách hàng, khuyến mại, trả và đổi hàng, kho, nối Kế toán)
 - 2026-12-27 — <!-- [2026-12-27 03:40 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-4 --> **Màn bán**: khách và ghi nợ, tra khách và lịch sử mua, thanh toán QR, quét mã, ca bán, khuyến mại (#105), Hoàn hàng (#111), Đổi hàng (#114). Chưa có in bill Z, bill theo bộ combo, tích điểm, xuất Excel.
 - **Khuyến mại** ở máy chủ: chương trình giảm giá, quà, mã giảm giá, mua X tặng Y, combo giá cố định theo bộ (#106), hạn mức số lượng và ngân sách (#113), sinh nhật khách (#118). Migration 0218. Sợi `retail.promotion` 0.4.0.

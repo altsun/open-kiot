@@ -7,7 +7,7 @@ keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặ
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 072be2617e3c348d0f1c7947fce5a53f9ef79ac8
+commit: e303bb5dc97c2d2404c0b01e0d8fe87450033b62
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,8 @@ contributors: [gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc L2-KM1); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 02:04 PM Johnny Chu - Chu Hoàng Anh] L1-KM — đọc lại và ghim 7423bd96e: luật và mã máy chủ không đổi từ lần ghim trước; thêm ca kiểm ở màn bán cho R05–R08 -->
+
+<!-- [2026-12-27 05:06 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim e043d189c: gắn ca bill gom theo bộ cho R14. -->
 
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
@@ -127,6 +129,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R20 | negative | `apps/api/test/khuyen-mai-sinh-nhat.test.ts` | đúng ngày sinh: chỉ khách có ngày sinh trùng ngày tháng hôm nay; khách lẻ và khách chưa khai ngày sinh thì không; chốt đơn máy chủ kiểm lại |
 | R20 | positive | `apps/api/test/khuyen-mai-sinh-nhat.test.ts` | theo tháng: mọi ngày sinh trong tháng này; theo tuần: hôm nay có, cách 20 ngày thì không |
 | R20 | negative | `apps/api/test/khuyen-mai-sinh-nhat.test.ts` | loại đơn: chương trình chỉ cho bán sỉ hoặc đơn đặt không áp tại quầy; có bán lẻ thì áp; kèm đơn tối thiểu thì phải đủ cả hai |
+| R14 | positive | `apps/web/e2e/bill-z.e2e.ts` | combo giá cố định: bill gom món dưới tên bộ, giá lẻ và số giảm ở cuối bộ, phần dư in dòng thường |
 
 ## Nguồn
 

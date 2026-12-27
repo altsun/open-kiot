@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW hàng ô đầu màn: tìm sản phẩm, số phiếu, ngày, ca, hình thức TT. ADAPT open-pos@104b3075:react/src/features/sale/parts/SaleToolbar.tsx (Nguồn bán chờ máy chủ có trường này).
+// [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW hàng ô đầu màn: tìm sản phẩm, số phiếu, ngày, ca, hình thức TT. ADAPT open-pos@104b3075:react/src/features/sale/parts/SaleToolbar.tsx.
 import { useEffect, useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { dateTime } from '@bizcity/web-shell/format';
@@ -31,6 +31,11 @@ export function SaleToolbar({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
         </select>
         {missing ? <em role="alert">{t('pay_method_required')}</em> : null}
       </label>
+      {s.sources.length > 0 ? (
+        <label className="ks-field"><span>{t('source')}</span>
+          <select value={s.source} disabled={Boolean(s.tab.attempt)} onChange={(e) => s.chooseSource(e.target.value)}>{s.sources.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select>
+        </label>
+      ) : null}
     </div>
   );
 }

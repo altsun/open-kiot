@@ -45,7 +45,7 @@ export const saleVi = {
   'err.QUAY_OFF': 'Quầy đang tắt bán', 'err.QUAY_OFF.hint': 'Nhờ quản lý bật bán cho quầy.',
   'err.QUAY_NO_KHO': 'Quầy chưa khai kho xuất', 'err.QUAY_NO_KHO.hint': 'Nhờ quản lý khai kho cho quầy.',
   'err.BRANCH_OUT_OF_SCOPE': 'Quầy này thuộc chi nhánh bạn không phụ trách', 'err.BRANCH_OUT_OF_SCOPE.hint': 'Chọn quầy khác.',
-  'err.PRICE_MISSING': 'Chưa có giá ở cửa hàng: {line}', 'err.PRICE_MISSING.hint': 'Báo kế toán khai giá rồi bán lại.',
+  'err.PRICE_MISSING': 'Chưa có giá ở cửa hàng: {line} ({unit})', 'err.PRICE_MISSING.hint': 'Báo kế toán khai giá rồi bán lại.',
   'err.ITEM_NOT_SELLABLE': '{line} chưa bán được', 'err.ITEM_NOT_SELLABLE.hint': 'Mặt hàng chưa khai thuế hoặc đã ngừng; bỏ dòng này.',
   'err.UNIT_INVALID': '{line}: đơn vị tính không còn dùng', 'err.UNIT_INVALID.hint': 'Bỏ dòng rồi thêm lại.',
   'err.QTY_INVALID': '{line}: số lượng phải lớn hơn 0',

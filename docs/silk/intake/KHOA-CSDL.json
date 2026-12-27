@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "KHOA-CSDL",
+  "ref": "Lệnh điều phối 27/12: khoá CSDL của bộ test",
+  "target_branch": "main",
+  "base_sha": "509427ef7a68c1a15c4d917940a9ccff321d6fc1",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Khoá CSDL của bộ test, không rơi vào mặc định của lõi",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:57:24.022Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Khoá CSDL của bộ test, không rơi vào mặc định của lõi",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:57:24.022Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Khoá CSDL của bộ test, không rơi vào mặc định của lõi",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:57:24.022Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}
