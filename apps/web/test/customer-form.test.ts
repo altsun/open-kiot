@@ -20,10 +20,10 @@ describe('L1-KHACH-QUAY hộp khách', () => {
     expect(checkForm(v({ phone: 'KH-1' }), false)).toBeNull(); // sửa khách không đụng SĐT
   });
   it('lỗi máy chủ chỉ đúng ô: theo tên ô, SĐT của nhà cung cấp vào ô SĐT, lỗi khác không tô ô nào', () => {
-    expect([fieldOf({ details: { field: 'name' } }), fieldOf({ details: { code: 'PARTNER_UNUSABLE' } }), fieldOf({ details: { field: 'birthday' } }), fieldOf(new Error('x'))]).toEqual(['name', 'phone', null, null]);
+    expect([fieldOf({ details: { field: 'name' } }), fieldOf({ details: { code: 'PARTNER_UNUSABLE' } }), fieldOf({ details: { field: 'birthday' } }), fieldOf(new Error('x'))]).toEqual(['name', 'phone', 'birthday', null]);
   });
   it('khách vào hoá đơn mang địa chỉ, MST, email để xem; gửi kèm đơn vẫn chỉ mã, tên, SĐT; khách mới chưa có hồ sơ thì chưa sửa được', () => {
-    expect(formOf(c())).toEqual({ phone: '0912345678', name: 'Hoa', address: '1 Lê Lợi', tax_code: '0101234567', email: 'h@vi-du.test' });
+    expect(formOf(c())).toEqual({ phone: '0912345678', name: 'Hoa', address: '1 Lê Lợi', tax_code: '0101234567', email: 'h@vi-du.test', birthday: '' });
     const x = cartCustomerOf(c());
     expect(x).toEqual({ code: 'KH-1', name: 'Hoa', phone: '0912345678', saved: true, address: '1 Lê Lợi', taxCode: '0101234567', email: 'h@vi-du.test' });
     expect(partnerFields(x)).toEqual({ partner_code: 'KH-1', partner_name: 'Hoa', partner_phone: '0912345678' });
