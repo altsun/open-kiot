@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-MAN-KE",
+  "ref": "L4-MAN-KE",
+  "target_branch": "main",
+  "base_sha": "8587bfea253c577530455417fa1bb8950fb9a61f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn sắp xếp kệ kiểm kho nhập Excel kệ kéo thả",
+      "status": "OK",
+      "ids": [
+        "retail.shelf-layout"
+      ],
+      "result_digest": "sha256:41a06bf648e9a757331b642012e03c1b853eaa7420af6b3e070de95f019b5926",
+      "at": "2026-12-27T10:17:32.621Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn sắp xếp kệ kiểm kho nhập Excel kệ kéo thả",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:17:32.621Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn sắp xếp kệ kiểm kho nhập Excel kệ kéo thả",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:17:32.621Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.shelf-layout"
+    ]
+  }
+}
