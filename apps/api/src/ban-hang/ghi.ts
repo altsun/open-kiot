@@ -53,7 +53,7 @@ export async function putBackSale(tx: Tx, tenantId: string, docRef: string, acto
 
 export interface SaleHeader {
   tenantId: string; docRef: string; saleNo: string; quay: QuayBan; businessDate: string;
-  buyer: Buyer; actor: string;
+  buyer: Buyer; actor: string; actorName: string;
   /** line_key ⇒ lý do giảm tay / quà tay */
   reasons: ReadonlyMap<string, string>;
 }
@@ -69,10 +69,10 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
   const t = h.tenantId, ids = collectionIds(h.docRef, payments.length);
   const { rows } = await sql<{ id: string }>`
     INSERT INTO kiot_sale (tenant_id, doc_ref, sale_no, quay_id, business_date, partner_code, partner_name, partner_phone, payment_status,
-                           before_tax, tax, total, paid_total, debt_total, offset_total, exchange_return_id, created_by,
+                           before_tax, tax, total, paid_total, debt_total, offset_total, exchange_return_id, created_by, created_by_name,
                            sale_status, qr_status, qr_total, qr_collection_id, qr_expires_at)
     VALUES (${t}::bigint, ${h.docRef}, ${h.saleNo}, ${h.quay.id}::bigint, ${h.businessDate}::date, ${h.buyer.code}, ${h.buyer.name}, ${h.buyer.phone}, ${pay.paymentStatus},
-            ${q.totals.beforeTax}::numeric, ${q.totals.tax}::numeric, ${q.totals.total}::numeric, ${pay.paidTotal}::numeric, ${pay.debt}::numeric, ${pay.offset}::numeric, ${returnId ?? null}::bigint, ${h.actor},
+            ${q.totals.beforeTax}::numeric, ${q.totals.tax}::numeric, ${q.totals.total}::numeric, ${pay.paidTotal}::numeric, ${pay.debt}::numeric, ${pay.offset}::numeric, ${returnId ?? null}::bigint, ${h.actor}, ${h.actorName.slice(0, 200)},
             ${qr ? 'awaiting_payment' : 'confirmed'}, ${qr ? 'waiting' : ''}, ${qr?.amount ?? '0'}::numeric, ${qr ? ids[qr.index]! : null}, ${qr?.expiresAt ?? null})
     RETURNING id::text`.execute(tx);
   const saleId = rows[0]!.id;
