@@ -9,10 +9,12 @@ import type { FoundItem } from '../../model/sale/cart';
 
 /** Hoá đơn nhận hàng, ghi lúc ra lệnh. */
 export interface Target { id: string; no: number }
-export type SearchNote = { kind: 'not-found'; q: string } | { kind: 'many'; q: string; no: number } | { kind: 'error'; error: unknown };
+export type SearchNote = { kind: 'not-found'; q: string } | { kind: 'many'; q: string; no: number } | { kind: 'left'; q: string } | { kind: 'error'; error: unknown };
 const LIMIT = 20;
+/** Mã còn chờ trả lời lúc thu ngân sang màn khác, theo quầy + người: quay lại màn bán thì báo, không mất im lặng. */
+const leftOver = new Map<string, string[]>();
 
-export function useSearch(api: SaleApi, quay: string | null, targetNow: () => Target, onPick: (list: FoundItem[], to: Target) => void, onFresh: () => void) {
+export function useSearch(api: SaleApi, quay: string | null, owner: string | null, targetNow: () => Target, onPick: (list: FoundItem[], to: Target) => void, onFresh: () => void) {
   const [text, setTextState] = useState('');
   /** Kết quả kèm chuỗi đã hỏi: chỉ dùng khi đúng chuỗi đang gõ. */
   const [found, setFound] = useState<{ q: string; items: FoundItem[] } | null>(null);
@@ -24,7 +26,19 @@ export function useSearch(api: SaleApi, quay: string | null, targetNow: () => Ta
   const queue = useRef<{ code: string; to: Target }[]>([]);
   const running = useRef(false);
   const alive = useRef(true);
-  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const mine = useRef(owner);
+  mine.current = owner;
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      if (mine.current && queue.current.length) leftOver.set(mine.current, queue.current.map((x) => x.code));
+    };
+  }, []);
+  useEffect(() => {
+    const codes = owner && leftOver.get(owner);
+    if (codes) { leftOver.delete(owner); setNote({ kind: 'left', q: codes.join(', ') }); }
+  }, [owner]);
 
   const q = text.trim();
   const items = found?.q === q && q ? found.items : null;
