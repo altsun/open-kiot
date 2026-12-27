@@ -7,7 +7,7 @@ keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, t�
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e043d189cac4fca3017aeb680092c1028fd62d57
+commit: 59e13b6c026bf23e4bc5f80d5bb385a09a9b40ec
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
