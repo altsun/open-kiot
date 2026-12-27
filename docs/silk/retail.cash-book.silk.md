@@ -4,7 +4,7 @@ id: retail.cash-book
 title: Sổ quỹ két của cửa hàng
 intent: Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.
 keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, phieu-chuyen-tien]
-version: 0.4.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 072be2617e3c348d0f1c7947fce5a53f9ef79ac8
@@ -49,6 +49,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R12 | Xác nhận đã nhận tiền là việc của Kế toán, không vai nào của cửa hàng có; đúng version mới nhận; khi đó két bên nhận tiền mặt mới tăng và phiếu khoá; bỏ xác nhận thì trừ lại | `apps/api/src/quy/chuyen-tien-ke-toan.ts#chuyenTienXacNhanAction` · `apps/api/src/quy/chuyen-tien-nap.ts#cashIn` |
 | R13 | Tệp Excel sổ quỹ lấy cùng số với màn sổ quỹ, cùng kỳ, cùng phạm vi chi nhánh; chữ người dùng gõ không thành thẻ HTML hay công thức | `apps/api/src/quy/xuat-excel.ts#quyXuatAction` |
 | R14 | Mỗi phiên bản phiếu chuyển tiền vào hàng đợi gửi Kế toán một lần, đúng nội dung của phiên bản đó, trạng thái luôn là đã gửi chứ không phải đã nhận; bản mới thay bản cũ dưới cùng mã, sự kiện lặp hay ngược thứ tự không đưa bản cũ đi; phiếu lập khi Kiot chưa được ghi sổ thì không gửi bù, kể cả bản sửa | `apps/api/src/ke-toan/chuyen-tien.ts#toCashTransferDocument` · `apps/api/src/ke-toan/ban-ke-tiep.ts#enqueueVersion` |
+| R15 | Danh mục chi nhánh, ngân hàng, lý do của phiếu chuyển tiền lấy từ Kế toán; đọc lỗi thì giữ danh mục đang có. Xác nhận đã nhận tiền chỉ tính cho đúng phiên bản Kế toán đang giữ và còn khớp nội dung; Kế toán bỏ xác nhận thì phiếu mở khoá, còn đọc lỗi thì không coi là bỏ | `apps/api/src/ke-toan/keo-ve.ts#readCatalog` · `apps/api/src/quy/chuyen-tien-ke-toan.ts#setConfirmation` |
 
 ## Ghi công
 
@@ -56,6 +57,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 
 ## Lịch sử
 
+- 2026-12-27: 0.5.0, thêm R15 (kéo danh mục và xác nhận nhận tiền từ Kế toán) — hồi cứu từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.4.0, thêm R14 (gửi phiếu chuyển tiền sang Kế toán) — hồi cứu từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.3.0 thêm R13 xuất Excel từ hoanganh8389/open-pos@104b3075.
 - 2026-12-27: 0.2.0 thêm R09–R12 phiếu chuyển tiền / nộp ngân hàng (L4-CHUYEN-TIEN), từ OpenPOS, không phải bằng chứng native.
