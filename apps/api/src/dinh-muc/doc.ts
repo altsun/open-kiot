@@ -33,13 +33,13 @@ export const dinhMucBoiCanhAction = defineAction({
 
 export const dinhMucGoiYAction = defineAction({
   id: 'kiot.stock-max.suggest', title: 'Gợi ý định mức tồn theo tốc độ bán', ...doc, expose: get('/goi-y'),
-  input: z.object({ chi_nhanh: Cn.optional(), q: z.string().trim().max(100).default(''), window_days: WINDOW }),
+  input: z.object({ chi_nhanh: Cn.optional(), q: z.string().trim().max(100).default(''), codes: z.string().max(4000).default('').describe('Mã hàng cách nhau dấu phẩy, khớp đúng mã; có thì bỏ qua q'), window_days: WINDOW }),
   output: z.object({ chi_nhanh: z.string(), kho: z.string(), window_days: z.number(), rows: z.array(z.object({ item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), current_max: n, on_hand: z.string(),
     total: z.string(), days_with_sales: z.number(), avg_per_day: z.string(), window_days: z.number(), suggested_max: z.string() })) }),
   async handler(ctx, i) {
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, cn = await chiNhanh(tx, t, ctx.branchScope, i.chi_nhanh);
     const kho = await khoBanCua(tx, t, cn);
-    return { chi_nhanh: cn, kho, window_days: i.window_days, rows: await goiY(tx, t, kho, { window: i.window_days, q: i.q }) };
+    return { chi_nhanh: cn, kho, window_days: i.window_days, rows: await goiY(tx, t, kho, { window: i.window_days, q: i.q, ...(i.codes ? { codes: i.codes.split(',').map((c) => c.trim()).filter(Boolean) } : {}) }) };
   },
 });
 
@@ -54,18 +54,21 @@ export const dinhMucBanNgayAction = defineAction({
   },
 });
 
-interface Row { doc_ref: string; doc_no: string; kind: 'existing' | 'new_item'; chi_nhanh: string; status: MaxStatus; title: string; note: string; line_count: number; created_by: string; created_at: Date; approved_by: string | null; approved_at: Date | null; total: number }
+/** Tên người theo mã `user:<id>`; máy tự làm hoặc tài khoản đã gỡ thì giữ mã. */
+const TEN = (cot: string) => sql`coalesce((SELECT u.full_name FROM users u WHERE u.tenant_id = p.tenant_id AND 'user:' || u.id::text = ${sql.ref(cot)}), ${sql.ref(cot)})`;
+interface Row { doc_ref: string; doc_no: string; kind: 'existing' | 'new_item'; chi_nhanh: string; status: MaxStatus; title: string; note: string; line_count: number; unlinked: number; created_by: string; created_by_name: string; created_at: Date; updated_at: Date; approved_by: string | null; approved_by_name: string | null; approved_at: Date | null; total: number }
 export const dinhMucListAction = defineAction({
   id: 'kiot.stock-max.list', title: 'Danh sách phiếu đăng ký định mức tồn', ...doc, expose: get('/phieu'),
   input: z.object({ chi_nhanh: Cn.optional(), kind: KIND.optional(), status: TT.optional(), q: z.string().trim().max(100).default(''), page: z.coerce.number().int().min(1).default(1) }),
   output: z.object({ total: z.number(), page: z.number(), pages: z.number(), items: z.array(z.object({ doc_ref: z.string(), doc_no: z.string(), kind: KIND, chi_nhanh: z.string(), status: TT, status_label: z.string(), title: z.string(),
-    note: z.string(), line_count: z.number(), created_by: z.string(), created_at: z.string(), approved_by: n, approved_at: n })) }),
+    note: z.string(), line_count: z.number(), unlinked: z.number(), created_by: z.string(), created_by_name: z.string(), created_at: z.string(), updated_at: z.string(), approved_by: n, approved_by_name: n, approved_at: n })) }),
   async handler(ctx, i) {
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id;
     if (i.chi_nhanh) assertSide(ctx.branchScope, { branch: i.chi_nhanh, kho: '' });
     // Không chọn chi nhánh: người bị giới hạn thấy các chi nhánh của mình, người còn lại thấy tất cả.
     const cn = i.chi_nhanh ? [i.chi_nhanh] : ctx.branchScope ? ['', ...ctx.branchScope] : null, p = `%${i.q.replace(/[\\%_]/g, '\\$&')}%`;
-    const trang = (page: number) => sql<Row>`SELECT p.doc_ref, p.doc_no, p.kind, p.chi_nhanh, p.status, p.title, p.note, p.created_by, p.created_at, p.approved_by, p.approved_at, count(*) OVER ()::int AS total,
+    const trang = (page: number) => sql<Row>`SELECT p.doc_ref, p.doc_no, p.kind, p.chi_nhanh, p.status, p.title, p.note, p.created_by, ${TEN('p.created_by')} AS created_by_name, p.created_at, p.updated_at, p.approved_by, ${TEN('p.approved_by')} AS approved_by_name, p.approved_at, count(*) OVER ()::int AS total,
+          (SELECT count(*)::int FROM kiot_dinh_muc_dong d WHERE d.tenant_id = p.tenant_id AND d.phieu_id = p.id AND d.item_id IS NULL) AS unlinked,
           (SELECT count(*)::int FROM kiot_dinh_muc_dong d WHERE d.tenant_id = p.tenant_id AND d.phieu_id = p.id) AS line_count
         FROM kiot_dinh_muc_phieu p WHERE p.tenant_id = ${t}::bigint AND (${i.kind ?? null}::text IS NULL OR p.kind = ${i.kind ?? null}) AND (${i.status ?? null}::text IS NULL OR p.status = ${i.status ?? null})
          AND (${cn}::text[] IS NULL OR p.chi_nhanh = ANY(${cn}::text[]) OR EXISTS (SELECT 1 FROM kiot_dinh_muc_o o WHERE o.tenant_id = p.tenant_id AND o.phieu_id = p.id AND o.chi_nhanh = ANY(${cn}::text[])))
@@ -73,11 +76,16 @@ export const dinhMucListAction = defineAction({
               OR EXISTS (SELECT 1 FROM kiot_dinh_muc_dong d WHERE d.tenant_id = p.tenant_id AND d.phieu_id = p.id AND (d.sku ILIKE ${p} OR d.name ILIKE ${p} OR d.ncc_sku ILIKE ${p})))
        ORDER BY p.created_at DESC, p.id DESC LIMIT ${PAGE} OFFSET ${(page - 1) * PAGE}`.execute(tx);
     const { rows } = await trang(i.page), total = rows[0]?.total ?? (i.page > 1 ? (await trang(1)).rows[0]?.total ?? 0 : 0);
-    return { total, page: i.page, pages: Math.max(1, Math.ceil(total / PAGE)), items: rows.map(({ total: _t, ...r }) => ({ ...r, status_label: MAX_STATUS_LABEL[r.status], created_at: r.created_at.toISOString(), approved_at: r.approved_at?.toISOString() ?? null })) };
+    return { total, page: i.page, pages: Math.max(1, Math.ceil(total / PAGE)), items: rows.map(({ total: _t, ...r }) => ({ ...r, status_label: MAX_STATUS_LABEL[r.status], created_at: r.created_at.toISOString(), updated_at: r.updated_at.toISOString(), approved_at: r.approved_at?.toISOString() ?? null })) };
   },
 });
 
 export const dinhMucXemAction = defineAction({
-  id: 'kiot.stock-max.get', title: 'Xem một phiếu đăng ký định mức tồn', ...doc, expose: get('/phieu/:doc_ref'), input: z.object({ doc_ref: Ref }), output: phieuOut,
-  handler: async (ctx, i) => xemPhieuDM(await loadPhieuDM(ctx.data.tx as unknown as Tx, ctx.tenant.id, i.doc_ref), ctx.branchScope),
+  id: 'kiot.stock-max.get', title: 'Xem một phiếu đăng ký định mức tồn', ...doc, expose: get('/phieu/:doc_ref'), input: z.object({ doc_ref: Ref }),
+  output: phieuOut.extend({ created_by_name: z.string(), approved_by_name: n, updated_at: z.string(), mine: z.boolean().describe('Phiếu do chính người đang xem lập') }),
+  async handler(ctx, i) {
+    const tx = ctx.data.tx as unknown as Tx, p = xemPhieuDM(await loadPhieuDM(tx, ctx.tenant.id, i.doc_ref), ctx.branchScope);
+    const ten = (await sql<{ created_by_name: string; approved_by_name: string | null; updated_at: Date }>`SELECT ${TEN('p.created_by')} AS created_by_name, ${TEN('p.approved_by')} AS approved_by_name, p.updated_at FROM kiot_dinh_muc_phieu p WHERE p.tenant_id = ${ctx.tenant.id}::bigint AND p.doc_ref = ${i.doc_ref}`.execute(tx)).rows[0]!;
+    return { ...p, ...ten, updated_at: ten.updated_at.toISOString(), mine: p.created_by === ctx.actor.id };
+  },
 });

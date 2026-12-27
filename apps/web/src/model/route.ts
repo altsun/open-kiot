@@ -56,6 +56,11 @@ export const transferOf = (hash: string): { form: boolean; edit: string | null }
 /** Màn Phiếu chuyển kho: #/chuyen-kho?don=<đề nghị>&phieu=<phiếu>; có một trong hai thì mở sẵn lần chuyển đó. */
 export const STOCK_MOVE_HASH = '#/chuyen-kho';
 export const isStockMoveHash = (hash: string): boolean => /^#\/?chuyen-kho(\/|\?|$)/.test(hash);
+/** Ba tab của màn: các lần chuyển, nhật ký thay đổi, báo cáo theo dòng hàng. */
+export const STOCK_MOVE_TABS = ['', 'nhat-ky', 'bao-cao'] as const;
+export type StockMoveTab = (typeof STOCK_MOVE_TABS)[number];
+export const stockMoveTabHash = (tab: StockMoveTab): string => (tab ? `${STOCK_MOVE_HASH}/${tab}` : STOCK_MOVE_HASH);
+export const stockMoveTabOf = (hash: string): StockMoveTab => STOCK_MOVE_TABS.find((x) => x && hash.split('?')[0]!.replace('#/', '#') === `#chuyen-kho/${x}`) ?? '';
 export const stockMoveHash = (request: string | null, ticket: string | null): string => `${STOCK_MOVE_HASH}?${new URLSearchParams({ ...(request ? { don: request } : {}), ...(ticket ? { phieu: ticket } : {}) })}`;
 export const stockMoveOf = (hash: string): { request: string | null; ticket: string | null } | null => { const p = new URLSearchParams(hash.split('?')[1] ?? ''), request = p.get('don'), ticket = p.get('phieu'); return request || ticket ? { request, ticket } : null; };
 /** Màn Gửi thuế: #/gui-thue?don=<sale_id> mở sẵn hoá đơn của đơn đó; ?tra=<phiếu trả> mở sẵn hoá đơn điều chỉnh. */

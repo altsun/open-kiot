@@ -7,7 +7,7 @@ keywords: [nhật ký hoạt động, giờ dùng phần mềm, phủ ca, mức 
 version: 0.1.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 08fb7e0621e90d8f76ccd55e47786a34a7c12475
+commit: 8c0a682dc66373dcdce2445ebdfc440571129858
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
