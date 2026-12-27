@@ -20,7 +20,7 @@ export interface QuotedLine {
 export interface BundlePart { line_key: string; qty: string; gross: string; total: string }
 export interface Bundles { groups: { program_id: string; code: string; name: string; times: number; parts: BundlePart[] }[]; rest: BundlePart[] }
 /** Khách đi cùng báo giá: lượt khuyến mại, hạng, điểm và voucher tính theo khách. */
-export interface QuoteAsk { quay: string; lines: ConfirmBody['lines']; promo: PromoAsk; redeem?: string[]; vouchers?: string[]; partner_code?: string; partner_phone?: string }
+export interface QuoteAsk { quay: string; lines: ConfirmBody['lines']; promo: PromoAsk; redeem?: string[]; vouchers?: string[]; partner_code?: string; partner_name?: string; partner_phone?: string; source?: string }
 export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string }; promo?: PromoQuote | null; points?: PointsPreview | null; redeem?: RedeemQuote | null; vouchers?: VoucherQuote | null }
 /** Phần chuyển khoản QR của đơn: waiting | paid | cancelled. */
 export interface QrPart { amount: string; status: string; expires_at: string; paid_at: string | null; source: string; payment_ref: string }

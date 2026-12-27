@@ -45,9 +45,23 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
           {!tab.attempt && tooLow(empty ? '0' : left ?? tab.exchange.credit, tab.exchange) ? <small className="ks-warn" role="status">{t('exchange_low')}</small> : null}
         </div>
       ) : null}
+      {s.sourceGone && s.source ? <p className="ks-warn" role="alert">{t('source_gone', { name: s.sourceGone, to: s.sources.find((x) => x.code === s.source)?.name ?? s.source })}</p> : null}
+      <NeedCustomer s={s} t={t} />
       <Btn tone="primary" className="ks-submit" disabled={s.payBlocked !== null} title={why} onClick={s.pay}>{t('pay')}</Btn>
       <small className="ks-why" role="status">{checkout.sending[tab.id] ? '' : why ?? ''}</small>
     </aside>
+  );
+}
+
+/** Chương trình đang áp đòi thông tin khách: nêu ô thiếu, bấm là tới đúng chỗ bổ sung. */
+function NeedCustomer({ s, t }: { s: Sale; t: ShellT }) {
+  const { items, how, fix } = s.need;
+  if (!items.length || s.tab.attempt) return null;
+  return (
+    <div className="ks-problem" role="alert" data-testid="need-customer"><b>{t('need_title')}</b>
+      {items.map((x) => <p key={x.id}>{t('need_of', { name: x.name, fields: x.fields.map((k) => t(`need_f_${k}`)).join(', ') })}</p>)}
+      {how === 'off' ? <p>{t('need_off')}</p> : <><p>{t(`need_${how}_hint`)}</p><Btn size="sm" disabled={s.care.opening} onClick={fix}>{t(`need_${how}`)}</Btn></>}
+    </div>
   );
 }
 
