@@ -146,6 +146,7 @@
     "kiot.report.care-log",
     "kiot.report.overview",
     "kiot.promo.running",
+    "kiot.stock.nearby",
     "kiot.training.list",
     "kiot.training.save",
     "kiot.stock-max.context",
