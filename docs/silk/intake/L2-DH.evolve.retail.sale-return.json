@@ -1,0 +1,15 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "L2-DH",
+  "id": "retail.sale-return",
+  "tool": "silk.evolve",
+  "base_sha": "8b5227e84e78327264ae8d596561fc5220005408",
+  "before_version": "0.1.0",
+  "after_version": "0.2.0",
+  "rules_added": [
+    "R07",
+    "R08"
+  ],
+  "origin": "retrospective",
+  "digest": "sha256:2b585b6c7dd4e0bc3d1d30aba34375e959aed0f0910a1a4b04987fdbe9de547f"
+}

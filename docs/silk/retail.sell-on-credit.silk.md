@@ -4,10 +4,10 @@ id: retail.sell-on-credit
 title: Thu tiền và bán ghi nợ tại quầy
 intent: Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ ghi nợ khi cửa hàng cho phép và biết ai nợ; mỗi khoản thu có một mã cố định để Kế toán không ghi tiền hai lần. Số dư và thu nợ thuộc Kế toán.
 keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu, collectionId, sell on credit, POS]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 449e96c317b9c11e5fee880a2ed02c31ef91ea81
+commit: 8b5227e84e78327264ae8d596561fc5220005408
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -31,7 +31,7 @@ Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ g
 
 | ID | Quy tắc | Nguồn |
 |---|---|---|
-| R01 | Đã thu + còn nợ = tổng đơn; nợ không vượt tổng; có nợ thì không có tiền thối; ghi nợ không phải một hình thức thu; mỗi hình thức một dòng | `packages/retail-kernel/src/quote.ts#settlePayments` · `db/migrations/0210_kiot_ban_no.sql` |
+| R01 | Đã thu + đối trừ hàng trả (chỉ khi đổi hàng) + còn nợ = tổng đơn; nợ không vượt tổng; có nợ thì không có tiền thối; ghi nợ không phải một hình thức thu; mỗi hình thức một dòng | `packages/retail-kernel/src/quote.ts#settlePayments` · `db/migrations/0210_kiot_ban_no.sql` |
 | R02 | Cửa hàng bật mới bán ghi nợ được, mặc định tắt (DEBT_OFF); đã bật thì người có quyền bán là đủ, không cần quyền riêng | `apps/api/src/ban-hang/khach-va-quyen.ts#buyerOf` · `apps/api/src/actions/cai-dat-ban.ts#saleRuleSetAction` |
 | R03 | Đơn có nợ phải biết ai nợ: đủ tên và SĐT, khách lẻ nhập tên + SĐT thì mã khách là SĐT, mã khách phải có trong danh mục khách | `packages/retail-kernel/src/quote.ts#resolveBuyer` |
 | R04 | Mỗi khoản thu của đơn có mã do Kiot cấp, duy nhất theo doanh nghiệp, không đổi qua các version chứng từ; dòng thu chỉ thêm, không sửa | `apps/api/src/ban-hang/ghi.ts#collectionIds` · `db/migrations/0209_kiot_ma_khoan_thu.sql` |
@@ -44,7 +44,7 @@ Mã khoản thu (R04) đối chiếu với `cash.one-collection-one-entry` 0.1.0
 
 | Luật nguồn | Kiot |
 |---|---|
-| R01 mã do bên nhận tiền cấp, duy nhất theo (đơn vị, mã, chiều) | Khớp ở chiều thu: Kiot là bên nhận tiền, mã `kiot:<ULID đơn>:<n>`. Chiều hoàn chưa có mã trên phiếu trả |
+| R01 mã do bên nhận tiền cấp, duy nhất theo (đơn vị, mã, chiều) | Khớp cả hai chiều: Kiot là bên nhận tiền, mã `kiot:<ULID đơn>:<n>`; chiều hoàn `kiot:<ULID phiếu trả>:1` (`retail.sale-return` R08) |
 | R02 phiếu thu đến sau chứng từ đã ghi tiền thì giữ chờ | Việc của bên ghi sổ; Kiot chỉ gửi khoản thu trong phiếu bán |
 | R03 cùng mã khác số tiền thì giữ chờ | Không xảy ra từ phía Kiot: dòng thu chỉ thêm, sửa bị CSDL từ chối |
 | R04 thiếu mã thì chỉ nhắc nghi trùng | Không cần: đơn Kiot luôn có mã |
@@ -58,6 +58,7 @@ Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliatio
 
 ## Lịch sử
 
+- 2026-12-27: 0.2.0, R01 thêm phần đối trừ của đổi hàng (L2-DH, `retail.sale-return` R07); mã khoản tiền có cả chiều hoàn.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
