@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
-// [2026-12-27 03:00 PM Johnny Chu - Chu Hoàng Anh] P4-3Z — khung của bộ tích hợp với Open Kế toán thật, tách khỏi ke-toan-that.test.ts: hỏi thẳng Kế toán, và cầu HTTP cắt trả lời theo ý test.
+// [2026-12-27 03:00 PM Johnny Chu - Chu Hoàng Anh] P4-3Z — khung của bộ tích hợp với Open Kế toán thật, tách khỏi ke-toan-that.it.ts: hỏi thẳng Kế toán, và cầu HTTP cắt trả lời theo ý test.
 import { createServer, request as httpRequest } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { randomBytes } from 'node:crypto';

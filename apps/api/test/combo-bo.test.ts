@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
-// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — combo giá cố định theo bộ qua API thật: lưu chương trình, báo giá, chốt đơn, xem lại đơn gom theo bộ.
+// [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — combo giá cố định theo bộ qua API thật: lưu chương trình, báo giá, chốt đơn, xem lại đơn gom theo bộ.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { khung, pgq } from './quy-khung.js';
 

@@ -6,9 +6,10 @@
 import { sql } from 'kysely';
 import { normalizePhone, WALK_IN } from '@open-kiot/retail-kernel';
 import { money } from './doc.js';
+import { profiles } from './ho-so-khach.js';
 import type { Tx } from './nap.js';
 
-export interface Customer { code: string; name: string; phone: string; address: string; tax_code: string; email: string; in_catalog: boolean; order_count: number; total_spent: string; credit_sold: string; last_order_at: string | null }
+export interface Customer { code: string; name: string; phone: string; address: string; tax_code: string; email: string; birthday: string | null; in_catalog: boolean; order_count: number; total_spent: string; credit_sold: string; last_order_at: string | null }
 type Row = Omit<Customer, 'last_order_at'> & { last_order_at: Date | null };
 
 /** Bỏ dấu tiếng Việt, chữ thường (customers.ts:19). */
@@ -47,9 +48,10 @@ export async function findCustomers(tx: Tx, tenantId: string, f: Find): Promise<
         FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND partner_code <> ${WALK_IN} AND ${DONE} AND (${day ?? null}::date IS NULL OR business_date = ${day ?? null}::date)
        GROUP BY partner_code),
     c AS (
-      SELECT code, name, phone, address, tax_code, email, true AS in_catalog FROM cc_partners WHERE tenant_id = ${tenantId}::bigint AND kind IN ('customer', 'both') AND archived_at IS NULL AND code <> ${WALK_IN}
+      SELECT * FROM (${profiles(tenantId)}) h
       UNION ALL
-      SELECT s.partner_code, s.name, s.phone, '', '', '', false FROM s WHERE NOT EXISTS (SELECT 1 FROM cc_partners p WHERE p.tenant_id = ${tenantId}::bigint AND p.code = s.partner_code))
+      SELECT s.partner_code, s.name, s.phone, '', '', '', NULL, false FROM s WHERE NOT EXISTS (SELECT 1 FROM cc_partners p WHERE p.tenant_id = ${tenantId}::bigint AND p.code = s.partner_code)
+         AND NOT EXISTS (SELECT 1 FROM kiot_khach k WHERE k.tenant_id = ${tenantId}::bigint AND k.code = s.partner_code))
     SELECT c.*, coalesce(s.order_count, 0) AS order_count, coalesce(s.total_spent, 0)::text AS total_spent, coalesce(s.credit_sold, 0)::text AS credit_sold, s.last_order_at
       FROM c LEFT JOIN s ON s.partner_code = c.code WHERE ${where} ORDER BY ${order} LIMIT ${limit}`.execute(tx);
   return rows.map((r) => ({ ...r, total_spent: money(r.total_spent), credit_sold: money(r.credit_sold), last_order_at: r.last_order_at?.toISOString() ?? null }));
@@ -60,6 +62,10 @@ export async function blockedPartner(tx: Tx, tenantId: string, phone: string): P
   return (await sql<{ code: string; name: string }>`SELECT code, name FROM cc_partners c
     WHERE tenant_id = ${tenantId}::bigint AND (code = ${phone} OR ${DIGITS} = ${phone}) AND (archived_at IS NOT NULL OR kind = 'supplier') ORDER BY code LIMIT 1`.execute(tx)).rows[0] ?? null;
 }
+
+// [2026-12-27 03:02 PM Johnny Chu - Chu Hoàng Anh] L2-KSN — mã có trong danh mục đối tác, kể cả đã lưu trữ hoặc chỉ là nhà cung cấp
+export const partnerExists = async (tx: Tx, tenantId: string, code: string): Promise<boolean> =>
+  (await sql`SELECT 1 FROM cc_partners WHERE tenant_id = ${tenantId}::bigint AND code = ${code}`.execute(tx)).rows.length > 0;
 
 export interface CustomerOrder { sale_id: string; sale_no: string; quay: string; business_date: string; created_at: Date; created_by_name: string; sale_status: string; total: string; paid_total: string; debt: string }
 /** Đơn của khách, mới nhất trước; `sum_total` chỉ cộng đơn hoàn tất; đơn đã huỷ không còn nợ (actions/customer-orders.ts:28-42). */
