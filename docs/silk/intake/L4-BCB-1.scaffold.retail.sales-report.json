@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L4-BCB-1",
+  "id": "retail.sales-report",
+  "tool": "silk.new",
+  "base_sha": "34e8c47cf761077e2624bec92a1deccf5622bec4",
+  "rules": 9,
+  "digest": "sha256:5230decda3f11afb62cfa76d606a9f5b7b5742ecbf76586249e8291c0f40a192"
+}

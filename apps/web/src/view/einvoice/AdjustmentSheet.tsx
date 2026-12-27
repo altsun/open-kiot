@@ -44,6 +44,7 @@ function Paper({ x, t, f, children }: { x: Adjustment; t: ShellT; f: Fmt; childr
         {x.message ? <p className="ks-warn">{key ? t(key) : x.message}{key ? <small>{x.message}</small> : null}</p> : null}
         {running(x.state) ? <small>{t('ei_running')}</small> : null}
         {HINTS.includes(x.state) ? <p className="ks-warn">{t(`ei_adjust_hint.${x.state}`)}</p> : null}
+        {x.book_closed && x.code !== 'BOOK_CLOSED' ? <p className="ks-warn" role="alert">{x.book_closed}</p> : null}
       </div>
       {x.original.invoice_no ? <p>{t('ei_adjust_for', { no: x.original.invoice_no, date: day(x.original.invoice_date), sale: x.sale_no })}</p> : null}
       {x.lines.length === 0 ? null : (

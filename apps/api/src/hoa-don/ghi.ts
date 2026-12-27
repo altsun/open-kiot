@@ -73,7 +73,7 @@ export async function claim(tx: Tx, tenantId: string): Promise<Claimed | null> {
 export const markIssuing = async (tx: Tx, c: Claimed): Promise<boolean> =>
   Number((await sql`UPDATE kiot_einvoice SET uncertain = true, sent_count = sent_count + 1, updated_at = now() WHERE id = ${c.id}::bigint AND lease_token = ${c.lease}::uuid`.execute(tx)).numAffectedRows ?? 0) === 1;
 
-export type Result = { kind: 'issued'; inv: IssuedInvoice; /** Cần người xem nhưng không chặn. */ warn?: string } | { kind: 'tax_accepted' } | { kind: 'rejected'; code: string; message: string } | { kind: 'unknown'; message: string } | { kind: 'stopped'; state: 'accounting' | 'issue_error'; message: string };
+export type Result = { kind: 'issued'; inv: IssuedInvoice; /** Cần người xem nhưng không chặn. */ warn?: string } | { kind: 'tax_accepted' } | { kind: 'rejected'; code: string; message: string } | { kind: 'unknown'; message: string } | { kind: 'stopped'; state: 'accounting' | 'issue_error' | 'cqt_error'; code?: string; message: string };
 interface Next { state: EinvoiceState; step: 'none' | 'issue' | 'cqt'; uncertain: boolean; code?: string; message?: string; inv?: IssuedInvoice; delayMs?: number }
 export function nextOf(c: Pick<Claimed, 'next_step' | 'attempts' | 'uncertain' | 'task'>, r: Result, rnd = Math.random()): Next {
   const cqt = c.next_step === 'cqt';
@@ -81,7 +81,7 @@ export function nextOf(c: Pick<Claimed, 'next_step' | 'attempts' | 'uncertain' |
     case 'issued': return { state: r.inv.taxAccepted ? 'done' : 'issued', step: r.inv.taxAccepted ? 'none' : 'cqt', uncertain: false, inv: r.inv, ...(r.warn ? { code: 'AMOUNT_DIFF', message: r.warn } : {}) };
     case 'tax_accepted': return { state: 'done', step: 'none', uncertain: false };
     case 'rejected': return { state: cqt ? 'cqt_error' : 'issue_error', step: 'none', uncertain: c.task === 'attach' && c.uncertain, code: r.code, message: r.message };
-    case 'stopped': return { state: r.state, step: 'none', uncertain: false, code: 'ISSUER_CHANGED', message: r.message };
+    case 'stopped': return { state: r.state, step: 'none', uncertain: false, code: r.code ?? 'ISSUER_CHANGED', message: r.message };
     case 'unknown': {
       const n = c.attempts + 1, stay = { uncertain: cqt ? false : c.task === 'issue' || c.uncertain, code: 'UNAVAILABLE', message: r.message };
       if (n >= MAX_ATTEMPTS) return { ...stay, state: cqt ? 'cqt_error' : 'issue_error', step: 'none' };

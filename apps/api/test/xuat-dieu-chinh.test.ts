@@ -43,6 +43,14 @@ describe('L4-XUAT-DC phiếu xuất điều chỉnh', () => {
     expect((await k.ok(k.goi('tn1', 'GET', `${P}/hang`))).rows.map((x: O) => x.item_id).sort()).toEqual([X, Y].sort()); expect(await ma(lap('tn1', dong([N, '1'])))).toBe('400 ITEM_UNKNOWN');
   });
 
+  it('mặt hàng tắt Cho xuất điều chỉnh: không ra ở ô tìm, gửi thẳng vẫn bị chặn cả phiếu, tồn không đổi; màn bán vẫn tìm thấy; bật lại thì xuất được', async () => {
+    const V = await k.hang('ql', `V${k.RUN}`, K1, '9'), dat = (b: boolean) => pgq('UPDATE kiot_hang_ban SET cho_xuat_dc = $3 WHERE tenant_id = $1 AND item_id = $2', [A, V, b], true), tim = async (p: string) => JSON.stringify(await k.ok(k.goi('tn1', 'GET', p))).includes(V);
+    await dat(false); const n = await so();
+    expect([await tim(`${P}/hang?q=V${k.RUN}`), await tim(`/kiot/ban-hang/hang?quay=A${k.RUN}&q=V${k.RUN}`)]).toEqual([false, true]);
+    expect(await ma(lap('ql1', dong([X, '1'], [V, '1'])))).toBe('400 ITEM_NOT_ISSUABLE'); expect([await ton(K1, V), await so()]).toEqual([9, n]);
+    await dat(true); expect(await tim(`${P}/hang?q=V${k.RUN}`)).toBe(true); await huy('ql1', await k.ok(lap('ql1', dong([V, '1'])), 201));
+  });
+
   it('lập: trừ tồn ngay theo ĐVT nhỏ nhất, lý do mặc định XSD1, dòng số 0 bỏ qua; gửi lại cùng khoá không trừ hai lần; một sự kiện mang lý do, không số tiền', async () => {
     const than = [...dong([X, '2', 'Thùng'], [Y, '1.5'], [Y, '0'])], a = await k.ok(lap('tn1', than, { note: 'dùng ở quầy' }, `xdc-${k.RUN}`)) as Phieu, b = await k.ok(lap('tn1', than, { note: 'dùng ở quầy' }, `xdc-${k.RUN}`)) as Phieu;
     expect(b.issue_ref).toBe(a.issue_ref); expect(a).toMatchObject({ version: 1, status: 'approved', status_label: 'Đã duyệt', reason_code: 'XSD1', reason_label: 'Xuất sử dụng vật tư / hàng hoá cho bộ phận bán hàng', kho: K1, chi_nhanh: 'CN1', doc_date: day(0), note: 'dùng ở quầy', created_by_name: 'tn1' });
