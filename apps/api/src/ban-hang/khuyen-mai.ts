@@ -79,7 +79,8 @@ export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn,
   const loaded = await loadPrograms(tx, t, new Date(now.ms), quay.chiNhanh, input.coupons, input.selected, customer, confirm);
   const extra = await loadItems(tx, t, loaded.extraItems.filter((i) => !cartItems.has(i)), quay.kho);
   const items = new Map<string, SaleItem>([...cartItems, ...extra]), bySku = new Map([...items.values()].map((i) => [i.sku, i]));
-  const stock = new Map((await sql<{ item_id: string; q: string }>`SELECT item_id, qty_base::text AS q FROM kiot_stock_balance WHERE tenant_id = ${t}::bigint AND kho = ${quay.kho} AND item_id = ANY(${[...items.keys()]}::text[])`.execute(tx)).rows.map((r) => [r.item_id, r.q]));
+  const khoTang = quay.qua?.kho ?? quay.kho; // L4-KHO-QUA — quà xét tồn ở kho quà
+  const stock = new Map((await sql<{ item_id: string; q: string }>`SELECT item_id, qty_base::text AS q FROM kiot_stock_balance WHERE tenant_id = ${t}::bigint AND kho = ${khoTang} AND item_id = ANY(${[...items.keys()]}::text[])`.execute(tx)).rows.map((r) => [r.item_id, r.q]));
   const priced = new Map(base.lines.map((l) => [l.lineKey, l]));
   const lots = await lineLots(tx, t, quay.kho, now.date, loaded.lotItems([...cartItems.keys()]), base);
   const full = computePromotions({
@@ -87,6 +88,7 @@ export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn,
     ...(customer === undefined ? {} : { customer: { code: customer, birthday: loaded.needsBirthday ? (await buyerByCode(tx, t, customer))?.birthday ?? null : null } }),
     lines: base.lines.map((l) => ({ key: l.lineKey, sku: l.sku, unit: l.unit, unitRatio: l.unitRatio, unitPrice: l.unitPriceGross, qty: l.unitQty, excluded: l.isGift || /[1-9]/.test(l.discountGross), ...(lots.has(l.lineKey) ? { lots: lots.get(l.lineKey)! } : {}) })),
     selected: input.selected, autoSelect: !confirm && input.auto_select, coupons: input.coupons, giftQty: input.gift_qty,
+    giftStockSeparate: quay.qua?.rieng === true,
     lookups: {
       unitRatio: (sku, unit) => (unit === undefined ? bySku.get(sku)?.units[0]?.ratio : bySku.get(sku)?.units.find((u) => unitKey(u.unit) === unitKey(unit))?.ratio) ?? null,
       stock: (sku) => { const i = bySku.get(sku); return i && (stock.get(i.itemId) ?? '0'); },

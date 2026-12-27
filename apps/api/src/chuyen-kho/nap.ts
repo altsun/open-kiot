@@ -14,7 +14,8 @@ export const sumQty = (xs: readonly string[]) => fromScaled(xs.reduce((a, x) => 
 export interface Dau { branch: string | null; kho: string }
 
 export async function loadDau(tx: Tx, t: string, kho: string, branch: string | undefined, what: string): Promise<Dau> {
-  const { rows } = await sql<{ cn: string }>`SELECT DISTINCT chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = ${t}::bigint AND kho = ${kho} ORDER BY 1`.execute(tx);
+  const { rows } = await sql<{ cn: string }>`SELECT DISTINCT chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = ${t}::bigint AND kho = ${kho}
+    UNION SELECT chi_nhanh FROM kiot_kho_qua WHERE tenant_id = ${t}::bigint AND kho = ${kho} ORDER BY 1`.execute(tx);
   if (rows.length) {
     if (branch !== undefined && !rows.some((r) => r.cn === branch)) throw Errors.validation(`${what} ${kho} không thuộc chi nhánh ${branch}`, { code: 'KHO_BRANCH_MISMATCH', kho });
     if (branch === undefined && rows.length > 1) throw Errors.validation(`${what} ${kho} dùng chung nhiều chi nhánh: chọn chi nhánh`, { code: 'BRANCH_REQUIRED', branches: rows.map((r) => r.cn) });
@@ -36,7 +37,7 @@ export function assertSide(scope: readonly string[] | null, d: Dau): void {
 export async function khoLedger(tx: Tx, t: string, dau: readonly Dau[]): Promise<'post' | 'hold'> {
   let post = true;
   for (const d of dau) {
-    const q = d.branch === null ? [] : (await sql<{ id: string }>`SELECT id::text FROM kiot_quay WHERE tenant_id = ${t}::bigint AND kho = ${d.kho} AND chi_nhanh = ${d.branch} AND archived_at IS NULL`.execute(tx)).rows;
+    const q = d.branch === null ? [] : (await sql<{ id: string }>`SELECT id::text FROM kiot_quay WHERE tenant_id = ${t}::bigint AND (kho = ${d.kho} OR chi_nhanh IN (SELECT g.chi_nhanh FROM kiot_kho_qua g WHERE g.tenant_id = ${t}::bigint AND g.kho = ${d.kho})) AND chi_nhanh = ${d.branch} AND archived_at IS NULL`.execute(tx)).rows;
     const caps = [];
     for (const id of q.length ? q.map((r) => r.id) : [null]) caps.push(capabilitiesOf((await cutoverAt(tx as never, t, id)).state));
     if (!caps.every((c) => c.sell)) throw Errors.conflict(`Tồn kho ${d.kho} đang do Open POS ghi hoặc đang tạm dừng: Kiot chưa được ghi`, { code: 'CUTOVER_NO_SELL', kho: d.kho });

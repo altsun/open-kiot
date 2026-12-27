@@ -37,9 +37,9 @@ async function sale(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedDocume
       (SELECT r.doc_ref FROM kiot_return r WHERE r.id = s.exchange_return_id AND r.tenant_id = s.tenant_id) AS return_ref, s.qr_total::text, s.qr_collection_id, s.before_tax::text, s.tax::text, s.total::text
     FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id WHERE s.tenant_id = ${t}::bigint AND s.doc_ref = ${r.docRef}`.execute(tx)).rows[0];
   if (!h) throw new LedgerBlockedError('MAP_SCHEMA', `Không có đơn ${r.docRef}`, 'docKey');
-  const lines = (await sql<ZCols & { lineKey: string; sku: string; name: string; unit: string; unitQty: string; unitRatio: string; qtyBase: string; unitPriceGross: string; taxCode: string; net: string; tax: string; isGift: boolean }>`
+  const lines = (await sql<ZCols & { lineKey: string; sku: string; name: string; unit: string; unitQty: string; unitRatio: string; qtyBase: string; unitPriceGross: string; taxCode: string; net: string; tax: string; isGift: boolean; kho: string }>`
     SELECT line_key AS "lineKey", sku, name, unit, unit_qty::text AS "unitQty", unit_ratio::text AS "unitRatio", qty_base::text AS "qtyBase", unit_price_gross::text AS "unitPriceGross",
-           tax_code AS "taxCode", net::text, tax::text, is_gift AS "isGift", ${Z_COLS}
+           tax_code AS "taxCode", net::text, tax::text, is_gift AS "isGift", kho_so AS kho, ${Z_COLS}
       FROM kiot_sale_line l WHERE tenant_id = ${t}::bigint AND sale_id = ${h.id}::bigint ORDER BY l.id`.execute(tx)).rows.map(withTax);
   const payments = (await sql<{ method: string; amount: string; reference: string; ledgerMethod: string | null; collectionId: string; origin_id: string; paid_at: Date }>`
     SELECT method_code AS method, amount::text, reference, collection_id AS "collectionId", origin_id, created_at AS paid_at,
@@ -57,9 +57,9 @@ async function saleReturn(tx: Tx, t: string, r: DocumentRequest): Promise<Loaded
     FROM kiot_return r JOIN kiot_sale s ON s.id = r.sale_id AND s.tenant_id = r.tenant_id JOIN kiot_quay q ON q.id = r.quay_id AND q.tenant_id = r.tenant_id
    WHERE r.tenant_id = ${t}::bigint AND r.doc_ref = ${r.docRef}`.execute(tx)).rows[0];
   if (!h) throw new LedgerBlockedError('MAP_SCHEMA', `Không có phiếu trả ${r.docRef}`, 'docKey');
-  const lines = (await sql<ZCols & { lineKey: string; sku: string; name: string; unit: string; unitQty: string; unitRatio: string; qtyBase: string; taxCode: string; net: string; tax: string; isGift: boolean }>`
+  const lines = (await sql<ZCols & { lineKey: string; sku: string; name: string; unit: string; unitQty: string; unitRatio: string; qtyBase: string; taxCode: string; net: string; tax: string; isGift: boolean; kho: string }>`
     SELECT b.line_key AS "lineKey", l.sku, l.name, l.unit, b.unit_qty::text AS "unitQty", l.unit_ratio::text AS "unitRatio", b.qty_base::text AS "qtyBase",
-           l.tax_code AS "taxCode", b.net::text, b.tax::text, b.is_gift AS "isGift", ${Z_COLS}
+           l.tax_code AS "taxCode", b.net::text, b.tax::text, b.is_gift AS "isGift", b.kho_so AS kho, ${Z_COLS}
       FROM kiot_return_line b JOIN kiot_return r ON r.id = b.return_id JOIN kiot_sale_line l ON l.sale_id = r.sale_id AND l.line_key = b.line_key
      WHERE b.tenant_id = ${t}::bigint AND b.return_id = ${h.id}::bigint ORDER BY b.id`.execute(tx)).rows.map(withTax);
   const payments = /[1-9]/.test(h.total) ? [{ method: h.refund_method, amount: h.total, collectionId: h.collection_id }] : []; // trả toàn hàng tặng: không có tiền

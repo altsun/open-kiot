@@ -34,6 +34,8 @@ interface LedgerLineBase {
   taxCode: string; net: string; tax: string; isGift: boolean;
   /** false = dòng không lên hoá đơn thuế (mặt hàng không gửi thuế hoặc dòng ở bill Z). */
   sendTax: boolean;
+  /** L4-KHO-QUA — kho nêu ở dòng (warehouseCode); trống = Kế toán tự lấy kho bán của chi nhánh. */
+  kho?: string;
 }
 export interface SaleLedgerLine extends LedgerLineBase { unitPriceGross: string }
 
@@ -88,7 +90,7 @@ function mapLine(l: LedgerLineBase, i: number) {
   const plainUnit = toScaled(l.unitRatio, SCALE.ratio) === 10n ** BigInt(SCALE.ratio);
   return { lineKey: l.lineKey, sku: l.sku, name: l.name, unit: l.unit, qty: exactNumber(l.qtyBase, at('qty'), SCALE.qty),
     ...(plainUnit ? {} : { unitQty: exactNumber(l.unitQty, at('unitQty'), SCALE.qty), unitRatio: exactNumber(l.unitRatio, at('unitRatio'), SCALE.ratio) }),
-    amountBeforeTax: exactNumber(l.net, at('amountBeforeTax')), taxCode: l.taxCode, taxAmount: exactNumber(l.tax, at('taxAmount')), ...(l.isGift || (!l.sendTax && toScaled(l.net, SCALE.money) === 0n) ? { isGift: true } : {}) };
+    amountBeforeTax: exactNumber(l.net, at('amountBeforeTax')), taxCode: l.taxCode, taxAmount: exactNumber(l.tax, at('taxAmount')), ...(l.isGift || (!l.sendTax && toScaled(l.net, SCALE.money) === 0n) ? { isGift: true } : {}), ...(l.kho ? { warehouseCode: l.kho } : {}) };
 }
 
 /** Đơn giá và chiết khấu trước thuế, chỉ để đọc: đơn giá × SL − chiết khấu ≈ amountBeforeTax (cách module pos của Kế toán gửi). */

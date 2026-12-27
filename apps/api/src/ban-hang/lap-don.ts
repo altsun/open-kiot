@@ -6,13 +6,15 @@ import { ulidFrom } from '@bizcity/contracts';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { documentSpine } from '@bizcity/platform/core/document-spine';
-import { addDiscount, capabilitiesOf, fromScaled, QR_HOLD_MS, quoteSale, settleExchange, settlePayments, splitWaiting, stockNeeds, toScaled, type Buyer, type Quote, type QuoteLineInput } from '@open-kiot/retail-kernel';
+import { addDiscount, capabilitiesOf, fromScaled, QR_HOLD_MS, quoteSale, settleExchange, settlePayments, splitWaiting, toScaled, type Buyer, type Quote, type QuoteLineInput } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE, saleDocRef } from '@open-kiot/module-ban-hang';
 import type { confirmIn, quoteIn } from '../actions/ban-hang.js';
 import { checkBillZ, giftTaxWarnings, splitYoungGifts, zCodeOf, zKeys } from './bill-z.js';
 import { openCaOf, requireShift } from '../actions/ca.js';
 import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
-import { collectionIds, insertSale, takeStock } from './ghi.js';
+import { collectionIds, insertSale } from './ghi.js';
+import { khoQua } from '../kho-qua/kho.js';
+import { truDon } from '../kho-qua/tru.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
 import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
 import { assertRedeem, planRedeem, typedVouchers, type RedeemPlan } from '../diem/doi-diem.js';
@@ -33,7 +35,7 @@ type Ctx = ActionContext;
 export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ quay: Awaited<ReturnType<typeof loadQuay>>; quote: Quote; promo: PromoResult | null; /** Báo giá trước mọi khuyến mại. */ base: Quote; /** Quà của hàng dưới 24 tháng vừa tách sang bill Z. */ young: ReadonlySet<string>; redeem: RedeemPlan | null; vouchers: ShopPlan | null }> {
   const tx = ctx.data.tx as unknown as Tx;
   await assertManualRight(ctx, input.lines);
-  const quay = await loadQuay(tx, ctx.tenant.id, input.quay);
+  const dung = await loadQuay(tx, ctx.tenant.id, input.quay), quay = { ...dung, qua: await khoQua(tx, ctx.tenant.id, dung) }; // L4-KHO-QUA
   // [2026-12-26 11:45 PM Johnny Chu - Chu Hoàng Anh] SR-K3 — chỉ người được gán đứng quầy (khi quầy có danh sách)
   await assertCounterStaff(tx, ctx.tenant.id, quay.code, ctx.actor.id);
   const items = await loadItems(tx, ctx.tenant.id, input.lines.map((l) => l.item_id), quay.kho);
@@ -116,7 +118,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   const source = await sourceOfSale(tx, ctx.tenant.id, input.source), note = input.note ?? '';
   // [2026-12-15 02:31 PM Johnny Chu - Chu Hoàng Anh] P3-1b — chính sách tồn theo cài đặt của cửa hàng (mặc định block)
   const policy = asStockPolicy(await ctx.settings.get(STOCK_POLICY_KEY));
-  await takeStock(tx, ctx.tenant.id, quay.kho, stockNeeds(quote.lines), policy);
+  await truDon(tx, ctx.tenant.id, quay, quote.lines, policy); // L4-KHO-QUA — dòng quà trừ kho quà nếu chi nhánh có
   const businessDate = today();
   const key = ex?.key ?? newSaleKey();
   const docRef = saleDocRef(key);

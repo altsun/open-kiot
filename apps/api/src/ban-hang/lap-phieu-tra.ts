@@ -15,6 +15,7 @@ import type { createIn } from '../actions/tra-hang.js';
 import { reverseForReturn } from '../diem/so-diem.js';
 import { cutoverAt } from './cai-dat.js';
 import { phanLo } from '../ton-kho/lo.js';
+import { canTru, chanKhoQuaSai, khoQua } from '../kho-qua/kho.js';
 import { lockStock } from './ghi.js';
 import { assertCounterStaff, loadQuay, type Tx } from './nap.js';
 import { revokeForReturn } from '../voucher/tren-don.js';
@@ -25,8 +26,8 @@ import { assertReturnable, conditionLines, today, weighReturn } from '../tra-han
 import { markUsed, requestForReturn } from '../tra-hang/yeu-cau.js';
 
 type ReturnIn = Omit<z.infer<typeof createIn>, 'refund_method'> & { refund_method: 'TM' | 'CK' | 'DOI_TRU' };
-/** Phiếu trả của đổi hàng: chứng từ đơn mới nhận đối trừ + các mặt hàng đơn mới sẽ trừ kho (khoá cùng lúc, cùng thứ tự). */
-export interface ReturnForExchange { saleDocRef: string; itemIds: readonly string[] }
+/** Phiếu trả của đổi hàng: chứng từ đơn mới nhận đối trừ + số đơn mới sẽ trừ ở từng kho (khoá cùng lúc, cùng thứ tự). */
+export interface ReturnForExchange { saleDocRef: string; stock: ReturnType<typeof canTru> }
 
 export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: ReturnForExchange) {
   const tx = ctx.data.tx as unknown as Tx;
@@ -68,14 +69,17 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
   const returnId = ins.rows[0]!.id;
   const byKey = new Map(rows.map((l) => [l.line_key, l]));
   if (asked) await markUsed(tx, ctx, asked.id, returnId, returnNo);
+  // L4-KHO-QUA — quà nguyên vẹn về kho quà của chi nhánh nhận trả (open-ketoan returns.ts:440, NT-BH-035); chưa có kho quà thì về kho bán
+  const qua = await khoQua(tx, t, quay), khoVe = (c: string, gift: boolean) => (c === 'bad' ? badKho : gift ? qua.kho : quay.kho);
+  if (r.lines.some((l) => l.isGift && conditions.get(l.lineKey) !== 'bad')) chanKhoQuaSai(qua, quay.chiNhanh);
   const moves: { kho: string; itemId: string; q: string }[] = [];
   for (const l of r.lines) {
     const src = byKey.get(l.lineKey)!;
     const qb = await sql<{ q: string }>`SELECT round(${l.qty}::numeric * ${src.unit_ratio}::numeric, 4)::text AS q`.execute(tx);
-    const qtyBase = qb.rows[0]!.q, condition = conditions.get(l.lineKey)!, kho = condition === 'bad' ? badKho : quay.kho;
-    await sql`INSERT INTO kiot_return_line (tenant_id, return_id, line_key, item_id, unit_qty, qty_base, gross, net, tax, is_gift, condition, kho)
+    const qtyBase = qb.rows[0]!.q, condition = conditions.get(l.lineKey)!, kho = khoVe(condition, l.isGift);
+    await sql`INSERT INTO kiot_return_line (tenant_id, return_id, line_key, item_id, unit_qty, qty_base, gross, net, tax, is_gift, condition, kho, kho_so)
       VALUES (${t}::bigint, ${returnId}::bigint, ${l.lineKey}, ${l.itemId}, ${l.qty}::numeric, ${qtyBase}::numeric, ${l.refund}::numeric,
-              ${l.net}::numeric, ${l.tax}::numeric, ${l.isGift}, ${condition}, ${kho})`.execute(tx);
+              ${l.net}::numeric, ${l.tax}::numeric, ${l.isGift}, ${condition}, ${kho}, ${condition === 'bad' || (l.isGift && qua.rieng) ? kho : ''})`.execute(tx);
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
       VALUES (${t}::bigint, ${l.itemId}, ${kho}, ${qtyBase}::numeric, 'sale_return', ${docRef}, ${l.lineKey}, ${ctx.actor.id})`.execute(tx);
     moves.push({ kho, itemId: l.itemId, q: qtyBase });
@@ -86,8 +90,8 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
   await revokeForReturn(tx, t, { saleId: s.id, saleNo: s.sale_no, returnNo, all, by: ctx.actor.id }); // L2-VOUCHER — thu hồi voucher lần mua sau; trước khi khoá kho
   // đổi hàng: khoá luôn số dư các mặt hàng của đơn mới, để hai lần đổi chéo nhau không khoá chéo
   //   kho theo mã, mặt hàng theo mã: cùng thứ tự khoá với bán, huỷ đơn và chuyển kho
-  for (const kho of [...new Set([...moves.map((m) => m.kho), ...(ex?.itemIds.length ? [quay.kho] : [])])].sort()) {
-    await lockStock(tx, t, kho, [...moves.filter((m) => m.kho === kho).map((m) => m.itemId), ...(kho === quay.kho ? ex?.itemIds ?? [] : [])]);
+  for (const kho of [...new Set([...moves.map((m) => m.kho), ...(ex?.stock ?? []).map(([k]) => k)])].sort()) {
+    await lockStock(tx, t, kho, [...moves.filter((m) => m.kho === kho).map((m) => m.itemId), ...(ex?.stock ?? []).flatMap(([k, m]) => (k === kho ? [...m.keys()] : []))]);
   }
   for (const { kho, itemId, q } of moves) {
     await sql`INSERT INTO kiot_stock_balance (tenant_id, item_id, kho, qty_base) VALUES (${t}::bigint, ${itemId}, ${kho}, ${q}::numeric)
@@ -104,7 +108,7 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
   const out = {
     return_id: docRef, return_no: returnNo, sale_no: s.sale_no, business_date: businessDate, quay: quay.code, refund_method: input.refund_method,
     before_tax: r.net, tax: r.tax, total: r.refund, late, deadline: r.deadline, sale_status: saleStatus,
-    lines: r.lines.map((l) => ({ line_key: l.lineKey, item_id: l.itemId, qty: l.qty, refund: l.refund, net: l.net, tax: l.tax, is_gift: l.isGift, condition: conditions.get(l.lineKey)!, kho: conditions.get(l.lineKey) === 'bad' ? badKho : quay.kho })),
+    lines: r.lines.map((l) => ({ line_key: l.lineKey, item_id: l.itemId, qty: l.qty, refund: l.refund, net: l.net, tax: l.tax, is_gift: l.isGift, condition: conditions.get(l.lineKey)!, kho: khoVe(conditions.get(l.lineKey)!, l.isGift) })),
   };
   // khoản tiền trả khách thật, mang mã khoản hoàn (cột sinh kiot_return.collection_id); đối trừ thì không có
   const collectionId = ins.rows[0]!.collection_id;

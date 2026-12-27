@@ -14,7 +14,7 @@ const posting = async (tx: Tx, t: string, quayId: string | null) => capabilities
 export async function mayPost(tx: Tx, tenantId: string, s: LedgerScope): Promise<boolean> {
   if ('warehouses' in s) {
     for (const w of s.warehouses) {
-      const ids = w.branch === null ? [] : (await sql<{ id: string }>`SELECT id::text FROM kiot_quay WHERE tenant_id = ${tenantId}::bigint AND kho = ${w.kho} AND chi_nhanh = ${w.branch} AND archived_at IS NULL ORDER BY id`.execute(tx)).rows.map((r) => r.id);
+      const ids = w.branch === null ? [] : (await sql<{ id: string }>`SELECT id::text FROM kiot_quay WHERE tenant_id = ${tenantId}::bigint AND (kho = ${w.kho} OR chi_nhanh IN (SELECT g.chi_nhanh FROM kiot_kho_qua g WHERE g.tenant_id = ${tenantId}::bigint AND g.kho = ${w.kho})) AND chi_nhanh = ${w.branch} AND archived_at IS NULL ORDER BY id`.execute(tx)).rows.map((r) => r.id);
       for (const id of ids.length ? ids : [null]) if (!(await posting(tx, tenantId, id))) return false;
     }
     return true;

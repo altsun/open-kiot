@@ -35,7 +35,7 @@ export const rule = <R>(f: () => R): R => {
 export const viec = async (ctx: ActionContext): Promise<Viec> =>
   ({ tx: ctx.data.tx as unknown as Tx, t: ctx.tenant.id, actor: ctx.actor.id, policy: asStockPolicy(await ctx.settings.get(STOCK_POLICY_KEY)) });
 
-async function kiem(ctx: ActionContext, v: Viec, i: z.infer<typeof body>): Promise<{ from: Dau; to: Dau; lines: Dong[] }> {
+export async function kiem(ctx: ActionContext, v: Viec, i: z.infer<typeof body>): Promise<{ from: Dau; to: Dau; lines: Dong[] }> {
   const from = await loadDau(v.tx, v.t, i.from_kho, i.from_branch, 'Kho xuất'), to = await loadDau(v.tx, v.t, i.to_kho, i.to_branch, 'Kho nhập');
   assertSide(ctx.branchScope, from);
   if (from.kho === to.kho) throw Errors.validation('Kho xuất và kho nhập phải khác nhau', { code: 'SAME_KHO' });
@@ -79,7 +79,7 @@ export const ghi = { effect: 'write' as const, idempotency: 'required' as const,
 export const post = (path: string, status?: 201) => ({ http: { method: 'POST' as const, path: `/api/v1/kiot/chuyen-kho${path}`, ...(status ? { status } : {}) }, mcp: false, ai: 'deny' as const });
 
 /** Xuất, và nhận luôn khi hai kho cùng chi nhánh. Mỗi bước một phiên bản chứng từ, một sự kiện. */
-async function xuatPhieu(ctx: ActionContext, v: Viec, transferRef: string, moi: boolean) {
+export async function xuatPhieu(ctx: ActionContext, v: Viec, transferRef: string, moi: boolean) {
   const p = await loadPhieu(v.tx, v.t, transferRef, true);
   await khoLedger(v.tx, v.t, [dauGui(p), dauNhan(p)]);
   await xuat(v, p, moi);

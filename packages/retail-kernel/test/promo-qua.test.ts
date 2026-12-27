@@ -54,6 +54,13 @@ describe('số quà cuối cùng', () => {
     expect(gifts(run([buyGet('2', 1)], lines, {}, { QUA: '2' }))).toEqual([['QUA', '2', 'stock']]);
     expect(gifts(run([buyGet('2', 1)], [...lines, ln('b', 'QUA', '4', '5000', 'Cái')], {}, { QUA: '5' }))).toEqual([['QUA', '1', 'stock']]);
   });
+  // [2026-12-28 Johnny Chu - Chu Hoàng Anh] L4-KHO-QUA — cùng số với open-pos@104b3075:react/packages/pos-core/src/promo/apply.legacy.test.ts:64 (NT-BH-028)
+  it('kho quà riêng: hàng cùng mã đang bán không trừ vào tồn quà; kho quà hết thì không tặng dù đang bán', () => {
+    const p = pg('1', 'buy_get', [{ type: 'buy_get', buy: [{ sku: 'SUA', qty: '2' }], gifts: [{ sku: 'SUA', qty: 1 }] }]), l = [ln('a', 'SUA', '3', '10000')];
+    expect(gifts(run([p], l, {}, { SUA: '3' }))).toEqual([['SUA', '0', 'stock']]);
+    expect(gifts(run([p], l, { giftStockSeparate: true }, { SUA: '1' }))).toEqual([['SUA', '1', '']]);
+    expect(run([p], l, { giftStockSeparate: true }, { SUA: '0' }).rows).toMatchObject([{ selected: false, blocked: 'out_of_stock' }]);
+  });
   it('hết tồn quà thì không chọn được', () => {
     expect(run([buyGet('2', 1)], lines, {}, { QUA: '0' })).toMatchObject({ selected: [], rows: [{ blocked: 'out_of_stock' }], gifts: [] });
   });

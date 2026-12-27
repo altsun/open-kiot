@@ -164,6 +164,8 @@
     "kiot.promo.running",
     "kiot.stock.nearby",
     "kiot.training.list",
+    "kiot.gift-stock.get",
+    "kiot.gift-stock.transfer",
     "kiot.training.save",
     "kiot.stock-max.context",
     "kiot.stock-max.suggest",
