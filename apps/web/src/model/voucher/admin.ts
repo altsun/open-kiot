@@ -13,6 +13,8 @@ export interface CampaignBody {
 export interface Campaign extends CampaignBody { id: string; stats: { issued: number; active: number; used: number; expired: number; revoked: number; amount: string } }
 export interface VoucherCode { code: string; campaign_name: string; phone: string; status: string; expires_on: string | null; used_sale_no: string | null; amount: string | null; revoke_reason: string }
 export interface Issued { created: { code: string; phone: string }[]; skipped: { row: number; code: string; phone: string; reason: string }[] }
+/** Dùng voucher của một đợt theo chi nhánh, không tính đơn đã huỷ. */
+export interface UsageReport { branches: { branch: string; uses: number; amount: string; sales: string }[]; total: { uses: number; amount: string } }
 export type IssueMode = 'generate' | 'batch' | 'import';
 export type IssueBody = { mode: IssueMode; phones?: string[]; per_phone?: number; prefix?: string; qty?: number; rows?: { code: string; phone: string }[] };
 
@@ -23,6 +25,7 @@ export const voucherAdminApi = (call: KeyedCall) => ({
   /** Giữ nguyên `key` khi gửi lại: mất trả lời thì không phát hai lần. */
   issue: (id: string, body: IssueBody, key: string): Promise<Issued> => call('kiot.voucher.code-issue', { id, ...body }, { key, timeoutMs: 60_000 }),
   codes: (campaign_id: string, q: string, page: number): Promise<{ total: number; page: number; codes: VoucherCode[] }> => call('kiot.voucher.code-list', { campaign_id, q, page }, READ),
+  report: (campaign_id: string, from: string, to: string): Promise<UsageReport> => call('kiot.voucher.report', { campaign_id, ...(from ? { from } : {}), ...(to ? { to } : {}) }, READ),
   revoke: (code: string, reason: string): Promise<unknown> => call('kiot.voucher.code-revoke', { code, reason }, { key: newId(), timeoutMs: 20_000 }),
 });
 export type VoucherAdminApi = ReturnType<typeof voucherAdminApi>;

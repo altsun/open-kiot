@@ -22,6 +22,7 @@ import { MinTotalSection } from './MinTotalSection';
 import { VoucherSection } from '../voucher/VoucherSection';
 import { LoyaltySection } from '../loyalty/LoyaltySection';
 import { PromoSection } from '../promo-admin/PromoSection';
+import { SaleSourceSection } from '../sale-source/SaleSourceSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
 import { ThemeSection } from './ThemeSection';
@@ -36,6 +37,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['khuyen-mai', 'pa_title', PromoSection],
   ['voucher', 'va_title', VoucherSection],
   ['tich-diem', 'la_title', LoyaltySection],
+  ['nguon-ban', 'nb_title', SaleSourceSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
   ['ban-so-le', 'dq_title', DecimalQtySection],

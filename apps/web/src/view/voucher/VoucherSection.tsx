@@ -11,8 +11,9 @@ import { campaignBody, campaignForm, voucherAdminApi, type Campaign } from '../.
 import type { SectionProps } from '../settings/SettingsPage';
 import { CampaignSheet } from './CampaignSheet';
 import { CodesSheet } from './CodesSheet';
+import { ReportSheet } from './ReportSheet';
 
-type Open = { edit: Campaign | null } | { codes: Campaign } | null;
+type Open = { edit: Campaign | null } | { codes: Campaign } | { report: Campaign } | null;
 
 export function VoucherSection({ call, quay, canEdit, t, f }: SectionProps) {
   const api = useMemo(() => voucherAdminApi(call), [call]), [text, setText] = useState(''), [q, setQ] = useState(''), [turn, setTurn] = useState(0), [open, setOpen] = useState<Open>(null), [note, setNote] = useState<{ ok: boolean; text: string } | null>(null), [busy, setBusy] = useState(false);
@@ -38,10 +39,11 @@ export function VoucherSection({ call, quay, canEdit, t, f }: SectionProps) {
           <tbody>{got.data.length ? got.data.map((c) => (
             <tr key={c.id}><td><b>{c.code}</b>{c.status === 'stopped' ? ` · ${t('va_is_stopped')}` : ''}</td><td>{c.name}<br /><small>{t(`va_kind.${c.kind}`)} · {c.issuer === 'brand' ? c.brand_partner : t('va_issuer.shop')}</small></td><td>{off(c)}</td><td>{day(c.valid_from)} – {c.valid_to ? day(c.valid_to) : t('va_forever')}</td>
               <td>{t('va_count_of', { issued: c.stats.issued, used: c.stats.used, active: c.stats.active })}</td><td>{showMoney(c.stats.amount, f)}</td>
-              <td><Btn size="sm" aria-label={t('va_codes_of', { code: c.code })} onClick={() => setOpen({ codes: c })}>{t('va_codes')}</Btn>{canEdit ? <> <Btn size="sm" aria-label={t('va_edit', { code: c.code })} onClick={() => { setNote(null); setOpen({ edit: c }); }}>{t('va_edit_short')}</Btn> <Btn size="sm" disabled={busy} aria-label={t(c.status === 'active' ? 'va_stop_of' : 'va_resume_of', { code: c.code })} onClick={() => void toggle(c)}>{t(c.status === 'active' ? 'va_stop' : 'va_resume')}</Btn></> : null}</td></tr>
+              <td><Btn size="sm" aria-label={t('va_codes_of', { code: c.code })} onClick={() => setOpen({ codes: c })}>{t('va_codes')}</Btn> <Btn size="sm" aria-label={t('vr_title', { code: c.code })} onClick={() => setOpen({ report: c })}>{t('vr_open')}</Btn>{canEdit ? <> <Btn size="sm" aria-label={t('va_edit', { code: c.code })} onClick={() => { setNote(null); setOpen({ edit: c }); }}>{t('va_edit_short')}</Btn> <Btn size="sm" disabled={busy} aria-label={t(c.status === 'active' ? 'va_stop_of' : 'va_resume_of', { code: c.code })} onClick={() => void toggle(c)}>{t(c.status === 'active' ? 'va_stop' : 'va_resume')}</Btn></> : null}</td></tr>
           )) : <tr><td colSpan={7}>{t('va_none')}</td></tr>}</tbody></table></div>
       )}
       {open && 'edit' in open ? <CampaignSheet api={api} call={call} quay={quay} today={todayIso()} row={open.edit} onSaved={(c) => { setOpen(null); setNote({ ok: true, text: t('va_saved', { code: c.code }) }); reread(); }} onClose={() => setOpen(null)} t={t} f={f} /> : null}
+      {open && 'report' in open ? <ReportSheet api={api} row={open.report} onClose={() => setOpen(null)} t={t} f={f} /> : null}
       {open && 'codes' in open ? <CodesSheet api={api} row={open.codes} onClose={() => { setOpen(null); reread(); }} t={t} f={f} /> : null}
     </section>
   );
