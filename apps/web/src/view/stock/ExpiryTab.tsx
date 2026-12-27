@@ -2,10 +2,10 @@
 // @bizcity-layer web
 // [2026-12-27 06:03 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-HAN — VIEW Hàng sắp hết hạn: mức gấp theo ngày còn lại, lọc cột, xem từng lô, Excel. ADAPT open-pos@104b3075:templates/front/pos-expiring.php.
 import { useState } from 'react';
-import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
+import { Btn, Chip, Sheet } from '@bizcity/web-shell/ui-kit';
 import { useFresh } from '../../controller/useFresh';
 import { showMoney, showQty, sumQty } from '../../model/sale/money';
-import { byDate, DAYS, daysText, EXPIRY_COLS, expiryList, expirySheet, urgency, viewExpiry, vnDay, type Expiring } from '../../model/stock/expiry';
+import { byDate, DAYS, daysText, EXPIRY_COLS, expiryList, expirySheet, inGroups, strategicGroups, urgency, viewExpiry, vnDay, type Expiring } from '../../model/stock/expiry';
 import type { Filters } from '../../model/stock/rows';
 import { fileStamp, sheetFile } from '../../model/stock/sheet';
 import { BranchSelect } from '../fund/FundPage';
@@ -18,9 +18,10 @@ export function ExpiryTab({ v, t, f }: TabProps) {
   const [dated, setDated] = useState(false);
   const [filters, setFilters] = useState<Filters>({});
   const [open, setOpen] = useState<Expiring | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
   const [none, setNone] = useState(false);
   const r = useFresh(JSON.stringify(['han', v.branch, days, dated]), () => expiryList(v.call, v.branch, days, dated));
-  const rows = viewExpiry(r.data?.products ?? [], filters, t, f);
+  const rows = viewExpiry(inGroups(r.data?.products ?? [], picked), filters, t, f), groups = strategicGroups(r.data?.products ?? []);
   const excel = () => { setNone(rows.length === 0); if (rows.length > 0) saveFile(sheetFile(`thong-ke-san-pham-han-dung-${fileStamp()}`, expirySheet(rows, t))); };
   return (
     <>
@@ -30,10 +31,15 @@ export function ExpiryTab({ v, t, f }: TabProps) {
         <label className="bz-field">{t('hh_filter')}<select value={dated ? '1' : ''} onChange={(e) => setDated(e.target.value === '1')}><option value="1">{t('hh_dated')}</option><option value="">{t('hh_all')}</option></select></label>
         <span className="ks-gap" />
         {r.data ? <b data-testid="hh-count">{t('hh_count', { n: rows.length, qty: showQty(sumQty(rows.map((x) => x.total_qty)), f) })}</b> : null}
-        <Btn onClick={() => setFilters({})}>{t('hh_clear')}</Btn>
+        <Btn onClick={() => { setFilters({}); setPicked([]); }}>{t('hh_clear')}</Btn>
         <Btn disabled={!r.data} onClick={excel}>{t('fund_excel')}</Btn>
         <Btn disabled={r.busy} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
       </div>
+      {groups.length > 0 ? (
+        <div className="ks-chips" role="group" aria-label={t('hh_groups')}>
+          {groups.map((g) => { const on = picked.includes(g.code); return <Chip key={g.code} on={on} aria-pressed={on} onClick={() => setPicked(on ? picked.filter((c) => c !== g.code) : [...picked, g.code])}>{g.label} ({g.n})</Chip>; })}
+        </div>
+      ) : null}
       {none && rows.length === 0 ? <p className="ks-warn" role="alert">{t('st_no_rows')}</p> : null}
       {!r.data ? <Waiting error={r.error} title="hh_failed" retry={r.again} t={t} f={f} /> : (
         <>
