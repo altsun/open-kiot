@@ -20,6 +20,7 @@ import { useCheckout } from './useCheckout';
 import { useCounter } from './useCounter';
 import { useCustomer } from './useCustomer';
 import { useExchange } from './useExchange';
+import { useExtras } from './useExtras';
 import { useNextCustomer } from './useNextCustomer';
 import { usePromo } from './usePromo';
 import { useQuote } from './useQuote';
@@ -80,7 +81,8 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => { if (asked && swap.low) setDialogOf(null); }, [asked, swap.low]); // bấm F7 lúc còn đang tính tiền, tính xong mới biết hàng mới chưa đủ bù
   const shown = useRef(quote);
   shown.current = quote;
-  const checkout = useCheckout(api, quay, cart, requote, useCallback((x) => (shown.current.status === 'ok' && shown.current.quote.promo ? confirmAsk(x, shown.current.quote.promo) : undefined), []));
+  const extras = useExtras(api, cart, tab), { reloadSources } = extras;
+  const checkout = useCheckout(api, quay, cart, requote, useCallback((x) => (shown.current.status === 'ok' && shown.current.quote.promo ? confirmAsk(x, shown.current.quote.promo) : undefined), []), extras.sourceFor);
   const { apply, current } = cart;
   const lost = useCallback((name: string, no: number) => setNotAdded((x) => ({ code: 'gone', items: [...(x?.code === 'gone' ? x.items : []), { name, no }] })), []);
   const targetNow = useCallback((): Target => { const { id, no } = activeTab(current()); return { id, no }; }, [current]);
@@ -90,6 +92,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const { clearFailure, failure } = checkout;
   // Cửa hàng bắt buộc mở ca mà quầy chưa mở ⇒ bật luôn hộp Mở ca; đơn vẫn giữ trong giỏ
   useEffect(() => { if (failure && errorCode(failure.error) === 'SHIFT_REQUIRED') setShiftOpen(true); }, [failure]);
+  useEffect(() => { if (failure && errorCode(failure.error) === 'SALE_SOURCE') reloadSources(); }, [failure, reloadSources]); // nguồn vừa ngừng dùng ⇒ lấy danh sách mới
   const onPick = useCallback((list: FoundItem[], to: Target) => {
     for (const it of list) {
       const s = current();
@@ -145,7 +148,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     const c = commandOf(e);
     if (!c || cart.phase !== 'ready') return;
     e.preventDefault();
-    if (checkout.receipt || manual || shiftOpen || promo.open) return;
+    if (checkout.receipt || manual || shiftOpen || promo.open || extras.noteOpen) return;
     if (c.do === 'pay') payWith(c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
@@ -160,7 +163,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
 
   return {
     ...counter, orders, shift, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
-    promo, ...swap,
+    promo, ...swap, ...extras,
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },
     customer, canManual, manual, shiftOpen,

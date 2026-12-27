@@ -6,6 +6,7 @@ import type { KeyedCall } from '../http';
 import type { ReturnPart } from './exchange';
 import type { ConfirmBody } from './attempt';
 import type { FoundItem } from './cart';
+import type { SaleSource } from './extras';
 
 export interface Identity { tenantId: string; tenantName: string; userId: string; userName: string; permissions?: string[] }
 export interface Counter { code: string; name: string; kho: string }
@@ -19,7 +20,7 @@ export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax
 /** Phần chuyển khoản QR của đơn: waiting | paid | cancelled. */
 export interface QrPart { amount: string; status: string; expires_at: string; paid_at: string | null; source: string; payment_ref: string }
 export interface Receipt extends Quote {
-  sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null; /** Đổi hàng: phiếu hoàn ghi cùng lần. */ exchange_return?: { return_no: string; total: string };
+  sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; note?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null; /** Đổi hàng: phiếu hoàn ghi cùng lần. */ exchange_return?: { return_no: string; total: string };
   payments: { method: string; amount: string; tendered: string | null }[];
 }
 
@@ -46,6 +47,8 @@ export const saleApi = (call: KeyedCall) => ({
   },
   saleRule: async (): Promise<SaleRule> => (await call('kiot.sale-rule.get', {}, READ)) as SaleRule,
   blocksStock: async (): Promise<boolean> => ((await call('kiot.stock-policy.get', {}, READ)) as { value: string }).value === 'block',
+  /** Các nguồn đang dùng, dòng đầu là mặc định. */
+  sources: async (): Promise<SaleSource[]> => ((await call('kiot.sale-source.list', {}, READ)) as { items: SaleSource[] }).items.filter((x) => x.active),
   quote: (ask: QuoteAsk): Promise<Quote> => call('kiot.sale.quote', { ...ask }, READ),
   confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),
   /** Đổi hàng: phiếu hoàn + đơn mới, máy chủ ghi cả hai hoặc không ghi gì. Khách do máy chủ lấy từ đơn gốc. */

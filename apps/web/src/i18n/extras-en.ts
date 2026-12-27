@@ -1,0 +1,22 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 04:01 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — order note, sale source and money summary strings, English (same keys as extras-vi.ts).
+import type { extrasVi } from './extras-vi';
+
+export const extrasEn: Record<keyof typeof extrasVi, string> = {
+  source: 'Sale source',
+  note_total: 'Order note',
+  note_big: 'Order note (expanded)',
+  note_ph: 'Note for this order…',
+  note_expand: 'Expand',
+  note_expand_title: 'Expand to write a longer note',
+  note_desc: 'Printed on the receipt and saved with the order.',
+  note_count: '{n}/{max} characters',
+  note_done: 'Done',
+  sum_goods: 'Goods',
+  sum_discount: 'Discount',
+  sum_tax: 'Tax included',
+  sum_fold: 'Collapse',
+  sum_unfold: 'Show all',
+  sum_items: '{n} items',
+};
