@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-KM3",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "b254b0e5d3f814a2fd004ef0261623a1a56051e1",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "combo giá cố định theo bộ",
+      "status": "OK",
+      "ids": [
+        "retail.shift-cash"
+      ],
+      "result_digest": "sha256:888d84245ec1a22f88e708408d5ec41ba7cdfb7c829d9cbb9bc547ffc426654d",
+      "at": "2026-12-27T07:27:48.987Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "combo giá cố định theo bộ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:27:48.987Z"
+    },
+    {
+      "op": "library.search",
+      "query": "combo giá cố định theo bộ",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price",
+        "hoanganh8389/open-ketoan:catalog.combo-identity",
+        "hoanganh8389/open-ketoan:inventory.fifo-costing"
+      ],
+      "result_digest": "sha256:1430a9924eee2d6b7109f4bf43b47b72987f54012bc56801030c964011aac16c",
+      "at": "2026-12-27T07:27:48.987Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.promotion"
+    ]
+  }
+}
