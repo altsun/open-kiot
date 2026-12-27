@@ -76,6 +76,7 @@ Run the test suite (money engine, permissions, catalog, sales schema) on real Po
 ```bash
 corepack enable pnpm && pnpm install
 docker compose up -d db      # PostgreSQL 16 on 127.0.0.1:55530 (kiot + kiot_test)
+export TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test   # tests have no default database
 pnpm test                    # tests run on kiot_test
 ```
 
@@ -155,7 +156,7 @@ env -u DB_SET_ROLE pnpm api:migrate     # migrate + seed run as the database own
 env -u DB_SET_ROLE pnpm api:seed        # mock tenant "cua-hang-mau"
 pnpm api:dev                            # API http://127.0.0.1:8130 (role kiot_app, RLS on)
 pnpm web:dev                            # web http://127.0.0.1:5180 — "Quầy bán" (till configuration)
-pnpm test                               # tests on kiot_test (real PostgreSQL)
+TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test pnpm test   # tests on kiot_test (real PostgreSQL)
 ```
 
 ### Checks
