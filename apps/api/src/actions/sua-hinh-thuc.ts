@@ -11,14 +11,15 @@ import { money } from '../ban-hang/doc.js';
 import { assertCounterStaff, type Tx } from '../ban-hang/nap.js';
 
 const line = z.object({ method: z.string().max(32), amount: z.string().regex(/^\d{1,15}$/, 'Số tiền là số đồng nguyên') });
-interface Target { kind: 'sale' | 'debt'; id: string; doc_ref: string; no: string; amount: string; quay: string; chi_nhanh: string; status: string; bank: boolean }
+interface Target { kind: 'sale' | 'debt'; id: string; doc_ref: string; no: string; amount: string; quay: string; chi_nhanh: string; status: string; bank: boolean; voucher: boolean }
 async function target(tx: Tx, t: string, cid: string): Promise<Target | undefined> {
   return (await sql<Target>`
-    SELECT 'sale' AS kind, s.id::text, s.doc_ref, s.sale_no AS no, p.amount::text, q.code AS quay, q.chi_nhanh, s.sale_status AS status, (s.qr_source = 'bank' AND p.collection_id = s.qr_collection_id) AS bank
+    SELECT 'sale' AS kind, s.id::text, s.doc_ref, s.sale_no AS no, p.amount::text, q.code AS quay, q.chi_nhanh, s.sale_status AS status, (s.qr_source = 'bank' AND p.collection_id = s.qr_collection_id) AS bank,
+           EXISTS (SELECT 1 FROM kiot_sale_voucher v WHERE v.tenant_id = p.tenant_id AND v.sale_id = p.sale_id AND v.kind = 'brand' AND p.method_code = 'VOUCHER' AND v.code = p.reference) AS voucher
       FROM kiot_sale_payment p JOIN kiot_sale s ON s.id = p.sale_id AND s.tenant_id = p.tenant_id JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
      WHERE p.tenant_id = ${t}::bigint AND p.collection_id = ${cid}
     UNION ALL
-    SELECT 'debt', r.id::text, r.doc_ref, r.receipt_no, r.amount::text, q.code, q.chi_nhanh, 'confirmed', false
+    SELECT 'debt', r.id::text, r.doc_ref, r.receipt_no, r.amount::text, q.code, q.chi_nhanh, 'confirmed', false, false
       FROM kiot_debt_receipt r JOIN kiot_quay q ON q.id = r.quay_id AND q.tenant_id = r.tenant_id WHERE r.tenant_id = ${t}::bigint AND r.collection_id = ${cid}`.execute(tx)).rows[0];
 }
 const current = async (tx: Tx, t: string, x: Target, cid: string) => (await sql<{ method: string; amount: string; collection_id: string }>`
@@ -58,6 +59,7 @@ export const paymentFixAction = defineAction({
     await assertCounterStaff(tx, t, x.quay, ctx.actor.id);
     if (x.status === 'voided') throw Errors.conflict(`Đơn ${x.no} đã huỷ`, { code: 'SALE_VOIDED' });
     if (x.bank) throw Errors.conflict('Ngân hàng đã báo có khoản này: không sửa hình thức', { code: 'PAYMENT_BANK_CONFIRMED' });
+    if (x.voucher) throw Errors.conflict('Khoản này do voucher hãng trả: không sửa hình thức', { code: 'PAYMENT_VOUCHER' });
     try { checkPaymentFix(x.kind, money(x.amount), i.lines); } catch (e) {
       if (e instanceof SaleRuleError) throw Errors.validation(e.message, { code: e.code });
       throw e;

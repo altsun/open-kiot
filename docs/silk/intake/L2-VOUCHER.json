@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-VOUCHER",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "b8458be30555780e895b1aaac2395e1a60444865",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "voucher cửa hàng, voucher hãng, phát mã, thu hồi",
+      "status": "OK",
+      "ids": [
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:6082fb7ac437a352a82bda60280b822cce14efe9ab4a5a7a3c32c95422e9883e",
+      "at": "2026-12-27T10:45:30.481Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "voucher cửa hàng, voucher hãng, phát mã, thu hồi",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:45:30.481Z"
+    },
+    {
+      "op": "library.search",
+      "query": "voucher cửa hàng, voucher hãng, phát mã, thu hồi",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:45:30.481Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.shop-voucher"
+    ]
+  }
+}
