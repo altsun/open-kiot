@@ -11,6 +11,7 @@ import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import type { CounterState } from '../../controller/sale/useCounter';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
+import { REPORT_HASH } from '../../model/report/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
@@ -28,6 +29,7 @@ const MENU = [
   ['transfer', TRANSFER_HASH, 'transfer'],
   ['stock', STOCK_HASH, 'stock_screen'],
   ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
+  ['reports', REPORT_HASH, 'bc_title'],
   ['einvoices', EINVOICES_HASH, 'einvoices'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
