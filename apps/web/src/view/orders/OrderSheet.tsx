@@ -17,6 +17,8 @@ import { MoneyRows } from '../debt/MoneyRows';
 import { isWaiting } from '../../model/sale/qr';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
 import { EinvoiceSheet } from '../einvoice/EinvoiceSheet';
+import { DebtQr } from './DebtQr';
+import { NoteEdit } from './NoteEdit';
 import { SaleTax } from './SaleTax';
 import { MoveToZ, OrderLines, OrderPromos } from './OrderLines';
 
@@ -26,11 +28,14 @@ export function OrderSheet({ o, onClose, t, f }: Props) {
   const [moving, setMoving] = useState<{ line_key: string; name: string } | null>(null);
   /** Câu báo sau khi chuyển, chỉ của đơn đang mở. */
   const [moved, setMoved] = useState<{ sale: string; text: string } | null>(null);
+  /** Mã QR phần còn nợ, của đơn nào. */
+  const [debtQr, setDebtQr] = useState<string | null>(null);
   if (!o.openId) return null;
   const d = o.detail && 'data' in o.detail ? o.detail.data : null;
   if (d && o.collecting && o.canSell && sign(d.debt_remaining) > 0) return <CollectSheet call={o.call} scope={o.scope} order={d} onDone={o.reread} onClose={() => o.setCollecting(false)} t={t} f={f} />;
+  if (d && debtQr === d.sale_id && sign(d.debt_remaining) > 0) return <DebtQr api={o.api} d={d} onCollect={() => { setDebtQr(null); o.setCollecting(true); }} onClose={() => setDebtQr(null)} t={t} f={f} />;
   if (d && o.invoicing === d.sale_id) return <EinvoiceSheet api={o.einvoice} saleId={d.sale_id} onChanged={o.refresh} onClose={() => o.setInvoicing(null)} t={t} f={f} />;
-  const footer = <>{d && o.canInvoice && stateOf(d) === 'completed' ? <SaleTax key={d.sale_id} api={o.einvoice} saleId={d.sale_id} onOpen={() => o.setInvoicing(d.sale_id)} t={t} /> : null}{d && o.canSell && sign(d.debt_remaining) > 0 && !isWaiting(d) ? <Btn onClick={() => o.setCollecting(true)}>{t('dt_open')}</Btn> : null}{d && isWaiting(d) ? <Btn onClick={o.openQr}>{t('qr_open')}</Btn> : null}{d && !cannotReturn(d.sale_status) ? <Btn onClick={() => { location.hash = returnHash(d.sale_no, d.sale_id); }}>{t('returns')}</Btn> : null}<Btn disabled={!o.bill} onClick={o.reprint}>{t('reprint')}</Btn><Btn tone="primary" onClick={onClose}>{t('o_close')}</Btn></>;
+  const footer = <>{d && o.canInvoice && stateOf(d) === 'completed' ? <SaleTax key={d.sale_id} api={o.einvoice} saleId={d.sale_id} onOpen={() => o.setInvoicing(d.sale_id)} t={t} /> : null}{d && o.canSell && sign(d.debt_remaining) > 0 && !isWaiting(d) ? <><Btn onClick={() => setDebtQr(d.sale_id)}>{t('ol_debt_qr')}</Btn><Btn onClick={() => o.setCollecting(true)}>{t('dt_open')}</Btn></> : null}{d && isWaiting(d) ? <Btn onClick={o.openQr}>{t('qr_open')}</Btn> : null}{d && !cannotReturn(d.sale_status) ? <Btn onClick={() => { location.hash = returnHash(d.sale_no, d.sale_id); }}>{t('returns')}</Btn> : null}<Btn disabled={!o.bill} onClick={o.reprint}>{t('reprint')}</Btn><Btn tone="primary" onClick={onClose}>{t('o_close')}</Btn></>;
   const endMove = (text?: string) => { setMoved(text && d ? { sale: d.sale_id, text } : null); setMoving(null); o.reread(); };
   return (
     <>
@@ -60,7 +65,7 @@ function Detail({ o, d, onMove, seller, t, f }: { o: Orders; d: OrderDetail; onM
       {row(t('o_created'), dateTime(d.created_at, f))}
       {seller ? row(t('o_seller'), seller) : null}
       {d.source_name ? row(t('source'), d.source_name) : null}
-      {d.note ? <div className="ks-order-note"><b>{t('o_note')}:</b> {d.note}</div> : null}
+      <NoteEdit key={d.sale_id} o={o} d={d} t={t} f={f} />
       <OrderLines d={d} onMove={o.canSell && stateOf(d) === 'completed' ? onMove : undefined} t={t} f={f} />
       <OrderPromos d={d} t={t} f={f} />
       {row(t('goods_and_tax'), `${showMoney(d.totals.before_tax, f)} / ${showMoney(d.totals.tax, f)}`)}
