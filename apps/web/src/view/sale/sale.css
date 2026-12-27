@@ -240,3 +240,5 @@
 .ks-issues li { border-left: 3px solid var(--line, currentColor); padding-left: 10px; }
 .ks-issues li[data-bad] { border-left-color: var(--danger, #b3261e); }
 .ks-issues p { margin: 2px 0 0; }
+/* ô nhập khoá lại khi còn lần gửi chưa rõ kết quả */
+.ks-held { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }
