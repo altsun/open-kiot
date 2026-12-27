@@ -1,0 +1,34 @@
+<testsuites id="" name="" tests="14" failures="0" skipped="0" errors="0" time="59.88088">
+<testsuite name="ban-hang.e2e.ts" timestamp="2026-12-27T04:56:09.719Z" hostname="<host>" tests="10" failures="0" skipped="0" time="20.801" errors="0">
+<testcase name="bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL" classname="ban-hang.e2e.ts" time="2.235">
+</testcase>
+<testcase name="chưa chọn hình thức thì nút Thanh toán nhắc chọn, không mở hộp" classname="ban-hang.e2e.ts" time="1.167">
+</testcase>
+<testcase name="bấm đôi Xác nhận và Enter dồn dập: một lần gửi, một đơn" classname="ban-hang.e2e.ts" time="1.897">
+</testcase>
+<testcase name="tải lại trang khi đang xác nhận: Gửi lại dùng đúng khoá và nội dung cũ, vẫn một đơn" classname="ban-hang.e2e.ts" time="2.644">
+</testcase>
+<testcase name="đứt mạng sau khi máy chủ đã ghi: tự gửi lại cùng khoá, một đơn; bán đơn sau là khoá mới" classname="ban-hang.e2e.ts" time="4.181">
+</testcase>
+<testcase name="đa hình thức: tiền mặt 230.000 (đưa 250.000) + chuyển khoản tự dồn 200.000" classname="ban-hang.e2e.ts" time="1.591">
+</testcase>
+<testcase name="giỏ nhiều hoá đơn còn nguyên sau khi tải lại; người khác cùng máy không thấy" classname="ban-hang.e2e.ts" time="2.206">
+</testcase>
+<testcase name="giá đổi giữa lúc thu tiền: báo tổng mới, không tạo đơn; thu lại là ý định mới" classname="ban-hang.e2e.ts" time="1.968">
+</testcase>
+<testcase name="thiếu tồn: máy bán chặn khi giỏ đã lấy hết; máy chủ chặn khi quầy khác bán trước" classname="ban-hang.e2e.ts" time="1.293">
+</testcase>
+<testcase name="hàng chưa khai thuế hoặc chưa có giá: báo chưa bán được, không vào giỏ; mã lạ báo không tìm thấy" classname="ban-hang.e2e.ts" time="1.619">
+</testcase>
+</testsuite>
+<testsuite name="thao-tac.e2e.ts" timestamp="2026-12-27T04:56:09.719Z" hostname="<host>" tests="4" failures="0" skipped="0" time="14.462" errors="0">
+<testcase name="nhiều hoá đơn: thêm tối đa 10, số nhỏ nhất còn trống, đóng và xoá giỏ phải hỏi" classname="thao-tac.e2e.ts" time="1.876">
+</testcase>
+<testcase name="sửa dòng: bớt không dưới 1, thêm, gõ số, đổi ĐVT theo giá ĐVT, dòng vượt tồn tô đỏ, xoá dòng" classname="thao-tac.e2e.ts" time="2.654">
+</testcase>
+<testcase name="bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát" classname="thao-tac.e2e.ts" time="4.179">
+</testcase>
+<testcase name="đứt mạng kéo dài: tự gửi lại ba lần rồi chờ Gửi lại; bán hoá đơn khác trong lúc chờ; không sinh đơn thừa" classname="thao-tac.e2e.ts" time="5.753">
+</testcase>
+</testsuite>
+</testsuites>

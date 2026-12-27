@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Thêm (màn bán, đổi hàng, phiếu chuyển tiền)
+- 2026-12-27 — <!-- [2026-12-27 11:59 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-2 --> **Màn bán hàng React** (#79) ở `#/ban-hang`, chạy trên API thật: tìm và quét hàng, nhiều hoá đơn, giỏ còn nguyên khi tải lại trang, thu tiền mặt hoặc nhiều hình thức. Mất mạng lúc thu tiền thì gửi lại không tạo đơn trùng. Chưa có khách, ghi nợ, giảm tay, in bill. Sợi `retail.checkout-attempt`.
+- **Đổi hàng** (#78): phiếu trả và đơn mới ghi trong một lần; tiền hàng trả trừ vào đơn mới, khách trả phần chênh, có thể ghi nợ. Phần đối trừ không vào két. Mới có API. Migration 0211.
+- **Phiếu chuyển tiền / nộp ngân hàng** (#77): lập, sửa trong ngày, danh sách, Kế toán xác nhận; tiền rời két trừ quỹ ngay. Mới có API; lập được sau khi nạp danh mục từ Kế toán. Migration 0251.
+
+### Sửa
+- **Bảng điểm OpenPOS chặt hơn:** chức năng giao diện chỉ tính đạt khi có test trên giao diện. 15 mục từng tính đạt chuyển sang cột "Chờ màn" vì mới có máy chủ. Lượt Playwright cùng commit nay được tính là đã chạy.
+
 ### Thêm (bán ghi nợ, sổ quỹ két, đọc đơn, cổng kế toán)
 - 2026-12-27 — <!-- [2026-12-27 11:51 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-1 --> **Đọc cho màn bán** (#71): tìm hàng theo mã vạch / SKU / tên kèm giá đúng như báo giá, danh sách đơn của quầy, xem một đơn, quầy của tôi. Mỗi khoản thu có mã cố định `collection_id` để Kế toán không ghi tiền hai lần. Migration 0209.
 - **Bán ghi nợ** (#74): đơn ghi rõ đã thu và còn nợ; khách nợ phải có tên và số điện thoại; cửa hàng tự bật, mặc định tắt. Giảm tay và quà tay kiểm quyền ở máy chủ, bắt buộc ghi lý do. Ca bán hiện riêng phần ghi nợ, không tính vào két. Migration 0210. Sợi `retail.sell-on-credit`.

@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="139" failures="0" errors="0" time="20.219">
+    <testsuite name="apps/api/test/doi-hang.test.ts" timestamp="2026-12-27T04:51:44.837Z" hostname="<host>" tests="8" failures="0" errors="0" skipped="0" time="9.946522">
+        <testcase classname="apps/api/test/doi-hang.test.ts" name="L2-DH kiot.exchange.create &gt; trả 1 hộp 324.000, lấy 2 gói 430.000, thu thêm 106.000: đúng số của Kế toán, két chỉ thêm 106.000" time="0.5058814">
+        </testcase>
+        <testcase classname="apps/api/test/doi-hang.test.ts" name="L2-DH kiot.exchange.create &gt; gửi lại cùng khoá: cùng phiếu trả, cùng đơn, không ghi thêm" time="0.2405851">
+        </testcase>
+        <testcase classname="apps/api/test/doi-hang.test.ts" name="L2-DH kiot.exchange.create &gt; một bên lỗi thì không ghi gì: đơn mới rẻ hơn, thu lệch phần chênh, chỉ trả QR, trả quá số còn lại, thiếu tồn" time="0.7071458">
+        </testcase>
+        <testcase classname="apps/api/test/doi-hang.test.ts" name="L2-DH kiot.exchange.create &gt; khách của đơn mới là khách đơn gốc; khách có SĐT nợ được phần chênh, khách lẻ vô danh thì không" time="0.4474703">
+        </testcase>
+        <testcase classname="apps/api/test/doi-hang.test.ts" name="L2-DH kiot.exchange.create &gt; đổi đúng món cuối cùng trong kho: hàng trả về kho trước rồi đơn mới mới trừ" time="0.2439401">
+        </testcase>
+        <testcase classname="apps/api/test/doi-hang.test.ts" name="L2-DH kiot.exchange.create &gt; thu ngân không có quyền trả hàng ⇒ 403; quà / giảm tay ở đơn mới vẫn phải có lý do" time="0.1462543">
+        </testcase>
+        <testcase classname="apps/api/test/doi-hang.test.ts" name="L2-DH kiot.exchange.create &gt; đổi tã lấy sữa cùng lúc với nhiều đơn bán sữa + tã: không khoá chéo, tồn khớp" time="1.8831929">
+        </testcase>
+        <testcase classname="apps/api/test/doi-hang.test.ts" name="L2-DH kiot.exchange.create &gt; phiếu trả thường có mã khoản hoàn; phiếu của đổi hàng thì không; một phiếu trả chỉ đối trừ một đơn" time="0.2693436">
+        </testcase>
+    </testsuite>
+    <testsuite name="apps/api/test/tra-hang.test.ts" timestamp="2026-12-27T04:51:44.845Z" hostname="<host>" tests="10" failures="0" errors="0" skipped="0" time="4.5320484">
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; bán 3 chai 108.000 (8%); dòng còn trả được 3, hạn trả 3 ngày lịch, chưa quá hạn" time="0.1482261">
+        </testcase>
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; thu ngân không có quyền trả hàng ⇒ 403" time="0.0051809">
+        </testcase>
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; trả 1: hoàn 108.000 = 100.000 + 8.000; hàng về kho; đơn trả một phần; gửi lại cùng khoá ⇒ cùng phiếu" time="0.1627061">
+        </testcase>
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; trả vượt số còn (2) ⇒ 400 RETURN_QTY; thiếu lý do ⇒ 400 RETURN_REASON; không ghi gì" time="0.0974979">
+        </testcase>
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; hai người trả nốt cùng lúc: một phiếu thành, phiếu kia trả vượt ⇒ 400; tổng hoàn = đúng tiền dòng, đơn đã trả hết" time="0.1218788">
+        </testcase>
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; dòng lẻ tiền: bán 3 chai giảm 1đ (323.999) trả 1 + 1 + 1 ⇒ 108.000 · 108.000 · 107.999, cộng lại đúng tiền dòng" time="0.2992603">
+        </testcase>
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; quá hạn: người không có quyền duyệt ⇒ 400 RETURN_EXPIRED; quản lý thiếu ghi chú ⇒ RETURN_APPROVAL_NOTE; có ghi chú ⇒ 201, ghi người duyệt" time="0.2593906">
+        </testcase>
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; đơn đã huỷ ⇒ 409 SALE_NOT_RETURNABLE; cửa hàng B không thấy đơn của A (404)" time="0.1199293">
+        </testcase>
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; trong ca: tiền mặt hoàn trừ vào két phải có, chuyển khoản không; số phiếu trả hiện ở số liệu ca" time="0.2422009">
+        </testcase>
+        <testcase classname="apps/api/test/tra-hang.test.ts" name="POS-TR trả hàng tại quầy &gt; danh sách phiếu trả hôm nay có đủ phiếu đã lập, tổng tiền cộng đúng" time="0.0165401">
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/retail-kernel/test/cutover.test.ts" timestamp="2026-12-27T04:51:44.849Z" hostname="<host>" tests="50" failures="0" errors="0" skipped="0" time="0.0206604">
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; native → native: CUTOVER_SAME_STATE" time="0.0024807">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; native → legacy: ok" time="0.0006767">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; native → shadow: CUTOVER_NOT_ALLOWED" time="0.0005531">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; native → frozen: CUTOVER_NOT_ALLOWED" time="0.0002848">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; native → kiot: CUTOVER_NOT_ALLOWED" time="0.0002492">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; native → rollback: CUTOVER_NOT_ALLOWED" time="0.0002747">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; legacy → native: CUTOVER_NOT_ALLOWED" time="0.0002412">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; legacy → legacy: CUTOVER_SAME_STATE" time="0.0002087">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; legacy → shadow: ok" time="0.000281">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; legacy → frozen: CUTOVER_NOT_ALLOWED" time="0.0002676">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; legacy → kiot: CUTOVER_NOT_ALLOWED" time="0.0002085">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; legacy → rollback: CUTOVER_NOT_ALLOWED" time="0.0002102">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; shadow → native: CUTOVER_NOT_ALLOWED" time="0.0001747">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; shadow → legacy: ok" time="0.0001764">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; shadow → shadow: CUTOVER_SAME_STATE" time="0.0001992">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; shadow → frozen: ok" time="0.0002046">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; shadow → kiot: CUTOVER_NOT_ALLOWED" time="0.0002872">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; shadow → rollback: CUTOVER_NOT_ALLOWED" time="0.0001661">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; frozen → native: CUTOVER_NOT_ALLOWED" time="0.0001544">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; frozen → legacy: ok" time="0.0001537">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; frozen → shadow: CUTOVER_NOT_ALLOWED" time="0.0001557">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; frozen → frozen: CUTOVER_SAME_STATE" time="0.0002014">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; frozen → kiot: ok" time="0.0002341">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; frozen → rollback: CUTOVER_NOT_ALLOWED" time="0.0002276">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; kiot → native: CUTOVER_NOT_ALLOWED" time="0.0001711">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; kiot → legacy: CUTOVER_NOT_ALLOWED" time="0.0001872">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; kiot → shadow: CUTOVER_NOT_ALLOWED" time="0.0002091">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; kiot → frozen: CUTOVER_NOT_ALLOWED" time="0.000198">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; kiot → kiot: CUTOVER_SAME_STATE" time="0.0002093">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; kiot → rollback: ok" time="0.000178">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; rollback → native: CUTOVER_NOT_ALLOWED" time="0.000247">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; rollback → legacy: CUTOVER_NOT_ALLOWED" time="0.0002678">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; rollback → shadow: CUTOVER_NOT_ALLOWED" time="0.0001867">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; rollback → frozen: ok" time="0.000149">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; rollback → kiot: CUTOVER_NOT_ALLOWED" time="0.0002043">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; rollback → rollback: CUTOVER_SAME_STATE" time="0.000223">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; allowedNext khớp bảng mong đợi" time="0.0014902">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 ma trận chuyển trạng thái &gt; trạng thái lạ ⇒ CUTOVER_UNKNOWN_STATE" time="0.001505">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 vào kiot đòi đủ điều kiện (SR-Q5, SR-AC-7) &gt; ca POS chưa đóng" time="0.0003534">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 vào kiot đòi đủ điều kiện (SR-Q5, SR-AC-7) &gt; còn đơn chờ ghi sổ" time="0.0002968">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 vào kiot đòi đủ điều kiện (SR-Q5, SR-AC-7) &gt; chưa khai số đơn chờ" time="0.0003531">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 vào kiot đòi đủ điều kiện (SR-Q5, SR-AC-7) &gt; thiếu lượt đối soát" time="0.0002564">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 vào kiot đòi đủ điều kiện (SR-Q5, SR-AC-7) &gt; rollback không đòi điều kiện (dừng ghi phải luôn làm được)" time="0.0002866">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 quyền bán / gửi sổ theo trạng thái &gt; native: bán true, gửi sổ true" time="0.0006168">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 quyền bán / gửi sổ theo trạng thái &gt; legacy: bán false, gửi sổ false" time="0.0001544">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 quyền bán / gửi sổ theo trạng thái &gt; shadow: bán true, gửi sổ false" time="0.0001192">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 quyền bán / gửi sổ theo trạng thái &gt; frozen: bán false, gửi sổ false" time="0.0001173">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 quyền bán / gửi sổ theo trạng thái &gt; kiot: bán true, gửi sổ true" time="0.0001091">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 quyền bán / gửi sổ theo trạng thái &gt; rollback: bán false, gửi sổ false" time="0.000154">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/cutover.test.ts" name="SR-K4 quyền bán / gửi sổ theo trạng thái &gt; không trạng thái nào cho gửi sổ mà không cho bán" time="0.0007019">
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/retail-kernel/test/debt.test.ts" timestamp="2026-12-27T04:51:44.866Z" hostname="<host>" tests="10" failures="0" errors="0" skipped="0" time="0.0770235">
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO settlePayments có ghi nợ &gt; trả một phần: 200.000 tiền mặt + nợ 460.000 = 660.000" time="0.0029903">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO settlePayments có ghi nợ &gt; nợ hết: không khoản thu nào, trạng thái unpaid" time="0.0003521">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO settlePayments có ghi nợ &gt; sai thì từ chối: nợ quá tổng, thu + nợ lệch tổng, nợ mà có tiền thối, CONGNO làm hình thức thu, lặp hình thức, quá số lẻ" time="0.0011621">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO settlePayments có ghi nợ &gt; bất biến (500 đơn sinh): nhận ⇒ đã thu + nợ = tổng và trạng thái đúng; lệch dù 1 xu ⇒ từ chối" time="0.0637436">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO khách của đơn &gt; SĐT về dạng 0…: +84, dấu cách, dấu chấm" time="0.0004753">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO khách của đơn &gt; khách lẻ nhập tên + SĐT ⇒ khách mã = SĐT; không nhập ⇒ vẫn là khách lẻ" time="0.0009349">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO khách của đơn &gt; khách trong danh mục đủ tên + SĐT thì nợ được, không phải nhập lại" time="0.000377">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO khách của đơn &gt; nợ mà thiếu người nợ ⇒ từ chối: khách lẻ vô danh, thiếu tên, SĐT sai, mã không có trong danh mục, khách danh mục thiếu SĐT" time="0.001276">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO ca bán và dòng hàng &gt; phần nợ không vào két: đơn 660.000 nợ 460.000 + đơn 330.000 ⇒ két thêm 530.000" time="0.0013944">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/debt.test.ts" name="L2-NO ca bán và dòng hàng &gt; giảm quá tiền dòng, số lượng quá 4 số lẻ ⇒ lỗi luật bán đúng dòng, không phải lỗi máy chủ" time="0.0019529">
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/retail-kernel/test/exchange.test.ts" timestamp="2026-12-27T04:51:44.870Z" hostname="<host>" tests="6" failures="0" errors="0" skipped="0" time="0.1234447">
+        <testcase classname="packages/retail-kernel/test/exchange.test.ts" name="L2-DH settleExchange &gt; vector open-pos: 300k → 500k, đưa 100k nợ 100k; nợ hết phần chênh; đưa 250k thối 50k" time="0.003786">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/exchange.test.ts" name="L2-DH settleExchange &gt; vector open-ketoan: trả 324.000, đơn mới 430.000, thu thêm 106.000; bằng giá thì không thu gì" time="0.001441">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/exchange.test.ts" name="L2-DH settleExchange &gt; từ chối: đơn mới thấp hơn, thu lệch phần chênh, chỉ trả bằng QR, tự gửi khoản đối trừ" time="0.0010838">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/exchange.test.ts" name="L2-DH settleExchange &gt; chia nhiều hình thức có phần QR thì được (POS chỉ chặn trả hết bằng QR)" time="0.0002445">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/exchange.test.ts" name="L2-DH settleExchange &gt; bất biến (500 lần đổi sinh): đối trừ + đã thu + nợ = tổng đơn mới; tổng các lần đối trừ của một dòng không vượt tiền dòng" time="0.1144346">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/exchange.test.ts" name="L2-DH settleExchange &gt; ca: phiếu trả của đổi hàng không phải tiền chi ra khỏi két" time="0.0008121">
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/retail-kernel/test/golden.test.ts" timestamp="2026-12-27T04:51:44.872Z" hostname="<host>" tests="28" failures="0" errors="0" skipped="0" time="0.0200595">
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L01 Đơn bán mẫu của bridge: 3 cái 25.000đ (8%) + 2 lốc_6 lon 10.000đ (8%) chiết khấu, tổng 193.920" time="0.0046415">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L02 Đơn React dự phòng: 2 hộp × 108.000đ (8%) giảm CTKM 10.800đ, chia tiền 100.000 tiền mặt + 105.200 QR" time="0.001046">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L03 Hoàn từng phần: dòng 1.330.000đ, SL 3, trả 1 + 1 + 1 (luật A, hệ cũ làm tròn luỹ kế)" time="0.0007486">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L04 Làm tròn từng dòng rồi mới cộng: 46.000 + 36.000 + 36.000 + 64.000 gồm 8% = 182.000" time="0.0008753">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 1 hàng chính: chi nhánh {&quot;Hộp&quot;:&quot;7500&quot;,&quot;Lốc_4&quot;:&quot;29000&quot;} · công ty {&quot;Hộp&quot;:&quot;8500&quot;,&quot;Lốc_4&quot;:&quot;32000&quot;}" time="0.0008972">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 2 hàng chính: chi nhánh {&quot;Hộp&quot;:&quot;7500&quot;} · công ty {&quot;Lốc_4&quot;:&quot;32000&quot;}" time="0.0003166">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 3 hàng chính: chi nhánh {} · công ty {&quot;Hộp&quot;:&quot;9000&quot;,&quot;Lốc_4&quot;:&quot;32000&quot;}" time="0.0003395">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 4 hàng chính: chi nhánh {&quot;Hộp&quot;:&quot;7500&quot;,&quot;Lốc_4&quot;:&quot;29000&quot;,&quot;Thùng_24&quot;:&quot;170000&quot;} · công ty {}" time="0.0003601">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 5 hàng chính: chi nhánh {&quot;Hộp&quot;:&quot;7500&quot;} · công ty {&quot;Hộp&quot;:&quot;0&quot;}" time="0.0003142">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 6 hàng thường: chi nhánh {&quot;Hộp&quot;:&quot;7500&quot;} · công ty {&quot;Hộp&quot;:&quot;8500&quot;}" time="0.0002866">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 7 hàng thường: chi nhánh {&quot;Lốc_4&quot;:&quot;30000&quot;} · công ty {&quot;Hộp&quot;:&quot;8000&quot;}" time="0.0001909">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 8 hàng thường: chi nhánh {} · công ty {&quot;Hộp&quot;:&quot;8000&quot;}" time="0.0001667">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 9 hàng thường: chi nhánh {&quot;Hộp&quot;:&quot;0&quot;} · công ty {&quot;Lốc_4&quot;:&quot;32000&quot;}" time="0.0004289">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/legacy &gt; G-L05 ca 10 hàng thường: chi nhánh {} · công ty {}" time="0.0001719">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/rule &gt; G-R01 Hoàn từng phần luật A: dòng 100đ bán 3, trả 1 + 1 + 1 ⇒ 33 · 33 · 34" time="0.0002467">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/rule &gt; G-R02 Hoàn từng phần số lẻ: dòng 10.000đ bán 1,5, trả 0,5 + 1 ⇒ 3.333 · 6.667" time="0.0003525">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="golden tests/golden/rule &gt; G-R03 Tách thuế từ thành tiền chưa làm tròn: 1.104,6 gồm 10% ⇒ gross 1.105, net 1.004, thuế 101" time="0.0002765">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="ví dụ vàng open-ketoan (tests/golden/ketoan) — không sửa số mẫu &gt; ban-hang.json: mỗi dòng ra đúng amountBeforeTax + taxAmount, tổng khớp" time="0.0007132">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="ví dụ vàng open-ketoan (tests/golden/ketoan) — không sửa số mẫu &gt; tra-hang-ban.json: mỗi dòng ra đúng amountBeforeTax + taxAmount, tổng khớp" time="0.0004177">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="biên và lỗi &gt; KCT và 0%: thuế 0, mã khác nhau" time="0.0004933">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="biên và lỗi &gt; không nhận số kiểu mũ / hex / quá số lẻ" time="0.0016981">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="biên và lỗi &gt; chiết khấu lớn hơn thành tiền ⇒ lỗi, không ra âm" time="0.0002823">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="biên và lỗi &gt; thuế suất lẻ (3.5%) không có mã kế toán ⇒ lỗi rõ" time="0.0003448">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="biên và lỗi &gt; trả vượt số đã bán ⇒ lỗi" time="0.0002644">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="biên và lỗi &gt; trả số lượng 0 ⇒ lỗi" time="0.0002645">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="biên và lỗi &gt; số rất lớn không mất chính xác (vượt 2^53)" time="0.0002001">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="giá DM14 — biên &gt; Lốc_3 = 10.000 ⇒ Hộp = 3333.3333 (4 số lẻ, làm tròn nửa xa 0)" time="0.0002637">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/golden.test.ts" name="giá DM14 — biên &gt; tỉ lệ ĐVT 0 ⇒ lỗi rõ" time="0.0004365">
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/retail-kernel/test/quote.test.ts" timestamp="2026-12-27T04:51:44.880Z" hostname="<host>" tests="6" failures="0" errors="0" skipped="0" time="0.0148712">
+        <testcase classname="packages/retail-kernel/test/quote.test.ts" name="P3-1 quoteSale &gt; G01 một dòng VAT 8%: 430.000 = 398.148 + 31.852 (khớp ban-hang.json)" time="0.0071356">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quote.test.ts" name="P3-1 quoteSale &gt; ĐVT quy đổi lấy giá DM14 (Lốc_6 = 6 × 430.000), số lượng quy về Lon" time="0.000992">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quote.test.ts" name="P3-1 quoteSale &gt; quà tặng: 0 đồng, vẫn xuất kho" time="0.0013119">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quote.test.ts" name="P3-1 quoteSale &gt; lỗi nói đúng dòng: không giá, ĐVT lạ, SL 0, trùng dòng, hàng không bán" time="0.0015981">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quote.test.ts" name="P3-1 settlePayments &gt; G06 TM 230.000 (khách đưa 250.000) + QR 200.000 cho 430.000: thối 20.000" time="0.0009696">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quote.test.ts" name="P3-1 settlePayments &gt; thiếu / thừa tiền, phương thức lạ, tiền khách đưa ở QR đều bị từ chối" time="0.0008005">
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/retail-kernel/test/quy.test.ts" timestamp="2026-12-27T04:51:44.882Z" hostname="<host>" tests="8" failures="0" errors="0" skipped="0" time="0.0686912">
+        <testcase classname="packages/retail-kernel/test/quy.test.ts" name="L4-QUY ghi tay vào sổ quỹ &gt; năm loại khoản đúng chiều của open-pos" time="0.0032053">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quy.test.ts" name="L4-QUY ghi tay vào sổ quỹ &gt; số tiền &gt; 0, chia hết 1.000, không ngày tương lai, loại phải có trong danh mục" time="0.0032634">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quy.test.ts" name="L4-QUY sổ theo ngày &gt; tồn đầu = ghi tay từ đầu + tự động từ ngày mở sổ; từng ngày đầu → phát sinh → cuối; bỏ ngày trống; mới nhất trước" time="0.0017604">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quy.test.ts" name="L4-QUY sổ theo ngày &gt; xem khoảng sau: tồn đầu gồm mọi phát sinh trước đó, khớp tồn cuối của khoảng trước" time="0.0005107">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quy.test.ts" name="L4-QUY sổ theo ngày &gt; phiếu chuyển tiền rút két vào cột nộp ngân hàng, cùng cột với khoản nộp ghi tay; phiếu trước ngày mở sổ bỏ" time="0.0003551">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quy.test.ts" name="L4-QUY sổ theo ngày &gt; khoảng xem (get_state:925): rỗng ⇒ 30 ngày tới hôm nay; quá hôm nay ⇒ hôm nay; ngược ⇒ kéo &quot;từ&quot; về &quot;đến&quot;; dài hơn một năm vẫn xem" time="0.0006428">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quy.test.ts" name="L4-QUY sổ theo ngày &gt; 200 sổ ngẫu nhiên: từng dòng và tồn đầu khớp daily_book / balance_before của open-pos" time="0.0558368">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/quy.test.ts" name="L4-QUY tình trạng quỹ &gt; âm ⇒ negative; ≥ mốc tiền ⇒ too_much; ≥ số ngày chưa nộp ⇒ stale; còn lại good" time="0.0008419">
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/retail-kernel/test/returns.test.ts" timestamp="2026-12-27T04:51:44.885Z" hostname="<host>" tests="7" failures="0" errors="0" skipped="0" time="0.0153226">
+        <testcase classname="packages/retail-kernel/test/returns.test.ts" name="POS-TR tiền hoàn từng phần (luật A + tách thuế) &gt; trả 1 + 1 + 1 của dòng 108.000 (8%): tiền hoàn 36.000 mỗi lần, lần nốt nhận chưa thuế còn lại, cộng lại đúng dòng" time="0.0075789">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/returns.test.ts" name="POS-TR tiền hoàn từng phần (luật A + tách thuế) &gt; dòng 100đ bán 3 (KCT): 33 · 33 · 34; KCT thì chưa thuế = tiền hoàn" time="0.0014309">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/returns.test.ts" name="POS-TR tiền hoàn từng phần (luật A + tách thuế) &gt; số lẻ: bán 0,3 đã trả 0,1 ⇒ còn 0,2" time="0.0002686">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/returns.test.ts" name="POS-TR luật chặn &gt; trả vượt số còn trả được, dòng không có, SL 0 ⇒ RETURN_QTY" time="0.0006785">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/returns.test.ts" name="POS-TR luật chặn &gt; thiếu lý do ⇒ RETURN_REASON; không chọn dòng ⇒ RETURN_EMPTY" time="0.000273">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/returns.test.ts" name="POS-TR luật chặn &gt; hạn trả theo ngày lịch: bán 20/12, hạn 3 ngày ⇒ hạn cuối 23/12; ngày 24 quá hạn trừ khi đã duyệt" time="0.0007918">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/returns.test.ts" name="POS-TR luật chặn &gt; quà tay: còn giữ hàng mua thì giữ quà; trả hết hàng mua mà không trả quà ⇒ RETURN_GIFT_REQUIRED" time="0.0022837">
+        </testcase>
+    </testsuite>
+    <testsuite name="packages/retail-kernel/test/shift.test.ts" timestamp="2026-12-27T04:51:44.888Z" hostname="<host>" tests="6" failures="0" errors="0" skipped="0" time="0.0128877">
+        <testcase classname="packages/retail-kernel/test/shift.test.ts" name="POS-CA đếm két theo mệnh giá &gt; mệnh giá đúng bảng của open-pos (500k…1k)" time="0.0032453">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/shift.test.ts" name="POS-CA đếm két theo mệnh giá &gt; Σ mệnh giá × số tờ + tiền lẻ khác" time="0.0013468">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/shift.test.ts" name="POS-CA đếm két theo mệnh giá &gt; mệnh giá lạ, ghi trùng, số tờ âm / lẻ ⇒ CASH_COUNT_INVALID" time="0.0025802">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/shift.test.ts" name="POS-CA số liệu ca &gt; két phải có = đầu ca + tiền mặt bán − tiền mặt hoàn; đơn huỷ không tính" time="0.0025413">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/shift.test.ts" name="POS-CA số liệu ca &gt; ca chưa bán gì: phải có = đầu ca" time="0.0004612">
+        </testcase>
+        <testcase classname="packages/retail-kernel/test/shift.test.ts" name="POS-CA số liệu ca &gt; chênh lệch = đếm được − phải có (âm = thiếu)" time="0.0004959">
+        </testcase>
+    </testsuite>
+</testsuites>
