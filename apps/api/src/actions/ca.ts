@@ -74,8 +74,8 @@ export async function openCaOf(tx: Tx, tenantId: string, quayId: string, lock = 
 async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null) {
   const sales = (await sql<{ sale_no: string; sale_status: string; total: string; debt: string; payments: { method: string; amount: string }[] }>`
     SELECT s.sale_no, s.sale_status, s.total::text, s.debt_total::text AS debt,
-           coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id)
-                       FROM kiot_sale_payment p WHERE p.tenant_id = s.tenant_id AND p.sale_id = s.id), '[]'::json) AS payments
+           coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id, p.n)
+                       FROM kiot_sale_payment_hl p WHERE p.tenant_id = s.tenant_id AND p.sale_id = s.id), '[]'::json) AS payments
       FROM kiot_sale s
      WHERE s.tenant_id = ${tenantId}::bigint AND s.quay_id = ${c.quay_id}::bigint AND s.created_at >= ${c.opened_at}
        AND (${until}::timestamptz IS NULL OR s.created_at <= ${until}::timestamptz)`.execute(tx)).rows;
@@ -84,7 +84,7 @@ async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null)
     SELECT r.refund_method AS method, r.total::text AS amount FROM kiot_return r
      WHERE r.tenant_id = ${tenantId}::bigint AND r.quay_id = ${c.quay_id}::bigint AND r.created_at >= ${c.opened_at}
        AND (${until}::timestamptz IS NULL OR r.created_at <= ${until}::timestamptz) ORDER BY r.id`.execute(tx)).rows;
-  const collections = (await sql<{ method: string; amount: string }>`SELECT method_code AS method, amount::text FROM kiot_debt_receipt d
+  const collections = (await sql<{ method: string; amount: string }>`SELECT method_code AS method, amount::text FROM kiot_debt_receipt_hl d
      WHERE d.tenant_id = ${tenantId}::bigint AND d.quay_id = ${c.quay_id}::bigint AND d.created_at >= ${c.opened_at} AND (${until}::timestamptz IS NULL OR d.created_at <= ${until}::timestamptz)`.execute(tx)).rows;
   const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ ref: s.sale_no, status: s.sale_status, total: s.total, debt: s.debt, payments: s.payments })), refunds, collections });
   return {

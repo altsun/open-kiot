@@ -1,0 +1,14 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "L2-HTT",
+  "id": "retail.sell-on-credit",
+  "tool": "silk.evolve",
+  "base_sha": "908e5a365da696006f2e12d4bf58d93d2f16062e",
+  "before_version": "0.3.0",
+  "after_version": "0.4.0",
+  "rules_added": [
+    "R07"
+  ],
+  "origin": "retrospective",
+  "digest": "sha256:1c9ff39ea0833c2b512ec79bd050482e6a0e5894c2d32ae82d52788b2ed30d5e"
+}
