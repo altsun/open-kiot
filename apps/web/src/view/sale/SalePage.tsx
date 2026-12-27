@@ -15,6 +15,7 @@ import { CashSheet } from './CashSheet';
 import { CounterFrame, type CounterPageProps } from './CounterFrame';
 import { LinesTable } from './LinesTable';
 import { PayPanel } from './PayPanel';
+import { PromoSheet } from './PromoSheet';
 import { ReceiptSheet } from './ReceiptSheet';
 import { SaleTabs } from './SaleTabs';
 import { SaleToolbar } from './SaleToolbar';
@@ -62,6 +63,7 @@ function Body({ s, t, f }: { s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f
         </section>
         <PayPanel s={s} failure={failure} quoteError={quoteError} t={t} f={f} />
       </div>
+      {s.promo.open ? <PromoSheet key={s.tab.id} s={s} t={t} f={f} /> : null}
       {s.dialog === 'TM' ? <CashSheet s={s} t={t} f={f} /> : null}
       {s.dialog && s.dialog !== 'TM' && s.dialog !== 'QR' ? <SplitSheet key={s.dialog} s={s} balance={balanceOf(s.dialog)} t={t} f={f} /> : null}
       {s.manual?.kind === 'gift' ? <GiftSheet s={s} t={t} f={f} /> : null}

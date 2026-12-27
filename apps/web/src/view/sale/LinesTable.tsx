@@ -10,6 +10,7 @@ import type { Sale } from '../../controller/sale/useSale';
 import { isLocked, removeLine, setQty, setUnit, stepQty, type CartLine } from '../../model/sale/cart';
 import { validDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { readMoney, readQty, showMoney, showQty, sign, sumQty, type Fmt } from '../../model/sale/money';
+import { GiftRows } from './PromoPanel';
 import { sellable } from '../../model/sale/stock-guard';
 
 interface Props { s: Sale; bad: string[]; t: ShellT; f: Fmt }
@@ -36,7 +37,7 @@ export function LinesTable({ s, bad, t, f }: Props) {
               <tr key={l.key} data-bad={bad.includes(l.key) || stock.over || undefined}>
                 <td>{i + 1}</td>
                 <td>{l.sku}</td>
-                <td>{l.gift ? <span className="ks-tag" title={l.reason}>{t('tag_gift')}</span> : l.discount ? <span className="ks-tag" title={l.reason}>{t('tag_manual')}{p ? ` −${showMoney(p.discount_gross, f)}` : ''}</span> : null}<b>{l.name}</b></td>
+                <td>{l.gift ? <span className="ks-tag" title={l.reason}>{t('tag_gift')}</span> : l.discount ? <span className="ks-tag" title={l.reason}>{t('tag_manual')}{p ? ` −${showMoney(p.discount_gross, f)}` : ''}</span> : p && sign(p.discount_gross) > 0 ? <span className="ks-tag">{t('tag_promo')} −{showMoney(p.discount_gross, f)}</span> : null}<b>{l.name}</b></td>
                 <td><Qty line={l} locked={locked} apply={apply} t={t} f={f} /></td>
                 <td>{l.units.length > 1
                   ? <select aria-label={t('unit_of', { name: l.name })} value={l.unit} disabled={locked} onChange={(e) => apply((c, env) => setUnit(c, l.key, e.target.value, env))}>{l.units.map((u) => <option key={u.unit}>{u.unit}</option>)}</select>
@@ -49,11 +50,12 @@ export function LinesTable({ s, bad, t, f }: Props) {
                 {l.gift ? <><td /><td /></> : (['percent', 'amount'] as const).map((kind) => (
                   <td key={kind} className="ks-num"><Discount kind={kind} line={l} shown={kind === 'amount' ? (p && sign(p.discount_gross) > 0 ? showMoney(p.discount_gross, f) : '') : l.discount?.kind === 'percent' ? showQty(l.discount.value, f) : ''} s={s} locked={locked} t={t} f={f} /></td>
                 ))}
-                <td className="ks-num"><b>{p ? showMoney(p.gross, f) : '…'}</b></td>
+                <td className="ks-num"><b>{p ? showMoney(p.gross, f) : quote.status === 'ok' ? '0' : '…'}</b></td>
                 <td><button type="button" className="ks-x" disabled={locked} title={t('remove_line')} aria-label={t('remove', { name: l.name })} onClick={() => apply((c, e) => removeLine(c, l.key, e))}>×</button></td>
               </tr>
             );
           })}
+          <GiftRows s={s} t={t} f={f} />
         </tbody>
         <tfoot><tr>
           <td colSpan={3}>{t('sum_row')}</td><td className="ks-mid" data-testid="qty-total">{showQty(sumQty(tab.lines.map((l) => l.qty)), f)}</td><td colSpan={6} />

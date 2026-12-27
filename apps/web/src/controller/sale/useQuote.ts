@@ -2,9 +2,11 @@
 // @bizcity-layer web
 // [2026-12-27 11:08 AM Johnny Chu - Chu Hoàng Anh] P3-2 — CONTROLLER báo giá: mỗi lần giỏ đổi hỏi kiot.sale.quote; chỉ nhận trả lời của đúng giỏ đang hiện (trả lời cũ về muộn bị bỏ).
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { Quote, SaleApi } from '../../model/sale/api';
+import type { Quote, QuoteAsk, SaleApi } from '../../model/sale/api';
 import { saleLines } from '../../model/sale/attempt';
 import type { CartTab } from '../../model/sale/cart';
+import { partnerFields } from '../../model/sale/customer';
+import { quoteAsk } from '../../model/sale/promo';
 
 export type QuoteState =
   | { status: 'empty' }
@@ -15,13 +17,17 @@ export type QuoteState =
 export function useQuote(api: SaleApi, quay: string | null, tab: CartTab): { quote: QuoteState; requote: () => void } {
   const [turn, setTurn] = useState(0);
   const [got, setGot] = useState<{ sig: string; quote?: Quote; error?: unknown } | null>(null);
-  const lines = useMemo(() => saleLines(tab), [tab]);
-  const sig = quay && lines.length ? JSON.stringify([quay, turn, tab.id, lines]) : '';
+  const ask = useMemo<QuoteAsk | null>(() => {
+    if (!quay || tab.lines.length === 0) return null;
+    const promo = quoteAsk(tab), { partner_name: _name, ...who } = partnerFields(tab.customer);
+    return { quay, lines: saleLines(tab), promo, ...(promo.coupons.length ? who : {}) };
+  }, [quay, tab]);
+  const sig = ask ? JSON.stringify([turn, tab.id, ask]) : '';
   useEffect(() => {
-    if (!sig || !quay) return;
+    if (!sig || !ask) return;
     let off = false;
     const timer = setTimeout(() => {
-      api.quote(quay, lines).then((quote) => { if (!off) setGot({ sig, quote }); }, (error: unknown) => { if (!off) setGot({ sig, error }); });
+      api.quote(ask).then((quote) => { if (!off) setGot({ sig, quote }); }, (error: unknown) => { if (!off) setGot({ sig, error }); });
     }, 120);
     return () => { off = true; clearTimeout(timer); };
   }, [sig]); // eslint-disable-line react-hooks/exhaustive-deps -- sig đã gồm quay + dòng hàng

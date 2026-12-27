@@ -159,3 +159,18 @@
 /* [2026-12-27 01:42 PM Johnny Chu - Chu Hoàng Anh] L1-KH2 — màn khách hàng */
 .ks-history { display: grid; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-strong); }
 .ks-history > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+/* [2026-12-27 01:59 PM Johnny Chu - Chu Hoàng Anh] L1-KM — khuyến mại */
+.ks-promo { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.ks-promo header, .ks-promo p, .ks-coupons form { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); margin: 0; }
+.ks-promo ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); max-height: 220px; overflow: auto; }
+.ks-promo li label { display: flex; gap: var(--space-2); padding: var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.ks-promo li[data-on] label { border-color: var(--primary); background: var(--primary-soft); }
+.ks-promo li small, .ks-lines td > small { display: block; }
+.ks-coupons { display: grid; gap: var(--space-2); }
+.ks-coupons input { min-width: 0; flex: 1; }
+.ks-coupons p span { flex: 1; font-size: var(--fs-sm); }
+.ks-coupons p[data-bad] { color: var(--destructive); }
+.ks-note[data-kind='no'] { color: var(--destructive); }
+.ks-lines tr[data-on] td { background: var(--primary-soft); }
+.ks-pay > .bz-btn { flex: none; }
+.ks .ks-lines [data-testid='promo-gift'] .ks-qty input { border: 1px solid var(--input); border-radius: var(--radius-sm); }
