@@ -54,7 +54,7 @@ function List({ k, kind, onOpen, t, f }: { k: ReturnType<typeof useMaxList>; kin
   const [bad, setBad] = useState(''), [busy, setBusy] = useState(false), d = k.r.data, when = (x: string) => dateTime(x, f);
   const excel = async () => {
     setBusy(true); setBad('');
-    try { const rows = await k.all(); if (rows.length === 0) setBad(t('ck_nothing_out')); else saveFile(sheetFile(`dang-ky-max-${kind === 'existing' ? 'hang-co-san' : 'hang-moi'}-${fileStamp()}`, listSheet(rows, when, t))); } catch (e) { setBad(cashierError(e, [], t, f).title); } finally { setBusy(false); }
+    try { const rows = await k.all(); if (rows.length === 0) setBad(t('ck_nothing_out')); else saveFile(sheetFile(`dang-ky-max-${kind === 'existing' ? 'hang-co-san' : 'hang-moi'}-${fileStamp()}`, listSheet(rows, when, t)), 'stock_max_export'); } catch (e) { setBad(cashierError(e, [], t, f).title); } finally { setBusy(false); }
   };
   return (
     <>

@@ -7,7 +7,7 @@ import { date, dateTime } from '@bizcity/web-shell/format';
 import { Badge, Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
 import { buyerProblem } from '@open-kiot/retail-kernel';
 import { useEinvoice, type EinvoiceForm } from '../../controller/einvoice/useEinvoices';
-import { buyerFault, friendlyKey, running, stateKey, youngSkus, type Buyer, type Einvoice, type EinvoiceApi } from '../../model/einvoice/api';
+import { docActions, friendlyKey, running, stateKey, youngSkus, type Buyer, type Einvoice, type EinvoiceApi } from '../../model/einvoice/api';
 import { boxExits, PATIENCE_MS, type BoxExit } from '../../model/einvoice/after-pay-box';
 import { errorCode } from '../../model/sale/attempt';
 import { cashierError } from '../../model/sale/errors';
@@ -17,6 +17,7 @@ import { BuyerForm } from './BuyerForm';
 import { SaleCard } from './DocCard';
 import { EinvoiceFix } from './EinvoiceFix';
 import { EinvoicePaper } from './EinvoicePaper';
+import { EinvoicePreview } from './EinvoicePreview';
 import { toneOf } from './EinvoicesPage';
 
 const FIELD = { taxCode: 'tax_code', name: 'name', address: 'address', email: 'email' } as const;
@@ -60,11 +61,12 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f 
   useEffect(() => { setSlow(false); if (!afterPay || !e.busy) return; const id = setTimeout(() => setSlow(true), PATIENCE_MS); return () => clearTimeout(id); }, [e.busy]); // eslint-disable-line react-hooks/exhaustive-deps -- afterPay là đối tượng mới mỗi lần vẽ
   const err = e.error ? cashierError(e.error, [], t, f) : null;
   const exits = afterPay ? boxExits({ x, error: e.error, busy: e.busy, slow }) : [];
+  const can = new Set(x ? docActions(x) : []);
   const footer = afterPay ? <AfterPay exits={exits} x={x} reload={() => void e.reload()} send={() => void submit()} print={onChanged} fail={afterPay.onTechFail} t={t} /> : x ? (
     <>
-      {x.state === 'none' ? null : <Btn onClick={() => void e.showLog()}>{t('ei_log')}</Btn>}
+      {can.has('log') ? <Btn onClick={() => void e.showLog()}>{t('ei_log')}</Btn> : null}
       <Btn onClick={onClose}>{t('o_close')}</Btn>
-      {x.can_retry && !buyerFault(x) ? <Btn tone={x.can_issue ? undefined : 'primary'} disabled={e.busy} onClick={() => { if (!askYoung()) void e.retry(); }}>{t(x.invoice_no ? 'ei_retry_tax' : 'ei_retry')}</Btn> : null}
+      {can.has('resend') ? <Btn tone={x.can_issue ? undefined : 'primary'} disabled={e.busy} onClick={() => { if (!askYoung()) void e.retry(); }}>{t(x.invoice_no ? 'ei_retry_tax' : 'ei_retry')}</Btn> : null}
       {x.can_issue ? <Btn tone="primary" disabled={e.busy} onClick={() => void submit()}>{t(x.issuer === 'accounting' ? 'ei_save_buyer' : 'ei_issue')}</Btn> : null}
     </>
   ) : <Btn onClick={onClose}>{t('o_close')}</Btn>;
@@ -79,7 +81,8 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f 
           {bad ? <p className="ks-warn" role="alert">{bad.message}</p> : null}
           {warned ? <p className="ks-warn" role="alert">{t(young.length ? 'ei_young_ask' : 'ei_young_again', { list: young.join(', ') })}</p> : null}
           <Lines x={x} skip={skip} onSkip={(k) => setSkip((s) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n; })} t={t} f={f} />
-          {x.invoice_no && x.issuer === 'kiot' ? <EinvoicePaper key={x.invoice_no} api={api} saleId={saleId} canMail={x.state === 'done'} mail={x.mail} firstEmail={x.buyer.email} onMailed={() => void e.reload()} t={t} f={f} /> : null}
+          {x.can_issue ? <EinvoicePreview buyer={buyer} lines={sentLines(x, skip)} t={t} f={f} /> : null}
+          {can.has('pdf') ? <EinvoicePaper key={x.invoice_no} api={api} saleId={saleId} canMail={can.has('email')} mail={x.mail} firstEmail={x.buyer.email} onMailed={() => void e.reload()} t={t} f={f} /> : null}
           <EinvoiceFix key={`${x.state}${x.invoice_no}${x.invoice_date}`} e={e} x={x} t={t} />
           <Log e={e} t={t} f={f} />
         </div>
@@ -116,8 +119,12 @@ function Status({ x, t, f }: { x: Einvoice; t: ShellT; f: Fmt }) {
   );
 }
 
+/** Dòng sẽ lên hoá đơn theo lựa chọn đang có trên hộp. */
+const isSent = (l: Einvoice['lines'][number], skip: ReadonlySet<string>) => (l.lock === null ? !skip.has(l.line_key) : l.send);
+const sentLines = (x: Einvoice, skip: ReadonlySet<string>) => x.lines.filter((l) => isSent(l, skip));
+
 function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<string>; onSkip: (key: string) => void; t: ShellT; f: Fmt }) {
-  const on = (l: Einvoice['lines'][number]) => (l.lock === null ? !skip.has(l.line_key) : l.send), sent = x.lines.filter(on), billZ = x.lines.filter((l) => l.lock === 'z');
+  const on = (l: Einvoice['lines'][number]) => isSent(l, skip), sent = sentLines(x, skip), billZ = x.lines.filter((l) => l.lock === 'z');
   const total = x.can_issue ? { net: sum(sent.map((l) => l.net)), tax: sum(sent.map((l) => l.tax)), gross: sum(sent.map((l) => l.gross)) } : x.totals;
   return (
     <>

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 05:25 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — MODEL hoá đơn điện tử: hợp đồng API, nhãn trạng thái và câu lỗi dễ hiểu (open-pos react/src/features/einvoice/taxStatus.ts).
-import { validEmail } from '@open-kiot/retail-kernel';
+import { invoiceBuyerName, taxDigits, validEmail } from '@open-kiot/retail-kernel';
 import type { KeyedCall } from '../http';
 import { newId } from '../http';
 
@@ -71,13 +71,20 @@ export const running = (s: EinvoiceState | AdjustmentState): boolean => s === 'q
 /** Khoá chữ của trạng thái; đơn chưa gửi mà không có dòng phải khai là không cần gửi. */
 export const stateKey = (x: { state: EinvoiceState | AdjustmentState; all_z: boolean }): string => `ei_state.${x.state === 'none' && x.all_z ? 'skipped' : x.state}`;
 
+// [2026-12-28 12:32 AM Johnny Chu - Chu Hoàng Anh] P5-QUET — thêm đăng nhập, quyền, quá chậm, trùng, nhà cung cấp hỏng, dữ liệu sai (taxStatus.ts:40-62)
 const FRIENDLY: readonly (readonly [RegExp, string])[] = [
-  [/UNAVAILABLE|ECONN|TIMEOUT|FETCH FAILED|SOCKET|NETWORK/, 'ei_err_network'],
-  [/ORIGINAL.*NOT.*ACCEPT|CHƯA CHẤP NHẬN/, 'ei_err_original'],
+  [/TIMEOUT|TIMED OUT|QUÁ THỜI GIAN/, 'ei_err_slow'],
+  [/HTTP 401|UNAUTHORIZED|BASIC AUTH/, 'ei_err_account'],
+  [/HTTP 403|FORBIDDEN/, 'ei_err_denied'],
+  [/DUPLICATE|ĐÃ TỒN TẠI|ĐÃ PHÁT HÀNH TRƯỚC/, 'ei_err_duplicate'],
+  [/HTTP 50\d/, 'ei_err_provider'],
+  [/UNAVAILABLE|ECONN|FETCH FAILED|SOCKET|NETWORK|CURL|\bTLS\b|\bSSL\b|UNEXPECTED EOF/, 'ei_err_network'],
+  [/VALIDATE_ADJUSTED_REPLACE_INVOICE|ORIGINAL.*NOT.*ACCEPT|CHƯA (ĐƯỢC CQT )?CHẤP NHẬN/, 'ei_err_original'],
   [/INVOICE_NO_USED/, 'ei_err_no_used'],
-  [/INVOICE_NOT_FOUND|KHÔNG TÌM THẤY HOÁ ĐƠN|KHÔNG TÌM THẤY HÓA ĐƠN/, 'ei_err_not_found'],
-  [/TAX_RATE|TAX_PERCENTAGE|THUẾ SUẤT/, 'ei_err_rate'],
+  [/INVOICE_NULL|INVOICE_NOT_FOUND|KHÔNG TÌM THẤY HOÁ ĐƠN|KHÔNG TÌM THẤY HÓA ĐƠN/, 'ei_err_not_found'],
+  [/TAX_RATE|TAX_?PERCENTAGE|THUẾ SUẤT/, 'ei_err_rate'],
   [/BUYER|TAX_CODE|MÃ SỐ THUẾ|MST/, 'ei_err_buyer'],
+  [/HTTP 400/, 'ei_err_data'],
 ];
 /** Cột Ghi chú: chứng từ liên quan (hoá đơn điều chỉnh của đơn nào, bill Z nào). */
 export const relatedKey = (x: Pick<EinvoiceRow, 'kind' | 'sale_no' | 'z_code'>): readonly [string, Record<string, string>] | null => (x.kind === 'adjustment' ? ['ei_for_sale', { no: x.sale_no }] : x.z_code ? ['ei_has_bill_z', { z: x.z_code }] : null);
@@ -94,6 +101,18 @@ export const returnTaxView = (x: Pick<Adjustment, 'state'>): 'no_original' | 'wa
 export function cleanEmails(raw: readonly string[]): { emails: string[]; bad: string[]; problem: 'ei_mail_empty' | 'ei_mail_bad' | null } {
   const emails = [...new Set(raw.map((x) => x.trim()).filter(Boolean))], bad = emails.filter((x) => !validEmail(x));
   return { emails, bad, problem: emails.length === 0 ? 'ei_mail_empty' : bad.length ? 'ei_mail_bad' : null };
+}
+// [2026-12-28 12:32 AM Johnny Chu - Chu Hoàng Anh] P5-QUET — việc làm được của một hoá đơn bán, một chỗ cho cả hộp (taxStatus.ts:143 detailActions). Việc ghi do máy chủ cho phép.
+export type DocAction = 'pdf' | 'email' | 'amend' | 'resend' | 'lookup' | 'attach' | 'log';
+export const docActions = (x: Pick<Einvoice, 'state' | 'issuer' | 'invoice_no' | 'code' | 'message' | 'can_retry' | 'can_lookup' | 'can_attach' | 'can_amend'>): DocAction[] => {
+  const paper = x.invoice_no !== '' && x.issuer === 'kiot';
+  const on: Record<DocAction, boolean> = { pdf: paper, email: paper && x.state === 'done', amend: x.can_amend, resend: x.can_retry && !buyerFault(x), lookup: x.can_lookup, attach: x.can_attach, log: x.state !== 'none' };
+  return (Object.keys(on) as DocAction[]).filter((k) => on[k]);
+};
+/** Người mua sẽ in trên hoá đơn: ô có chữ mới hiện. Có mã số thuế mà tên còn trống hoặc là khách lẻ thì chưa có tên để in. */
+export function previewBuyer(b: Buyer): { name: string | null; rows: [Exclude<keyof Buyer, 'name'>, string][] } {
+  const name = invoiceBuyerName(b.name);
+  return { name: taxDigits(b.tax_code) && name === invoiceBuyerName('') ? null : name, rows: (['company', 'tax_code', 'address', 'phone', 'email'] as const).flatMap((k): [Exclude<keyof Buyer, 'name'>, string][] => (b[k].trim() ? [[k, b[k].trim()]] : [])) };
 }
 /** Lỗi do thông tin người mua: mở lại ô để sửa. */
 export const buyerFault = (x: { state: EinvoiceState; code: string; message: string }): boolean => x.state === 'issue_error' && friendlyKey(x.code, x.message) === 'ei_err_buyer';

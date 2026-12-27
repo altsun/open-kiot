@@ -29,7 +29,11 @@ test('gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà 
   await box(page).getByLabel(`Gửi thuế ${HANG.mu.name}`).uncheck();
   await box(page).getByLabel('Mã số thuế / căn cước').fill('0000000000');
   await box(page).getByLabel('Tên người mua').fill('Công ty Mẫu');
-  const send = dialog(page).getByRole('button', { name: 'Gửi thuế', exact: true });
+  const send = dialog(page).getByRole('button', { name: 'Gửi thuế', exact: true }), truoc = page.getByTestId('einvoice-preview');
+  await box(page).getByLabel('Số điện thoại').fill('0900000001');
+  for (const chu of ['Công ty Mẫu', '0000000000', '0900000001', HANG.ao.name]) await expect(truoc).toContainText(chu); // [undefined Johnny Chu - Chu Hoàng Anh] P5-QUET
+  await expect(truoc).not.toContainText(HANG.mu.name);
+  await expect(truoc.getByRole('row')).toContainText([HANG.ao.name, /Tiền hàng chưa thuế[\s\S]*92\.593/, /Thuế GTGT[\s\S]*7\.407/, /Tổng thanh toán[\s\S]*100\.000/]);
   await send.click();
   await expect(box(page).getByLabel('Địa chỉ')).toBeFocused();
   await expect(box(page).getByRole('alert')).toContainText('phải nhập địa chỉ');
@@ -41,6 +45,7 @@ test('gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà 
   await box(page).getByLabel('Mã số thuế / căn cước').fill('0101243150');
   await send.click();
   await expect(box(page)).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
+  await expect(truoc).toHaveCount(0);
   await expect(page.getByTestId('einvoice-no')).toContainText('GIALAP');
   await expect(box(page)).toContainText('Nhà cung cấp giả lập');
   await page.reload();
