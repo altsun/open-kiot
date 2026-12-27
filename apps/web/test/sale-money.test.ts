@@ -12,6 +12,8 @@ import { qrEn } from '../src/i18n/qr-en';
 import { qrVi } from '../src/i18n/qr-vi';
 import { shiftEn } from '../src/i18n/shift-en';
 import { promoEn } from '../src/i18n/promo-en';
+import { returnsVi } from '../src/i18n/returns-vi';
+import { returnsEn } from '../src/i18n/returns-en';
 import { shiftVi } from '../src/i18n/shift-vi';
 import { promoVi } from '../src/i18n/promo-vi';
 import { ordersEn } from '../src/i18n/orders-en';
@@ -21,8 +23,8 @@ import { minus, quickCash, readMoney, readQty, showMoney, sum } from '../src/mod
 import { commandOf } from '../src/model/sale/shortcut';
 import { balanceOf, cashParts, initialSplit, remaining, setAmount, splitIssue, splitParts, toggleRow, type SplitRow } from '../src/model/sale/split';
 
-const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi };
-const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn };
+const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi };
+const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn };
 const vi = { locale: 'vi' };
 const VND = '430000';
 

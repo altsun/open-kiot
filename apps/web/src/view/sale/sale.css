@@ -77,6 +77,8 @@
 .ks-form p { margin: 0; }
 .ks-form > label { display: grid; gap: var(--space-1); font-weight: 600; }
 .ks .ks-form > label > input { height: 52px; font-size: var(--fs-xl); text-align: right; }
+.ks .ks-return > label > input, .ks .ks-return .ks-owe input { height: auto; min-height: 44px; font-size: var(--fs-md); text-align: left; }
+.ks .ks-return .ks-num input { width: 72px; text-align: right; }
 .ks-due, .ks-change { display: flex; justify-content: space-between; align-items: baseline; }
 .ks-due b { font-size: var(--fs-2xl); }
 .ks-change { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--success-soft); color: var(--success); font-weight: 600; }
