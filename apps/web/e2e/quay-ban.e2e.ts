@@ -102,6 +102,8 @@ test('đóng hoá đơn còn hàng phải xác nhận; còn một hoá đơn ho�
   await expect(close(1)).toBeVisible();
   await expect(close(2)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Xóa giỏ' })).toBeDisabled();
+  await expect(pay(page)).toBeDisabled();
+  await expect(pay(page)).toHaveAttribute('title', 'Hoá đơn đang chờ máy chủ xác nhận');
   await expect.poll(() => net.processed).toBe(1);
 });
 

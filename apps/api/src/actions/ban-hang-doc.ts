@@ -3,11 +3,11 @@
 // [2026-12-27 11:04 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — bốn action ĐỌC của màn bán (hợp đồng v0): kiot.sale.search-items, kiot.sale.list, kiot.sale.get, kiot.counter.mine.
 //   Cùng cửa với báo giá: quyền, đơn vị (RLS), chi nhánh của quầy (branchOf), người đứng quầy. Tiền và số lượng là chuỗi thập phân.
 import { z } from 'zod';
-import { defineAction } from '@bizcity/platform/core/actions';
+import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { unitPriceOf } from '@open-kiot/retail-kernel';
 import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
-import { counterForRead, countersOf, findItems, listSales, saleTotals, money, qty, readSale, saleBranch } from '../ban-hang/doc.js';
+import { counterForRead, countersOf, findItems, itemsById, listSales, saleTotals, money, qty, readSale, saleBranch, type ItemHit } from '../ban-hang/doc.js';
 import { confirmOut } from './ban-hang.js';
 
 const QUAY = z.string().regex(/^[A-Z0-9_.-]{1,20}$/);
@@ -15,28 +15,43 @@ const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày dạng YYYY-MM-DD');
 const limit = (def: number, max: number) => z.coerce.number().int().min(1).max(max).default(def);
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 
+const foundItems = z.object({ items: z.array(z.object({
+  item_id: z.string(), sku: z.string(), barcodes: z.array(z.string()), name: z.string(), tax_code: z.string().nullable(), qty_available: z.string(), exact: z.boolean(),
+  units: z.array(z.object({ unit: z.string(), ratio: z.string(), price_gross: z.string().nullable() })),
+})) });
+/** Người đứng quầy hỏi hàng của quầy mình: tồn, ĐVT, giá, thuế cùng cửa với báo giá. */
+async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (tx: Tx, kho: string) => Promise<ItemHit[]>): Promise<z.infer<typeof foundItems>> {
+  const tx = ctx.data.tx as unknown as Tx;
+  const quay = await loadQuay(tx, ctx.tenant.id, quayCode);
+  await assertCounterStaff(tx, ctx.tenant.id, quay.code, ctx.actor.id);
+  const hits = await hitsOf(tx, quay.kho);
+  const items = await loadItemHeads(tx, ctx.tenant.id, hits.map((h) => h.id), quay.kho);
+  return { items: hits.flatMap((h) => {
+    const i = items.get(h.id);
+    return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact,
+      units: i.units.map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit) })) }] : [];
+  }) };
+}
+
 export const saleSearchItemsAction = defineAction({
   id: 'kiot.sale.search-items', title: 'Tìm hàng để bán tại quầy',
   permission: 'kiot:ban-hang-lap', effect: 'read', idempotency: 'natural',
   input: z.object({ quay: QUAY, q: z.string().trim().max(100).default(''), limit: limit(20, 50) }),
-  output: z.object({ items: z.array(z.object({
-    item_id: z.string(), sku: z.string(), barcodes: z.array(z.string()), name: z.string(), tax_code: z.string().nullable(), qty_available: z.string(), exact: z.boolean(),
-    units: z.array(z.object({ unit: z.string(), ratio: z.string(), price_gross: z.string().nullable() })),
-  })) }),
+  output: foundItems,
   expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang/hang' }, mcp: true, ai: 'read' },
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
-  async handler(ctx, input) {
-    const tx = ctx.data.tx as unknown as Tx;
-    const quay = await loadQuay(tx, ctx.tenant.id, input.quay);
-    await assertCounterStaff(tx, ctx.tenant.id, quay.code, ctx.actor.id);
-    const hits = await findItems(tx, ctx.tenant.id, quay.kho, input.q, input.limit);
-    const items = await loadItemHeads(tx, ctx.tenant.id, hits.map((h) => h.id), quay.kho);
-    return { items: hits.flatMap((h) => {
-      const i = items.get(h.id);
-      return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact,
-        units: i.units.map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit) })) }] : [];
-    }) };
-  },
+  handler: (ctx, input) => atCounter(ctx, input.quay, (tx, kho) => findItems(tx, ctx.tenant.id, kho, input.q, input.limit)),
+});
+
+// [2026-12-27 05:18 PM Johnny Chu - Chu Hoàng Anh] L1-KIEM-GIO — số mới nhất của các mặt hàng trong giỏ, hỏi một lần trước khi mở hộp trả tiền (open-pos features/checkout/verifyCart.ts). Thiếu mã nào là mã đó đã ngừng bán.
+export const saleItemsNowAction = defineAction({
+  id: 'kiot.sale.items-now', title: 'Tồn, giá, thuế mới nhất của hàng trong giỏ',
+  permission: 'kiot:ban-hang-lap', effect: 'read', idempotency: 'natural',
+  input: z.object({ quay: QUAY, ids: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}(,[0-9A-HJKMNP-TV-Z]{26}){0,99}$/, 'Tối đa 100 mã, cách nhau dấu phẩy') }),
+  output: foundItems,
+  expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang/hang-moi' }, mcp: true, ai: 'read' },
+  branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
+  handler: (ctx, input) => atCounter(ctx, input.quay, (tx, kho) => itemsById(tx, ctx.tenant.id, kho, input.ids.split(','))),
 });
 
 export const saleListAction = defineAction({

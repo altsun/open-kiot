@@ -101,6 +101,9 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 - `db/migrations/0261_kiot_lo_chon.sql`
 - `packages/retail-kernel/src/han-dung.ts`
 - `apps/api/src/ton-kho/sap-het-han.ts`
+- `apps/web/src/model/stock/expiry.ts`
+- `apps/web/src/view/stock/ExpiryTab.tsx`
+- Màn: `hoanganh8389/open-pos@104b3075:templates/front/pos-expiring.php`
 - Nguồn luật hàng sắp hết hạn: `hoanganh8389/open-pos@104b3075:include/class-tgs-pos-expiring-products.php`
 - Nguồn luật: `hoanganh8389/open-ketoan@e387cf7f4:packages/kernel/src/modules/inventory/lot.service.ts`
 - Nguồn luật chọn lô trên phiếu: `hoanganh8389/open-ketoan@e387cf7f4:modules/de-nghi-dieu-chuyen/api/service.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/khoChuyen/ChonLo.tsx`
@@ -109,9 +112,6 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 ## Dùng lại
 
 Thứ tự chọn lô lấy từ `hoanganh8389/open-ketoan:inventory.fefo-picking@0.3.1` (R01, R02, R05); R03 ở trên là phần áp dụng cho Kiot.
-- `apps/web/src/model/stock/expiry.ts`
-- `apps/web/src/view/stock/ExpiryTab.tsx`
-- Màn: `hoanganh8389/open-pos@104b3075:templates/front/pos-expiring.php`
 
 ## Khác hệ cũ
 

@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-HDDT-MC",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "6072ff3ac72fe72a0d902009c6ba49ff2b37caf6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phát hành hoá đơn điện tử từ đơn bán, tra lại theo mã giao dịch, gửi lại cơ quan thuế",
+      "status": "OK",
+      "ids": [
+        "retail.e-invoice"
+      ],
+      "result_digest": "sha256:d2225a6da27c56aecf990a10a9558400e4a248043d8a050888072932f789af45",
+      "at": "2026-12-27T10:15:43.831Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phát hành hoá đơn điện tử từ đơn bán, tra lại theo mã giao dịch, gửi lại cơ quan thuế",
+      "status": "DUPLICATES",
+      "ids": [
+        "retail.e-invoice"
+      ],
+      "result_digest": "sha256:d2225a6da27c56aecf990a10a9558400e4a248043d8a050888072932f789af45",
+      "at": "2026-12-27T10:15:43.831Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phát hành hoá đơn điện tử từ đơn bán, tra lại theo mã giao dịch, gửi lại cơ quan thuế",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:15:43.831Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.e-invoice"
+    ]
+  }
+}

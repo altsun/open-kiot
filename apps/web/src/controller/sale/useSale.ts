@@ -26,9 +26,10 @@ import { useQuote } from './useQuote';
 import { useReprice } from './useReprice';
 import { useSaleKeys } from './useSaleKeys';
 import { useSearch, type Target } from './useSearch';
+import { useVerify } from './useVerify';
 
 /** Vì sao nút Thanh toán đang tắt. */
-export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | null;
+export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | 'verifying' | null;
 
 /** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
 export type QrNotice = { kind: 'open' | 'cancelled' | 'busy' | 'exchange' | 'exchange_full' | 'exchange_qr'; no: string; refund: string };
@@ -73,6 +74,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const tab = activeTab(cart.state);
   const { quote, requote } = useQuote(api, cart.phase === 'ready' ? quay : null, tab);
   const { repriced, hideRepriced } = useReprice(cart, tab, quote);
+  const gate = useVerify(api, quay, cart, enforceStock, requote), { verify } = gate;
   const promo = usePromo(cart, tab, quote);
   const swap = useExchange(cart, quay, tab, quote, setNotice);
   /** Hộp trả tiền thuộc về hoá đơn đã mở nó; sang hoá đơn khác là hết. Khuyến mại chưa xem thì bảng khuyến mại mở trước (SaleScreen.tsx:216 của OpenPOS). */
@@ -112,22 +114,22 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => { setNotAdded((x) => (x?.code === 'gone' ? x : null)); setPayMissing(0); }, [tab.id]);
 
   const payBlocked: PayBlocked = isLocked(tab) ? 'pending' : quote.status === 'empty' ? 'empty' : quote.status === 'error' ? 'no_quote'
-    : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : swap.low ? 'exchange_low' : null;
+    : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : swap.low ? 'exchange_low' : gate.verifying ? 'verifying' : null;
   const choose = useCallback((c: PayChoice) => { setPayMissing(0); apply((s) => choosePay(s, c)); }, [apply]);
   /** F7 / F8 / F9: chọn thẳng hình thức rồi mở hộp thanh toán. Quét xong bấm liền tay thì chờ mã vừa quét vào giỏ đã. */
   const payWith = (c: PayChoice) => {
     if (c === 'QR' && tab.exchange) return setNotice({ kind: 'exchange_qr', no: '', refund: '0' }); // SaleScreen.tsx:239 của OpenPOS
     choose(c);
     if (search.waiting > 0) setPayNext({ tabId: tab.id, choice: c });
-    else if (!payBlocked && !checkout.receipt) { setNotAdded(null); setDialogOf({ tabId: tab.id, choice: c }); }
+    else if (!payBlocked && !checkout.receipt) { setNotAdded(null); void verify(() => setDialogOf({ tabId: tab.id, choice: c })); }
   };
   useEffect(() => {
     if (!payNext) return;
     if (payNext.tabId !== tab.id) return setPayNext(null); // đã sang hoá đơn khác: không mở hộp tiền ở đó
     if (search.waiting > 0) return;
     setPayNext(null);
-    if (!payBlocked && !notAdded && !search.note) setDialogOf(payNext); // có mã không vào giỏ ⇒ để thu ngân xem câu báo trước
-  }, [payNext, search.waiting, search.note, payBlocked, notAdded, tab.id]);
+    if (!payBlocked && !notAdded && !search.note) void verify(() => setDialogOf(payNext)); // có mã không vào giỏ ⇒ để thu ngân xem câu báo trước
+  }, [payNext, search.waiting, search.note, payBlocked, notAdded, tab.id, verify]);
   /** Nút Thanh toán: chưa chọn hình thức ⇒ ô nháy đỏ và nhận con trỏ (SaleToolbar vẽ lại ô theo payMissing). */
   const pay = () => {
     if (tab.payMethod) return payWith(tab.payMethod);
@@ -146,17 +148,17 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
 
   useSaleKeys((c) => {
-    if (checkout.receipt || manual || shiftOpen || promo.open || extras.noteOpen) return;
+    if (checkout.receipt || manual || shiftOpen || promo.open || extras.noteOpen || gate.report) return;
     if (c.do === 'pay') payWith(c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
     else focusSearch();
   }, cart.phase === 'ready');
-  useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !manual && !shiftOpen && !checkout.receipt) focusSearch(); }, [cart.phase, tab.id, tab.customer, dialog, promo.open, manual, shiftOpen, checkout.receipt, focusSearch]);
+  useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !manual && !shiftOpen && !gate.report && !checkout.receipt) focusSearch(); }, [cart.phase, gate.report, tab.id, tab.customer, dialog, promo.open, manual, shiftOpen, checkout.receipt, focusSearch]);
 
   return {
     ...counter, orders, shift, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
-    promo, repriced, ...swap, ...extras,
+    promo, repriced, ...swap, ...extras, ...gate,
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },
     customer, canManual, manual, shiftOpen,

@@ -42,6 +42,12 @@ export const saleApi = (call: KeyedCall) => ({
   },
   counters: async (): Promise<Counter[]> => ((await call('kiot.counter.mine', {}, READ)) as { items: Counter[] }).items,
   search: async (quay: string, q: string, limit: number): Promise<FoundItem[]> => ((await call('kiot.sale.search-items', { quay, q, limit }, READ)) as { items: FoundItem[] }).items,
+  /** Tồn, ĐVT, giá, thuế mới nhất của các mặt hàng trong giỏ; mã đã ngừng bán thì vắng mặt. Chờ ngắn: hỏi không được thì vẫn cho bán. */
+  async itemsNow(quay: string, ids: readonly string[]): Promise<FoundItem[]> {
+    const out: FoundItem[] = [];
+    for (let i = 0; i < ids.length; i += 100) out.push(...((await call('kiot.sale.items-now', { quay, ids: ids.slice(i, i + 100).join(',') }, { timeoutMs: 5_000 })) as { items: FoundItem[] }).items);
+    return out;
+  },
   /** Ca đang mở của quầy; máy chủ trả 404 khi chưa có ca. */
   async shift(quay: string): Promise<Shift> {
     try { return (await call('kiot.ca.current', { quay }, READ)) as { opened_at: string }; } catch (e) {

@@ -73,6 +73,11 @@ export { checkPaymentFix } from './payment-fix.js';
 export type { MethodLine } from './payment-fix.js';
 // [2026-12-27 04:36 PM Johnny Chu - Chu Hoàng Anh] L2-DIEM — điểm thành viên
 export { earnPoints, runningPolicies, tierOf, tiersOf } from './points.js';
+// [2026-12-27 05:21 PM Johnny Chu - Chu Hoàng Anh] L2-DOI-DIEM — đổi điểm, voucher đổi điểm
+export { quoteRedeem, rewardChoices } from './rewards.js';
+export type { PointReward, RedeemProblem, RedeemQuote, RewardChoice, RewardInput, RewardPolicy } from './rewards.js';
+export { addDiscount, voucherBlock, voucherFace, voucherOnLines } from './voucher.js';
+export type { VoucherBlock, VoucherLine, VoucherState, VoucherValue } from './voucher.js';
 export type { EarnInput, EarnKind, EarnResult, PointPolicy, PointProgram, PointTier } from './points.js';
 export { availablePoints, expiredPointLots, pointExpiry, reversePoints, takePoints, usablePointLots } from './point-ledger.js';
 export type { PointLot, PointTake, ReversePlan } from './point-ledger.js';
@@ -82,3 +87,6 @@ export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.
 // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z, quà mã không gửi thuế
 export { assertBillZ, billZCode, giftTaxMessage, giftTaxOffenders, splitBillZ } from './bill-z.js';
 export type { BillZLine, GiftTaxItem } from './bill-z.js';
+// [2026-12-27 05:08 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT — số khai hoá đơn, người mua, dòng gửi thuế
+export { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuyerError, isPlaceholderBuyer, reviewLine, taxDigits, validEmail } from './hoa-don.js';
+export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, LineReview, ReviewLine } from './hoa-don.js';
