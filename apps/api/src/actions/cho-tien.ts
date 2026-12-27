@@ -38,8 +38,8 @@ const refuse = (r: AwaitingRefusal | null) => {
 async function publish(ctx: ActionContext, ref: string, s: Row, type: string, extra: Record<string, unknown>, actor: string | null) {
   const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id;
   const view = await readSale(tx, t, ref, actor);
-  const payments = (await sql<{ method: string; amount: string; collection_id: string }>`SELECT method_code AS method, amount::text, collection_id FROM kiot_sale_payment
-    WHERE tenant_id = ${t}::bigint AND sale_id = ${s.id}::bigint ORDER BY kiot_sale_payment.id`.execute(tx)).rows.map((p) => ({ ...p, amount: money(p.amount) }));
+  const payments = (await sql<{ method: string; amount: string; collection_id: string }>`SELECT method_code AS method, amount::text, collection_id FROM kiot_sale_payment_hl
+    WHERE tenant_id = ${t}::bigint AND sale_id = ${s.id}::bigint ORDER BY id, n`.execute(tx)).rows.map((p) => ({ ...p, amount: money(p.amount) }));
   const { version: _version, moves: _moves, ...body } = view;
   const version = await ctx.documents.saveVersion(ref as never, { ...body, payments, offsets: [] });
   await sql`UPDATE kiot_sale SET version = ${version} WHERE tenant_id = ${t}::bigint AND id = ${s.id}::bigint`.execute(tx);

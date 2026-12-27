@@ -10,6 +10,7 @@ import { loadItemHeads, type Tx } from '../ban-hang/nap.js';
 import { qty } from '../chuyen-kho/nap.js';
 import { chiNhanh, khoBanCua } from '../dinh-muc/nap.js';
 import { today } from '../quy/nap.js';
+import { loRa } from '../ton-kho/lo-dong.js';
 import { lam, loadDeNghi, LY_DO, noiNhan, xemDeNghi } from './nap.js';
 
 export const PERM_DUYET = 'kiot:de-nghi-chuyen-duyet' as const;
@@ -20,7 +21,7 @@ const get = (path: string) => ({ http: { method: 'GET' as const, path: `/api/v1/
 export const deNghiOut = z.object({ request_ref: z.string(), request_no: z.string(), version: z.number(), doc_date: z.string(), from_branch: z.string(), from_kho: z.string(), to_branch: n, to_kho: z.string(), status: TT, status_label: z.string(),
   partner_code: z.string(), partner_name: z.string(), reason_code: z.string(), reason_label: z.string(), note: z.string(), close_reason: z.string(), created_by: z.string(), created_by_name: z.string(), decided_by: n, total_qty: z.string(),
   transfer: z.object({ transfer_ref: z.string(), transfer_no: z.string(), status: z.string() }).nullable(),
-  lines: z.array(z.object({ line_key: z.string(), item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty_base: z.string(), stock_at: n, note: z.string() })) });
+  lines: z.array(z.object({ line_key: z.string(), item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty_base: z.string(), stock_at: n, note: z.string(), ...loRa })) });
 
 export const deNghiDanhMucAction = defineAction({
   id: 'kiot.transfer-request.options', title: 'Danh mục cho form đề nghị điều chuyển', ...doc, expose: get('/danh-muc'), input: z.object({ chi_nhanh: Cn.optional() }),

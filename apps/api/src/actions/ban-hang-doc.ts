@@ -70,10 +70,14 @@ export const saleListAction = defineAction({
 });
 
 // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — tách saleOut: huỷ / nhận tiền trả cùng hình với xem đơn, thêm lý do huỷ
+const methodAmount = z.object({ method: z.string(), amount: z.string() });
 export const saleOut = confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), exchange_return_no: z.string().nullable(), created_by: z.string(), created_by_name: z.string(), created_at: z.string(),
   void_reason: z.string(),
+  // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — từng khoản thu theo hình thức đang có hiệu lực; origin_id là mã để sửa hình thức (kiot.payment.fix-method)
+  payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable(), collection_id: z.string(), origin_id: z.string() })),
+  payment_edits: z.array(z.object({ origin_id: z.string(), before: z.array(methodAmount), after: z.array(methodAmount), reason: z.string(), created_by_name: z.string(), created_at: z.string() })),
   /** Đã thu nợ, còn nợ và từng lần thu (L2-TNO); `debt` là phần nợ lúc bán. */
-  debt_collected: z.string(), debt_remaining: z.string(), collections: z.array(z.object({ receipt_no: z.string(), method: z.string(), amount: z.string(), reference: z.string(), note: z.string(), quay: z.string(), created_by_name: z.string(), created_at: z.string() })), moves: z.array(z.object({ line_key: z.string(), item_id: z.string(), kho: z.string(), qty_base: z.string() })) });
+  debt_collected: z.string(), debt_remaining: z.string(), collections: z.array(z.object({ receipt_no: z.string(), origin_id: z.string(), method: z.string(), amount: z.string(), reference: z.string(), note: z.string(), quay: z.string(), created_by_name: z.string(), created_at: z.string() })), moves: z.array(z.object({ line_key: z.string(), item_id: z.string(), kho: z.string(), qty_base: z.string() })) });
 
 export const saleGetAction = defineAction({
   id: 'kiot.sale.get', title: 'Xem một đơn bán',
