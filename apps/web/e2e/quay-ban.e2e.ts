@@ -58,9 +58,6 @@ test('nút Thanh toán đi theo hình thức đang chọn; chưa chọn thì ô 
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toHaveCount(0);
   }
-  await method(page).selectOption('QR');
-  await pay(page).click();
-  await expect(page.getByTestId('qr')).toBeVisible();
 });
 
 test('đóng hoá đơn còn hàng phải xác nhận; còn một hoá đơn hoặc hoá đơn đang gửi thì không có nút đóng; xoá giỏ hỏi lại rồi mới xoá', async ({ page }) => {

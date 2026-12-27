@@ -23,4 +23,5 @@ export const extrasVi = {
   send_expired: 'Lần gửi trước chưa rõ kết quả và đã quá lâu để gửi lại. Xem lại danh sách rồi hãy ghi lần mới.',
   ot_vat: 'Hoá đơn VAT', ot_tech_fail: 'Đơn {no}: chưa phát hành được hoá đơn do lỗi kỹ thuật. Gửi lại ở màn Gửi thuế hoặc màn Đơn hàng.', ot_send: 'Hoá đơn điện tử', ot_retry: 'Gửi lại hoá đơn', ot_cqt: 'Gửi lại CQT · {no}', ot_done: 'Đã lên thuế · {no}',
   source_gone: 'Nguồn bán "{name}" đã ngừng dùng. Hoá đơn chuyển sang "{to}", xem lại tổng tiền.',
+  line_no_price: '0 · chưa khai giá', line_no_price_hint: 'ĐVT này chưa khai giá trong bảng giá, chưa bán được', line_no_tax: 'chưa khai', line_no_tax_hint: 'Mã hàng này chưa khai thuế suất trong danh mục, không ra đơn được', untaxed_n: 'Có {n} mã chưa khai thuế, chưa bán được.',
 } as const;

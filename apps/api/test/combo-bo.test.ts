@@ -20,6 +20,7 @@ beforeAll(async () => {
   await k.quay(A, Q, KHO, 'CN1');
   BI = await k.hang('ql', `BI${k.RUN}`, KHO, '100');
   THIT = await k.hang('ql', `THIT${k.RUN}`, KHO, '100000', [{ unit: 'Kg', ratio: 1000 }]);
+  await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/ban-so-le', { on: true, reason: 'bán thịt theo cân', add: [{ item_id: THIT, unit: 'Kg' }] })); // L1-SO-LE: Kg bán số lẻ phải được đánh dấu
   await pgq('UPDATE kiot_gia SET gia = CASE item_id WHEN $2 THEN 60000 ELSE 360 END WHERE tenant_id = $1', [A, BI]);
 });
 afterEach(async () => { await pgq('UPDATE kiot_khuyen_mai SET archived_at = now(), active = false WHERE tenant_id = $1 AND archived_at IS NULL', [A]); });
