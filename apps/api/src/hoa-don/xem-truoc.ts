@@ -18,9 +18,9 @@ export const issuerOf = async (tx: Tx, tenantId: string): Promise<Issuer> => asI
 export type EinvoiceState = 'queued' | 'issued' | 'done' | 'issue_error' | 'cqt_error' | 'skipped' | 'accounting';
 export interface EinvoiceRow {
   id: string; txn_id: string; state: EinvoiceState; provider: string; buyer: Buyer; skip_lines: string[]; lines: InvoiceItem[]; net: string; tax: string; gross: string;
-  invoice_no: string; invoice_date: string | null; code: string; message: string; uncertain: boolean; next_step: string;
+  invoice_no: string; invoice_date: string | null; code: string; message: string; uncertain: boolean; next_step: string; task: 'issue' | 'lookup' | 'attach'; attach_no: string;
 }
-export const E_COLS = sql`e.id::text, e.txn_id::text, e.state, e.provider, e.buyer, e.skip_lines, e.lines, e.net::text, e.tax::text, e.gross::text, e.invoice_no, to_char(e.invoice_date, 'YYYY-MM-DD') AS invoice_date, e.code, e.message, e.uncertain, e.next_step`;
+export const E_COLS = sql`e.id::text, e.txn_id::text, e.state, e.provider, e.buyer, e.skip_lines, e.lines, e.net::text, e.tax::text, e.gross::text, e.invoice_no, to_char(e.invoice_date, 'YYYY-MM-DD') AS invoice_date, e.code, e.message, e.uncertain, e.next_step, e.task, e.attach_no`;
 export const readEinvoice = async (tx: Tx, tenantId: string, docRef: string): Promise<EinvoiceRow | null> => {
   const r = (await sql<EinvoiceRow>`
   SELECT ${E_COLS} FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id AND s.tenant_id = e.tenant_id WHERE e.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef} AND e.return_id IS NULL`.execute(tx)).rows[0];

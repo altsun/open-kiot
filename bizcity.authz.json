@@ -149,6 +149,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:hoa-don-sua",
+      "label": "Tự ghi số hoá đơn, nhập hoá đơn thay thế, sửa ngày hoá đơn",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:hoa-don-xem",
       "label": "Xem hoá đơn điện tử, danh sách gửi thuế",
       "risk": "low",
@@ -290,6 +296,7 @@
         "kiot:don-huy",
         "kiot:gia-sua",
         "kiot:hoa-don-lap",
+        "kiot:hoa-don-sua",
         "kiot:hoa-don-xem",
         "kiot:ke-kiem-sua",
         "kiot:ke-toan-xem",

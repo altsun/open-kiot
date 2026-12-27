@@ -20,14 +20,27 @@ export async function saveDraft(tx: Tx, tenantId: string, d: Draft): Promise<str
     INSERT INTO kiot_einvoice (tenant_id, sale_id, return_id, state, next_step, provider, buyer, skip_lines, lines, net, tax, gross, created_by, created_by_name)
     VALUES (${tenantId}::bigint, ${d.saleId}::bigint, ${d.returnId ?? null}::bigint, ${d.state}, ${next}, ${d.provider}, ${JSON.stringify(d.buyer)}::jsonb, ${d.skip}::text[], ${JSON.stringify(d.lines)}::jsonb, ${d.net}, ${d.tax}, ${d.gross}, ${d.by.id}, ${name})
     ON CONFLICT ${d.returnId ? sql`(tenant_id, return_id) WHERE return_id IS NOT NULL` : sql`(tenant_id, sale_id) WHERE return_id IS NULL`} DO UPDATE SET state = excluded.state, next_step = excluded.next_step, provider = excluded.provider, buyer = excluded.buyer, skip_lines = excluded.skip_lines, lines = excluded.lines,
-      net = excluded.net, tax = excluded.tax, gross = excluded.gross, code = '', message = '', attempts = 0, next_at = now(), created_by = excluded.created_by, created_by_name = excluded.created_by_name, updated_at = now()
+      net = excluded.net, tax = excluded.tax, gross = excluded.gross, task = 'issue', code = '', message = '', attempts = 0, next_at = now(), created_by = excluded.created_by, created_by_name = excluded.created_by_name, updated_at = now()
     RETURNING id::text`.execute(tx)).rows[0]!.id;
 }
 
 /** Gửi lại nguyên nội dung cũ: chưa có số thì phát hành (tra trước), đã có số thì chỉ gửi cơ quan thuế. */
 export async function requeue(tx: Tx, id: string, state: 'queued' | 'issued'): Promise<void> {
-  await sql`UPDATE kiot_einvoice SET state = ${state}, next_step = ${state === 'queued' ? 'issue' : 'cqt'}, code = '', message = '', attempts = 0, next_at = now(), updated_at = now() WHERE id = ${id}::bigint`.execute(tx);
+  await sql`UPDATE kiot_einvoice SET state = ${state}, next_step = ${state === 'queued' ? 'issue' : 'cqt'}, task = 'issue', code = '', message = '', attempts = 0, next_at = now(), updated_at = now() WHERE id = ${id}::bigint`.execute(tx);
 }
+
+/** Giao lượt chạy ngầm một việc chỉ đọc bên nhà cung cấp: tra theo mã giao dịch, hoặc tra một số rồi gắn vào đơn. Không phát hành gì. */
+export async function queueSearch(tx: Tx, id: string, task: 'lookup' | 'attach', attachNo = ''): Promise<void> {
+  await sql`UPDATE kiot_einvoice SET state = 'queued', next_step = 'issue', task = ${task}, attach_no = ${attachNo}, code = '', message = '', attempts = 0, next_at = now(), updated_at = now() WHERE id = ${id}::bigint`.execute(tx);
+}
+/** Người có quyền tự ghi số hoặc ngày hoá đơn. Bỏ khoá việc đang chạy để lượt đó không ghi đè. */
+export async function amend(tx: Tx, id: string, a: { no: string; date: string; state: 'done' | 'issued' | 'cqt_error' }): Promise<void> {
+  await sql`UPDATE kiot_einvoice SET invoice_no = ${a.no}, invoice_date = ${a.date}::date, state = ${a.state}, next_step = ${a.state === 'issued' ? 'cqt' : 'none'}, uncertain = false, task = 'issue', code = CASE WHEN ${a.state} = 'cqt_error' THEN code ELSE '' END, message = CASE WHEN ${a.state} = 'cqt_error' THEN message ELSE '' END,
+    attempts = 0, next_at = now(), lease_token = NULL, lease_until = NULL, updated_at = now() WHERE id = ${id}::bigint`.execute(tx);
+}
+/** Số này đã nằm trên chứng từ khác của cửa hàng? */
+export const numberTaken = async (tx: Tx, tenantId: string, no: string, exceptId: string): Promise<boolean> =>
+  (await sql`SELECT 1 FROM kiot_einvoice WHERE tenant_id = ${tenantId}::bigint AND invoice_no = ${no} AND id <> ${exceptId}::bigint`.execute(tx)).rows.length > 0;
 
 export async function writeLog(tx: Tx, tenantId: string, id: string, l: { step: 'request' | 'lookup' | 'issue' | 'cqt'; outcome: string; code?: string; message?: string; actor?: string }): Promise<void> {
   await sql`INSERT INTO kiot_einvoice_log (tenant_id, einvoice_id, step, outcome, code, message, actor_name)
@@ -54,17 +67,17 @@ export async function claim(tx: Tx, tenantId: string): Promise<Claimed | null> {
 export const markIssuing = async (tx: Tx, c: Claimed): Promise<boolean> =>
   Number((await sql`UPDATE kiot_einvoice SET uncertain = true, sent_count = sent_count + 1, updated_at = now() WHERE id = ${c.id}::bigint AND lease_token = ${c.lease}::uuid`.execute(tx)).numAffectedRows ?? 0) === 1;
 
-export type Result = { kind: 'issued'; inv: IssuedInvoice } | { kind: 'tax_accepted' } | { kind: 'rejected'; code: string; message: string } | { kind: 'unknown'; message: string } | { kind: 'stopped'; state: 'accounting' | 'issue_error'; message: string };
+export type Result = { kind: 'issued'; inv: IssuedInvoice; /** Cần người xem nhưng không chặn. */ warn?: string } | { kind: 'tax_accepted' } | { kind: 'rejected'; code: string; message: string } | { kind: 'unknown'; message: string } | { kind: 'stopped'; state: 'accounting' | 'issue_error'; message: string };
 interface Next { state: EinvoiceState; step: 'none' | 'issue' | 'cqt'; uncertain: boolean; code?: string; message?: string; inv?: IssuedInvoice; delayMs?: number }
-export function nextOf(c: Pick<Claimed, 'next_step' | 'attempts' | 'uncertain'>, r: Result, rnd = Math.random()): Next {
+export function nextOf(c: Pick<Claimed, 'next_step' | 'attempts' | 'uncertain' | 'task'>, r: Result, rnd = Math.random()): Next {
   const cqt = c.next_step === 'cqt';
   switch (r.kind) {
-    case 'issued': return { state: r.inv.taxAccepted ? 'done' : 'issued', step: r.inv.taxAccepted ? 'none' : 'cqt', uncertain: false, inv: r.inv };
+    case 'issued': return { state: r.inv.taxAccepted ? 'done' : 'issued', step: r.inv.taxAccepted ? 'none' : 'cqt', uncertain: false, inv: r.inv, ...(r.warn ? { code: 'AMOUNT_DIFF', message: r.warn } : {}) };
     case 'tax_accepted': return { state: 'done', step: 'none', uncertain: false };
-    case 'rejected': return { state: cqt ? 'cqt_error' : 'issue_error', step: 'none', uncertain: false, code: r.code, message: r.message };
+    case 'rejected': return { state: cqt ? 'cqt_error' : 'issue_error', step: 'none', uncertain: c.task === 'attach' && c.uncertain, code: r.code, message: r.message };
     case 'stopped': return { state: r.state, step: 'none', uncertain: false, code: 'ISSUER_CHANGED', message: r.message };
     case 'unknown': {
-      const n = c.attempts + 1, stay = { uncertain: !cqt, code: 'UNAVAILABLE', message: r.message };
+      const n = c.attempts + 1, stay = { uncertain: cqt ? false : c.task === 'issue' || c.uncertain, code: 'UNAVAILABLE', message: r.message };
       if (n >= MAX_ATTEMPTS) return { ...stay, state: cqt ? 'cqt_error' : 'issue_error', step: 'none' };
       return { ...stay, state: cqt ? 'issued' : 'queued', step: cqt ? 'cqt' : 'issue', delayMs: retryDelayMs(n, rnd) };
     }

@@ -4,7 +4,7 @@
 import { eachSite } from '@bizcity/platform/core/events';
 import { currentRequest, withRequestContext } from '@bizcity/platform/core/request-context';
 import { mayPost } from '../ke-toan/duoc-ghi.js';
-import { claim, dueTenants, markIssuing, nextOf, settle, writeLog, type Claimed, type Result } from './ghi.js';
+import { claim, dueTenants, markIssuing, nextOf, numberTaken, settle, writeLog, type Claimed, type Result } from './ghi.js';
 import { inTx } from './ngu-canh.js';
 import { defaultProvider, InvoiceRejected, type InvoiceProvider, type ProviderFactory } from './nha-cung-cap.js';
 import { issuerOf } from './xem-truoc.js';
@@ -37,12 +37,28 @@ async function issueStep(tenantId: string, c: Claimed, p: InvoiceProvider): Prom
   } catch (e) { return { step: 'issue', r: failure(e) }; }
 }
 
+/** Chỉ tra, không phát hành: theo mã giao dịch của đơn, hoặc theo số người dùng đưa rồi gắn vào đơn (hoá đơn đã lập trên trang của nhà cung cấp). */
+async function searchStep(tenantId: string, c: Claimed, p: InvoiceProvider): Promise<{ step: 'lookup'; r: Result }> {
+  const missing = (message: string): Result => ({ kind: 'rejected', code: 'INVOICE_NOT_FOUND', message });
+  try {
+    if (c.task === 'lookup') {
+      const inv = await p.find(c.txn_id);
+      return { step: 'lookup', r: inv ? { kind: 'issued', inv } : missing('Nhà cung cấp chưa có hoá đơn của chứng từ này') };
+    }
+    const got = await p.findByNo(c.attach_no);
+    if (!got) return { step: 'lookup', r: missing(`Không tìm thấy hoá đơn ${c.attach_no} ở nhà cung cấp`) };
+    if (await inTx((tx) => numberTaken(tx, tenantId, got.invoiceNo, c.id))) return { step: 'lookup', r: { kind: 'rejected', code: 'INVOICE_NO_USED', message: `Hoá đơn ${got.invoiceNo} đã gắn với chứng từ khác` } };
+    const diff = Number(got.gross) !== Number(c.gross);
+    return { step: 'lookup', r: { kind: 'issued', inv: { invoiceNo: got.invoiceNo, invoiceDate: got.invoiceDate, taxAccepted: true }, ...(diff ? { warn: `Tổng tiền trên hoá đơn ${got.invoiceNo} là ${Number(got.gross)}, khác đơn là ${Number(c.gross)}` } : {}) } };
+  } catch (e) { return { step: 'lookup', r: { kind: 'unknown', message: say(e) } }; }
+}
+
 async function runOne(tenantId: string, p: InvoiceProvider): Promise<boolean> {
   const c = await inTx((tx) => claim(tx, tenantId));
   if (!c) return false;
   const done = c.next_step === 'cqt'
     ? { step: 'cqt' as const, r: await p.sendTax(c.txn_id).then((): Result => ({ kind: 'tax_accepted' }), failure) }
-    : await issueStep(tenantId, c, p);
+    : c.task === 'issue' ? await issueStep(tenantId, c, p) : await searchStep(tenantId, c, p);
   if (!done) return true;
   const n = nextOf(c, done.r);
   await inTx(async (tx) => {
