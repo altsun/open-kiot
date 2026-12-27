@@ -10,7 +10,8 @@ import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { quayBranch, type Tx } from '../ban-hang/nap.js';
 import { giftTaxWarnings } from '../ban-hang/bill-z.js';
 import { confirmSale, price, viewLines, viewTotals } from '../ban-hang/lap-don.js';
-import { bundlesOut, promoIn, promoOut, quoteBundles, promoUses, viewPromo } from '../ban-hang/khuyen-mai.js';
+import { bundlesOut, customerCode, promoIn, promoOut, quoteBundles, promoUses, viewPromo } from '../ban-hang/khuyen-mai.js';
+import { previewPoints } from '../diem/so-diem.js';
 
 const DEC = z.string().regex(/^\d+(\.\d+)?$/, 'Số thập phân dạng chuỗi, không âm');
 const lineIn = z.object({
@@ -53,12 +54,16 @@ const totalsOut = z.object({ before_tax: z.string(), tax: z.string(), total: z.s
 const billOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: totalsOut, bundles: bundlesOut,
   /** Quà đang dùng mã còn gửi thuế: báo thu ngân; cửa hàng bật chặn thì không chốt được. */
   gift_tax_warnings: z.array(z.object({ sku: z.string(), name: z.string(), qty: z.string() })) });
-const quoteOut = billOut.extend({ promo: promoOut.nullable() });
+// [2026-12-27 04:36 PM Johnny Chu - Chu Hoàng Anh] L2-DIEM — điểm đơn này sẽ tích (khách chưa có mã: theo hạng thấp nhất); null = cửa hàng chưa bật tích điểm
+const pointsPreview = z.object({ earn: z.number(), label: z.string(), tier: z.string(), multiplier: z.string(), details: z.array(z.object({ code: z.string(), title: z.string(), points: z.number() })) });
+const quoteOut = billOut.extend({ promo: promoOut.nullable(), points: pointsPreview.nullable() });
 /** Phần QR của đơn: chờ tiền / đã về / đơn đã huỷ. */
 const qrOut = z.object({ amount: z.string(), status: z.string(), expires_at: z.string(), paid_at: z.string().nullable(), source: z.string(), payment_ref: z.string() });
 export const confirmOut = billOut.extend({
   /** Chương trình đã dùng ở từng dòng: khoản giảm, hoặc dòng quà. */
   promotions: promoUses,
+  /** Điểm khách đã tích từ đơn này; đơn chờ tiền QR: tích khi tiền về. */
+  points_earned: z.string(),
   note: z.string(), source_code: z.string(), source_name: z.string(),
   /** Mã bill Z (mã đơn + "Z"); rỗng = không có bill Z. */
   z_code: z.string(),
@@ -81,7 +86,9 @@ export const saleQuoteAction = defineAction({
   async handler(ctx, input) {
     const { quay, quote, promo } = await price(ctx, input);
     const lines = viewLines(quote);
-    return { quay: quay.code, lines, totals: viewTotals(quote), bundles: quoteBundles(quote, promo), gift_tax_warnings: giftTaxWarnings(lines), promo: promo && viewPromo(promo) };
+    const p = await previewPoints(ctx.data.tx as unknown as Tx, ctx.tenant.id, { branch: quay.chiNhanh, total: quote.totals.total, code: customerCode(input), items: quote.lines.filter((l) => !l.isGift), now: Date.now() });
+    return { quay: quay.code, lines, totals: viewTotals(quote), bundles: quoteBundles(quote, promo), gift_tax_warnings: giftTaxWarnings(lines), promo: promo && viewPromo(promo),
+      points: p && { earn: p.points, label: p.label, tier: p.tier.name, multiplier: p.multiplier, details: p.details } };
   },
 });
 

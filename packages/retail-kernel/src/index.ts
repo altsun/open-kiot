@@ -71,6 +71,11 @@ export type { DebtOrder, DebtReceipt } from './collect-debt.js';
 // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — sửa hình thức của khoản đã thu
 export { checkPaymentFix } from './payment-fix.js';
 export type { MethodLine } from './payment-fix.js';
+// [2026-12-27 04:36 PM Johnny Chu - Chu Hoàng Anh] L2-DIEM — điểm thành viên
+export { earnPoints, runningPolicies, tierOf, tiersOf } from './points.js';
+export type { EarnInput, EarnKind, EarnResult, PointPolicy, PointProgram, PointTier } from './points.js';
+export { availablePoints, expiredPointLots, pointExpiry, reversePoints, takePoints, usablePointLots } from './point-ledger.js';
+export type { PointLot, PointTake, ReversePlan } from './point-ledger.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn
 export { DEFAULT_SALE_SOURCE, SEED_SALE_SOURCES, matchSaleSource } from './sale-source.js';
 export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.js';
