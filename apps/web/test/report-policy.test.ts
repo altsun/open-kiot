@@ -31,6 +31,12 @@ describe('L4-BCB nội dung chính sách bán hàng', () => {
     const ma = (o: object) => chu(p('voucher', [{ type: 'voucher', mode: 'percent', value: '10', ...o } as Rule]));
     expect([ma({ min_order: '200000', max_discount: '50000' }), ma({ mode: 'amount', value: '30000' })]).toEqual(['Khách cần đưa mã giảm giá; Đơn từ 200.000 → giảm 10% (tối đa 50.000)', 'Khách cần đưa mã giảm giá; Đơn từ 0 → giảm 30.000']);
   });
+  // [2026-12-28 01:43 AM Johnny Chu - Chu Hoàng Anh] L3-VIP-HANG
+  it('ưu đãi theo hạng: mỗi hạng một mức, giảm có trần hoặc số điểm; ghi rõ cần mã; điều kiện hạng của chương trình khác nằm ở cột khách', () => {
+    const x = p('member_tier', [{ type: 'member_tier', tier: 'vang', pct: '10', max_discount: '25000' }, { type: 'member_tier', tier: 'moi', points_multiplier: '1.5' }]);
+    expect([dau(x), chu(x), whoOf(x, w.t)]).toEqual(['Ưu đãi theo hạng thành viên · 2 mức', 'Khách cần đưa mã giảm giá; Khách hạng vang → giảm 10% (tối đa 25.000); Khách hạng moi → mỗi 1.000 được 1,5 điểm', 'Khách cần đưa mã giảm giá']);
+    expect(whoOf(p('percent', [], { options: { member_tiers: ['vang', 'bac'] } }), w.t)).toBe('Khách hạng vang, bac');
+  });
   it('hạn: còn từ 3 ngày trở xuống là sắp hết; ngày cuối ghi hết hôm nay; không có ngày cuối là không thời hạn', () => {
     const e = (to: string | null) => expiryOf(to, '2026-12-28', w.t);
     expect(e('2026-12-29').text).toBe('đến 29/12 · còn 1 ngày');
