@@ -24,7 +24,7 @@ export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   // đơn đổi hàng luôn mang khách của đơn gốc: khách đó thiếu tên hoặc SĐT thì không ghi nợ được
   const mayOwe = s.sellOnCredit && (!s.exchange || Boolean(known));
   const owe = owing && short && mayOwe;
-  const ok = change !== null && (sign(total!) > 0 || s.exchange) && (!short || (owe && canOwe(debtor)));
+  const ok = change !== null && (sign(total!) > 0 || s.covered) && (!short || (owe && canOwe(debtor)));
   const submit = () => {
     if (!ok || total === null) return;
     s.closePay();

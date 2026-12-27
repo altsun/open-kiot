@@ -11,4 +11,5 @@ export const customerVi = {
   cb_add: '+ Thêm khách', cb_add_hint: 'Thêm khách mới ngay, không cần đơn bán', cb_today: 'Khách mua hôm nay', cb_shop: 'Lịch sử khách tại shop', cb_shop_of: 'Lịch sử mua của khách đang chọn', cb_shop_all: 'Mở danh sách khách hàng',
   cb_owes: 'Đang nợ {amount} · Thu nợ', cb_owes_hint: 'Khách đang nợ: mở lịch sử khách, thu nợ từng đơn', cb_tax: 'MST', cb_edit: 'Sửa', cb_edit_name: 'Sửa tên', cb_edit_address: 'Sửa địa chỉ', cb_edit_tax: 'Sửa MST', cb_edit_email: 'Sửa email', cb_edit_hint: 'Sửa thông tin khách (không đổi SĐT)',
   cb_edit_off: 'Cửa hàng chưa bật sửa thông tin khách tại máy bán', cb_edit_new: 'Khách mới: lưu cùng đơn này rồi mới sửa được', cb_added: 'Đã thêm khách {name} ({phone})', cb_existed: 'Khách đã có: {name} ({phone})', cb_edited: 'Đã lưu khách {name} ({phone})',
+  cf_birthday: 'Ngày sinh', cf_need: 'cần cho khuyến mãi',
 };

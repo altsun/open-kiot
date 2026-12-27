@@ -7,7 +7,7 @@ keywords: [bao-cao-ban-hang, doanh-thu, thu-tien, danh-muc, doanh-so-theo-ngay, 
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 84ec7c0cd4d2644af64d777aea8066d55a77eb57
+commit: 5e013888f22080e36a166807c55e83610bf81c3b
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

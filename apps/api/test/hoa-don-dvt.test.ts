@@ -14,7 +14,7 @@ const gui = (no: string) => k.ok(k.goi('ql', 'POST', `/kiot/hoa-don/tra/${no}/ph
 const don = (id: string) => k.ok(k.goi('ql', 'GET', `/kiot/hoa-don/don/${id}`)) as Promise<Row>, phieu = (no: string) => k.ok(k.goi('ql', 'GET', `/kiot/hoa-don/tra/${no}`)) as Promise<Row>;
 
 beforeAll(async () => {
-  k = await khung('kiotdvt', { ql: { tenant: A, role: 'kiot_quan_ly', them: ['kiot:cau-hinh-sua'] } });
+  k = await khung('kiotdvt', { ql: { tenant: A, role: 'kiot_quan_ly', them: ['kiot:cau-hinh-sua', 'kiot:tra-hang-hoa-don'] } });
   HD = await import('../src/hoa-don/gui.js'); NCC = await import('../src/hoa-don/nha-cung-cap.js');
   kho = `KDV${k.RUN}`.slice(0, 20);
   await k.quay(A, Q, kho, 'CN1');

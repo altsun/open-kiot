@@ -11,13 +11,13 @@ export const fullPhone = (raw: string): string | null => { const p = normalizePh
 /** Đủ để ghi nợ: có tên và SĐT. */
 export const canOwe = (c: CartCustomer | undefined): boolean => Boolean(c && c.name.trim() && fullPhone(c.phone));
 
-/** Điểm thuộc về khách: đổi khách thì bỏ phần đổi điểm đã chọn (cartLogic.ts:431). */
+/** Điểm và voucher thuộc về khách: đổi khách thì bỏ phần đổi điểm và mã voucher đã chọn (cartLogic.ts:431). */
 const sameBuyer = (a: CartCustomer | undefined, b: CartCustomer): boolean => a !== undefined && (a.code ?? a.phone) === (b.code ?? b.phone);
 
 export function setCustomer(s: CartState, c: CartCustomer | undefined, tabId?: string): CartState {
   const t = tabId === undefined ? activeTab(s) : tabById(s, tabId);
   if (!t || isLocked(t)) return s;
-  return { ...s, tabs: s.tabs.map((x) => { if (x.id !== t.id) return x; const { customer: old, redeem, ...rest } = x; if (redeem && c && sameBuyer(old, c)) return { ...rest, redeem, customer: c }; return c ? { ...rest, customer: c } : rest; }) };
+  return { ...s, tabs: s.tabs.map((x) => { if (x.id !== t.id) return x; const { customer: old, redeem, vouchers, ...rest } = x; if (c && sameBuyer(old, c)) return { ...rest, ...(redeem ? { redeem } : {}), ...(vouchers ? { vouchers } : {}), customer: c }; return c ? { ...rest, customer: c } : rest; }) };
 }
 
 export interface PartnerFields { partner_code?: string; partner_name?: string; partner_phone?: string }

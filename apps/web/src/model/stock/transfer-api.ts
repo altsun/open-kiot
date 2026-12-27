@@ -37,6 +37,12 @@ export function stockTransferApi(call: KeyedCall) {
       const [t, r] = await Promise.all([all<TicketRow>('kiot.transfer.list', q), all<RequestRow>('kiot.transfer-request.list', q)]);
       return { branch: t.chi_nhanh, tickets: t.items, requests: r.items, cut: t.cut || r.cut };
     },
+    /** Việc đang chờ chi nhánh mình: phiếu về chờ nhận, đề nghị chờ duyệt (người không có quyền duyệt thì 0). */
+    async waiting(branch: string | null): Promise<{ receipts: number; approvals: number }> {
+      const [t, r] = await Promise.all([call('kiot.transfer.list', { ...at(branch), direction: 'in', status: 'pending', page: 1 }, READ) as Promise<{ summary: { in_pending: number } }>,
+        call('kiot.transfer-request.list', { ...at(branch), status: 'pending', page: 1 }, READ) as Promise<Paged<RequestRow>>]);
+      return { receipts: t.summary.in_pending, approvals: r.items.filter((x) => x.can_decide).length };
+    },
     ticket: (transfer_ref: string): Promise<Ticket> => call('kiot.transfer.get', { transfer_ref }, READ),
     request: (request_ref: string): Promise<StockRequest> => call('kiot.transfer-request.get', { request_ref }, READ),
     receive: (transfer_ref: string, lines: { line_key: string; qty: string }[], note: string, key: string) => act('kiot.transfer.receive', { transfer_ref, lines, note }, key),

@@ -8,6 +8,7 @@ import type { CartTab } from '../../model/sale/cart';
 import { partnerFields } from '../../model/sale/customer';
 import { redeemFields } from '../../model/sale/points';
 import { quoteAsk } from '../../model/sale/promo';
+import { voucherFields } from '../../model/sale/vouchers';
 
 export type QuoteState =
   | { status: 'empty' }
@@ -15,14 +16,14 @@ export type QuoteState =
   | { status: 'ok'; quote: Quote }
   | { status: 'error'; error: unknown };
 
-export function useQuote(api: SaleApi, quay: string | null, tab: CartTab): { quote: QuoteState; requote: () => void } {
+export function useQuote(api: SaleApi, quay: string | null, tab: CartTab, source?: string): { quote: QuoteState; requote: () => void } {
   const [turn, setTurn] = useState(0);
   const [got, setGot] = useState<{ sig: string; quote?: Quote; error?: unknown } | null>(null);
   const ask = useMemo<QuoteAsk | null>(() => {
     if (!quay || tab.lines.length === 0) return null;
-    const promo = quoteAsk(tab), { partner_name: _name, ...who } = partnerFields(tab.customer);
-    return { quay, lines: saleLines(tab), promo, ...redeemFields(tab), ...who };
-  }, [quay, tab]);
+    const promo = quoteAsk(tab);
+    return { quay, lines: saleLines(tab), promo, ...redeemFields(tab), ...voucherFields(tab), ...partnerFields(tab.customer), ...(source ? { source } : {}) };
+  }, [quay, tab, source]);
   const sig = ask ? JSON.stringify([turn, tab.id, ask]) : '';
   useEffect(() => {
     if (!sig || !ask) return;
