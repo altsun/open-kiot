@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-QR-CHO",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "d58b318ceb1fb3d94d99ef1c7f5f4d9233692a81",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "ngân hàng trả lời chậm, đọc giao dịch chuyển khoản",
+      "status": "OK",
+      "ids": [
+        "retail.bank-transfer-match"
+      ],
+      "result_digest": "sha256:9192fe52c19be84cac36d1a82628d8e26d5055cf62f8f4298daa174536084f86",
+      "at": "2026-12-27T18:32:30.426Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "ngân hàng trả lời chậm, đọc giao dịch chuyển khoản",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:32:30.426Z"
+    },
+    {
+      "op": "library.search",
+      "query": "ngân hàng trả lời chậm, đọc giao dịch chuyển khoản",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:32:30.426Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}
