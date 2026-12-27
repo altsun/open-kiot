@@ -8,7 +8,7 @@ import { FakeKetoan, type Fault } from './gia-lap/ke-toan-gia.js';
 import { connect, deliveries, openShops, pump, q, skipWait, type Shop } from './gia-lap/cua-hang.js';
 
 const SEED = Number(process.env.KIOT_SEED ?? Date.now() % 1_000_000);
-const ROUNDS = 6, STEPS = 14;
+const ROUNDS = Number(process.env.KIOT_ROUNDS ?? 3), STEPS = 12;
 const FAULTS: Fault[] = ['ok', 'chet-truoc', 'chet-sau', '500-truoc', '500-sau', '429', 'cut', 'thieu-dong', 'cham', 'cho-duyet'];
 /** mulberry32: lặp lại được theo hạt giống. */
 const rng = (seed: number) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

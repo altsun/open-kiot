@@ -8,8 +8,8 @@ import { canonicalJson } from '@bizcity/platform/core/sync-wire'; // cột jsonb
 
 /** Kịch bản cho MỘT lần gọi. `*-sau` = đã ghi chứng từ rồi mới hỏng; `*-truoc` = hỏng khi chưa ghi. */
 export type Fault = 'ok' | 'chet-truoc' | 'chet-sau' | '500-truoc' | '500-sau' | '409' | '429' | '401' | 'cut' | 'thieu-dong' | 'cham' | 'cho-duyet';
-interface Doc { docKey: string; version: number; docType: string }
-interface Row { version: number; status: string; type: string }
+interface Doc { docKey: string; version: number; docType: string; docNo: string; docDate: string; branchCode: string; totals: { total: number } }
+interface Row { version: number; status: string; type: string; docNo: string; date: string; total: number }
 
 export class FakeKetoan {
   readonly docs = new Map<string, Row>();
@@ -24,6 +24,9 @@ export class FakeKetoan {
   batchSizes: number[] = [];
   /** docKey mà gặp trong lô thì cả lô bị 400 (khuôn sai). */
   poison = new Set<string>();
+  tenant = 'gia';
+  /** Chi nhánh chưa khai ở Kế toán: cửa nạp từ chối cả gửi lẫn kiểm thử. */
+  unknownBranch = '';
   private server!: Server;
   url = '';
 
@@ -34,7 +37,7 @@ export class FakeKetoan {
     return this;
   }
   stop(): Promise<void> { this.server.closeAllConnections(); return new Promise((r) => { this.server.close(() => r()); }); }
-  reset(): void { this.faults = []; this.posts = 0; this.batchSizes = []; this.poison.clear(); }
+  reset(): void { this.faults = []; this.posts = 0; this.batchSizes = []; this.poison.clear(); this.unknownBranch = ''; this.tenant = 'gia'; }
 
   private store(d: Doc, pending: boolean): { docKey: string; version: number; status: string; error?: object } {
     const id = `${d.docKey}@${d.version}`, old = this.docs.get(d.docKey);
@@ -42,7 +45,7 @@ export class FakeKetoan {
     if (old && old.version === d.version) return { docKey: d.docKey, version: d.version, status: 'unchanged' };
     if (old && old.version > d.version) return { docKey: d.docKey, version: d.version, status: 'error', error: { code: 'CONFLICT', message: 'phiên bản cũ' } };
     const status = pending ? 'pending' : 'posted';
-    this.docs.set(d.docKey, { version: d.version, status, type: d.docType });
+    this.docs.set(d.docKey, { version: d.version, status, type: d.docType, docNo: d.docNo, date: d.docDate, total: d.totals.total });
     this.created.set(id, (this.created.get(id) ?? 0) + 1);
     return { docKey: d.docKey, version: d.version, status };
   }
@@ -53,10 +56,19 @@ export class FakeKetoan {
     const chunks: Buffer[] = [];
     for await (const c of q) chunks.push(c as Buffer);
     const u = new URL(q.url ?? '/', 'http://x');
-    if (u.pathname === '/api/v1/tenant') return send(200, { data: { code: 'gia', name: 'Kế toán giả' } });
+    if (u.pathname === '/api/v1/tenant') return send(200, { data: { code: this.tenant, name: 'Kế toán giả' } });
+    if (q.method === 'GET' && u.searchParams.has('sourceSystem')) {
+      const size = Number(u.searchParams.get('pageSize')), page = Number(u.searchParams.get('page')), day = u.searchParams.get('from');
+      const rows = [...this.docs].filter(([, r]) => r.date === day).map(([docKey, r]) => ({ docKey, docNo: r.docNo, status: r.status, total: r.total, version: r.version }));
+      return send(200, { data: rows.slice((page - 1) * size, page * size) });
+    }
     if (q.method === 'GET') {
       const k = u.searchParams.get('search') ?? '', r = this.docs.get(k);
       return send(200, { data: r ? [{ docKey: k, version: r.version, status: r.status }] : [] });
+    }
+    if (u.pathname.endsWith('/preflight')) {
+      const { document } = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { document: Doc };
+      return send(200, { data: { findings: document.branchCode === this.unknownBranch ? [{ code: 'BRANCH', severity: 'block', path: 'branchCode', title: 'Chi nhánh chưa khai' }] : [] } });
     }
     this.posts++;
     const f = this.faults.shift() ?? 'ok';
@@ -69,7 +81,7 @@ export class FakeKetoan {
     // chép lại khoá vào câu lỗi để thử việc che khoá
     if (f === '401') return send(401, { error: { code: 'UNAUTHORIZED', message: `khoá ${String(q.headers['x-api-key'])} sai` } });
     if (documents.some((d) => this.poison.has(d.docKey))) return send(400, { error: { code: 'VALIDATION_ERROR', message: 'khuôn sai' } });
-    const rows = documents.map((d) => this.store(d, f === 'cho-duyet'));
+    const rows = documents.map((d) => d.branchCode === this.unknownBranch ? { docKey: d.docKey, version: d.version, status: 'error', error: { code: 'VALIDATION_ERROR', message: 'Chi nhánh chưa khai' } } : this.store(d, f === 'cho-duyet'));
     if (f === 'chet-sau') { s.destroy(); return; }
     if (f === '500-sau') return send(500, { error: { code: 'INTERNAL', message: 'hỏng sau khi ghi' } });
     if (f === 'cut') { s.writeHead(200, { 'content-type': 'application/json' }); s.end('{"data":[{"docKey":'); return; }

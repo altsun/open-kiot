@@ -3,7 +3,7 @@
 // [2026-12-27 11:32 AM Johnny Chu - Chu Hoàng Anh] P4-2 — KetoanApiAdapter: AccountingPort qua API đang chạy của Open Kế toán (ADR-0008 §2). Không ném vì lỗi mạng / HTTP khi gửi: trả kết quả để máy trạng thái xử.
 //   Đường ra qua egressFetch('peer') của lõi (staging tự trung hoà). Khoá API chỉ nằm trong header, không vào lỗi hay log.
 import { egressFetch } from '@bizcity/platform/core/egress';
-import type { AccountingPort, DocumentKey, LedgerDocument, PreflightResult, TenantInfo } from './port.js';
+import type { AccountingPort, DocumentKey, LedgerDayRow, LedgerDocument, PreflightResult, TenantInfo } from './port.js';
 import { shouldSplitBatch, type DeliveryOutcome } from './trang-thai.js';
 
 export interface KetoanApiConfig {
@@ -15,7 +15,7 @@ export interface KetoanApiConfig {
   budgetMs?: number;
 }
 type Failure = Extract<DeliveryOutcome, { kind: 'http' | 'network' }>;
-type Reply = { ok: true; data: unknown } | { ok: false; failure: Failure };
+type Reply = { ok: true; data: unknown; at?: Date } | { ok: false; failure: Failure };
 
 /** Lỗi khi hỏi (preflight / tenantInfo) — người dùng đang chờ câu trả lời nên ném có mã. */
 export class KetoanApiError extends Error {
@@ -71,16 +71,30 @@ export class KetoanApiAdapter implements AccountingPort {
   }
 
   async tenantInfo(): Promise<TenantInfo> {
-    const d = (await this.ask('GET', '/api/v1/tenant')) as { code?: unknown; name?: unknown };
+    const r = await this.answer('GET', '/api/v1/tenant');
+    const d = r.data as { code?: unknown; name?: unknown };
     if (typeof d?.code !== 'string') throw new KetoanApiError('BAD_REPLY', 'Địa chỉ này không trả lời như Open Kế toán');
-    return { code: d.code, name: String(d.name ?? '') };
+    return { code: d.code, name: String(d.name ?? ''), ...(r.at ? { serverTime: r.at } : {}) };
+  }
+
+  async day(date: string): Promise<LedgerDayRow[]> {
+    const size = 500, out: LedgerDayRow[] = [];
+    for (let page = 1; page <= 200; page++) {
+      const rows = await this.ask('GET', `/api/v1/documents?sourceSystem=kiot&from=${date}&to=${date}&pageSize=${size}&page=${page}`);
+      if (!Array.isArray(rows)) throw new KetoanApiError('BAD_REPLY', 'Danh sách chứng từ không đọc được');
+      for (const x of rows as Record<string, unknown>[]) out.push({ docKey: String(x.docKey), docNo: String(x.docNo ?? ''), status: x.status as LedgerDayRow['status'], total: String(x.total) });
+      if (rows.length < size) return out;
+    }
+    throw new KetoanApiError('TOO_MANY', 'Quá nhiều chứng từ trong một ngày');
   }
 
   private batch(docs: readonly LedgerDocument[]): Promise<Reply> { return this.call('POST', '/api/v1/documents/batch', { documents: docs }, 'submit'); }
 
-  private async ask(method: 'GET' | 'POST', path: string, body?: unknown): Promise<unknown> {
+  private async ask(method: 'GET' | 'POST', path: string, body?: unknown): Promise<unknown> { return (await this.answer(method, path, body)).data; }
+
+  private async answer(method: 'GET' | 'POST', path: string, body?: unknown): Promise<Extract<Reply, { ok: true }>> {
     const r = await this.call(method, path, body, 'lookup');
-    if (r.ok) return r.data;
+    if (r.ok) return r;
     const f = r.failure;
     throw new KetoanApiError(f.kind === 'http' ? `HTTP_${f.status}` : 'NETWORK', f.message ?? 'Không gọi được Open Kế toán');
   }
@@ -96,7 +110,8 @@ export class KetoanApiAdapter implements AccountingPort {
       }
       // 200 mà thân hỏng / cụt: đầu kia có thể đã nhận
       if (!json || !('data' in json)) return { ok: false, failure: { kind: 'network', sent: true, call, message: 'Trả lời không đọc được' } };
-      return { ok: true, data: json.data };
+      const at = new Date(res.headers.get('date') ?? '');
+      return { ok: true, data: json.data, ...(Number.isNaN(at.getTime()) ? {} : { at }) };
     } catch (e) {
       const code = codeOf(e);
       return { ok: false, failure: { kind: 'network', sent: !NOT_SENT.has(code), call, message: `Không có trả lời (${code})` } };

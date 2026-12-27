@@ -35,6 +35,7 @@ import { returnCreateAction, returnListAction, returnPrepareAction } from './act
 import { exchangeCreateAction } from './actions/doi-hang.js';
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
+import { ledgerCheckAction, ledgerConnectAction, ledgerPauseAction, ledgerQueueAction, ledgerReconcileAction, ledgerResendAction, ledgerResumeAction, ledgerStateAction } from './actions/ke-toan.js'; // [2026-12-27 12:23 PM Johnny Chu - Chu Hoàng Anh] P4-3, P4-4
 import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
 import { chuyenTienFormAction, chuyenTienLapAction, chuyenTienListAction, chuyenTienSuaAction } from './quy/chuyen-tien.js';
 import { chuyenTienXacNhanAction, danhMucAction } from './quy/chuyen-tien-ke-toan.js';
@@ -65,6 +66,7 @@ export const KiotModule = {
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho
+      ledgerStateAction, ledgerConnectAction, ledgerQueueAction, ledgerResendAction, ledgerPauseAction, ledgerResumeAction, ledgerCheckAction, ledgerReconcileAction, // gửi Kế toán
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),

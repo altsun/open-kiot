@@ -19,7 +19,11 @@ export interface PreflightResult {
   findings: { code: string; path: string; message: string; blocking: boolean }[];
 }
 
-export interface TenantInfo { code: string; name: string }
+/** serverTime: giờ máy chủ Kế toán lúc trả lời, để báo lệch giờ. */
+export interface TenantInfo { code: string; name: string; serverTime?: Date }
+
+/** Một chứng từ của Kiot đang nằm ở Kế toán (đối soát ngày). total là số thập phân dạng chuỗi. */
+export interface LedgerDayRow { docKey: string; docNo: string; status: 'posted' | 'pending' | 'error' | 'cancelled'; total: string }
 
 export interface AccountingPort {
   /** Kiểm thử một chứng từ ở Kế toán, không lưu. */
@@ -30,4 +34,6 @@ export interface AccountingPort {
   status(keys: readonly DocumentKey[]): Promise<SubmitResult>;
   /** Tenant ở đầu kia, để so với cấu hình trước khi bật gửi. */
   tenantInfo(): Promise<TenantInfo>;
+  /** Mọi chứng từ nguồn Kiot có ngày chứng từ này; ném khi không đọc đủ (đối soát thiếu trang là đối soát sai). */
+  day(date: string): Promise<LedgerDayRow[]>;
 }

@@ -75,7 +75,13 @@ async function runInTenant(tenantId: string, makePort: PortFactory): Promise<Run
   const got = await inTx(async (tx) => {
     const shop = await shopConnection(tx, tenantId);
     if (!shop?.ready) return null;
-    const apiKey = await readApiKey(tx, tenantId);
+    // kho bí mật không mở được (thiếu / đổi BIZCITY_SECRETS_KEY): dừng cửa hàng kèm lý do thay vì lỗi lặp mỗi vòng
+    let apiKey: string | null;
+    try { apiKey = await readApiKey(tx, tenantId); } catch (e) {
+      if ((e as { code?: string }).code !== 'NOT_READY') throw e;
+      await pauseShop(tx, tenantId, 'SECRETS_KEY: kho bí mật chưa mở được khoá API', SYSTEM);
+      return null;
+    }
     if (!apiKey) { await pauseShop(tx, tenantId, 'NO_API_KEY: chưa có khoá API', SYSTEM); return null; }
     const probing = shop.failures >= BREAKER_THRESHOLD; // mạch vừa mở lại: thử một chứng từ trước
     return { port: makePort({ baseUrl: shop.base_url, apiKey }), send: await claim(tx, tenantId, 'send', probing ? 1 : SEND_BATCH), look: probing ? [] : await claim(tx, tenantId, 'lookup', LOOKUP_BATCH) };
