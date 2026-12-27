@@ -58,7 +58,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 <!-- [2026-12-27 12:43 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 -->
 - POS tính bằng số thực: khoản giảm đúng nửa đồng có lúc tròn xuống (thiếu 1 đồng, 14/100.000 giỏ khi dò). Kiot giữ cách tròn của ADR-0011: bigint, nửa đồng luôn tròn lên.
 - Dòng cân lẻ tiền (4,25 kg × 110.727) giảm 100%: POS ghi giảm 470.590, lớn hơn tiền dòng 0,25 đồng; Kiot giảm đúng 470.589,75. Tổng phải trả như nhau.
-- Chưa port: giá theo lô, lọc theo hạn dùng và hạng thành viên. Bán khi mất mạng (kẹp theo số lưu gần nhất) chưa có. Sinh nhật và loại đơn có trong máy tính nhưng API chưa nhận vì danh mục khách của lõi chưa có ngày sinh.
+- Chưa port: giá theo lô, lọc theo hạn dùng và hạng thành viên. Bán khi mất mạng (kẹp theo số lưu gần nhất) chưa có. Ngày sinh khách giữ ở hồ sơ của quầy (`retail.customer`).
 - POS tính khuyến mại ở máy bán rồi gửi kết quả; Kiot chỉ nhận lựa chọn (dòng chọn, mã nhập, số quà hạ tay) và máy chủ tính lại (2026-12-27 01:24 PM).
 - POS so id chương trình bằng số; Kiot dùng ULID nên so chuỗi, nghĩa vẫn là "tạo sau thắng".
 - Trả hàng có quà theo chương trình: chưa chia quà phải trả theo tỉ lệ, đang theo luật quà tay (`retail.sale-return`).
@@ -120,6 +120,9 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R17 | negative | `apps/api/test/han-muc.test.ts` | combo theo bộ: còn 3 mà mỗi bộ 2 món thì giữ trọn 1 bộ, bill in 1 bộ |
 | R18 | negative | `apps/api/test/han-muc.test.ts` | phần cuối: hai quầy chốt cùng lúc thì chỉ một đơn được giảm, quầy kia phải báo giá lại |
 | R19 | positive | `packages/retail-kernel/test/han-muc.test.ts` | ngân sách chỉ báo mức: đúng 80% là sắp hết, đúng 100% chưa vượt, hơn 1 xu là vượt; ngân sách 0 vượt ngay khi có tiền giảm; không khai thì không báo |
+| R20 | negative | `apps/api/test/khuyen-mai-sinh-nhat.test.ts` | đúng ngày sinh: chỉ khách có ngày sinh trùng ngày tháng hôm nay; khách lẻ và khách chưa khai ngày sinh thì không; chốt đơn máy chủ kiểm lại |
+| R20 | positive | `apps/api/test/khuyen-mai-sinh-nhat.test.ts` | theo tháng: mọi ngày sinh trong tháng này; theo tuần: hôm nay có, cách 20 ngày thì không |
+| R20 | negative | `apps/api/test/khuyen-mai-sinh-nhat.test.ts` | loại đơn: chương trình chỉ cho bán sỉ hoặc đơn đặt không áp tại quầy; có bán lẻ thì áp; kèm đơn tối thiểu thì phải đủ cả hai |
 
 ## Nguồn
 

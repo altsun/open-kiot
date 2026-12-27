@@ -36,7 +36,7 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R02 | Ô tìm trống ra khách mua gần nhất; gõ toàn số thì tìm theo một phần SĐT, SĐT trùng đúng đứng đầu; gõ chữ thì tìm tên không dấu đủ mọi từ, hoặc mã | `apps/api/src/ban-hang/khach.ts#findCustomers` · `apps/api/src/ban-hang/khach.ts#fold` |
 | R03 | Số đơn, tiền đã mua và lần mua gần nhất chỉ tính đơn hoàn tất, không tính đơn chờ tiền và đơn đã huỷ; đơn huỷ vẫn hiện trong lịch sử nhưng không còn nợ | `apps/api/src/ban-hang/khach.ts#findCustomers` · `apps/api/src/ban-hang/khach.ts#customerOrders` |
 | R04 | Mỗi SĐT là một khách: SĐT đã có thì mở khách cũ và giữ tên cũ; SĐT của nhà cung cấp hoặc khách đã lưu trữ thì báo, không tạo | `apps/api/src/actions/khach.ts#customerCheckAction` · `apps/api/src/ban-hang/khach.ts#blockedPartner` |
-| R05 | Khách mới có mã bằng SĐT 10 số bắt đầu bằng 0 và chỉ được lưu cùng đơn đầu tiên | `apps/api/src/actions/khach.ts#customerCheckAction` · `packages/retail-kernel/src/quote.ts#resolveBuyer` |
+| R05 | Khách mới có mã bằng SĐT 10 số bắt đầu bằng 0; bước kiểm không ghi gì, khách được lưu cùng đơn đầu tiên hoặc khi thu ngân bấm thêm | `apps/api/src/actions/khach.ts#customerCheckAction` · `packages/retail-kernel/src/quote.ts#resolveBuyer` |
 | R06 | Thu ngân thêm được khách khi chưa có đơn: SĐT đã có thì trả khách cũ và không đổi thông tin, kể cả hai quầy cùng thêm một lúc; khách chỉ có trên đơn cũ thì giữ tên cũ và nhận thông tin mới | `apps/api/src/actions/khach-sua.ts#customerCreateAction` · `apps/api/src/ban-hang/ho-so-khach.ts#addCustomer` |
 | R07 | Sửa khách tại quầy chỉ khi cửa hàng bật; không đổi SĐT, ô trống giữ giá trị cũ, đơn đã bán giữ tên lúc bán | `apps/api/src/actions/khach-sua.ts#customerUpdateAction` · `apps/api/src/ban-hang/ho-so-khach.ts#editCustomer` |
 | R08 | Danh mục đối tác là chủ: trường nào danh mục đổi sau lần quầy sửa thì lấy theo danh mục, trường khác vẫn theo quầy | `apps/api/src/ban-hang/ho-so-khach.ts#profiles` |
@@ -47,7 +47,7 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 - Khoản nợ hiện ở thẻ khách là tổng ghi nợ trên các đơn của Kiot, chưa trừ các lần thu. Số dư công nợ thuộc Kế toán (`retail.sell-on-credit`).
 - SĐT: module `pos` và cổng thêm khách của open-pos đều chỉ nhận 10 số. Hộp ghi nợ (`CashDialog.tsx:36`) và màn đơn online của OpenPOS cho gõ 11 số nhưng máy chủ POS vẫn từ chối; Kiot giữ 10 số.
 - Module `pos` cho khách đang khoá hoặc nhà cung cấp trùng SĐT đi qua bước kiểm; Kiot báo ngay như cổng thêm khách của open-pos.
-- Chưa có: thêm khách vào danh mục khi chưa có đơn và sửa khách bằng quyền thu ngân. Lõi chưa cho module này gọi action ghi của module khác; quản lý làm bằng `catalog.partner.*`. MST 12 số (căn cước) danh mục của lõi chưa nhận.
+- Khách quầy thêm hoặc sửa nằm ở bảng `kiot_khach` của Kiot, chưa chép sang danh mục đối tác của lõi: lõi chưa cho module này gọi action ghi của module khác, và danh mục của lõi chưa nhận MST 12 số (căn cước). POS ghi thẳng sang Kế toán.
 
 ## Ghi công
 
@@ -75,6 +75,14 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R05 | negative | `apps/api/test/khach.test.ts` | từ chối: SĐT không đủ 10 số, 11 số, thiếu tên, SĐT của nhà cung cấp hoặc khách đã lưu trữ |
 | R04 | detects | `apps/web/e2e/khach-man.e2e.ts` | khách mới: SĐT vừa thuộc về khách khác thì báo và dùng khách cũ; SĐT của nhà cung cấp thì không dùng được |
 | R03 | detects | `apps/web/e2e/khach-man.e2e.ts` | màn Khách hàng: tìm không dấu và theo số, lọc cột, lịch sử mua có tổng chi và nợ, mở phiếu rồi quay lại vẫn đúng khách, bán tiếp |
+| R06 | positive | `apps/api/test/khach-sua.test.ts` | khách mới: mã = SĐT, tra ra ngay khi chưa mua gì, bán ghi nợ theo mã không phải nhập lại; danh mục của lõi không đổi |
+| R06 | positive | `apps/api/test/khach-sua.test.ts` | SĐT đã có: trả khách cũ, không đổi gì; khách chỉ có trên đơn thì giữ tên cũ và nhận thông tin mới |
+| R06 | detects | `apps/api/test/khach-sua.test.ts` | hai quầy thêm cùng SĐT một lúc: một khách, nơi sau nhận khách đã có |
+| R04 | negative | `apps/api/test/khach-sua.test.ts` | từ chối: thiếu tên, SĐT sai, MST sai, email sai, ngày sinh không có thật, SĐT của nhà cung cấp hoặc khách đã lưu trữ |
+| R07 | positive | `apps/api/test/khach-sua.test.ts` | cửa hàng chưa bật thì không sửa được; bật rồi: ô trống giữ giá trị cũ, SĐT không đổi, đơn sau mang tên mới còn đơn cũ giữ tên cũ |
+| R07 | negative | `apps/api/test/khach-sua.test.ts` | sửa được khách chỉ có trên đơn; từ chối khách lẻ, mã lạ, thiếu tên, nhà cung cấp, khách đã lưu trữ, khách của cửa hàng khác |
+| R08 | positive | `apps/api/test/khach-sua.test.ts` | quản lý sửa trong danh mục sau đó: trường vừa sửa theo danh mục, trường khác vẫn theo quầy |
+| R08 | positive | `apps/api/test/khach-sua.test.ts` | khách quầy khai rồi được đưa vào danh mục: danh mục quyết định tên, thông tin danh mục còn trống lấy của quầy |
 
 ## Nguồn
 
