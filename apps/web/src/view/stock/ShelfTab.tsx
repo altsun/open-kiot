@@ -12,17 +12,17 @@ import { sheetFile } from '../../model/stock/sheet';
 import { BookError, readBook } from '../../model/stock/workbook';
 import { BranchSelect } from '../fund/FundPage';
 import { saveFile } from '../save-file';
-import { Stale, Waiting } from './parts';
+import { sendNote, Stale, Waiting } from './parts';
 import { ShelfList } from './ShelfList';
 import type { TabProps } from './StockPage';
 
 interface Ask { title: string; text: string; yes: string; go: () => void }
 export function ShelfTab({ v, t, f }: TabProps) {
-  const k = useShelf(v);
+  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
+  const k = useShelf(v, (cleared) => setNote({ text: t(cleared ? 'ke_cleared' : 'ke_saved') }));
   const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
   const [search, setSearch] = useState('');
   const [ref, setRef] = useState('');
-  const [note, setNote] = useState<{ text: string; bad?: boolean } | null>(null);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [naming, setNaming] = useState<{ title: string; go: (name: string) => void } | null>(null);
   const [moving, setMoving] = useState<{ sku: string; from: string | null } | null>(null);
@@ -36,7 +36,7 @@ export function ShelfTab({ v, t, f }: TabProps) {
     const go = () => { k.edit(list); setNote(text ? { text } : null); };
     if (k.shelves.length === 0) go(); else setAsk({ title: t('ke_replace'), text: t('ke_replace_text'), yes: t('ke_replace_yes'), go });
   };
-  const save = (list: readonly EditShelf[], ok: string) => { setNote(null); k.save(list).then(() => setNote({ text: ok }), (e) => setNote({ text: `${t('ke_save_failed')} ${why(e)}`, bad: true })); };
+  const save = (list: readonly EditShelf[]) => { setNote(null); k.save(list); }, sent = sendNote(k.send, (e) => `${t('ke_save_failed')} ${why(e)}`, t, 'ke');
   const read = async (x: File) => {
     setNote(null);
     try {
@@ -53,15 +53,16 @@ export function ShelfTab({ v, t, f }: TabProps) {
   return (
     <>
       <div className="ks-filters">
-        {k.dirty ? null : <BranchSelect v={v} t={t} />}
+        {k.dirty || k.held ? null : <BranchSelect v={v} t={t} />}
         <p className="st-note" data-testid="ke-state">
           {k.shelves.length === 0 ? t('ke_none') : t('ke_state', { shelves: k.shelves.length, on: stock.order.length - k.un.length, all: stock.order.length })}{k.shelves.length > 0 && k.un.length > 0 ? ` · ${t('ke_state_un', { n: k.un.length })}` : ''}{k.savedAt ? ` · ${t('ke_saved_at', { at: dateTime(k.savedAt, f) })}` : ''}{k.dirty ? <b> · {t('ke_dirty')}</b> : null}
         </p>
         <span className="ks-gap" />
         {k.dirty ? <Btn onClick={() => setAsk({ title: t('ke_drop'), text: t('ke_drop_text'), yes: t('ke_drop'), go: () => { k.drop(); setNote(null); } })}>{t('ke_drop')}</Btn> : null}
-        {canEdit ? <Btn tone="primary" disabled={k.saving || !k.dirty} onClick={() => (k.shelves.some((s) => s.skus.length > 0) ? save(k.shelves, t('ke_saved')) : setNote({ text: t('ke_nothing'), bad: true }))}>{t(k.saving ? 'fund_saving' : 'ke_save')}</Btn> : null}
+        {canEdit ? <Btn tone="primary" disabled={k.saving || !k.send.ready || !(k.dirty || k.held)} onClick={() => (k.held || k.shelves.some((s) => s.skus.length > 0) ? save(k.shelves) : setNote({ text: t('ke_nothing'), bad: true }))}>{t(k.saving ? 'fund_saving' : k.held ? 'st_again' : 'ke_save')}</Btn> : null}
       </div>
       {!canEdit ? <p className="st-note">{t('ke_read_only')}</p> : null}
+      <fieldset className="st-plain" disabled={k.held}>
       <div className="ks-filters">
         <Btn onClick={() => replace(fromGroups(stock, t('ke_no_group')), '')}>{t('ke_from_groups')}</Btn>
         <Btn onClick={() => saveFile(sheetFile('sap-xep-ke-kiem-kho', templateSheet(k.shelves, k.un, stock, [t('st_sku'), t('st_name'), t('ke_col')])))}>{t('ke_template')}</Btn>
@@ -71,14 +72,16 @@ export function ShelfTab({ v, t, f }: TabProps) {
         <Btn onClick={() => setNaming({ title: t('ke_add'), go: (name) => k.edit([...k.shelves, shelf(name, [])]) })}>{t('ke_add')}</Btn>
         <input type="search" autoComplete="off" aria-label={t('ke_search')} placeholder={t('ke_search')} value={search} onChange={(e) => setSearch(e.target.value)} />
         <span className="ks-gap" />
-        {canEdit && k.savedAt ? <Btn tone="danger" disabled={k.saving} onClick={() => setAsk({ title: t('ke_clear_ask'), text: t('ke_clear_text'), yes: t('ke_clear'), go: () => save([], t('ke_cleared')) })}>{t('ke_clear')}</Btn> : null}
+        {canEdit && k.savedAt ? <Btn tone="danger" disabled={k.saving} onClick={() => setAsk({ title: t('ke_clear_ask'), text: t('ke_clear_text'), yes: t('ke_clear'), go: () => save([]) })}>{t('ke_clear')}</Btn> : null}
       </div>
       <small>{t('ke_help')}</small>
       <Stale error={k.load.error} t={t} f={f} />
+      {sent ? <p className="ks-warn" role="alert">{sent}</p> : null}
       {note ? <p className={note.bad ? 'ks-warn' : 'st-note'} role={note.bad ? 'alert' : 'status'}>{note.text}</p> : null}
       <ShelfList k={k} names={names} search={found} t={t} f={f} onMove={(sku, from) => setMoving({ sku, from })}
         onSplit={(s, sku) => setNaming({ title: t('ke_split', { sku }), go: (name) => k.edit(splitShelf(k.shelves, s.id, sku, name)) })}
         onDelete={(s) => setAsk({ title: t('ke_del', { name: s.name }), text: t('ke_del_text'), yes: t('ke_del_yes'), go: () => k.edit(k.shelves.filter((x) => x.id !== s.id)) })} />
+      </fieldset>
       {ask ? <Confirm open title={ask.title} consequence={ask.text} confirmLabel={ask.yes} onCancel={() => setAsk(null)} onConfirm={() => { setAsk(null); ask.go(); }} /> : null}
       {naming ? <NameSheet title={naming.title} start={next} onClose={() => setNaming(null)} onOk={(x) => { setNaming(null); naming.go(x); }} t={t} /> : null}
       {moving ? (

@@ -118,7 +118,7 @@ test('Excel: tệp mẫu có đủ mã; nhập .xlsx và .csv, bỏ mã trùng, 
   expect(await ma(page)).toEqual(['Thứ tự kiểm 0KE4 0KE2', '(chưa xếp)']);
 });
 
-test('chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi', async ({ page }) => {
+test('chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi', async ({ page, request }) => {
   await vao(page);
   await btn(page, 'Đưa kệ Dãy B lên').click();
   await page.getByRole('link', { name: 'Bán hàng', exact: true }).click();
@@ -140,11 +140,29 @@ test('chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lư
   await expect(page.getByRole('status')).toContainText('Đã lấy mẫu của CNT. 1 mã chi nhánh chưa có hàng');
   await expect(state(page)).toContainText('1 kệ · 2 mã đã xếp / 4 mã của chi nhánh · 2 mã chưa xếp');
   expect(((await luu()) as { name: string }[])[0]!.name).toBe('Dãy A'); // chưa lưu thì cấu hình chưa đổi
-  await page.route('**/ton-kho/ke', (r) => (r.request().method() === 'POST' ? r.abort('connectionreset') : r.continue()));
+  // máy chủ từ chối hẳn thì báo lỗi, bản đang sửa còn nguyên
+  await page.route('**/ton-kho/ke', (r) => (r.request().method() === 'POST' ? r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ error: { code: 'FORBIDDEN', message: 'Không có quyền' } }) }) : r.continue()));
   await btn(page, 'Lưu cấu hình').click();
   await expect(page.getByRole('alert')).toContainText('Chưa lưu được cấu hình kệ.');
   await expect(state(page)).toContainText('CHƯA LƯU');
   await page.unroute('**/ton-kho/ke');
+  // đã lưu ở máy chủ nhưng mất trả lời, rồi tải lại trang; trong lúc đó người khác lưu bản mới hơn: gửi lại không đè lên bản của họ
+  await page.route('**/ton-kho/ke', async (r) => { if (r.request().method() !== 'POST') return r.continue(); await r.fetch(); await r.abort('connectionreset'); });
+  await btn(page, 'Lưu cấu hình').click();
+  await expect(page.getByRole('alert')).toContainText('Bấm Gửi lại');
+  await page.unroute('**/ton-kho/ke');
+  await page.reload();
+  await expect(page.getByRole('alert')).toContainText('Bấm Gửi lại');
+  await expect(btn(page, 'Lưu cấu hình')).toHaveCount(0);
+  await expect(btn(page, 'Thêm kệ')).toBeDisabled();
+  expect((await ma(page))[0]).toBe('Tủ mẫu 0KE4 CHUACO 0KE1');
+  await (await client(request))('/api/v1/kiot/ton-kho/ke', { chi_nhanh: 'CNS', shelves: [{ name: 'Người khác', skus: ['0KE3'] }] });
+  await btn(page, 'Gửi lại').click();
+  await expect(page.getByRole('status')).toHaveText('Đã lưu cấu hình kệ.');
+  expect(await luu()).toEqual([{ name: 'Người khác', skus: ['0KE3'] }]);
+  await expect.poll(async () => (await ma(page))[0]).toBe('Người khác 0KE3');
+  await btn(page, 'Lấy mẫu').click();
+  await dongY(page, 'Thay');
   await btn(page, 'Lưu cấu hình').click();
   await expect(page.getByRole('status')).toHaveText('Đã lưu cấu hình kệ.');
   expect(await luu()).toEqual([{ name: 'Tủ mẫu', skus: ['0KE4', 'CHUACO', '0KE1'] }]);

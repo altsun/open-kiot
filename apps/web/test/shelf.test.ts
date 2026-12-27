@@ -42,6 +42,7 @@ describe('L4-MAN-KE đọc bảng kệ', () => {
       .toEqual({ ke: [['Kệ 1', '0010'], ['Tủ kính', '0050', 'LA1', '0002'], ['Quầy sau', '0100']], count: 5, dup: 1, unknown: 1, names: [['LA1', 'Hàng lạ']] });
   });
   it('không có cột Kệ thì vào một kệ; thiếu cột Mã hàng trong 20 dòng đầu, hoặc không có mã nào thì báo', () => {
+    expect(doc([['Mã', 'Kệ'], ['0050', 'K'.repeat(70)]])).toMatchObject({ ke: [['K'.repeat(60), '0050']] }); // tên dài hơn 60 ký tự thì máy chủ cũng cắt
     expect(doc([['SKU'], ['0050'], ['0010']])).toMatchObject({ ke: [['Thứ tự kiểm', '0050', '0010']] });
     expect([doc([['Tên', 'Kệ'], ['a', 'b']]), doc([...Array.from({ length: 20 }, () => ['']), ['Mã hàng'], ['1']]), doc([['Mã hàng'], [' ']])]).toEqual(['no_header', 'no_header', 'no_sku']);
   });

@@ -12,6 +12,8 @@ export const shelfVi = {
   ke_save: 'Lưu cấu hình',
   ke_saved: 'Đã lưu cấu hình kệ.',
   ke_save_failed: 'Chưa lưu được cấu hình kệ.',
+  ke_unsure: 'Chưa nhận được trả lời của máy chủ. Bấm Gửi lại để biết danh sách này đã lưu hay chưa.',
+  ke_expired: 'Lần lưu trước chưa rõ kết quả và đã quá lâu để gửi lại. Xem lại cấu hình đang hiện trước khi sửa tiếp.',
   ke_nothing: 'Chưa có mã nào trong kệ để lưu.',
   ke_read_only: 'Bạn xem được cấu hình kệ nhưng không có quyền lưu.',
   ke_drop: 'Bỏ thay đổi',

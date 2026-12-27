@@ -14,6 +14,8 @@ export const shelfEn: Record<keyof typeof shelfVi, string> = {
   ke_save: 'Save layout',
   ke_saved: 'Layout saved.',
   ke_save_failed: 'Layout not saved.',
+  ke_unsure: 'No answer from the server yet. Press Send again to find out whether this list was saved.',
+  ke_expired: 'An earlier save has no known result and is too old to send again. Check the layout shown before editing.',
   ke_nothing: 'No items on any shelf to save.',
   ke_read_only: 'You can view but not save the layout.',
   ke_drop: 'Discard changes',
