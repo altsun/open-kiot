@@ -15,6 +15,8 @@ export interface ConfirmBody extends PartnerFields {
   payments: PaymentPart[];
   /** Phần ghi nợ; Σ payments + debt = tổng. */
   debt?: string;
+  /** Phần QR chưa thấy tiền ⇒ máy chủ lập đơn chờ (retail.awaiting-transfer R01). */
+  qr_wait?: true;
   expected_total: string;
 }
 export interface Attempt { key: string; body: ConfirmBody; startedAt: number; /** Số lần đã rời máy (ghi xuống trước khi gửi). */ sends: number }
@@ -32,7 +34,7 @@ export const saleLines = (t: Pick<CartTab, 'lines'>): ConfirmBody['lines'] =>
 export interface Owe { amount: string; customer: CartCustomer }
 
 export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], expectedTotal: string, env: { now: number; id: () => string }, owe?: Owe): Attempt {
-  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...partnerFields(owe?.customer ?? tab.customer), expected_total: expectedTotal }, startedAt: env.now, sends: 0 };
+  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), expected_total: expectedTotal }, startedAt: env.now, sends: 0 };
 }
 
 export const markSent = (a: Attempt): Attempt => ({ ...a, sends: a.sends + 1 });

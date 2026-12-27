@@ -7,8 +7,9 @@ import { dateTime } from '@bizcity/web-shell/format';
 import { Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
 import { cashierOf } from '../../controller/print/useBill';
 import type { Orders } from '../../controller/orders/useOrders';
-import type { OrderDetail } from '../../model/orders/api';
+import { stateOf, type OrderDetail } from '../../model/orders/api';
 import { cashierError } from '../../model/sale/errors';
+import { isWaiting } from '../../model/sale/qr';
 import { showMoney, showQty, sign, type Fmt } from '../../model/sale/money';
 
 interface Props { o: Orders; onClose: () => void; t: ShellT; f: Fmt }
@@ -16,7 +17,7 @@ interface Props { o: Orders; onClose: () => void; t: ShellT; f: Fmt }
 export function OrderSheet({ o, onClose, t, f }: Props) {
   if (!o.openId) return null;
   const d = o.detail && 'data' in o.detail ? o.detail.data : null;
-  const footer = <><Btn disabled={!o.bill} onClick={o.reprint}>{t('reprint')}</Btn><Btn tone="primary" onClick={onClose}>{t('o_close')}</Btn></>;
+  const footer = <>{d && isWaiting(d) ? <Btn onClick={o.openQr}>{t('qr_open')}</Btn> : null}<Btn disabled={!o.bill} onClick={o.reprint}>{t('reprint')}</Btn><Btn tone="primary" onClick={onClose}>{t('o_close')}</Btn></>;
   return (
     <Sheet open title={d ? t('o_detail', { no: d.sale_no }) : t('o_detail_loading')} onClose={onClose} footer={footer}>
       {d ? <Detail d={d} seller={cashierOf(d, o.who)} t={t} f={f} /> : o.detail && 'error' in o.detail ? <Failed error={o.detail.error} t={t} f={f} /> : <State kind="loading" />}
@@ -34,6 +35,8 @@ function Detail({ d, seller, t, f }: { d: OrderDetail; seller?: string; t: Shell
   const row = (label: string, value: ReactNode, big = false) => <p key={label} data-big={big || undefined}><span>{label}</span><b>{value}</b></p>;
   return (
     <div className="ks-form ks-result" data-testid="order-detail" data-sale-id={d.sale_id}>
+      {stateOf(d) !== 'completed' ? row(t('o_state'), t(`state.${stateOf(d)}`)) : null}
+      {d.void_reason ? row(t('o_void_reason'), d.void_reason) : null}
       {row(t('customer'), d.partner_name || t('walk_in'))}
       {d.partner_phone ? row(t('o_phone'), d.partner_phone) : null}
       {row(t('o_created'), dateTime(d.created_at, f))}
@@ -56,6 +59,7 @@ function Detail({ d, seller, t, f }: { d: OrderDetail; seller?: string; t: Shell
       {row(t('sum'), showMoney(d.totals.total, f), true)}
       {sign(d.offset) > 0 ? row(t('o_offset'), showMoney(d.offset, f)) : null}
       {d.payments.map((p) => row(t(`method.${p.method}`), showMoney(p.amount, f)))}
+      {isWaiting(d) ? row(t('o_qr_wait'), showMoney(d.qr!.amount, f)) : null}
       {sign(d.debt) > 0 ? row(t('o_paid'), showMoney(d.paid_total, f)) : null}
       {sign(d.debt) > 0 ? row(t('o_debt'), showMoney(d.debt, f)) : null}
     </div>

@@ -8,6 +8,8 @@ import * as en from '../src/i18n/sale-en';
 import * as vn from '../src/i18n/sale-vi';
 import { manualEn } from '../src/i18n/manual-en';
 import { manualVi } from '../src/i18n/manual-vi';
+import { qrEn } from '../src/i18n/qr-en';
+import { qrVi } from '../src/i18n/qr-vi';
 import { ordersEn } from '../src/i18n/orders-en';
 import { ordersVi } from '../src/i18n/orders-vi';
 import { KNOWN, cashierError } from '../src/model/sale/errors';
@@ -15,8 +17,8 @@ import { minus, quickCash, readMoney, readQty, showMoney, sum } from '../src/mod
 import { commandOf } from '../src/model/sale/shortcut';
 import { balanceOf, cashParts, initialSplit, remaining, setAmount, splitIssue, splitParts, toggleRow, type SplitRow } from '../src/model/sale/split';
 
-const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi };
-const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn };
+const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi };
+const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn };
 const vi = { locale: 'vi' };
 const VND = '430000';
 
@@ -60,7 +62,7 @@ describe('P3-2 chia tiền', () => {
     for (let run = 0; run < 300; run++) {
       const total = String(1 + rnd(5_000_000));
       let rows = initialSplit(total, 'CK');
-      for (let step = 0; step < 6; step++) rows = rnd(2) ? toggleRow(rows, rnd(3), total, 'CK') : setAmount(rows, rnd(3), String(rnd(6_000_000)), total, 'CK');
+      for (let step = 0; step < 6; step++) rows = rnd(2) ? toggleRow(rows, rnd(4), total, 'CK') : setAmount(rows, rnd(4), String(rnd(6_000_000)), total, 'CK');
       const parts = splitParts(rows, null);
       if (splitIssue(rows, total, null) === null) expect(sum(parts.map((p) => p.amount))).toBe(total);
       else expect(parts.length === 0 || parts.some((p) => p.amount === '0') || remaining(rows, total) !== '0').toBe(true);

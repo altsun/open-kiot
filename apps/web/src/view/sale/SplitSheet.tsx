@@ -56,7 +56,7 @@ function SplitForm({ total, s, balance, t, f }: { total: string; s: Sale; balanc
         {cash && given !== null && sign(minus(given, cash.amount)) >= 0 ? <p className="ks-change"><span>{t('change')}</span><b data-testid="change">{showMoney(minus(given, cash.amount), f)}</b></p> : null}
         <p className="ks-due"><span>{t('entered')}</span><b data-testid="entered">{showMoney(minus(total, left), f)}</b></p>
         <p className="ks-left-over" data-ok={sign(left) === 0 || undefined}>{sign(left) === 0 ? t('matched') : t(sign(left) > 0 ? 'short_by' : 'over', { amount: showMoney(abs(left), f) })}</p>
-        {rows.some((r) => r.active && r.method !== 'TM') ? <small>{t('received_note')}</small> : null}
+        {rows.some((r) => r.active && r.method !== 'TM' && r.method !== 'QR') ? <small>{t('received_note')}</small> : null}
       </form>
     </Sheet>
   );

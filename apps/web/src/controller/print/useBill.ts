@@ -7,9 +7,9 @@ import { buildBill, type BillModel } from '../../model/print/bill';
 import type { Identity, Receipt } from '../../model/sale/api';
 import { printBill } from './print-bill';
 
-/** Tên thu ngân chỉ ghi khi chắc chắn: đơn do chính người đang đăng nhập lập (máy chủ mới trả mã người, chưa trả tên). */
-export const cashierOf = (o: Partial<Pick<OrderDetail, 'created_by'>>, who: Identity | null): string | undefined =>
-  (who && (o.created_by === undefined || o.created_by === `user:${who.userId}`) ? who.userName : undefined);
+/** Tên người lập đơn do máy chủ lưu; chưa đọc lại được đơn vừa chốt thì là người đang đăng nhập. Đơn cũ không có tên thì bỏ trống. */
+export const cashierOf = (o: Partial<Pick<OrderDetail, 'created_by' | 'created_by_name'>>, who: Identity | null): string | undefined =>
+  o.created_by_name || (who && (o.created_by === undefined || o.created_by === `user:${who.userId}`) ? who.userName : undefined);
 
 export function useBill(api: OrdersApi, receipt: Receipt | null, who: Identity | null, counter: string | undefined) {
   const [got, setGot] = useState<{ id: string; detail: OrderDetail | null } | null>(null);

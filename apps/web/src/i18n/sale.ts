@@ -10,9 +10,11 @@ import { manualVi } from './manual-vi';
 import { manualEn } from './manual-en';
 import { ordersVi } from './orders-vi';
 import { ordersEn } from './orders-en';
+import { qrVi } from './qr-vi';
+import { qrEn } from './qr-en';
 
 export const SALE_NS = 'kiot-sale';
-const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn } } };
+const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn } } };
 
 /** Bộ dịch vùng kiot-sale; khoá không có ⇒ trả lại chính khoá (không kèm tên vùng). */
 export function saleT(locale: ShellLocale): ShellT {
