@@ -51,7 +51,16 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 
 ## Nguồn
 
-- `apps/api/src/bao-cao/nap.ts`
-- `apps/api/src/bao-cao/ban-hang.ts`
 - `packages/retail-kernel/src/bao-cao-ban.ts`
+- `apps/api/src/bao-cao/nap.ts`
 - `apps/api/src/bao-cao/thu-tien.ts`
+- `apps/api/src/bao-cao/ban-hang.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/reports/salesFacts.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/sales-report.ts`
+
+## Khác hệ cũ
+
+- OpenPOS trừ nợ trên phiếu theo số liệu lúc bán ở màn React và theo số còn lại ở màn PHP; Kiot theo màn PHP: Còn nợ đã trừ phần khách trả sau.
+- Báo cáo thu tiền của màn React chỉ có tiền thu lúc bán; Kiot thêm phiếu thu nợ vào ngày thu.
+- Đơn chờ tiền chuyển khoản chưa về không tính vào báo cáo.
+- Doanh số theo ngày hỏi thẳng một khoảng ngày thay vì từng tháng.
+- Chưa có cột Ngân hàng ở báo cáo thu tiền: Kiot chưa gắn tài khoản ngân hàng cho hình thức thu. Chưa có giá vốn.
