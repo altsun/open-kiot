@@ -103,7 +103,7 @@ test('đa hình thức: tiền mặt 230.000 (đưa 250.000) + chuyển khoản 
   await open(page, 'CHIA');
   await scan(page, HANG.sua.barcode);
   await expect(page.getByTestId('total')).toContainText('430.000');
-  await page.keyboard.press('F9');
+  await page.keyboard.press('F8');
   await dialog(page).getByLabel('Số tiền Tiền mặt').fill('230000');
   await expect(dialog(page).getByLabel('Số tiền Chuyển khoản', { exact: true })).toHaveValue(/200\.000/);
   await expect(dialog(page).getByText('Đã khớp')).toBeVisible();

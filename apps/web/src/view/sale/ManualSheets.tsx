@@ -5,9 +5,9 @@ import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
-import { defaultUnit, type FoundItem } from '../../model/sale/cart';
+import { decimalsOf, defaultUnit, type FoundItem } from '../../model/sale/cart';
 import { REASON_MAX, cleanReason } from '../../model/sale/manual';
-import { readQty, showQty, type Fmt } from '../../model/sale/money';
+import { readSaleQty, showQty, type Fmt } from '../../model/sale/money';
 import { cashierError } from '../../model/sale/errors';
 
 function ReasonField({ label, value, onChange, onEnter, autoFocus, t }: { label: string; value: string; onChange: (v: string) => void; onEnter?: () => void; autoFocus?: boolean; t: ShellT }) {
@@ -39,9 +39,9 @@ export function GiftSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const [unit, setUnit] = useState('');
   const [qtyText, setQtyText] = useState('1');
   const [reasonText, setReasonText] = useState('');
-  const qty = readQty(qtyText, f);
+  const decimals = item ? decimalsOf({ unit, units: item.units }) : 0, qty = readSaleQty(qtyText, decimals, f);
   const reason = cleanReason(reasonText);
-  const problem = !item ? t('gift_pick') : item.tax_code === null ? t('add_no_tax', { name: item.name }) : !qty ? t('gift_qty') : !reason ? t('gift_reason') : null;
+  const problem = !item ? t('gift_pick') : item.tax_code === null ? t('add_no_tax', { name: item.name }) : !qty ? t(decimals ? 'gift_qty_decimal' : 'gift_qty') : !reason ? t('gift_reason') : null;
   const find = () => { setError(null); s.findItems(q).then((r) => { if (r.length === 1) pick(r[0]!); else setFound(r); }, setError); };
   const pick = (it: FoundItem) => { setItem(it); setUnit(defaultUnit(it.units)); setFound(null); };
   const save = () => { if (!problem && item && qty && reason) s.addGift(item, { unit, qty, reason }); };
@@ -56,7 +56,7 @@ export function GiftSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
         {found ? <div className="ks-gift-found">{found.map((it) => <Btn key={it.item_id} size="sm" onClick={() => pick(it)}>{it.sku} · {it.name}</Btn>)}{found.length ? null : <small>{t('none_found')}</small>}</div> : null}
         {item ? <p><b>{item.sku}</b> · {item.name} · {t('stock')} {showQty(item.qty_available, f)}</p> : <small>{t('gift_pick')}</small>}
         {item ? <label>{t('unit')}<select value={unit} onChange={(e) => setUnit(e.target.value)}>{item.units.map((u) => <option key={u.unit}>{u.unit}</option>)}</select></label> : null}
-        <label>{t('gift_qty_label')}<input inputMode="numeric" value={qtyText} onChange={(e) => setQtyText(e.target.value)} /></label>
+        <label>{t('gift_qty_label')}<input inputMode={decimals ? 'decimal' : 'numeric'} value={qtyText} onChange={(e) => setQtyText(e.target.value)} /></label>
         <ReasonField label={t('gift_reason_label')} value={reasonText} onChange={setReasonText} t={t} />
       </div>
     </Sheet>
