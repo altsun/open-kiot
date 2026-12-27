@@ -66,6 +66,15 @@ test('kiểm đặc biệt lấy số mới, chỉ mã có phát sinh, tải dan
   await btn(page, 'Xem tất cả mã').click();
   await expect(line(page)).toHaveCount(4);
 
+  const tu = new Date(Date.parse(TODAY) - 2 * 86_400_000).toISOString().slice(0, 10); // ngày kiểm kê đầu
+  await page.getByLabel('Từ ngày').fill(tu.split('-').reverse().join('/'));
+  await page.keyboard.press('Tab');
+  const ky = await file(page, 'Kiểm đặc biệt');
+  expect([ky.name, ky.rows.slice(2).map((r) => [r[1], r[3]])]).toEqual([`kiem-dac-biet-${tu.replaceAll('-', '')}-${GON}.xls`, [['0KHO1', 'KKA'], ['0KHO1', 'KKB'], ['0KHO2', 'KKA'], ['0KHO3', 'KKA']]]);
+  await expect(khung).toContainText('3 mã có phát sinh');
+  await btn(page, 'Hôm nay').click();
+  await btn(page, 'Xem tất cả mã').click();
+
   await page.getByRole('checkbox', { name: 'Bánh kẹo' }).check();
   await btn(page, 'Kiểm đặc biệt').click();
   await expect(page.getByRole('status')).toHaveText('Không có mã nào để xuất. Kiểm tra lại kho và nhóm hàng đang chọn.');
