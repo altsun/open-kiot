@@ -48,7 +48,7 @@ const methodOut = z.object({ method: z.string(), amount: z.string() });
 const summaryOut = z.object({
   ca_id: z.string(), quay: z.string(), status: z.enum(['open', 'closed']), opened_at: z.string(), opened_by: z.string(), opened_by_name: z.string(), opening_cash: z.string(),
   order_count: z.number(), total: z.string(), by_payment: z.array(methodOut), cash_sales: z.string(), return_count: z.number(), cash_refunds: z.string(), expected_cash: z.string(),
-  debt_sales: z.string(), debt_order_count: z.number(),
+  debt_sales: z.string(), debt_order_count: z.number(), debt_collected: z.array(methodOut), cash_debt_collected: z.string(), // thu nợ: L2-TNO
   // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — việc dở của ca: đơn còn chờ tiền QR; còn việc dở thì chốt ca phải chọn chốt bất chấp và ghi lý do
   blockers: z.array(z.object({ kind: z.literal('awaiting_payment'), ref: z.string(), message: z.string() })),
 });
@@ -84,11 +84,13 @@ async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null)
     SELECT r.refund_method AS method, r.total::text AS amount FROM kiot_return r
      WHERE r.tenant_id = ${tenantId}::bigint AND r.quay_id = ${c.quay_id}::bigint AND r.created_at >= ${c.opened_at}
        AND (${until}::timestamptz IS NULL OR r.created_at <= ${until}::timestamptz) ORDER BY r.id`.execute(tx)).rows;
-  const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ ref: s.sale_no, status: s.sale_status, total: s.total, debt: s.debt, payments: s.payments })), refunds });
+  const collections = (await sql<{ method: string; amount: string }>`SELECT method_code AS method, amount::text FROM kiot_debt_receipt d
+     WHERE d.tenant_id = ${tenantId}::bigint AND d.quay_id = ${c.quay_id}::bigint AND d.created_at >= ${c.opened_at} AND (${until}::timestamptz IS NULL OR d.created_at <= ${until}::timestamptz)`.execute(tx)).rows;
+  const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ ref: s.sale_no, status: s.sale_status, total: s.total, debt: s.debt, payments: s.payments })), refunds, collections });
   return {
     ca_id: c.id, quay: c.quay, status: c.status, opened_at: c.opened_at.toISOString(), opened_by: c.opened_by, opened_by_name: c.opened_by_name, opening_cash: money(c.opening_cash),
     order_count: n.orderCount, total: n.total, by_payment: n.byPayment, cash_sales: n.cashSales, return_count: n.returnCount, cash_refunds: n.cashRefunds, expected_cash: n.expectedCash,
-    debt_sales: n.debtSales, debt_order_count: n.debtOrderCount, blockers: n.blockers,
+    debt_sales: n.debtSales, debt_order_count: n.debtOrderCount, debt_collected: n.debtCollected, cash_debt_collected: n.cashDebtCollected, blockers: n.blockers,
   };
 }
 
