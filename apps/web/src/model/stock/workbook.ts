@@ -1,6 +1,8 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-12-27 05:17 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-KE — MODEL đọc bảng tính người dùng chọn thành các dòng chữ: .xlsx (ZIP + XML), .csv, và .xls dạng HTML mà Kiot xuất ra. Không thêm thư viện; tệp .xls nhị phân đời cũ thì báo để lưu lại.
+// [2026-12-27 05:17 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-KE — MODEL đọc bảng tính người dùng chọn thành các dòng chữ: .xlsx (ZIP + XML), .xls (xls.ts, hoặc dạng HTML mà Kiot xuất ra), .csv. Không thêm thư viện.
+import { readXls } from './xls';
+
 export class BookError extends Error { constructor(readonly code: 'xls_old' | 'broken' | 'empty') { super(code); } }
 
 const NAMED: Record<string, string> = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'", nbsp: ' ' };
@@ -71,7 +73,12 @@ const html = (s: string) => [...s.matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)].map
 /** Bảng của trang tính đầu tiên; ô trống là chuỗi rỗng. */
 export async function readBook(b: Uint8Array): Promise<string[][]> {
   if (b.length === 0) throw new BookError('empty');
-  if (b[0] === 0xd0 && b[1] === 0xcf) throw new BookError('xls_old');
+  if (b[0] === 0xd0 && b[1] === 0xcf) {
+    let rows: string[][] | null;
+    try { rows = readXls(b); } catch { throw new BookError('broken'); }
+    if (!rows) throw new BookError('xls_old');
+    return rows;
+  }
   if (b[0] === 0x50 && b[1] === 0x4b) {
     try { return await xlsx(b); } catch (e) { throw e instanceof BookError ? e : new BookError('broken'); }
   }

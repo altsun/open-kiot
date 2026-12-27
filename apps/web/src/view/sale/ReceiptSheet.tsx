@@ -10,9 +10,9 @@ import { showMoney, sign, type Fmt } from '../../model/sale/money';
 import { voucherDay, voucherValue, withoutBrand } from '../../model/sale/vouchers';
 import { BillPreview } from '../print/BillPreview';
 
-export interface ReceiptProps { receipt: Receipt; sends: number; bill: BillModel[] | null; print: () => void; /** Trạng thái hoá đơn điện tử; không có `open` thì không có nút. */ vat?: { state: string; open?: () => void }; onNext: () => void; t: ShellT; f: Fmt }
+export interface ReceiptProps { receipt: Receipt; sends: number; bill: BillModel[] | null; print: () => void; /** Trạng thái hoá đơn điện tử; không có `open` thì không có nút. */ vat?: { state: string; open?: () => void }; /** Việc còn phải làm với đơn này. */ warn?: string; onNext: () => void; t: ShellT; f: Fmt }
 
-export function ReceiptSheet({ receipt: r, sends, bill, print, vat, onNext, t, f }: ReceiptProps) {
+export function ReceiptSheet({ receipt: r, sends, bill, print, vat, warn, onNext, t, f }: ReceiptProps) {
   // Phím P = in bill, chỉ khi hộp kết quả đang mở
   const onP = useRef(print);
   onP.current = print;
@@ -41,6 +41,7 @@ export function ReceiptSheet({ receipt: r, sends, bill, print, vat, onNext, t, f
         {r.z_code ? row(t('bz_title'), t('bz_lines', { code: r.z_code, n: r.lines.filter((l) => l.bill_z).length })) : null}
         {r.vouchers?.issued.map((v) => row(t('vc_next', { name: v.name }), `${v.code} · ${voucherValue(v, t, f)}${v.expires_on ? ` · ${t('vc_until', { date: voucherDay(v.expires_on) })}` : ''}`, 'receipt-issued'))}
         {vat ? row(t('ot_send'), vat.state, 'receipt-einvoice') : null}
+        {warn ? <p role="alert" className="ks-problem">{warn}</p> : null}
         {r.gift_tax_warnings?.length ? <p role="alert" className="ks-problem">{t('bz_gift_tax', { items: r.gift_tax_warnings.map((g) => `${g.sku} (${g.name})`).join(', ') })}</p> : null}
         {bill ? bill.map((b) => <BillPreview key={b.title} bill={b} />) : <small role="status">{t('bill_wait')}</small>}
         {sends > 1 ? <small>{t('done_resent', { n: sends })}</small> : null}

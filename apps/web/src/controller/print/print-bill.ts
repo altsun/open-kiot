@@ -26,6 +26,5 @@ export function printBill(model: BillModel | BillModel[]): void {
   const cleanup = () => { if (!frame.isConnected) return; frame.remove(); if (back instanceof HTMLElement && back.isConnected) back.focus(); };
   win.addEventListener('afterprint', cleanup, { once: true });
   setTimeout(cleanup, CLEANUP_MS); // trình duyệt không báo khi người dùng huỷ hộp in
-  win.focus();
-  win.print();
+  try { win.focus(); win.print(); } catch (e) { cleanup(); throw e; }
 }

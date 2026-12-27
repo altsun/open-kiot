@@ -23,5 +23,5 @@ export const extrasEn: Record<keyof typeof extrasVi, string> = {
   send_unsure: 'No answer from the server yet. Press Send again: it is never recorded twice.', send_again: 'Send again',
   send_expired: 'The last attempt has no known result and is too old to send again. Check the list before recording a new one.',
   focus_on: 'Full view', focus_off: 'Exit full view', focus_hint: 'Full view: hide the top bar and keep the payment area',
-  ot_vat: 'VAT invoice', ot_send: 'E-invoice', ot_retry: 'Send invoice again', ot_cqt: 'Send to tax office again · {no}', ot_done: 'Reported · {no}',
+  ot_vat: 'VAT invoice', ot_tech_fail: 'Order {no}: the invoice was not issued because of a technical error. Send it again from Tax invoices or Orders.', ot_send: 'E-invoice', ot_retry: 'Send invoice again', ot_cqt: 'Send to tax office again · {no}', ot_done: 'Reported · {no}',
 };

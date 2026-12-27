@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { btn, file, kho } from './kho-mau';
 import { client, dialog } from './mau';
+import { XLS_EXCEL95, XLS_KE } from '../test/xls-mau';
 import { xlsxOf } from '../test/xlsx-mau';
 
 const ke = (p: Page, ten: string) => p.getByRole('region', { name: ten, exact: true });
@@ -97,12 +98,12 @@ test('kéo thả: đổi chỗ kệ, chèn mã trước một mã, sang kệ kh�
   await expect(khu.locator('tbody')).toHaveCount(0);
 });
 
-test('Excel: tệp mẫu có đủ mã; nhập .xlsx và .csv, bỏ mã trùng, giữ mã chưa có hàng; tệp sai thì báo và không đổi gì', async ({ page }) => {
+test('Excel: tệp mẫu có đủ mã; nhập .xlsx, .xls và .csv, bỏ mã trùng, giữ mã chưa có hàng; tệp sai thì báo và không đổi gì', async ({ page }) => {
   await vao(page);
   const mau = await file(page, 'Tải tệp mẫu Excel');
   expect([mau.name, mau.rows]).toEqual(['sap-xep-ke-kiem-kho.xls', [['Mã hàng', 'Tên hàng', 'Kệ'], ['0KE2', 'Món 0KE2', 'Dãy A'], ['0KE4', 'Món 0KE4', 'Dãy A'], ['0KE1', 'Món 0KE1', 'Dãy B'], ['0KE3', 'Món 0KE3', 'Đồ chơi']]]);
   const truoc = await ma(page);
-  for (const [ten, b, bao] of [['anh.xlsx', new Uint8Array([0x89, 0x50, 0, 1]), 'Không đọc được tệp.'], ['cu.xls', new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]), 'Tệp .xls đời cũ chưa đọc được.'], ['thieu.csv', 'Tên,Kệ\na,b', 'Không thấy cột "Mã hàng"'], ['trong.csv', 'Mã hàng\n', 'Tệp không có mã hàng nào.']] as const) {
+  for (const [ten, b, bao] of [['anh.xlsx', new Uint8Array([0x89, 0x50, 0, 1]), 'Không đọc được tệp.'], ['cu.xls', XLS_EXCEL95, 'Tệp .xls này quá cũ hoặc có mật khẩu'], ['thieu.csv', 'Tên,Kệ\na,b', 'Không thấy cột "Mã hàng"'], ['trong.csv', 'Mã hàng\n', 'Tệp không có mã hàng nào.']] as const) {
     await nhap(page, ten, b);
     await expect(page.getByRole('alert')).toContainText(bao);
   }
@@ -112,6 +113,10 @@ test('Excel: tệp mẫu có đủ mã; nhập .xlsx và .csv, bỏ mã trùng, 
   await expect(page.getByRole('status')).toContainText('Đã nhập 3 mã vào 2 kệ. Bỏ 1 dòng trùng mã. 1 mã chi nhánh chưa có hàng');
   expect(await ma(page)).toEqual(['Cửa vào 0KE3 LAKE9', 'Trong cùng 0KE1', '(chưa xếp)']);
   await expect(page.locator('tr', { hasText: 'LAKE9' })).toContainText('Hàng sắp về — (chi nhánh chưa có hàng mã này)');
+  await nhap(page, 'ke.xls', XLS_KE);
+  await dongY(page, 'Thay');
+  await expect(page.getByRole('status')).toContainText('Đã nhập 3 mã vào 2 kệ.');
+  expect(await ma(page)).toEqual(['Cửa vào 0KE2 0KE4', 'Trong cùng 0KE1', '(chưa xếp)']);
   await nhap(page, 'ke.csv', 'Mã hàng;Tên hàng\n0KE4;x\n0KE2;y');
   await dongY(page, 'Thay');
   await expect(page.getByRole('status')).toContainText('Đã nhập 2 mã vào 1 kệ.');
