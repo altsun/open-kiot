@@ -13,4 +13,8 @@ export const promoEn: Record<keyof typeof promoVi, string> = {
   promo_filter: 'Filter promotions', promo_filter_ph: 'Filter by item code or name...', promo_pick: 'Pick', promo_pick_of: 'Choose {name}, {item}', promo_kind: 'Type', promo_qty: 'Gift qty', promo_one_of: 'pick one of the group',
   promo_nothing: 'No promotion to confirm.', promo_no_match: 'No line matches "{text}".', promo_pending: 'Choose every gift (one per "pick one" group) before payment.',
   'err.PROMO_CHANGED': 'The promotions have just changed', 'err.PROMO_CHANGED.hint': 'The order was not created. Everything was recalculated: check the promotions and the total, then pay again.',
+  need_title: 'The promotion requires customer details', need_of: '{name} needs {fields}', need_f_phone: 'Phone', need_f_name: 'Name', need_f_address: 'Address', need_f_tax_code: 'Tax code', need_f_email: 'Email', need_f_birthday: 'Birthday',
+  need_pick: 'Choose customer (F4)', need_pick_hint: 'Choose the customer, then pay again.', need_edit: 'Add customer details', need_edit_hint: 'Complete this customer, then pay again.', need_add: 'Add customer details', need_add_hint: 'Complete this customer, then pay again.',
+  need_other: 'Choose another customer', need_other_hint: 'This customer cannot be completed at the counter: choose another one or deselect the promotion.', need_off: 'The customer of this bill cannot be changed: deselect the promotion to sell at the normal price.',
+  'err.PROMO_NEED_CUSTOMER': 'The promotion needs more customer details', 'err.PROMO_NEED_CUSTOMER.hint': 'The order was not created. Complete the customer or deselect the promotion, then pay again.',
 };

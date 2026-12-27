@@ -304,3 +304,4 @@
 /* L1-IN-BILL: bill chưa in được, nổi trên mọi hộp để bấm in lại ngay */
 .ks-unprinted { position: fixed; left: 50%; bottom: var(--space-4); z-index: 1000; translate: -50% 0; max-width: calc(100vw - 16px); padding: var(--space-2) var(--space-3); border: 1px solid var(--destructive); border-radius: var(--radius-sm); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); }
 .ks-unprinted p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-1) 0; }
+.ks-form > label > .ks-need { margin-left: var(--space-2); color: var(--destructive); font-size: var(--fs-xs); font-style: normal; font-weight: 400; }
