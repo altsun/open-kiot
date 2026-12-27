@@ -8,7 +8,7 @@ import { num, type Cell } from '../stock/sheet';
 import type { Got } from './api';
 
 export interface Words { t: ShellT; f: Fmt }
-export interface Col<R> { /** Khoá chữ tiêu đề: bc_<k>. */ k: string; get: (r: R, w: Words) => string; kind?: 'money' | 'qty' | 'percent'; /** Tên tổng máy chủ trả; có thì cột được cộng. */ sum?: string }
+export interface Col<R> { /** Khoá chữ tiêu đề: rp_<k>. */ k: string; get: (r: R, w: Words) => string; kind?: 'money' | 'qty' | 'percent'; /** Tên tổng máy chủ trả; có thì cột được cộng. */ sum?: string }
 
 /** Xuất Excel tối đa từng này dòng; nhiều hơn thì báo thu hẹp khoảng ngày, không xuất thiếu. */
 export const EXPORT_MAX = 20_000;
@@ -30,9 +30,9 @@ export function footOf<R>(c: Col<R>, rows: readonly R[], sums: Got<R>['sums'] | 
 export function gridSheet<R>(cols: readonly Col<R>[], rows: readonly R[], unit: string, w: Words): Cell[][] {
   const cell = (c: Col<R>, v: string): Cell => (c.kind === 'percent' ? percent(v, w.f) : c.kind ? num(v) : v);
   return [
-    [w.t('st_no'), ...cols.map((c) => w.t(`bc_${c.k}`))],
+    [w.t('st_no'), ...cols.map((c) => w.t(`rp_${c.k}`))],
     ...rows.map((r, i) => [num(String(i + 1)), ...cols.map((c) => cell(c, c.get(r, w)))]),
-    ['', ...cols.map((c, i): Cell => { const v = footOf(c, rows, null, w); return v !== null ? cell(c, v) : i === 0 ? w.t('bc_total_rows', { n: rows.length, unit: w.t(unit) }) : ''; })],
+    ['', ...cols.map((c, i): Cell => { const v = footOf(c, rows, null, w); return v !== null ? cell(c, v) : i === 0 ? w.t('rp_total_rows', { n: rows.length, unit: w.t(unit) }) : ''; })],
   ];
 }
 

@@ -27,10 +27,10 @@ import './report.css';
 
 /** Mỗi mục của cột Báo cáo: thêm báo cáo thì thêm một dòng vào đúng cột. */
 const MENU: readonly (readonly [string, readonly (readonly [string, string])[]])[] = [
-  ['bc_menu_stock', [[stockHash('ton'), 'st_tab_ton'], [stockHash('so'), 'st_tab_so'], [stockHash('the'), 'st_tab_the'], [STOCK_MOVE_HASH, 'ck_title']]],
-  ['bc_menu_sales', REPORTS.map((x) => [reportHash(x), `bc_tab_${x}`] as const)],
-  ['bc_menu_customers', [[CUSTOMERS_HASH, 'customer_label']]],
-  ['bc_menu_tax', [[EINVOICES_HASH, 'einvoices']]],
+  ['rp_menu_stock', [[stockHash('ton'), 'st_tab_ton'], [stockHash('so'), 'st_tab_so'], [stockHash('the'), 'st_tab_the'], [STOCK_MOVE_HASH, 'ck_title']]],
+  ['rp_menu_sales', REPORTS.map((x) => [reportHash(x), `rp_tab_${x}`] as const)],
+  ['rp_menu_customers', [[CUSTOMERS_HASH, 'customer_label']]],
+  ['rp_menu_tax', [[EINVOICES_HASH, 'einvoices']]],
 ];
 const startOf = (id: ReportId): ReportRange => quickRange(id === 'ngay' ? 'this_month' : 'today', vnToday());
 interface TabProps { v: ReportsView; x: ReportQuery; set: (p: Partial<ReportQuery>) => void; w: Words }
@@ -44,7 +44,7 @@ export function ReportsPage({ call, identity, hash, onSignedOut }: CounterPagePr
       {() => (
         <main className="ks-orders st">
           <FilterKitStyles />
-          <nav className="bc-menu" aria-label={t('bc_menu')}>{MENU.map(([title, items]) => <div key={title} role="group" aria-label={t(title)}><b>{t(title)}</b>{items.map(([href, label]) => <a key={href} href={href} aria-current={href === reportHash(id) ? 'page' : undefined}>{t(label)}</a>)}</div>)}</nav>
+          <nav className="bc-menu" aria-label={t('rp_menu')}>{MENU.map(([title, items]) => <div key={title} role="group" aria-label={t(title)}><b>{t(title)}</b>{items.map(([href, label]) => <a key={href} href={href} aria-current={href === reportHash(id) ? 'page' : undefined}>{t(label)}</a>)}</div>)}</nav>
           {id === 'phieu' ? <Docs key={id} {...p} /> : id === 'thu' ? <Collections key={id} {...p} /> : id === 'nhom' ? <Groups key={id} {...p} /> : id === 'ngay' ? <Days key={id} {...p} /> : <Lines key="dong" {...p} />}
         </main>
       )}
@@ -57,45 +57,45 @@ interface FrameProps<R> extends TabProps { id: ReportId; r: Report<R>; file: str
 function Frame<R>({ id, r, file, unit, cols, keyOf, order, filters, above, side, v, x, set, w }: FrameProps<R>) {
   const { t, f } = w, [typed, setTyped] = useState<Filters>({}), got: Got<R> | null = r.data;
   if (r.mustPick) return <BranchPick v={v} t={t} />;
-  const said = r.problem ? t(`bc_${r.problem.code}`, r.problem.code === 'RANGE_TOO_LONG' ? { days: r.problem.days, max: REPORT_MAX_DAYS } : undefined) : null;
-  const body = said ? <p className="ks-warn" role="alert">{said}</p> : !got ? <Waiting error={r.error} title="bc_load_failed" retry={r.again} t={t} f={f} /> : (
+  const said = r.problem ? t(`rp_${r.problem.code}`, r.problem.code === 'RANGE_TOO_LONG' ? { days: r.problem.days, max: REPORT_MAX_DAYS } : undefined) : null;
+  const body = said ? <p className="ks-warn" role="alert">{said}</p> : !got ? <Waiting error={r.error} title="rp_load_failed" retry={r.again} t={t} f={f} /> : (
     <>
       <Stale error={r.error} t={t} f={f} />{above}
-      <ReportGrid title={t(`bc_tab_${id}`)} got={got} cols={cols} unit={unit} filters={typed} setFilters={setTyped} keyOf={keyOf} open={order ? (y) => { const s = order(y); return s ? () => { location.hash = orderHash(s); } : null; } : undefined} w={w} />
+      <ReportGrid title={t(`rp_tab_${id}`)} got={got} cols={cols} unit={unit} filters={typed} setFilters={setTyped} keyOf={keyOf} open={order ? (y) => { const s = order(y); return s ? () => { location.hash = orderHash(s); } : null; } : undefined} w={w} />
       <Pager got={got} busy={r.busy} go={(page) => set({ page })} w={w} />
     </>
   );
   return (
     <>
       <div className="ks-filters">
-        <BranchSelect v={v} t={t} />{v.branches.length < 2 && got ? <span title={t('bc_branch_hint')}>{t('fund_branch')}: <b data-testid="bc-branch">{got.branch || t('fund_branch_none')}</b></span> : null}
+        <BranchSelect v={v} t={t} />{v.branches.length < 2 && got ? <span title={t('rp_branch_hint')}>{t('fund_branch')}: <b data-testid="bc-branch">{got.branch || t('fund_branch_none')}</b></span> : null}
         <RangePick value={x} onChange={(y) => set({ ...y, method: '' })} quick={id === 'ngay'} w={w} />{filters}<span className="ks-gap" />
         <Btn disabled={r.busy || r.problem !== null} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
-        <Btn disabled={!got || r.saving} onClick={() => void r.save(`${file}-${x.from}-${x.to}`, cols, typed, unit, w, saveFile)}>{t(r.saving ? 'bc_saving' : 'fund_excel')}</Btn>
+        <Btn disabled={!got || r.saving} onClick={() => void r.save(`${file}-${x.from}-${x.to}`, cols, typed, unit, w, saveFile)}>{t(r.saving ? 'rp_saving' : 'fund_excel')}</Btn>
       </div>
-      {r.note ? <p className={r.note.text === 'bc_nothing' ? 'st-note' : 'ks-warn'} role={r.note.text === 'bc_nothing' ? 'status' : 'alert'}>{t(r.note.text, 'total' in r.note ? { total: show('qty', String(r.note.total), f), max: show('qty', String(EXPORT_MAX), f) } : undefined)}</p> : null}
+      {r.note ? <p className={r.note.text === 'rp_nothing' ? 'st-note' : 'ks-warn'} role={r.note.text === 'rp_nothing' ? 'status' : 'alert'}>{t(r.note.text, 'total' in r.note ? { total: show('qty', String(r.note.total), f), max: show('qty', String(EXPORT_MAX), f) } : undefined)}</p> : null}
       {side ? <div className="st-split">{side}<div className="bc-main">{body}</div></div> : body}
     </>
   );
 }
 function Lines(p: TabProps) {
   const r = useReport(p.v, 'dong', p.x, p.v.api.dong);
-  return <Frame {...p} id="dong" r={r} file="bao-cao-ban-hang" unit="bc_u_lines" cols={lineCols(p.x.kind)} keyOf={(y) => y.key} order={(y) => y.sale_id} filters={<><KindPick value={p.x.kind} onChange={(kind) => p.set({ kind })} w={p.w} /><SearchBox value={p.x.q} onChange={(q) => p.set({ q })} hint="bc_search_lines" w={p.w} /></>} />;
+  return <Frame {...p} id="dong" r={r} file="bao-cao-ban-hang" unit="rp_u_lines" cols={lineCols(p.x.kind)} keyOf={(y) => y.key} order={(y) => y.sale_id} filters={<><KindPick value={p.x.kind} onChange={(kind) => p.set({ kind })} w={p.w} /><SearchBox value={p.x.q} onChange={(q) => p.set({ q })} hint="rp_search_lines" w={p.w} /></>} />;
 }
 function Docs(p: TabProps) {
   const r = useReport(p.v, 'phieu', p.x, p.v.api.phieu);
-  return <Frame {...p} id="phieu" r={r} file="tong-hop-ban-hang" unit="bc_u_docs" cols={DOC_COLS} keyOf={(y) => y.key} order={(y) => y.sale_id} filters={<><KindPick value={p.x.kind} onChange={(kind) => p.set({ kind })} w={p.w} /><SearchBox value={p.x.q} onChange={(q) => p.set({ q })} hint="bc_search_docs" w={p.w} /></>} />;
+  return <Frame {...p} id="phieu" r={r} file="tong-hop-ban-hang" unit="rp_u_docs" cols={DOC_COLS} keyOf={(y) => y.key} order={(y) => y.sale_id} filters={<><KindPick value={p.x.kind} onChange={(kind) => p.set({ kind })} w={p.w} /><SearchBox value={p.x.q} onChange={(q) => p.set({ q })} hint="rp_search_docs" w={p.w} /></>} />;
 }
 function Collections(p: TabProps) {
   const r = useReport(p.v, 'thu', p.x, p.v.api.thu);
-  return <Frame {...p} id="thu" r={r} file="bao-cao-thu-tien-ban-hang" unit="bc_u_collects" cols={collectCols(r.data?.branch ?? '')} keyOf={(y) => y.key} order={(y) => y.sale_id} above={<MethodPick all={r.data?.methods ?? []} value={p.x.method} onChange={(method) => p.set({ method })} w={p.w} />} />;
+  return <Frame {...p} id="thu" r={r} file="bao-cao-thu-tien-ban-hang" unit="rp_u_collects" cols={collectCols(r.data?.branch ?? '')} keyOf={(y) => y.key} order={(y) => y.sale_id} above={<MethodPick all={r.data?.methods ?? []} value={p.x.method} onChange={(method) => p.set({ method })} w={p.w} />} />;
 }
 function Groups(p: TabProps) {
   const r = useReport(p.v, 'nhom', p.x, p.v.api.nhom), [d, setD] = useState<Display>('all'), { t } = p.w;
-  return <Frame {...p} id="nhom" r={r} file="bao-cao-ban-hang-theo-danh-muc" unit="bc_u_items" cols={groupCols(d)} keyOf={(y) => y.sku} side={<GroupTree all={r.groups} value={p.x.groups} onChange={(groups) => p.set({ groups })} w={p.w} />}
-    filters={<label className="bz-field">{t('bc_display')}<select value={d} onChange={(e) => setD(e.target.value as Display)}>{DISPLAYS.map((k) => <option key={k} value={k}>{t(`bc_display_${k}`)}</option>)}</select></label>} />;
+  return <Frame {...p} id="nhom" r={r} file="bao-cao-ban-hang-theo-danh-muc" unit="rp_u_items" cols={groupCols(d)} keyOf={(y) => y.sku} side={<GroupTree all={r.groups} value={p.x.groups} onChange={(groups) => p.set({ groups })} w={p.w} />}
+    filters={<label className="bz-field">{t('rp_display')}<select value={d} onChange={(e) => setD(e.target.value as Display)}>{DISPLAYS.map((k) => <option key={k} value={k}>{t(`rp_display_${k}`)}</option>)}</select></label>} />;
 }
 function Days(p: TabProps) {
   const r = useReport(p.v, 'ngay', p.x, p.v.api.ngay);
-  return <Frame {...p} id="ngay" r={r} file="bao-cao-doanh-so-theo-ngay" unit="bc_u_days" cols={DAY_COLS} keyOf={(y) => y.date} side={<GroupTree all={r.groups} value={p.x.groups} onChange={(groups) => p.set({ groups })} w={p.w} />} />;
+  return <Frame {...p} id="ngay" r={r} file="bao-cao-doanh-so-theo-ngay" unit="rp_u_days" cols={DAY_COLS} keyOf={(y) => y.date} side={<GroupTree all={r.groups} value={p.x.groups} onChange={(groups) => p.set({ groups })} w={p.w} />} />;
 }
