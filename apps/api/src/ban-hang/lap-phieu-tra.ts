@@ -19,6 +19,7 @@ import { lockStock } from './ghi.js';
 import { assertCounterStaff, loadQuay, type Tx } from './nap.js';
 import { revokeForReturn } from '../voucher/tren-don.js';
 import { loadLines, loadSale, returnDays, type SaleRow } from './tra-hang-nap.js';
+import { nextReturnNo } from '../ma-phieu/cap-so.js';
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 const notReturnable = (s: SaleRow) => {
@@ -65,7 +66,7 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
   const businessDate = today();
   const key = ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)));
   const docRef = returnDocRef(key);
-  const returnNo = await ctx.documents.nextNumber('TH', { date: businessDate });
+  const returnNo = await nextReturnNo(ctx, quay, businessDate); // P5-MP — kiểu mã theo chi nhánh
   const ins = await sql<{ id: string; collection_id: string | null }>`
     INSERT INTO kiot_return (tenant_id, doc_ref, return_no, sale_id, quay_id, business_date, reason, note, refund_method, before_tax, tax, total, late,
                              approved_by, approval_note, created_by, created_by_name)

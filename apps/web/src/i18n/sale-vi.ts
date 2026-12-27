@@ -40,6 +40,8 @@ export const saleVi = {
   'err.PRICE_CHANGED': 'Giá vừa đổi, tổng mới là {total}', 'err.PRICE_CHANGED.hint': 'Báo lại khách rồi thanh toán.',
   'err.STOCK_INSUFFICIENT': 'Không đủ tồn: {items}', 'err.STOCK_INSUFFICIENT.hint': 'Giảm số lượng hoặc bỏ dòng rồi thanh toán lại.',
   'err.SHIFT_REQUIRED': 'Chưa mở ca bán hàng ở quầy {quay}', 'err.SHIFT_REQUIRED.hint': 'Mở ca rồi thanh toán lại; giỏ vẫn giữ.',
+  'err.BELOW_MIN_TOTAL': 'Tổng thanh toán phải từ {min}đ trở lên', 'err.BELOW_MIN_TOTAL.hint': 'Đơn chỉ có hàng tặng thì thêm một món có tiền rồi thanh toán lại. Giỏ vẫn giữ.',
+  'err.SALE_WINDOW_CLOSED': 'Ngoài giờ bán hàng. Cửa hàng bán từ {open} đến {close}', 'err.SALE_WINDOW_CLOSED.hint': 'Giỏ vẫn giữ. Cần bán ngoài giờ thì nhờ quản trị đổi ở Thiết lập › Khung giờ bán.',
   'err.CUTOVER_NO_SELL': 'Quầy {quay} chưa được bán trên Kiot', 'err.CUTOVER_NO_SELL.hint': 'Bán bằng Open POS, hoặc nhờ quản lý chuyển trạng thái quầy.',
   'err.QUAY_NOT_ASSIGNED': 'Bạn không được đứng quầy này', 'err.QUAY_NOT_ASSIGNED.hint': 'Chọn quầy khác hoặc nhờ quản lý gán bạn vào quầy.',
   'err.QUAY_OFF': 'Quầy đang tắt bán', 'err.QUAY_OFF.hint': 'Nhờ quản lý bật bán cho quầy.',
