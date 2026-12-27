@@ -225,6 +225,24 @@
       "label": "Nhận trả / đổi hàng, hoàn tiền",
       "risk": "high",
       "module": "kiot"
+    },
+    {
+      "key": "kiot:xuat-dc-huy",
+      "label": "Huỷ phiếu xuất điều chỉnh, cộng lại tồn",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:xuat-dc-lap",
+      "label": "Lập phiếu xuất điều chỉnh, trừ tồn kho của chi nhánh",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:xuat-dc-xem",
+      "label": "Xem phiếu xuất điều chỉnh",
+      "risk": "low",
+      "module": "kiot"
     }
   ],
   "roles": [
@@ -262,7 +280,10 @@
         "kiot:ton-max-lap",
         "kiot:ton-max-xem",
         "kiot:tra-hang-duyet",
-        "kiot:tra-hang-lap"
+        "kiot:tra-hang-lap",
+        "kiot:xuat-dc-huy",
+        "kiot:xuat-dc-lap",
+        "kiot:xuat-dc-xem"
       ]
     },
     {
@@ -284,7 +305,9 @@
         "kiot:quy-xem",
         "kiot:ton-kho-xem",
         "kiot:ton-max-lap",
-        "kiot:ton-max-xem"
+        "kiot:ton-max-xem",
+        "kiot:xuat-dc-lap",
+        "kiot:xuat-dc-xem"
       ]
     }
   ],

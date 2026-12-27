@@ -95,6 +95,12 @@
     "kiot.transfer-request.update",
     "kiot.transfer-request.cancel",
     "kiot.transfer-request.approve",
-    "kiot.transfer-request.reject"
+    "kiot.transfer-request.reject",
+    "kiot.stock-issue.options",
+    "kiot.stock-issue.items",
+    "kiot.stock-issue.list",
+    "kiot.stock-issue.get",
+    "kiot.stock-issue.create",
+    "kiot.stock-issue.cancel"
   ]
 }
