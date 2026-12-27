@@ -120,6 +120,15 @@ describe('kiot.sale.list / kiot.sale.get', () => {
     expect(seen).toEqual(ids);
   });
 
+  it('số thứ tự đơn sang thêm một chữ số (999 → 1000) vẫn xếp mới trước, lật trang không sót', async () => {
+    const n = Date.now() % 1e9, ids = [9e11 + n, 1e12 + n]; // chữ "9…" > "1…" nhưng số thì ngược lại
+    for (const id of ids) await superSql(`INSERT INTO kiot_sale (id, tenant_id, doc_ref, sale_no, quay_id, business_date, payment_status, before_tax, tax, total, created_by)
+      SELECT $1::bigint, $2, 'kiot.sale:' || lpad($1::bigint::text, 26, '0'), 'LT' || $1::bigint, id, '2020-02-02', 'paid', 0, 0, 0, 'test' FROM kiot_quay WHERE tenant_id = $2 AND code = $3`, [id, A, Q1]);
+    const p1 = (await get(`${BAN}?quay=${Q1}&from=2020-02-02&to=2020-02-02&limit=1`, K.tn1)).json().data;
+    const p2 = (await get(`${BAN}?quay=${Q1}&from=2020-02-02&to=2020-02-02&limit=1&cursor=${p1.next_cursor}`, K.tn1)).json().data;
+    expect([...p1.items, ...p2.items].map((s) => s.sale_no)).toEqual([`LT${ids[1]}`, `LT${ids[0]}`]);
+  });
+
   it('tìm theo tên khách, theo quầy, theo ngày; khoảng ngày ngược ⇒ 400 RANGE_INVALID', async () => {
     const s = await sell(K.tn2, Q2, { partner_code: 'KH01', partner_name: 'Chị Hoa' });
     const r = await get(`${BAN}?quay=${Q2}&q=${encodeURIComponent('hoa')}`, K.tn2);
@@ -136,9 +145,9 @@ describe('kiot.sale.list / kiot.sale.get', () => {
     const s = await sell(K.tn1, Q1, { payments: [{ method: 'TM', amount: '230000', tendered: '250000' }, { method: 'QR', amount: '200000' }], partner_code: 'KH02', partner_name: 'Anh Ba' });
     const r = await get(`${BAN}/${s.sale_id}`, K.tn1);
     expect(r.statusCode, r.body).toBe(200);
-    const { partner_code, partner_name, created_by, created_at, moves, ...receipt } = r.json().data;
+    const { partner_code, partner_name, partner_phone, created_by, created_at, moves, ...receipt } = r.json().data;
     expect(receipt).toEqual(s);
-    expect({ partner_code, partner_name, created_by }).toEqual({ partner_code: 'KH02', partner_name: 'Anh Ba', created_by: `user:${K.tn1}` });
+    expect({ partner_code, partner_name, partner_phone, created_by }).toEqual({ partner_code: 'KH02', partner_name: 'Anh Ba', partner_phone: '', created_by: `user:${K.tn1}` });
     expect(Number.isNaN(Date.parse(created_at))).toBe(false);
     expect(moves).toEqual([{ line_key: '1', item_id: SUA, kho: KHO, qty_base: '-1' }]);
     expect((await get(`${BAN}/kiot.sale:01ARZ3NDEKTSV4RRFFQ69G5FAV`, K.tn1)).statusCode).toBe(404);

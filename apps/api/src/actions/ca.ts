@@ -48,6 +48,7 @@ const methodOut = z.object({ method: z.string(), amount: z.string() });
 const summaryOut = z.object({
   ca_id: z.string(), quay: z.string(), status: z.enum(['open', 'closed']), opened_at: z.string(), opened_by: z.string(), opening_cash: z.string(),
   order_count: z.number(), total: z.string(), by_payment: z.array(methodOut), cash_sales: z.string(), return_count: z.number(), cash_refunds: z.string(), expected_cash: z.string(),
+  debt_sales: z.string(), debt_order_count: z.number(),
 });
 const reportOut = summaryOut.extend({
   closed_at: z.string(), closed_by: z.string(), counted_cash: z.string(), difference: z.string(), note: z.string(),
@@ -69,8 +70,8 @@ export async function openCaOf(tx: Tx, tenantId: string, quayId: string, lock = 
 }
 
 async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null) {
-  const sales = (await sql<{ sale_status: string; total: string; payments: { method: string; amount: string }[] }>`
-    SELECT s.sale_status, s.total::text,
+  const sales = (await sql<{ sale_status: string; total: string; debt: string; payments: { method: string; amount: string }[] }>`
+    SELECT s.sale_status, s.total::text, s.debt_total::text AS debt,
            coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id)
                        FROM kiot_sale_payment p WHERE p.tenant_id = s.tenant_id AND p.sale_id = s.id), '[]'::json) AS payments
       FROM kiot_sale s
@@ -81,10 +82,11 @@ async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null)
     SELECT r.refund_method AS method, r.total::text AS amount FROM kiot_return r
      WHERE r.tenant_id = ${tenantId}::bigint AND r.quay_id = ${c.quay_id}::bigint AND r.created_at >= ${c.opened_at}
        AND (${until}::timestamptz IS NULL OR r.created_at <= ${until}::timestamptz) ORDER BY r.id`.execute(tx)).rows;
-  const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ status: s.sale_status, total: s.total, payments: s.payments })), refunds });
+  const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ status: s.sale_status, total: s.total, debt: s.debt, payments: s.payments })), refunds });
   return {
     ca_id: c.id, quay: c.quay, status: c.status, opened_at: c.opened_at.toISOString(), opened_by: c.opened_by, opening_cash: money(c.opening_cash),
     order_count: n.orderCount, total: n.total, by_payment: n.byPayment, cash_sales: n.cashSales, return_count: n.returnCount, cash_refunds: n.cashRefunds, expected_cash: n.expectedCash,
+    debt_sales: n.debtSales, debt_order_count: n.debtOrderCount,
   };
 }
 

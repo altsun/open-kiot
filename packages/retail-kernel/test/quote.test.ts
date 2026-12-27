@@ -45,7 +45,7 @@ describe('P3-1 quoteSale', () => {
 describe('P3-1 settlePayments', () => {
   it('G06 TM 230.000 (khách đưa 250.000) + QR 200.000 cho 430.000: thối 20.000', () => {
     expect(settlePayments('430000', [{ method: 'TM', amount: '230000', tendered: '250000' }, { method: 'QR', amount: '200000' }]))
-      .toEqual({ paidTotal: '430000', change: '20000', paymentStatus: 'paid' });
+      .toEqual({ paidTotal: '430000', debt: '0', change: '20000', paymentStatus: 'paid' });
   });
 
   it('thiếu / thừa tiền, phương thức lạ, tiền khách đưa ở QR đều bị từ chối', () => {

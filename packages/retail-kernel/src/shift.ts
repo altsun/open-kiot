@@ -35,10 +35,12 @@ export function cashCountTotal(lines: readonly CashCountLine[], other = '0'): st
 }
 
 /** Một đơn trong ca: chỉ đơn không huỷ tính doanh thu; payments là số tiền áp vào đơn (đã trừ thối). */
-export interface ShiftSale { status: string; total: string; payments: readonly { method: string; amount: string }[] }
+export interface ShiftSale { status: string; total: string; debt?: string; payments: readonly { method: string; amount: string }[] }
 export interface MethodAmount { method: string; amount: string }
 export interface ShiftNumbers {
   orderCount: number; total: string; byPayment: MethodAmount[]; cashSales: string; returnCount: number; cashRefunds: string; expectedCash: string;
+  // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — phần khách nợ của đơn trong ca: không vào két, không vào hình thức thu (open-ketoan shifts.ts:39-40, 107-108)
+  debtSales: string; debtOrderCount: number;
 }
 
 export function shiftNumbers(input: {
@@ -52,6 +54,7 @@ export function shiftNumbers(input: {
     total += M(s.total);
     for (const p of s.payments) by.set(p.method, (by.get(p.method) ?? 0n) + M(p.amount));
   }
+  const indebted = done.filter((s) => M(s.debt ?? '0') > 0n);
   const refunds = input.refunds ?? [];
   const cashSales = by.get(cash) ?? 0n;
   const cashRefunds = refunds.filter((r) => r.method === cash).reduce((t, r) => t + M(r.amount), 0n);
@@ -63,6 +66,8 @@ export function shiftNumbers(input: {
     returnCount: refunds.length,
     cashRefunds: S(cashRefunds),
     expectedCash: S(M(input.openingCash) + cashSales - cashRefunds),
+    debtSales: S(indebted.reduce((t, s) => t + M(s.debt!), 0n)),
+    debtOrderCount: indebted.length,
   };
 }
 
