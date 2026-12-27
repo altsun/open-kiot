@@ -4,10 +4,10 @@ id: retail.shelf-layout
 title: Sắp xếp kệ kiểm kho theo chi nhánh
 intent: Mỗi chi nhánh có thứ tự kệ và thứ tự mã trong kệ của mình, để người kiểm kho đi đúng đường đi; chưa cấu hình thì danh sách như cũ.
 keywords: [ke-kiem-kho, sap-xep-ke, thu-tu-kiem, shelf-layout, duong-di-kiem-kho]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 41f1447f805a4a14aba2dc7af021f281dba05748
+commit: 167b5417bf1e826a758c0d0aa4556304aedcffe9
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -45,6 +45,7 @@ Mỗi chi nhánh có thứ tự kệ và thứ tự mã trong kệ của mình, 
 
 ## Lịch sử
 
+- 2026-12-27: L4-XLS cho R06 đọc thêm tệp .xls nhị phân của Excel 97-2003.
 - 2026-12-27: L4-MAN-KE thêm R05 tới R07 cùng màn React; R02, R03 có thêm bài kiểm trên màn.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
@@ -64,9 +65,11 @@ Mỗi chi nhánh có thứ tự kệ và thứ tự mã trong kệ của mình, 
 | R03 | positive | `apps/web/e2e/kho-ke.e2e.ts` | chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi |
 | R05 | positive | `apps/web/e2e/kho-ke.e2e.ts` | chưa cấu hình: bắt đầu từ nhóm hàng, mở kệ, đổi tên, đổi thứ tự, tách, chuyển, đưa lên đầu; lưu xong F5 vẫn đúng thứ tự |
 | R05 | positive | `apps/web/e2e/kho-ke.e2e.ts` | kéo thả: đổi chỗ kệ, chèn mã trước một mã, sang kệ khác, từ khu chưa xếp vào kệ; xoá kệ có hỏi, mã về khu chưa xếp; tìm thì tô dòng khớp |
-| R06 | positive | `apps/web/e2e/kho-ke.e2e.ts` | Excel: tệp mẫu có đủ mã; nhập .xlsx và .csv, bỏ mã trùng, giữ mã chưa có hàng; tệp sai thì báo và không đổi gì |
+| R06 | positive | `apps/web/e2e/kho-ke.e2e.ts` | Excel: tệp mẫu có đủ mã; nhập .xlsx, .xls và .csv, bỏ mã trùng, giữ mã chưa có hàng; tệp sai thì báo và không đổi gì |
 | R06 | positive | `apps/web/test/shelf.test.ts` | tiêu đề nằm dưới vài dòng; ô Kệ trống lấy kệ dòng trên; mã trùng giữ lần đầu; mã lạ giữ lại kèm tên trong tệp |
 | R06 | negative | `apps/web/test/shelf.test.ts` | không có cột Kệ thì vào một kệ; thiếu cột Mã hàng trong 20 dòng đầu, hoặc không có mã nào thì báo |
+| R06 | positive | `apps/web/test/xls.test.ts` | tệp .xls thật: trang đầu, mã chữ giữ số 0 đầu, chữ Việt, số lẻ, số âm, ô và dòng trống đúng chỗ |
+| R06 | negative | `apps/web/test/xls.test.ts` | Excel 95, có mật khẩu: nhắc lưu lại; tệp hỏng: báo không đọc được |
 | R07 | negative | `apps/web/e2e/kho-ke.e2e.ts` | chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi |
 
 ## Nguồn
@@ -77,6 +80,7 @@ Mỗi chi nhánh có thứ tự kệ và thứ tự mã trong kệ của mình, 
 - `apps/api/src/authz.ts`
 - `apps/web/src/model/stock/shelf.ts`
 - `apps/web/src/model/stock/workbook.ts`
+- `apps/web/src/model/stock/xls.ts`
 - `apps/web/src/controller/stock/useShelf.ts`
 - `apps/web/src/view/stock/ShelfTab.tsx`
 - `apps/web/src/view/stock/ShelfList.tsx`
@@ -89,5 +93,5 @@ Mỗi chi nhánh có thứ tự kệ và thứ tự mã trong kệ của mình, 
 - OpenPOS cho mọi người đăng nhập sửa; Kiot cần quyền `kiot:ke-kiem-sua`, thu ngân có sẵn.
 - Tên kệ của Kiot bỏ cả ký tự điều khiển, vì cơ sở dữ liệu không lưu được.
 - Màn kiểm hàng dùng cấu hình này chưa làm.
-- Tệp .xls nhị phân đời cũ: OpenPOS đọc được bằng thư viện; Kiot báo để lưu lại thành .xlsx.
+- Tệp Excel 95 trở về trước hoặc có mật khẩu: Kiot báo để lưu lại thành .xlsx.
 - Bấm Lùi của trình duyệt khi chưa lưu thì Kiot chưa hỏi; bấm đường dẫn trong màn, tải lại và đóng trang thì hỏi.
