@@ -4,7 +4,6 @@
 import type { KeyedCall } from '../http';
 import type { ConfirmBody } from './attempt';
 import type { FoundItem } from './cart';
-import type { FoundPartner } from './customer';
 
 export interface Identity { tenantId: string; tenantName: string; userId: string; userName: string; permissions?: string[] }
 export interface Counter { code: string; name: string; kho: string }
@@ -42,9 +41,6 @@ export const saleApi = (call: KeyedCall) => ({
     }
   },
   saleRule: async (): Promise<SaleRule> => (await call('kiot.sale-rule.get', {}, READ)) as SaleRule,
-  /** Khách trong danh mục theo mã (= SĐT), tên, MST; bỏ nhà cung cấp và khách đã lưu trữ. */
-  customers: async (q: string): Promise<FoundPartner[]> => ((await call('catalog.partner.list', { q, limit: 20, 'f.kind.in': 'customer,both' }, READ)) as { data: FoundPartner[] }).data,
-  customer: async (id: string): Promise<{ code: string; name: string; phone: string }> => (await call('catalog.partner.get', { id }, READ)) as { code: string; name: string; phone: string },
   blocksStock: async (): Promise<boolean> => ((await call('kiot.stock-policy.get', {}, READ)) as { value: string }).value === 'block',
   quote: (quay: string, lines: ConfirmBody['lines']): Promise<Quote> => call('kiot.sale.quote', { quay, lines }, READ),
   confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),

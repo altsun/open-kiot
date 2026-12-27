@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { quoteSale, resolveBuyer, settlePayments, type SaleItem } from '@open-kiot/retail-kernel';
 import { activeTab, addItem, emptyCart, putAttempt, resetTab, setQty, type CartState, type FoundItem } from '../src/model/sale/cart';
 import { newAttempt, saleLines } from '../src/model/sale/attempt';
-import { canOwe, customerOf, fullPhone, partnerFields, setCustomer } from '../src/model/sale/customer';
+import { canOwe, cartCustomerOf, customerOf, fullPhone, partnerFields, setCustomer } from '../src/model/sale/customer';
 import { addGift, cleanReason, discountOf, setDiscount } from '../src/model/sale/manual';
 import { owedCashParts } from '../src/model/sale/split';
 
@@ -72,6 +72,9 @@ describe('L1-KHACH khách và ghi nợ', () => {
     expect(settlePayments('215000', owedCashParts('0'), '215000')).toMatchObject({ paidTotal: '0', paymentStatus: 'unpaid' });
   });
   it('bán tiếp: khách mã trùng SĐT chỉ mang tên + SĐT, khách danh mục giữ mã, khách lẻ không mang gì', () => {
+    // khách chỉ có trên đơn cũ: máy chủ chưa có mã trong danh mục, gửi tên + SĐT
+    expect(cartCustomerOf({ code: '0900000222', name: 'Tư', phone: '0900000222', in_catalog: false })).toEqual({ name: 'Tư', phone: '0900000222' });
+    expect(cartCustomerOf({ code: '0900000222', name: 'Tư', phone: '', in_catalog: true })).toEqual({ code: '0900000222', name: 'Tư', phone: '0900000222' });
     expect(customerOf({ partner_code: '0900000222', partner_name: 'Tư', partner_phone: '0900000222' })).toEqual({ name: 'Tư', phone: '0900000222' });
     expect(customerOf({ partner_code: 'KH-HOA', partner_name: 'Hoa', partner_phone: '0900000111' })).toEqual({ code: 'KH-HOA', name: 'Hoa', phone: '0900000111' });
     expect(customerOf({ partner_code: 'KHACH-LE', partner_name: '', partner_phone: '' })).toBeUndefined();

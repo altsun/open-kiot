@@ -10,13 +10,13 @@ import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import type { CounterState } from '../../controller/sale/useCounter';
 import type { KeyedCall } from '../../model/http';
-import { ORDERS_HASH, SALE_HASH, SHIFT_HASH } from '../../model/route';
+import { CUSTOMERS_HASH, ORDERS_HASH, SALE_HASH, SHIFT_HASH } from '../../model/route';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import './sale.css';
 
 export interface CounterPageProps { call: KeyedCall; onSignedOut?: () => void }
-type Screen = 'sale' | 'orders' | 'shift';
+type Screen = 'sale' | 'orders' | 'shift' | 'customers';
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
 export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, children }: Props) {
@@ -26,7 +26,7 @@ export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, ov
       <style>{TOKENS_CSS}{UI_KIT_CSS}</style>
       <header className="ks-top">
         <b>Open-Kiot</b>
-        <nav aria-label={t('screens')}>{link('sale', SALE_HASH, t('title'))}{link('orders', ORDERS_HASH, t('orders'))}{link('shift', SHIFT_HASH, t('shift_screen'))}</nav>
+        <nav aria-label={t('screens')}>{link('sale', SALE_HASH, t('title'))}{link('orders', ORDERS_HASH, t('orders'))}{link('customers', CUSTOMERS_HASH, t('customer_label'))}{link('shift', SHIFT_HASH, t('shift_screen'))}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
             <select value={c.quay ?? ''} disabled={lockCounter} onChange={(e) => c.chooseCounter(e.target.value)}>

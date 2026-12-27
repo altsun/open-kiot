@@ -1,0 +1,21 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 01:42 PM Johnny Chu - Chu Hoàng Anh] L1-KH2 — hợp đồng khách tại quầy: kiot.customer.search / check / orders. Số đơn, tổng chi, ghi nợ do máy chủ cộng.
+import type { KeyedCall } from '../http';
+
+export interface Customer { code: string; name: string; phone: string; address: string; tax_code: string; email: string; /** false = mới có trong đơn đã bán, chưa vào danh mục. */ in_catalog: boolean;
+  order_count: number; total_spent: string; credit_sold: string; last_order_at: string | null }
+export interface CustomerOrder { sale_id: string; sale_no: string; quay: string; business_date: string; created_at: string; created_by_name: string; sale_status: string; total: string; paid_total: string; debt: string }
+export interface CustomerOrders { customer: Customer; total: number; sum_total: string; page: number; page_size: number; items: CustomerOrder[] }
+
+const READ = { timeoutMs: 10_000 };
+/** Trang lịch sử của OpenPOS: 50 đơn. */
+export const HISTORY_PAGE = 50;
+export const LIST_MAX = 200;
+
+export const customersApi = (call: KeyedCall) => ({
+  search: async (q: string, limit = 20): Promise<Customer[]> => ((await call('kiot.customer.search', { q, limit }, READ)) as { items: Customer[] }).items,
+  check: (phone: string, name: string): Promise<{ status: 'exists' | 'new'; customer: Customer }> => call('kiot.customer.check', { phone, name }, READ),
+  orders: (code: string, page = 1, size = HISTORY_PAGE): Promise<CustomerOrders> => call('kiot.customer.orders', { code, page, page_size: size }, READ),
+});
+export type CustomersApi = ReturnType<typeof customersApi>;

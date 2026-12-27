@@ -4,7 +4,7 @@
 import { State } from '@bizcity/web-shell/ui-kit';
 import { useSale } from '../../controller/sale/useSale';
 import { useSaleT } from '../../i18n/sale';
-import { sellNextOf } from '../../model/route';
+import { sellNextOf, sellToOf } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign } from '../../model/sale/money';
@@ -24,7 +24,7 @@ import { SplitSheet } from './SplitSheet';
 import { ShiftSheet } from '../shift/ShiftPage';
 
 export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
-  const s = useSale(call, identity, sellNextOf(hash));
+  const s = useSale(call, identity, sellNextOf(hash), sellToOf(hash));
   const { t, f } = useSaleT();
   return (
     <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} call={call} onSignedOut={onSignedOut} t={t} f={f}>
