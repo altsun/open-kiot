@@ -157,6 +157,9 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R25 | positive | `apps/api/test/doi-hang-khuyen-mai.test.ts` | hạn mức số lượng giảm giá: suất của đơn cũ chưa về lúc tính, đơn mới giảm đúng như đã báo và không vượt hạn mức |
 | R25 | negative | `apps/api/test/doi-hang-khuyen-mai.test.ts` | đổi điểm bằng điểm của chính đơn đang trả: từ chối, không ghi gì; bớt phần đổi điểm thì đổi được |
 | R25 | negative | `apps/api/test/doi-hang-khuyen-mai.test.ts` | voucher do đơn đang trả phát ra: phiếu trả thu hồi nên không dùng được cho đơn mới, cả giao dịch lùi |
+| R23 | detects | `apps/web/e2e/km-khach.e2e.ts` | chương trình cho kênh online: đổi nguồn bán thì báo giá lại, đơn chốt đúng giá của nguồn đang chọn |
+| R24 | positive | `apps/web/e2e/km-khach.e2e.ts` | chương trình bắt buộc thông tin khách: chưa đủ thì không mở thanh toán và đưa con trỏ về ô khách; bấm bổ sung là tới đúng ô thiếu, lưu xong tính lại và bán được |
+| R24 | negative | `apps/web/e2e/km-khach.e2e.ts` | cửa hàng không cho sửa khách ở quầy: chỉ còn chọn khách khác hoặc bỏ chương trình; bỏ thì bán giá thường |
 
 ## Nguồn
 

@@ -69,6 +69,7 @@ Biết đơn đến từ đâu (gần shop, Zalo, sàn…) để lọc và báo 
 | R05 | negative | `apps/api/test/nguon-ban.test.ts` | không sửa được đơn của chi nhánh khác, cửa hàng khác |
 | R01 | positive | `apps/web/e2e/ghi-chu.e2e.ts` | ghi chú tổng và nguồn bán đi vào đơn, ghi chú in trên bill; ô ghi chú mở rộng; đơn kế tiếp trở về mặc định |
 | R02 | negative | `apps/web/e2e/ghi-chu.e2e.ts` | nguồn bán ngừng dùng giữa chừng: máy chủ từ chối, danh sách tải lại, bán lại với nguồn đang dùng |
+| R02 | detects | `apps/web/e2e/km-khach.e2e.ts` | chương trình cho kênh online: đổi nguồn bán thì báo giá lại, đơn chốt đúng giá của nguồn đang chọn |
 
 ## Nguồn
 
