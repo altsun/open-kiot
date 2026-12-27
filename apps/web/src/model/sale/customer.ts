@@ -24,9 +24,9 @@ export function partnerFields(c: CartCustomer | undefined): PartnerFields {
   const phone = fullPhone(c.phone);
   return { ...(c.code ? { partner_code: c.code } : {}), ...(c.name.trim() ? { partner_name: c.name.trim() } : {}), ...(phone ? { partner_phone: phone } : {}) };
 }
-/** Khách tìm được ở máy chủ ⇒ khách của hoá đơn; chưa vào danh mục thì đi cùng đơn bằng tên + SĐT. */
-export const cartCustomerOf = (c: { code: string; name: string; phone: string; in_catalog: boolean; order_count?: number; address?: string; tax_code?: string; email?: string }): CartCustomer =>
-  ({ ...(c.in_catalog ? { code: c.code } : {}), name: c.name, phone: c.phone || (fullPhone(c.code) ?? ''), ...(c.in_catalog || c.order_count ? { saved: true as const } : {}),
+/** Khách máy chủ trả về ⇒ khách của hoá đơn; `isNew` = máy chủ mới kiểm SĐT, chưa lưu ai. Chưa vào danh mục thì đi cùng đơn bằng tên + SĐT. */
+export const cartCustomerOf = (c: { isNew?: boolean;  code: string; name: string; phone: string; in_catalog: boolean; address?: string; tax_code?: string; email?: string }): CartCustomer =>
+  ({ ...(c.in_catalog ? { code: c.code } : {}), name: c.name, phone: c.phone || (fullPhone(c.code) ?? ''), ...(c.isNew ? {} : { saved: true as const }),
     ...(c.address ? { address: c.address } : {}), ...(c.tax_code ? { taxCode: c.tax_code } : {}), ...(c.email ? { email: c.email } : {}) });
 /** Khách của một đơn đã lưu. Mã trùng SĐT thì chỉ mang tên + SĐT: khách đó có thể chưa vào danh mục. */
 export const customerOf = (o: { partner_code: string; partner_name: string; partner_phone: string }): CartCustomer | undefined =>

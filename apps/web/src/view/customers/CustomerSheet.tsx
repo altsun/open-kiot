@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 06:22 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH-QUAY — VIEW hộp Thêm khách / Khách đã có / Sửa khách, dùng chung ở màn bán và màn Khách hàng. ADAPT open-pos@104b3075:react/src/features/customer/{AddCustomerDialog,EditCustomerDialog}.tsx.
+import { useEffect, useRef } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
 import { useCustomerForm, type FormAsk, type FormDone } from '../../controller/customers/useCustomerForm';
@@ -16,9 +17,13 @@ export function CustomerSheet({ api, ask, canEdit, onDone, onClose, t, f }: Prop
   const phone = found ? found.phone || found.code : '';
   const e = x.error ? cashierError(x.error, [], t, f) : null;
   const fields: CustomerField[] = [...(ask.edit ? [] : ['phone'] as const), 'name', ...(found ? ['email'] as const : []), 'address', 'tax_code'];
+  /** Hộp của lõi đặt con trỏ vào ô đầu; đã có SĐT thì ô cần gõ là tên. */
+  const name = useRef<HTMLInputElement>(null);
+  const typed = useRef(Boolean(x.values.phone));
+  useEffect(() => { if (typed.current) name.current?.focus(); }, []);
   const field = (k: CustomerField) => (
     <label key={k}>{t(`cf_${k}`)}
-      <input autoComplete="off" autoFocus={k === (x.values.phone ? 'name' : 'phone')} inputMode={k === 'phone' ? 'tel' : k === 'tax_code' ? 'numeric' : k === 'email' ? 'email' : undefined}
+      <input autoComplete="off" ref={k === 'name' ? name : undefined} inputMode={k === 'phone' ? 'tel' : k === 'tax_code' ? 'numeric' : k === 'email' ? 'email' : undefined}
         placeholder={k === 'phone' ? '0xxxxxxxxx' : k === 'tax_code' ? t('cf_tax_ph') : undefined} aria-invalid={x.badField === k || undefined} value={x.values[k]} disabled={x.busy} readOnly={k !== 'phone' && x.readOnly} onChange={(ev) => x.set(k, ev.target.value)} />
     </label>
   );
