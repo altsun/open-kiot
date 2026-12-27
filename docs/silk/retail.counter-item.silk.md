@@ -25,7 +25,7 @@ contributors: [gh:Thuy2k]
 
 <!-- [2026-12-28 02:31 AM Johnny Chu - Chu Hoàng Anh] L1-DONG-GIO — đọc lại và ghim a2327313c: thêm R08 ở màn bán; luật máy chủ không đổi -->
 
-<!-- [2026-12-28 04:11 AM Johnny Chu - Chu Hoàng Anh] L1-KHONG-GIA — đọc lại và ghim 49937acfe: thêm R13; luật cũ không đổi -->
+<!-- [2026-12-28 04:11 AM Johnny Chu - Chu Hoàng Anh] L1-KHONG-GIA — đọc lại và ghim 49937acfe: thêm R16; luật cũ không đổi -->
 
 # Silk — Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 
@@ -47,7 +47,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R10 | Số lượng chỉ được lẻ, tối đa 3 chữ số, khi cửa hàng bật bán số lẻ (mặc định tắt) và đúng ĐVT đó được đánh dấu; còn lại chỉ số nguyên. Chỉ xét lúc báo giá và lập đơn mới: đơn đã lập vẫn trả, đổi, thu nợ được, gửi lại cùng khoá ra kết quả cũ | `apps/api/src/ban-hang/so-le.ts#assertQtyDecimals` · `db/migrations/0310_kiot_dvt_so_le.sql` |
 | R11 | Đổi ĐVT giữ số lượng đã gõ; đang lẻ mà ĐVT mới chỉ bán số nguyên thì làm tròn xuống, tối thiểu 1, và báo. Dòng đang lẻ vượt tồn thì kẹp xuống tới 3 chữ số lẻ, không hạ ĐVT | `packages/retail-kernel/src/so-le.ts#qtyForUnit` · `apps/web/src/model/sale/verify.ts#verifyCart` |
 | R12 | Hàng trong giỏ mất thuế suất hoặc mất giá thì ghi ngay ở dòng đó (chưa khai, 0 · chưa khai giá), nêu có bao nhiêu mã chưa khai thuế, và không thanh toán được | `apps/web/src/controller/sale/useUntaxed.ts#useUntaxed` · `apps/web/src/view/sale/LinesTable.tsx#LinesTable` |
-| R13 | Mặt hàng không gửi lên thuế mà chưa khai giá thì bán 0đ như một dòng thường, đã khai thì theo giá khai. Hàng gửi thuế chưa khai giá thì không bán; khai giá 0 thì quầy coi như chưa có giá và không thêm vào giỏ | `packages/retail-kernel/src/sell-price.ts#sellPriceOf` · `packages/retail-kernel/src/sell-price.ts#counterPriceOf` |
+| R16 | Mặt hàng không gửi lên thuế mà chưa khai giá thì bán 0đ như một dòng thường, đã khai thì theo giá khai. Hàng gửi thuế chưa khai giá thì không bán; khai giá 0 thì quầy coi như chưa có giá và không thêm vào giỏ | `packages/retail-kernel/src/sell-price.ts#sellPriceOf` · `packages/retail-kernel/src/sell-price.ts#counterPriceOf` |
 
 ## Ghi công
 
@@ -59,7 +59,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.3.0 thêm R10, R11 (L1-SO-LE) từ hoanganh8389/open-pos@104b3075.
 - 2026-12-28: 0.4.0 thêm R12 (L1-DONG-GIO) từ hoanganh8389/open-pos@104b3075.
-- 2026-12-28: 0.5.0 thêm R13 (L1-KHONG-GIA) từ hoanganh8389/open-pos@104b3075.
+- 2026-12-28: 0.5.0 thêm R16 (L1-KHONG-GIA) từ hoanganh8389/open-pos@104b3075.
 
 ## Kiểm chứng
 
@@ -83,9 +83,9 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R11 | positive | `apps/web/test/verify.test.ts` | kẹp theo tồn tới 3 chữ số lẻ, không hạ ĐVT; dòng số nguyên vẫn hạ ĐVT như cũ |
 | R11 | positive | `apps/web/e2e/so-le.e2e.ts` | tồn không đủ thì kẹp số lẻ mà không hạ ĐVT; tắt công tắc lúc giỏ đang lẻ thì phải gõ lại số nguyên mới bán được |
 | R12 | detects | `apps/web/e2e/dong-gio.e2e.ts` | hai mã trong giỏ vừa mất thuế suất: đếm đúng hai mã, cột thuế ghi chưa khai ở đúng dòng; khai lại thì bán được; ĐVT mất giá thì ghi chưa khai giá |
-| R13 | positive | `packages/retail-kernel/test/quote.test.ts` | mã không gửi thuế chưa khai giá thì bán 0đ, đã khai thì theo giá khai; hàng gửi thuế khai giá 0 ở quầy là chưa có giá |
-| R13 | negative | `apps/api/test/hang-o-quay.test.ts` | mã không gửi thuế chưa khai giá: hiện 0đ và bán kèm được; hàng gửi thuế chưa khai giá hoặc khai giá 0 thì hiện chưa có giá, chưa khai giá thì máy chủ từ chối |
-| R13 | positive | `apps/web/e2e/tim-hang.e2e.ts` | mã không gửi thuế chưa khai giá vẫn vào giỏ 0đ và bán được; hàng gửi thuế khai giá 0 thì không vào giỏ; mã đó vừa phải gửi thuế thì không thanh toán được |
+| R16 | positive | `packages/retail-kernel/test/quote.test.ts` | mã không gửi thuế chưa khai giá thì bán 0đ, đã khai thì theo giá khai; hàng gửi thuế khai giá 0 ở quầy là chưa có giá |
+| R16 | negative | `apps/api/test/hang-o-quay.test.ts` | mã không gửi thuế chưa khai giá: hiện 0đ và bán kèm được; hàng gửi thuế chưa khai giá hoặc khai giá 0 thì hiện chưa có giá, chưa khai giá thì máy chủ từ chối |
+| R16 | positive | `apps/web/e2e/tim-hang.e2e.ts` | mã không gửi thuế chưa khai giá vẫn vào giỏ 0đ và bán được; hàng gửi thuế khai giá 0 thì không vào giỏ; mã đó vừa phải gửi thuế thì không thanh toán được |
 
 ## Nguồn
 
