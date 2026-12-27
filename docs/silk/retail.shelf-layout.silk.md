@@ -7,7 +7,7 @@ keywords: [ke-kiem-kho, sap-xep-ke, thu-tu-kiem, shelf-layout, duong-di-kiem-kho
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 29a1918bcef32d7f3f988c61c149503d1d22163e
+commit: 11aaa97df480feba008a996a93c67cd957995cba
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -44,9 +44,30 @@ Mỗi chi nhánh có thứ tự kệ và thứ tự mã trong kệ của mình, 
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `packages/retail-kernel/test/ke-kiem.test.ts` | giữ thứ tự kệ và mã; mã trùng giữ lần đầu, kể cả giữa hai kệ; kệ hết mã thì bỏ, tên trống đánh số theo kệ còn lại |
+| R01 | negative | `packages/retail-kernel/test/ke-kiem.test.ts` | tên bỏ thẻ HTML, cắt 60 ký tự (đếm chữ, không đếm byte); mã bỏ ký tự điều khiển, giữ số 0 đầu, quá 64 byte thì bỏ |
+| R01 | negative | `packages/retail-kernel/test/ke-kiem.test.ts` | tối đa 20.000 mã, phần sau bỏ |
+| R01 | positive | `apps/api/test/ke-kiem.test.ts` | vài nghìn mã một lần lưu; người lưu được ghi lại |
+| R02 | positive | `apps/api/test/ke-kiem.test.ts` | chưa cấu hình ⇒ rỗng; lưu ⇒ đọc lại đúng thứ tự kệ và mã, đã chuẩn hoá; lưu lần nữa thay cả danh sách |
+| R02 | positive | `apps/api/test/ke-kiem.test.ts` | lưu rỗng ⇒ xoá cấu hình, cũng rời danh sách tham khảo; xoá lần nữa không lỗi |
+| R03 | positive | `apps/api/test/ke-kiem.test.ts` | chi nhánh khác đã có cấu hình: không gồm mình, mới lưu đứng trước, có số mã và số kệ; lấy về xem thì cấu hình của mình chưa đổi |
+| R04 | negative | `apps/api/test/ke-kiem.test.ts` | chỉ sửa được chi nhánh mình; thiếu quyền ⇒ 403; nhiều chi nhánh phải chọn; cửa hàng khác không thấy |
+
 ## Nguồn
 
 - `packages/retail-kernel/src/ke-kiem.ts`
 - `apps/api/src/ton-kho/ke-kiem.ts`
 - `db/migrations/0259_kiot_ke_kiem.sql`
 - `apps/api/src/authz.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-shelf-layout.php`
+
+## Khác hệ cũ
+
+- OpenPOS lưu theo site WordPress; Kiot lưu theo chi nhánh của cửa hàng.
+- OpenPOS cho mọi người đăng nhập sửa; Kiot cần quyền `kiot:ke-kiem-sua`, thu ngân có sẵn.
+- Tên kệ của Kiot bỏ cả ký tự điều khiển, vì cơ sở dữ liệu không lưu được.
+- Màn kiểm hàng dùng cấu hình này chưa làm.
