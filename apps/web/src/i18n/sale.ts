@@ -46,9 +46,11 @@ import { debtVi } from './debt-vi';
 import { debtEn } from './debt-en';
 import { einvoiceVi } from './einvoice-vi';
 import { einvoiceEn } from './einvoice-en';
+import { shellVi } from './shell-vi';
+import { shellEn } from './shell-en';
 
 export const SALE_NS = 'kiot-sale';
-const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...debtVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi, ...einvoiceVi, ...shelfVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn, ...einvoiceEn, ...shelfEn } } };
+const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...debtVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi, ...einvoiceVi, ...shelfVi, ...shellVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn, ...einvoiceEn, ...shelfEn, ...shellEn } } };
 
 /** Bộ dịch vùng kiot-sale; khoá không có ⇒ trả lại chính khoá (không kèm tên vùng). */
 export function saleT(locale: ShellLocale): ShellT {

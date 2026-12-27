@@ -1,28 +1,32 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW gốc sau đăng nhập: #/ban-hang ⇒ màn bán, còn lại ⇒ khung quản trị. Bọc I18nProvider của lõi một lần cho cả hai.
-import { useEffect, useState, type ComponentType } from 'react';
+// [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW gốc sau đăng nhập: #/ban-hang (và địa chỉ trống) ⇒ màn bán, #/quan-tri và #/<mô-đun>.<màn> ⇒ khung quản trị. Bọc I18nProvider của lõi một lần cho cả hai.
+import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
-import { isCustomersHash, isEinvoicesHash, isFundHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
-import { App } from './App';
-import { CustomersPage } from './customers/CustomersPage';
-import { EinvoicesPage } from './einvoice/EinvoicesPage';
-import { FundPage } from './fund/FundPage';
-import { TransferPage } from './fund/TransferPage';
-import { OrdersPage } from './orders/OrdersPage';
-import { ReturnsPage } from './returns/ReturnsPage';
+import { isAdminHash, isCustomersHash, isEinvoicesHash, isFundHash, isHomeHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
 import { SalePage } from './sale/SalePage';
-import { ShiftPage } from './shift/ShiftPage';
 import { isStockHash } from '../model/stock/route';
-import { StockPage } from './stock/StockPage';
-import { StockTransferPage } from './stock/StockTransferPage';
+import { NotFound, ScreenGuard } from './shell/ScreenGuard';
+import { vi } from '../i18n/vi';
+
+// [2026-12-27 07:41 PM Johnny Chu - Chu Hoàng Anh] L1-KHUNG — màn bán nằm sẵn trong gói chính; các màn khác tải khi mở. Tệp màn không tải được thì ScreenGuard lo.
+const App = lazy(() => import('./App').then((m) => ({ default: m.App })));
+const CustomersPage = lazy(() => import('./customers/CustomersPage').then((m) => ({ default: m.CustomersPage })));
+const EinvoicesPage = lazy(() => import('./einvoice/EinvoicesPage').then((m) => ({ default: m.EinvoicesPage })));
+const FundPage = lazy(() => import('./fund/FundPage').then((m) => ({ default: m.FundPage })));
+const TransferPage = lazy(() => import('./fund/TransferPage').then((m) => ({ default: m.TransferPage })));
+const OrdersPage = lazy(() => import('./orders/OrdersPage').then((m) => ({ default: m.OrdersPage })));
+const ReturnsPage = lazy(() => import('./returns/ReturnsPage').then((m) => ({ default: m.ReturnsPage })));
+const ShiftPage = lazy(() => import('./shift/ShiftPage').then((m) => ({ default: m.ShiftPage })));
+const StockPage = lazy(() => import('./stock/StockPage').then((m) => ({ default: m.StockPage })));
+const StockTransferPage = lazy(() => import('./stock/StockTransferPage').then((m) => ({ default: m.StockTransferPage })));
 
 export interface ScreenProps { call: KeyedCall; identity?: Identity; hash: string; onSignedOut?: () => void }
 /** Mỗi màn quầy một dòng; thêm màn thì thêm dòng ở đây, ở route.ts và ở MENU của CounterFrame. */
 const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<ScreenProps>])[] = [
-  [isSaleHash, SalePage],
+  [(hash) => isSaleHash(hash) || isHomeHash(hash), SalePage],
   [isOrdersHash, OrdersPage],
   [isCustomersHash, CustomersPage],
   [isReturnsHash, ReturnsPage],
@@ -44,7 +48,11 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
   const Screen = SCREENS.find(([is]) => is(hash))?.[1];
   return (
     <I18nProvider call={call}>
-      {Screen ? <Screen call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} /> : <App call={call} onSignedOut={onSignedOut} />}
+      <ScreenGuard at={hash}>
+        <Suspense fallback={<div className="bz-state bz-loading" role="status">{vi.loadingScreen}</div>}>
+          {Screen ? <Screen call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} /> : isAdminHash(hash) ? <App call={call} onSignedOut={onSignedOut} /> : <NotFound />}
+        </Suspense>
+      </ScreenGuard>
     </I18nProvider>
   );
 }

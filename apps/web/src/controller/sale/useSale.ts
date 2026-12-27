@@ -154,7 +154,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
 
   useSaleKeys((c) => {
-    if (checkout.receipt || manual || care.ask || shiftOpen || promo.open || points.open || extras.noteOpen || gate.report) return;
+    if (document.querySelector('[data-shell-sheet]') || checkout.receipt || manual || care.ask || shiftOpen || promo.open || points.open || extras.noteOpen || gate.report) return;
     if (c.do === 'pay') payWith(c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();

@@ -46,16 +46,18 @@ export function createSessionCall(o: SessionCallOptions): KeyedCall {
   let renewing: Promise<LoginResult | null> | null = null;
   const renew = () => (renewing ??= o.refresh().then((r) => { if (r) o.onToken(r); return r; }).finally(() => { renewing = null; }));
   return async (id, input, opts) => {
+    // Đổi mật khẩu xong lõi thu hồi mọi vé cũ và trả vé mới: giữ ngay, lần gọi sau không bị coi là hết phiên.
+    const keep = (r: unknown) => { if (id === 'core.auth.change-password') o.onToken(r as LoginResult); return r; };
     const used = o.getToken();
     try {
-      return await o.makeCall(used)(id, input, opts);
+      return keep(await o.makeCall(used)(id, input, opts));
     } catch (e) {
       if (!isExpired(id, e)) throw e;
       const now = o.getToken();
-      if (now && now !== used) return o.makeCall(now)(id, input, opts); // lần gọi khác vừa làm mới xong
+      if (now && now !== used) return keep(await o.makeCall(now)(id, input, opts)); // lần gọi khác vừa làm mới xong
       const r = await renew().catch(() => null);
       if (!r) { o.onExpired(); throw e; }
-      return o.makeCall(r.accessToken)(id, input, opts);
+      return keep(await o.makeCall(r.accessToken)(id, input, opts));
     }
   };
 }

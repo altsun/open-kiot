@@ -11,9 +11,16 @@ export interface Location {
 const VIEWS = ['list', 'form', 'detail'] as const;
 
 /** "#/kiot.quay/detail/7?q=x" ⇒ { screen: 'kiot.quay', route: { view: 'detail', id: '7', search: 'q=x' } } */
+/** Trang quản trị khi chưa chọn màn. Địa chỉ trống là màn bán (OpenPOS: trang chính là Bán hàng). */
+export const ADMIN_HASH = '#/quan-tri';
+export const isHomeHash = (hash: string): boolean => /^#?\/?(\?|$)/.test(hash);
+/** Màn quản trị có mã dạng <mô-đun>.<màn>; ngoài đó là địa chỉ không có. */
+export const isAdminHash = (hash: string): boolean => /^#\/?(quan-tri(\/|\?|$)|[^/?]+\.)/.test(hash);
+
 export function parseHash(hash: string): Location {
   const [path = '', search = ''] = hash.replace(/^#\/?/, '').split('?');
   const [screen = '', view = 'list', id] = path.split('/').map(decodeURIComponent);
+  if (screen === 'quan-tri') return { screen: '', route: { view: 'list' } };
   const v = (VIEWS as readonly string[]).includes(view) ? (view as ScreenRoute['view']) : 'list';
   return { screen, route: { view: v, ...(id ? { id } : {}), search } };
 }
