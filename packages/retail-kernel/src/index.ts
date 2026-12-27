@@ -17,6 +17,7 @@ export type { CutoverState, CutoverCapabilities, CutoverFacts, CutoverDecision, 
 export { DENOMS, cashCountTotal, shiftNumbers, cashDifference, ShiftRuleError } from './shift.js';
 export type { CashCountLine, ShiftSale, ShiftNumbers, MethodAmount } from './shift.js';
 // [2026-12-27 10:34 AM Johnny Chu - Chu Hoàng Anh] POS-TR — phiếu trả hàng
+export type { ProgramGift } from './returns.js';
 export { computeReturn, returnableLines, refundFor, splitRefund, daysSince, returnDeadline, requiredGiftReturns, ReturnRuleError } from './returns.js';
 export type { SoldLine, ReturnedSoFar, ReturnableLine, ReturnRequestLine, ReturnLineResult, ReturnResult, ReturnInput } from './returns.js';
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
