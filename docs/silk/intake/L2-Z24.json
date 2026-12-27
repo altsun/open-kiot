@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-Z24",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "f45992b398e34a56fc8f5dfb549dbea0e4828cf7",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "quà hàng dưới 24 tháng bill Z",
+      "status": "OK",
+      "ids": [
+        "retail.bill-z"
+      ],
+      "result_digest": "sha256:7ebf53536aa5a406d1f268fb26c3108d523305f1d31ac551bc64272ce7872a09",
+      "at": "2026-12-27T16:40:06.186Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "quà hàng dưới 24 tháng bill Z",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:40:06.186Z"
+    },
+    {
+      "op": "library.search",
+      "query": "quà hàng dưới 24 tháng bill Z",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:40:06.186Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.bill-z"
+    ]
+  }
+}
