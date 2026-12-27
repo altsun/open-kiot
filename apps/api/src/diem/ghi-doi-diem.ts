@@ -8,6 +8,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { pointExpiry, takePoints } from '@open-kiot/retail-kernel';
 import { money } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { issueAuto } from '../voucher/tren-don.js';
 import type { RedeemPlan } from './doi-diem.js';
 import { addEntry, earnForSale, expireDue, lockAccount, lotsOf } from './so-diem.js';
 
@@ -50,6 +51,7 @@ export async function completeSale(tx: Tx, t: string, docRef: string, by: string
       VALUES (${t}::bigint, ${voucherCode(r.policy, docRef, r.key, n++)}, ${r.name}, ${e!.code}, ${r.type}, ${r.value}::numeric, ${r.max}::numeric, ${r.min_order}::numeric,
               ${pointExpiry(new Date().toISOString(), r.use_days)}::timestamptz, ${e!.sale_id}::bigint)`.execute(tx);
   }
+  await issueAuto(tx, t, docRef, by); // L2-VOUCHER — voucher lần mua sau
   return earnForSale(tx, t, docRef, by);
 }
 
@@ -70,7 +72,7 @@ export async function saleLoyalty(tx: Tx, t: string, docRef: string): Promise<z.
   const r = (await sql<{ points: string; rewards: TakenReward[]; used: { code: string; name: string; amount: string }[]; issued: V[] }>`SELECT
       coalesce((SELECT (-e.points)::text FROM kiot_point_entry e WHERE e.tenant_id = s.tenant_id AND e.ref_key = 'redeem:' || s.doc_ref), '0') AS points,
       coalesce((SELECT e.meta->'rewards' FROM kiot_point_entry e WHERE e.tenant_id = s.tenant_id AND e.ref_key = 'redeem:' || s.doc_ref), '[]'::jsonb) AS rewards,
-      coalesce((SELECT json_agg(json_build_object('code', v.code, 'name', v.name, 'amount', v.amount::text) ORDER BY v.id) FROM kiot_sale_voucher v WHERE v.tenant_id = s.tenant_id AND v.sale_id = s.id), '[]'::json) AS used,
+      coalesce((SELECT json_agg(json_build_object('code', v.code, 'name', v.name, 'amount', v.amount::text) ORDER BY v.id) FROM kiot_sale_voucher v WHERE v.tenant_id = s.tenant_id AND v.sale_id = s.id AND v.kind = 'points'), '[]'::json) AS used,
       coalesce((SELECT json_agg(json_build_object('code', v.code, 'name', v.name, 'discount_type', v.discount_type, 'discount_value', v.discount_value::text, 'max_discount', v.max_discount::text, 'min_order', v.min_order::text, 'expires_at', v.expires_at) ORDER BY v.id)
         FROM kiot_point_voucher v WHERE v.tenant_id = s.tenant_id AND v.issued_sale_id = s.id), '[]'::json) AS issued
     FROM kiot_sale s WHERE s.tenant_id = ${t}::bigint AND s.doc_ref = ${docRef}`.execute(tx)).rows[0]!;

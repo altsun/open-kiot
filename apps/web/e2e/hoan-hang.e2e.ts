@@ -76,9 +76,9 @@ test('phiếu hoàn đã ghi mà trả lời bị mất: bấm lại cùng khoá
   await qty(page, HANG.khan.name).fill('1');
   await dialog(page).getByLabel('Lý do').fill('mua nhầm');
   await submit(page).click();
-  await expect(dialog(page)).toContainText('Mất kết nối');
+  await expect(dialog(page)).toContainText('Chưa nhận được trả lời của máy chủ');
   expect(lost).toBe(201);
-  await submit(page).click();
+  await dialog(page).getByRole('button', { name: 'Gửi lại' }).click();
   await expect(page.getByTestId('return-total')).toHaveText('35.000');
   expect(await returnsOf(sale.sale_no!)).toHaveLength(1);
 });

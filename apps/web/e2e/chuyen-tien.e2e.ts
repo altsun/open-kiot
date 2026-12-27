@@ -105,9 +105,9 @@ test('sửa trong ngày: giữ số phiếu, mất trả lời bấm lại vẫn
     await route.abort('connectionreset');
   });
   await update.click();
-  await expect(box).toContainText('Mất kết nối');
+  await expect(box).toContainText('Chưa nhận được trả lời của máy chủ');
   expect(lost).toBe(200);
-  await update.click();
+  await box.getByRole('button', { name: 'Gửi lại' }).click();
   await expect(page.getByRole('status')).toContainText(`Đã cập nhật phiếu ${no}.`);
   expect(await slips()).toMatchObject([{ no, v: 2, amount: 300000, note: 'nộp lại' }]);
 
