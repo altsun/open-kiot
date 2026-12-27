@@ -36,6 +36,9 @@ services:
       DATABASE_URL: postgres://kiot:${DB_PASSWORD:-kiot-dev}@db:5432/kiot
       DB_SET_ROLE: kiot_app
       JWT_SECRET: ${JWT_SECRET:?Đặt JWT_SECRET trong .env (≥ 16 ký tự)}
+      # P4-3 — mở kho bí mật của lõi (khoá API Open Kế toán); không đặt ⇒ không nối được Kế toán, bán hàng vẫn chạy.
+      #   Để giá trị trống có chủ ý: compose chỉ chuyển biến khi .env có đặt (chuỗi rỗng bị lõi từ chối lúc khởi động)
+      BIZCITY_SECRETS_KEY:
     ports: ["${API_BIND:-127.0.0.1}:${API_PORT:-8131}:8130"]
     depends_on: { db-migrate: { condition: service_completed_successfully } }
     restart: unless-stopped

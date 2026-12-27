@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-LO",
+  "ref": "L4-LO",
+  "target_branch": "main",
+  "base_sha": "de16182c891489f30d8a3d9983e07ecb8c6d8776",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "FEFO hạn dùng xuất lô",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:40:28.133Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "FEFO hạn dùng xuất lô",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:40:28.133Z"
+    },
+    {
+      "op": "library.search",
+      "query": "FEFO hạn dùng xuất lô",
+      "status": "LIBRARY_ONLY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.fefo-picking",
+        "hoanganh8389/open-ketoan:inventory.fifo-picking"
+      ],
+      "result_digest": "sha256:bdd760f969c1d3f2c228690111d9e4f842a0c6cfca032f60b2b45979cffea22c",
+      "at": "2026-12-27T07:40:28.133Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "hoanganh8389/open-ketoan:inventory.fefo-picking"
+    ]
+  }
+}

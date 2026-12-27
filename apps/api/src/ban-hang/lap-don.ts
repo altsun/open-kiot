@@ -14,7 +14,7 @@ import { openCaOf, requireShift } from '../actions/ca.js';
 import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
 import { collectionIds, insertSale, takeStock } from './ghi.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
-import { customerCode, insertPromoUses, promote, viewUses, type PromoResult } from './khuyen-mai.js';
+import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
 import { sourceOfSale } from './nguon-ban.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
 
@@ -98,7 +98,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
     { key, status: qr ? 'awaiting_payment' : 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
   const lines = viewLines(quote);
   const out = {
-    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines), totals: viewTotals(quote), promotions: viewUses(promo?.uses ?? []), note, source_code: source.code, source_name: source.name,
+    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), note, source_code: source.code, source_name: source.name,
     paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
     qr: qr ? { amount: qr.amount, status: 'waiting', expires_at: qr.expiresAt.toISOString(), paid_at: null, source: '', payment_ref: '' } : null, accounting_status: 'not_configured',
     payments: input.payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null })),

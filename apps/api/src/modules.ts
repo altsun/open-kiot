@@ -43,6 +43,8 @@ import { saleNoteSetAction, saleSourceCreateAction, saleSourceListAction, saleSo
 import { saleMoveToZAction } from './actions/bill-z.js'; // L2-Z
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
+import { ledgerCheckAction, ledgerConnectAction, ledgerPauseAction, ledgerQueueAction, ledgerReconcileAction, ledgerResendAction, ledgerResumeAction, ledgerStateAction } from './actions/ke-toan.js'; // [2026-12-27 12:23 PM Johnny Chu - Chu Hoàng Anh] P4-3, P4-4
+import { AccountingConnection, AccountingConnectionScreen, AccountingQueue, AccountingQueueScreen, ledgerResendRowAction } from './ke-toan/man-hinh.js';
 import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
 import { chuyenTienFormAction, chuyenTienLapAction, chuyenTienListAction, chuyenTienSuaAction } from './quy/chuyen-tien.js';
 import { chuyenTienXacNhanAction, danhMucAction } from './quy/chuyen-tien-ke-toan.js';
@@ -55,6 +57,9 @@ import { dinhMucDuyetAction, dinhMucGanMaAction, dinhMucHuyAction, dinhMucLapAct
 import { chuyenKhoGhiChuAction, chuyenKhoNhatKyAction } from './chuyen-kho/ghi-chu.js';
 import { quyXuatAction } from './quy/xuat-excel.js';
 import { chuyenKhoBienBanAction, chuyenKhoTraAction } from './chuyen-kho/tra-thieu.js';
+import { keLayAction, keLuuAction, keNguonAction, keXemAction } from './ton-kho/ke-kiem.js';
+import { xuatDcHuyAction, xuatDcLapAction } from './xuat-dieu-chinh/actions.js';
+import { xuatDcBoiCanhAction, xuatDcHangAction, xuatDcListAction, xuatDcXemAction } from './xuat-dieu-chinh/doc.js';
 import { deNghiDanhMucAction, deNghiHangAction, deNghiListAction, deNghiXemAction } from './de-nghi-chuyen/doc.js';
 import { deNghiDuyetAction, deNghiHuyAction, deNghiLapAction, deNghiSuaAction, deNghiTuChoiAction } from './de-nghi-chuyen/actions.js';
 
@@ -68,8 +73,8 @@ registerKiotSettings();
 export const KiotModule = {
   ...defineModule({
     manifest,
-    entities: [Quay, QuayNguoi, HangBan, Gia],
-    screens: [ManQuay, ManQuayNguoi, ManHangBan, ManGia],
+    entities: [Quay, QuayNguoi, HangBan, Gia, AccountingQueue, AccountingConnection],
+    screens: [ManQuay, ManQuayNguoi, ManHangBan, ManGia, AccountingQueueScreen, AccountingConnectionScreen],
     settings: KIOT_SETTINGS,
     permissions: KIOT_PERMISSIONS.map((p) => p.key),
     actions: [ // mỗi nhóm một dòng: nhiều nhánh cùng thêm action mà không đụng nhau
@@ -85,11 +90,14 @@ export const KiotModule = {
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho
+      ledgerStateAction, ledgerConnectAction, ledgerQueueAction, ledgerResendAction, ledgerPauseAction, ledgerResumeAction, ledgerCheckAction, ledgerReconcileAction, ledgerResendRowAction, ...Object.values(AccountingQueue.actions), ...Object.values(AccountingConnection.actions), // gửi Kế toán
       baoCaoTonAction, soKhoAction, phatSinhAction, theKhoAction, chungTuAction, timMaAction, // báo cáo tồn, thẻ kho
       dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucBanNgayAction, dinhMucListAction, dinhMucXemAction, dinhMucLapAction, dinhMucSuaAction, dinhMucDuyetAction, dinhMucHuyAction, dinhMucGanMaAction, // định mức tồn
       chuyenKhoTraAction, chuyenKhoBienBanAction, // phiếu trả, biên bản chênh lệch
       chuyenKhoGhiChuAction, chuyenKhoNhatKyAction, quyXuatAction, // ghi chú, nhật ký chuyển kho, xuất sổ quỹ
       deNghiDanhMucAction, deNghiHangAction, deNghiListAction, deNghiXemAction, deNghiLapAction, deNghiSuaAction, deNghiHuyAction, deNghiDuyetAction, deNghiTuChoiAction, // đề nghị điều chuyển
+      xuatDcBoiCanhAction, xuatDcHangAction, xuatDcListAction, xuatDcXemAction, xuatDcLapAction, xuatDcHuyAction, // phiếu xuất điều chỉnh
+      keXemAction, keLuuAction, keNguonAction, keLayAction, // cấu hình kệ kiểm kho
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),

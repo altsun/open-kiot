@@ -10,7 +10,7 @@ import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { quayBranch, type Tx } from '../ban-hang/nap.js';
 import { giftTaxWarnings } from '../ban-hang/bill-z.js';
 import { confirmSale, price, viewLines, viewTotals } from '../ban-hang/lap-don.js';
-import { promoIn, promoOut, promoUses, viewPromo } from '../ban-hang/khuyen-mai.js';
+import { bundlesOut, promoIn, promoOut, quoteBundles, promoUses, viewPromo } from '../ban-hang/khuyen-mai.js';
 
 const DEC = z.string().regex(/^\d+(\.\d+)?$/, 'Số thập phân dạng chuỗi, không âm');
 const lineIn = z.object({
@@ -50,7 +50,7 @@ const lineOut = z.object({
   send_tax: z.boolean(), bill_z: z.boolean(),
 });
 const totalsOut = z.object({ before_tax: z.string(), tax: z.string(), total: z.string() });
-const billOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: totalsOut,
+const billOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: totalsOut, bundles: bundlesOut,
   /** Quà đang dùng mã còn gửi thuế: báo thu ngân; cửa hàng bật chặn thì không chốt được. */
   gift_tax_warnings: z.array(z.object({ sku: z.string(), name: z.string(), qty: z.string() })) });
 const quoteOut = billOut.extend({ promo: promoOut.nullable() });
@@ -81,7 +81,7 @@ export const saleQuoteAction = defineAction({
   async handler(ctx, input) {
     const { quay, quote, promo } = await price(ctx, input);
     const lines = viewLines(quote);
-    return { quay: quay.code, lines, totals: viewTotals(quote), gift_tax_warnings: giftTaxWarnings(lines), promo: promo && viewPromo(promo) };
+    return { quay: quay.code, lines, totals: viewTotals(quote), bundles: quoteBundles(quote, promo), gift_tax_warnings: giftTaxWarnings(lines), promo: promo && viewPromo(promo) };
   },
 });
 

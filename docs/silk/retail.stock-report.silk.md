@@ -4,10 +4,10 @@ id: retail.stock-report
 title: Báo cáo tồn, sổ kho và thẻ kho
 intent: Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển động của Kiot: tồn đầu cộng các cột trong kỳ luôn bằng tồn cuối, thẻ kho luỹ kế tới đúng số dư, người xem chỉ thấy kho thuộc phạm vi của mình.
 keywords: [bao-cao-ton, so-kho, the-kho, ton-dau, ton-cuoi, phat-sinh, stock-ledger]
-version: 0.1.0
+version: 0.1.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f84f2b5de548d46864d95bc9a1f6c87be981d462
+commit: 151e4f469262ef125865fd0de5c864118d5ab724
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -45,6 +45,7 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 
 ## Lịch sử
 
+- 2026-12-27: đọc lại sau L4-XUAT-DC: phiếu xuất điều chỉnh có cột riêng Xuất ĐC (trước đây luôn 0), luật R01 giữ nguyên.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -53,6 +54,7 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 |---|---|---|---|
 | R01 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | sổ kho hôm nay: tồn đầu, từng cột, tồn cuối; phiếu huỷ trừ lại cột xuất nội bộ, không thành nhập |
 | R01 | negative | `packages/retail-kernel/test/bao-cao-ton.test.ts` | mỗi lý do vào đúng cột; huỷ đơn, hoàn chuyển trừ ngược cột đã ghi; tồn đầu + các cột = tồn cuối |
+| R01 | positive | `packages/retail-kernel/test/xuat-dieu-chinh.test.ts` | sổ kho: phiếu vào cột Xuất ĐC, huỷ phiếu trừ lại đúng cột đó, không lẫn với kiểm kê |
 | R02 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | thẻ kho: từng lần ghi có số phiếu, luỹ kế tới tồn cuối, tồn đầu cuối từng kho khớp sổ kho và số dư |
 | R02 | negative | `apps/api/test/ton-kho-bao-cao.test.ts` | chứng từ gốc của dòng thẻ kho: đơn bán, phiếu trả, phiếu chuyển, kiểm kê; phiếu không ghi vào kho đang xem ⇒ 404 |
 | R03 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | chuyển động 23:30 và 00:30 giờ Việt Nam thuộc hai ngày |

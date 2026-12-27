@@ -20,7 +20,10 @@ export const saleMoveToZAction = defineAction({
   async handler(ctx, i) {
     const tx = ctx.data.tx as unknown as Tx;
     await readSale(tx, ctx.tenant.id, i.sale_id, ctx.actor.id); // có đơn, người gọi được đứng quầy đó
-    await moveLineToZ(tx, ctx.tenant.id, i.sale_id, i.line_key, ctx.actor);
+    const moved = await moveLineToZ(tx, ctx.tenant.id, i.sale_id, i.line_key, ctx.actor);
+    // [2026-12-27 02:40 PM Johnny Chu - Chu Hoàng Anh] L2-ZSK — Kế toán giữ cờ gửi thuế của từng dòng nên phải biết để gửi bản kế tiếp của chứng từ (open-ketoan modules/pos/api/actions/order-move-to-z.ts). Phiên bản đơn ở Kiot không đổi.
+    if (moved) await ctx.events.emit('kiot.sale.line-moved-to-z', { doc_ref: i.sale_id, line_key: i.line_key, business_date: moved.businessDate },
+      { subject: i.sale_id, dedupeKey: `kiot.sale.line-moved-to-z:${i.sale_id}:${i.line_key}` });
     return readSale(tx, ctx.tenant.id, i.sale_id, ctx.actor.id);
   },
 });

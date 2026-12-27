@@ -26,9 +26,10 @@ export async function checkBillZ(tx: Tx, tenantId: string, q: Quote, flagged: Re
   if (bad.length && await switchOn(tx as never, tenantId, GIFT_TAX_BLOCK_KEY)) throw Errors.validation(giftTaxMessage(bad), { code: 'GIFT_TAX_SKU', items: bad });
 }
 
-/** Chuyển một dòng 0đ của đơn đã hoàn tất sang bill Z. Dòng đã ở bill Z thì không làm gì. */
-export async function moveLineToZ(tx: Tx, tenantId: string, docRef: string, lineKey: string, by: { id: string; name: string }): Promise<void> {
-  const s = (await sql<{ id: string; sale_no: string; sale_status: string }>`SELECT id::text, sale_no, sale_status FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef} FOR UPDATE`.execute(tx)).rows[0];
+// [2026-12-27 02:40 PM Johnny Chu - Chu Hoàng Anh] L2-ZSK — trả ngày bán khi dòng vừa được chuyển, để báo cho bên gửi Kế toán
+/** Chuyển một dòng 0đ của đơn đã hoàn tất sang bill Z. Dòng đã ở bill Z thì không làm gì và trả null. */
+export async function moveLineToZ(tx: Tx, tenantId: string, docRef: string, lineKey: string, by: { id: string; name: string }): Promise<{ businessDate: string } | null> {
+  const s = (await sql<{ id: string; sale_no: string; sale_status: string; business_date: string }>`SELECT id::text, sale_no, sale_status, to_char(business_date, 'YYYY-MM-DD') AS business_date FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef} FOR UPDATE`.execute(tx)).rows[0];
   if (!s) throw Errors.notFound(`đơn bán ${docRef}`);
   if (s.sale_status === 'voided' || s.sale_status === 'awaiting_payment') {
     throw Errors.conflict(s.sale_status === 'voided' ? `Đơn ${s.sale_no} đã huỷ` : `Đơn ${s.sale_no} đang chờ tiền: xong rồi mới chuyển sang bill Z`, { code: 'SALE_NOT_COMPLETED', status: s.sale_status });
@@ -36,8 +37,9 @@ export async function moveLineToZ(tx: Tx, tenantId: string, docRef: string, line
   const l = (await sql<{ gross: string; bill_z: boolean }>`SELECT l.gross::text, ${Z_COLS} FROM kiot_sale_line l
     WHERE l.tenant_id = ${tenantId}::bigint AND l.sale_id = ${s.id}::bigint AND l.line_key = ${lineKey}`.execute(tx)).rows[0];
   if (!l) throw Errors.notFound(`dòng ${lineKey} của đơn ${s.sale_no}`);
-  if (l.bill_z) return;
+  if (l.bill_z) return null;
   if (toScaled(l.gross, SCALE.money) !== 0n) throw Errors.conflict('Chỉ chuyển được dòng 0đ sang bill Z: dòng đã thu tiền phải lên hoá đơn', { code: 'BILLZ_ONLY_FREE', line_key: lineKey });
   await sql`INSERT INTO kiot_sale_chuyen_z (tenant_id, sale_id, line_key, created_by, created_by_name)
     VALUES (${tenantId}::bigint, ${s.id}::bigint, ${lineKey}, ${by.id}, ${by.name.slice(0, 200)})`.execute(tx);
+  return { businessDate: s.business_date };
 }

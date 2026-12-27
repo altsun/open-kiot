@@ -143,6 +143,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:ke-kiem-sua",
+      "label": "Sắp xếp kệ kiểm kho của chi nhánh",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:ke-toan-gui",
       "label": "Gửi lại, tạm dừng, tiếp tục gửi chứng từ kế toán",
       "risk": "high",
@@ -225,6 +231,24 @@
       "label": "Nhận trả / đổi hàng, hoàn tiền",
       "risk": "high",
       "module": "kiot"
+    },
+    {
+      "key": "kiot:xuat-dc-huy",
+      "label": "Huỷ phiếu xuất điều chỉnh, cộng lại tồn",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:xuat-dc-lap",
+      "label": "Lập phiếu xuất điều chỉnh, trừ tồn kho của chi nhánh",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:xuat-dc-xem",
+      "label": "Xem phiếu xuất điều chỉnh",
+      "risk": "low",
+      "module": "kiot"
     }
   ],
   "roles": [
@@ -253,6 +277,7 @@
         "kiot:de-nghi-chuyen-xem",
         "kiot:don-huy",
         "kiot:gia-sua",
+        "kiot:ke-kiem-sua",
         "kiot:ke-toan-xem",
         "kiot:quy-ghi",
         "kiot:quy-xem",
@@ -262,7 +287,10 @@
         "kiot:ton-max-lap",
         "kiot:ton-max-xem",
         "kiot:tra-hang-duyet",
-        "kiot:tra-hang-lap"
+        "kiot:tra-hang-lap",
+        "kiot:xuat-dc-huy",
+        "kiot:xuat-dc-lap",
+        "kiot:xuat-dc-xem"
       ]
     },
     {
@@ -280,11 +308,14 @@
         "kiot:chuyen-kho-xem",
         "kiot:de-nghi-chuyen-lap",
         "kiot:de-nghi-chuyen-xem",
+        "kiot:ke-kiem-sua",
         "kiot:quy-ghi",
         "kiot:quy-xem",
         "kiot:ton-kho-xem",
         "kiot:ton-max-lap",
-        "kiot:ton-max-xem"
+        "kiot:ton-max-xem",
+        "kiot:xuat-dc-lap",
+        "kiot:xuat-dc-xem"
       ]
     }
   ],

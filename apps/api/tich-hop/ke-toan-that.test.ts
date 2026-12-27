@@ -52,7 +52,7 @@ beforeAll(async () => {
   });
   await new Promise<void>((r) => bridge.listen(0, '127.0.0.1', r));
   bridgeUrl = `http://127.0.0.1:${(bridge.address() as AddressInfo).port}`;
-  await connect(shop.tenant, bridgeUrl, KEY);
+  await connect(shop.tenant, bridgeUrl, KEY, (await ask('/tenant') as { code: string }).code);
   const { deliverShop } = await import('../src/ke-toan/gui.js');
   deliver = () => deliverShop(shop.tenant);
 });
@@ -159,5 +159,21 @@ describe('Kiot ⇄ Open Kế toán thật', () => {
     expect(await deliveryOf(shop.tenant, s.ref)).toMatchObject({ status: 'cancelled', next_step: 'none', sent_count: 1 });
     expect((await docsOf(s.ref)).map((x) => x.status)).toEqual(['cancelled']);
     expect([await balance(d, '131'), await balance(d, '511')]).toEqual([0, 0]);
+  });
+
+  it('nối qua API, tự kiểm đạt, đối soát ngày khớp từng chứng từ', async () => {
+    const api = async (method: 'GET' | 'POST' | 'PUT', path: string, body?: object) => (await env.req(method, '/api/v1/kiot/ke-toan' + path, shop.key, body)).json();
+    const joined = await api('PUT', '/ket-noi', { base_url: bridgeUrl, remote_tenant: (await ask('/tenant') as { code: string }).code, api_key: KEY });
+    expect(joined.data, JSON.stringify(joined)).toMatchObject({ connected: true, sending: true });
+    const check = (await api('POST', '/tu-kiem', {})).data;
+    expect(check.checks.filter((c: { level: string }) => c.level !== 'ok')).toEqual([]);
+    const lines: string[] = [], [{ code }] = await sqlq<{ code: string }>('SELECT code FROM tenants WHERE id = $1', [shop.tenant]) as [{ code: string }];
+    expect(await (await import('../src/ke-toan/lenh-tu-kiem.js')).runSelfCheck(code, (l) => lines.push(l)), lines.join('\n')).toBe(0); // lệnh pnpm kiot:selfcheck
+    const [{ d: date }] = await sqlq<{ d: string }>("SELECT to_char(max(business_date), 'YYYY-MM-DD') AS d FROM kiot_sale WHERE tenant_id = $1", [shop.tenant]) as [{ d: string }];
+    const r = (await api('GET', `/doi-soat?date=${date}`)).data;
+    // bản Kế toán này còn chứng từ của các lượt chạy trước: chỉ loại 'chỉ có ở Kế toán' được phép lệch
+    expect(r.differences.filter((x: { result: string }) => x.result !== 'only_in_ledger')).toEqual([]);
+    expect(r.counts).toMatchObject({ posted: 10, voided: 1, cancel_waiting: 0, waiting_approval: 0, not_sent: 0, amount_differs: 0 });
+    expect([r.posted_sale_total, r.posted_receipt_total]).toEqual([r.sale_total, '100000']);
   });
 });

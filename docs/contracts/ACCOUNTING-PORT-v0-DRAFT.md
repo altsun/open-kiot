@@ -168,5 +168,5 @@ Kiot **không được**: dựng máy đóng ngày riêng (một cơ chế qua n
 - UNKNOWN: lịch lùi và ngưỡng ngắt mạch thật của bridge; toàn bộ enum `store_day_transfers.trang_thai`.
 - UNKNOWN: `BIZCITY-LEDGER-INTAKE-v1.schema.json` (KT) có khớp lõi 0.9.15 không.
 - TBD—SOURCE: cách tắt module `pos` theo tenant / chi nhánh (ADR-0010 "Phải xác minh").
-- Đã có ở Kiot: adapter, worker, `kiot_accounting_delivery` (P4-2); đã thử với bản Kế toán thật dựng riêng (`apps/api/tich-hop`). Chưa có: `customer_payment` từ quầy, màn hàng đợi, đối soát ngày (P4-3, P4-4).
+- Đã có ở Kiot: adapter, worker, `kiot_accounting_delivery` (P4-2); đã thử với bản Kế toán thật dựng riêng (`apps/api/tich-hop`). Phiếu thu QR đã gửi (P4-2); màn hàng đợi, tự kiểm, đối soát ngày đã có (P4-3, P4-4). Chưa có: thu nợ, sổ quỹ, chuyển kho vào hàng đợi; form nhập khoá API trên màn.
 - Không test nào ở tài liệu này được chạy; đối chiếu nghiệm thu ở `docs/research/07-golden-test-catalog.md`.

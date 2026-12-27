@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-XUAT-DC",
+  "ref": "L4-XUAT-DC",
+  "target_branch": "main",
+  "base_sha": "60a0f311574d7cd247923fbf1a5b74af592d7752",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phiếu xuất điều chỉnh: xuất hàng khỏi kho không phải bán, có lý do, trừ tồn ngay",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:16:13.094Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phiếu xuất điều chỉnh: xuất hàng khỏi kho không phải bán, có lý do, trừ tồn ngay",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:16:13.094Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phiếu xuất điều chỉnh: xuất hàng khỏi kho không phải bán, có lý do, trừ tồn ngay",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:16:13.094Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.stock-issue"
+    ]
+  }
+}

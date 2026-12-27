@@ -41,6 +41,12 @@ export type { MaxStatus, MaxStep } from './dinh-muc-ton.js';
 // [2026-12-27 01:00 PM Johnny Chu - Chu Hoàng Anh] L4-DE-NGHI — đề nghị điều chuyển
 export { REQUEST_STATUS_LABEL, requestStepBlocked, requestDayBlocked, keepLines, overStock, stockFirst } from './de-nghi-chuyen.js';
 export type { RequestStatus, RequestStep, AskedLine } from './de-nghi-chuyen.js';
+// [2026-12-27 02:18 PM Johnny Chu - Chu Hoàng Anh] L4-XUAT-DC — phiếu xuất điều chỉnh
+export { EXPORT_REASONS, exportReasonLabel, reasonsMatching, toBaseQty } from './xuat-dieu-chinh.js';
+export type { ExportReason, BaseQty } from './xuat-dieu-chinh.js';
+// [2026-12-27 02:31 PM Johnny Chu - Chu Hoàng Anh] L4-KE — cấu hình kệ kiểm kho
+export { cleanShelves, shelfSkuCount, MAX_SHELF_SKUS } from './ke-kiem.js';
+export type { Shelf } from './ke-kiem.js';
 // [2026-12-27 01:26 PM Johnny Chu - Chu Hoàng Anh] L4-TRA-THIEU — phiếu trả, biên bản chênh lệch của chuyển kho
 export { SETTLE_LABEL, backToSender, planReturn, planSettle } from './chuyen-kho.js';
 export type { SettleCause } from './chuyen-kho.js';
@@ -51,7 +57,8 @@ export type { TransferShot, TransferChange, TransferChangeKind, TransferLogEvent
 export { computePromotions } from './promo/compute.js';
 export { promoOrderLines } from './promo/lines.js';
 export type { PromoUse, PromoLineBase } from './promo/lines.js';
-export type { PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
+export { bundleGroups, type BundleGroup, type BillPart, type UseBundle } from './promo/bundle-bill.js';
+export type { BundleRule, PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn
 export { DEFAULT_SALE_SOURCE, SEED_SALE_SOURCES, matchSaleSource } from './sale-source.js';
 export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.js';
