@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineModule, type ModuleManifestLike } from '@bizcity/module-sdk';
 import { KIOT_PERMISSIONS } from './authz.js'; // đứng TRƯỚC module nghiệp vụ: tự đăng ký quyền khi nạp
-import { ManQuay, ManQuayNguoi, Quay, QuayNguoi } from '@open-kiot/module-quay';
+import { ManQuay, ManQuayNguoi, ManVung, Quay, QuayNguoi, Vung } from '@open-kiot/module-quay';
 import { Gia, HangBan, ManGia, ManHangBan } from '@open-kiot/module-ban-hang'; // loại chứng từ kiot.sale + quyền theo loại (P2-5); màn thuế / giá (P2-6)
 // [2026-12-15 02:21 PM Johnny Chu - Chu Hoàng Anh] P2-6 — validator máy chủ của màn thuế / giá
 import { registerPriceValidators } from './ban-hang/kiem-gia.js';
@@ -62,6 +62,7 @@ import { baoCaoDanhMucAction, baoCaoDongAction, baoCaoNgayAction, baoCaoPhieuAct
 import { chinhSachAction } from './bao-cao/chinh-sach.js';
 import { soCskhAction } from './bao-cao/cskh.js';
 import { tongQuanAction } from './bao-cao/tong-quan.js';
+import { tonCungVungAction } from './ton-kho/cung-vung.js';
 import { daoTaoListAction, daoTaoSaveAction } from './dao-tao/actions.js';
 import { chungTuAction, timMaAction } from './ton-kho/chung-tu.js';
 import { dinhMucBanNgayAction, dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucListAction, dinhMucXemAction } from './dinh-muc/doc.js';
@@ -89,8 +90,8 @@ registerKiotSettings();
 export const KiotModule = {
   ...defineModule({
     manifest,
-    entities: [Quay, QuayNguoi, HangBan, Gia, AccountingQueue, AccountingConnection],
-    screens: [ManQuay, ManQuayNguoi, ManHangBan, ManGia, AccountingQueueScreen, AccountingConnectionScreen],
+    entities: [Quay, QuayNguoi, Vung, HangBan, Gia, AccountingQueue, AccountingConnection],
+    screens: [ManQuay, ManQuayNguoi, ManVung, ManHangBan, ManGia, AccountingQueueScreen, AccountingConnectionScreen],
     settings: KIOT_SETTINGS,
     permissions: KIOT_PERMISSIONS.map((p) => p.key),
     actions: [ // mỗi nhóm một dòng: nhiều nhánh cùng thêm action mà không đụng nhau
@@ -119,8 +120,9 @@ export const KiotModule = {
       baoCaoDongAction, baoCaoPhieuAction, baoCaoThuAction, baoCaoDanhMucAction, baoCaoNgayAction, soCskhAction, chinhSachAction, tongQuanAction, // báo cáo bán hàng
       daoTaoListAction, daoTaoSaveAction, // đào tạo nhân viên
       tonLoAction, sapHetHanAction, // lô và hạn dùng
+      tonCungVungAction, // tồn chi nhánh cùng vùng
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, // hoá đơn điện tử
-      ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
+      ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),
   dir: MODULES_DIR,
