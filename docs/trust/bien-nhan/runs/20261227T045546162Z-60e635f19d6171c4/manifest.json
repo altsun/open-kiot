@@ -1,0 +1,80 @@
+{
+  "schema": "bizcity_verification_run@1",
+  "run_id": "20261227T045546162Z-60e635f19d6171c4",
+  "repo": "open-kiot",
+  "scope": {
+    "mode": "full",
+    "name": "e2e-web"
+  },
+  "kind": "acceptance",
+  "runner": "junit",
+  "runner_version": "v24.15.0",
+  "source": {
+    "commit": "fc926ddac93ce9ef15294716baee76303623f75f",
+    "dirty": false,
+    "lock_digest": "sha256:0c45a11fcb942bb0e704711cadc5e67f59a3c75a84287cf9fe4ce6006a2fcc02",
+    "core_version": "0.9.15"
+  },
+  "recipe": {
+    "command": [
+      "npx",
+      "playwright",
+      "test",
+      "-c",
+      "apps/web/e2e/playwright.config.ts",
+      "--reporter=list,junit"
+    ],
+    "missing": [
+      "config_digest",
+      "test_digest",
+      "fixture_digest",
+      "source_digest"
+    ]
+  },
+  "environment": {
+    "type": "local",
+    "os": "win32",
+    "arch": "x64",
+    "runtime": "node v24.15.0",
+    "db_engine": "postgres"
+  },
+  "started_at": "2026-12-27T04:55:46.162Z",
+  "finished_at": "2026-12-27T04:56:49.528Z",
+  "duration_ms": 63350,
+  "status": "PASS",
+  "exit_code": 0,
+  "counts": {
+    "level": "case",
+    "total": 14,
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0
+  },
+  "metrics": [],
+  "artifacts": [
+    {
+      "path": "artifacts/junit.xml",
+      "media_type": "application/xml",
+      "sha256": "sha256:df20aac4252b256caae615f7ffc987c9ad92ec21987ce07b071fb400b931719d",
+      "bytes": 2902,
+      "visibility": "private",
+      "availability": "present"
+    },
+    {
+      "path": "artifacts/output.log",
+      "media_type": "text/plain",
+      "sha256": "sha256:e0bad6451db3a7398f87f088985d03b9c7455bc933f0c5aeb3922e5555a4568f",
+      "bytes": 3170,
+      "visibility": "private",
+      "availability": "present"
+    }
+  ],
+  "relations": {},
+  "provenance": {
+    "type": "machine",
+    "tool": "@bizcity/testing/evidence",
+    "tool_version": "0.9.15"
+  }
+}

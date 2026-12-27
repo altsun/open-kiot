@@ -1,0 +1,86 @@
+{
+  "schema": "bizcity_verification_run@1",
+  "run_id": "20261227T045121997Z-a78f0158c0c8b6a7",
+  "repo": "open-kiot",
+  "scope": {
+    "mode": "partial",
+    "name": "L2-DH-doi-hang",
+    "filter": "retail-kernel + doi-hang + tra-hang"
+  },
+  "kind": "test",
+  "runner": "vitest",
+  "runner_version": "v24.15.0",
+  "source": {
+    "commit": "0245fff334cb4b7bc29c5c2bdd84f071bc9870ab",
+    "dirty": false,
+    "lock_digest": "sha256:3ba99684ae9002ecbfeb051edc3294792f9a7ad7d4c220100536a8536934b22c",
+    "core_version": "0.9.15"
+  },
+  "recipe": {
+    "command": [
+      "npx",
+      "vitest",
+      "run",
+      "packages/retail-kernel",
+      "apps/api/test/doi-hang.test.ts",
+      "apps/api/test/tra-hang.test.ts",
+      "--reporter=default",
+      "--reporter=junit",
+      "--outputFile.junit=output/junit-l2dh.xml"
+    ],
+    "missing": [
+      "config_digest",
+      "test_digest",
+      "fixture_digest",
+      "source_digest"
+    ]
+  },
+  "environment": {
+    "type": "local",
+    "os": "win32",
+    "arch": "x64",
+    "runtime": "node v24.15.0",
+    "db_engine": "postgres"
+  },
+  "started_at": "2026-12-27T04:51:21.997Z",
+  "finished_at": "2026-12-27T04:51:44.948Z",
+  "duration_ms": 22945,
+  "status": "PASS",
+  "exit_code": 0,
+  "counts": {
+    "level": "case",
+    "total": 139,
+    "passed": 139,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0
+  },
+  "metrics": [],
+  "artifacts": [
+    {
+      "path": "artifacts/junit.xml",
+      "media_type": "application/xml",
+      "sha256": "sha256:ef2ba1d49a2cdde9d8f157ec9ccfb589f2842a530abb01c858f62ddb30e6a1a7",
+      "bytes": 34261,
+      "visibility": "private",
+      "availability": "present"
+    },
+    {
+      "path": "artifacts/output.log",
+      "media_type": "text/plain",
+      "sha256": "sha256:56344028f728bd3272eecc5b9919e421d89d8a19cba5f621605ab0fbf33f7168",
+      "bytes": 3118,
+      "visibility": "private",
+      "availability": "present"
+    }
+  ],
+  "relations": {
+    "comparison_run_id": "20261227T045057200Z-6d2233fe7ea91adf"
+  },
+  "provenance": {
+    "type": "machine",
+    "tool": "@bizcity/testing/evidence",
+    "tool_version": "0.9.15"
+  }
+}

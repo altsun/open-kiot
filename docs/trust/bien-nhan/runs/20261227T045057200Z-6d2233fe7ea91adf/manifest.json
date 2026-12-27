@@ -1,0 +1,84 @@
+{
+  "schema": "bizcity_verification_run@1",
+  "run_id": "20261227T045057200Z-6d2233fe7ea91adf",
+  "repo": "open-kiot",
+  "scope": {
+    "mode": "partial",
+    "name": "L2-DH-doi-hang",
+    "filter": "retail-kernel + doi-hang + tra-hang"
+  },
+  "kind": "test",
+  "runner": "vitest",
+  "runner_version": "v24.15.0",
+  "source": {
+    "commit": "00617c72bbdd770174871a235865ff93f2745dd5",
+    "dirty": false,
+    "lock_digest": "sha256:3ba99684ae9002ecbfeb051edc3294792f9a7ad7d4c220100536a8536934b22c",
+    "core_version": "0.9.15"
+  },
+  "recipe": {
+    "command": [
+      "npx",
+      "vitest",
+      "run",
+      "packages/retail-kernel",
+      "apps/api/test/doi-hang.test.ts",
+      "apps/api/test/tra-hang.test.ts",
+      "--reporter=default",
+      "--reporter=junit",
+      "--outputFile.junit=output/junit-l2dh.xml"
+    ],
+    "missing": [
+      "config_digest",
+      "test_digest",
+      "fixture_digest",
+      "source_digest"
+    ]
+  },
+  "environment": {
+    "type": "local",
+    "os": "win32",
+    "arch": "x64",
+    "runtime": "node v24.15.0",
+    "db_engine": "postgres"
+  },
+  "started_at": "2026-12-27T04:50:57.200Z",
+  "finished_at": "2026-12-27T04:51:13.734Z",
+  "duration_ms": 16529,
+  "status": "PASS",
+  "exit_code": 0,
+  "counts": {
+    "level": "case",
+    "total": 125,
+    "passed": 125,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0
+  },
+  "metrics": [],
+  "artifacts": [
+    {
+      "path": "artifacts/junit.xml",
+      "media_type": "application/xml",
+      "sha256": "sha256:3a961686d1c44938596ca3baa71c06b9418603ad8d070478d46330528ab0a31b",
+      "bytes": 30300,
+      "visibility": "private",
+      "availability": "present"
+    },
+    {
+      "path": "artifacts/output.log",
+      "media_type": "text/plain",
+      "sha256": "sha256:c042f5d1d5ece88a2a0af5d747a245065db460f563c5aa7b61f7c0ad8758feee",
+      "bytes": 2427,
+      "visibility": "private",
+      "availability": "present"
+    }
+  ],
+  "relations": {},
+  "provenance": {
+    "type": "machine",
+    "tool": "@bizcity/testing/evidence",
+    "tool_version": "0.9.15"
+  }
+}

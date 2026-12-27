@@ -1,0 +1,147 @@
+{
+  "schema_version": "bizcity_native_intake_report@1",
+  "task": {
+    "task_id": "L2-DH",
+    "repo": "hoanganh8389/open-kiot",
+    "ref": "BA-LANE-L2",
+    "pr": 78,
+    "target_branch": "main",
+    "base_sha": "00617c72bbdd770174871a235865ff93f2745dd5",
+    "reviewed_head_sha": "0245fff334cb4b7bc29c5c2bdd84f071bc9870ab",
+    "contributor": "hoanganh8389",
+    "attribution": "pr-author",
+    "mode": "native-contributor"
+  },
+  "environment": {
+    "platform_commit": "a29963f94e48b7bd960b13e81ca1068e59fe0e9d",
+    "profile_digest": "unknown",
+    "instructions_digest": "sha256:2066fd2555cfeae2a876dff1db2f195b3f717832abafe4facd9fa3ce9fc00d1e",
+    "agent": "unknown"
+  },
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hoàn một phần dòng làm tròn, lần trả nốt nhận phần còn lại, tách thuế tiền hoàn khi đổi hàng",
+      "status": "OK",
+      "ids": [
+        "retail.line-money",
+        "retail.sale-return"
+      ],
+      "result_digest": "sha256:6f191f3d193ef12bd22c4a38a275a7810827132b5bddb8e7bce421fa46952c52",
+      "at": "2026-12-27T11:41:39+07:00"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hoàn một phần dòng làm tròn, lần trả nốt nhận phần còn lại, tách thuế tiền hoàn khi đổi hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:41:39+07:00"
+    },
+    {
+      "op": "library.search",
+      "query": "hoàn một phần dòng làm tròn, lần trả nốt nhận phần còn lại, tách thuế tiền hoàn khi đổi hàng",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:sales.pos-line-money"
+      ],
+      "result_digest": "sha256:d6c5f82f0626cf58843a847cbe165b3ecdbe3241794db01f09ebcd184d35e07f",
+      "at": "2026-12-27T11:41:39+07:00"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "hoanganh8389/open-ketoan:sales.pos-line-money",
+      "retail.sale-return"
+    ],
+    "at": "2026-12-27T11:41:39+07:00",
+    "recorded_in": "7ee8c0fe431afac51fd84572b24c75d5f8b51105",
+    "ancestor_of_code": true
+  },
+  "first_code": {
+    "commit": "05b403b1317d2a1f41449d656a9fa3ef5e984608",
+    "at": "2026-12-27T11:41:50+07:00"
+  },
+  "final_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.line-money"
+    ],
+    "reason": "EVOLVE retail.line-money"
+  },
+  "knowledge": {
+    "silks": [
+      {
+        "ref": "hoanganh8389/open-kiot:retail.line-money",
+        "version": "0.2.1",
+        "before_version": "0.2.0",
+        "rules_changed": [],
+        "rules_used": []
+      },
+      {
+        "ref": "hoanganh8389/open-kiot:retail.sale-return",
+        "version": "0.2.0",
+        "before_version": "0.1.0",
+        "rules_changed": [
+          "R01",
+          "R02",
+          "R07",
+          "R08"
+        ],
+        "rules_used": []
+      },
+      {
+        "ref": "hoanganh8389/open-kiot:retail.sell-on-credit",
+        "version": "0.2.0",
+        "before_version": "0.1.0",
+        "rules_changed": [
+          "R01"
+        ],
+        "rules_used": []
+      },
+      {
+        "ref": "hoanganh8389/open-ketoan:sales.pos-line-money",
+        "version": "0.1.1",
+        "before_version": null,
+        "rules_changed": [],
+        "rules_used": [
+          "R03",
+          "R04"
+        ]
+      }
+    ],
+    "gate": {
+      "state": "COVERED",
+      "rules_touched": [
+        "retail.counter-scope R01",
+        "retail.sale-return R04",
+        "retail.sale-return R06",
+        "retail.sell-on-credit R02",
+        "retail.shift-cash R05",
+        "retail.store-cutover R04"
+      ]
+    },
+    "check_findings": 0,
+    "reconcile": "FRESH",
+    "duplicates": "NONE",
+    "unresolved_required": 0
+  },
+  "tests": {
+    "runs": [
+      "20261227T045121997Z-a78f0158c0c8b6a7"
+    ],
+    "compare": "CLEAR",
+    "required_skipped": []
+  },
+  "review": [],
+  "manual": {
+    "routine_silk_authoring": 3,
+    "approvals": 0,
+    "clarifications": 0
+  },
+  "safety": {
+    "published": false,
+    "production_write": false
+  }
+}

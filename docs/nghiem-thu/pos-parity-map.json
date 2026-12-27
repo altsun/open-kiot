@@ -439,6 +439,394 @@
         "retail.cash-book"
       ],
       "decision": "PORT"
+    },
+    "POS-UIA-090": {
+      "tests": [
+        "apps/api/test/doi-hang.test.ts::một bên lỗi thì không ghi gì: đơn mới rẻ hơn, thu lệch phần chênh, chỉ trả QR, trả quá số còn lại, thiếu tồn",
+        "packages/retail-kernel/test/exchange.test.ts::chia nhiều hình thức có phần QR thì được (POS chỉ chặn trả hết bằng QR)"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-092": {
+      "tests": [
+        "apps/api/test/doi-hang.test.ts::một bên lỗi thì không ghi gì: đơn mới rẻ hơn, thu lệch phần chênh, chỉ trả QR, trả quá số còn lại, thiếu tồn",
+        "packages/retail-kernel/test/exchange.test.ts::từ chối: đơn mới thấp hơn, thu lệch phần chênh, chỉ trả bằng QR, tự gửi khoản đối trừ"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-234": {
+      "tests": [
+        "apps/api/test/doi-hang.test.ts::trả 1 hộp 324.000, lấy 2 gói 430.000, thu thêm 106.000: đúng số của Kế toán, két chỉ thêm 106.000",
+        "apps/api/test/doi-hang.test.ts::một bên lỗi thì không ghi gì: đơn mới rẻ hơn, thu lệch phần chênh, chỉ trả QR, trả quá số còn lại, thiếu tồn",
+        "apps/api/test/doi-hang.test.ts::gửi lại cùng khoá: cùng phiếu trả, cùng đơn, không ghi thêm"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-235": {
+      "tests": [
+        "apps/api/test/doi-hang.test.ts::trả 1 hộp 324.000, lấy 2 gói 430.000, thu thêm 106.000: đúng số của Kế toán, két chỉ thêm 106.000",
+        "apps/api/test/doi-hang.test.ts::khách của đơn mới là khách đơn gốc; khách có SĐT nợ được phần chênh, khách lẻ vô danh thì không",
+        "packages/retail-kernel/test/exchange.test.ts::vector open-pos: 300k → 500k, đưa 100k nợ 100k; nợ hết phần chênh; đưa 250k thối 50k"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-052": {
+      "tests": [
+        "apps/api/test/quy.test.ts::xem lần đầu: chốt ngày mở sổ = hôm nay, số dư 0, tình trạng tốt, 30 ngày tới hôm nay, đủ năm loại khoản",
+        "apps/api/test/quy.test.ts::tiền mặt ở quầy thuộc chi nhánh tự cộng; QR, quầy chi nhánh khác, đơn trước ngày mở sổ không; hoàn tiền mặt trừ",
+        "apps/api/test/quy.test.ts::kỳ xem sau ngày ghi: khoản cũ nằm ở \"trước kỳ\" và trong tồn đầu; khoảng ngược kéo về một ngày",
+        "apps/api/test/quy-chuyen-tien.test.ts::nộp tiền mặt ⇒ quỹ giảm ngay vào cột nộp, số lẻ vẫn nhận, gửi lại cùng khoá ⇒ một phiếu; rút từ ngân hàng không đụng két",
+        "apps/api/test/quy-chuyen-tien.test.ts::phiếu nộp là lần nộp gần nhất: đã quá số ngày nhắc ⇒ stale; phiếu trước ngày mở sổ không trừ quỹ nhưng vẫn hiện trong kỳ"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-162": {
+      "tests": [
+        "apps/api/test/quy.test.ts::tiền mặt ở quầy thuộc chi nhánh tự cộng; QR, quầy chi nhánh khác, đơn trước ngày mở sổ không; hoàn tiền mặt trừ",
+        "apps/api/test/quy-chuyen-tien.test.ts::nộp tiền mặt ⇒ quỹ giảm ngay vào cột nộp, số lẻ vẫn nhận, gửi lại cùng khoá ⇒ một phiếu; rút từ ngân hàng không đụng két"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-056": {
+      "tests": [
+        "apps/api/test/quy-chuyen-tien.test.ts::lọc danh sách không phân biệt dấu, hoa thường; mới nhất trước; cửa hàng khác không thấy; Open POS đang ghi ⇒ 409",
+        "apps/api/test/quy-chuyen-tien.test.ts::sửa trong ngày: cùng mã, version + 1, quỹ theo số mới; bản cũ ⇒ 409; chi nhánh nhận hoặc ngoài phạm vi không sửa được"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-167": {
+      "tests": [
+        "apps/api/test/quy-chuyen-tien.test.ts::lọc danh sách không phân biệt dấu, hoa thường; mới nhất trước; cửa hàng khác không thấy; Open POS đang ghi ⇒ 409",
+        "apps/api/test/quy-chuyen-tien.test.ts::sửa trong ngày: cùng mã, version + 1, quỹ theo số mới; bản cũ ⇒ 409; chi nhánh nhận hoặc ngoài phạm vi không sửa được"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-057": {
+      "tests": [
+        "apps/api/test/quy-chuyen-tien.test.ts::nộp tiền mặt ⇒ quỹ giảm ngay vào cột nộp, số lẻ vẫn nhận, gửi lại cùng khoá ⇒ một phiếu; rút từ ngân hàng không đụng két",
+        "apps/api/test/quy-chuyen-tien.test.ts::thiếu / trùng chi nhánh, số tiền 0, mã lạ ⇒ 400; không quyền, sai chi nhánh ⇒ 403; không phiếu nào được ghi"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-169": {
+      "tests": [
+        "apps/api/test/quy-chuyen-tien.test.ts::nộp tiền mặt ⇒ quỹ giảm ngay vào cột nộp, số lẻ vẫn nhận, gửi lại cùng khoá ⇒ một phiếu; rút từ ngân hàng không đụng két",
+        "apps/api/test/quy-chuyen-tien.test.ts::thiếu / trùng chi nhánh, số tiền 0, mã lạ ⇒ 400; không quyền, sai chi nhánh ⇒ 403; không phiếu nào được ghi"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-059": {
+      "tests": [
+        "apps/api/test/quy-chuyen-tien.test.ts::sửa trong ngày: cùng mã, version + 1, quỹ theo số mới; bản cũ ⇒ 409; chi nhánh nhận hoặc ngoài phạm vi không sửa được",
+        "apps/api/test/quy-chuyen-tien.test.ts::Kế toán xác nhận ⇒ két bên nhận tiền mặt cộng, phiếu khoá; nhận hai lần không cộng hai; bỏ xác nhận ⇒ trừ lại, sửa được"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-170": {
+      "tests": [
+        "apps/api/test/quy-chuyen-tien.test.ts::sửa trong ngày: cùng mã, version + 1, quỹ theo số mới; bản cũ ⇒ 409; chi nhánh nhận hoặc ngoài phạm vi không sửa được",
+        "apps/api/test/quy-chuyen-tien.test.ts::Kế toán xác nhận ⇒ két bên nhận tiền mặt cộng, phiếu khoá; nhận hai lần không cộng hai; bỏ xác nhận ⇒ trừ lại, sửa được"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-375": {
+      "tests": [
+        "apps/api/test/quy-chuyen-tien.test.ts::nộp tiền mặt ⇒ quỹ giảm ngay vào cột nộp, số lẻ vẫn nhận, gửi lại cùng khoá ⇒ một phiếu; rút từ ngân hàng không đụng két",
+        "apps/api/test/quy-chuyen-tien.test.ts::lọc danh sách không phân biệt dấu, hoa thường; mới nhất trước; cửa hàng khác không thấy; Open POS đang ghi ⇒ 409"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-152": {
+      "tests": [
+        "packages/retail-kernel/test/quy.test.ts::phải có hai chi nhánh khác nhau, số tiền nguyên > 0, không áp bước 1.000",
+        "apps/api/test/quy-chuyen-tien.test.ts::thiếu / trùng chi nhánh, số tiền 0, mã lạ ⇒ 400; không quyền, sai chi nhánh ⇒ 403; không phiếu nào được ghi"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-072": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-193": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-194": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-197": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-198": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-199": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-200": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-201": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-196": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-074": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-133": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-272": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-080": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::tải lại trang khi đang xác nhận: Gửi lại dùng đúng khoá và nội dung cũ, vẫn một đơn"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-110": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::tải lại trang khi đang xác nhận: Gửi lại dùng đúng khoá và nội dung cũ, vẫn một đơn"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-111": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::tải lại trang khi đang xác nhận: Gửi lại dùng đúng khoá và nội dung cũ, vẫn một đơn"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-225": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::tải lại trang khi đang xác nhận: Gửi lại dùng đúng khoá và nội dung cũ, vẫn một đơn"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-082": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::hàng chưa khai thuế hoặc chưa có giá: báo chưa bán được, không vào giỏ; mã lạ báo không tìm thấy"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-095": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::chưa chọn hình thức thì nút Thanh toán nhắc chọn, không mở hộp",
+        "apps/web/e2e/ban-hang.e2e.ts::bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-152": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::giỏ nhiều hoá đơn còn nguyên sau khi tải lại; người khác cùng máy không thấy",
+        "apps/web/e2e/thao-tac.e2e.ts::nhiều hoá đơn: thêm tối đa 10, số nhỏ nhất còn trống, đóng và xoá giỏ phải hỏi"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-153": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::nhiều hoá đơn: thêm tối đa 10, số nhỏ nhất còn trống, đóng và xoá giỏ phải hỏi"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-163": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::sửa dòng: bớt không dưới 1, thêm, gõ số, đổi ĐVT theo giá ĐVT, dòng vượt tồn tô đỏ, xoá dòng"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-164": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::sửa dòng: bớt không dưới 1, thêm, gõ số, đổi ĐVT theo giá ĐVT, dòng vượt tồn tô đỏ, xoá dòng"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-167": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::sửa dòng: bớt không dưới 1, thêm, gõ số, đổi ĐVT theo giá ĐVT, dòng vượt tồn tô đỏ, xoá dòng"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-168": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::sửa dòng: bớt không dưới 1, thêm, gõ số, đổi ĐVT theo giá ĐVT, dòng vượt tồn tô đỏ, xoá dòng"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-183": {
+      "tests": [
+        "apps/web/test/sale-cart.test.ts::hoá đơn chờ máy chủ xác nhận: không thêm, sửa, đổi hình thức, đóng",
+        "apps/web/e2e/thao-tac.e2e.ts::đứt mạng kéo dài: tự gửi lại ba lần rồi chờ Gửi lại; bán hoá đơn khác trong lúc chờ; không sinh đơn thừa"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-185": {
+      "tests": [
+        "apps/web/test/sale-cart.test.ts::mở lại sau 8 giờ: bỏ giỏ cũ nhưng giữ hoá đơn chưa rõ kết quả"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-081": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::thiếu tồn: máy bán chặn khi giỏ đã lấy hết; máy chủ chặn khi quầy khác bán trước"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-189": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::thiếu tồn: máy bán chặn khi giỏ đã lấy hết; máy chủ chặn khi quầy khác bán trước"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-191": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL",
+        "apps/web/e2e/ban-hang.e2e.ts::giỏ nhiều hoá đơn còn nguyên sau khi tải lại; người khác cùng máy không thấy"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-227": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::giá đổi giữa lúc thu tiền: báo tổng mới, không tạo đơn; thu lại là ý định mới",
+        "apps/web/e2e/ban-hang.e2e.ts::tải lại trang khi đang xác nhận: Gửi lại dùng đúng khoá và nội dung cũ, vẫn một đơn"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-237": {
+      "tests": [
+        "apps/web/e2e/thao-tac.e2e.ts::đứt mạng kéo dài: tự gửi lại ba lần rồi chờ Gửi lại; bán hoá đơn khác trong lúc chờ; không sinh đơn thừa"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-246": {
+      "tests": [
+        "apps/web/e2e/ban-hang.e2e.ts::đa hình thức: tiền mặt 230.000 (đưa 250.000) + chuyển khoản tự dồn 200.000"
+      ],
+      "silk": [],
+      "decision": "PORT"
     }
   }
 }

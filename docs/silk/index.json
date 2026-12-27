@@ -50,7 +50,50 @@
         "cash-fund",
         "ghi-tay",
         "nop-ngan-hang",
-        "ngay-mo-so"
+        "ngay-mo-so",
+        "phieu-chuyen-tien"
+      ],
+      "version": "0.2.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "626a32612a03b00829d882e445f57fa942079865",
+      "path": "docs/silk/retail.cash-book.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.shift-cash"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.checkout-attempt",
+      "title": "Một ý định trả tiền ở màn bán",
+      "intent": "Mỗi lần thu ngân xác nhận trả tiền là một ý định có một khoá và một nội dung; màn bán giữ nguyên cả hai qua mất mạng, hết giờ, tải lại trang cho tới khi máy chủ trả lời dứt khoát, để không bán trùng và không mất đơn.",
+      "keywords": [
+        "ý định trả tiền",
+        "chống bấm đôi",
+        "gửi lại cùng khoá",
+        "chưa rõ đơn đã tạo hay chưa",
+        "khoá giỏ",
+        "checkout attempt",
+        "idempotency key",
+        "POS"
       ],
       "version": "0.1.0",
       "spec": "proposed",
@@ -59,13 +102,13 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "47264853bae0463c2b104874efb3410e2b98880f",
-      "path": "docs/silk/retail.cash-book.silk.md",
+      "commit": "a637d5894924c3cdb85f62e88ff32a8c0ff7e779",
+      "path": "docs/silk/retail.checkout-attempt.silk.md",
       "relations": {
         "requires": [],
         "extends": [],
         "related": [
-          "retail.shift-cash"
+          "retail.store-cutover"
         ],
         "supersedes": [],
         "derived_from": [],
@@ -131,7 +174,7 @@
         "retail money",
         "partial refund"
       ],
-      "version": "0.2.0",
+      "version": "0.2.1",
       "spec": "decided",
       "implementation": "implemented",
       "verification": "reported",
@@ -173,18 +216,20 @@
         "return",
         "refund"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "09c5d0f037b6a7735b89664728d0248762fbb3b9",
+      "commit": "8b5227e84e78327264ae8d596561fc5220005408",
       "path": "docs/silk/retail.sale-return.silk.md",
       "relations": {
         "requires": [],
-        "extends": [],
+        "extends": [
+          "hoanganh8389/open-ketoan:sales.pos-line-money"
+        ],
         "related": [],
         "supersedes": [],
         "derived_from": [],
@@ -214,14 +259,14 @@
         "sell on credit",
         "POS"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "449e96c317b9c11e5fee880a2ed02c31ef91ea81",
+      "commit": "8b5227e84e78327264ae8d596561fc5220005408",
       "path": "docs/silk/retail.sell-on-credit.silk.md",
       "relations": {
         "requires": [],
@@ -314,7 +359,9 @@
       "inbound": {
         "required_by": [],
         "extended_by": [],
-        "related_by": [],
+        "related_by": [
+          "retail.checkout-attempt"
+        ],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
