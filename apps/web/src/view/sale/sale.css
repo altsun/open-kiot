@@ -216,3 +216,16 @@
 .ks-fund [data-tone="wait"] { color: var(--warning); }
 .ks-top a { white-space: nowrap; }
 @media (min-width: 720px) { .ks-top { flex-wrap: wrap; } .ks-top nav { order: 9; flex-basis: 100%; } }
+/* [2026-12-27 03:47 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — phiếu chuyển kho */
+.ks-fund [data-tone='warning'] { color: var(--warning); }
+.ks-fund [data-tone='success'] { color: var(--success); }
+.ks-fund [data-tone='danger'] { color: var(--destructive); }
+.ks-chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ks .bz-btn[aria-pressed='true'] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.ks-chips .bz-btn[data-hot] b { color: var(--destructive); }
+.ks .ks-card .ks-lines input { width: 100%; min-width: 96px; min-height: 40px; padding: 0 var(--space-2); border: 1px solid var(--input); border-radius: var(--radius-sm); }
+.ks .ks-card .ks-lines input[aria-invalid] { border-color: var(--destructive); }
+.ks .bz-panel:has(.ks-wide) { width: min(960px, 100%); }
+.ks-wide > .bz-field { display: grid; gap: var(--space-1); }
+.ks-wide > .bz-field input { width: 100%; }
+.ks-wide .ks-lines td:nth-child(3) { min-width: 140px; }

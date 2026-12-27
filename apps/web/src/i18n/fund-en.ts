@@ -8,7 +8,7 @@ export const fundEn: Record<keyof typeof fundVi, string> = {
   fund_loading: 'Loading the cash book…',
   fund_failed: 'Could not load the cash book',
   fund_stale: 'Could not refresh; showing the last figures.',
-  fund_pick_branch: 'Choose the branch whose cash book to open',
+  fund_pick_branch: 'Choose the branch to view',
   fund_branch: 'Branch',
   fund_branch_none: 'No branch code',
   fund_from: 'From',

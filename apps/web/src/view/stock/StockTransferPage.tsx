@@ -1,0 +1,89 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 03:19 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — VIEW màn Phiếu chuyển kho: mỗi dòng một lần chuyển, lọc theo luồng, việc cần xử lý. ADAPT open-pos@104b3075:react/src/features/khoChuyen/ChuyenKhoPage.tsx trên DataGrid của lõi.
+import { useState } from 'react';
+import type { ShellT } from '@bizcity/web-shell/i18n-core';
+import { date } from '@bizcity/web-shell/format';
+import { DataGrid, DataGridStyles, type Column } from '@bizcity/web-shell/data-grid';
+import { DateInput, FilterKitStyles } from '@bizcity/web-shell/filter-kit';
+import { Btn, State } from '@bizcity/web-shell/ui-kit';
+import { useStockTransfers, type StockTransfers } from '../../controller/stock/useStockTransfers';
+import { useSaleT } from '../../i18n/sale';
+import { STOCK_MOVE_HASH, stockMoveHash } from '../../model/route';
+import type { Identity } from '../../model/sale/api';
+import { cashierError } from '../../model/sale/errors';
+import { showQty, type Fmt } from '../../model/sale/money';
+import { badDays, filterFlow, nearDays, needsAction, STAGES, stageCounts, type Flow, type Stage } from '../../model/stock/flow';
+import { BranchPick, BranchSelect } from '../fund/FundPage';
+import { saveFile } from '../save-file';
+import { sheet } from '../sheet';
+import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { TransferDetail } from './TransferDetail';
+
+export function StockTransferPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
+  const v = useStockTransfers(call, hash, identity);
+  const { t, f } = useSaleT();
+  return (
+    <CounterFrame c={v} here="stock-move" call={call} onSignedOut={onSignedOut} t={t} f={f}>
+      {() => <main className="ks-orders ks-fund"><DataGridStyles /><FilterKitStyles /><Page v={v} t={t} f={f} /></main>}
+    </CounterFrame>
+  );
+}
+
+function Page({ v, t, f }: { v: StockTransfers; t: ShellT; f: Fmt }) {
+  const [draft, setDraft] = useState(v.days);
+  const [stage, setStage] = useState<'all' | Stage>('all');
+  const [text, setText] = useState('');
+  const [empty, setEmpty] = useState(false);
+  if (v.mustPick) return <BranchPick v={v} t={t} />;
+  const all = v.focus ? v.flows.filter(needsAction) : v.flows, rows = filterFlow(all, v.focus ? 'all' : stage, text), counts = stageCounts(v.flows), bad = badDays(draft);
+  const excel = () => {
+    setEmpty(rows.length === 0);
+    if (rows.length > 0) saveFile(sheet('chuyen-kho', t('ck_title'), ['ck_stt', 'ck_request', 'ck_ticket', 'ck_from', 'ck_to', 'ck_date', 'ck_line_count', 'ck_total', 'ct_status'].map((k) => t(k)),
+      rows.map((r, i) => [String(i + 1), r.requestNo || '—', r.transferNo || '—', r.from, r.to, date(r.date, f), String(r.lines), showQty(r.qty, f), r.label])));
+  };
+  const reset = () => { const d = nearDays(v.today); setDraft(d); v.filterDays(d); };
+  const pick = (s: 'all' | Stage) => { setStage(s); if (v.focus) reset(); };
+  return (
+    <>
+      <div className="ks-filters">
+        <BranchSelect v={v} t={t} />
+        <label className="bz-field">{t('fund_from')}<DateInput value={draft.from} today={v.today} onValueChange={(from) => setDraft({ ...draft, from })} /></label>
+        <label className="bz-field">{t('fund_to')}<DateInput value={draft.to} today={v.today} onValueChange={(to) => setDraft({ ...draft, to })} /></label>
+        <Btn disabled={bad} onClick={() => v.filterDays(draft)}>{t('ck_by_day')}</Btn>
+        <label className="bz-field">{t('ck_find')}<input type="search" value={text} onChange={(e) => setText(e.target.value)} /></label>
+        <span className="ks-gap" />
+        <Btn aria-pressed={v.focus} onClick={() => (v.focus ? reset() : v.setFocus(true))}>{t(v.focus ? 'ck_see_all' : 'ck_focus')}</Btn>
+        <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+        <Btn disabled={!v.data} onClick={excel}>{t('fund_excel')}</Btn>
+      </div>
+      {bad ? <p className="ks-warn" role="alert">{t('ck_bad_days')}</p> : null}
+      {empty && rows.length === 0 ? <p className="ks-warn" role="alert">{t('ck_nothing_out')}</p> : null}
+      {v.focus ? <p className="ks-warn" role="status">{t('ck_focus_text', { n: all.length })}</p> : null}
+      <div className="ks-chips" role="group" aria-label={t('ck_quick')}>
+        {STAGES.map((s) => <Btn key={s} aria-pressed={!v.focus && stage === s} data-hot={(s === 'cho-nhan' && counts[s] > 0) || undefined} onClick={() => pick(s)}>{t(`ck_stage_${s}`)} <b>{v.data ? counts[s] : '–'}</b></Btn>)}
+      </div>
+      {v.data?.cut ? <p className="ks-warn" role="alert">{t('ck_cut')}</p> : null}
+      <List v={v} rows={rows} t={t} f={f} />
+      {v.open ? <TransferDetail key={v.open.request ?? v.open.ticket} v={v} onClose={() => { location.hash = STOCK_MOVE_HASH; }} t={t} f={f} /> : null}
+    </>
+  );
+}
+
+function List({ v, rows, t, f }: { v: StockTransfers; rows: Flow[]; t: ShellT; f: Fmt }) {
+  if (v.error) {
+    const e = cashierError(v.error, [], t, f);
+    return <State kind="error" error={{ message: t('ck_failed'), hint: e.title, code: e.code }} action={<Btn tone="primary" onClick={v.refresh}>{t('retry')}</Btn>} />;
+  }
+  if (!v.data) return <State kind="loading" title={t('ck_loading')} />;
+  if (rows.length === 0) return <State kind="empty" title={t('ck_none')} />;
+  const columns: Column<Flow>[] = [
+    { key: 'requestNo', header: t('ck_request'), type: 'code', width: 160, value: (r) => r.requestNo },
+    { key: 'transferNo', header: t('ck_ticket'), type: 'code', width: 160, value: (r) => r.transferNo },
+    { key: 'way', header: t('ck_way'), width: 240, value: (r) => `${r.from} → ${r.to}` },
+    { key: 'date', header: t('ck_date'), width: 110, value: (r) => date(r.date, f) },
+    { key: 'qty', header: t('ck_qty_lines'), width: 130, value: (r) => t('ck_qty_of', { qty: showQty(r.qty, f), n: r.lines }) },
+    { key: 'label', header: t('ct_status'), width: 130, render: (r) => <b data-tone={r.tone}>{r.label}</b> },
+  ];
+  return <DataGrid rows={rows} columns={columns} rowKey={(r) => r.key} storageKey="kiot.chuyen-kho" format={f} onRowClick={(r) => { location.hash = stockMoveHash(r.requestRef, r.transferRef); }} />;
+}

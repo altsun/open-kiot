@@ -10,23 +10,33 @@ import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import type { CounterState } from '../../controller/sale/useCounter';
 import type { KeyedCall } from '../../model/http';
-import { CUSTOMERS_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, TRANSFER_HASH } from '../../model/route';
+import { CUSTOMERS_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import './sale.css';
 
 export interface CounterPageProps { call: KeyedCall; onSignedOut?: () => void }
-type Screen = 'sale' | 'orders' | 'shift' | 'customers' | 'returns' | 'fund' | 'transfer';
+/** Mục chuyển màn: thêm màn thì thêm một dòng (khoá, địa chỉ, khoá chữ). */
+const MENU = [
+  ['sale', SALE_HASH, 'title'],
+  ['orders', ORDERS_HASH, 'orders'],
+  ['returns', RETURNS_HASH, 'returns'],
+  ['customers', CUSTOMERS_HASH, 'customer_label'],
+  ['shift', SHIFT_HASH, 'shift_screen'],
+  ['fund', FUND_HASH, 'fund'],
+  ['transfer', TRANSFER_HASH, 'transfer'],
+  ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
+] as const;
+type Screen = (typeof MENU)[number][0];
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
 export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, children }: Props) {
-  const link = (key: Screen, href: string, label: string) => <a href={href} aria-current={here === key ? 'page' : undefined}>{label}</a>;
   return (
     <div className="ks">
       <style>{TOKENS_CSS}{UI_KIT_CSS}</style>
       <header className="ks-top">
         <b>Open-Kiot</b>
-        <nav aria-label={t('screens')}>{link('sale', SALE_HASH, t('title'))}{link('orders', ORDERS_HASH, t('orders'))}{link('returns', RETURNS_HASH, t('returns'))}{link('customers', CUSTOMERS_HASH, t('customer_label'))}{link('shift', SHIFT_HASH, t('shift_screen'))}{link('fund', FUND_HASH, t('fund'))}{link('transfer', TRANSFER_HASH, t('transfer'))}</nav>
+        <nav aria-label={t('screens')}>{MENU.map(([key, href, label]) => <a key={key} href={href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
             <select value={c.quay ?? ''} disabled={lockCounter} onChange={(e) => c.chooseCounter(e.target.value)}>
