@@ -131,6 +131,14 @@ describe('L4-DINH-MUC định mức tồn', () => {
     expect(await k.ok(k.goi('qlcn', 'GET', `${P}/boi-canh`))).toMatchObject({ can_approve: false, shops: [{ chi_nhanh: 'CN1', kho: K1 }] });
   });
 
+  it('xem lại một phiếu hàng có sẵn; tìm hàng cho chi nhánh khác thấy cả mã chưa từng có ở kho đó', async () => {
+    const p = await k.ok(lap('tn1', [{ item_id: Z, max: '77' }]));
+    expect(await k.ok(k.goi('tn1', 'GET', `${P}/phieu/${p.doc_ref}`))).toMatchObject({ doc_ref: p.doc_ref, kind: 'existing', status: 'submitted', lines: [{ item_id: Z, cells: [{ chi_nhanh: 'CN1', proposed_max: '77' }] }] });
+    const W = await k.hang('ql', `W${k.RUN}`, K1, '3');
+    expect((await k.ok(k.goi('ql', 'GET', `${P}/goi-y?chi_nhanh=CN2&q=W${k.RUN}`))).rows).toEqual([expect.objectContaining({ item_id: W, on_hand: '0', current_max: null })]);
+    await k.ok(buoc('ql', 'huy', p));
+  });
+
   it('hàng mới trước khi duyệt: đổi tên, đổi mã nhà cung cấp, đổi số một ô, bỏ một dòng; duyệt theo bản đã sửa', async () => {
     const o = (a: string, b: string) => [{ chi_nhanh: 'CN1', max: a }, { chi_nhanh: 'CN2', max: b }];
     const p = await k.ok(lap('ql', [{ name: 'Sữa gõ sai', ncc_sku: '1', unit: 'Hộp', cells: o('5', '6') }, { name: 'Bỏ đi', unit: 'Hộp', cells: o('1', '1') }], { kind: 'new_item', chi_nhanh: 'CN1' }));
