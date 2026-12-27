@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-BCB-3",
+  "ref": "L4-BCB-3",
+  "target_branch": "main",
+  "base_sha": "fc1550901012831b39ac2d1baffc6812d4439c64",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "chính sách bán hàng chương trình đang chạy sổ chăm sóc khách hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:33:20.481Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "chính sách bán hàng chương trình đang chạy sổ chăm sóc khách hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:33:20.481Z"
+    },
+    {
+      "op": "library.search",
+      "query": "chính sách bán hàng chương trình đang chạy sổ chăm sóc khách hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:33:20.481Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sales-report"
+    ]
+  }
+}

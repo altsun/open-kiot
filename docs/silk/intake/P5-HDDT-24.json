@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-HDDT-24",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "b18bcc6174c46feb066a29d355fc3343991e0e96",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hàng dưới 24 tháng quà không gửi thuế",
+      "status": "OK",
+      "ids": [
+        "retail.bill-z",
+        "retail.e-invoice",
+        "retail.min-sale-total",
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:8975b32c75352d38f059b0a0309585324b26c2af30afde47555b07481fe17ea9",
+      "at": "2026-12-27T14:07:40.100Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hàng dưới 24 tháng quà không gửi thuế",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T14:07:40.100Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hàng dưới 24 tháng quà không gửi thuế",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T14:07:40.100Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

@@ -55,7 +55,7 @@ function useOpenInvoice<T extends { state: Parameters<typeof running>[0] }>(load
 }
 export function useEinvoice(api: EinvoiceApi, saleId: string, onChanged: () => void) {
   const o = useOpenInvoice<Einvoice>(() => api.get(saleId), () => api.log(saleId), saleId, onChanged);
-  return { ...o, issue: (b: Buyer, skip: string[]) => o.write(() => api.issue(saleId, b, skip)), retry: () => o.write(() => api.retry(saleId)),
+  return { ...o, issue: (b: Buyer, skip: string[], young: boolean) => o.write(() => api.issue(saleId, b, skip, young)), retry: () => o.write(() => api.retry(saleId)),
     lookup: () => o.write(() => api.lookup(saleId)), attach: (no: string) => o.write(() => api.attach(saleId, no)), amend: (a: Amendment) => o.write(() => api.amend(saleId, a)) };
 }
 export function useAdjustment(api: EinvoiceApi, returnNo: string, onChanged: () => void) {

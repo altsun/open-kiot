@@ -66,7 +66,7 @@ export function ReportTab({ v, t, f }: TabProps) {
       ) : null}
       <div className="st-split">
         <Groups all={shown} picked={picked} onChange={setGroups} t={t} />
-        <ReportTable rows={rows} kho={kho} filters={filters} setFilters={setFilters} t={t} f={f} />
+        <ReportTable v={v} rows={rows} kho={kho} filters={filters} setFilters={setFilters} t={t} f={f} />
       </div>
     </>
   );

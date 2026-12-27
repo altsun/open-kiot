@@ -12,12 +12,14 @@ import type { Fmt } from '../../model/sale/money';
 import { SETTINGS_HASH, SETTINGS_READ, SETTINGS_WRITE } from '../../model/settings/doc-code';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { ActivitySection } from './ActivitySection';
+import { BookCloseSection } from './BookCloseSection';
 import { CounterUsersSection } from './CounterUsersSection';
 import { DocCodeSection } from './DocCodeSection';
 import { MinTotalSection } from './MinTotalSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
 import { ThemeSection } from './ThemeSection';
+import { Under24Section } from './Under24Section';
 
 export interface SectionProps { call: KeyedCall; /** Đơn vị và người đang đăng nhập: chỗ giữ ý định gửi dở. */ scope: string; quay: string; canEdit: boolean; t: ShellT; f: Fmt }
 const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>, open?: boolean])[] = [
@@ -26,6 +28,8 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
   ['nguoi-quay', 'nq_title', CounterUsersSection],
+  ['hang-duoi-24', 'u24_title', Under24Section],
+  ['khoa-so', 'ks_title', BookCloseSection],
   ['giao-dien', 'th_title', ThemeSection, true], // ai bán hàng cũng chọn được, như OpenPOS
   ['nhat-ky', 'ac_title', ActivitySection, true], // ai đứng quầy cũng xem được số của chi nhánh mình
 ];
