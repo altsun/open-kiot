@@ -108,6 +108,8 @@
     "kiot.report.collections",
     "kiot.report.by-category",
     "kiot.report.daily",
+    "kiot.report.care-log",
+    "kiot.promo.running",
     "kiot.stock-max.context",
     "kiot.stock-max.suggest",
     "kiot.stock-max.speed",

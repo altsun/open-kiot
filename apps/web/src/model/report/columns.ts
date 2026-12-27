@@ -3,7 +3,7 @@
 // [2026-12-27 08:13 PM Johnny Chu - Chu Hoàng Anh] L4-BCB-2 — MODEL: cột của năm báo cáo bán hàng, đúng thứ tự của OpenPOS. PORT open-pos@104b3075:react/src/features/reports/columns.ts. Không có cột giá vốn.
 import { dateTime } from '@bizcity/web-shell/format';
 import { showQty } from '../sale/money';
-import type { CollectRow, DayRow, DocRow, GroupRow, LineRow } from './api';
+import type { CareRow, CollectRow, DayRow, DocRow, GroupRow, LineRow } from './api';
 import type { Col, Words } from './grid';
 import type { Kind } from './route';
 
@@ -41,6 +41,10 @@ export const collectCols = (branch: string): Col<CollectRow>[] => [
   { k: 'amount', get: (r) => r.amount, kind: 'money', sum: 'amount' }, { k: 'customer_code', get: (r) => r.partner_code }, { k: 'customer_name', get: (r) => r.partner_name }, { k: 'branch', get: () => branch },
   { k: 'method', get: (r, w) => methodName(r.method, w) }, { k: 'sale_branch', get: (r) => r.sale_branch }, { k: 'collect_reason', get: (r) => (r.method === 'TM' ? 'TBHTM' : 'TTBHK') }, { k: 'collect_note', get: (r, w) => r.note || (r.kind === 'sale' ? w.t('bc_paid_now') : '') },
   { k: 'type', get: (r, w) => w.t(`bc_type_${r.kind}`) }, { k: 'collector', get: (r) => r.created_by_name },
+];
+export const CARE_COLS: readonly Col<CareRow>[] = [
+  { k: 'sale_doc', get: (r) => r.doc }, { k: 'date', get: (r, w) => dateTime(r.created_at, w.f) }, { k: 'sku', get: (r) => r.sku }, { k: 'name', get: (r) => r.name }, { k: 'quantity', get: (r) => r.qty, kind: 'qty', sum: 'qty' }, { k: 'base_unit', get: (r) => r.base_unit },
+  { k: 'customer_name', get: (r) => r.partner_name }, { k: 'phone', get: (r) => r.partner_phone }, { k: 'address', get: (r) => r.address }, { k: 'birthday', get: (r) => vnDay(r.birthday) }, { k: 'note', get: (r) => r.note },
 ];
 export type Display = 'all' | 'qty' | 'revenue';
 export const DISPLAYS: readonly Display[] = ['all', 'qty', 'revenue'];

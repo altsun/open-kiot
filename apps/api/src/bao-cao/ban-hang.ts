@@ -14,19 +14,23 @@ import { khoanThu } from './thu-tien.js';
 
 export const REPORT_PAGE = 500;
 const doc = { permission: 'kiot:ban-hang-xem' as const, effect: 'read' as const, idempotency: 'natural' as const };
-const get = (path: string) => ({ http: { method: 'GET' as const, path: `/api/v1/kiot/bao-cao/${path}` }, mcp: true, ai: 'read' as const });
-const ky = { chi_nhanh: z.string().regex(/^([A-Z0-9_.-]{1,20})?$/).optional(), from: z.string().max(10).optional(), to: z.string().max(10).optional() };
-const trang = { page: z.coerce.number().int().min(1).max(10_000).default(1), page_size: z.coerce.number().int().min(1).max(REPORT_PAGE).default(REPORT_PAGE) };
+export const get = (path: string) => ({ http: { method: 'GET' as const, path: `/api/v1/kiot/bao-cao/${path}` }, mcp: true, ai: 'read' as const });
+export const ky = { chi_nhanh: z.string().regex(/^([A-Z0-9_.-]{1,20})?$/).optional(), from: z.string().max(10).optional(), to: z.string().max(10).optional() };
+export const trang = { page: z.coerce.number().int().min(1).max(10_000).default(1), page_size: z.coerce.number().int().min(1).max(REPORT_PAGE).default(REPORT_PAGE) };
 const KIND = z.enum(['sale', 'return', 'all']).default('sale'), Q = z.string().trim().max(100).default(''), s = z.string(), n = z.string().nullable();
-const kyRa = { chi_nhanh: s, from: s, to: s }, trangRa = { ...kyRa, total: z.number(), page: z.number(), page_size: z.number() };
+export const kyRa = { chi_nhanh: s, from: s, to: s }, trangRa = { ...kyRa, total: z.number(), page: z.number(), page_size: z.number() };
 const nguoi = { created_by: s, created_by_name: s, partner_code: s, partner_name: s, partner_phone: s, methods: z.array(s), source_name: s, note: s, sale_branch: s };
 
 const CAU = { RANGE_MISSING: 'Chọn đủ Từ ngày và Đến ngày', RANGE_INVALID: 'Đến ngày phải từ Từ ngày trở đi', RANGE_TOO_LONG: `Khoảng ngày tối đa ${REPORT_MAX_DAYS} ngày` };
-async function mo(ctx: ActionContext, i: { chi_nhanh?: string | undefined; from?: string | undefined; to?: string | undefined }): Promise<{ tx: Tx; l: Loc; ra: { chi_nhanh: string; from: string; to: string } }> {
+export async function chiNhanh(ctx: ActionContext, chon: string | undefined): Promise<{ tx: Tx; cn: string }> {
+  const tx = ctx.data.tx as unknown as Tx, cn = await fundBranch(tx, ctx.tenant.id, chon ?? (ctx.branchScope?.length === 1 ? ctx.branchScope[0] : undefined)); // người làm một chi nhánh khỏi phải chọn
+  assertSide(ctx.branchScope, { branch: cn, kho: '' });
+  return { tx, cn };
+}
+export async function mo(ctx: ActionContext, i: { chi_nhanh?: string | undefined; from?: string | undefined; to?: string | undefined }): Promise<{ tx: Tx; l: Loc; ra: { chi_nhanh: string; from: string; to: string } }> {
   const from = i.from ?? today(), to = i.to ?? from, sai = reportRangeProblem(from, to);
   if (sai) throw Errors.validation(CAU[sai.code], sai);
-  const tx = ctx.data.tx as unknown as Tx, cn = await fundBranch(tx, ctx.tenant.id, i.chi_nhanh ?? (ctx.branchScope?.length === 1 ? ctx.branchScope[0] : undefined)); // người làm một chi nhánh khỏi phải chọn
-  assertSide(ctx.branchScope, { branch: cn, kho: '' });
+  const { tx, cn } = await chiNhanh(ctx, i.chi_nhanh);
   return { tx, l: { t: ctx.tenant.id, cn, from, to }, ra: { chi_nhanh: cn, from, to } };
 }
 const cong = (xs: readonly string[]) => fromScaled(xs.reduce((a, x) => a + toScaled(x, SCALE.qty), 0n), SCALE.qty);

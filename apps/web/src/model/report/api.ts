@@ -4,6 +4,7 @@
 import type { ItemGroup } from '@open-kiot/retail-kernel';
 import type { KeyedCall } from '../http';
 import { at } from '../stock/api';
+import type { Running } from './policy';
 import type { ReportQuery } from './route';
 
 interface Who { created_by: string; created_by_name: string; partner_code: string; partner_name: string; partner_phone: string; methods: string[]; source_name: string; note: string; sale_branch: string }
@@ -12,8 +13,9 @@ export interface DocRow extends Who { key: string; is_return: boolean; sale_id: 
 export interface CollectRow { key: string; kind: 'sale' | 'debt'; receipt_no: string; received_at: string; sale_id: string; sale_no: string; sale_at: string | null; amount: string; method: string; partner_code: string; partner_name: string; sale_branch: string; note: string; created_by_name: string }
 export interface GroupRow { sku: string; name: string; group: string; qty: string; revenue: string }
 export interface DayRow { date: string; qty: string; revenue: string; share: string }
+export interface CareRow { key: string; sale_id: string; doc: string; created_at: string; sku: string; name: string; qty: string; base_unit: string; partner_name: string; partner_phone: string; address: string; birthday: string | null; note: string }
 export interface MethodSum { method: string; amount: string }
-export interface Got<R> { branch: string; items: R[]; total: number; page: number; /** 0 = không chia trang. */ size: number; sums: Readonly<Record<string, string>>; groups?: ItemGroup[]; methods?: MethodSum[] }
+export interface Got<R> { branch: string; items: R[]; total: number; page: number; /** 0 = không chia trang. */ size: number; sums: Readonly<Record<string, string>>; groups?: ItemGroup[]; methods?: MethodSum[]; /** Số khách khác nhau của cả khoảng. */ customers?: number }
 
 const READ = { timeoutMs: 30_000 };
 interface Raw<R> { chi_nhanh: string; items: R[]; sums: Record<string, string> }
@@ -31,6 +33,8 @@ export const reportApi = (call: KeyedCall) => {
       .then(({ sum, by_method, ...r }): Got<CollectRow> => ({ ...paged({ ...r, sums: { amount: sum } }), methods: by_method })),
     nhom: (b: string | null, x: ReportQuery) => ask<Raw<GroupRow> & { groups: ItemGroup[] }>('kiot.report.by-category', b, x, groups(x)).then(whole),
     ngay: (b: string | null, x: ReportQuery) => ask<Raw<DayRow> & { groups: ItemGroup[] }>('kiot.report.daily', b, x, groups(x)).then(whole),
+    cskh: (b: string | null, x: ReportQuery) => ask<Paged<CareRow> & { customers: number }>('kiot.report.care-log', b, x, { page: x.page }).then(paged),
+    policies: (b: string | null): Promise<Running> => call('kiot.promo.running', at(b), READ),
   };
 };
 export type ReportApi = ReturnType<typeof reportApi>;
