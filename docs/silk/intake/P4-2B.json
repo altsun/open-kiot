@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-2B",
+  "ref": "Sửa P4-2: đơn đã huỷ còn báo posted",
+  "target_branch": "main",
+  "base_sha": "25080be7a7fd0f700bd1e72f2c032e0dc05ced33",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Đơn chờ tiền chuyển khoản và huỷ đơn chờ",
+      "status": "OK",
+      "ids": [
+        "retail.awaiting-transfer",
+        "retail.sell-on-credit",
+        "retail.cash-book",
+        "retail.checkout-attempt",
+        "retail.line-money"
+      ],
+      "result_digest": "sha256:643a059498e8e938b5d817c0913d9796da583cb23375efebd3cf9c972d3f978a",
+      "at": "2026-12-27T07:09:33.132Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Đơn chờ tiền chuyển khoản và huỷ đơn chờ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:09:33.132Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Đơn chờ tiền chuyển khoản và huỷ đơn chờ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:09:33.132Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.awaiting-transfer"
+    ]
+  }
+}
