@@ -44,6 +44,23 @@ Kho lệch với bản đối chiếu thì cửa hàng phải nhìn nhận và g
 
 - gh:Thuy2k — làm ra luật trong hoanganh8389/open-pos@104b3075
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/lech-ton.test.ts` | khung giờ 06:30 đến trước 20:00; phạm vi mọi chi nhánh trừ nơi nêu tên, hoặc chỉ nơi nêu tên |
+| R01 | negative | `apps/api/test/lech-ton.test.ts` | mặc định tắt: có bản đối chiếu lệch vẫn bán; chỉ người có quyền cấu hình, không bị giới hạn chi nhánh, được bật và nạp bản đối chiếu |
+| R02 | positive | `apps/api/test/lech-ton.test.ts` | bật lên: kho lệch thì không ra đơn và không ghi gì; xem lại là tính lại theo tồn hiện tại; kho không có trong bản đối chiếu vẫn bán |
+| R02 | positive | `apps/web/e2e/lech-ton.e2e.ts` | chủ bật chặn bán và nạp bản đối chiếu; thu ngân bị chặn, giải trình, cân hàng rồi bán tiếp với đúng giỏ cũ |
+| R03 | negative | `apps/api/test/lech-ton.test.ts` | bật lên: kho lệch thì không ra đơn và không ghi gì; xem lại là tính lại theo tồn hiện tại; kho không có trong bản đối chiếu vẫn bán |
+| R04 | positive | `apps/api/test/lech-ton.test.ts` | bật lên: kho lệch thì không ra đơn và không ghi gì; xem lại là tính lại theo tồn hiện tại; kho không có trong bản đối chiếu vẫn bán |
+| R05 | positive | `apps/api/test/lech-ton.test.ts` | giải trình lưu dở theo từng mặt hàng và ghi chú chung, để trống là xoá; quầy chi nhánh khác không ghi được |
+| R06 | positive | `apps/api/test/lech-ton.test.ts` | cân hàng: tồn về đúng bản đối chiếu bằng một phiếu kiểm kê, giữ lời giải trình, mở bán; hai người bấm cùng lúc chỉ cân một lần |
+| R06 | negative | `apps/api/test/lech-ton.test.ts` | tồn kho còn do Open POS ghi thì không cân được: không có phiếu kiểm kê, kho vẫn chờ giải trình |
+| R07 | positive | `apps/api/test/lech-ton.test.ts` | bản đối chiếu mới hỏi lại; vốn đã khớp thì ghi dấu ở đơn đầu và bán luôn; tắt công tắc hoặc miễn chi nhánh thì bán được |
+| R08 | positive | `apps/api/test/lech-ton.test.ts` | mặc định tắt: có bản đối chiếu lệch vẫn bán; chỉ người có quyền cấu hình, không bị giới hạn chi nhánh, được bật và nạp bản đối chiếu |
+| R08 | negative | `apps/web/test/stock-diff.test.ts` | dòng tiêu đề, dòng trống bỏ qua; thiếu cột, sai số, khai trùng thì báo đúng số dòng |
+
 ## Nguồn
 
 - `apps/api/src/doi-chieu-ton/luat.ts`
@@ -51,3 +68,12 @@ Kho lệch với bản đối chiếu thì cửa hàng phải nhìn nhận và g
 - `db/migrations/0269_kiot_doi_chieu_ton.sql`
 - `apps/api/src/ban-hang/lap-don.ts`
 - `apps/web/src/model/settings/stock-diff.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-recon-gate.php`, `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-recon-adjustment.php`
+
+## Khác hệ cũ
+
+- Open POS mặc định bật; Kiot mặc định tắt, chủ tự bật.
+- Open POS đọc bản chụp tồn HTsoft từ tệp Excel do máy khác đẩy lên; Kiot nhận bản đối chiếu dán từ bảng tính, bất kể nguồn nào.
+- Open POS khoá cả màn bán; Kiot chỉ chặn ra đơn, vẫn xem hàng, kiểm kho, nhận hàng, trả hàng được.
+- Open POS nuốt lỗi truy vấn rồi cho bán; Kiot để lỗi hiện ra, chỉ cho bán ở các trường hợp nêu trong R03.
+- Open POS cân bằng phiếu điều chỉnh; Kiot dùng phiếu kiểm kê có sẵn.
