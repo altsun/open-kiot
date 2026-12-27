@@ -70,5 +70,5 @@ test('logo không tải được thì bill vẫn in, không có ảnh; người 
   await expect(receipt(page)).toBeVisible();
   await page.keyboard.press('p');
   await expect.poll(() => printed.length).toBe(1);
-  expect(printed[0]!.text).toContain('Sữa Mẫu');
+  expect(printed[0]!.text.toUpperCase()).toContain('SỮA MẪU'); // bill in tên cửa hàng chữ hoa
 });
