@@ -34,7 +34,7 @@ import { docCodeListAction, docCodeSetAction } from './ma-phieu/actions.js';
 import { saleWindowListAction, saleWindowSetAction } from './khung-gio/actions.js';
 import { minTotalGetAction, minTotalSetAction } from './khung-gio/tong-toi-thieu.js';
 import { activityReportAction, activityTrackAction } from './nhat-ky/actions.js';
-import { themeSetAction } from './cua-hang/giao-dien.js';
+import { accentSetAction, themeReportAction, themeSetAction } from './cua-hang/giao-dien.js';
 import { shopInfoGetAction, shopInfoSetAction } from './cua-hang/thong-tin-in.js';
 import { notificationListAction, notificationReadAction } from './cua-hang/thong-bao.js'; // P5-NHAC
 import { counterLimitAction, counterUserSetAction, counterUsersAction } from './cua-hang/nguoi-quay.js';
@@ -111,7 +111,7 @@ export const KiotModule = {
       pointProgramGetAction, pointProgramSaveAction, customerPointsAction, // điểm thành viên
       voucherCampaignListAction, voucherCampaignSaveAction, voucherIssueAction, voucherCodeListAction, voucherRevokeAction, voucherReportAction, // voucher
       saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
-      caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, activityReportAction, activityTrackAction, shopInfoGetAction, shopInfoSetAction, themeSetAction, counterUsersAction, counterUserSetAction, counterLimitAction, // ca, mã phiếu, khung giờ, đơn tối thiểu, nhật ký, thông tin in, giao diện
+      caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, activityReportAction, activityTrackAction, shopInfoGetAction, shopInfoSetAction, themeSetAction, accentSetAction, themeReportAction, counterUsersAction, counterUserSetAction, counterLimitAction, // ca, mã phiếu, khung giờ, đơn tối thiểu, nhật ký, thông tin in, giao diện
   notificationListAction, notificationReadAction,
       returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, paymentFixAction, // khách tại quầy

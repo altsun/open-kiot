@@ -11,7 +11,7 @@ const log = async (act: string): Promise<Row[]> => (await k.ok(k.goi('ql', 'GET'
 const lines = (qty: string) => [{ line_key: 'a', item_id: X, qty }];
 
 beforeAll(async () => {
-  k = await khung('kiotnv', { ql: { tenant: A, role: 'kiot_quan_ly' } });
+  k = await khung('kiotnv', { ql: { tenant: A, role: 'kiot_quan_ly', them: ['kiot:cau-hinh-sua'] } });
   [Q, K1, K2] = [`A${k.RUN}`, `K1${k.RUN}`, `K2${k.RUN}`];
   await k.quay(A, Q, K1, 'CN1'); await k.quay(A, `B${k.RUN}`, K2, 'CN2');
   X = await k.hang('ql', `X${k.RUN}`, K1, '50');
@@ -36,9 +36,11 @@ describe('P5-NK từng việc có dòng nhật ký', () => {
     await k.ok(k.goi('ql', 'POST', `${D}/sua`, { request_ref: p.request_ref, version: p.version, to_chi_nhanh: 'CN2', lines: lines('5') }));
     expect([(await log('kiot.transfer-request.create')).length, (await log('kiot.transfer-request.update')).length]).toEqual([1, 1]);
   });
-  it('đổi giao diện màn bán: có dòng nhật ký của đúng chi nhánh', async () => {
+  it('đổi giao diện, đổi màu màn bán: có dòng nhật ký của đúng chi nhánh', async () => {
     await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/giao-dien', { branch: 'CN1', theme: 'noel' }));
     expect(await log('kiot.shop-theme.set')).toEqual([expect.objectContaining({ user: expect.any(String), label: 'Đổi giao diện máy bán' })]);
+    await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/mau-chu-dao', { branch: 'CN1', color: '#7c3aed' }));
+    expect(await log('kiot.shop-accent.set')).toEqual([expect.objectContaining({ user: expect.any(String), label: 'Đổi màu chủ đạo máy bán' })]);
   });
   it('việc do máy bán báo: in đơn, xem báo cáo, xuất báo cáo, tìm khách, mở lại đơn', async () => {
     const types = { order_print: 'In hóa đơn', report_view: 'Xem báo cáo', report_export: 'Xuất báo cáo', customer_search: 'Tìm kiếm khách hàng', order_reopen: 'Mở lại đơn cũ' };
