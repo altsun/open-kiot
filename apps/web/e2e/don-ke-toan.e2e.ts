@@ -52,7 +52,7 @@ test('bán tiếp cho khách của phiếu kế toán chỉ khi khách có trong
   await go(page);
   await expect(row(page, 'BL-KT-0002').getByRole('button')).toHaveCount(0);
   await row(page, 'BL-KT-0001').getByRole('button', { name: /Bán tiếp/ }).click();
-  await expect(page.getByText(KHACH.name).first()).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Tên KH' })).toHaveValue(KHACH.name);
   await expect(page).toHaveURL(/#\/ban-hang/);
 });
 
