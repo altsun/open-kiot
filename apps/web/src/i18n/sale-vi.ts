@@ -51,6 +51,7 @@ export const saleVi = {
   'err.ITEM_NOT_SELLABLE': '{line} chưa bán được', 'err.ITEM_NOT_SELLABLE.hint': 'Mặt hàng chưa khai thuế hoặc đã ngừng; bỏ dòng này.',
   'err.UNIT_INVALID': '{line}: đơn vị tính không còn dùng', 'err.UNIT_INVALID.hint': 'Bỏ dòng rồi thêm lại.',
   'err.QTY_INVALID': '{line}: số lượng phải lớn hơn 0',
+  'err.QTY_WHOLE': '{line}: ĐVT này chỉ bán theo số nguyên', 'err.QTY_WHOLE.hint': 'Gõ lại số lượng tròn, hoặc chọn ĐVT bán được số lẻ.', 'err.QTY_DECIMALS': '{line}: số lượng tối đa 3 chữ số lẻ',
   'err.PAYMENT_MISMATCH': 'Tiền thu khác tổng đơn', 'err.PAYMENT_MISMATCH.hint': 'Mở lại thanh toán và nhập lại.',
   'err.TENDERED_TOO_LOW': 'Khách đưa ít hơn phần tiền mặt',
   'err.NETWORK_ERROR': 'Mất kết nối máy chủ', 'err.NETWORK_ERROR.hint': 'Giỏ vẫn giữ. Kiểm mạng rồi thử lại.',

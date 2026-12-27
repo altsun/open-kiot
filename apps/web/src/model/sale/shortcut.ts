@@ -12,6 +12,7 @@ export function commandOf(e: KeyLike): Command | null {
     case 'F2': return { do: 'search' };
     case 'F4': return { do: 'customer' };
     case 'F7': return { do: 'pay', choice: 'TM' };
+    // Chuyển khoản / QR: màn bán đổi sang QR khi cửa hàng nhận được QR (transferChoice)
     case 'F8': return { do: 'pay', choice: 'CK' };
     case 'F9': return { do: 'pay', choice: 'SPLIT' };
     default: return null;
