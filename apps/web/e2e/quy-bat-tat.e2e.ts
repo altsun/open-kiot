@@ -3,7 +3,7 @@
 // [2026-12-28 02:38 AM Johnny Chu - Chu Hoàng Anh] L4-QUY-BAT — E2E tắt, bật sổ quỹ: chủ tắt, thu ngân thấy câu báo và sang được Chuyển tiền, chủ bật lại thì đủ số cũ.
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
-import { client, dialog, open } from './mau';
+import { client, open } from './mau';
 
 const CHU = 'chu-so-quy@vi-du.test', QBA = 'QBA' as never; // quầy, chi nhánh riêng của ca này
 test.beforeAll(async () => {
@@ -17,6 +17,7 @@ async function fund(page: Page, email?: string) {
   await page.getByRole('link', { name: 'Quản lý quỹ' }).click();
   await page.getByRole('button', { name: 'CNQB', exact: true }).click();
 }
+const ask = (p: Page) => p.getByRole('alertdialog');
 const balance = (p: Page) => p.getByTestId('fund-balance'), off = (p: Page) => p.getByText('Sổ quỹ đang tắt');
 const turn = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
 
@@ -30,11 +31,11 @@ test('chủ tắt sổ quỹ sau khi hỏi lại; thu ngân thấy sổ đang t�
   await fund(page, CHU);
   await expect(balance(page)).toHaveText('700.000đ');
   await turn(page, 'Tắt sổ quỹ').click();
-  await expect(dialog(page)).toContainText('Số liệu giữ nguyên.');
-  await dialog(page).getByRole('button', { name: 'Huỷ' }).click();
+  await expect(ask(page)).toContainText('Số liệu giữ nguyên.');
+  await ask(page).getByRole('button', { name: 'Huỷ' }).click();
   await expect(balance(page)).toHaveText('700.000đ');
   await turn(page, 'Tắt sổ quỹ').click();
-  await dialog(page).getByRole('button', { name: 'Tắt', exact: true }).click();
+  await ask(page).getByRole('button', { name: 'Tắt', exact: true }).click();
   await expect(off(page)).toBeVisible();
   await expect(balance(page)).toHaveCount(0);
 
@@ -46,7 +47,7 @@ test('chủ tắt sổ quỹ sau khi hỏi lại; thu ngân thấy sổ đang t�
   await expect(thuNgan).toHaveURL(/#\/chuyen-tien/);
 
   await turn(page, 'Bật sổ quỹ').click();
-  await dialog(page).getByRole('button', { name: 'Bật', exact: true }).click();
+  await ask(page).getByRole('button', { name: 'Bật', exact: true }).click();
   await expect(balance(page)).toHaveText('700.000đ');
   await thuNgan.context().close();
 });
