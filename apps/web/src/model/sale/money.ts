@@ -3,7 +3,7 @@
 // [2026-12-27 11:10 AM Johnny Chu - Chu Hoàng Anh] P3-2 — MODEL thuần: hiện và đọc số tiền trên màn bán. Chuỗi thập phân của máy chủ ⇄ chữ trên màn; cộng trừ bằng bigint của retail-kernel (không float).
 //   Chỉ xem trước (tiền thối, phần còn thiếu); số chính thức là của máy chủ (ADR-0006 mục 4).
 import { money, parseNum, qty } from '@bizcity/web-shell/format';
-import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
+import { SCALE, fromScaled, qtyFits, toScaled } from '@open-kiot/retail-kernel';
 
 export type Fmt = { locale?: string };
 const M = (v: string) => toScaled(v, SCALE.money);
@@ -17,11 +17,23 @@ export function readMoney(text: string, f: Fmt = {}): string | null {
   const n = parseNum(text, SCALE.money, f);
   return n === null || n < 0 || !Number.isSafeInteger(Math.trunc(n)) ? null : S(M(n.toFixed(SCALE.money)));
 }
-/** Số lượng bán là số nguyên: hợp đồng chưa có cờ ĐVT bán số lẻ, và OpenPOS mặc định tắt bán số lẻ (cartLogic.ts qtyForUnit). */
+/** Số lượng nguyên: đếm tờ tiền, nhận hàng, và ĐVT không bán số lẻ. */
 export function readQty(text: string, f: Fmt = {}): string | null {
   const n = parseNum(text, SCALE.qty, f);
   return n === null || n <= 0 || n > 1e9 || !Number.isInteger(n) ? null : String(n);
 }
+
+// [2026-12-28 02:09 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — số lượng của dòng bán theo số chữ số lẻ cho phép. PORT open-pos@104b3075:react/src/shared/ui/parseQty.ts.
+/** Ô được gõ số lẻ thì chấm và phẩy đều là dấu thập phân ("0.250" là 0,25 chứ không phải 250); quá số chữ số lẻ ⇒ null, giữ số cũ. */
+export function readSaleQty(text: string, decimals: number, f: Fmt = {}): string | null {
+  if (decimals === 0) return readQty(text, f);
+  const s = text.replace(/\s/g, '').replace(',', '.');
+  if (!/^\d{1,9}(\.\d+)?$/.test(s)) return null;
+  const v = s.replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+  return (v.split('.')[1]?.length ?? 0) > decimals || !qtyFits(v, decimals) || Number(v) <= 0 ? null : fromScaled(toScaled(v, SCALE.qty), SCALE.qty);
+}
+/** Số trong ô được gõ số lẻ: không ngăn hàng nghìn, để đọc lại đúng số đang hiện. */
+export const plainQty = (v: string, f: Fmt = {}): string => v.replace('.', showQty('1.5', f)[1] ?? ',');
 
 export const minus = (a: string, b: string): string => S(M(a) - M(b));
 export const sum = (xs: readonly string[]): string => S(xs.reduce((t, x) => t + M(x), 0n));

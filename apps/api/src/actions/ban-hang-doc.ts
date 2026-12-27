@@ -8,6 +8,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { unitPriceOf } from '@open-kiot/retail-kernel';
 import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
 import { counterForRead, countersOf, findItems, itemsById, listSales, saleTotals, money, qty, readSale, saleBranch, type ItemHit } from '../ban-hang/doc.js';
+import { decimalUnits } from '../ban-hang/so-le.js';
 import { confirmOut } from './ban-hang.js';
 
 const QUAY = z.string().regex(/^[A-Z0-9_.-]{1,20}$/);
@@ -18,7 +19,7 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Mi
 const foundItems = z.object({ items: z.array(z.object({
   item_id: z.string(), sku: z.string(), barcodes: z.array(z.string()), name: z.string(), tax_code: z.string().nullable(), qty_available: z.string(), exact: z.boolean(),
   /** Mã quy định không được bán: vẫn tìm thấy để biết, thêm vào đơn thì bị chặn. */ not_for_sale: z.boolean(),
-  units: z.array(z.object({ unit: z.string(), ratio: z.string(), price_gross: z.string().nullable() })),
+  units: z.array(z.object({ unit: z.string(), ratio: z.string(), price_gross: z.string().nullable(), /** Được bán số lẻ (L1-SO-LE); công tắc cửa hàng tắt thì luôn false. */ decimal: z.boolean() })),
 })) });
 /** Người đứng quầy hỏi hàng của quầy mình: tồn, ĐVT, giá, thuế cùng cửa với báo giá. */
 async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (tx: Tx, kho: string) => Promise<ItemHit[]>): Promise<z.infer<typeof foundItems>> {
@@ -27,11 +28,12 @@ async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (tx: Tx, 
   await assertCounterStaff(tx, ctx.tenant.id, quay.code, ctx.actor.id);
   const hits = await hitsOf(tx, quay.kho);
   const items = await loadItemHeads(tx, ctx.tenant.id, hits.map((h) => h.id), quay.kho);
+  const decimal = await decimalUnits(tx, ctx.tenant.id, [...items.keys()]);
   return { items: hits.flatMap((h) => {
     const i = items.get(h.id);
     return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact, not_for_sale: i.noSale === true,
       // L4-DVT: ĐVT bán chính đứng đầu vì máy bán chọn sẵn ĐVT đầu tiên có giá
-      units: [...i.units].sort((a, b) => Number(b.unit === i.mainUnit) - Number(a.unit === i.mainUnit)).map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit) })) }] : [];
+      units: [...i.units].sort((a, b) => Number(b.unit === i.mainUnit) - Number(a.unit === i.mainUnit)).map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit), decimal: decimal(h.id, u.unit) })) }] : [];
   }) };
 }
 
