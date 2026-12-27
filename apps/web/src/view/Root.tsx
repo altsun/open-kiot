@@ -6,14 +6,6 @@ import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
 import { isAdminHash, isCustomersHash, isEinvoicesHash, isFundHash, isHomeHash, isLookupHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
-import { isCustomersHash, isEinvoicesHash, isFundHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
-import { AdminGate } from './AdminGate';
-import { CustomersPage } from './customers/CustomersPage';
-import { EinvoicesPage } from './einvoice/EinvoicesPage';
-import { FundPage } from './fund/FundPage';
-import { TransferPage } from './fund/TransferPage';
-import { OrdersPage } from './orders/OrdersPage';
-import { BankTxnPage } from './bank-txn/BankTxnPage';
 import { isBankTxnHash } from '../model/bank-txn/api';
 import { isQrSetupHash } from '../model/qr-config/api';
 import { SalePage } from './sale/SalePage';
@@ -29,7 +21,7 @@ import { SALE_TAB } from '../model/page-tabs';
 import { vi } from '../i18n/vi';
 
 // [2026-12-27 07:41 PM Johnny Chu - Chu Hoàng Anh] L1-KHUNG — màn bán nằm sẵn trong gói chính; các màn khác tải khi mở. Tệp màn không tải được thì ScreenGuard lo.
-const App = lazy(() => import('./App').then((m) => ({ default: m.App })));
+const AdminGate = lazy(() => import('./AdminGate').then((m) => ({ default: m.AdminGate })));
 const CustomersPage = lazy(() => import('./customers/CustomersPage').then((m) => ({ default: m.CustomersPage })));
 const EinvoicesPage = lazy(() => import('./einvoice/EinvoicesPage').then((m) => ({ default: m.EinvoicesPage })));
 const FundPage = lazy(() => import('./fund/FundPage').then((m) => ({ default: m.FundPage })));
@@ -84,7 +76,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
   const screen = (at: string, Screen = screenOf(at)) => (
     <ScreenGuard at={at}>
       <Suspense fallback={<div className="bz-state bz-loading" role="status">{vi.loadingScreen}</div>}>
-        {Screen ? <Screen call={call} identity={identity} hash={at} onSignedOut={onSignedOut} /> : isAdminHash(at) ? <App call={call} onSignedOut={onSignedOut} /> : <NotFound />}
+        {Screen ? <Screen call={call} identity={identity} hash={at} onSignedOut={onSignedOut} /> : isAdminHash(at) ? <AdminGate call={call} identity={identity} onSignedOut={onSignedOut} /> : <NotFound />}
       </Suspense>
     </ScreenGuard>
   );
@@ -94,7 +86,6 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
         {tabs.tabs.filter((x) => x.seen).map((x) => <TabPane key={`${x.key}:${x.gen}`} tab={x.key} shown={tabs.active === x.key}>{screen(x.hash)}</TabPane>)}
         {tabs.active === null || tabs.active === SALE_TAB ? screen(hash) : null}
       </PageTabsContext.Provider>
-      {Screen ? <Screen call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} /> : <AdminGate call={call} identity={identity} onSignedOut={onSignedOut} />}
     </I18nProvider>
   );
 }
