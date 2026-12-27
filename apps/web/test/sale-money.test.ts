@@ -34,6 +34,8 @@ import { voucherVi } from '../src/i18n/voucher-vi';
 import { voucherEn } from '../src/i18n/voucher-en';
 import { verifyVi } from '../src/i18n/verify-vi';
 import { verifyEn } from '../src/i18n/verify-en';
+import { decimalVi } from '../src/i18n/decimal-vi';
+import { decimalEn } from '../src/i18n/decimal-en';
 import { shellVi } from '../src/i18n/shell-vi';
 import { lookupVi } from '../src/i18n/lookup-vi';
 import { shellEn } from '../src/i18n/shell-en';
@@ -45,10 +47,10 @@ import { ordersVi } from '../src/i18n/orders-vi';
 import { KNOWN, cashierError } from '../src/model/sale/errors';
 import { minus, quickCash, readMoney, readQty, showMoney, sum } from '../src/model/sale/money';
 import { commandOf } from '../src/model/sale/shortcut';
-import { balanceOf, cashParts, initialSplit, remaining, setAmount, splitIssue, splitParts, toggleRow, type SplitRow } from '../src/model/sale/split';
+import { balanceOf, cashParts, chosenPay, initialSplit, payKeyOf, payLocked, payMethods, remaining, splitMethods, transferChoice, setAmount, splitIssue, splitParts, toggleRow, type SplitRow } from '../src/model/sale/split';
 
-const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...shellVi, ...lookupVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi };
-const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...shellEn, ...lookupEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn };
+const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...shellVi, ...lookupVi, ...decimalVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi };
+const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...shellEn, ...lookupEn, ...decimalEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn };
 const vi = { locale: 'vi' };
 const VND = '430000';
 
@@ -78,7 +80,7 @@ describe('P3-2 tiền trên màn', () => {
 describe('P3-2 chia tiền', () => {
   const at = (rows: SplitRow[], m: string) => rows.findIndex((r) => r.method === m);
   it('phần còn lại tự dồn về dòng cân bằng; máy chủ nhận đúng các phần đó', () => {
-    let rows = initialSplit(VND, balanceOf('SPLIT'));
+    let rows = initialSplit(VND, 'CK');
     expect(rows.find((r) => r.active)).toMatchObject({ method: 'CK', amount: VND });
     rows = setAmount(rows, at(rows, 'TM'), '230000', VND, 'CK');
     expect(splitIssue(rows, VND, '250000')).toBeNull();
@@ -104,6 +106,38 @@ describe('P3-2 chia tiền', () => {
     expect(splitIssue(rows, VND, '400000')).toEqual({ code: 'tendered' });
     expect(splitIssue(toggleRow(rows, 0, VND, 'TM'), VND, null)).toEqual({ code: 'none' });
     expect(cashParts(VND, null)).toEqual([{ method: 'TM', amount: VND, tendered: VND }]);
+  });
+});
+
+// [2026-12-28 01:37 AM Johnny Chu - Chu Hoàng Anh] L1-KHOA-QR
+describe('L1-KHOA-QR hình thức theo cấu hình QR của cửa hàng', () => {
+  it('có QR thì ẩn Chuyển khoản, F8 là QR; chưa khai thì QR bị khoá, F8 là Chuyển khoản; chưa biết thì không khoá gì', () => {
+    expect([true, false, null].map((q) => [payMethods(q), payLocked('QR', q), transferChoice(q)])).toEqual([
+      [['TM', 'POS', 'QR'], false, 'QR'], [['TM', 'CK', 'POS', 'QR'], true, 'CK'], [['TM', 'CK', 'POS', 'QR'], false, 'CK'],
+    ]);
+    expect((['TM', 'QR', 'SPLIT', 'POS'] as const).map((c) => payKeyOf(c, true))).toEqual(['F7', 'F8', 'F9', undefined]);
+    expect((['TM', 'CK', 'QR', 'SPLIT'] as const).map((c) => payKeyOf(c, false))).toEqual(['F7', 'F8', undefined, 'F9']);
+  });
+  it('hình thức đã chọn mà vừa bị ẩn hoặc khoá thì coi như chưa chọn, không tự về Tiền mặt', () => {
+    expect([chosenPay('CK', true), chosenPay('QR', false), chosenPay(undefined, null)]).toEqual([undefined, undefined, undefined]);
+    expect([chosenPay('QR', true), chosenPay('CK', false), chosenPay('QR', null), chosenPay('SPLIT', false)]).toEqual(['QR', 'CK', 'QR', 'SPLIT']);
+  });
+  it('đơn đổi hàng ở cửa hàng có QR: vẫn chọn được Chuyển khoản, F8 là Chuyển khoản', () => {
+    expect(payMethods(true, true)).toEqual(['TM', 'CK', 'POS', 'QR']);
+    expect([transferChoice(true, true), chosenPay('CK', true, true), payKeyOf('CK', true, true), payKeyOf('QR', true, true)]).toEqual(['CK', 'CK', 'F8', undefined]);
+  });
+  it('dòng cân bằng nhận phần chênh: QR rồi thẻ rồi tiền mặt; đổi hàng không có dòng QR, giữ Chuyển khoản', () => {
+    const co = splitMethods(true, false), khong = splitMethods(false, false), doi = splitMethods(true, true);
+    expect([co, khong, doi]).toEqual([['TM', 'POS', 'QR'], ['TM', 'CK', 'POS'], ['TM', 'CK', 'POS']]);
+    expect([balanceOf('SPLIT', co, true), balanceOf('SPLIT', khong, false), balanceOf('SPLIT', doi, true), balanceOf('SPLIT', ['TM'], false)]).toEqual(['QR', 'POS', 'POS', 'TM']);
+    expect(balanceOf('SPLIT', splitMethods(null, false), null)).toBe('POS'); // chưa biết thì không tự dồn vào đơn chờ
+    expect(balanceOf('CK', khong, false)).toBe('CK');
+    const rows = setAmount(initialSplit(VND, 'QR', co), 0, '130000', VND, 'QR');
+    expect(splitParts(rows, null)).toEqual([{ method: 'TM', amount: '130000' }, { method: 'QR', amount: '300000' }]);
+  });
+  it('gõ tiền một dòng: làm tròn đồng, kẹp trong 0 tới tổng đơn, có tiền là tự tick', () => {
+    const go = (v: string) => { const r = setAmount(initialSplit(VND, 'POS'), 0, v, VND, 'POS'); return [r[0]!.amount, r[0]!.active, r.find((x) => x.method === 'POS')!.amount]; };
+    expect(['100000.49', '100000.5', '999999999', '-5', '0'].map(go)).toEqual([['100000', true, '330000'], ['100001', true, '329999'], [VND, true, '0'], ['0', false, VND], ['0', false, VND]]);
   });
 });
 
