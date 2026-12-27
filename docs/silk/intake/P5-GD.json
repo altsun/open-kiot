@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-GD",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "3a48bd38fb5e4f853fe937b813f14f9d7fc9082c",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "giao diện màu máy bán theo dịp lễ, chủ đề theo chi nhánh",
+      "status": "OK",
+      "ids": [
+        "retail.counter-scope",
+        "retail.sale-receipt"
+      ],
+      "result_digest": "sha256:7653529b362499e71d9dab59893f9ba028f16883d3e27fcad39e296563e498c8",
+      "at": "2026-12-27T12:50:40.115Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "giao diện màu máy bán theo dịp lễ, chủ đề theo chi nhánh",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:50:40.115Z"
+    },
+    {
+      "op": "library.search",
+      "query": "giao diện màu máy bán theo dịp lễ, chủ đề theo chi nhánh",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:50:40.115Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}
