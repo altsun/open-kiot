@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-SHIP-KE-TOAN",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "8229f95b405dd40263f04e2089800a4a9a42b2d6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tiền ship thu hộ phiếu thu khách bút toán giữ hộ Kế toán",
+      "status": "OK",
+      "ids": [
+        "retail.ship-collect",
+        "retail.bank-transfer-match",
+        "retail.sell-on-credit",
+        "retail.awaiting-transfer",
+        "retail.sale-receipt"
+      ],
+      "result_digest": "sha256:6f7728503c536b0f9dc5d04deb10e38dcfe71f4a234c2e85726926b3b982849d",
+      "at": "2026-12-27T19:19:53.763Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tiền ship thu hộ phiếu thu khách bút toán giữ hộ Kế toán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:19:53.763Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tiền ship thu hộ phiếu thu khách bút toán giữ hộ Kế toán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:19:53.763Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.ship-collect"
+    ]
+  }
+}
