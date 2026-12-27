@@ -92,14 +92,14 @@
         "cancel order",
         "báo có"
       ],
-      "version": "0.2.2",
+      "version": "0.4.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f82844c21edca40e24394ec37f486695f0b46ce5",
+      "commit": "8b398bc893e0501d6e4abc8dea8ebb6ece4e47ac",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -381,14 +381,14 @@
         "khai-thue",
         "counter-item"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
+      "commit": "8b398bc893e0501d6e4abc8dea8ebb6ece4e47ac",
       "path": "docs/silk/retail.counter-item.silk.md",
       "relations": {
         "requires": [],
@@ -428,7 +428,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c32064621748bd2a247bfb0c08a9141fff44548e",
+      "commit": "8b398bc893e0501d6e4abc8dea8ebb6ece4e47ac",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -1434,7 +1434,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
+      "commit": "8b398bc893e0501d6e4abc8dea8ebb6ece4e47ac",
       "path": "docs/silk/retail.stock-report.silk.md",
       "relations": {
         "requires": [],
