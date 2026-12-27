@@ -4,10 +4,10 @@ id: retail.cash-book
 title: Sổ quỹ két của cửa hàng
 intent: Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.
 keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, thu-no, phieu-chuyen-tien]
-version: 0.6.0
+version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c72a0d7b986e46c6343fefc197073fbe3edc4053
+commit: f2202a5df8a696bb56bb9e436b029fc70bb8d9f3
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -52,6 +52,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R15 | Tiền mặt thu nợ khách vào cột doanh thu tiền mặt của ngày lập phiếu thu, thuộc chi nhánh của quầy đã thu, không phải chi nhánh đã bán; chuyển khoản và thẻ không vào; phần bán chịu chưa thu không vào | `apps/api/src/quy/nap.ts#cashDaily` |
 | R16 | Sổ quỹ tính theo hình thức đang có hiệu lực của khoản đã thu: sửa hay chia tiền mặt sang hình thức khác thì sổ quỹ giảm đúng phần đó, vẫn ở ngày thu gốc, bằng két phải có của ca đang mở | `apps/api/src/quy/nap.ts#cashDaily` · `db/migrations/0222_kiot_sua_hinh_thuc.sql` |
 | R17 | Danh mục chi nhánh, ngân hàng, lý do của phiếu chuyển tiền lấy từ Kế toán; đọc lỗi thì giữ danh mục đang có. Xác nhận đã nhận tiền chỉ tính cho đúng phiên bản Kế toán đang giữ và còn khớp nội dung; Kế toán bỏ xác nhận thì phiếu mở khoá, còn đọc lỗi thì không coi là bỏ | `apps/api/src/ke-toan/keo-ve.ts#readCatalog` · `apps/api/src/quy/chuyen-tien-ke-toan.ts#setConfirmation` |
+| R18 | Quầy chưa khai chi nhánh là một chi nhánh rỗng: chọn nó khác với chưa chọn, màn vẫn mở được và nói rõ vì sao chưa có phiếu chuyển tiền; muốn lập phiếu phải khai mã chi nhánh trước | `apps/web/src/model/http.ts#keepBlankBranch` · `apps/api/src/quy/chuyen-tien.ts` |
 
 ## Ghi công
 
@@ -65,6 +66,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 - 2026-12-27: 0.3.0 thêm R13 xuất Excel từ hoanganh8389/open-pos@104b3075.
 - 2026-12-27: 0.2.0 thêm R09–R12 phiếu chuyển tiền / nộp ngân hàng (L4-CHUYEN-TIEN), từ OpenPOS, không phải bằng chứng native.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@6c155449 (sổ quỹ), hoanganh8389/open-pos@0cbfaaa8 (màn React); không tính là bằng chứng native (UIU-05b).
+- 2026-12-27: 0.7.0 thêm R18: xem được sổ của quầy chưa khai chi nhánh khi cửa hàng có nhiều chi nhánh (L4-QUY-R).
 
 ## Kiểm chứng
 
@@ -115,6 +117,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R17 | positive | `apps/api/test/ke-toan-keo-ve.test.ts` | chưa tới Kế toán thì chưa hỏi; xác nhận về một lần, phiếu khoá sửa; Kế toán bỏ xác nhận thì sửa lại được |
 | R17 | negative | `apps/api/test/ke-toan-keo-ve.test.ts` | phiếu vừa sửa, bản mới chưa tới Kế toán: xác nhận của bản cũ không khoá bản mới; sửa đúng lúc đang hỏi cũng vậy |
 | R17 | negative | `apps/api/test/ke-toan-keo-ve.test.ts` | Kế toán hỏng lúc hỏi: xác nhận đã có giữ nguyên, không bị coi là bỏ xác nhận |
+| R18 | positive | `apps/web/test/http-branch.test.ts` | GET gửi chi_nhanh rỗng nguyên nghĩa; chưa chọn thì không gửi; ô lọc rỗng khác vẫn bỏ; lệnh ghi giữ nội dung |
 
 ## Nguồn
 
