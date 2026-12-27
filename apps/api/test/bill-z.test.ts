@@ -49,7 +49,11 @@ describe('L2-Z chốt đơn', () => {
     expect([co(s), s.gift_tax_warnings]).toEqual([[['1', true, false], ['2', false, true]], []]);
     const n = async () => (await pgq('SELECT count(*)::int AS n FROM kiot_sale WHERE tenant_id = $1', [A]))[0]!.n, n0 = await n();
     expect(await loi(ban([dong(AO, '1', { bill_z: true })]))).toEqual([400, 'BILLZ_ONLY_GIFT']);
+    expect(await loi(ban([tang(QUA, '1')], '0'))).toEqual([400, 'BELOW_MIN_TOTAL']); // P5-TT: đơn 0đ dừng ở mức tối thiểu trước
+    const toiThieu = (min_total: number) => k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/don-toi-thieu', { min_total }));
+    await toiThieu(0);
     expect(await loi(ban([tang(QUA, '1')], '0'))).toEqual([400, 'BILLZ_NEED_MAIN']);
+    await toiThieu(1000);
     expect(await n()).toBe(n0);
   });
 

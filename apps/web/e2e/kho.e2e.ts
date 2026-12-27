@@ -149,7 +149,7 @@ test('thẻ kho: chưa chọn thì nhắc; tìm theo tên hoặc mã; tồn đ�
   const o = page.getByRole('combobox', { name: 'Tìm mã hàng' });
   await o.fill('khong co ma nay');
   await expect(page.getByRole('listbox')).toContainText('Không tìm thấy sản phẩm.');
-  await o.fill('Kẹo');
+  await o.fill('Kẹo dẻo');
   await expect(page.getByRole('listbox').getByRole('option')).toHaveCount(1);
   await expect(page.getByRole('listbox').getByRole('option')).toContainText('Mã: 0KHO3 · ĐVT: Gói · Tồn: 7');
   await page.getByRole('listbox').getByRole('option').click();
