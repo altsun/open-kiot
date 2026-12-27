@@ -108,7 +108,7 @@ describe('L2-NO bán ghi nợ', () => {
 describe('G25 quyền thu ngân kiểm ở máy chủ (P3-4)', () => {
   const PAY = { payments: [{ method: 'TM', amount: '659000' }] };
   it('giảm tay / quà tay: thu ngân 403; quản lý phải ghi lý do, lý do lưu ở dòng', async () => {
-    expect((await sell(K.tn, PAY, { discount_gross: '1000', manual_reason: 'bớt' })).statusCode).toBe(403);
+    expectErr(await sell(K.tn, PAY, { discount_gross: '1000', manual_reason: 'bớt' }), 403, 'MANUAL_DENIED');
     expect((await sell(K.tn, {}, { is_gift: true, manual_reason: 'quà' })).statusCode).toBe(403);
     expectErr(await sell(K.ql, PAY, { discount_gross: '1000', manual_reason: '  ' }), 400, 'MANUAL_REASON_REQUIRED');
     expect((await sell(K.ql, PAY, { discount_gross: '1000', manual_reason: 'x'.repeat(201) })).statusCode).toBe(400);

@@ -15,6 +15,7 @@ import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
 import { collectionIds, insertSale, takeStock } from './ghi.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
 import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
+import { insertShortfalls, viewShortfalls } from './tang-thieu.js';
 import { assertRedeem, planRedeem, typedVouchers, type RedeemPlan } from '../diem/doi-diem.js';
 import { assertLots, lotsToTake } from '../khuyen-mai/dieu-kien.js';
 import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js';
@@ -127,7 +128,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
     reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])), ...(promo?.lots.size ? { lots: lotsToTake(promo.lots) } : {}) },
     quote, pay, payments, ex?.returnId, qr);
   if (promo?.lots.size) await assertLots(tx, ctx.tenant.id, docRef, promo.lots);
-  if (promo) await insertPromoUses(tx, ctx.tenant.id, docRef, promo);
+  if (promo) { await insertPromoUses(tx, ctx.tenant.id, docRef, promo); await insertShortfalls(tx, ctx.tenant.id, docRef, promo); }
   if (redeem) await recordRedeem(tx, ctx.tenant.id, docRef, customerCode(input), redeem, ctx.actor.id);
   if (vouchers) await recordVouchers(tx, ctx.tenant.id, docRef, vouchers, ctx.actor.id);
   const pointsEarned = await completeSale(tx, ctx.tenant.id, docRef, ctx.actor.id); // L2-DIEM; đơn chờ tiền thì chưa tích, chưa phát voucher
@@ -135,7 +136,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
     { key, status: qr ? 'awaiting_payment' : 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
   const lines = viewLines(quote);
   const out = {
-    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines, young), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), points_earned: pointsEarned, loyalty: await saleLoyalty(tx, ctx.tenant.id, docRef), vouchers: await saleVouchers(tx, ctx.tenant.id, docRef), note, source_code: source.code, source_name: source.name,
+    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines, young), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), gift_shortfalls: viewShortfalls(promo), points_earned: pointsEarned, loyalty: await saleLoyalty(tx, ctx.tenant.id, docRef), vouchers: await saleVouchers(tx, ctx.tenant.id, docRef), note, source_code: source.code, source_name: source.name,
     paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
     qr: qr ? { amount: qr.amount, status: 'waiting', expires_at: qr.expiresAt.toISOString(), paid_at: null, source: '', payment_ref: '' } : null, accounting_status: 'not_configured',
     payments: payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null })),

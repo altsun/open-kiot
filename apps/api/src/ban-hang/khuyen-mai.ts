@@ -6,9 +6,10 @@ import { sql } from 'kysely';
 import { z } from 'zod';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { applyPromoLimits, bundleGroups, computePromotions, limitNote, fromScaled, normalizePhone, promoOrderLines, toScaled, WALK_IN, type LineLot, type PromoOutcome, type PromoUse, type Quote, type QuoteLineInput, type SaleItem } from '@open-kiot/retail-kernel';
+import { applyPromoLimits, bundleGroups, computePromotions, limitNote, fromScaled, normalizePhone, promoOrderLines, toScaled, WALK_IN, GIFT_REASON_MAX, type GiftShortfall, type LineLot, type PromoOutcome, type PromoUse, type Quote, type QuoteLineInput, type SaleItem } from '@open-kiot/retail-kernel';
 import { loadPrograms, type LoadedPrograms } from '../khuyen-mai/nap.js';
 import { assertCustomer, lineLots, needCustomer, soldLots, type BuyerInput, type NeedCustomer } from '../khuyen-mai/dieu-kien.js';
+import { checkShortfalls } from './tang-thieu.js';
 import { buyerByCode } from './ho-so-khach.js';
 import { loadItems, type QuayBan, type Tx } from './nap.js';
 
@@ -20,6 +21,8 @@ export const promoIn = z.object({
   auto_select: z.boolean().default(true),
   coupons: z.array(z.string().trim().max(40)).max(10).default([]),
   gift_qty: z.record(KEY, z.number().int().min(0).max(1_000_000)).default({}),
+  /** Lý do hạ quà, theo khoá suất quà (L1-LY-DO-QUA). */
+  gift_reason: z.record(KEY, z.string().trim().max(GIFT_REASON_MAX)).default({}),
   /** Dấu của lần báo giá đang hiện; khuyến mại tính lại khác đi ⇒ PROMO_CHANGED. */
   fingerprint: z.string().max(64).optional(),
 });
@@ -58,7 +61,7 @@ export function customerCode(i: { partner_code?: string; partner_phone?: string 
   return /^0\d{9}$/.test(phone) ? phone : undefined;
 }
 
-export interface PromoResult { lines: QuoteLineInput[]; uses: PromoUse[]; outcome: PromoOutcome; items: Map<string, SaleItem>; loaded: LoadedPrograms; fingerprint: string; limits: z.infer<typeof promoOut>['limits']; needCustomer: NeedCustomer[]; /** Lô đã tính khuyến mại của từng dòng trên đơn sau khuyến mại: kho xuất đúng lô này, chốt đơn thì kiểm lại. */ lots: Map<string, LineLot[]>; /** Mã nhập là voucher đổi điểm nhưng không dùng được (L2-DOI-DIEM). */ voucherErrors?: Record<string, { code: string; message: string }> }
+export interface PromoResult { lines: QuoteLineInput[]; uses: PromoUse[]; outcome: PromoOutcome; items: Map<string, SaleItem>; loaded: LoadedPrograms; fingerprint: string; limits: z.infer<typeof promoOut>['limits']; needCustomer: NeedCustomer[]; /** Quà tặng thiếu so với chương trình; chỉ có khi chốt đơn. */ shortfalls: GiftShortfall[]; /** Lô đã tính khuyến mại của từng dòng trên đơn sau khuyến mại: kho xuất đúng lô này, chốt đơn thì kiểm lại. */ lots: Map<string, LineLot[]>; /** Mã nhập là voucher đổi điểm nhưng không dùng được (L2-DOI-DIEM). */ voucherErrors?: Record<string, { code: string; message: string }> }
 
 // [2026-12-27 02:49 PM Johnny Chu - Chu Hoàng Anh] L2-KM4 — kết quả hiện cho thu ngân sau khi kẹp hạn mức: tiền giảm, số quà còn thật; chương trình không còn dòng nào thì coi như không áp
 function afterLimits(o: PromoOutcome, r: ReturnType<typeof applyPromoLimits>): { outcome: PromoOutcome; limits: PromoResult['limits'] } {
@@ -105,7 +108,7 @@ export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn,
     }
     assertCustomer(need);
   }
-  return { lines: r.lines, uses: r.uses, outcome, items, loaded, fingerprint, limits, needCustomer: need, lots: soldLots(lots, base, full, r.uses, now.date) };
+  return { lines: r.lines, uses: r.uses, outcome, items, loaded, fingerprint, limits, needCustomer: need, shortfalls: confirm ? checkShortfalls(outcome.gifts, input.gift_qty, input.gift_reason) : [], lots: soldLots(lots, base, full, r.uses, now.date) };
 }
 
 export const viewUses = (uses: readonly PromoUse[]) => uses.map((u) => ({ line_key: u.lineKey, program_id: u.programId, code: u.code, name: u.name, via_coupon: u.viaCoupon, discount: u.discount, gift: u.giftKey !== '' }));

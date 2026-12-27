@@ -3,6 +3,7 @@
 // [2026-12-27 01:59 PM Johnny Chu - Chu Hoàng Anh] L1-KM — MODEL thuần: lựa chọn khuyến mại của một hoá đơn. Máy bán chỉ giữ dòng chọn, mã nhập, số quà hạ tay; tiền giảm và số quà do kiot.sale.quote tính (retail.promotion).
 //   Theo open-pos@104b3075:react/src/features/promotions/{promoTable,usePromotions,coupons}.ts: giỏ đổi thì máy tự chọn lại, thu ngân vừa bỏ chọn thì không.
 import type { CustomerField } from '../customers/form';
+import { cleanReason } from './manual';
 import { isLocked, tabById, type CartState, type CartTab } from './cart';
 
 export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict' }
@@ -19,8 +20,8 @@ export interface PromoQuote {
   need_customer?: NeedCustomer[];
 }
 /** `cart` = giỏ lúc thu ngân tự chọn; giỏ còn y vậy thì máy không tự chọn thêm. */
-export interface PromoPick { selected: string[]; cart?: string; coupons: string[]; giftQty: Record<string, number> }
-export interface PromoAsk { selected: string[]; auto_select?: boolean; coupons: string[]; gift_qty: Record<string, number>; fingerprint?: string }
+export interface PromoPick { selected: string[]; cart?: string; coupons: string[]; giftQty: Record<string, number>; /** Lý do hạ quà, theo khoá suất quà. */ giftReason?: Record<string, string> }
+export interface PromoAsk { selected: string[]; auto_select?: boolean; coupons: string[]; gift_qty: Record<string, number>; gift_reason?: Record<string, string>; fingerprint?: string }
 
 const NONE: PromoPick = { selected: [], coupons: [], giftQty: {} };
 export const pickOf = (t: Pick<CartTab, 'promo'>): PromoPick => t.promo ?? NONE;
@@ -33,7 +34,7 @@ export function quoteAsk(t: CartTab): PromoAsk {
 /** Lúc chốt gửi đúng những gì đang hiện; mã hỏng không gửi, dấu báo giá để máy chủ từ chối khi kết quả khác. */
 export function confirmAsk(t: CartTab, q: PromoQuote): PromoAsk {
   const p = pickOf(t), bad = new Set(q.coupon_errors.map((e) => e.coupon));
-  return { selected: q.selected, coupons: p.coupons.filter((c) => !bad.has(c)), gift_qty: p.giftQty, fingerprint: q.fingerprint };
+  return { selected: q.selected, coupons: p.coupons.filter((c) => !bad.has(c)), gift_qty: p.giftQty, ...(p.giftReason ? { gift_reason: p.giftReason } : {}), fingerprint: q.fingerprint };
 }
 
 function change(s: CartState, tabId: string, f: (p: PromoPick, t: CartTab) => PromoPick): CartState {
@@ -53,11 +54,18 @@ export const pickRows = (s: CartState, tabId: string, selected: string[]): CartS
 export const couponOf = (text: string): string => text.trim().toUpperCase();
 export const addCoupon = (s: CartState, tabId: string, text: string): CartState => change(s, tabId, (p) => { const c = couponOf(text); return !c || p.coupons.includes(c) ? p : { ...p, coupons: [...p.coupons, c] }; });
 export const dropCoupon = (s: CartState, tabId: string, code: string): CartState => change(s, tabId, (p) => ({ ...p, coupons: p.coupons.filter((c) => c !== code) }));
-/** Hạ số quà; đủ mức chương trình cho thì thôi giữ số sửa tay. */
-export const lowerGift = (s: CartState, tabId: string, key: string, qty: number, entitled: number): CartState => change(s, tabId, (p) => {
-  const { [key]: _old, ...rest } = p.giftQty;
-  return { ...p, giftQty: qty >= entitled ? rest : { ...rest, [key]: Math.max(0, Math.trunc(qty)) } };
+/** Hạ số quà kèm lý do; đủ mức chương trình cho thì bỏ cả số sửa tay lẫn lý do. */
+export const lowerGift = (s: CartState, tabId: string, key: string, qty: number, entitled: number, reason?: string): CartState => change(s, tabId, ({ giftReason, ...p }) => {
+  const { [key]: _old, ...rest } = p.giftQty, { [key]: before, ...why } = giftReason ?? {}, own = cleanReason(reason) ?? before, low = qty < entitled;
+  const reasons = low && own ? { ...why, [key]: own } : why;
+  return { ...p, giftQty: low ? { ...rest, [key]: Math.max(0, Math.trunc(qty)) } : rest, ...(Object.keys(reasons).length ? { giftReason: reasons } : {}) };
 });
+// [2026-12-28 03:38 AM Johnny Chu - Chu Hoàng Anh] L1-LY-DO-QUA — ADAPT open-pos@104b3075:react/src/features/checkout/checkout.ts:59 (isLoweredGift, missingReason)
+/** Quà thu ngân đã hạ mà chưa có lý do (giỏ lưu từ bản cũ). Quà bị cắt vì hết hạn mức thì máy tự ghi lý do. */
+export const giftsNoReason = (t: Pick<CartTab, 'promo'>, gifts: readonly PromoGift[]): PromoGift[] => {
+  const p = pickOf(t);
+  return gifts.filter((g) => g.cut !== 'limit' && Number(g.qty) < Number(g.entitled) && (p.giftQty[g.key] ?? Infinity) < Number(g.entitled) && !cleanReason(p.giftReason?.[g.key]));
+};
 
 /** Nhóm "chọn 1 trong" của chương trình đang áp mà chưa chọn quà nào (nhóm còn quà có tồn). */
 export function pendingCount(rows: readonly PromoRow[]): number {

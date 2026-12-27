@@ -26,7 +26,7 @@ import { PromoSheet } from './PromoSheet';
 import { SaleTabs } from './SaleTabs';
 import { SaleToolbar } from './SaleToolbar';
 import { CustomerBlock } from './CustomerBlock';
-import { GiftSheet, ReasonSheet } from './ManualSheets';
+import { GiftSheet, LowerGiftSheet, ReasonSheet } from './ManualSheets';
 import { SplitSheet } from './SplitSheet';
 import { VerifySheet } from './VerifySheet';
 import { ShiftSheet } from '../shift/ShiftPage';
@@ -83,7 +83,8 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
       {s.dialog === 'TM' ? <CashSheet s={s} t={t} f={f} /> : null}
       {s.dialog && s.dialog !== 'TM' && s.dialog !== 'QR' ? <SplitSheet key={s.dialog} s={s} choice={s.dialog} t={t} f={f} /> : null}
       {s.manual?.kind === 'gift' ? <GiftSheet s={s} t={t} f={f} /> : null}
-      {asked ? <ReasonSheet key={asked.key} name={asked.name} initial={asked.reason ?? ''} onSave={s.saveDiscount} onClose={s.closeManual} t={t} /> : null}
+      {asked ? <ReasonSheet key={asked.key} title={t('reason_title', { name: asked.name })} initial={asked.reason ?? ''} onSave={s.saveDiscount} onClose={s.closeManual} t={t} /> : null}
+      <LowerGiftSheet s={s} t={t} f={f} />
       {waiting ? (
         <QrSheet key={waiting.sale_id} api={s.orders} order={waiting} canCancel={Boolean(s.who?.permissions?.includes('kiot:don-huy'))} onPaid={s.checkout.settled}
           onCancelled={(o) => s.leaveQr({ kind: 'cancelled', no: o.sale_no, refund: o.refund_due ?? o.paid_total })} onClose={() => s.leaveQr({ kind: 'open', no: waiting.sale_no, refund: '0' })} t={t} f={f} />

@@ -13,7 +13,9 @@ export const ORDER_STATES: readonly OrderState[] = ['completed', 'awaiting_payme
 export const stateOf = (o: { sale_status: string }): OrderState => (o.sale_status === 'awaiting_payment' ? 'awaiting_payment' : o.sale_status === 'voided' ? 'cancelled' : 'completed')
 /** Một chương trình ở một dòng: khoản giảm, hoặc dòng là quà của chương trình. */
 export interface PromoUse { line_key: string; program_id: string; code: string; name: string; via_coupon: boolean; discount: string; gift: boolean }
-export interface OrderDetail extends Receipt, DebtPart { payments: (Receipt['payments'][number] & PaidLine)[]; partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_by_name: string; created_at: string; void_reason: string; source_name: string; promotions: PromoUse[]; /** Tổng các phiếu trả hàng của đơn. */ returned_total: string }
+/** Quà chương trình cho mà đơn tặng ít hơn. */
+export interface GiftShort { program_id: string; code: string; name: string; sku: string; item_name: string; unit: string; entitled: string; given: string; reason: string }
+export interface OrderDetail extends Receipt, DebtPart { payments: (Receipt['payments'][number] & PaidLine)[]; partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_by_name: string; created_at: string; void_reason: string; source_name: string; promotions: PromoUse[]; gift_shortfalls?: GiftShort[]; /** Tổng các phiếu trả hàng của đơn. */ returned_total: string }
 /** Đơn vừa huỷ; refund_due = phần đã thu bằng hình thức khác, phải trả lại khách. */
 export type Cancelled = OrderDetail & { refund_due?: string }
 export interface OrderPage { rows: OrderRow[]; truncated: boolean }

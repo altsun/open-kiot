@@ -15,4 +15,6 @@ export const promoVi = {
   need_pick: 'Chọn khách (F4)', need_pick_hint: 'Chọn khách rồi thanh toán lại.', need_edit: 'Bổ sung thông tin khách', need_edit_hint: 'Bổ sung cho khách này rồi thanh toán lại.', need_add: 'Bổ sung thông tin khách', need_add_hint: 'Bổ sung cho khách này rồi thanh toán lại.',
   need_other: 'Chọn khách khác', need_other_hint: 'Không bổ sung được cho khách này ở quầy: chọn khách khác, hoặc bỏ chọn chương trình.', need_off: 'Không đổi được khách của hoá đơn này: bỏ chọn chương trình để bán giá thường.',
   'err.PROMO_NEED_CUSTOMER': 'Chương trình khuyến mãi cần thêm thông tin khách', 'err.PROMO_NEED_CUSTOMER.hint': 'Đơn chưa được tạo. Bổ sung khách hoặc bỏ chọn chương trình rồi thanh toán lại.',
+  lower_title: 'Hạ quà: {name}', lower_note: 'Tặng {qty}/{max} (chương trình cho {max}). Đơn hàng ghi lại số tặng thiếu kèm lý do này.', lower_save: 'Hạ quà', blocked_gift_reason: 'Đã hạ quà chương trình mà chưa nhập lý do. Sửa lại số quà để nhập lý do.',
+  o_short: 'Quà tặng thiếu', o_short_of: 'Tặng {given}/{entitled}: {reason}',
 } as const;

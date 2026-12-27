@@ -17,7 +17,7 @@ import { MoneyRows } from '../debt/MoneyRows';
 import { isWaiting } from '../../model/sale/qr';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
 import { OrderTax } from './OrderTax';
-import { MoveToZ, OrderLines, OrderPromos } from './OrderLines';
+import { MoveToZ, OrderLines, OrderPromos, OrderShortGifts } from './OrderLines';
 
 interface Props { o: Orders; onClose: () => void; t: ShellT; f: Fmt }
 
@@ -61,6 +61,7 @@ function Detail({ o, d, onMove, seller, t, f }: { o: Orders; d: OrderDetail; onM
       {d.note ? <div className="ks-order-note"><b>{t('o_note')}:</b> {d.note}</div> : null}
       <OrderLines d={d} onMove={o.canSell && stateOf(d) === 'completed' ? onMove : undefined} t={t} f={f} />
       <OrderPromos d={d} t={t} f={f} />
+      <OrderShortGifts d={d} t={t} f={f} />
       {row(t('goods_and_tax'), `${showMoney(d.totals.before_tax, f)} / ${showMoney(d.totals.tax, f)}`)}
       {row(t('sum'), showMoney(d.totals.total, f), true)}
       {sign(d.offset) > 0 ? row(t('o_offset'), showMoney(d.offset, f)) : null}

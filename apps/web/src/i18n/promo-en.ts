@@ -17,4 +17,6 @@ export const promoEn: Record<keyof typeof promoVi, string> = {
   need_pick: 'Choose customer (F4)', need_pick_hint: 'Choose the customer, then pay again.', need_edit: 'Add customer details', need_edit_hint: 'Complete this customer, then pay again.', need_add: 'Add customer details', need_add_hint: 'Complete this customer, then pay again.',
   need_other: 'Choose another customer', need_other_hint: 'This customer cannot be completed at the counter: choose another one or deselect the promotion.', need_off: 'The customer of this bill cannot be changed: deselect the promotion to sell at the normal price.',
   'err.PROMO_NEED_CUSTOMER': 'The promotion needs more customer details', 'err.PROMO_NEED_CUSTOMER.hint': 'The order was not created. Complete the customer or deselect the promotion, then pay again.',
+  lower_title: 'Lower gift: {name}', lower_note: 'Giving {qty}/{max} (the program gives {max}). The order keeps the shortfall and this reason.', lower_save: 'Lower gift', blocked_gift_reason: 'A program gift was lowered without a reason. Edit the gift quantity to enter one.',
+  o_short: 'Gifts given short', o_short_of: 'Gave {given}/{entitled}: {reason}',
 };

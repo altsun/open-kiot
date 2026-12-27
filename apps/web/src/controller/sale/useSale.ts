@@ -35,7 +35,7 @@ import { useUntaxed } from './useUntaxed';
 import { useVerify } from './useVerify';
 
 /** Vì sao nút Thanh toán đang tắt. */
-export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | 'redeem' | 'verifying' | null;
+export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | 'redeem' | 'gift_reason' | 'verifying' | null;
 
 /** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
 export type QrNotice = { kind: 'open' | 'cancelled' | 'busy' | 'exchange' | 'exchange_full' | 'exchange_qr' | 'qr_off'; no: string; refund: string };
@@ -114,7 +114,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => { setNotAdded((x) => (x?.code === 'gone' ? x : null)); setPayMissing(0); }, [tab.id]);
 
   const payBlocked: PayBlocked = isLocked(tab) ? 'pending' : quote.status === 'empty' ? 'empty' : quote.status === 'error' ? 'no_quote'
-    : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : swap.low ? 'exchange_low' : points.problems.length ? 'redeem' : gate.verifying ? 'verifying' : null;
+    : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : swap.low ? 'exchange_low' : points.problems.length ? 'redeem' : promo.noReason.length ? 'gift_reason' : gate.verifying ? 'verifying' : null;
   const choose = useCallback((c: PayChoice) => { setPayMissing(0); setNotice((n) => (n?.kind === 'qr_off' ? null : n)); apply((s) => choosePay(s, c)); }, [apply]);
   /** F7 / F8 / F9: chọn thẳng hình thức rồi mở hộp thanh toán. Quét xong bấm liền tay thì chờ mã vừa quét vào giỏ đã. */
   const payWith = (c: PayChoice) => {
@@ -151,13 +151,13 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
 
   useSaleKeys((c) => {
-    if (document.querySelector('[data-shell-sheet]') || checkout.receipt || manual || care.ask || shiftOpen || promo.open || points.open || extras.noteOpen || gate.report) return;
+    if (document.querySelector('[data-shell-sheet]') || checkout.receipt || manual || care.ask || shiftOpen || promo.open || promo.lowering || points.open || extras.noteOpen || gate.report) return;
     if (c.do === 'pay') payWith(c.choice === 'CK' ? transferChoice(qrReady, Boolean(tab.exchange)) : c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
     else focusSearch();
   }, cart.phase === 'ready');
-  useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !points.open && !manual && !care.ask && !shiftOpen && !gate.report && !checkout.receipt) focusSearch(); }, [cart.phase, care.ask, gate.report, tab.id, tab.customer, dialog, promo.open, points.open, manual, shiftOpen, checkout.receipt, focusSearch]);
+  useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !promo.lowering && !points.open && !manual && !care.ask && !shiftOpen && !gate.report && !checkout.receipt) focusSearch(); }, [cart.phase, care.ask, gate.report, tab.id, tab.customer, dialog, promo.open, promo.lowering, points.open, manual, shiftOpen, checkout.receipt, focusSearch]);
 
   return {
     ...counter, ...till, orders, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,

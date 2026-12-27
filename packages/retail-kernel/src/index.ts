@@ -69,6 +69,7 @@ export { CUSTOMER_FIELDS, CUSTOMER_FIELD_LABEL, lotMatches, matchedQty, missingC
 export type { CustomerField, LineLot, LotFilter } from './promo/lots.js';
 export type { PromoUse, PromoLineBase } from './promo/lines.js';
 export { applyPromoLimits, budgetLevel, countsAsGift, limitNote, remainingOf, type LimitCut, type PromoLimits, type Remaining } from './promo/limits.js';
+export { giftShortfalls, GIFT_REASON_MAX, type GiftShortfall } from './promo/shortfall.js';
 export { bundleGroups, type BundleGroup, type BillPart, type UseBundle } from './promo/bundle-bill.js';
 export type { BundleRule, PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
 // [2026-12-27 03:30 PM Johnny Chu - Chu Hoàng Anh] L2-TNO — thu nợ khách tại quầy

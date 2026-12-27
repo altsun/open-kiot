@@ -54,6 +54,16 @@ export function OrderPromos({ d, t, f }: P) {
   );
 }
 
+export function OrderShortGifts({ d, t, f }: P) {
+  const list = d.gift_shortfalls ?? [];
+  if (list.length === 0) return null;
+  return (
+    <ul className="ks-by-method" aria-label={t('o_short')}>
+      {list.map((g) => <li key={`${g.program_id}|${g.sku}|${g.unit}`}><span title={g.name}>{g.code} · {g.item_name}</span><b>{t('o_short_of', { given: showQty(g.given, f), entitled: showQty(g.entitled, f), reason: g.reason })}</b></li>)}
+    </ul>
+  );
+}
+
 /** Hỏi lại trước khi chuyển: việc này một chiều. Mất trả lời thì chỉ Gửi lại đúng lệnh cũ; đóng hộp thì đọc lại đơn. */
 export function MoveToZ({ o, saleId, line, onEnd, t, f }: { o: Orders; saleId: string; line: { line_key: string; name: string }; onEnd: (done?: string) => void; t: ShellT; f: Fmt }) {
   const s = useSend(`${o.scope}:bill-z:${saleId}:${line.line_key}`, (_: null, key) => o.api.moveToZ(saleId, line.line_key, key), (got) => onEnd(t('bz_moved', { name: line.name, code: got.z_code ?? '' })));
