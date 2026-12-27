@@ -10,22 +10,25 @@ import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { useReturns, type Returns } from '../../controller/returns/useReturns';
 import { useSaleT } from '../../i18n/sale';
 import { RETURNS_MAX, type ReturnRow } from '../../model/returns/api';
+import { isRequestsHash, REQUESTS_HASH } from '../../model/return-approval/api';
 import { RETURNS_HASH, returnHash } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, sum, type Fmt } from '../../model/sale/money';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { RequestsList } from '../return-approval/RequestsList';
 import { ReturnSheet } from './ReturnSheet';
 
 export function ReturnsPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const r = useReturns(call, hash, identity);
   const { t, f } = useSaleT();
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(''), requests = isRequestsHash(hash);
   return (
     <CounterFrame c={r} here="returns" call={call} onSignedOut={onSignedOut} t={t} f={f}>
       {(quay) => (
         <main className="ks-orders">
           <DataGridStyles /><FilterKitStyles />
+          <nav className="ks-chips" aria-label={t('returns')}><a className="bz-btn" href={RETURNS_HASH} aria-current={requests ? undefined : 'page'}>{t('ra_tab_returns')}</a><a className="bz-btn" href={REQUESTS_HASH} aria-current={requests ? 'page' : undefined}>{t('ra_tab_requests')}</a></nav>
           <div className="ks-filters">
             <form className="ks-filters" onSubmit={(e) => { e.preventDefault(); if (code.trim()) location.hash = returnHash(code.trim().toUpperCase()); }}>
               <label className="bz-field">{t('o_code')}<input autoComplete="off" value={code} maxLength={40} onChange={(e) => setCode(e.target.value)} /></label>
@@ -34,7 +37,7 @@ export function ReturnsPage({ call, identity, hash, onSignedOut }: CounterPagePr
             <DateRange from={r.range.from} to={r.range.to} remember={false} onChange={r.setRange} />
             <Btn disabled={r.list.busy} onClick={r.refresh}>{t(r.list.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
           </div>
-          <List r={r} t={t} f={f} />
+          {requests ? <RequestsList r={r} t={t} f={f} /> : <List r={r} t={t} f={f} />}
           {r.order ? <ReturnSheet key={r.order.no} r={r} quay={quay} order={r.order} onClose={() => { location.hash = RETURNS_HASH; }} t={t} f={f} /> : null}
         </main>
       )}

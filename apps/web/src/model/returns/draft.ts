@@ -39,10 +39,8 @@ export function planReturn(lines: readonly ReturnLine[], typed: Readonly<Record<
 
 /** Đơn huỷ hoặc còn chờ tiền thì không trả hàng được. */
 export const cannotReturn = (status: string): boolean => status === 'voided' || status === 'awaiting_payment';
-export const APPROVAL_MIN = 3;
 /** Thiếu gì thì báo cái đó, theo đúng thứ tự của OpenPOS. */
-export function missing(x: { picked: number; reason: string; late: boolean; approval: string }): 'return_need_qty' | 'return_need_reason' | 'return_need_approval' | null {
+export function missing(x: { picked: number; reason: string }): 'return_need_qty' | 'return_need_reason' | null {
   if (x.picked === 0) return 'return_need_qty';
-  if (!x.reason.trim()) return 'return_need_reason';
-  return x.late && x.approval.trim().length < APPROVAL_MIN ? 'return_need_approval' : null;
+  return x.reason.trim() ? null : 'return_need_reason';
 }
