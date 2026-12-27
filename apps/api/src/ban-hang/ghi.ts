@@ -4,7 +4,7 @@
 //   → chuyển động kho. Số dư khoá bằng SELECT … FOR UPDATE theo thứ tự item_id (ADR-0009 §2, G09: hai thu ngân bán món cuối ⇒ một người được).
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import { splitBillZ, type Buyer, type PaymentInput, type Quote, type Settlement } from '@open-kiot/retail-kernel';
+import { splitBillZ, type Buyer, type LotQty, type PaymentInput, type Quote, type Settlement } from '@open-kiot/retail-kernel';
 import type { QuayBan, Tx } from './nap.js';
 import { phanLo } from '../ton-kho/lo.js'; // [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — ADR-0012: phân lô ngay sau khi ghi chuyển động kho
 
@@ -60,6 +60,8 @@ export interface SaleHeader {
   reasons: ReadonlyMap<string, string>;
   /** line_key ⇒ khoá phần thưởng của quà đổi điểm */
   rewards: ReadonlyMap<string, string>;
+  /** line_key ⇒ lô đã tính khuyến mại, kho xuất đúng lô đó */
+  lots?: ReadonlyMap<string, readonly LotQty[]>;
 }
 
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — mã khoản thu: suy từ ULID của đơn + thứ tự khoản thu, không đổi khi chứng từ lên phiên bản (migration 0209 điền dòng cũ cùng công thức)
@@ -90,7 +92,7 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
       VALUES (${t}::bigint, ${l.itemId}, ${h.quay.kho}, -(${l.qtyBase}::numeric), 'sale', ${h.docRef}, ${l.lineKey}, ${h.actor})`.execute(tx);
   }
-  await phanLo(tx, t, { ref: h.docRef, reason: 'sale', saleDate: h.businessDate });
+  await phanLo(tx, t, { ref: h.docRef, reason: 'sale', saleDate: h.businessDate, ...(h.lots ? { uuTien: h.lots } : {}) });
   for (const [i, p] of payments.entries()) {
     if (i === qr?.index) continue;
     await sql`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, tendered, reference, collection_id)

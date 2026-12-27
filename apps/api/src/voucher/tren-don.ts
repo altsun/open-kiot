@@ -33,11 +33,12 @@ const pick = (row: Row): VoucherPick => ({ row, campaign: toKernel(row) });
 const upper = (codes: readonly string[]) => [...new Set(codes.map((c) => c.trim().toUpperCase()).filter(Boolean))];
 
 /** Khoá các mã theo thứ tự cố định. Đổi hàng gọi trước khi lập phiếu trả: mọi nơi đều khoá mã voucher rồi mới khoá kho. */
-export async function lockVouchers(tx: Tx, t: string, codes: readonly string[]): Promise<void> {
+/** `issuedBy` = đơn sắp bị trả: khoá luôn các mã đơn đó đã phát, vì phiếu trả có thể thu hồi (khoá sau chương trình thì hai quầy chờ nhau). */
+export async function lockVouchers(tx: Tx, t: string, codes: readonly string[], issuedBy: string | null = null): Promise<void> {
   const up = upper(codes);
-  if (!up.length) return;
+  if (!up.length && issuedBy === null) return;
   await sql`SELECT id FROM kiot_point_voucher WHERE tenant_id = ${t}::bigint AND code = ANY(${up}::text[]) ORDER BY id FOR UPDATE`.execute(tx);
-  await sql`SELECT id FROM kiot_voucher_code WHERE tenant_id = ${t}::bigint AND code = ANY(${up}::text[]) ORDER BY id FOR UPDATE`.execute(tx);
+  await sql`SELECT id FROM kiot_voucher_code WHERE tenant_id = ${t}::bigint AND (code = ANY(${up}::text[]) OR issued_sale_id = ${issuedBy}::bigint) ORDER BY id FOR UPDATE`.execute(tx);
 }
 
 const vnd = (v: string) => Number(v).toLocaleString('vi-VN');
@@ -127,7 +128,11 @@ export async function recordVouchers(tx: Tx, t: string, docRef: string, p: ShopP
   const saleId = await saleIdOf(tx, t, docRef);
   for (const u of p.uses) {
     const done = await sql`UPDATE kiot_voucher_code SET status = 'used', used_sale_id = ${saleId}::bigint, used_by = ${p.phone || p.customer}, updated_at = now() WHERE tenant_id = ${t}::bigint AND id = ${u.pick.row.cid}::bigint AND status = 'active' RETURNING id`.execute(tx);
-    if (!done.rows.length) throw Errors.conflict(WHY.VOUCHER_USED(u.code), { code: 'VOUCHER_USED' });
+    if (!done.rows.length) {
+      // [2026-12-27 07:35 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — đổi hàng: phiếu trả vừa thu hồi đúng mã khách định dùng
+      const now = (await sql<{ s: string }>`SELECT status AS s FROM kiot_voucher_code WHERE tenant_id = ${t}::bigint AND id = ${u.pick.row.cid}::bigint`.execute(tx)).rows[0]?.s, why = now === 'revoked' ? 'VOUCHER_REVOKED' : 'VOUCHER_USED';
+      throw Errors.conflict(WHY[why](u.code), { code: why });
+    }
     await sql`INSERT INTO kiot_sale_voucher (tenant_id, sale_id, kind, code, name, amount, shares, campaign_id, payment_method)
       VALUES (${t}::bigint, ${saleId}::bigint, ${u.pick.campaign.issuer}, ${u.code}, ${u.pick.row.name}, ${u.amount}::numeric, ${JSON.stringify(Object.fromEntries(u.shares))}::jsonb, ${u.campaignId}::bigint, ${u.paymentMethod})`.execute(tx);
     await logCode(tx, t, { codeId: u.pick.row.cid, action: 'use', saleId, amount: u.amount, by });
