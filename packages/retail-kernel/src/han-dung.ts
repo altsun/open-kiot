@@ -9,7 +9,7 @@ export interface ExpiryEntry extends ExpiryLot { daysLeft: number | null }
 export interface ExpiryFilter { /** 0 = không giới hạn ngày */ days: number; /** chỉ lô có hạn dùng */ datedOnly: boolean }
 
 /** Số ngày tới hạn; 0 = hết hạn hôm nay, âm = đã quá hạn, null = không hạn. */
-export const daysLeft = (exp: string | null, today: string): number | null => (exp ? Math.round((Date.parse(exp) - Date.parse(today)) / 86_400_000) : null);
+export const daysLeft = (exp: string | null, today: string): number | null => (exp ? (Date.parse(exp) - Date.parse(today)) / 86_400_000 : null); // hai mốc cùng 0 giờ UTC nên luôn là số nguyên
 
 /** Các lô cần xem của một mặt hàng: cùng số lô, cùng hạn ở nhiều kho thì gộp; quá hạn vẫn có; gần hạn trước, không hạn sau cùng. */
 export function expiryEntries(lots: readonly ExpiryLot[], noLot: string, today: string, f: ExpiryFilter): ExpiryEntry[] {
