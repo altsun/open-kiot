@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-TRA-DUYET-MAN",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "1935a35f0b12d69cb998f567a5dddf7650a2b501",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn hoàn hàng: chọn tình trạng hàng, gửi yêu cầu duyệt trả quá hạn, duyệt hoặc từ chối yêu cầu",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:25:05.699Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn hoàn hàng: chọn tình trạng hàng, gửi yêu cầu duyệt trả quá hạn, duyệt hoặc từ chối yêu cầu",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:25:05.699Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn hoàn hàng: chọn tình trạng hàng, gửi yêu cầu duyệt trả quá hạn, duyệt hoặc từ chối yêu cầu",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:25:05.699Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.return-approval"
+    ]
+  }
+}

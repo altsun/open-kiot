@@ -5,6 +5,7 @@ import { useMemo, useState } from 'react';
 import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
 import { returnsApi, type Returnable, type ReturnBody, type ReturnDone, type ReturnRow } from '../../model/returns/api';
+import { approvalApi, type RequestBody, type ReturnRequest } from '../../model/return-approval/api';
 import { returnOf } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
 import { useCounter } from '../sale/useCounter';
@@ -17,7 +18,7 @@ export function useReturns(call: KeyedCall, hash: string, known?: Identity) {
   const [range, setRange] = useState(() => { const d = todayIso(); return { from: d, to: d }; });
   const [turn, setTurn] = useState(0);
   const list = useLoaded<ReturnRow[]>(counter.quay ? JSON.stringify([range, turn]) : null, () => api.list(range.from, range.to));
-  return { ...counter, call, api, range, setRange: (from: string, to: string) => { if (from && to) setRange({ from, to }); }, list, order: returnOf(hash), refresh: () => setTurn((n) => n + 1) };
+  return { ...counter, call, api, range, setRange: (from: string, to: string) => { if (from && to) setRange({ from, to }); }, list, turn, order: returnOf(hash), refresh: () => setTurn((n) => n + 1) };
 }
 export type Returns = ReturnType<typeof useReturns>;
 
@@ -26,8 +27,10 @@ export interface SentReturn { body: ReturnBody; rows: Record<string, { qty: stri
 
 export function useReturnForm(r: Returns, quay: string, saleNo: string, saleId: string | null) {
   const { api, counters } = r;
-  const [done, setDone] = useState<ReturnDone | null>(null);
-  const got = useLoaded<Returnable>(JSON.stringify([saleNo, saleId]), () => api.load(saleNo, saleId, [quay, ...(counters ?? []).map((c) => c.code).filter((c) => c !== quay)])).got;
+  const [done, setDone] = useState<ReturnDone | null>(null), [seen, setSeen] = useState(0);
+  const got = useLoaded<Returnable>(JSON.stringify([saleNo, saleId, seen]), () => api.load(saleNo, saleId, [quay, ...(counters ?? []).map((c) => c.code).filter((c) => c !== quay)])).got;
   const send = useSend<SentReturn, ReturnDone>(`${r.scope}:hoan:${saleNo.toUpperCase()}`, (b, key) => api.create(b.body, key), (x) => { setDone(x); r.refresh(); });
-  return { got, done, send };
+  // [2026-12-28 12:26 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET-MAN — gửi yêu cầu duyệt xong thì đọc lại đơn: hộp sang bước chờ duyệt
+  const again = () => setSeen((n) => n + 1), ask = useSend<RequestBody, ReturnRequest>(`${r.scope}:xin-tra:${saleNo.toUpperCase()}`, (b, key) => approvalApi(r.call).send(b, key), again);
+  return { got, done, send, ask, again };
 }

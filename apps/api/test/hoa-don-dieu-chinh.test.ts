@@ -19,7 +19,7 @@ const noi = (issuer: string) => k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/hoa-don',
 const so = async (r: Row) => (await pgq('SELECT g.n, g.request FROM kiot_einvoice_gia_lap g JOIN kiot_einvoice e ON e.txn_id = g.txn_id JOIN kiot_return r ON r.id = e.return_id WHERE g.tenant_id = $1 AND r.return_no = $2', [A, r.return_no])) as { n: number; request: Row }[];
 
 beforeAll(async () => {
-  k = await khung('kiotdc', { ql: { tenant: A, role: 'kiot_quan_ly', them: ['kiot:cau-hinh-sua'] }, tn: { tenant: A, role: 'kiot_thu_ngan' }, tn2: { tenant: A, role: 'kiot_thu_ngan', branchScope: ['CN9'] }, khac: { tenant: B, role: 'kiot_quan_ly' } });
+  k = await khung('kiotdc', { ql: { tenant: A, role: 'kiot_quan_ly', them: ['kiot:cau-hinh-sua', 'kiot:tra-hang-hoa-don'] }, tn: { tenant: A, role: 'kiot_thu_ngan' }, tn2: { tenant: A, role: 'kiot_thu_ngan', branchScope: ['CN9'] }, khac: { tenant: B, role: 'kiot_quan_ly' } });
   HD = await import('../src/hoa-don/gui.js'); NCC = await import('../src/hoa-don/nha-cung-cap.js');
   Q = `DC${k.RUN}`;
   await k.quay(A, Q, `KD${k.RUN}`, 'CN1');
