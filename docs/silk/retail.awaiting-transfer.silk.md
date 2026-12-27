@@ -68,6 +68,10 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 | R05 | detects | `apps/api/test/cho-tien.test.ts` | huỷ và nhận tiền đến cùng lúc: mỗi đơn chỉ một việc được làm, tồn và tiền khớp trạng thái |
 | R06 | negative | `apps/api/test/cho-tien.test.ts` | G25: thu ngân không huỷ được đơn; chỉ khoá cổng thanh toán báo có được; chi nhánh khác, cửa hàng khác không đụng được |
 | R07 | negative | `apps/api/test/cho-tien.test.ts` | đổi hàng không để đơn chờ (huỷ sẽ mất tiền đối trừ): 400, cả phiếu trả cũng không ghi; không có phần QR thì không chờ được |
+| R01 | positive | `apps/web/e2e/qr.e2e.ts` | chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại ở màn Đơn hàng; tiền được xác nhận ở máy khác thì hộp tự chốt |
+| R02 | positive | `apps/web/e2e/qr.e2e.ts` | QR: lập đơn chờ, hết hạn, gia hạn, xác nhận đã nhận tiền kèm ghi chú; bấm đôi vẫn một khoản thu |
+| R05 | positive | `apps/web/e2e/qr.e2e.ts` | huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu |
+| R06 | negative | `apps/web/e2e/qr.e2e.ts` | huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu |
 
 ## Nguồn
 
