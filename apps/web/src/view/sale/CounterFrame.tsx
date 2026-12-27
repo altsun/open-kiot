@@ -12,7 +12,7 @@ import type { CounterState } from '../../controller/sale/useCounter';
 import { PageTabsContext, useTabShown } from '../../controller/shell/usePageTabs';
 import { tabKey } from '../../model/page-tabs';
 import type { KeyedCall } from '../../model/http';
-import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
+import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, LOOKUP_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
 import { TRAINING_HASH } from '../../model/training';
 import { OVERVIEW_HASH } from '../../model/report/overview';
 import { REPORT_HASH } from '../../model/report/route';
@@ -36,6 +36,7 @@ const MENU = [
   ['orders', ORDERS_HASH, 'orders'],
   ['returns', RETURNS_HASH, 'returns'],
   ['customers', CUSTOMERS_HASH, 'customer_label'],
+  ['lookup', LOOKUP_HASH, 'tc_title'],
   ['shift', SHIFT_HASH, 'shift_screen'],
   ['fund', FUND_HASH, 'fund'],
   ['transfer', TRANSFER_HASH, 'transfer'],

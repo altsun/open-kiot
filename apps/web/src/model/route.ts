@@ -47,6 +47,9 @@ export const CUSTOMERS_HASH = '#/khach';
 export const isCustomersHash = (hash: string): boolean => /^#\/?khach(\/|\?|$)/.test(hash);
 export const customersHash = (q: string, code: string): string => { const p = new URLSearchParams({ ...(q ? { q } : {}), ...(code ? { ma: code } : {}) }).toString(); return p ? `${CUSTOMERS_HASH}?${p}` : CUSTOMERS_HASH; };
 export const customersOf = (hash: string): { q: string; code: string } => { const p = new URLSearchParams(hash.split('?')[1] ?? ''); return { q: p.get('q') ?? '', code: p.get('ma') ?? '' }; };
+/** Màn Tra cứu lịch sử toàn quốc. */
+export const LOOKUP_HASH = '#/tra-cuu';
+export const isLookupHash = (hash: string): boolean => /^#\/?tra-cuu(\/|\?|$)/.test(hash);
 /** Màn Hoàn hàng: #/hoan-hang?don=<số đơn>&ma=<sale_id nếu biết>; có đơn thì hộp hoàn mở sẵn. */
 export const RETURNS_HASH = '#/hoan-hang';
 export const isReturnsHash = (hash: string): boolean => /^#\/?hoan-hang(\/|\?|$)/.test(hash);

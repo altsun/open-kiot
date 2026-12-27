@@ -294,8 +294,16 @@
 @keyframes ks-hot { to { background: var(--destructive-soft); } }
 @media (prefers-reduced-motion: reduce) { .ks-page[data-hot] { animation: none; background: var(--destructive-soft); } }
 .ks:has(.ks-focus[aria-pressed="true"]) > .ks-pages { display: none; }
-/* ô nhập khoá lại khi còn lần gửi chưa rõ kết quả */
-.ks-held { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }
+/* L1-TRA-CUU: chi nhánh đã mua bên trái, đơn bên phải */
+.ks-lookup { display: grid; gap: var(--space-4); align-items: start; }
+.ks-lookup > section { display: grid; gap: var(--space-2); min-width: 0; }
+.ks-lookup > section:first-child .bz-btn { display: grid; justify-items: start; height: auto; padding: var(--space-2) var(--space-3); text-align: left; white-space: normal; }
+.ks-lookup > section:first-child .bz-btn span { font-size: var(--fs-sm); font-weight: 400; }
+@media (min-width: 900px) { .ks-lookup { grid-template-columns: 280px minmax(0, 1fr); } }
+.ks-customer-globe { position: absolute; right: 4px; top: calc(var(--fs-sm) * 1.5 + var(--space-1) + 4px); display: grid; place-items: center; }
+.ks-customer-globe:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary); }
+.ks-customer-x ~ .ks-customer-globe { right: 38px; }
+.ks-customer .ks-search > .ks-field input { padding-right: 76px; }
 /* L1-IN-BILL: bill chưa in được, nổi trên mọi hộp để bấm in lại ngay */
 .ks-unprinted { position: fixed; left: 50%; bottom: var(--space-4); z-index: 1000; translate: -50% 0; max-width: calc(100vw - 16px); padding: var(--space-2) var(--space-3); border: 1px solid var(--destructive); border-radius: var(--radius-sm); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); }
 .ks-unprinted p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-1) 0; }
