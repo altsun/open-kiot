@@ -2,7 +2,7 @@
 // @bizcity-layer app
 // [2026-12-27 03:34 PM Johnny Chu - Chu Hoàng Anh] L4-HAN-DUNG — hàng sắp hết hạn qua HTTP thật trên PostgreSQL. Kỳ vọng theo open-pos@104b3075 include/class-tgs-pos-expiring-products.php:21.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { day, khung } from './quy-khung.js';
+import { day, khung, pgq } from './quy-khung.js';
 
 const A = 1_080_000 + (Date.now() % 9000), B = A + 10_000;
 type O = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -28,10 +28,23 @@ describe('L4-HAN-DUNG hàng sắp hết hạn', () => {
   it('30 ngày, chỉ hàng có hạn: gồm hàng đã quá hạn, bỏ lô xa và hàng không hạn; đúng 31 ngày thì có khi hỏi 31; số tổng theo phần đang hiện', async () => {
     const r = await k.ok(xem('&days=30&hsd_filter=has_hsd'));
     expect(r).toMatchObject({ khos: [K1, K2], days_filter: 30, hsd_filter: 'has_hsd', summary: { total_products: 1, total_entries: 2, total_qty: '6' } });
-    expect(r.products).toEqual([{ item_id: S, sku: `S${k.RUN}`, name: `Hàng S${k.RUN}`, unit: 'Chai', sale_price: '100000', total_qty: '6', actual_stock: '10', max_qty: null, earliest_exp_date: day(-3), min_days_remaining: -3,
+    expect(r.products).toEqual([{ item_id: S, sku: `S${k.RUN}`, name: `Hàng S${k.RUN}`, unit: 'Chai', sale_price: '100000', total_qty: '6', actual_stock: '10', max_qty: null, earliest_exp_date: day(-3), min_days_remaining: -3, strategic_group: null,
       entries: [{ lot_no: 'QUA', exp_date: day(-3), quantity: '2.5', days_remaining: -3 }, { lot_no: 'GAN', exp_date: day(5), quantity: '3.5', days_remaining: 5 }] }]);
     expect(await gon('&days=31&hsd_filter=has_hsd')).toEqual([['S', '6', 'QUA:2.5:-3 GAN:3.5:5'], ['T', '2', 'T1:2:31']]);
     expect(await gon('&days=30')).toEqual([['C', '7', ':7:null'], ['S', '7', 'QUA:2.5:-3 GAN:3.5:5 :1:null']]);
+  });
+
+  it('hàng thuộc nhóm chiến lược đứng trước, theo đường dẫn nhóm rồi theo tên; nhóm ngừng dùng coi như không có; nhãn gồm mã và tên', async () => {
+    const nhom = (ma: string, duong_dan: string, ten = '') => k.ok(k.goi('ql', 'POST', '/kiot/nhom-chien-luoc', { ma, duong_dan, ten })), gan = (item_id: string, nhom_cl: string, ai = 'ql') => k.goi(ai, 'POST', '/kiot/hang-ban', { item_id, tax_code: 'R08', nhom_cl });
+    const [N1, N2, N3] = [`N1${k.RUN}`, `N2${k.RUN}`, `N3${k.RUN}`]; await nhom(N1, '', 'Sữa'); await nhom(N2, ' B / 02 '); await nhom(N3, 'a/9', 'Bỉm'); await nhom(`N4${k.RUN}`, 'b/01');
+    const moi = async (c: string) => { const r = await k.ok(k.goi('ql', 'POST', '/catalog/item', { code: `${c}${k.RUN}`, name: `Hàng ${c}${k.RUN}`, uom: 'Chai' })); return String(r.item_id ?? r.id); }, X = await moi('X'), Y = await moi('Y'); await dem(K1, X, '1'); await dem(K1, Y, '1');
+    const sai = await gan(X, 'KHONG-CO'); expect([sai.statusCode, sai.body]).toEqual([400, expect.stringContaining('Chưa có nhóm này')]); expect((await gan(X, N3, 'tn')).statusCode).toBe(403);
+    await k.ok(gan(X, N3)); await k.ok(gan(Y, N2)); for (const [i, g] of [[S, N1], [T, `N4${k.RUN}`]]) await pgq('UPDATE kiot_hang_ban SET nhom_cl = $3 WHERE tenant_id = $1 AND item_id = $2', [A, i, g], true);
+    const ds = async () => (await k.ok(xem())).products.map((p: O) => [p.sku.slice(0, 1), p.strategic_group?.label ?? null]);
+    expect(await ds()).toEqual([['X', `${N3} - Bỉm`], ['T', `N4${k.RUN}`], ['Y', N2], ['S', `${N1} - Sữa`], ['C', null]]);
+    await pgq('UPDATE kiot_nhom_chien_luoc SET ngung = true WHERE tenant_id = $1 AND ma <> $2', [A, N2], true);
+    expect(await ds()).toEqual([['Y', N2], ['C', null], ['S', null], ['T', null], ['X', null]]);
+    for (const i of [X, Y]) await dem(K1, i, '0');
   });
 
   it('có định mức tồn đang áp dụng của các kho; bán hết lô thì lô rời danh sách; kho bán quá phần lô còn hạn không trừ vào phần không lô của kho kia', async () => {

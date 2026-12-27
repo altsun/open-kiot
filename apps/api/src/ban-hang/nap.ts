@@ -46,7 +46,8 @@ export async function loadItems(tx: Tx, tenantId: string, ids: readonly string[]
 }
 
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — tách phần nạp để màn tìm hàng thấy cả mặt hàng chưa khai thuế (taxCode null: chưa bán được)
-export type ItemHead = Omit<SaleItem, 'taxCode'> & { taxCode: string | null };
+// [2026-12-27 11:39 PM Johnny Chu - Chu Hoàng Anh] L4-DVT — mainUnit: ĐVT đánh dấu bán chính ở danh mục (open-pos@104b3075:react/packages/pos-core/src/units.ts:95); null = ĐVT gốc
+export type ItemHead = Omit<SaleItem, 'taxCode'> & { taxCode: string | null; mainUnit?: string | null };
 export async function loadItemHeads(tx: Tx, tenantId: string, ids: readonly string[], kho: string): Promise<Map<string, ItemHead>> {
   const uniq = [...new Set(ids)];
   if (uniq.length === 0) return new Map();
@@ -54,9 +55,9 @@ export async function loadItemHeads(tx: Tx, tenantId: string, ids: readonly stri
     SELECT i.id, i.code, i.name, i.uom, h.tax_code, coalesce(h.la_hang_chinh, false) AS la_hang_chinh, coalesce(h.gui_thue AND h.khai_thue AND NOT h.noi_bo, true) AS gui_thue, coalesce(h.noi_bo, false) AS noi_bo
       FROM cc_items i LEFT JOIN kiot_hang_ban h ON h.tenant_id = i.tenant_id AND h.item_id = i.id
      WHERE i.tenant_id = ${tenantId}::bigint AND i.id = ANY(${uniq}::text[]) AND i.status <> 'retired'`.execute(tx);
-  const { rows: units } = await sql<{ item_id: string; unit: string; ratio: string }>`
-    SELECT item_id, unit, ratio::text FROM cc_item_units
-     WHERE tenant_id = ${tenantId}::bigint AND item_id = ANY(${uniq}::text[]) AND retired_at IS NULL ORDER BY id`.execute(tx);
+  const { rows: units } = await sql<{ item_id: string; unit: string; ratio: string; is_default: boolean }>`
+    SELECT item_id, unit, ratio::text, is_default FROM cc_item_units
+     WHERE tenant_id = ${tenantId}::bigint AND item_id = ANY(${uniq}::text[]) AND retired_at IS NULL ORDER BY cc_item_units.ratio, id`.execute(tx);
   const { rows: prices } = await sql<{ item_id: string; unit: string; kho: string; gia: string }>`
     SELECT item_id, unit, kho, gia::text FROM kiot_gia
      WHERE tenant_id = ${tenantId}::bigint AND item_id = ANY(${uniq}::text[]) AND kho IN ('', ${kho})`.execute(tx);
@@ -70,7 +71,7 @@ export async function loadItemHeads(tx: Tx, tenantId: string, ids: readonly stri
     else for (const p of prices) if (p.item_id === h.id) (p.kho === '' ? companyPrices : shopPrices)[p.unit] = p.gia;
     out.set(h.id, {
       itemId: h.id, sku: h.code, name: h.name, taxCode: h.tax_code, isMain: h.la_hang_chinh, sendTax: h.gui_thue,
-      units: [{ unit: h.uom, ratio: '1' }, ...mine],
+      units: [{ unit: h.uom, ratio: '1' }, ...mine], mainUnit: units.find((u) => u.item_id === h.id && u.is_default)?.unit ?? null,
       shopPrices, companyPrices,
     });
   }
