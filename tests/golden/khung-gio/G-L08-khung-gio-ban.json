@@ -1,0 +1,14 @@
+{
+"id": "G-L08", "kind": "sale_window", "evidence": "CODE+TEST",
+"title": "Khung giờ bán: từng phút trong ngày do mã PHP của hệ cũ tính, gộp thành đoạn [phút đầu, phút cuối] bán được",
+"source": { "repo": "hoanganh8389/open-pos", "commit": "104b3075", "file": "react/scripts/doi-chieu-don-vi/sale-window.json", "lines": "1" },
+"windows": [
+{"open":"06:30","close":"22:15","inside":[["06:30","22:14"]]},
+{"open":"18:00","close":"02:00","inside":[["00:00","01:59"],["18:00","23:59"]]},
+{"open":"00:00","close":"00:00","inside":[["00:00","23:59"]]},
+{"open":"08:00","close":"08:01","inside":[["08:00","08:00"]]},
+{"open":"23:59","close":"00:00","inside":[["23:59","23:59"]]},
+{"open":"00:00","close":"23:59","inside":[["00:00","23:58"]]}
+],
+"times": [["6:5","06:05"],["06:05:00","06:05"],[" 7:30","07:30"],["24:00",""],["23:60",""],["abc",""],["",""],["9",""],["12:7pm","12:07"],["00:00","00:00"]]
+}

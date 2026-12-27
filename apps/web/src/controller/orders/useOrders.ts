@@ -6,10 +6,11 @@ import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
 import { ordersApi, type OrderDetail, type OrderPage, type OrderState } from '../../model/orders/api';
 import { buildBills, type BillModel } from '../../model/print/bill';
+import { billShop } from '../../model/print/shop'; // P5-TC
 import { collectOf, orderOf } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
-import { cashierOf } from '../print/useBill';
-import { printBill } from '../print/print-bill';
+import { bills, cashierOf } from '../print/useBill';
+import { useShopInfo } from '../print/shop-info';
 import { useCounter } from '../sale/useCounter';
 import { useLoaded } from '../useLoaded';
 
@@ -21,14 +22,14 @@ export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
   /** Hộp chuyển khoản đang mở lại từ chi tiết đơn. */
   const [qrOpen, setQrOpen] = useState<OrderDetail | null>(null);
   const [turn, setTurn] = useState(0);
-  const { quay, who } = counter;
+  const { quay, who } = counter, shop = useShopInfo();
   const list = useLoaded<OrderPage>(quay ? JSON.stringify([quay, range, state, turn]) : null, (stopped) => api.list(quay!, range.from, range.to, state, stopped));
   const openId = orderOf(hash);
   const detail = useLoaded<OrderDetail>(openId ? JSON.stringify([openId, turn]) : null, () => api.detail(openId!));
   const order = detail.got && 'data' in detail.got ? detail.got.data : null;
   const bill = useMemo<BillModel[] | null>(() => (order ? buildBills(order, {
-    store: who?.tenantName ?? '', counter: counter.counters?.find((c) => c.code === order.quay)?.name ?? order.quay, cashier: cashierOf(order, who),
-  }) : null), [order, who, counter.counters]);
+    ...billShop(shop, order.quay, who?.tenantName), counter: counter.counters?.find((c) => c.code === order.quay)?.name ?? order.quay, cashier: cashierOf(order, who),
+  }) : null), [order, who, counter.counters, shop]);
   const [collecting, setCollecting] = useState(() => collectOf(hash));
   return {
     call, canSell: Boolean(who?.permissions?.includes('kiot:ban-hang-lap')), collecting, setCollecting,
@@ -41,7 +42,7 @@ export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
     ...counter, range, list, openId, detail: detail.got, bill,
     setRange: (from: string, to: string) => setRange({ from, to }),
     refresh: () => setTurn((n) => n + 1),
-    reprint: () => { if (bill) printBill(bill); },
+    reprint: () => { if (bill && order) void bills.run({ id: order.sale_id, no: order.sale_no, make: () => Promise.resolve(bill) }); },
   };
 }
 export type Orders = ReturnType<typeof useOrders>;

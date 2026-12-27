@@ -27,6 +27,8 @@ export const GIFT_TAX_BLOCK_KEY = 'bizcity.kiot.gift_tax_block';
 export const CUSTOMER_EDIT_KEY = 'bizcity.kiot.customer_edit';
 // [2026-12-27 05:19 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MC — ai phát hành hoá đơn điện tử: chưa dùng, Kiot, hoặc Kế toán (open-pos công tắc BH17 "kế toán phát hành hoá đơn"); một đơn chỉ một nơi phát hành
 export const EINVOICE_ISSUER_KEY = 'bizcity.kiot.einvoice_issuer';
+// [2026-12-27 06:53 PM Johnny Chu - Chu Hoàng Anh] P5-TT — tổng tối thiểu của một đơn bán; 0 là tắt (open-pos@104b3075:functions/class-tgs-pos-order-handler.php:283-286)
+export const MIN_TOTAL_KEY = 'bizcity.kiot.min_sale_total';
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -71,6 +73,11 @@ const ENTRIES: SettingEntry[] = [{
   key: EINVOICE_ISSUER_KEY, label: 'Nơi phát hành hoá đơn điện tử', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.einvoice_issuer', default: '"none"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(none|kiot|accounting)', usedBy: [{ kind: 'action', ref: 'kiot.einvoice.issue' }, { kind: 'action', ref: 'kiot.einvoice-rule.set' }],
+},
+{
+  key: MIN_TOTAL_KEY, label: 'Tổng đơn tối thiểu (đồng, 0 là tắt)', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.min_sale_total', default: '1000', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'integer[0..1000000]', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.min-total.set' }],
 },
 ...AXES.map((axis): SettingEntry => ({
   key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],
