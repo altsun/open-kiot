@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer kernel
-// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — gom dòng đơn theo bộ combo để in bill (open-pos react/src/core/receipt.ts comboGroups): chỉ đổi cách in, tiền dòng và tổng giữ nguyên.
+// [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — gom dòng đơn theo bộ combo để in bill (open-pos react/src/core/receipt.ts comboGroups): chỉ đổi cách in, tiền dòng và tổng giữ nguyên.
 import { divRound, fromScaled, toScaled } from '../decimal.js';
 
 /** Phần của một dòng thuộc một bộ, chụp lúc bán: `qtyBase` theo ĐVT nhỏ nhất, `amount` là tiền giảm của bộ chia vào dòng. */

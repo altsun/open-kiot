@@ -6,28 +6,28 @@ import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { setSetting } from '@bizcity/platform/core/settings';
-import { GIFT_TAX_BLOCK_KEY, MANUAL_PROMO_ALL_KEY, SELL_ON_CREDIT_KEY, switchOn } from '../ban-hang/cai-dat.js';
+import { CUSTOMER_EDIT_KEY, GIFT_TAX_BLOCK_KEY, MANUAL_PROMO_ALL_KEY, SELL_ON_CREDIT_KEY, switchOn } from '../ban-hang/cai-dat.js';
 
 type Db = Parameters<typeof switchOn>[0];
 const PATH = '/api/v1/kiot/cai-dat/ban-hang';
-const out = z.object({ sell_on_credit: z.boolean(), manual_promo_all: z.boolean(), gift_tax_block: z.boolean() });
-const read = async (db: Db, tenantId: string) => ({ sell_on_credit: await switchOn(db, tenantId, SELL_ON_CREDIT_KEY), manual_promo_all: await switchOn(db, tenantId, MANUAL_PROMO_ALL_KEY), gift_tax_block: await switchOn(db, tenantId, GIFT_TAX_BLOCK_KEY) });
+const out = z.object({ sell_on_credit: z.boolean(), manual_promo_all: z.boolean(), gift_tax_block: z.boolean(), customer_edit: z.boolean() });
+const read = async (db: Db, tenantId: string) => ({ sell_on_credit: await switchOn(db, tenantId, SELL_ON_CREDIT_KEY), manual_promo_all: await switchOn(db, tenantId, MANUAL_PROMO_ALL_KEY), gift_tax_block: await switchOn(db, tenantId, GIFT_TAX_BLOCK_KEY), customer_edit: await switchOn(db, tenantId, CUSTOMER_EDIT_KEY) });
 
 export const saleRuleGetAction = defineAction({
-  id: 'kiot.sale-rule.get', title: 'Xem công tắc bán ghi nợ, giảm tay, quà gửi thuế',
+  id: 'kiot.sale-rule.get', title: 'Xem công tắc bán ghi nợ, giảm tay, quà gửi thuế, sửa khách',
   permission: 'kiot:ban-hang-xem', effect: 'read', idempotency: 'natural', input: z.object({}), output: out,
   expose: { http: { method: 'GET', path: PATH }, mcp: false, ai: 'read' },
   handler: (ctx) => read(ctx.data.tx as unknown as Db, ctx.tenant.id),
 });
 
 export const saleRuleSetAction = defineAction({
-  id: 'kiot.sale-rule.set', title: 'Đổi công tắc bán ghi nợ, giảm tay, quà gửi thuế',
+  id: 'kiot.sale-rule.set', title: 'Đổi công tắc bán ghi nợ, giảm tay, quà gửi thuế, sửa khách',
   permission: 'kiot:cau-hinh-sua', effect: 'write', idempotency: 'required', sideEffects: ['settings'],
-  input: z.object({ sell_on_credit: z.boolean().optional(), manual_promo_all: z.boolean().optional(), gift_tax_block: z.boolean().optional(), reason: z.string().trim().min(3).max(500) }), output: out,
+  input: z.object({ sell_on_credit: z.boolean().optional(), manual_promo_all: z.boolean().optional(), gift_tax_block: z.boolean().optional(), customer_edit: z.boolean().optional(), reason: z.string().trim().min(3).max(500) }), output: out,
   expose: { http: { method: 'PUT', path: PATH }, mcp: false, ai: 'deny' },
   async handler(ctx, input) {
     const db = ctx.data.tx as unknown as Db;
-    const changes = [[SELL_ON_CREDIT_KEY, input.sell_on_credit], [MANUAL_PROMO_ALL_KEY, input.manual_promo_all], [GIFT_TAX_BLOCK_KEY, input.gift_tax_block]] as const;
+    const changes = [[SELL_ON_CREDIT_KEY, input.sell_on_credit], [MANUAL_PROMO_ALL_KEY, input.manual_promo_all], [GIFT_TAX_BLOCK_KEY, input.gift_tax_block], [CUSTOMER_EDIT_KEY, input.customer_edit]] as const;
     if (changes.every(([, v]) => v === undefined)) throw Errors.validation('Chưa chọn công tắc nào để đổi', { code: 'NOTHING_TO_CHANGE' });
     for (const [key, v] of changes) {
       if (v !== undefined) await setSetting(db, { tenantId: ctx.tenant.id, actor: ctx.actor.id, can: (p) => ctx.can(p as `${string}:${string}`) }, key, { value: v ? 'on' : 'off', reason: input.reason });

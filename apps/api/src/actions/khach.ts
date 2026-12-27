@@ -10,9 +10,9 @@ import { blockedPartner, customerOrders, findCustomers, type Customer } from '..
 import { money } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
 
-const customer = z.object({ code: z.string(), name: z.string(), phone: z.string(), address: z.string(), tax_code: z.string(), email: z.string(), in_catalog: z.boolean(),
+export const customer = z.object({ code: z.string(), name: z.string(), phone: z.string(), address: z.string(), tax_code: z.string(), email: z.string(), birthday: z.string().nullable(), in_catalog: z.boolean(),
   order_count: z.number(), total_spent: z.string(), credit_sold: z.string(), last_order_at: z.string().nullable() });
-const CODE = z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/);
+export const CODE = z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/);
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 
 export const customerSearchAction = defineAction({
@@ -39,7 +39,7 @@ export const customerCheckAction = defineAction({
     const bad = await blockedPartner(tx, t, phone);
     if (bad) throw Errors.conflict(`SĐT ${phone} thuộc ${bad.name} (${bad.code}) đang lưu trữ hoặc là nhà cung cấp: nhờ quản lý mở lại ở danh mục`, { code: 'PARTNER_UNUSABLE', partner_code: bad.code });
     return { status: 'new' as const, message: `Khách mới ${i.name} (${phone}): lưu cùng đơn đầu tiên`,
-      customer: { code: phone, name: i.name, phone, address: '', tax_code: '', email: '', in_catalog: false, order_count: 0, total_spent: '0', credit_sold: '0', last_order_at: null } };
+      customer: { code: phone, name: i.name, phone, address: '', tax_code: '', email: '', birthday: null, in_catalog: false, order_count: 0, total_spent: '0', credit_sold: '0', last_order_at: null } };
   },
 });
 

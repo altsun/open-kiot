@@ -24,7 +24,7 @@ export interface BuyGetRule { type: 'buy_get'; buy: readonly BuyRef[]; gifts: re
 export interface OrderGiftRule { type: 'order_gift'; gifts: readonly GiftRef[] }
 export interface CheapestFreeRule { type: 'cheapest_free'; skus: readonly string[]; required: number; giftQty: number }
 export interface PoolComboRule { type: 'pool_combo'; skus: readonly string[]; tiers: readonly { minQty: number; pct: string }[]; comboPct?: string; minDistinct?: number }
-// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — một bộ = các mã + số lượng + giá trọn bộ (gồm VAT); một chương trình có nhiều bộ, xét theo thứ tự khai
+// [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — một bộ = các mã + số lượng + giá trọn bộ (gồm VAT); một chương trình có nhiều bộ, xét theo thứ tự khai
 export interface BundleRule { type: 'bundle'; code: string; name: string; items: readonly BuyRef[]; price: string; maxTimes?: number }
 export interface VoucherRule { type: 'voucher'; mode: 'percent' | 'amount'; value: string; maxDiscount?: string; minOrder?: string; totalQty?: number; perCustomer?: number }
 export type PromoRule = FixedPriceRule | PercentRule | BuyGetRule | OrderGiftRule | CheapestFreeRule | PoolComboRule | BundleRule | VoucherRule;

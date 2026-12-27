@@ -23,6 +23,8 @@ export const SELL_ON_CREDIT_KEY = 'bizcity.kiot.sell_on_credit';
 export const MANUAL_PROMO_ALL_KEY = 'bizcity.kiot.manual_promo_all';
 // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — quà dùng mã còn gửi thuế: mặc định cảnh báo, bật thì chặn chốt đơn (open-pos core/giftTax.ts)
 export const GIFT_TAX_BLOCK_KEY = 'bizcity.kiot.gift_tax_block';
+// [2026-12-27 03:02 PM Johnny Chu - Chu Hoàng Anh] L2-KSN — sửa thông tin khách tại máy bán, mặc định tắt (open-ketoan bizcity.pos.feature_customer_edit)
+export const CUSTOMER_EDIT_KEY = 'bizcity.kiot.customer_edit';
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -57,6 +59,11 @@ const ENTRIES: SettingEntry[] = [{
   key: GIFT_TAX_BLOCK_KEY, label: 'Chặn tặng mã có gửi lên thuế', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.gift_tax_block', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
+},
+{
+  key: CUSTOMER_EDIT_KEY, label: 'Sửa thông tin khách tại máy bán', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.customer_edit', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.customer.update' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
 },
 ...AXES.map((axis): SettingEntry => ({
   key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],
