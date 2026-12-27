@@ -167,6 +167,8 @@ describe('Kiot ⇄ Open Kế toán thật', () => {
     expect(joined.data, JSON.stringify(joined)).toMatchObject({ connected: true, sending: true });
     const check = (await api('POST', '/tu-kiem', {})).data;
     expect(check.checks.filter((c: { level: string }) => c.level !== 'ok')).toEqual([]);
+    const lines: string[] = [], [{ code }] = await sqlq<{ code: string }>('SELECT code FROM tenants WHERE id = $1', [shop.tenant]) as [{ code: string }];
+    expect(await (await import('../src/ke-toan/lenh-tu-kiem.js')).runSelfCheck(code, (l) => lines.push(l)), lines.join('\n')).toBe(0); // lệnh pnpm kiot:selfcheck
     const [{ d: date }] = await sqlq<{ d: string }>("SELECT to_char(max(business_date), 'YYYY-MM-DD') AS d FROM kiot_sale WHERE tenant_id = $1", [shop.tenant]) as [{ d: string }];
     const r = (await api('GET', `/doi-soat?date=${date}`)).data;
     // bản Kế toán này còn chứng từ của các lượt chạy trước: chỉ loại 'chỉ có ở Kế toán' được phép lệch
