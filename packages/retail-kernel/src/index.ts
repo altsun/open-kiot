@@ -68,6 +68,9 @@ export type { BundleRule, PromoProgram, PromoRule, PromoKind, PromoLine, PromoIn
 // [2026-12-27 03:30 PM Johnny Chu - Chu Hoàng Anh] L2-TNO — thu nợ khách tại quầy
 export { collectDebt, DEBT_METHODS } from './collect-debt.js';
 export type { DebtOrder, DebtReceipt } from './collect-debt.js';
+// [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — sửa hình thức của khoản đã thu
+export { checkPaymentFix } from './payment-fix.js';
+export type { MethodLine } from './payment-fix.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn
 export { DEFAULT_SALE_SOURCE, SEED_SALE_SOURCES, matchSaleSource } from './sale-source.js';
 export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.js';
