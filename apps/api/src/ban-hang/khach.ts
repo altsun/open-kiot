@@ -2,9 +2,10 @@
 // @bizcity-layer app
 // [2026-12-27 12:51 PM Johnny Chu - Chu Hoàng Anh] L2-KH — khách tại quầy, theo open-ketoan modules/pos/api/customers.ts: tìm theo SĐT / tên không dấu / mã, số đơn và lần mua gần nhất đếm từ đơn đã hoàn tất.
 //   Khách = danh mục đối tác của lõi (customer, both; chưa lưu trữ) + người đã mua kèm SĐT mà chưa có trong danh mục (đơn giữ tên, SĐT; mã = SĐT).
-//   Nợ ở đây là tổng ghi nợ trên các đơn của Kiot; số dư công nợ (đã trừ lần thu) thuộc Kế toán.
+//   Nợ ở đây là tổng ghi nợ trên các đơn của Kiot; phần đã thu tại quầy ở cong-no.ts, số dư công nợ thuộc Kế toán.
 import { sql } from 'kysely';
 import { normalizePhone, WALK_IN } from '@open-kiot/retail-kernel';
+import { collectedOf } from './cong-no.js';
 import { money } from './doc.js';
 import { profiles } from './ho-so-khach.js';
 import type { Tx } from './nap.js';
@@ -67,14 +68,15 @@ export async function blockedPartner(tx: Tx, tenantId: string, phone: string): P
 export const partnerExists = async (tx: Tx, tenantId: string, code: string): Promise<boolean> =>
   (await sql`SELECT 1 FROM cc_partners WHERE tenant_id = ${tenantId}::bigint AND code = ${code}`.execute(tx)).rows.length > 0;
 
-export interface CustomerOrder { sale_id: string; sale_no: string; quay: string; business_date: string; created_at: Date; created_by_name: string; sale_status: string; total: string; paid_total: string; debt: string }
+export interface CustomerOrder { sale_id: string; sale_no: string; quay: string; business_date: string; created_at: Date; created_by_name: string; sale_status: string; total: string; paid_total: string; debt: string; debt_remaining: string }
 /** Đơn của khách, mới nhất trước; `sum_total` chỉ cộng đơn hoàn tất; đơn đã huỷ không còn nợ (actions/customer-orders.ts:28-42). */
 export async function customerOrders(tx: Tx, tenantId: string, code: string, page: number, size: number): Promise<{ total: number; sum_total: string; rows: CustomerOrder[] }> {
   const agg = (await sql<{ n: number; s: string }>`SELECT count(*)::int AS n, coalesce(sum(total) FILTER (WHERE ${DONE}), 0)::text AS s
     FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND partner_code = ${code} AND partner_code <> ${WALK_IN}`.execute(tx)).rows[0]!;
   const { rows } = await sql<CustomerOrder>`
     SELECT s.doc_ref AS sale_id, s.sale_no, q.code AS quay, to_char(s.business_date, 'YYYY-MM-DD') AS business_date, s.created_at, s.created_by_name, s.sale_status, s.total::text,
-           CASE WHEN s.sale_status = 'voided' THEN 0 ELSE s.paid_total END::text AS paid_total, CASE WHEN s.sale_status = 'voided' THEN 0 ELSE s.debt_total END::text AS debt
+           CASE WHEN s.sale_status = 'voided' THEN 0 ELSE s.paid_total END::text AS paid_total, CASE WHEN s.sale_status = 'voided' THEN 0 ELSE s.debt_total END::text AS debt,
+           CASE WHEN s.sale_status = 'voided' THEN 0 ELSE s.debt_total - ${collectedOf('s')} END::text AS debt_remaining
       FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
      WHERE s.tenant_id = ${tenantId}::bigint AND s.partner_code = ${code} AND s.partner_code <> ${WALK_IN}
      ORDER BY s.id DESC LIMIT ${size} OFFSET ${(page - 1) * size}`.execute(tx);

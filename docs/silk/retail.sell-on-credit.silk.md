@@ -2,12 +2,12 @@
 silk: bizcity_silk_thread@1
 id: retail.sell-on-credit
 title: Thu tiền và bán ghi nợ tại quầy
-intent: Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ ghi nợ khi cửa hàng cho phép và biết ai nợ; mỗi khoản thu có một mã cố định để Kế toán không ghi tiền hai lần. Số dư và thu nợ thuộc Kế toán.
+intent: Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ ghi nợ khi cửa hàng cho phép và biết ai nợ; mỗi khoản thu có một mã cố định để Kế toán không ghi tiền hai lần. Quầy thu nợ theo từng đơn; số dư công nợ thuộc Kế toán.
 keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu, collectionId, sell on credit, POS]
-version: 0.2.1
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 072be2617e3c348d0f1c7947fce5a53f9ef79ac8
+commit: 95a83cdc7eb13bd1ca6049571bc394fe6552b478
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -27,7 +27,7 @@ contributors: [gh:H-Joyy]
 
 ## Ý định
 
-Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ ghi nợ khi cửa hàng cho phép và biết ai nợ; mỗi khoản thu có một mã cố định để Kế toán không ghi tiền hai lần. Số dư và thu nợ thuộc Kế toán.
+Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ ghi nợ khi cửa hàng cho phép và biết ai nợ; mỗi khoản thu có một mã cố định để Kế toán không ghi tiền hai lần. Quầy thu nợ theo từng đơn; số dư công nợ thuộc Kế toán.
 
 ## Quy tắc hiện hành
 
@@ -37,6 +37,8 @@ Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ g
 | R02 | Cửa hàng bật mới bán ghi nợ được, mặc định tắt (DEBT_OFF); đã bật thì người có quyền bán là đủ, không cần quyền riêng | `apps/api/src/ban-hang/khach-va-quyen.ts#buyerOf` · `apps/api/src/actions/cai-dat-ban.ts#saleRuleSetAction` |
 | R03 | Đơn có nợ phải biết ai nợ: đủ tên và SĐT, khách lẻ nhập tên + SĐT thì mã khách là SĐT, mã khách phải có trong danh mục khách | `packages/retail-kernel/src/quote.ts#resolveBuyer` |
 | R04 | Mỗi khoản thu của đơn có mã do Kiot cấp, duy nhất theo doanh nghiệp, không đổi qua các version chứng từ; dòng thu chỉ thêm, không sửa | `apps/api/src/ban-hang/ghi.ts#collectionIds` · `db/migrations/0209_kiot_ma_khoan_thu.sql` |
+| R05 | Thu nợ tại quầy trừ vào đơn cũ trước, hoặc chỉ một đơn khi thu ngân chọn; tổng thu không vượt phần còn nợ; chỉ tiền mặt, chuyển khoản, thẻ, mỗi hình thức một phiếu thu | `packages/retail-kernel/src/collect-debt.ts#collectDebt` · `apps/api/src/actions/thu-no.ts#debtCollectAction` |
+| R06 | Còn nợ của đơn bằng nợ lúc bán trừ các phiếu thu đã chia vào đơn; số lúc bán không đổi; đơn chờ tiền và đơn huỷ không thu nợ được; hai lần thu cùng lúc phải lần lượt | `apps/api/src/ban-hang/cong-no.ts#debtOrders` |
 
 ## Đối chiếu với sợi của open-ketoan (declared: chưa có trong thư viện ở bản này, đọc thẳng nguồn)
 
@@ -51,7 +53,7 @@ Mã khoản thu (R04) đối chiếu với `cash.one-collection-one-entry` 0.1.0
 | R03 cùng mã khác số tiền thì giữ chờ | Không xảy ra từ phía Kiot: dòng thu chỉ thêm, sửa bị CSDL từ chối |
 | R04 thiếu mã thì chỉ nhắc nghi trùng | Không cần: đơn Kiot luôn có mã |
 
-Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliation` của open-ketoan. Kiot không giữ sổ công nợ thứ hai.
+Số dư và đối trừ công nợ của khách: `accounting.debt-reconciliation` của open-ketoan. Kiot không giữ sổ công nợ thứ hai: chỉ ghi phiếu thu tại quầy và phần chia về đơn. Module `pos` chặn thu theo số dư 131; Kiot chạy một mình không có số đó nên chặn theo tổng còn nợ của các đơn, và chưa biết lần kế toán tự thu.
 `sales.manual-sale-doc` R02 (lý do giảm tay chỉ là ghi chú) là phiếu nhập tay BH10; máy bán bắt buộc lý do, xem `retail.counter-scope` R05.
 
 ## Khác biệt đã biết
@@ -63,9 +65,11 @@ Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliatio
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81
+- gh:H-Joyy — làm ra R05–R06 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
 
 ## Lịch sử
 
+- 2026-12-27: 0.3.0, thêm R05–R06 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `57569f14b`.
 - 2026-12-27: đọc lại ở 0.2.1 sau khi nguồn đổi (`ghi.ts` thêm tên người lập); luật không đổi. Ghim lại `3eaf2afb7`.
 - 2026-12-27: 0.2.1, ghi hai khác biệt đã biết (L2-HUY); luật R01–R04 không đổi. Ghim lại `9483c1c8a`.
 - 2026-12-27: 0.2.0, R01 thêm phần đối trừ của đổi hàng (L2-DH, `retail.sale-return` R07); mã khoản tiền có cả chiều hoàn.
@@ -86,6 +90,11 @@ Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliatio
 | R01 | positive | `apps/web/e2e/khach-no.e2e.ts` | ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ |
 | R02 | limit | `apps/web/e2e/khach-no.e2e.ts` | ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ |
 | R03 | positive | `apps/web/e2e/khach-no.e2e.ts` | khách mới: gõ SĐT chưa có, tạo ngay tại quầy, đơn lưu SĐT làm mã |
+| R05 | positive | `packages/retail-kernel/test/collect-debt.test.ts` | đơn cũ trước; hình thức sau nối tiếp chỗ hình thức trước dừng; tổng chia bằng đúng tiền thu |
+| R05 | negative | `apps/api/test/thu-no.test.ts` | thu đúng một đơn dù khách còn đơn cũ hơn; quá phần còn nợ của đơn hay của khách thì từ chối, không ghi gì |
+| R06 | positive | `apps/api/test/thu-no.test.ts` | khách trả hai hình thức: trừ đơn cũ trước, mỗi hình thức một phiếu; đơn ghi đã thu, còn nợ và lịch sử thu |
+| R06 | detects | `apps/api/test/thu-no.test.ts` | đơn đang bị lần thu khác giữ thì chờ, thấy phần vừa thu rồi mới tính |
+| R06 | negative | `apps/api/test/thu-no.test.ts` | đơn nợ kèm QR chưa về thì chưa thu nợ được; huỷ đơn thì hết nợ; phiếu thu đã ghi không sửa xoá được |
 
 ## Nguồn
 
@@ -95,3 +104,6 @@ Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliatio
 - `apps/api/src/actions/cai-dat-ban.ts`
 - `apps/api/src/ban-hang/ghi.ts`
 - `db/migrations/0209_kiot_ma_khoan_thu.sql`
+- `packages/retail-kernel/src/collect-debt.ts`
+- `apps/api/src/actions/thu-no.ts`
+- `apps/api/src/ban-hang/cong-no.ts`
