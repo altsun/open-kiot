@@ -57,10 +57,11 @@ describe('L4-XUAT-DC phiếu xuất điều chỉnh', () => {
   it('vượt tồn chặn cả phiếu: cộng mọi dòng cùng mã, quy từ ĐVT lớn; chặn cả khi cửa hàng cho bán âm; sáu người cùng xuất không âm', async () => {
     const n = await so();
     for (const l of [dong([X, '30'], [X, '1', 'Thùng']), dong([X, '3', 'Thùng']), dong([Y, '1'], [X, '53'])]) expect(await ma(lap('tn1', l))).toBe('409 STOCK_INSUFFICIENT');
+    expect((await lap('tn1', dong([X, '1'], [X, '3', 'Thùng']))).json().error).toMatchObject({ message: expect.stringContaining(`X${k.RUN} chỉ còn 52, không đủ để xuất 73`), details: { item_id: X, available: '52', need: '73' } });
     await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/chinh-sach-ton', { value: 'allow_negative', reason: 'thử' }));
     expect(await ma(lap('tn1', dong([X, '53'])))).toBe('409 STOCK_INSUFFICIENT'); expect([await so(), await ton(K1, X), await ton(K1, Y)]).toEqual([n, 52, 8.5]);
     const r = await Promise.all(Array.from({ length: 6 }, () => lap('tn1', dong([X, '10']))));
-    expect(r.map((x) => x.statusCode).sort()).toEqual([201, 201, 201, 201, 201, 409]); expect(await ton(K1, X)).toBe(2); await khop();
+    expect(r.map((x) => x.statusCode).sort()).toEqual([201, 201, 201, 201, 201, 409]); expect(r.flatMap((x) => x.json().data?.lines?.[0].stock_at ?? []).sort()).toEqual(['12', '22', '32', '42', '52']); expect(await ton(K1, X)).toBe(2); await khop();
   });
 
   it('phiếu sai: không dòng hợp lệ, trùng khoá dòng, ĐVT lạ, lẻ quá 4 số khi quy đổi, lý do lạ, kho chi nhánh khác, kho tổng ⇒ 400, không ghi gì', async () => {

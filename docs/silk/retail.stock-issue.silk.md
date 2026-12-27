@@ -47,6 +47,23 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/xuat-dieu-chinh.test.ts` | lập: trừ tồn ngay theo ĐVT nhỏ nhất, lý do mặc định XSD1, dòng số 0 bỏ qua; gửi lại cùng khoá không trừ hai lần; một sự kiện mang lý do, không số tiền |
+| R01 | positive | `packages/retail-kernel/test/xuat-dieu-chinh.test.ts` | quy về ĐVT nhỏ nhất: tỉ lệ từ danh mục; ĐVT lạ, số 0, lẻ quá 4 số ⇒ báo chứ không làm tròn |
+| R01 | negative | `apps/api/test/xuat-dieu-chinh.test.ts` | phiếu sai: không dòng hợp lệ, trùng khoá dòng, ĐVT lạ, lẻ quá 4 số khi quy đổi, lý do lạ, kho chi nhánh khác, kho tổng ⇒ 400, không ghi gì |
+| R02 | negative | `apps/api/test/xuat-dieu-chinh.test.ts` | vượt tồn chặn cả phiếu: cộng mọi dòng cùng mã, quy từ ĐVT lớn; chặn cả khi cửa hàng cho bán âm; sáu người cùng xuất không âm |
+| R03 | positive | `packages/retail-kernel/test/xuat-dieu-chinh.test.ts` | đủ 19 lý do của OpenPOS, đúng thứ tự, mã giữ nguyên hoa thường và dấu chấm |
+| R03 | positive | `apps/api/test/xuat-dieu-chinh.test.ts` | bối cảnh: mã xem trước, tên cửa hàng, kho bán của chi nhánh, đủ lý do bắt đầu từ XSD1 |
+| R04 | positive | `apps/api/test/xuat-dieu-chinh.test.ts` | huỷ: cộng lại đúng số đã trừ, một lần; phải có lý do; CSDL không cho sửa, xoá, mở lại phiếu |
+| R05 | negative | `apps/api/test/xuat-dieu-chinh.test.ts` | quyền và phạm vi: không quyền 403; chi nhánh khác không lập, không xem, không huỷ; thu ngân không huỷ; cửa hàng khác không thấy |
+| R06 | positive | `apps/api/test/xuat-dieu-chinh.test.ts` | sổ kho, thẻ kho: phiếu ở cột Xuất ĐC, có số phiếu, mở được phiếu gốc; huỷ thì cột về 0 |
+| R06 | positive | `packages/retail-kernel/test/xuat-dieu-chinh.test.ts` | sổ kho: phiếu vào cột Xuất ĐC, huỷ phiếu trừ lại đúng cột đó, không lẫn với kiểm kê |
+| R07 | negative | `apps/api/test/xuat-dieu-chinh.test.ts` | Open POS đang ghi (ADR-0010) ⇒ không lập, không huỷ được, tồn không đổi |
+| R07 | positive | `apps/api/test/xuat-dieu-chinh.test.ts` | lập: trừ tồn ngay theo ĐVT nhỏ nhất, lý do mặc định XSD1, dòng số 0 bỏ qua; gửi lại cùng khoá không trừ hai lần; một sự kiện mang lý do, không số tiền |
+
 ## Nguồn
 
 - `apps/api/src/xuat-dieu-chinh/actions.ts`
@@ -57,3 +74,13 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 - `packages/retail-kernel/src/bao-cao-ton.ts`
 - `apps/api/src/ton-kho/chung-tu.ts`
 - `apps/api/src/chuyen-kho/nap.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-adjustment-export.php` (lý do, quy ĐVT, chặn vượt tồn, danh sách), `hoanganh8389/open-ketoan@e387cf7f4:modules/xuat-dieu-chinh/api/domain/phieu.ts` (cộng theo mã), `hoanganh8389/open-ketoan@e387cf7f4:modules/xuat-dieu-chinh/api/service.ts` (huỷ có lý do)
+
+## Khác hệ cũ
+
+- OpenPOS so tồn từng dòng nên hai dòng cùng mã có thể xuất quá tồn; Kiot cộng theo mã như Kế toán.
+- OpenPOS bản PHP chỉ cho xuất mã loại vật tư theo cột của HTsoft. Đường React nối Kế toán không còn chốt này; Kiot cũng chưa có loại hàng, nên mọi mặt hàng đang dùng đều xuất được.
+- OpenPOS không có nút huỷ; Kế toán có. Kiot có huỷ, dành cho quản lý.
+- Lý do lạ: OpenPOS lặng lẽ đổi về lý do đầu danh sách; Kiot báo lỗi.
+- Kế toán không nhận XKK và các lý do chưa có mục đích xuất (vd XDC, CPMAR) cho phiếu 0 đồng. Kiot vẫn nhận đủ danh sách của OpenPOS và gửi mã lý do trong sự kiện; chưa nối Kế toán thật.
+- Chưa có: lưu nháp, phiếu có giá, lô và hạn dùng.
