@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-DINH-MUC",
+  "ref": "L4-DINH-MUC",
+  "target_branch": "main",
+  "base_sha": "bcb08f2ee26f3a7d1e285a97a331df83f1c70783",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "định mức tồn tối đa theo kho, chi nhánh đăng ký, công ty duyệt, gợi ý theo tốc độ bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:43:18.950Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "định mức tồn tối đa theo kho, chi nhánh đăng ký, công ty duyệt, gợi ý theo tốc độ bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:43:18.950Z"
+    },
+    {
+      "op": "library.search",
+      "query": "định mức tồn tối đa theo kho, chi nhánh đăng ký, công ty duyệt, gợi ý theo tốc độ bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:43:18.950Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.stock-max"
+    ]
+  }
+}
