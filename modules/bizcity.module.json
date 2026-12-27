@@ -55,6 +55,8 @@
     "kiot.einvoice-rule.set",
     "kiot.under24.list",
     "kiot.under24.set",
+    "kiot.book-close.list",
+    "kiot.book-close.set",
     "kiot.einvoice-adjustment.get",
     "kiot.einvoice-adjustment.issue",
     "kiot.customer.points",

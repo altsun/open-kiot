@@ -7,6 +7,7 @@ import { docCodeApi, isSettingsHash, problemOf, type DocCodeForm } from '../src/
 import { windowProblem } from '../src/model/settings/sale-window';
 import { readMin } from '../src/model/settings/min-total';
 import { readSkus } from '../src/model/settings/under24';
+import { normAt } from '../src/model/settings/book-close';
 
 const f = (x: Partial<DocCodeForm>): DocCodeForm => ({ style: 'bt', shop_code: '26001', last_sale: '', last_return: '', ...x });
 describe('P5-MP mục Mã phiếu', () => {
@@ -42,5 +43,11 @@ describe('P5-HDDT-24 mục Hàng dưới 24 tháng', () => {
   it('dán từ bảng tính hay gõ tay: tách theo dòng, phẩy, tab; bỏ ô trống và mã trùng, giữ dấu cách trong mã', () => {
     expect(readSkus(' SUA1\r\nSUA2,SUA1;; SUA 3\tSUA4\n\n')).toEqual(['SUA1', 'SUA2', 'SUA 3', 'SUA4']);
     expect(readSkus(' \n , ')).toEqual([]);
+  });
+});
+
+describe('P5-KSO mục Khoá sổ', () => {
+  it('trình duyệt bỏ phần giây khi giây bằng 0: gửi lên vẫn đủ giây', () => {
+    expect([normAt('2026-12-31T17:00'), normAt('2026-12-31T17:00:05'), normAt('')]).toEqual(['2026-12-31T17:00:00', '2026-12-31T17:00:05', '']);
   });
 });

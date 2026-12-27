@@ -108,6 +108,7 @@ function Status({ x, t, f }: { x: Einvoice; t: ShellT; f: Fmt }) {
       {x.message ? <p className="ks-warn">{key ? t(key) : x.message}{key ? <small>{x.message}</small> : null}</p> : null}
       {running(x.state) ? <small>{t('ei_running')}</small> : null}
       {x.issuer === 'none' ? <small>{t('ei_issuer.none')}</small> : null}
+      {x.book_closed && x.code !== 'BOOK_CLOSED' ? <p className="ks-warn" role="alert">{x.book_closed}</p> : null}
       {x.all_z ? <p className="ks-warn">{t('ei_all_z')}</p> : x.z_code ? <small>{t('ei_z_split', { z: x.z_code })}</small> : null}
     </div>
   );
