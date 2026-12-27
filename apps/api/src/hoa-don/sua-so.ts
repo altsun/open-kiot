@@ -45,7 +45,7 @@ export const einvoiceAttachAction = defineAction({
     if (row && row.state !== 'issue_error') throw no('EINVOICE_ISSUED', `Hoá đơn của đơn ${sale.sale_no} đang gửi hoặc đã có số`);
     let id = row?.id;
     if (!id) {
-      const provider = defaultProvider(t), sent = lines.filter((l) => l.send).map(({ sku: _s, is_gift: _g, send: _n, lock: _l, ...l }) => l);
+      const provider = defaultProvider(t), sent = lines.filter((l) => l.send).map(({ sku: _s, is_gift: _g, under24: _u, send: _n, lock: _l, ...l }) => l);
       if (!provider) throw no('NO_PROVIDER', 'Chưa nối nhà cung cấp hoá đơn điện tử');
       id = await saveDraft(tx, t, { saleId: s.id, state: 'queued', provider: provider.name, buyer: { ...buyer, name: invoiceBuyerName(buyer.name) }, skip: [], lines: sent, ...totalsOf(sent), by: ctx.actor });
     }

@@ -9,7 +9,7 @@ import { DateRange, FilterKitStyles } from '@bizcity/web-shell/filter-kit';
 import { Badge, Btn, Chip, State } from '@bizcity/web-shell/ui-kit';
 import { useEinvoices, type Einvoices } from '../../controller/einvoice/useEinvoices';
 import { useSaleT } from '../../i18n/sale';
-import { adjustmentAction, failed, friendlyKey, GROUPS, LIST_MAX, stateKey, type EinvoiceRow, type Issuer } from '../../model/einvoice/api';
+import { adjustmentAction, ageKey, failed, friendlyKey, GROUPS, LIST_MAX, stateKey, type EinvoiceRow, type Issuer } from '../../model/einvoice/api';
 import { adjustmentHash, EINVOICES_HASH, einvoiceHash } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
@@ -75,11 +75,12 @@ function List({ v, t, f }: { v: Einvoices; t: ShellT; f: Fmt }) {
     { key: 'buyer_name', header: t('ei_buyer'), width: 170, value: buyer },
     { key: 'buyer_tax_code', header: t('ei_tax_code'), width: 120 },
     { key: 'total', header: t('o_total'), type: 'money', width: 100, value: (x) => (isAdjust(x) ? -Number(x.total) : Number(x.total)), render: (x) => amount(x, f) },
+    { key: 'under24', header: t('ei_age'), width: 150, value: (x) => t(ageKey(x.under24)) },
     { key: 'note', header: t('ei_note'), width: 260, value: (x) => noteOf(x, t) },
     { key: 'open', header: '', width: 170, value: () => '', render: (x) => (isAdjust(x) ? <Btn size="sm" onClick={(e) => { e.stopPropagation(); openRow(x); }}>{t(adjustmentAction(x.state))}</Btn> : null) },
   ];
-  const excel = () => saveFile(sheet('gui-thue', t('einvoices'), ['stt', 'ei_kind', 'ei_doc', 'ei_time', 'ei_status', 'ei_no', 'ei_buyer', 'ei_tax_code', 'o_total', 'ei_note'].map((k) => t(k)),
-    rows.map((x, i) => [String(i + 1), t(kindKey(x)), docNo(x), dateTime(x.created_at, f), t(stateKey(x)), x.invoice_no, buyer(x), x.buyer_tax_code, amount(x, f), noteOf(x, t)])));
+  const excel = () => saveFile(sheet('gui-thue', t('einvoices'), ['stt', 'ei_kind', 'ei_doc', 'ei_time', 'ei_status', 'ei_no', 'ei_buyer', 'ei_tax_code', 'o_total', 'ei_age', 'ei_note'].map((k) => t(k)),
+    rows.map((x, i) => [String(i + 1), t(kindKey(x)), docNo(x), dateTime(x.created_at, f), t(stateKey(x)), x.invoice_no, buyer(x), x.buyer_tax_code, amount(x, f), t(ageKey(x.under24)), noteOf(x, t)])));
   return (
     <>
       {issuerBar}

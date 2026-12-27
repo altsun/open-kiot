@@ -53,6 +53,8 @@
     "kiot.taxpayer.lookup",
     "kiot.einvoice-rule.get",
     "kiot.einvoice-rule.set",
+    "kiot.under24.list",
+    "kiot.under24.set",
     "kiot.einvoice-adjustment.get",
     "kiot.einvoice-adjustment.issue",
     "kiot.customer.points",

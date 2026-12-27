@@ -6,6 +6,7 @@ import { cashierError } from '../src/model/sale/errors';
 import { docCodeApi, isSettingsHash, problemOf, type DocCodeForm } from '../src/model/settings/doc-code';
 import { windowProblem } from '../src/model/settings/sale-window';
 import { readMin } from '../src/model/settings/min-total';
+import { readSkus } from '../src/model/settings/under24';
 
 const f = (x: Partial<DocCodeForm>): DocCodeForm => ({ style: 'bt', shop_code: '26001', last_sale: '', last_return: '', ...x });
 describe('P5-MP mục Mã phiếu', () => {
@@ -34,5 +35,12 @@ describe('P5-KG mục Khung giờ bán', () => {
 describe('P5-TT mục Đơn tối thiểu', () => {
   it('đọc ô nhập: có hay không có dấu chấm nghìn đều được; âm, lẻ, quá 1 triệu thì không nhận', () => {
     expect(['1000', '1.000', ' 0 ', '1.000.000', '', '-1', '1,5', '1.00', '1000001', 'abc'].map(readMin)).toEqual([1000, 1000, 0, 1_000_000, null, null, null, null, null, null]);
+  });
+});
+
+describe('P5-HDDT-24 mục Hàng dưới 24 tháng', () => {
+  it('dán từ bảng tính hay gõ tay: tách theo dòng, phẩy, tab; bỏ ô trống và mã trùng, giữ dấu cách trong mã', () => {
+    expect(readSkus(' SUA1\r\nSUA2,SUA1;; SUA 3\tSUA4\n\n')).toEqual(['SUA1', 'SUA2', 'SUA 3', 'SUA4']);
+    expect(readSkus(' \n , ')).toEqual([]);
   });
 });

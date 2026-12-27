@@ -12,14 +12,14 @@ import type { Tx } from '../ban-hang/nap.js';
 import { mayPost } from '../ke-toan/duoc-ghi.js';
 import { lastMail, requeue, saveDraft, writeLog } from './ghi.js';
 import { defaultProvider } from './nha-cung-cap.js';
-import { allZ, issuerOf, problemOf, review, totalsOf, type Review } from './xem-truoc.js';
+import { allZ, isFrozen, issuerOf, OPEN, problemOf, review, totalsOf, type Review } from './xem-truoc.js';
 
 export const SALE = z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/), PATH = '/api/v1/kiot/hoa-don/don/:sale_id';
 const text = (n: number) => z.string().trim().max(n).default('');
 const buyerIn = z.object({ tax_code: text(20), name: text(200), company: text(300), address: text(400), phone: text(20), email: text(200) });
 const buyerOut = z.object({ tax_code: z.string(), name: z.string(), company: z.string(), address: z.string(), phone: z.string(), email: z.string() });
 export const STATES = ['none', 'queued', 'issued', 'done', 'issue_error', 'cqt_error', 'skipped', 'accounting'] as const;
-const line = z.object({ line_key: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), unit_price: z.string(), tax_code: z.string(), net: z.string(), tax: z.string(), gross: z.string(), is_gift: z.boolean(),
+const line = z.object({ line_key: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), unit_price: z.string(), tax_code: z.string(), net: z.string(), tax: z.string(), gross: z.string(), is_gift: z.boolean(), under24: z.boolean(),
   /** Có lên hoá đơn không; lock ≠ null là không đổi được. */
   send: z.boolean(), lock: z.enum(['z', 'under24', 'under24_order', 'paid']).nullable() });
 export const einvoiceOut = z.object({
@@ -35,15 +35,14 @@ export const einvoiceOut = z.object({
 });
 
 const LIVE = ['done', 'issue_error', 'cqt_error'];
-const OPEN = ['skipped', 'accounting', 'issue_error'];
 export const ended = (s: string) => s !== 'awaiting_payment' && s !== 'voided';
 export const show = async (ctx: ActionContext, r: Review) => {
   const { sale, row, lines, buyer } = r, issuer = await issuerOf(ctx.data.tx as unknown as Tx, ctx.tenant.id), sent = lines.filter((l) => l.send);
-  const frozen = row && !OPEN.includes(row.state); // đã gửi thì xem đúng bản đã gửi
+  const frozen = isFrozen(row); // đã gửi thì xem đúng bản đã gửi
   return { sale_id: sale.sale_id, sale_no: sale.sale_no, z_code: sale.z_code, issuer, state: row?.state ?? ('none' as const), simulated: (row?.provider || defaultProvider(ctx.tenant.id)?.name) === 'gia_lap',
     can_issue: issuer !== 'none' && ended(sale.sale_status) && (!row || (OPEN.includes(row.state) && !row.uncertain)), can_retry: row?.state === 'issue_error' || row?.state === 'cqt_error',
     can_lookup: issuer === 'kiot' && row?.state === 'issue_error', can_attach: issuer === 'kiot' && ended(sale.sale_status) && !allZ(lines) && (!row || row.state === 'issue_error'), can_amend: issuer === 'kiot' && ctx.can('kiot:hoa-don-sua') && LIVE.includes(row?.state ?? ''), all_z: allZ(lines),
-    buyer, buyer_problem: problemOf(buyer), lines, totals: frozen ? { net: row.net, tax: row.tax, gross: row.gross } : totalsOf(sent),
+    buyer, buyer_problem: problemOf(buyer), lines, totals: frozen ? { net: row!.net, tax: row!.tax, gross: row!.gross } : totalsOf(sent),
     invoice_no: row?.invoice_no ?? '', invoice_date: row?.invoice_date ?? null, code: row?.code ?? '', message: row?.message ?? '', mail: row ? await lastMail(ctx.data.tx as unknown as Tx, row.id) : null };
 };
 
@@ -62,7 +61,8 @@ export const lockSale = async (tx: Tx, t: string, ref: string) => (await sql<{ i
 export const einvoiceIssueAction = defineAction({
   id: 'kiot.einvoice.issue', title: 'Phát hành hoá đơn điện tử của đơn bán',
   permission: 'kiot:hoa-don-lap', effect: 'write', idempotency: 'required', sideEffects: ['documents'],
-  input: z.object({ sale_id: SALE, buyer: buyerIn, /** Dòng 0đ người lập bỏ khỏi hoá đơn. */ skip: z.array(z.string().max(64)).max(500).default([]) }), output: einvoiceOut,
+  input: z.object({ sale_id: SALE, buyer: buyerIn, /** Dòng 0đ người lập bỏ khỏi hoá đơn. */ skip: z.array(z.string().max(64)).max(500).default([]),
+    /** Người lập đã xem lại đơn có hàng dưới 24 tháng. */ confirm_under24: z.boolean().default(false) }), output: einvoiceOut,
   expose: { http: { method: 'POST', path: `${PATH}/phat-hanh` }, mcp: false, ai: 'deny' },
   branchOf: (ctx, i) => saleBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, i.sale_id),
   evidence: { objectType: SALE_DOC_TYPE, objectId: (i) => i.sale_id },
@@ -81,8 +81,10 @@ export const einvoiceIssueAction = defineAction({
     if (bad) throw Errors.validation(bad.message, { code: 'BUYER_INVALID', field: bad.field });
     const provider = defaultProvider(t);
     if (issuer === 'kiot' && !provider) throw no('NO_PROVIDER', 'Chưa nối nhà cung cấp hoá đơn điện tử');
+    const young = [...new Set(r.lines.filter((l) => l.under24).map((l) => l.sku))]; // P5-HDDT-24
+    if (issuer === 'kiot' && young.length && !i.confirm_under24) throw Errors.conflict(`Đơn có hàng dưới 24 tháng (${young.join(', ')}): kiểm lại dòng gửi thuế rồi gửi lần nữa`, { code: 'UNDER24_CONFIRM', skus: young });
     const buyer = { ...i.buyer, tax_code: taxDigits(i.buyer.tax_code), name: invoiceBuyerName(i.buyer.name) };
-    const lines = r.lines.filter((l) => l.send).map(({ sku: _s, is_gift: _g, send: _n, lock: _l, ...l }) => l);
+    const lines = r.lines.filter((l) => l.send).map(({ sku: _s, is_gift: _g, under24: _u, send: _n, lock: _l, ...l }) => l);
     const state = issuer === 'accounting' ? 'accounting' as const : lines.length ? 'queued' as const : 'skipped' as const;
     const id = await saveDraft(tx, t, { saleId: s!.id, state, provider: state === 'queued' ? provider!.name : '', buyer, skip: [...new Set(i.skip)], lines, ...totalsOf(lines), by: ctx.actor });
     await writeLog(tx, t, id, { step: 'request', outcome: state, actor: ctx.actor.name });
