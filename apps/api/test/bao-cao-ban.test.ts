@@ -26,6 +26,7 @@ beforeAll(async () => {
   await ban('A', { lines: [{ line_key: 'a', item_id: Y, qty: '9' }], payments: [{ method: 'QR', amount: '900000' }], qr_wait: true }); // còn chờ tiền
   s4 = await ban('B', { lines: [{ line_key: 'a', item_id: Y, qty: '2' }], payments: [{ method: 'CK', amount: '200000' }] });
   await pgq('UPDATE kiot_sale SET business_date = $3 WHERE tenant_id = $1 AND doc_ref = $2', [A, s1.sale_id, D1], true);
+  for (const branch of ['CN1', 'CN2']) await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/tra-hang', { branch, tax_code: '0101243150', bad_kho: '', return_days: null, accept_other: true, reason: 'hai chi nhánh cùng mã số thuế' }));
   t1 = await tra('A', s1, '1'); t4 = await tra('A', s4, '1');
   no = await k.ok(k.goi('ql', 'POST', '/kiot/thu-no', { quay: `A${k.RUN}`, partner_code: khach.partner_phone, payments: [{ method: 'CK', amount: '50000', reference: 'FT77' }], note: 'trả bớt' }));
 });
@@ -68,6 +69,18 @@ describe('L4-BCB báo cáo bán hàng', () => {
     expect(r.items[3]).toMatchObject({ sale_id: s2.sale_id, partner_name: 'Chị Hoa', note: 'trả bớt', created_by_name: 'ql', sale_branch: 'CN1' });
     const ck = await xem('thu-tien', '&method=CK'); expect([ck.total, ck.sum, ck.items.length, ck.by_method.length]).toEqual([2, '290000', 2, 2]);
     expect((await xem('thu-tien', '&page_size=3&page=2')).items.map((x: Row) => x.kind)).toEqual(['debt']);
+  });
+  it('cột Ngân hàng: tài khoản khai cho chi nhánh, chưa khai thì theo khai chung; tiền mặt để trống; QR chưa khai thì lấy cấu hình QR đã duyệt; khai trùng bị từ chối', async () => {
+    const khai = (tai_khoan: string, chi_nhanh = '', hinh_thuc = 'CK', ai = 'ql') => k.goi(ai, 'POST', '/kiot/tai-khoan-thu', { chi_nhanh, hinh_thuc, tai_khoan }), nh = async () => [...new Set((await xem('thu-tien')).items.map((x: Row) => `${x.method}:${x.bank}`))].sort();
+    expect(await nh()).toEqual(['CK:', 'TM:']);
+    await k.ok(khai('ACB 111')); expect(await nh()).toEqual(['CK:ACB 111', 'TM:']);
+    await k.ok(khai('MB 333', 'CN9')); await k.ok(khai('VCB 222', 'CN1')); expect(await nh()).toEqual(['CK:VCB 222', 'TM:']);
+    const lap = await khai('TCB 444', 'CN1'); expect([lap.statusCode >= 400 && lap.statusCode < 500, (await khai('X', 'CN1', 'TM')).statusCode, (await khai('X', 'CN2', 'CK', 'tn')).statusCode]).toEqual([true, 400, 403]);
+    await pgq("INSERT INTO kiot_qr_config (tenant_id, chi_nhanh, submitter_name, submitter_role, contact_phone, bank_bin, account_number, submitted_by, status, reviewed_at) VALUES ($1, 'CN1', 'a', 'b', 'c', '970436', '0123', 't', 'pending', NULL)", [A], true);
+    const doi = (cu: string, moi: string) => pgq("UPDATE kiot_sale_payment SET method_code = $3 WHERE tenant_id = $1 AND method_code = $4 AND sale_id = (SELECT id FROM kiot_sale WHERE doc_ref = $2)", [A, s2.sale_id, moi, cu], true);
+    await doi('TM', 'QR'); expect(await nh()).toEqual(['CK:VCB 222', 'QR:', 'TM:']);
+    await pgq("UPDATE kiot_qr_config SET status = 'approved', reviewed_at = now() WHERE tenant_id = $1", [A], true); expect(await nh()).toEqual(['CK:VCB 222', 'QR:Vietcombank 0123', 'TM:']);
+    await k.ok(khai('VCB 999', '', 'QR')); expect(await nh()).toEqual(['CK:VCB 222', 'QR:VCB 999', 'TM:']); await doi('QR', 'TM');
   });
   it('theo danh mục và theo ngày: số lượng quy về ĐVT nhỏ nhất, đã trừ hàng trả; chọn nhóm cha gồm nhóm con; ngày không bán vẫn có dòng', async () => {
     const r = await xem('theo-danh-muc');

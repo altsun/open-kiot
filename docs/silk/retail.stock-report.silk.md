@@ -7,7 +7,7 @@ keywords: [bao-cao-ton, so-kho, the-kho, ton-dau, ton-cuoi, phat-sinh, stock-led
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: ba315639315b195d6d2ef3fcc01994b74b6b5585
+commit: 7c56cf3c4a8d13b50ed526e78297f031b18d0b37
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

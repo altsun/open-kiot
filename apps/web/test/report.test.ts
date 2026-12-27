@@ -46,9 +46,9 @@ describe('L4-BCB cột', () => {
     expect([xem(d), xem({ ...d, is_return: false, total: '90000', manual_gift: true })]).toEqual([['NTH1', 'Có', 'CN9', '', '90000', '-90000'], ['XBA', '', '', 'Có', '90000', '90000']]);
   });
   it('khoản thu: tiền mặt lý do TBHTM, còn lại TTBHK; thu nợ hiện ghi chú của phiếu; phiếu trừ nhiều đơn không có ngày phiếu bán', () => {
-    const r: CollectRow = { key: 'k', kind: 'sale', receipt_no: 'P', received_at: '2026-12-27T03:00:00Z', sale_id: 's', sale_no: 'B1', sale_at: '2026-12-27T03:00:00Z', amount: '5', method: 'TM', partner_code: '', partner_name: '', sale_branch: 'CN9', note: '', created_by_name: 'Lan' };
-    const xem = (x: CollectRow) => ['collect_reason', 'collect_note', 'type', 'branch', 'sale_branch'].map((k) => o1(collectCols('CN1'), k, x));
-    expect([xem(r), xem({ ...r, kind: 'debt', method: 'CK', note: 'trả bớt' }), o1(collectCols(''), 'sale_date', { ...r, sale_at: null })]).toEqual([['TBHTM', 'Thanh toán ngay', 'Thu tiền lúc bán', 'CN1', 'CN9'], ['TTBHK', 'trả bớt', 'Thu nợ', 'CN1', 'CN9'], '']);
+    const r: CollectRow = { key: 'k', kind: 'sale', receipt_no: 'P', received_at: '2026-12-27T03:00:00Z', sale_id: 's', sale_no: 'B1', sale_at: '2026-12-27T03:00:00Z', amount: '5', method: 'TM', bank: 'VCB 222', partner_code: '', partner_name: '', sale_branch: 'CN9', note: '', created_by_name: 'Lan' };
+    const xem = (x: CollectRow) => ['collect_reason', 'collect_note', 'type', 'branch', 'sale_branch', 'bank', 'collect_total'].map((k) => o1(collectCols('CN1'), k, x));
+    expect([xem(r), xem({ ...r, kind: 'debt', method: 'CK', note: 'trả bớt' }), o1(collectCols(''), 'sale_date', { ...r, sale_at: null })]).toEqual([['TBHTM', 'Thanh toán ngay', 'Thu tiền lúc bán', 'CN1', 'CN9', 'VCB 222', '5'], ['TTBHK', 'trả bớt', 'Thu nợ', 'CN1', 'CN9', 'VCB 222', '5'], '']);
   });
   it('kiểu hiển thị chỉ ẩn cột số', () => { expect((['all', 'qty', 'revenue'] as const).map((d) => groupCols(d).map((c) => c.k).join())).toEqual(['sku,name,group,quantity,revenue', 'sku,name,group,quantity', 'sku,name,group,revenue']); });
 });

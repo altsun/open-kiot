@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-HCL",
+  "ref": "L4-HCL",
+  "target_branch": "main",
+  "base_sha": "698a0f4e351ab8a04afa6f02b426ccc373d5efd1",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "nhóm hàng chiến lược xếp trước ở danh sách hàng sắp hết hạn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:26:56.996Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "nhóm hàng chiến lược xếp trước ở danh sách hàng sắp hết hạn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:26:56.996Z"
+    },
+    {
+      "op": "library.search",
+      "query": "nhóm hàng chiến lược xếp trước ở danh sách hàng sắp hết hạn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:26:56.996Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-lot"
+    ]
+  }
+}

@@ -31,7 +31,8 @@ async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (tx: Tx, 
   return { items: hits.flatMap((h) => {
     const i = items.get(h.id);
     return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact,
-      units: i.units.map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit), decimal: decimal(h.id, u.unit) })) }] : [];
+      // L4-DVT: ĐVT bán chính đứng đầu vì máy bán chọn sẵn ĐVT đầu tiên có giá
+      units: [...i.units].sort((a, b) => Number(b.unit === i.mainUnit) - Number(a.unit === i.mainUnit)).map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit), decimal: decimal(h.id, u.unit) })) }] : [];
   }) };
 }
 

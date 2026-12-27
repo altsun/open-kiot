@@ -1,14 +1,16 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 06:03 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-HAN — E2E màn Hàng sắp hết hạn trên API + PostgreSQL thật: mức gấp, khoảng ngày, lọc cột, từng lô, Excel.
+// [2026-12-27 11:34 PM Johnny Chu - Chu Hoàng Anh] L4-HCL — hàng nhóm chiến lược đứng trước, nút lọc theo nhóm.
 import { expect, test } from '@playwright/test';
 import { btn, file, kho, line, TODAY } from './kho-mau';
 import { client, dialog } from './mau';
 
 const ngay = (n: number) => { const d = new Date(`${TODAY}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const vn = (n: number) => ngay(n).split('-').reverse().join('/');
+const id: Record<string, string> = {};
 test.beforeAll(async ({ request }) => {
-  const post = await client(request), id: Record<string, string> = {};
+  const post = await client(request);
   for (const [sku, name] of [['0HAN1', 'Sữa chua uống'], ['0HAN2', 'Phô mai lát'], ['0HAN3', 'Bột ăn dặm'], ['0HAN4', 'Bình nước']] as const) { const d = await post('/api/v1/catalog/item', { code: sku, name, uom: 'Hộp' }); id[sku] = String(d.item_id ?? d.id); }
   await post('/api/v1/kiot/gia', { item_id: id['0HAN1'], unit: 'Hộp', kho: '', gia: '32000' });
   await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KH', lines: [
@@ -56,4 +58,23 @@ test('hàng sắp hết hạn: tô theo ngày còn lại, chọn khoảng ngày,
   await expect(page.getByRole('alert')).toHaveText('Không có dòng nào để xuất.');
   await btn(page, 'Xoá bộ lọc cột').click();
   await expect(dem).toHaveText('4 mặt hàng · 46,5 sản phẩm');
+});
+
+test('hàng nhóm chiến lược đứng trước theo thứ tự nhóm; bấm nhóm để lọc, bấm nhiều nhóm; xoá bộ lọc thì hiện lại hết', async ({ page, request }) => {
+  const post = await client(request);
+  for (const [ma, ten, duong_dan] of [['HCL-S', 'Sữa chiến lược', '1/01'], ['HCL-P', 'Phô mai', '1/02']]) await post('/api/v1/kiot/nhom-chien-luoc', { ma, ten, duong_dan });
+  await post('/api/v1/kiot/hang-ban', { item_id: id['0HAN1'], tax_code: 'R08', nhom_cl: 'HCL-S' }); await post('/api/v1/kiot/hang-ban', { item_id: id['0HAN2'], tax_code: 'R08', nhom_cl: 'HCL-P' });
+  await kho(page, 'Hàng sắp hết hạn', 'HANA', 'CNH');
+  const ma = page.locator('.st-table tbody tr td:nth-child(2)'), nhom = page.getByRole('group', { name: 'Nhóm hàng chiến lược' }), nut = (n: string) => nhom.getByRole('button', { name: n });
+  await expect(ma).toHaveText(['0HAN1', '0HAN2', '0HAN4', '0HAN3']);
+  await expect(nhom.getByRole('button')).toHaveText(['HCL-S - Sữa chiến lược (1)', 'HCL-P - Phô mai (1)']);
+  await nut('HCL-P').click();
+  await expect(nut('HCL-P')).toHaveAttribute('aria-pressed', 'true');
+  await expect(ma).toHaveText(['0HAN2']);
+  await nut('HCL-S').click();
+  await expect(ma).toHaveText(['0HAN1', '0HAN2']);
+  await nut('HCL-P').click();
+  await expect(ma).toHaveText(['0HAN1']);
+  await btn(page, 'Xoá bộ lọc cột').click();
+  await expect(ma).toHaveText(['0HAN1', '0HAN2', '0HAN4', '0HAN3']);
 });

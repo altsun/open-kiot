@@ -51,8 +51,23 @@ describe('L4-DANH-MUC tìm hàng ở quầy', () => {
 describe('L4-DANH-MUC giá và thuế của mặt hàng', () => {
   it('ĐVT bán được gồm ĐVT gốc và các ĐVT đã khai kèm giá riêng; chưa khai ĐVT nào thì chỉ có ĐVT gốc theo giá niêm yết', async () => {
     await hang('MOT', 'Một đơn vị', { gia: '10000' }); await hang('HAI', 'Hai đơn vị', { gia: '10000', loc: '110000' });
-    expect((await tim('Một đơn vị'))[0]!.units).toEqual([{ unit: 'Hộp', ratio: '1', price_gross: '10000' }]);
+    expect((await tim('Một đơn vị'))[0]!.units).toEqual([{ unit: 'Hộp', ratio: '1', price_gross: '10000', decimal: false }]);
     expect((await tim('Hai đơn vị'))[0]!.units).toMatchObject([{ unit: 'Hộp', ratio: '1' }, { unit: 'Thùng', ratio: '12.000000', price_gross: '110000' }]);
+  });
+  it('ĐVT xếp theo tỉ lệ tăng dần, ĐVT bán chính đứng đầu; ĐVT chưa có giá vẫn có trong danh sách; thêm lại cùng tên là sửa, không thành hai dòng', async () => {
+    const id = await hang('DV', 'Nhiều đơn vị'), dv = (unit: string, ratio: number, isDefault = false) => k.ok(k.goi('ql', 'POST', `/catalog/item/${id}/units`, { item_id: id, unit, ratio, isDefault }));
+    const ds = async () => (await tim('Nhiều đơn vị'))[0]!.units.map((u: Row) => [u.unit, Number(u.ratio), u.price_gross]);
+    await dv('Thùng', 48); await dv('Lốc', 4);
+    expect(await ds()).toEqual([['Hộp', 1, null], ['Lốc', 4, null], ['Thùng', 48, null]]);
+    await k.ok(k.goi('ql', 'POST', '/kiot/gia', { item_id: id, unit: 'Hộp', kho: '', gia: '10000' })); await dv('Lốc', 6, true);
+    expect(await ds()).toEqual([['Lốc', 6, '60000'], ['Hộp', 1, '10000'], ['Thùng', 48, '480000']]);
+  });
+  it('hai ĐVT cùng tỉ lệ có giá riêng: bán theo tên nào lấy đúng giá tên đó; tên lạ thì từ chối chứ không đoán theo tỉ lệ', async () => {
+    const id = await hang('CT', 'Cùng tỉ lệ', { gia: '1000' });
+    for (const [unit, gia] of [['Vỉ', '9000'], ['Khay', '7000']]) { await k.ok(k.goi('ql', 'POST', `/catalog/item/${id}/units`, { item_id: id, unit, ratio: 10 })); await k.ok(k.goi('ql', 'POST', '/kiot/gia', { item_id: id, unit, kho: '', gia })); }
+    const s = await k.ok(ban([{ line_key: 'a', item_id: id, unit: 'Khay', qty: '1' }, { line_key: 'b', item_id: id, unit: 'Vỉ', qty: '1' }], '16000'));
+    expect(s.lines.map((l: Row) => [l.unit, l.gross, l.qty_base])).toEqual([['Khay', '7000', '10'], ['Vỉ', '9000', '10']]);
+    const la = await ban([{ line_key: 'a', item_id: id, unit: 'Mâm', qty: '1' }], '7000'); expect(la.statusCode).toBeGreaterThanOrEqual(400); expect(la.statusCode).toBeLessThan(500);
   });
   it('hàng nội bộ bán 0đ ở mọi ĐVT dù đã khai giá hay chưa, dòng không lên hoá đơn; bán chung với hàng thường được', async () => {
     const nb = await hang('NB', 'Quà nội bộ', { gia: '50000', loc: '500000', them: { noi_bo: true } }), nb2 = await hang('NC', 'Nội bộ chưa giá', { them: { noi_bo: true } }), t = await hang('TH', 'Hàng bán kèm', { gia: '20000' });
