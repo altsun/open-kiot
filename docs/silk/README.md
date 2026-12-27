@@ -5,3 +5,5 @@
 Mỗi năng lực nghiệp vụ đáng giữ là một tệp `<nhóm.tên>.silk.md`; agent tự tạo và sửa theo luật trong `AGENTS.md`. Chưa có nghiệp vụ thật thì để trống, không tạo sợi mẫu.
 
 Khuôn: [TEMPLATE.silk.md](https://github.com/hoanganh8389/bizcity-platform/blob/main/templates/silk-thread/TEMPLATE.silk.md) · chuẩn: [bizcity_silk_thread@1](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/standard/BIZCITY-SILK-THREAD-v1.md). `index.json` do máy sinh, không sửa tay.
+
+Việc chạm nghiệp vụ mà repo khác có thể đã giải (open-ketoan, open-silk…): làm theo [INTAKE-MAU.md](INTAKE-MAU.md) — tra thư viện, REUSE có ghim version, báo cáo intake vào sổ `docs/trust/bien-nhan`.
