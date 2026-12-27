@@ -7,7 +7,7 @@ keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu
 version: 0.2.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 862856e3506572449cbef3d8d5008e764789fd94
+commit: 9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -64,7 +64,7 @@ Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliatio
 
 ## Lịch sử
 
-- 2026-12-27: 0.2.1, ghi hai khác biệt đã biết (L2-HUY); luật R01–R04 không đổi. Ghim lại `862856e35`.
+- 2026-12-27: 0.2.1, ghi hai khác biệt đã biết (L2-HUY); luật R01–R04 không đổi. Ghim lại `9483c1c8a`.
 - 2026-12-27: 0.2.0, R01 thêm phần đối trừ của đổi hàng (L2-DH, `retail.sale-return` R07); mã khoản tiền có cả chiều hoàn.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81; không tính là bằng chứng native (UIU-05b).
 
