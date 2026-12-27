@@ -144,8 +144,8 @@ describe('kiot.sale.list / kiot.sale.get', () => {
     const s = await sell(K.tn1, Q1, { payments: [{ method: 'TM', amount: '230000', tendered: '250000' }, { method: 'QR', amount: '200000' }], partner_code: 'KH02', partner_name: 'Anh Ba' });
     const r = await get(`${BAN}/${s.sale_id}`, K.tn1);
     expect(r.statusCode, r.body).toBe(200);
-    const { partner_code, partner_name, partner_phone, created_by, created_at, moves, ...receipt } = r.json().data;
-    expect(receipt).toEqual(s);
+    const { partner_code, partner_name, partner_phone, exchange_return_no, created_by, created_at, moves, ...receipt } = r.json().data;
+    expect({ ...receipt, exchange_return_no }).toEqual({ ...s, exchange_return_no: null });
     expect({ partner_code, partner_name, partner_phone, created_by }).toEqual({ partner_code: 'KH02', partner_name: 'Anh Ba', partner_phone: '', created_by: `user:${K.tn1}` });
     expect(Number.isNaN(Date.parse(created_at))).toBe(false);
     expect(moves).toEqual([{ line_key: '1', item_id: SUA, kho: KHO, qty_base: '-1' }]);

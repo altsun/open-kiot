@@ -31,6 +31,8 @@ import { cutoverGetAction, cutoverSetAction } from './actions/cat-chuyen.js';
 import { caCloseAction, caCurrentAction, caOpenAction, caRuleGetAction, caRuleSetAction } from './actions/ca.js';
 // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — trả hàng
 import { returnCreateAction, returnListAction, returnPrepareAction } from './actions/tra-hang.js';
+// [2026-12-27 11:41 AM Johnny Chu - Chu Hoàng Anh] L2-DH — đổi hàng
+import { exchangeCreateAction } from './actions/doi-hang.js';
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
 import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
@@ -57,7 +59,7 @@ export const KiotModule = {
       stockCountAction, stockPolicyGetAction, stockPolicySetAction, // tồn kho
       cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, // chuyển đổi, liên thông
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, // ca
-      returnPrepareAction, returnCreateAction, returnListAction, // trả hàng
+      returnPrepareAction, returnCreateAction, returnListAction, exchangeCreateAction, // trả hàng, đổi hàng
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị

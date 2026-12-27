@@ -1,0 +1,63 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-DH",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "1d9918e8b4365aa9102bb0ff00bc668e111fc163",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hoàn một phần dòng làm tròn, lần trả nốt nhận phần còn lại, tách thuế tiền hoàn khi đổi hàng",
+      "status": "OK",
+      "ids": [
+        "retail.line-money",
+        "retail.sale-return"
+      ],
+      "result_digest": "sha256:6f191f3d193ef12bd22c4a38a275a7810827132b5bddb8e7bce421fa46952c52",
+      "at": "2026-12-27T04:37:21.979Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hoàn một phần dòng làm tròn, lần trả nốt nhận phần còn lại, tách thuế tiền hoàn khi đổi hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:37:21.979Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hoàn một phần dòng làm tròn, lần trả nốt nhận phần còn lại, tách thuế tiền hoàn khi đổi hàng",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:sales.pos-line-money"
+      ],
+      "result_digest": "sha256:d6c5f82f0626cf58843a847cbe165b3ecdbe3241794db01f09ebcd184d35e07f",
+      "at": "2026-12-27T04:37:21.979Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "hoanganh8389/open-ketoan:sales.pos-line-money",
+      "retail.sale-return"
+    ]
+  },
+  "asset_decisions": [
+    {
+      "id": "hoanganh8389/open-ketoan:sales.pos-line-money",
+      "decision": "REUSE"
+    },
+    {
+      "id": "retail.sale-return",
+      "decision": "EVOLVE"
+    },
+    {
+      "id": "retail.line-money",
+      "decision": "EVOLVE"
+    },
+    {
+      "id": "retail.sell-on-credit",
+      "decision": "EVOLVE"
+    }
+  ]
+}

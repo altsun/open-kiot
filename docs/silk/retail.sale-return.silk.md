@@ -4,10 +4,10 @@ id: retail.sale-return
 title: Phiếu trả hàng tại quầy
 intent: Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng trả, tách chưa thuế / thuế, lần trả nốt khớp đúng tiền dòng, hàng về kho, quá hạn phải có người duyệt — cùng số với module pos của open-ketoan và luật hoàn hàng của open-pos.
 keywords: [trả hàng, hoàn tiền, hạn đổi trả, quà tặng, return, refund]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 09c5d0f037b6a7735b89664728d0248762fbb3b9
+commit: 8b5227e84e78327264ae8d596561fc5220005408
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -15,6 +15,8 @@ implementation: partial
 verification: none
 acceptance: not-recorded
 sharing: repo
+extends: [hoanganh8389/open-ketoan:sales.pos-line-money]
+contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc POS-TR); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
@@ -29,14 +31,42 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 
 | ID | Quy tắc | Nguồn |
 |---|---|---|
-| R01 | Tiền hoàn một dòng: lần chưa nốt = làm tròn (tiền dòng × SL trả ÷ SL bán); lần trả nốt nhận phần còn lại, nên tổng các lần hoàn bằng tiền dòng | `packages/retail-kernel/src/returns.ts#refundFor` |
-| R02 | Tách tiền hoàn: lần trả nốt lấy phần chưa thuế còn lại của dòng; lần khác chưa thuế = làm tròn (tiền hoàn ÷ (1 + thuế suất)); thuế = tiền hoàn − chưa thuế | `packages/retail-kernel/src/returns.ts#splitRefund` |
+| R01 | Tiền hoàn một dòng theo `hoanganh8389/open-ketoan:sales.pos-line-money` R03, không đổi (REUSE 0.1.1) | `packages/retail-kernel/src/returns.ts#refundFor` |
+| R02 | Tách chưa thuế / thuế của tiền hoàn theo `hoanganh8389/open-ketoan:sales.pos-line-money` R04, không đổi (REUSE 0.1.1) | `packages/retail-kernel/src/returns.ts#splitRefund` |
 | R03 | SL trả mỗi dòng > 0 và không vượt số còn trả được (đã bán − đã trả); thiếu lý do hoặc không chọn dòng ⇒ từ chối | `packages/retail-kernel/src/returns.ts#computeReturn` |
 | R04 | Hạn trả tính theo ngày lịch từ ngày bán (cài đặt, mặc định 3); quá hạn chỉ người có quyền duyệt lập được, kèm ghi chú duyệt, phiếu ghi người duyệt | `packages/retail-kernel/src/returns.ts#daysSince` · `packages/retail-kernel/src/returns.ts#returnDeadline` · `apps/api/src/actions/tra-hang.ts#returnCreateAction` |
 | R05 | Quà tay: còn giữ hàng mua thì giữ hết quà; trả hết hàng mua thì phải trả hết quà còn giữ | `packages/retail-kernel/src/returns.ts#requiredGiftReturns` |
 | R06 | Một phiếu trả ghi trong một giao dịch có khoá đơn gốc: hai phiếu trả cùng đơn ghi lần lượt; hàng về kho quầy nhận trả; đơn gốc thành trả một phần / đã trả; đơn huỷ không trả được | `apps/api/src/actions/tra-hang.ts#returnCreateAction` |
+| R07 | Đổi hàng là phiếu trả (không chi tiền) và đơn mới đối trừ phiếu trả trong một giao dịch, một bên lỗi thì không ghi gì; đối trừ đúng bằng tiền hàng trả, đối trừ + đã thu + còn nợ = tổng đơn mới; đơn mới không rẻ hơn hàng trả; khách của đơn mới là khách đơn gốc; không trả riêng bằng QR | `packages/retail-kernel/src/exchange.ts#settleExchange` · `apps/api/src/actions/doi-hang.ts#exchangeCreateAction` · `db/migrations/0211_kiot_doi_hang.sql` |
+| R08 | Tiền trả khách của phiếu trả có mã khoản hoàn duy nhất theo doanh nghiệp; phiếu trả của đổi hàng ghi hình thức DOI_TRU, không có mã và không vào két | `db/migrations/0211_kiot_doi_hang.sql` · `packages/retail-kernel/src/shift.ts#shiftNumbers` |
+
+## Lịch sử
+
+<!-- [2026-12-27 11:46 AM Johnny Chu - Chu Hoàng Anh] L2-DH — bỏ trùng luật tiền hoàn với sợi nguồn của open-ketoan -->
+- 2026-12-27: R01, R02 thôi chép lại câu luật, trỏ về sợi nguồn; mã và số tiền không đổi.
+- 2026-12-27: 0.2.0, thêm R07–R08 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@d49c93631e28b02179dcfc5dbef044dd0b0569a1; không tính là bằng chứng native (UIU-05b). Ghim lại `8b5227e84`.
+
+## Ghi công
+
+- gh:H-Joyy — làm ra R07–R08 trong hoanganh8389/open-ketoan@d49c93631e28b02179dcfc5dbef044dd0b0569a1
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `packages/retail-kernel/test/returns.test.ts` | dòng 100đ bán 3 (KCT): 33 · 33 · 34; KCT thì chưa thuế = tiền hoàn |
+| R02 | positive | `packages/retail-kernel/test/returns.test.ts` | trả 1 + 1 + 1 của dòng 108.000 (8%): tiền hoàn 36.000 mỗi lần, lần nốt nhận chưa thuế còn lại, cộng lại đúng dòng |
+| R03 | negative | `packages/retail-kernel/test/returns.test.ts` | trả vượt số còn trả được, dòng không có, SL 0 ⇒ RETURN_QTY |
+| R07 | positive | `apps/api/test/doi-hang.test.ts` | trả 1 hộp 324.000, lấy 2 gói 430.000, thu thêm 106.000: đúng số của Kế toán, két chỉ thêm 106.000 |
+| R07 | negative | `apps/api/test/doi-hang.test.ts` | một bên lỗi thì không ghi gì: đơn mới rẻ hơn, thu lệch phần chênh, chỉ trả QR, trả quá số còn lại, thiếu tồn |
+| R08 | positive | `apps/api/test/doi-hang.test.ts` | phiếu trả thường có mã khoản hoàn; phiếu của đổi hàng thì không; một phiếu trả chỉ đối trừ một đơn |
+| R08 | negative | `packages/retail-kernel/test/exchange.test.ts` | ca: phiếu trả của đổi hàng không phải tiền chi ra khỏi két |
 
 ## Nguồn
 
 - `packages/retail-kernel/src/returns.ts`
 - `apps/api/src/actions/tra-hang.ts`
+- `packages/retail-kernel/src/exchange.ts`
+- `apps/api/src/actions/doi-hang.ts`
+- `db/migrations/0211_kiot_doi_hang.sql`
+- `packages/retail-kernel/src/shift.ts`

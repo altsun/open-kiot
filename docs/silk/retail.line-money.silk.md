@@ -4,7 +4,7 @@ id: retail.line-money
 title: Tiền dòng bán lẻ và hoàn tiền từng phần
 intent: Giá niêm yết gồm VAT tách thành chưa thuế / thuế theo đồng cho từng dòng, tổng đơn cộng các dòng, hoàn từng phần làm tròn từng lần và lần trả nốt nhận phần còn lại để tổng hoàn bằng tiền dòng — cùng số với module pos của open-ketoan.
 keywords: [bán lẻ, POS, VAT, giá gồm thuế, làm tròn, hoàn tiền từng phần, retail money, partial refund]
-version: 0.2.0
+version: 0.2.1
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 1807e1d73c5f029bf145563e4efe89649f62580c
@@ -51,13 +51,9 @@ contributors: [gh:hoanganh8389]
 
 Chưa có phiếu. ADR-0011 Chấp nhận 01/12; Bổ sung 26/12 do chủ dự án duyệt (Q-R0-2, Q-R0-3). Kế toán trưởng chưa duyệt (CONFLICTS C-06).
 
-## Việc mở
+## Khác hệ cũ
 
-ADR-0011 mục 5: tiền thuế khi hoàn = thuế đã lưu × tỉ lệ; `retail-kernel` chưa có hàm tách thuế của tiền hoàn.
-
-## Mâu thuẫn chưa giải
-
-Không còn. Hai chỗ lệch với open-ketoan (hoàn từng phần 33 · 34 · 33, chưa thuế 1.005) đã sửa ở 0.2.0. Hệ cũ open-pos (làm tròn luỹ kế) khác có chủ đích: golden G-L03 `legacy_differs: true`.
+Hệ cũ open-pos (làm tròn luỹ kế) khác có chủ đích: golden G-L03 `legacy_differs: true`.
 
 ## Dùng lại
 
@@ -67,6 +63,7 @@ Máy bán open-kiot và module pos của open-ketoan nay ra cùng số tiền d�
 
 - 16/12/2026: 0.1.0, trích từ mã tại `790f56e`.
 - 16/12/2026: chủ dự án đồng ý công bố cả nội dung (tệp CONSENT.md cạnh sợi); quy tắc không đổi.
+- 27/12/2026: 0.2.1: bỏ mục "Việc mở" (tách thuế tiền hoàn đã có, theo `hoanganh8389/open-ketoan:sales.pos-line-money` R04, xem `retail.sale-return` R02) và mục "Mâu thuẫn chưa giải" vì không còn mâu thuẫn; câu quy tắc không đổi.
 - 26/12/2026: 0.2.0 (EVOLVE, biên nhận `R0-MONEY`): R01 tách thuế từ số chưa làm tròn, R03 luật A; chủ dự án duyệt Q-R0-2, Q-R0-3.
 
 ## Ghi công

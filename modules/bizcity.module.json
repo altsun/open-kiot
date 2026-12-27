@@ -36,6 +36,7 @@
     "kiot.return.prepare",
     "kiot.return.create",
     "kiot.return.list",
+    "kiot.exchange.create",
     "kiot.quy.so",
     "kiot.quy.ghi",
     "kiot.quy.xoa",
