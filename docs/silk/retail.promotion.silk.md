@@ -179,6 +179,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R26 | negative | `apps/web/e2e/ha-qua.e2e.ts` | giỏ lưu từ trước có quà đã hạ mà thiếu lý do: không mở thanh toán, nói cần sửa gì; ghi lý do rồi bán được |
 | R26 | detects | `packages/retail-kernel/test/promo-tang-thieu.test.ts` | vừa hạ tay vừa bị cắt: hết hạn mức thì không hỏi, thiếu tồn thì vẫn hỏi; số hạ tay không dưới mức cho thì không tính là hạ |
 | R26 | positive | `packages/retail-kernel/test/promo-tang-thieu.test.ts` | máy tự hạ vì hết hạn mức, tồn hay kho quà chung thì tự ghi lý do, không hỏi thu ngân |
+| R27 | positive | `packages/retail-kernel/test/promo-bang.test.ts` | nêu đúng lý do đầu tiên: lịch, sinh nhật, tổng đơn, dòng giảm tay, chưa đủ hàng |
+| R27 | negative | `packages/retail-kernel/test/promo-bang.test.ts` | chương trình đang áp được, của cửa hàng khác, kênh khác, đã tắt, hết hạn hoặc phải nhập mã thì không nêu |
+| R27 | positive | `apps/api/test/khuyen-mai-quan-ly.test.ts` | báo giá kèm giá trước và sau giảm, tồn quà, và lý do các chương trình không áp |
+| R27 | positive | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
+| R28 | negative | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
 
 ## Nguồn
 
