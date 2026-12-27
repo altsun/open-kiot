@@ -3,8 +3,9 @@
 // [2026-12-27 11:04 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — truy vấn chỉ đọc cho màn bán: tìm hàng ở quầy, danh sách đơn theo con trỏ, một đơn đầy đủ, quầy của người gọi.
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import { fromScaled, SCALE, toScaled } from '@open-kiot/retail-kernel';
+import { fromScaled, SCALE, toScaled, type UseBundle } from '@open-kiot/retail-kernel';
 import { giftTaxWarnings, hasZ, Z_COLS, zCodeOf } from './bill-z.js';
+import { viewBundles } from './khuyen-mai.js';
 import { assertCounterStaff, type Tx } from './nap.js';
 
 export const money = (v: string) => fromScaled(toScaled(v, SCALE.money), SCALE.money);
@@ -90,8 +91,8 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
      WHERE s.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef}`.execute(tx)).rows[0];
   if (!h) throw Errors.notFound(`đơn bán ${docRef}`);
   if (actor !== null) await assertCounterStaff(tx, tenantId, h.quay, actor); // null: khoá máy báo có, không đứng quầy
-  const lines = (await sql<Record<'line_key' | 'item_id' | 'sku' | 'name' | 'unit' | 'qty' | 'qty_base' | 'unit_price_gross' | 'discount_gross' | 'tax_code' | 'gross' | 'net' | 'tax', string> & { is_gift: boolean; send_tax: boolean; bill_z: boolean }>`
-    SELECT line_key, item_id, sku, name, unit, unit_qty::text AS qty, qty_base::text, unit_price_gross::text, discount_gross::text, tax_code, gross::text, net::text, tax::text, is_gift, ${Z_COLS}
+  const lines = (await sql<Record<'line_key' | 'item_id' | 'sku' | 'name' | 'unit' | 'unit_ratio' | 'qty' | 'qty_base' | 'unit_price_gross' | 'discount_gross' | 'tax_code' | 'gross' | 'net' | 'tax', string> & { is_gift: boolean; send_tax: boolean; bill_z: boolean }>`
+    SELECT line_key, item_id, sku, name, unit, unit_ratio::text, unit_qty::text AS qty, qty_base::text, unit_price_gross::text, discount_gross::text, tax_code, gross::text, net::text, tax::text, is_gift, ${Z_COLS}
       FROM kiot_sale_line l WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
   const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string }>`
     SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change
@@ -100,16 +101,17 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     SELECT source_line_key AS line_key, item_id, kho, qty_base::text FROM kiot_stock_move
      WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} ORDER BY id`.execute(tx)).rows;
   // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — chương trình khuyến mại đã dùng ở từng dòng
-  const promos = (await sql<{ line_key: string; program_id: string; code: string; name: string; via_coupon: boolean; discount: string; gift: boolean }>`
-    SELECT line_key, program_id, program_code AS code, program_name AS name, via_coupon, discount::text, gift_key <> '' AS gift FROM kiot_sale_khuyen_mai
+  const promos = (await sql<{ line_key: string; program_id: string; code: string; name: string; via_coupon: boolean; discount: string; gift: boolean; bundles: UseBundle[] }>`
+    SELECT line_key, program_id, program_code AS code, program_name AS name, via_coupon, discount::text, gift_key <> '' AS gift, bundles FROM kiot_sale_khuyen_mai
      WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY kiot_sale_khuyen_mai.id`.execute(tx)).rows;
   const change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), 0n);
   return {
     sale_id: docRef, sale_no: h.sale_no, business_date: h.business_date, quay: h.quay, version: h.version,
-    lines: lines.map((l) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
+    lines: lines.map(({ unit_ratio: _r, ...l }) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
       gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
     z_code: zCodeOf(h.sale_no, lines), gift_tax_warnings: giftTaxWarnings(lines),
-    promotions: promos.map((p) => ({ ...p, discount: money(p.discount) })), note: h.note, source_code: h.source_code, source_name: h.source_name,
+    promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
+    bundles: viewBundles(lines.map((l) => ({ lineKey: l.line_key, unitQty: l.qty, unitRatio: l.unit_ratio, unitPriceGross: l.unit_price_gross, total: l.gross })), promos.map((p) => ({ lineKey: p.line_key, programId: p.program_id, bundles: p.bundles }))), note: h.note, source_code: h.source_code, source_name: h.source_name,
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
     qr: h.qr_status === '' ? null : { amount: money(h.qr_total), status: h.qr_status, expires_at: h.qr_expires_at!.toISOString(), paid_at: h.qr_paid_at?.toISOString() ?? null, source: h.qr_source, payment_ref: h.qr_ref ?? '' },

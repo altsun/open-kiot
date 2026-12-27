@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-KE",
+  "ref": "L4-KE",
+  "target_branch": "main",
+  "base_sha": "4d9db1d634a46ef2969065c2ec466a774d63c3f6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "kệ kiểm kho sắp xếp",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:41:06.081Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "kệ kiểm kho sắp xếp",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:41:06.081Z"
+    },
+    {
+      "op": "library.search",
+      "query": "kệ kiểm kho sắp xếp",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:41:06.081Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.shelf-layout"
+    ]
+  }
+}

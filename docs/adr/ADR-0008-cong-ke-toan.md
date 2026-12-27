@@ -51,3 +51,13 @@
 - **Huỷ đơn chờ** (`actions/order-cancel.ts:41`, `ghi-so.ts:101-113`): chưa gửi thì dòng thành `cancelled` (`VOIDED_BEFORE_SEND`), không gọi mạng. Đã gửi thì thêm bước `cancel`: `POST /api/v1/documents/cancel`, gọi lại được. Kế toán tự động ghi sổ thì huỷ luôn; chờ duyệt thì `pending` + `CANCEL_PENDING` tới khi người ở Kế toán duyệt huỷ. Kế toán nói không có chứng từ ba lần liền thì coi là đã huỷ (`LEDGER_MISSING`). Kỳ đã khoá hoặc thiếu quyền huỷ thì `rejected_blocked` + `CANCEL_…`, chờ người.
 - **Báo huỷ không xét trạng thái cắt chuyển:** nó chỉ rút chứng từ do chính Kiot gửi, không ghi thêm gì. Giữ lại thì sổ còn doanh thu của một đơn không có thật.
 - **Khác module `pos`:** `pos` gửi phiếu thu trước rồi mới chuyển đơn sang hoàn tất, sổ hỏng thì quầy không xác nhận được. Kiot xác nhận xong mới xếp hàng, quầy không chờ Kế toán.
+
+## Bổ sung (P4-3, P4-4)
+
+<!-- [2026-12-27 01:43 PM Johnny Chu - Chu Hoàng Anh] P4-3, P4-4 — nối cửa hàng, hàng đợi, tự kiểm, đối soát ngày -->
+
+- **Nối:** `PUT /api/v1/kiot/ke-toan/ket-noi` hỏi `/tenant` của Kế toán trước, đúng đơn vị mới lưu. Không action nào trả khoá API ra. Đổi địa chỉ thì phải nhập lại khoá (không gửi khoá cũ tới máy chủ khác). Đã gửi chứng từ thì không đổi sang đơn vị khác.
+- **Gửi lại:** nội dung dựng lại giống bản đã gửi thì gửi đúng bản đó; khác thì thành **phiên bản mới**, bản cũ là `cancelled` + `SUPERSEDED`. Đơn đã huỷ thì chỉ báo huỷ lại hoặc tra lại, không bao giờ gửi đơn.
+- **Màn:** "Gửi Kế toán" và "Kết nối Kế toán" vẽ từ khung nhìn chỉ đọc `kiot_accounting_queue`, `kiot_accounting_connection` (0232, RLS theo người gọi); đơn đã huỷ mà Kế toán chưa xác nhận hiện "Đang huỷ ở Kế toán", không hiện "Đã ghi sổ". Nối lần đầu làm qua API: form của lõi chưa có ô bí mật.
+- **Tự kiểm** (`pnpm kiot:selfcheck [mã cửa hàng]`, hoặc `POST …/tu-kiem`): đơn vị, giờ hai máy, quyền đọc, chi nhánh của quầy, thử 5 đơn gần nhất, tuổi hàng đợi, sự kiện kẹt. Có mục hỏng thì lệnh thoát mã 1.
+- **Đối soát ngày** (`GET …/doi-soat?date=`): so từng chứng từ theo `docKey`, tiền tính bằng số nguyên; phiếu thu QR đếm riêng, đơn huỷ không tính vào doanh số.

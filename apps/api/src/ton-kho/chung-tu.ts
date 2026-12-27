@@ -14,7 +14,7 @@ const TIEN = (s: string) => fromScaled(toScaled(s, SCALE.money), SCALE.money), S
 interface Dau { code: string; type_label: string; ngay: Date; note: string; total: string; ma: string; ten: string; dt: string }
 interface Dong { sku: string; name: string; unit: string; qty: string; price: string }
 
-/** Đầu chứng từ theo bốn loại phiếu có ghi kho; kiểm kê chỉ có chuyển động nên đọc từ sổ. */
+/** Đầu chứng từ theo năm loại phiếu có ghi kho; kiểm kê chỉ có chuyển động nên đọc từ sổ. */
 async function dau(tx: Tx, t: string, ref: string): Promise<Dau | undefined> {
   const { rows } = await sql<Dau>`
     SELECT sale_no AS code, 'Đơn bán' AS type_label, created_at AS ngay, void_reason AS note, total::text, partner_code AS ma, partner_name AS ten, partner_phone AS dt
@@ -22,6 +22,7 @@ async function dau(tx: Tx, t: string, ref: string): Promise<Dau | undefined> {
     UNION ALL SELECT r.return_no, 'Phiếu trả hàng', r.created_at, concat_ws(' · ', nullif(r.reason, ''), nullif(r.note, '')), r.total::text, s.partner_code, s.partner_name, s.partner_phone
       FROM kiot_return r JOIN kiot_sale s ON s.tenant_id = r.tenant_id AND s.id = r.sale_id WHERE r.tenant_id = ${t}::bigint AND r.doc_ref = ${ref}
     UNION ALL SELECT transfer_no, 'Phiếu chuyển kho', created_at, note, '0', '', '', '' FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND transfer_ref = ${ref}
+    UNION ALL SELECT issue_no, 'Phiếu xuất điều chỉnh', created_at, concat_ws(' · ', reason_label, nullif(note, '')), '0', '', '', '' FROM kiot_xuat_dc WHERE tenant_id = ${t}::bigint AND issue_ref = ${ref}
     UNION ALL SELECT '', 'Kiểm kê', min(created_at), '', '0', '', '', '' FROM kiot_stock_move
       WHERE tenant_id = ${t}::bigint AND source_doc_ref = ${ref} AND reason IN ('opening', 'adjust') HAVING count(*) > 0`.execute(tx);
   return rows[0];
@@ -36,6 +37,8 @@ async function dong(tx: Tx, t: string, ref: string, khos: readonly string[]): Pr
         JOIN kiot_sale_line g ON g.tenant_id = r.tenant_id AND g.sale_id = r.sale_id AND g.line_key = l.line_key WHERE r.tenant_id = ${t}::bigint AND r.doc_ref = ${ref}
       UNION ALL SELECT d.pos, d.sku, d.name, d.unit, d.qty_base::text, '0'
         FROM kiot_chuyen_kho c JOIN kiot_chuyen_kho_dong d ON d.tenant_id = c.tenant_id AND d.transfer_id = c.id WHERE c.tenant_id = ${t}::bigint AND c.transfer_ref = ${ref}
+      UNION ALL SELECT d.pos, d.sku, d.name, d.unit, d.unit_qty::text, '0'
+        FROM kiot_xuat_dc c JOIN kiot_xuat_dc_dong d ON d.tenant_id = c.tenant_id AND d.issue_id = c.id WHERE c.tenant_id = ${t}::bigint AND c.issue_ref = ${ref}
       UNION ALL SELECT m.id, i.code, i.name, i.uom, m.qty_base::text, '0'
         FROM kiot_stock_move m JOIN cc_items i ON i.tenant_id = m.tenant_id AND i.id = m.item_id
        WHERE m.tenant_id = ${t}::bigint AND m.source_doc_ref = ${ref} AND m.reason IN ('opening', 'adjust') AND m.kho = ANY(${khos}::text[])) x ORDER BY id`.execute(tx);

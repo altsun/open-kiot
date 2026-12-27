@@ -31,6 +31,7 @@ async function voided(): Promise<string> {
   expect(await seen(ref)).toEqual(['posted', 'posted']);
   await A.voidSale(ref);
   await pump(A.tenant); await skipWait(A.tenant);
+  expect(await seen(ref)).toEqual(['posted', 'pending']); // sổ còn ghi, nhưng trên đơn không hiện như đơn đã ghi sổ bình thường
   return ref;
 }
 
@@ -79,9 +80,10 @@ describe('P4-2B báo huỷ mất trả lời (đầu Kế toán giả)', () => {
     // đúng dạng bản cũ để lại: Kế toán đã huỷ, Kiot còn posted kèm lỗi mạng
     fake.docs.get(ref)!.status = 'cancelled';
     await q(`UPDATE kiot_accounting_delivery SET attempts = 2, code = 'NETWORK' WHERE tenant_id = $1 AND doc_ref = $2`, [A.tenant, ref]);
+    await q(`UPDATE kiot_sale SET accounting_status = 'posted' WHERE tenant_id = $1 AND doc_ref = $2`, [A.tenant, ref]);
     const fix = await readFile(new URL('../../../db/migrations/0231_kiot_huy_chua_ro.sql', import.meta.url), 'utf8');
     for (let i = 0; i < 2; i++) await q(fix);
-    expect([await seen(ref), await seen(fresh), await seen(good)]).toEqual([['unknown_timeout', 'unknown_timeout'], ['posted', 'posted'], ['posted', 'posted']]);
+    expect([await seen(ref), await seen(fresh), await seen(good)]).toEqual([['unknown_timeout', 'unknown_timeout'], ['posted', 'pending'], ['posted', 'posted']]);
     await round(2);
     expect([await seen(ref), await seen(fresh)]).toEqual([['cancelled', 'cancelled'], ['cancelled', 'cancelled']]);
   });
