@@ -1,0 +1,80 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer app
+// [2026-12-27 11:04 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — bốn action ĐỌC của màn bán (hợp đồng v0): kiot.sale.search-items, kiot.sale.list, kiot.sale.get, kiot.counter.mine.
+//   Cùng cửa với báo giá: quyền, đơn vị (RLS), chi nhánh của quầy (branchOf), người đứng quầy. Tiền và số lượng là chuỗi thập phân.
+import { z } from 'zod';
+import { defineAction } from '@bizcity/platform/core/actions';
+import { Errors } from '@bizcity/platform/core/errors';
+import { unitPriceOf } from '@open-kiot/retail-kernel';
+import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
+import { counterForRead, countersOf, findItems, listSales, money, qty, readSale, saleBranch } from '../ban-hang/doc.js';
+import { confirmOut } from './ban-hang.js';
+
+const QUAY = z.string().regex(/^[A-Z0-9_.-]{1,20}$/);
+const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày dạng YYYY-MM-DD');
+const limit = (def: number, max: number) => z.coerce.number().int().min(1).max(max).default(def);
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+
+export const saleSearchItemsAction = defineAction({
+  id: 'kiot.sale.search-items', title: 'Tìm hàng để bán tại quầy',
+  permission: 'kiot:ban-hang-lap', effect: 'read', idempotency: 'natural',
+  input: z.object({ quay: QUAY, q: z.string().trim().max(100).default(''), limit: limit(20, 50) }),
+  output: z.object({ items: z.array(z.object({
+    item_id: z.string(), sku: z.string(), barcodes: z.array(z.string()), name: z.string(), tax_code: z.string().nullable(), qty_available: z.string(), exact: z.boolean(),
+    units: z.array(z.object({ unit: z.string(), ratio: z.string(), price_gross: z.string().nullable() })),
+  })) }),
+  expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang/hang' }, mcp: true, ai: 'read' },
+  branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
+  async handler(ctx, input) {
+    const tx = ctx.data.tx as unknown as Tx;
+    const quay = await loadQuay(tx, ctx.tenant.id, input.quay);
+    await assertCounterStaff(tx, ctx.tenant.id, quay.code, ctx.actor.id);
+    const hits = await findItems(tx, ctx.tenant.id, quay.kho, input.q, input.limit);
+    const items = await loadItemHeads(tx, ctx.tenant.id, hits.map((h) => h.id), quay.kho);
+    return { items: hits.flatMap((h) => {
+      const i = items.get(h.id);
+      return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact,
+        units: i.units.map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit) })) }] : [];
+    }) };
+  },
+});
+
+export const saleListAction = defineAction({
+  id: 'kiot.sale.list', title: 'Danh sách đơn bán của quầy',
+  permission: 'kiot:ban-hang-xem', effect: 'read', idempotency: 'natural',
+  input: z.object({ quay: QUAY, from: DAY.optional(), to: DAY.optional(), q: z.string().trim().max(100).default(''), limit: limit(50, 200),
+    cursor: z.string().regex(/^\d{1,18}$/, 'Con trỏ không hợp lệ').optional() }),
+  output: z.object({ items: z.array(z.object({ sale_id: z.string(), sale_no: z.string(), business_date: z.string(), quay: z.string(), partner_name: z.string(),
+    total: z.string(), payment_status: z.string(), accounting_status: z.string() })), next_cursor: z.string().nullable() }),
+  expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang' }, mcp: true, ai: 'read' },
+  branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
+  async handler(ctx, input) {
+    const tx = ctx.data.tx as unknown as Tx;
+    const to = input.to ?? today(), from = input.from ?? to; // không nói ngày ⇒ hôm nay
+    if (from > to) throw Errors.validation('Ngày bắt đầu sau ngày kết thúc', { code: 'RANGE_INVALID' });
+    const quay = await counterForRead(tx, ctx.tenant.id, input.quay, ctx.actor.id);
+    const rows = await listSales(tx, ctx.tenant.id, quay.id, { from, to, q: input.q, cursor: input.cursor, limit: input.limit });
+    const page = rows.slice(0, input.limit);
+    return { items: page.map(({ id: _id, ...r }) => ({ ...r, quay: quay.code, total: money(r.total) })),
+      next_cursor: rows.length > input.limit ? page[page.length - 1]!.id : null };
+  },
+});
+
+export const saleGetAction = defineAction({
+  id: 'kiot.sale.get', title: 'Xem một đơn bán',
+  permission: 'kiot:ban-hang-xem', effect: 'read', idempotency: 'natural',
+  input: z.object({ sale_id: z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/) }),
+  output: confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), created_by: z.string(), created_at: z.string(),
+    moves: z.array(z.object({ line_key: z.string(), item_id: z.string(), kho: z.string(), qty_base: z.string() })) }),
+  expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang/:sale_id' }, mcp: true, ai: 'read' },
+  branchOf: (ctx, input) => saleBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.sale_id),
+  handler: (ctx, input) => readSale(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.sale_id, ctx.actor.id),
+});
+
+export const counterMineAction = defineAction({
+  id: 'kiot.counter.mine', title: 'Quầy tôi được đứng',
+  permission: 'kiot:ban-hang-xem', effect: 'read', idempotency: 'natural',
+  input: z.object({}), output: z.object({ items: z.array(z.object({ code: z.string(), name: z.string(), kho: z.string() })) }),
+  expose: { http: { method: 'GET', path: '/api/v1/kiot/quay-cua-toi' }, mcp: true, ai: 'read' },
+  handler: async (ctx) => ({ items: await countersOf(ctx.data.tx as unknown as Tx, ctx.tenant.id, ctx.actor.id, ctx.branchScope) }),
+});

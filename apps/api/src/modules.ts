@@ -16,6 +16,8 @@ import { Gia, HangBan, ManGia, ManHangBan } from '@open-kiot/module-ban-hang'; /
 import { registerPriceValidators } from './ban-hang/kiem-gia.js';
 import { systemInfoAction } from './actions/system-info.js';
 // [2026-12-15 01:55 PM Johnny Chu - Chu Hoàng Anh] P3-1 — action bán: báo giá + xác nhận đơn
+// [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — action đọc cho màn bán
+import { counterMineAction, saleGetAction, saleListAction, saleSearchItemsAction } from './actions/ban-hang-doc.js';
 import { saleConfirmAction, saleQuoteAction } from './actions/ban-hang.js';
 // [2026-12-15 02:13 PM Johnny Chu - Chu Hoàng Anh] P3-1c — nhập tồn đầu kỳ / kiểm kê
 import { stockCountAction } from './actions/ton-kho.js';
@@ -44,7 +46,7 @@ export const KiotModule = {
     screens: [ManQuay, ManQuayNguoi, ManHangBan, ManGia],
     settings: KIOT_SETTINGS,
     permissions: KIOT_PERMISSIONS.map((p) => p.key),
-    actions: [systemInfoAction, saleQuoteAction, saleConfirmAction, stockCountAction, stockPolicyGetAction, stockPolicySetAction, cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, returnPrepareAction, returnCreateAction, returnListAction, ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions)] as Parameters<typeof defineModule>[0]['actions'],
+    actions: [systemInfoAction, saleQuoteAction, saleConfirmAction, saleSearchItemsAction, saleListAction, saleGetAction, counterMineAction, stockCountAction, stockPolicyGetAction, stockPolicySetAction, cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, returnPrepareAction, returnCreateAction, returnListAction, ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions)] as Parameters<typeof defineModule>[0]['actions'],
   }),
   dir: MODULES_DIR,
   required: true, // module gốc của app: không tắt ở cửa hàng, không gỡ khỏi bản cài

@@ -37,6 +37,9 @@ export interface SaleHeader {
   partnerCode: string; partnerName: string; actor: string;
 }
 
+// [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — mã khoản thu: suy từ ULID của đơn + thứ tự khoản thu, không đổi khi chứng từ lên phiên bản (migration 0209 điền dòng cũ cùng công thức)
+export const collectionIds = (docRef: string, count: number): string[] => Array.from({ length: count }, (_, i) => `kiot:${docRef.split(':')[1]}:${i + 1}`);
+
 /** Ghi đầu đơn + dòng + thanh toán + chuyển động kho. Trả id đơn trong CSDL. */
 export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlement, payments: readonly PaymentInput[]): Promise<string> {
   const t = h.tenantId;
@@ -56,9 +59,10 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
       VALUES (${t}::bigint, ${l.itemId}, ${h.quay.kho}, -(${l.qtyBase}::numeric), 'sale', ${h.docRef}, ${l.lineKey}, ${h.actor})`.execute(tx);
   }
-  for (const p of payments) {
-    await sql`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, tendered, reference)
-      VALUES (${t}::bigint, ${saleId}::bigint, ${p.method}, ${p.amount}::numeric, ${p.tendered ?? null}::numeric, ${p.reference ?? ''})`.execute(tx);
+  const ids = collectionIds(h.docRef, payments.length);
+  for (const [i, p] of payments.entries()) {
+    await sql`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, tendered, reference, collection_id)
+      VALUES (${t}::bigint, ${saleId}::bigint, ${p.method}, ${p.amount}::numeric, ${p.tendered ?? null}::numeric, ${p.reference ?? ''}, ${ids[i]})`.execute(tx);
   }
   return saleId;
 }

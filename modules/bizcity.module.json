@@ -3,11 +3,11 @@
   "id": "open-kiot.kiot",
   "key": "kiot",
   "kind": "module",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "label": "Bán lẻ (Kiot)",
   "description": "Miền bán lẻ của Open Kiot: quầy bán, đơn bán kiot.sale và thông tin hệ thống. Gồm mọi thư mục trong modules/.",
   "owners": ["@hoanganh8389"],
   "standard": "^1.0",
   "requires": { "capabilities": [] },
-  "actions": ["kiot.system.info", "kiot.sale.quote", "kiot.sale.confirm", "kiot.stock.count", "kiot.stock-policy.get", "kiot.stock-policy.set", "kiot.cutover.get", "kiot.cutover.set", "kiot.lien-thong.get", "kiot.lien-thong.set", "kiot.lien-thong.cap-quyen", "kiot.lien-thong.quyen-cua", "kiot.ca.current", "kiot.ca.open", "kiot.ca.close", "kiot.ca.rule.get", "kiot.ca.rule.set", "kiot.return.prepare", "kiot.return.create", "kiot.return.list"]
+  "actions": ["kiot.system.info", "kiot.sale.quote", "kiot.sale.confirm", "kiot.sale.search-items", "kiot.sale.list", "kiot.sale.get", "kiot.counter.mine", "kiot.stock.count", "kiot.stock-policy.get", "kiot.stock-policy.set", "kiot.cutover.get", "kiot.cutover.set", "kiot.lien-thong.get", "kiot.lien-thong.set", "kiot.lien-thong.cap-quyen", "kiot.lien-thong.quyen-cua", "kiot.ca.current", "kiot.ca.open", "kiot.ca.close", "kiot.ca.rule.get", "kiot.ca.rule.set", "kiot.return.prepare", "kiot.return.create", "kiot.return.list"]
 }
