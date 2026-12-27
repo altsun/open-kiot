@@ -1,0 +1,22 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 04:01 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — chữ của ghi chú tổng, nguồn bán, khối tổng tiền, tiếng Việt (gộp vào vùng kiot-sale; tiếng Anh ở extras-en.ts phải đủ khoá).
+export const extrasVi = {
+  source: 'Nguồn bán',
+  note_total: 'Ghi chú tổng',
+  note_big: 'Ghi chú tổng (mở rộng)',
+  note_ph: 'Ghi chú hoá đơn…',
+  note_expand: 'Mở rộng',
+  note_expand_title: 'Mở rộng để nhập ghi chú dài',
+  note_desc: 'Ghi chú của hoá đơn, in trên bill và gửi kèm đơn.',
+  note_count: '{n}/{max} ký tự',
+  note_done: 'Xong',
+  sum_goods: 'Tiền hàng',
+  sum_discount: 'Chiết khấu',
+  sum_tax: 'Trong đó thuế',
+  sum_fold: 'Thu gọn',
+  sum_unfold: 'Xem đủ',
+  sum_items: '{n} mã hàng',
+  repriced: 'Đã cập nhật giá mới cho {n} mã trong giỏ: {skus}',
+  focus_on: 'Toàn cảnh', focus_off: 'Thoát toàn cảnh', focus_hint: 'Toàn cảnh: thu gọn phần đầu và giữ khu vực thanh toán',
+} as const;

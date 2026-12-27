@@ -7,7 +7,8 @@ import type { Tx } from '../ban-hang/nap.js';
 import { enqueue } from './hang-doi.js';
 import { withdraw } from './huy.js';
 import { onStockTransfer } from './chuyen-kho.js';
-import { enqueueVersion, saleChanged } from './ban-ke-tiep.js';
+import { contentChanged, enqueueVersion } from './ban-ke-tiep.js';
+import { receiptChanged } from './doi-hinh-thuc.js';
 import { shopConnection } from './ket-noi.js';
 import { RECEIPT_PREFIX } from './nap-chung-tu.js';
 
@@ -39,6 +40,19 @@ async function onTransfer(tx: Tx, t: string, d: { doc_ref: string; version: numb
     ledger: f === 'post' ? 'post' : 'hold', ...(f === 'post' ? {} : { code: f === 'hold' ? 'ORIGINAL_ON_HOLD' : 'ORIGINAL_NOT_IN_LEDGER' }) });
 }
 
+// [2026-12-27 04:07 PM Johnny Chu - Chu Hoàng Anh] P4-3TN — phiếu thu nợ (thu-no.ts) trừ vào từng đơn, nên chỉ đi sau khi mọi đơn đó đã ở Kế toán. Không đơn nào ở Kế toán ⇒ giữ (khoản nợ không nằm trong sổ đó).
+//   Có đơn có đơn không ⇒ chặn chờ người: gửi cả phiếu thì phần của đơn vắng mặt trừ nhầm vào công nợ khác của khách.
+interface DebtCollected { doc_ref: string; receipt_no: string; version: number; business_date: string; ledger?: string; allocations: { sale_id: string }[] }
+async function onDebtCollected(tx: Tx, t: string, d: DebtCollected): Promise<void> {
+  const sales = d.allocations.map((a) => a.sale_id), at = [];
+  for (const ref of sales) at.push(await followed(tx, t, ref));
+  const posted = at.filter((x) => x === 'post').length;
+  await enqueue(tx, t, { docRef: d.doc_ref, docNo: d.receipt_no, docType: 'customer_payment', version: 1, sourceVersion: d.version, businessDate: d.business_date, dependsOn: sales,
+    ...(d.ledger !== 'post' ? { ledger: 'hold', code: 'CUTOVER_NO_POST' }
+      : posted === 0 ? { ledger: 'hold', code: at.includes('hold') ? 'ORIGINAL_ON_HOLD' : 'ORIGINAL_NOT_IN_LEDGER' }
+        : posted < at.length ? { ledger: 'post', blocked: true, code: 'DEBT_SALE_NOT_IN_LEDGER' } : { ledger: 'post' }) });
+}
+
 async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<void> {
   const tx = ctx.tx as unknown as Tx;
   if (e.type === 'kiot.sale.voided') { // không cần đang nối: đơn có thể đã gửi từ trước lúc ngắt
@@ -47,12 +61,22 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
     return;
   }
   // [2026-12-27 02:58 PM Johnny Chu - Chu Hoàng Anh] P4-3Z — dòng chuyển sang bill Z sau khi bán: Kế toán phải nhận bản kế tiếp có mã dòng đó
-  if (e.type === 'kiot.sale.line-moved-to-z') { await saleChanged(tx, ctx.tenantId, (e.data as { doc_ref: string }).doc_ref); return; }
+  if (e.type === 'kiot.sale.line-moved-to-z') { await contentChanged(tx, ctx.tenantId, (e.data as { doc_ref: string }).doc_ref); return; }
+  // [2026-12-27 04:24 PM Johnny Chu - Chu Hoàng Anh] P4-3HT — sửa hình thức của khoản đã thu; không cần đang nối, như dòng bill Z ở trên
+  if (e.type === 'kiot.debt.payment-method-changed') return receiptChanged(tx, ctx.tenantId, (e.data as { doc_ref: string }).doc_ref);
+  if (e.type === 'kiot.sale.payment-method-changed') {
+    const c = e.data as { doc_ref: string; origin_id: string };
+    const qr = (await sql`SELECT 1 FROM kiot_sale WHERE tenant_id = ${ctx.tenantId}::bigint AND doc_ref = ${c.doc_ref} AND qr_collection_id = ${c.origin_id} AND qr_total > 0`.execute(tx)).rows.length > 0; // phần QR về sau là phiếu thu riêng
+    if (qr) return receiptChanged(tx, ctx.tenantId, c.doc_ref.replace('kiot.sale:', RECEIPT_PREFIX));
+    await contentChanged(tx, ctx.tenantId, c.doc_ref);
+    return;
+  }
   const connected = Boolean((await shopConnection(tx, ctx.tenantId))?.enabled);
   if (e.type.startsWith('kiot.transfer.')) return onStockTransfer(tx, ctx.tenantId, e as never, connected);
   if (!connected) return; // cửa hàng chạy một mình: đơn giữ not_configured
   const d = e.data as { doc_ref: string; version: number; business_date: string; ledger?: string; sale_doc_ref?: string };
   if (e.type === 'kiot.sale.transfer-received') return onTransfer(tx, ctx.tenantId, e.data as never);
+  if (e.type === 'kiot.debt.collected') return onDebtCollected(tx, ctx.tenantId, e.data as never);
   if (e.type === 'kiot.cash-transfer.sent') { // [2026-12-27 03:10 PM Johnny Chu - Chu Hoàng Anh] P4-3CT — phiếu chuyển tiền: mỗi lần sửa là một phiên bản
     const p = e.data as { transfer_ref: string; transfer_no: string; version: number; transfer_date: string; ledger?: string };
     await enqueueVersion(tx, ctx.tenantId, { docRef: p.transfer_ref, docNo: p.transfer_no, docType: 'cash_transfer', sourceVersion: p.version, businessDate: p.transfer_date,
@@ -76,6 +100,6 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
   await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale', ledger: 'post', dependsOn: ret ? [ret] : [], ...(orphan ? { blocked: true, code: 'OFFSET_NOT_IN_LEDGER' } : {}) });
 }
 
-const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created', 'kiot.cash-transfer.sent',
+const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created', 'kiot.cash-transfer.sent', 'kiot.debt.collected', 'kiot.sale.payment-method-changed', 'kiot.debt.payment-method-changed',
   'kiot.transfer.shipped', 'kiot.transfer.received', 'kiot.transfer.unreceived', 'kiot.transfer.settled', 'kiot.transfer.rejected', 'kiot.transfer.cancelled'], handle: onDocument });
 export const registerAccountingEvents = (): void => registerSubscribers([accountingQueue]);

@@ -20,6 +20,12 @@ import { fundVi } from '../src/i18n/fund-vi';
 import { fundEn } from '../src/i18n/fund-en';
 import { transferVi } from '../src/i18n/transfer-vi';
 import { transferEn } from '../src/i18n/transfer-en';
+import { stockMoveVi } from '../src/i18n/stock-move-vi';
+import { stockMoveEn } from '../src/i18n/stock-move-en';
+import { extrasVi } from '../src/i18n/extras-vi';
+import { extrasEn } from '../src/i18n/extras-en';
+import { billZVi } from '../src/i18n/billz-vi';
+import { billZEn } from '../src/i18n/billz-en';
 import { shiftVi } from '../src/i18n/shift-vi';
 import { promoVi } from '../src/i18n/promo-vi';
 import { ordersEn } from '../src/i18n/orders-en';
@@ -29,8 +35,8 @@ import { minus, quickCash, readMoney, readQty, showMoney, sum } from '../src/mod
 import { commandOf } from '../src/model/sale/shortcut';
 import { balanceOf, cashParts, initialSplit, remaining, setAmount, splitIssue, splitParts, toggleRow, type SplitRow } from '../src/model/sale/split';
 
-const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi };
-const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn };
+const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockMoveVi, ...extrasVi, ...billZVi };
+const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockMoveEn, ...extrasEn, ...billZEn };
 const vi = { locale: 'vi' };
 const VND = '430000';
 

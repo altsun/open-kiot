@@ -5,8 +5,8 @@ import { useMemo, useState } from 'react';
 import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
 import { ordersApi, type OrderDetail, type OrderPage, type OrderState } from '../../model/orders/api';
-import { buildBill, type BillModel } from '../../model/print/bill';
-import { orderOf } from '../../model/route';
+import { buildBills, type BillModel } from '../../model/print/bill';
+import { collectOf, orderOf } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
 import { cashierOf } from '../print/useBill';
 import { printBill } from '../print/print-bill';
@@ -26,10 +26,14 @@ export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
   const openId = orderOf(hash);
   const detail = useLoaded<OrderDetail>(openId ? JSON.stringify([openId, turn]) : null, () => api.detail(openId!));
   const order = detail.got && 'data' in detail.got ? detail.got.data : null;
-  const bill = useMemo<BillModel | null>(() => (order ? buildBill(order, {
+  const bill = useMemo<BillModel[] | null>(() => (order ? buildBills(order, {
     store: who?.tenantName ?? '', counter: counter.counters?.find((c) => c.code === order.quay)?.name ?? order.quay, cashier: cashierOf(order, who),
   }) : null), [order, who, counter.counters]);
+  const [collecting, setCollecting] = useState(() => collectOf(hash));
   return {
+    call, scope: `${who?.tenantId}:${who?.userId}`, canSell: Boolean(who?.permissions?.includes('kiot:ban-hang-lap')), collecting, setCollecting,
+    /** Đọc lại đơn đang mở và danh sách sau khi ghi. */
+    reread: () => { setCollecting(false); setTurn((n) => n + 1); },
     api, state, setState, qrOpen, openQr: () => setQrOpen(order),
     canCancel: Boolean(who?.permissions?.includes('kiot:don-huy')),
     /** Rời hộp chuyển khoản: đọc lại đơn và danh sách. */

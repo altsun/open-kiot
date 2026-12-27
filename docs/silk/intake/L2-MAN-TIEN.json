@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-MAN-TIEN",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "aca8341f078683fbd052cd26fc158f757245c714",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn thu nợ và sửa hình thức thu tiền",
+      "status": "OK",
+      "ids": [
+        "retail.sell-on-credit",
+        "retail.checkout-attempt"
+      ],
+      "result_digest": "sha256:3d60c8e1407dc802a03ef9b7bd94947e78f9f494e83c160d412d01e148f84602",
+      "at": "2026-12-27T09:18:06.054Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn thu nợ và sửa hình thức thu tiền",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:18:06.054Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn thu nợ và sửa hình thức thu tiền",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:18:06.054Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "retail.sell-on-credit",
+      "retail.shift-cash"
+    ]
+  }
+}

@@ -73,6 +73,8 @@ export async function resend(tx: Tx, tenantId: string, docRef: string): Promise<
     await sql`UPDATE kiot_accounting_delivery SET next_at = now(), updated_at = now() WHERE id = ${d.id}::bigint`.execute(tx);
     return say('queued');
   }
+  const leaving = (await sql`SELECT 1 FROM kiot_accounting_delivery WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef} AND version < ${d.version} AND cancel_requested_at IS NOT NULL AND status <> 'cancelled' LIMIT 1`.execute(tx)).rows.length;
+  if (leaving && d.sent_count === 0) return say('refused', 'PRIOR_CANCEL_PENDING', 'Bản trước đang báo huỷ ở Kế toán, chờ huỷ xong rồi gửi lại');
   const lost = (await sql<{ ref: string }>`SELECT need.ref FROM unnest(${d.depends_on}::text[]) AS need(ref)
     WHERE NOT EXISTS (SELECT 1 FROM kiot_accounting_delivery x WHERE x.tenant_id = ${tenantId}::bigint AND x.doc_ref = need.ref AND x.ledger = 'post')`.execute(tx)).rows;
   if (lost.length) return say('refused', 'DEPENDS_ON_MISSING', `Chứng từ liên quan ${lost[0]!.ref} không nằm ở Kế toán — nhập tay ở Kế toán`);

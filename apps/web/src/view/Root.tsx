@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW gốc sau đăng nhập: #/ban-hang ⇒ màn bán, còn lại ⇒ khung quản trị. Bọc I18nProvider của lõi một lần cho cả hai.
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ComponentType } from 'react';
 import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
-import { isCustomersHash, isFundHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isTransferHash } from '../model/route';
+import { isCustomersHash, isFundHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
 import { App } from './App';
 import { CustomersPage } from './customers/CustomersPage';
 import { FundPage } from './fund/FundPage';
@@ -14,6 +14,23 @@ import { OrdersPage } from './orders/OrdersPage';
 import { ReturnsPage } from './returns/ReturnsPage';
 import { SalePage } from './sale/SalePage';
 import { ShiftPage } from './shift/ShiftPage';
+import { isStockHash } from '../model/stock/route';
+import { StockPage } from './stock/StockPage';
+import { StockTransferPage } from './stock/StockTransferPage';
+
+export interface ScreenProps { call: KeyedCall; identity?: Identity; hash: string; onSignedOut?: () => void }
+/** Mỗi màn quầy một dòng; thêm màn thì thêm dòng ở đây, ở route.ts và ở MENU của CounterFrame. */
+const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<ScreenProps>])[] = [
+  [isSaleHash, SalePage],
+  [isOrdersHash, OrdersPage],
+  [isCustomersHash, CustomersPage],
+  [isReturnsHash, ReturnsPage],
+  [isFundHash, FundPage],
+  [isTransferHash, TransferPage],
+  [isStockHash, StockPage],
+  [isStockMoveHash, StockTransferPage],
+  [isShiftHash, ShiftPage],
+];
 
 export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identity?: Identity; onSignedOut?: () => void }) {
   const [hash, setHash] = useState(() => location.hash);
@@ -22,16 +39,10 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
+  const Screen = SCREENS.find(([is]) => is(hash))?.[1];
   return (
     <I18nProvider call={call}>
-      {isSaleHash(hash) ? <SalePage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
-        : isOrdersHash(hash) ? <OrdersPage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
-        : isCustomersHash(hash) ? <CustomersPage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
-        : isReturnsHash(hash) ? <ReturnsPage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
-        : isFundHash(hash) ? <FundPage call={call} identity={identity} onSignedOut={onSignedOut} />
-        : isTransferHash(hash) ? <TransferPage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
-        : isShiftHash(hash) ? <ShiftPage call={call} identity={identity} onSignedOut={onSignedOut} />
-        : <App call={call} onSignedOut={onSignedOut} />}
+      {Screen ? <Screen call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} /> : <App call={call} onSignedOut={onSignedOut} />}
     </I18nProvider>
   );
 }

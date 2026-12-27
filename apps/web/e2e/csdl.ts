@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] P3-2 — CSDL riêng cho E2E: cùng máy chủ với TEST_DATABASE_URL, tên kiot_test_e2e; từ chối mọi tên không có "test".
+// [2026-12-27 04:49 PM Johnny Chu - Chu Hoàng Anh] KHOA-CSDL — bỏ cổng mặc định: thiếu TEST_DATABASE_URL thì dừng.
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { testDbUrl } from '../../../tests/csdl-test';
 
 const pg = createRequire(path.resolve('apps/api/package.json'))('pg') as { Client: new (o: { connectionString: string }) => { connect(): Promise<void>; end(): Promise<void>; query(t: string, v?: unknown[]): Promise<{ rows: Record<string, unknown>[] }> } };
-const base = process.env.TEST_DATABASE_URL ?? 'postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test';
+const base = testDbUrl();
 export const E2E_URL = base.replace(/\/[^/?]+(\?|$)/, '/kiot_test_e2e$1');
-for (const u of [base, E2E_URL]) if (!/test/.test(new URL(u).pathname)) throw new Error(`Từ chối chạy E2E trên CSDL không phải test: ${new URL(u).pathname}`);
 
 export async function query(text: string, v: unknown[] = [], url = E2E_URL): Promise<Record<string, unknown>[]> {
   const c = new pg.Client({ connectionString: url });

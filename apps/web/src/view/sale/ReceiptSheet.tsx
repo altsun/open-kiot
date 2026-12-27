@@ -40,7 +40,9 @@ export function ReceiptSheet({ s, receipt: r, sends, onNext, t, f }: ReceiptProp
         {tendered ? row(t('tendered'), showMoney(tendered, f)) : null}
         {sign(r.debt) > 0 ? row(t('o_debt'), showMoney(r.debt, f), 'receipt-debt', true) : null}
         {tendered && sign(r.debt) === 0 ? row(t('change'), showMoney(r.change, f), 'receipt-change', true) : null}
-        {bill ? <BillPreview bill={bill} /> : <small role="status">{t('bill_wait')}</small>}
+        {r.z_code ? row(t('bz_title'), t('bz_lines', { code: r.z_code, n: r.lines.filter((l) => l.bill_z).length })) : null}
+        {r.gift_tax_warnings?.length ? <p role="alert" className="ks-problem">{t('bz_gift_tax', { items: r.gift_tax_warnings.map((g) => `${g.sku} (${g.name})`).join(', ') })}</p> : null}
+        {bill ? bill.map((b) => <BillPreview key={b.title} bill={b} />) : <small role="status">{t('bill_wait')}</small>}
         {sends > 1 ? <small>{t('done_resent', { n: sends })}</small> : null}
       </div>
     </Sheet>

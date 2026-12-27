@@ -5,7 +5,7 @@ import { expect, type APIRequestContext, type Locator, type Page, type Request }
 import { query } from './csdl';
 
 export const MAT_KHAU = 'Mat-khau-e2e-123!';
-export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN', 'KMGIAM', 'KMQUA', 'KMMA', 'KMDOI', 'KMENTER', 'TRAHANG', 'TRAMAT', 'TRACHAM', 'TRADS', 'TRAKH', 'TRAQUA', 'DOICAO', 'DOITHAP', 'DOINO', 'QUYA', 'QUYB', 'CTA', 'KETOAN'] as const;
+export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN', 'KMGIAM', 'KMQUA', 'KMMA', 'KMDOI', 'KMENTER', 'TRAHANG', 'TRAMAT', 'TRACHAM', 'TRADS', 'TRAKH', 'TRAQUA', 'DOICAO', 'DOITHAP', 'DOINO', 'QUYA', 'QUYB', 'CTA', 'CKA', 'CKB', 'KHOA', 'KHOB', 'KETOAN', 'GHICHU', 'NGUON', 'DONGHO', 'TONGHOP', 'CAPGIA', 'NHACTT', 'DONGHD', 'MATGIA', 'GUILAI', 'KHACHDUA', 'CHIALAI', 'QRNGOAI', 'TOANCANH', 'BILLZ', 'QUATHUE', 'BILLBO', 'THUNO', 'SUAHT'] as const;
 export const KHACH = { code: 'KH-HOA', name: 'Chị Hoa', phone: '0900000111' } as const;
 export const HANG = {
   sua: { sku: 'SUA900', name: 'Sữa bột 900g', unit: 'Lon', barcode: '8930000000017', tax: 'R08', price: '430000', stock: '500' },
@@ -88,11 +88,11 @@ export async function spyPrint(p: Page) {
   });
   return printed;
 }
-/** Gọi API thật bằng tài khoản quản lý, để dựng dữ liệu nhanh. */
+/** Gọi API thật, mặc định bằng tài khoản quản lý, để dựng dữ liệu nhanh. */
 let n = 0;
 const luot = Date.now().toString(36); // tiến trình chạy lại sau một ca hỏng thì khoá không trùng lượt trước
-export async function client(request: APIRequestContext) {
-  const login = await request.post('/api/v1/auth/login', { data: { email: 'quan-ly@vi-du.test', password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
+export async function client(request: APIRequestContext, email = 'quan-ly@vi-du.test') {
+  const login = await request.post('/api/v1/auth/login', { data: { email, password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
   const token = (await login.json()).data.accessToken as string;
   return async (path: string, data: object) => {
     const r = await request.post(path, { data, headers: { authorization: `Bearer ${token}`, 'idempotency-key': `e2e-ds-${luot}-${++n}` } });
