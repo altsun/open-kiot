@@ -59,6 +59,7 @@ function Form({ api, quay, state, turn, onDone, t, f }: P & { api: QrSetupApi; q
       <div className="qc-state" data-status={c?.status ?? 'none'} data-testid="qc-state">
         {missing.length ? <><b>{t('qc_still')}</b><span className="ks-chips">{missing.map((k) => <Badge key={k} tone="warning">{t(`qc_need.${k}`)}</Badge>)}</span></>
           : <><b>{t(`qc_shop.${c!.status}`)}</b><span>{t('qc_by', { who: c!.submitter_name || c!.submitted_by_name, when: dateTime(c!.submitted_at, f) })}</span></>}
+        {!missing.length && !(c!.status === 'approved' && c!.bank_bin && c!.account_number) ? <p>{t('qc_no_account')}</p> : null}
         {c?.admin_note ? <p>{t('qc_admin_note')}: {c.admin_note}</p> : null}
       </div>
       <div className="ks-two">{image('qr_image', !!c?.has_qr)}{image('bill_image', !!c?.has_bill)}</div>
