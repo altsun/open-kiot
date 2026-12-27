@@ -7,7 +7,7 @@ keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, t�
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f5c0aecf2f1a86741445559fdaab292697edfcb5
+commit: 4f6804cc0cd7a13265b8c8f13c2872c6bf0ece73
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -82,6 +82,9 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R08 | positive | `apps/api/test/ke-toan-doi-chung-pos.test.ts` | thu tiền mà không lên hoá đơn: cả thuế vào doanh thu, thuế 0; mã dòng vào zLines; tổng tiền không đổi |
 | R08 | positive | `apps/api/test/ke-toan-khong-hoa-don.test.ts` | bán có tiền mã không gửi thuế rồi trả: doanh thu gồm cả thuế, thuế 0 ở cả hai chứng từ; khai lại mã sau đó không đổi đơn cũ |
 | R08 | negative | `apps/api/test/ke-toan-doi-chung-pos.test.ts` | dòng lên hoá đơn: không có zLines, thuế giữ nguyên |
+| R09 | positive | `apps/api/test/ke-toan-z-sau-gui.test.ts` | đơn đã vào sổ: bản kế tiếp cùng docKey thêm mã dòng, tiền và dòng không đổi; giao lặp không sinh bản nữa; chuyển tiếp dòng khác thì thêm một bản |
+| R09 | negative | `apps/api/test/ke-toan-z-sau-gui.test.ts` | bản cũ đang trên đường gửi thì trả lời của nó không chốt đè bản mới; Kế toán giữ bản mới |
+| R09 | negative | `apps/api/test/ke-toan-z-sau-gui.test.ts` | worker mới nhận việc, chưa gửi: thu lại việc, bản đầu tiên đã đúng nên không có bản thừa |
 
 ## Nguồn
 
