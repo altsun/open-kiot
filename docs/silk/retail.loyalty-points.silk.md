@@ -1,0 +1,53 @@
+---
+silk: bizcity_silk_thread@1
+id: retail.loyalty-points
+title: Điểm thành viên: tích, hạng, hết hạn, hoàn khi trả hàng
+intent: Khách có mã mua hàng thì được tích điểm theo chương trình và hạng; điểm có hạn dùng theo từng lần tích, trả hàng thì hoàn lại đúng phần, mỗi đơn không tích hai lần.
+keywords: [điểm thành viên, tích điểm, hạng khách, loyalty, points, tier, hết hạn điểm, hoàn điểm]
+version: 0.1.0
+language: vi
+repo: hoanganh8389/open-kiot
+commit: e3a5db7fd2934144e0f8e77d8597b40aa6dc92ee
+updated: 2026-12-27
+origin: retrospective
+spec: proposed
+implementation: partial
+verification: none
+acceptance: not-recorded
+sharing: repo
+contributors: [gh:H-Joyy]
+---
+
+<!-- sinh bằng silk.mjs new (việc L2-DIEM); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+# Silk — Điểm thành viên: tích, hạng, hết hạn, hoàn khi trả hàng
+
+## Ý định
+
+Khách có mã mua hàng thì được tích điểm theo chương trình và hạng; điểm có hạn dùng theo từng lần tích, trả hàng thì hoàn lại đúng phần, mỗi đơn không tích hai lần.
+
+## Quy tắc hiện hành
+
+| ID | Quy tắc | Nguồn |
+|---|---|---|
+| R01 | Hạng tính theo tổng điểm đã tích (đã trừ phần hoàn khi trả hàng), không theo số dư; tính trước đơn đang bán | `packages/retail-kernel/src/points.ts#tierOf` |
+| R02 | Điểm của mỗi chương trình: nhân hệ số hạng, làm tròn xuống số nguyên, kẹp mức tối đa, rồi mới cộng; tính trên tổng đơn sau giảm giá, dòng quà không tính | `packages/retail-kernel/src/points.ts#earnPoints` · `apps/api/src/diem/so-diem.ts#earnForSale` |
+| R03 | Mỗi đơn hoàn tất tích đúng một lần; đơn chờ tiền chuyển khoản chỉ tích khi tiền về, đơn huỷ không tích, khách lẻ không tích | `apps/api/src/diem/so-diem.ts#earnForSale` · `apps/api/src/actions/cho-tien.ts` |
+| R04 | Sổ điểm chỉ thêm, số dư là tổng các dòng; mỗi lần tích là một lô có hạn, lô quá hạn không dùng được nữa và sinh một dòng hết hạn đúng phần còn lại | `packages/retail-kernel/src/point-ledger.ts#expiredPointLots` · `db/migrations/0223_kiot_diem.sql` |
+| R05 | Trả hàng hoàn điểm theo tiền trả cộng dồn, trả hết thì hoàn đủ; khách đã tiêu bớt thì trừ hết phần còn, số dư không âm và ghi rõ phần thiếu | `packages/retail-kernel/src/point-ledger.ts#reversePoints` · `apps/api/src/diem/so-diem.ts#reverseForReturn` |
+
+## Ghi công
+
+- gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+
+## Lịch sử
+
+- 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
+
+## Nguồn
+
+- `packages/retail-kernel/src/points.ts`
+- `apps/api/src/diem/so-diem.ts`
+- `apps/api/src/actions/cho-tien.ts`
+- `packages/retail-kernel/src/point-ledger.ts`
+- `db/migrations/0223_kiot_diem.sql`
