@@ -3,6 +3,7 @@
   "runner": "vitest",
   "roots": ["apps", "packages"],
   "suffix": [".test.ts"],
+  "exclude": [{ "file": "apps/api/tich-hop/ke-toan-that.test.ts", "reason": "cần Open Kế toán thật dựng riêng (KETOAN_THAT_URL, KETOAN_THAT_KEY); chạy bằng apps/api/tich-hop/vitest.config.ts, biên nhận riêng" }],
   "batchSize": 40,
   "warmup": false,
   "database": { "env": "TEST_DATABASE_URL", "prefix": "kiot_test" }
