@@ -59,8 +59,8 @@ export async function chenPhieu(v: Viec, h: { ref: string; no: string; date: str
 }
 async function chenDong(v: Viec, id: string, lines: readonly Dong[]) {
   for (const [pos, l] of lines.entries()) {
-    await sql`INSERT INTO kiot_chuyen_kho_dong (tenant_id, transfer_id, line_key, pos, item_id, sku, name, unit, qty_base, note)
-      VALUES (${v.t}::bigint, ${id}::bigint, ${l.line_key}, ${pos}, ${l.item_id}, ${l.sku}, ${l.name}, ${l.unit}, ${l.qty_base}::numeric, ${l.note})`.execute(v.tx);
+    await sql`INSERT INTO kiot_chuyen_kho_dong (tenant_id, transfer_id, line_key, pos, item_id, sku, name, unit, qty_base, note, lot_no, exp_date)
+      VALUES (${v.t}::bigint, ${id}::bigint, ${l.line_key}, ${pos}, ${l.item_id}, ${l.sku}, ${l.name}, ${l.unit}, ${l.qty_base}::numeric, ${l.note}, ${l.lot_no ?? ''}, ${l.exp_date ?? null}::date)`.execute(v.tx);
   }
 }
 export async function suaNhap(v: Viec, p: Phieu, h: { from: Dau; to: Dau; note: string }, lines: readonly Dong[]) {
