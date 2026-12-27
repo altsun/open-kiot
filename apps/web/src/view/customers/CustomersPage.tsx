@@ -15,6 +15,7 @@ import { collectHash, orderHash, returnHash, sellToHash } from '../../model/rout
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
+import { CustomerSheet } from './CustomerSheet';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 
 type P = { x: Customers; t: ShellT; f: Fmt };
@@ -85,7 +86,9 @@ function History({ x, t, f }: P) {
   return (
     <section className="ks-history" aria-label={t('c_history', { name: c.name })}>
       <header><h2 className="ks-h1">{t('c_history', { name: c.name })}</h2><span>{[c.phone, c.tax_code, c.address].filter(Boolean).join(' · ')}</span>
+        {x.canEdit && canSell ? <Btn title={t('cb_edit_hint')} onClick={() => x.setEditing(c)}>{t('cb_edit')}</Btn> : null}
         {c.phone ? <Btn tone="primary" title={t('next_sale_hint')} onClick={() => { location.hash = sellToHash(c.code); }}>{t('next_sale')}</Btn> : null}</header>
+      {x.editing ? <CustomerSheet api={x.api} ask={{ edit: x.editing }} canEdit onDone={() => { x.setEditing(null); x.refresh(); }} onClose={() => x.setEditing(null)} t={t} f={f} /> : null}
       <dl className="ks-stats">{stat('c-orders', t('shift_orders'), String(total))}{stat('c-spent', t('c_spent'), showMoney(sum_total, f))}</dl>
       {items.length === 0 ? <State kind="empty" title={t('c_no_order')} /> : <DataGrid rows={items} columns={columns} rowKey={(r) => r.sale_id} storageKey="kiot.khach-don" format={f} onRowClick={(r) => { location.hash = orderHash(r.sale_id); }} />}
       {pages > 1 ? <div className="ks-chips"><Btn size="sm" disabled={x.page <= 1} onClick={() => x.toPage(x.page - 1)}>{t('c_newer')}</Btn><span>{t('c_page', { n: x.page, of: pages })}</span><Btn size="sm" disabled={x.page >= pages} onClick={() => x.toPage(x.page + 1)}>{t('c_older')}</Btn></div> : null}

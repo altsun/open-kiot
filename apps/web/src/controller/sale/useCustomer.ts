@@ -47,7 +47,7 @@ export function useCustomer(api: CustomersApi, cart: CartHandle, lost: (name: st
     try {
       const r = await api.check(phone, name);
       const at = tabById(cart.current(), to.id);
-      if (!at || isLocked(at) || !cart.apply((s) => setCustomer(s, cartCustomerOf(r.customer), to.id))) lost(r.customer.name, to.no);
+      if (!at || isLocked(at) || !cart.apply((s) => setCustomer(s, cartCustomerOf({ ...r.customer, isNew: r.status === 'new' }), to.id))) lost(r.customer.name, to.no);
       else if (here()) { reset(); if (r.status === 'exists') setExisted(r.customer); }
     } catch (e) { if (here()) setError(e); else lost(name, to.no); } finally { setChecking(false); }
   };

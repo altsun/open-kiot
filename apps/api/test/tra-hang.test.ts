@@ -94,6 +94,8 @@ describe('POS-TR trả hàng tại quầy', () => {
     expect(d).toMatchObject({ total: '108000', before_tax: '100000', tax: '8000', late: false, sale_status: 'partially_returned', refund_method: 'TM' });
     expect(Number(await stockOf())).toBe(before + 1);
     expect((await ret(K.lapA, { sale_no: saleNo, lines: [{ line_key: '1', qty: '1' }] }, `tr-${RUN}-mot`)).json().data.return_no).toBe(d.return_no);
+    const id = (await pgq('SELECT doc_ref FROM kiot_sale WHERE tenant_id = $1 AND sale_no = $2', [A, saleNo]))[0]!.doc_ref; // xem đơn thấy đúng số đã hoàn, gửi lại không cộng thêm
+    expect((await req('GET', `/api/v1/kiot/ban-hang/${id}`, K.lapA)).json().data.returned_total).toBe('108000');
     expect(Number(await stockOf())).toBe(before + 1);
   });
 

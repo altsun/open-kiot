@@ -2,9 +2,9 @@
 // @bizcity-layer app
 // [2026-12-27 01:09 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — nạp chương trình khuyến mại đang bật cho một lần báo giá / chốt đơn, kèm số lượt đã dùng của mã giảm giá.
 import { sql } from 'kysely';
-import { remainingOf, type PromoKind, type PromoProgram, type Remaining } from '@open-kiot/retail-kernel';
+import { remainingOf, type CustomerField, type PromoKind, type PromoProgram, type Remaining } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
-import { itemsOf, toKernelRule, type OptionsIn, type RuleIn } from './luat.js';
+import { itemsOf, lotItems, toKernelRule, type OptionsIn, type RuleIn } from './luat.js';
 
 export interface ProgramRow {
   id: string; code: string; name: string; kind: PromoKind; active: boolean; auto_apply: boolean; priority: number; start_at: Date | null; end_at: Date | null;
@@ -18,7 +18,7 @@ export function toKernel(r: ProgramRow, skuOf: (itemId: string) => string): Prom
     id: r.id, code: r.code, name: r.name, kind: r.kind, active: r.active, autoApply: r.auto_apply, priority: r.priority, startAt: r.start_at?.getTime() ?? null, endAt: r.end_at?.getTime() ?? null,
     branches: r.chi_nhanh, allowStack: r.allow_stack,
     schedule: { weekdays: o.weekdays ?? [], timeStart: o.time_start ?? '', timeEnd: o.time_end ?? '' },
-    conditions: { minOrderTotal: o.min_order_total ?? '0', orderTypes: o.order_types ?? [], ...(o.birthday ? { birthday: o.birthday } : {}) },
+    conditions: { minOrderTotal: o.min_order_total ?? '0', orderTypes: o.order_types ?? [], channels: o.channels ?? [], channelKinds: o.channel_kinds ?? [], ...(o.birthday ? { birthday: o.birthday } : {}) },
     scopeSkus: (o.scope_items ?? []).map(skuOf), ...(o.gift_pool ? { giftPool: o.gift_pool } : {}), ...(o.legal_cap_pct === undefined ? {} : { legalCapPct: o.legal_cap_pct }),
     rules: r.rules.map((x) => toKernelRule(x, skuOf)),
   };
@@ -27,6 +27,10 @@ export function toKernel(r: ProgramRow, skuOf: (itemId: string) => string): Prom
 export interface LoadedPrograms {
   /** Có chương trình theo ngày sinh: cần đọc hồ sơ khách. */
   needsBirthday: boolean;
+  /** Mặt hàng cần biết lô dự kiến xuất, theo giỏ. */
+  lotItems: (cart: readonly string[]) => string[];
+  /** Trường khách bắt buộc theo chương trình. */
+  required: Map<string, readonly CustomerField[]>;
   /** Phần còn lại của hạn mức số lượng, chỉ có chương trình khai hạn mức. */
   remaining: Map<string, Remaining>;
   programs: (skuOf: (itemId: string) => string) => PromoProgram[];
@@ -69,6 +73,8 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: s
   const byId = new Map(rows.map((r) => [r.id, r]));
   return {
     needsBirthday: rows.some((r) => r.options.birthday !== undefined),
+    lotItems: (cart) => { const l = rows.map((r) => lotItems(r.rules)); return [...new Set(l.some((x) => x.all) ? cart : l.flatMap((x) => x.items))]; },
+    required: new Map(rows.map((r) => [r.id, r.options.require_customer ?? []])),
     remaining: await remainingAt(tx, tenantId, branch, rows),
     programs: (skuOf) => rows.map((r) => toKernel(r, skuOf)),
     extraItems: [...new Set(rows.flatMap((r) => { const i = itemsOf(r.rules); return [...i.gifts, ...i.bundles]; }))],

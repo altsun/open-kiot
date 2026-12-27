@@ -6,7 +6,9 @@ import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { date } from '@bizcity/web-shell/format';
 import { DateInput, FilterKitStyles } from '@bizcity/web-shell/filter-kit';
 import { Btn, Confirm, State } from '@bizcity/web-shell/ui-kit';
-import { useFund, useSend, type FundView } from '../../controller/fund/useFund';
+import { useFund, type FundView } from '../../controller/fund/useFund';
+import { useSend } from '../../controller/useSend';
+import { sendNote } from '../send-note';
 import { useSaleT } from '../../i18n/sale';
 import type { Fund, FundEntry } from '../../model/fund/api';
 import { QUICK, quickRange } from '../../model/fund/rules';
@@ -113,7 +115,6 @@ function Book({ s, t, f }: Omit<P, 'v'>) {
 
 function Entries({ v, s, canWrite, t, f }: P & { canWrite: boolean }) {
   const [asking, setAsking] = useState<FundEntry | null>(null);
-  const del = useSend(() => { setAsking(null); v.refresh(); });
   const list = (rows: FundEntry[]) => (
     <ul className="ks-list">{rows.map((e) => (
       <li key={e.entry_ref}>
@@ -125,12 +126,17 @@ function Entries({ v, s, canWrite, t, f }: P & { canWrite: boolean }) {
   );
   return (
     <Section title={t('fund_history')} hint={t('fund_history_hint')}>
-      {del.error ? <p className="ks-warn" role="alert">{cashierError(del.error, [], t, f).title}</p> : null}
       {s.entries.length > 0 ? list(s.entries) : <p className="ks-none">{t(s.entries_before.length > 0 ? 'fund_history_none' : 'fund_history_empty')}</p>}
       {s.entries_before.length > 0 ? <div data-testid="fund-before"><small>{t('fund_history_before', { amount: showMoney(s.opening_balance, f) })}</small>{list(s.entries_before)}</div> : null}
-      {asking ? <Confirm open title={t('fund_del_title', { code: asking.entry_code })} consequence={t('fund_del_text')} confirmLabel={t('fund_del_yes')} busy={del.busy} onCancel={() => setAsking(null)} onConfirm={() => void del.send((key) => v.api.remove(asking.entry_ref, `${key}:${asking.entry_ref.slice(-26)}`))} /> : null}
+      {asking ? <DropEntry key={asking.entry_ref} v={v} e={asking} onEnd={() => { setAsking(null); v.refresh(); }} t={t} f={f} /> : null}
     </Section>
   );
+}
+
+/** Xoá một khoản: mất trả lời thì hỏi lại đúng lệnh cũ, đóng hộp thì đọc lại sổ. */
+function DropEntry({ v, e, onEnd, t, f }: Omit<P, 's'> & { e: FundEntry; onEnd: () => void }) {
+  const x = useSend(`${v.scope}:quy-xoa:${e.entry_ref}`, (_: null, key) => v.api.remove(e.entry_ref, key), onEnd);
+  return <Confirm open title={t('fund_del_title', { code: e.entry_code })} consequence={sendNote(x, t, f) ?? t('fund_del_text')} confirmLabel={t(x.held ? 'send_again' : 'fund_del_yes')} busy={x.busy || !x.ready} onCancel={onEnd} onConfirm={() => void x.submit(null)} />;
 }
 
 function Vouchers({ s, t, f }: Omit<P, 'v'>) {

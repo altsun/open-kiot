@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-MAN-DN",
+  "ref": "L4-MAN-DN",
+  "target_branch": "main",
+  "base_sha": "9f4ad7e730dfe25d82bdbfedfdbd8a90ff54cd83",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "form lập đề nghị điều chuyển chọn lô nhập Excel",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:26:09.729Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "form lập đề nghị điều chuyển chọn lô nhập Excel",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:26:09.729Z"
+    },
+    {
+      "op": "library.search",
+      "query": "form lập đề nghị điều chuyển chọn lô nhập Excel",
+      "status": "LIBRARY_ONLY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "result_digest": "sha256:5ecc1e6ce64abf9cdf948df9dd9bbfad52c2614d9db14bf037ee3b4b27957d22",
+      "at": "2026-12-27T11:26:09.729Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-transfer"
+    ]
+  }
+}
