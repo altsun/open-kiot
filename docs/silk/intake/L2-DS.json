@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-DS",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "526bf39f451ce9968619d2226a7d0fc6a672089a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "danh sách đơn của quầy theo chi nhánh, người đứng quầy, phân trang con trỏ",
+      "status": "OK",
+      "ids": [
+        "retail.counter-scope"
+      ],
+      "result_digest": "sha256:7a176f34aefed7e686eb2cb74eb0287cb64ad15ba94b9944b270a071ba21ee32",
+      "at": "2026-12-27T05:17:09.441Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "danh sách đơn của quầy theo chi nhánh, người đứng quầy, phân trang con trỏ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:17:09.441Z"
+    },
+    {
+      "op": "library.search",
+      "query": "danh sách đơn của quầy theo chi nhánh, người đứng quầy, phân trang con trỏ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:17:09.441Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "retail.counter-scope"
+    ]
+  }
+}
