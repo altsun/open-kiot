@@ -21,6 +21,8 @@ import { useSearch } from './useSearch';
 /** Vì sao nút Thanh toán đang tắt. */
 export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | null;
 
+/** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
+export type QrNotice = { kind: 'open' | 'cancelled'; no: string; refund: string };
 export type ManualAsk = { kind: 'gift' } | { kind: 'discount'; key: string; d: ManualDiscount };
 
 export function useSale(call: KeyedCall, known?: Identity) {
@@ -36,6 +38,8 @@ export function useSale(call: KeyedCall, known?: Identity) {
   const [rule, setRule] = useState<SaleRule | null>(null);
   /** Hộp giảm tay (chờ lý do) hoặc quà tay đang mở. */
   const [manual, setManual] = useState<ManualAsk | null>(null);
+  /** Câu báo sau khi rời hộp chuyển khoản; mất khi thêm hàng cho đơn kế. */
+  const [notice, setNotice] = useState<QrNotice | null>(null);
   const enforceStock = useRef(true); // chưa đọc được chính sách ⇒ chặn như OpenPOS
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -61,7 +65,7 @@ export function useSale(call: KeyedCall, known?: Identity) {
     const s = current();
     const no = isLocked(activeTab(s)) ? { code: 'locked' as const } : addBlock(s, it, enforceStock.current);
     setNotAdded(no);
-    if (!no) { clearFailure(); apply((c, e) => addItem(c, it, e)); }
+    if (!no) { clearFailure(); setNotice(null); apply((c, e) => addItem(c, it, e)); }
   }, [apply, current, clearFailure]);
   const search = useSearch(api, quay, onPick);
   // Không thấy mã ⇒ chữ vẫn nằm trong ô và được bôi đen: gõ hoặc quét tiếp là thay luôn (useProductSearch.ts của OpenPOS)
@@ -87,6 +91,13 @@ export function useSale(call: KeyedCall, known?: Identity) {
     if (tab.payMethod) return payWith(tab.payMethod);
     setPayMissing((n) => n + 1);
   };
+  // QR: không có hộp nhập, có báo giá đúng giỏ này thì lập đơn chờ ngay (SaleScreen.tsx:238 của OpenPOS)
+  const { pay: send } = checkout;
+  useEffect(() => {
+    if (dialog !== 'QR' || quote.status === 'loading') return;
+    setDialog(null);
+    if (quote.status === 'ok') { const { total } = quote.quote.totals; send([{ method: 'QR', amount: total }], total); }
+  }, [dialog, quote, send]);
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
 
   const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -118,6 +129,8 @@ export function useSale(call: KeyedCall, known?: Identity) {
     findItems: (q: string) => api.search(quay ?? '', q.trim(), 20),
     addGift: (it: FoundItem, g: { unit: string; qty: string; reason: string }) => { apply((c, e) => addGift(c, it, g, e)); setManual(null); },
     closeManual: useCallback(() => setManual(null), []),
+    notice,
+    leaveQr: (n: QrNotice) => { setNotice(n); checkout.nextReceipt(); },
     closePay: useCallback(() => setDialog(null), []),
   };
 }

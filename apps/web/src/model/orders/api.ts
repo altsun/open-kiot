@@ -4,21 +4,29 @@
 import type { KeyedCall } from '../http';
 import type { Receipt } from '../sale/api';
 
-export interface OrderRow { sale_id: string; sale_no: string; business_date: string; quay: string; partner_name: string; total: string; payment_status: string; accounting_status: string }
-export interface OrderDetail extends Receipt { partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_at: string }
+export interface OrderRow { sale_id: string; sale_no: string; business_date: string; quay: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
+  partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; /** Phần QR chưa về. */ qr_waiting: string; items: string; created_at: string; created_by_name: string }
+/** Bộ lọc trạng thái của máy chủ; bỏ trống = mọi đơn. */
+export type OrderState = 'completed' | 'awaiting_payment' | 'cancelled';
+export const ORDER_STATES: readonly OrderState[] = ['completed', 'awaiting_payment', 'cancelled'];
+export const stateOf = (o: { sale_status: string }): OrderState => (o.sale_status === 'awaiting_payment' ? 'awaiting_payment' : o.sale_status === 'voided' ? 'cancelled' : 'completed')
+export interface OrderDetail extends Receipt { partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_by_name: string; created_at: string; void_reason: string }
+/** Đơn vừa huỷ; refund_due = phần đã thu bằng hình thức khác, phải trả lại khách. */
+export type Cancelled = OrderDetail & { refund_due?: string }
 export interface OrderPage { rows: OrderRow[]; truncated: boolean }
 
 const READ = { timeoutMs: 10_000 };
+const WRITE_MS = 20_000;
 /** Lấy hết đơn trong khoảng ngày rồi lọc ngay trên máy, tối đa 25 trang × 200 (open-pos@104b3075:react/src/api/hooks/backoffice.ts useAllOrders). */
 export const PAGE = 200;
 export const MAX_PAGES = 25;
 
 export const ordersApi = (call: KeyedCall) => ({
-  async list(quay: string, from: string, to: string, stopped: () => boolean = () => false): Promise<OrderPage> {
+  async list(quay: string, from: string, to: string, status: OrderState | '' = '', stopped: () => boolean = () => false): Promise<OrderPage> {
     const rows: OrderRow[] = [];
     let cursor: string | null = null;
     for (let n = 0; n < MAX_PAGES && !stopped(); n++) {
-      const r = (await call('kiot.sale.list', { quay, from, to, limit: PAGE, ...(cursor ? { cursor } : {}) }, READ)) as { items: OrderRow[]; next_cursor: string | null };
+      const r = (await call('kiot.sale.list', { quay, from, to, limit: PAGE, ...(status ? { status } : {}), ...(cursor ? { cursor } : {}) }, READ)) as { items: OrderRow[]; next_cursor: string | null };
       rows.push(...r.items);
       cursor = r.next_cursor;
       if (!cursor) break;
@@ -26,5 +34,8 @@ export const ordersApi = (call: KeyedCall) => ({
     return { rows, truncated: cursor !== null };
   },
   detail: (saleId: string): Promise<OrderDetail> => call('kiot.sale.get', { sale_id: saleId }, READ),
+  qrConfirm: (saleId: string, amount: string, note: string, key: string): Promise<OrderDetail> => call('kiot.sale.qr-confirm', { sale_id: saleId, amount, ...(note ? { note } : {}) }, { key, timeoutMs: WRITE_MS }),
+  qrRenew: (saleId: string, key: string): Promise<OrderDetail> => call('kiot.sale.qr-renew', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),
+  cancel: (saleId: string, key: string): Promise<Cancelled> => call('kiot.sale.cancel', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),
 });
 export type OrdersApi = ReturnType<typeof ordersApi>;

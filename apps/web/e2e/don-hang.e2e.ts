@@ -75,12 +75,13 @@ test('đơn hàng: danh sách đúng quầy có dòng cộng, mở đơn, tải 
   await expect(page.getByText('Không có đơn nào trong khoảng lọc.')).toBeVisible();
 });
 
-test('người khác in lại: không ghi tên thu ngân thay người bán; đơn không có thì báo không tìm thấy', async ({ page }) => {
+test('người khác mở đơn: thu ngân là người đã bán, không phải người đang xem; đơn không có thì báo không tìm thấy', async ({ page }) => {
   await signIn(page, 'minh@vi-du.test');
   await expect(page.getByRole('combobox', { name: 'Quầy', exact: true })).toBeVisible();
   const [sale] = await query(`SELECT s.doc_ref FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = 'DON' ORDER BY s.id LIMIT 1`);
   await page.goto(`/#/don-hang/${encodeURIComponent(String(sale!.doc_ref))}`);
   await expect(page.getByTestId('order-detail')).toBeVisible();
+  await expect(page.getByTestId('order-detail')).toContainText('Lan');
   await expect(page.getByTestId('order-detail')).not.toContainText('Minh');
   await page.goto('/#/don-hang/kiot.sale:00000000000000000000000000');
   await expect(dialog(page)).toContainText('Không tìm thấy đơn này');

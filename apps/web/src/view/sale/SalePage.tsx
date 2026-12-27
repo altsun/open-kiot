@@ -6,7 +6,10 @@ import { useSale } from '../../controller/sale/useSale';
 import { useSaleT } from '../../i18n/sale';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
+import { showMoney, sign } from '../../model/sale/money';
+import { isWaiting } from '../../model/sale/qr';
 import { balanceOf } from '../../model/sale/split';
+import { QrSheet } from '../orders/QrSheet';
 import { CashSheet } from './CashSheet';
 import { CounterFrame, type CounterPageProps } from './CounterFrame';
 import { LinesTable } from './LinesTable';
@@ -37,6 +40,9 @@ function Body({ s, t, f }: { s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f
   const asked = manual?.kind === 'discount' ? s.tab.lines.find((l) => l.key === manual.key) : undefined;
   const failure = s.checkout.failure?.tabId === s.tab.id ? cashierError(s.checkout.failure.error, s.tab.lines, t, f) : null;
   const quoteError = s.quote.status === 'error' ? cashierError(s.quote.error, s.tab.lines, t, f) : null;
+  const done = s.checkout.receipt;
+  const waiting = done && isWaiting(done.receipt) ? done.receipt : null;
+  const { notice } = s;
   return (
     <>
       <SaleToolbar s={s} t={t} f={f} />
@@ -44,16 +50,21 @@ function Body({ s, t, f }: { s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f
       <div className="ks-body">
         <section className="ks-left">
           {s.cart.saved ? null : <p className="ks-warn" role="alert">{t('not_saved')}</p>}
+          {notice ? <p className="ks-warn" role="status">{t(notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f) })}</p> : null}
           <LinesTable s={s} bad={(failure ?? quoteError)?.lineKeys ?? []} t={t} f={f} />
           <CustomerBlock s={s} t={t} f={f} />
         </section>
         <PayPanel s={s} failure={failure} quoteError={quoteError} t={t} f={f} />
       </div>
       {s.dialog === 'TM' ? <CashSheet s={s} t={t} f={f} /> : null}
-      {s.dialog && s.dialog !== 'TM' ? <SplitSheet key={s.dialog} s={s} balance={balanceOf(s.dialog)} t={t} f={f} /> : null}
+      {s.dialog && s.dialog !== 'TM' && s.dialog !== 'QR' ? <SplitSheet key={s.dialog} s={s} balance={balanceOf(s.dialog)} t={t} f={f} /> : null}
       {s.manual?.kind === 'gift' ? <GiftSheet s={s} t={t} f={f} /> : null}
       {asked ? <ReasonSheet key={asked.key} name={asked.name} initial={asked.reason ?? ''} onSave={s.saveDiscount} onClose={s.closeManual} t={t} /> : null}
-      <ReceiptSheet s={s} receipt={s.checkout.receipt?.receipt ?? null} sends={s.checkout.receipt?.sends ?? 1} onNext={s.checkout.nextReceipt} t={t} f={f} />
+      {waiting ? (
+        <QrSheet key={waiting.sale_id} api={s.orders} order={waiting} canCancel={Boolean(s.who?.permissions?.includes('kiot:don-huy'))} onPaid={s.checkout.settled}
+          onCancelled={(o) => s.leaveQr({ kind: 'cancelled', no: o.sale_no, refund: o.refund_due ?? o.paid_total })} onClose={() => s.leaveQr({ kind: 'open', no: waiting.sale_no, refund: '0' })} t={t} f={f} />
+      ) : null}
+      <ReceiptSheet s={s} receipt={waiting ? null : done?.receipt ?? null} sends={done?.sends ?? 1} onNext={s.checkout.nextReceipt} t={t} f={f} />
     </>
   );
 }
