@@ -17,5 +17,5 @@ export const MaVachLo = defineEntity({
 });
 export const ManMaVachLo = defineScreen({
   entity: 'kiot.ma-vach-lo', views: ['list', 'form', 'detail'], searchable: ['ma', 'so_lo', 'item_id'], filters: ['dang_dung'],
-  actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Mã vạch theo lô', order: 32 },
+  actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Mã vạch theo lô', order: 34 },
 });
