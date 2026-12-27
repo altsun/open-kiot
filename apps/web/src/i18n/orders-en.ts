@@ -4,7 +4,7 @@
 import type { ordersVi } from './orders-vi';
 
 export const ordersEn: Record<keyof typeof ordersVi, string> = {
-  screens: 'Screens', print: 'Print bill (P)', reprint: 'Reprint bill', bill_wait: 'Preparing the bill…',
+  screens: 'Screens', print: 'Print bill (P)', reprint: 'Reprint bill', print_failed: 'The bill of order {no} was not printed.', print_drop: 'Dismiss', bill_wait: 'Preparing the bill…',
   o_loading: 'Loading orders…', o_none: 'No orders in this period.', o_failed: 'Could not load the orders',
   o_cut: 'This period has many orders; only the latest {n} are loaded. Narrow the dates to filter them all.', o_refresh: 'Refresh', o_refreshing: 'Loading…',
   o_code: 'Order no.', o_customer: 'Customer', o_total: 'Total', o_status: 'Payment', o_date: 'Sale date', o_count: '{n} orders',
