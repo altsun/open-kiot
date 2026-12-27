@@ -6,7 +6,7 @@ export const fundVi = {
   fund_loading: 'Đang tải sổ quỹ…',
   fund_failed: 'Không tải được sổ quỹ',
   fund_stale: 'Chưa cập nhật được, đang hiện số cũ.',
-  fund_pick_branch: 'Chọn chi nhánh xem sổ quỹ',
+  fund_pick_branch: 'Chọn chi nhánh muốn xem',
   fund_branch: 'Chi nhánh',
   fund_branch_none: 'Chưa khai chi nhánh',
   fund_from: 'Từ ngày',

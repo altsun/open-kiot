@@ -10,6 +10,7 @@ const OWNER = 'chu@vi-du.test';
 
 test.beforeAll(async () => {
   await query(`INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) SELECT tenant_id, $1, 'Chủ cửa hàng', password_hash, 'owner', now() FROM users WHERE tenant_id = $2 AND email = 'quan-ly@vi-du.test'`, [OWNER, TENANT]);
+  await query('DELETE FROM kiot_accounting_shop WHERE tenant_id = $1', [TENANT]); // tệp trước chết giữa chừng (L-189) thì afterAll của nó không chạy
   await query(`INSERT INTO kiot_accounting_shop (tenant_id, base_url, remote_tenant, paused_at, pause_reason, updated_by) VALUES ($1, 'http://ke-toan.localhost', 'gia', now(), 'Chờ khai chi nhánh', 'e2e')`, [TENANT]);
 });
 test.afterAll(async () => {

@@ -7,7 +7,7 @@ keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thie
 version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f7bf8a830c5671e930e0938b98866d7e3e65d584
+commit: 6a5d59b62b4e0fe9f83ad18649d05003b8179a49
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,12 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L4-CHUYEN-KHO); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 03:57 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — đọc lại và ghim 79a29bdc1: chỉ gắn ca màn hình, mã máy chủ không đổi -->
+
+<!-- [2026-12-27 03:59 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — đọc lại và ghim e00a2f7ea: gộp R13 (phiếu mang lô) từ main, luật và mã máy chủ không đổi so với bản 0.5.0 -->
+
+<!-- [2026-12-27 04:13 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — đọc lại và ghim ef6d5ba6c: gộp main; R14 (sang Kế toán từng đầu) khớp mã, luật không đổi -->
 
 # Silk — Chuyển kho giữa kho và chi nhánh của cửa hàng
 
@@ -92,6 +98,11 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R11 | negative | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | ghi chú: chi nhánh khác 403, bên nhận chưa thấy phiếu nháp, dòng lạ 400, phiếu đã đóng 409; CSDL vẫn không cho đổi số lượng sau khi xuất |
 | R12 | positive | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | nhật ký: mới nhất trước, đủ mọi việc kèm người làm, trước → sau, lý do; bên nhận không thấy việc trên phiếu nháp |
 | R12 | negative | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | nhật ký chỉ giữ 10 ngày và theo số dòng xin |
+| R02 | positive | `apps/web/e2e/chuyen-kho.e2e.ts` | đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước |
+| R08 | positive | `apps/web/e2e/chuyen-kho.e2e.ts` | đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước |
+| R06 | positive | `apps/web/e2e/chuyen-kho.e2e.ts` | từ chối: đề nghị phải ghi lý do đủ 5 ký tự; phiếu về từ chối nhận thì hàng quay lại kho gửi; huỷ phiếu phải có lý do |
+| R11 | positive | `apps/web/e2e/chuyen-kho.e2e.ts` | thu ngân: ghi chú phiếu và từng dòng, bộ lọc nhanh, tìm, khoảng ngày sai thì báo, Excel đúng các dòng đang lọc; không có nút duyệt xuất hay huỷ |
+| R02 | negative | `apps/web/test/stock-move.test.ts` | trống, vượt số chờ, hoặc mọi dòng bằng 0 thì chưa nhận được |
 | R13 | positive | `apps/api/test/lo-chuyen-kho.test.ts` | xuất lấy hạn gần trước, kể cả lô quá hạn; nhận từng phần theo thứ tự lô đã xuất; bỏ nhận trả đúng lô của lần đó; huỷ thì kho gửi như cũ |
 | R13 | positive | `apps/api/test/lo-chuyen-kho.test.ts` | từ chối: về đủ lô. Biên bản: giao thiếu về đúng lô ở kho gửi, mất thì lô rời cả hai kho; bỏ biên bản rồi nhận thì lô vẫn đủ |
 | R13 | positive | `apps/api/test/lo-chuyen-kho.test.ts` | phiếu trả hàng đã nhận lấy đúng lô của phiếu gốc, không lấy lô hạn gần hơn có sẵn ở kho; hai phiếu trả nối tiếp nhau |
