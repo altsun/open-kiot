@@ -23,7 +23,7 @@ export async function fundBranch(tx: Tx, t: string, cn: string | undefined): Pro
     if (cn && !rows.some((r) => r.cn === cn)) throw Errors.notFound(`chi nhánh ${cn}`);
     return cn;
   }
-  if (rows.length > 1) throw Errors.validation('Cửa hàng có nhiều chi nhánh — chọn chi nhánh của sổ quỹ', { code: 'BRANCH_REQUIRED', branches: rows.map((r) => r.cn) });
+  if (rows.length > 1) throw Errors.validation('Cửa hàng có nhiều chi nhánh: hãy chọn chi nhánh', { code: 'BRANCH_REQUIRED', branches: rows.map((r) => r.cn) });
   return rows[0]?.cn ?? '';
 }
 
