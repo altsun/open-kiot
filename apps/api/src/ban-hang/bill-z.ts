@@ -5,6 +5,8 @@ import { sql, type RawBuilder } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import { assertBillZ, billZCode, giftTaxMessage, giftTaxOffenders, SCALE, splitBillZ, toScaled, type Quote } from '@open-kiot/retail-kernel';
 import { GIFT_TAX_BLOCK_KEY, switchOn } from './cai-dat.js';
+import { ageOf, type GiftParents } from '../hoa-don/duoi-24.js';
+import type { PromoResult } from './khuyen-mai.js';
 import type { Tx } from './nap.js';
 
 /** Dòng đã chuyển sang bill Z sau khi bán. Dùng trong câu lệnh đọc kiot_sale_line đặt tên l. */
@@ -13,16 +15,31 @@ export const Z_COLS = sql`(l.send_tax AND NOT ${moved}) AS send_tax, (l.bill_z O
 export const hasZ = sql`(EXISTS (SELECT 1 FROM kiot_sale_line l WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id AND l.bill_z)
   OR EXISTS (SELECT 1 FROM kiot_sale_chuyen_z z WHERE z.tenant_id = kiot_sale.tenant_id AND z.sale_id = kiot_sale.id))`;
 
+const NONE: ReadonlySet<string> = new Set();
 /** Mã bill Z nếu đơn có dòng đi bill Z, không thì chuỗi rỗng. */
 export const zCodeOf = (saleNo: string, lines: readonly { bill_z: boolean }[]) => (lines.some((l) => l.bill_z) ? billZCode(saleNo) : '');
 export const zKeys = (q: Quote) => splitBillZ(q.lines);
-export const giftTaxWarnings = (lines: readonly { sku: string; name: string; qty: string; is_gift: boolean; send_tax: boolean }[]) =>
-  giftTaxOffenders(lines.map((l) => ({ sku: l.sku, name: l.name, unitQty: l.qty, isGift: l.is_gift, sendTax: l.send_tax })));
+export const giftTaxWarnings = (lines: readonly { line_key: string; sku: string; name: string; qty: string; is_gift: boolean; send_tax: boolean }[], young: ReadonlySet<string> = NONE) =>
+  giftTaxOffenders(lines.map((l) => ({ sku: l.sku, name: l.name, unitQty: l.qty, isGift: l.is_gift, sendTax: l.send_tax || young.has(l.line_key) })));
+
+// [2026-12-27 11:40 PM Johnny Chu - Chu Hoàng Anh] L2-Z24 — PORT open-pos@104b3075:functions/class-tgs-pos-order-handler.php:49-96,148-213
+/**
+ * Quà 0đ gắn với một mặt hàng dưới 24 tháng thì bỏ cờ gửi thuế ngay lúc chốt, nên sang bill Z như mã không gửi thuế.
+ * Quà cả đơn, quà tay, quà đổi điểm ở lại bill chính (như POS). Đơn toàn 0đ thì không tách: bill chính sẽ không còn dòng có tiền.
+ * `young` là các dòng vừa bỏ cờ: mã của chúng vẫn là mã gửi thuế, nên vẫn báo hoặc chặn "tặng mã gửi thuế" như POS.
+ */
+export async function splitYoungGifts(tx: Tx, tenantId: string, q: Quote, promo: Pick<PromoResult, 'uses' | 'loaded'> | null): Promise<{ quote: Quote; young: ReadonlySet<string> }> {
+  const parents: GiftParents = new Map((promo?.uses ?? []).filter((u) => u.giftKey !== '').map((u) => [u.lineKey, promo!.loaded.mainItems(u.programId)] as const).filter(([, items]) => items.length > 0));
+  if (parents.size === 0 || toScaled(q.totals.total, SCALE.money) === 0n) return { quote: q, young: NONE };
+  const rows = q.lines.map((l) => ({ line_key: l.lineKey, item_id: l.itemId, sku: l.sku, is_gift: l.isGift })), age = await ageOf(tx, tenantId, rows, parents);
+  const young = new Set(q.lines.filter((l, i) => l.sendTax && age.giftOf(rows[i]!)?.parentUnder24).map((l) => l.lineKey));
+  return { quote: { ...q, lines: q.lines.map((l) => (young.has(l.lineKey) ? { ...l, sendTax: false } : l)) }, young };
+}
 
 /** Trước khi chốt: luật bill Z; quà dùng mã còn gửi thuế thì chặn khi cửa hàng bật chế độ chặn (mặc định chỉ cảnh báo). */
-export async function checkBillZ(tx: Tx, tenantId: string, q: Quote, flagged: ReadonlySet<string>): Promise<void> {
+export async function checkBillZ(tx: Tx, tenantId: string, q: Quote, flagged: ReadonlySet<string>, young: ReadonlySet<string> = NONE): Promise<void> {
   assertBillZ(q.lines, flagged);
-  const bad = giftTaxOffenders(q.lines);
+  const bad = giftTaxOffenders(q.lines.map((l) => ({ ...l, sendTax: l.sendTax || young.has(l.lineKey) })));
   if (bad.length && await switchOn(tx as never, tenantId, GIFT_TAX_BLOCK_KEY)) throw Errors.validation(giftTaxMessage(bad), { code: 'GIFT_TAX_SKU', items: bad });
 }
 
