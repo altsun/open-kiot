@@ -40,6 +40,18 @@ Người đứng quầy mở máy là bán được ngay: đăng nhập xong ở
 
 - gh:Thuy2k — làm ra luật trong hoanganh8389/open-pos@104b3075
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/web/e2e/vao-may-ban.e2e.ts` | thu ngân đăng nhập ở địa chỉ trống hay địa chỉ quản trị đều về máy bán; đang bán mà gõ địa chỉ quản trị cũng về |
+| R01 | negative | `apps/web/test/admin-access.test.ts` | người chỉ có quyền bán thì không ở khung quản trị, kể cả khi xem được giá và mặt hàng; quản lý, người xem kế toán thì được |
+| R01 | positive | `apps/web/e2e/vao-may-ban.e2e.ts` | quản lý vẫn vào khung quản trị ở địa chỉ trống |
+| R02 | positive | `apps/web/e2e/vao-may-ban.e2e.ts` | đăng xuất ở máy bán thì về màn đăng nhập; tải lại hay bấm lùi vẫn ở đó, đăng nhập lại thì vào máy bán |
+| R03 | positive | `apps/api/test/phien-ca-ban.test.ts` | mở máy mỗi ngày trong 29 ngày thì không phải đăng nhập lại; bỏ máy quá 14 ngày thì phải |
+| R03 | negative | `apps/api/test/phien-ca-ban.test.ts` | mở máy mỗi ngày trong 29 ngày thì không phải đăng nhập lại; bỏ máy quá 14 ngày thì phải |
+| R04 | positive | `apps/api/test/dang-nhap.test.ts` | đúng mật khẩu ⇒ vé; me trả đúng vai; quyền Kiot theo vai |
+
 ## Nguồn
 
 - `apps/web/src/model/admin-access.ts`
@@ -47,3 +59,10 @@ Người đứng quầy mở máy là bán được ngay: đăng nhập xong ở
 - `apps/web/src/view/AuthGate.tsx`
 - `apps/web/src/controller/useSession.ts`
 - `apps/api/src/authz.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-login.php`, `hoanganh8389/open-pos@104b3075:include/class-tmdpos-init.php`
+
+## Khác hệ cũ
+
+- Open POS chuyển hướng từ wp-admin và wp-login; Kiot có một cửa đăng nhập và một khung quản trị riêng, luật áp vào khung đó.
+- Open POS giữ phiên 60 ngày; Kiot theo lõi: tối đa 30 ngày, bỏ máy 14 ngày thì đăng nhập lại.
+- Địa chỉ đang mở ở màn khác của máy bán (đơn hàng, ca) được giữ sau khi đăng nhập lại, không ép về màn bán.
