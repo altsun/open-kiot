@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Thêm (trả hàng tại quầy)
+- 2026-12-27 — <!-- [2026-12-27 10:44 AM Johnny Chu - Chu Hoàng Anh] POS-TR --> Phiếu trả hàng: `GET /api/v1/kiot/tra-hang/chuan-bi?sale_no=` (dòng còn trả được, hạn trả), `POST /api/v1/kiot/tra-hang` (lập phiếu), `GET /api/v1/kiot/tra-hang?from=&to=` (danh sách). Tiền hoàn luật A (lần trả nốt nhận phần còn lại) và tách chưa thuế / thuế như module pos của open-ketoan; trả vượt ⇒ 400 RETURN_QTY, thiếu lý do ⇒ RETURN_REASON; trả hết hàng mua mà giữ quà ⇒ RETURN_GIFT_REQUIRED. Hạn trả theo ngày lịch, cài đặt `bizcity.kiot.return_days` (mặc định 3); quá hạn ⇒ RETURN_EXPIRED, trừ người có quyền mới `kiot:tra-hang-duyet` ghi lý do duyệt. Hàng về kho của quầy nhận trả; đơn gốc thành trả một phần / đã trả; đơn huỷ ⇒ 409. Tiền mặt hoàn trừ vào két phải có của ca. Migration 0208 (`kiot_return`, `kiot_return_line`, chỉ thêm). Sợi Silk `retail.sale-return` 0.1.0.
+
 ### Thêm (bảng điểm so với OpenPOS)
 - 2026-12-27 — <!-- [2026-12-27 10:18 AM Johnny Chu - Chu Hoàng Anh] POS-PARITY --> Kiểm kê OpenPOS (`hoanganh8389/open-pos@104b3075`) thành 1.351 chức năng nhỏ nhất trong `docs/nghiem-thu/pos-inventory/` (giao diện bán, quản lý, máy chủ, luật). Bảng điểm `docs/nghiem-thu/POS-PARITY.md` + `pos-parity-summary.json` sinh bằng `node tools/diem-pos.mjs --write` từ ánh xạ `pos-parity-map.json` (chức năng ⇒ test Kiot ⇒ sợi Silk); chỉ tính là đạt khi test có thật, đã chạy khi nằm trong lượt PASS mới nhất. `npm run diem-pos` báo FAIL khi bảng cũ hoặc ánh xạ trỏ sai. Mốc đầu: 25/1.351 (1,9%). Ghi chú quyền và điểm yếu bảo mật của OpenPOS đã lược khỏi bản công khai.
 

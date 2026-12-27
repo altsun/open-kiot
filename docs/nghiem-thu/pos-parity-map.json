@@ -18,10 +18,13 @@
     "POS-UIB-053": {
       "tests": [
         "packages/retail-kernel/test/golden.test.ts::golden tests/golden/%s",
-        "packages/retail-kernel/test/golden.test.ts::trả vượt số đã bán ⇒ lỗi"
+        "packages/retail-kernel/test/golden.test.ts::trả vượt số đã bán ⇒ lỗi",
+        "packages/retail-kernel/test/returns.test.ts::trả 1 + 1 + 1 của dòng 108.000 (8%)",
+        "apps/api/test/tra-hang.test.ts::dòng lẻ tiền: bán 3 chai giảm 1đ"
       ],
       "silk": [
-        "retail.line-money"
+        "retail.line-money",
+        "retail.sale-return"
       ],
       "decision": "PORT"
     },
@@ -37,7 +40,8 @@
     "POS-UIB-069": {
       "tests": [
         "packages/retail-kernel/test/shift.test.ts::két phải có = đầu ca + tiền mặt bán − tiền mặt hoàn; đơn huỷ không tính",
-        "apps/api/test/ca-ban.test.ts::bán trong ca: két phải có = đầu ca + tiền mặt bán (đã trừ thối), QR không vào két"
+        "apps/api/test/ca-ban.test.ts::bán trong ca: két phải có = đầu ca + tiền mặt bán (đã trừ thối), QR không vào két",
+        "apps/api/test/tra-hang.test.ts::trong ca: tiền mặt hoàn trừ vào két phải có"
       ],
       "silk": [
         "retail.shift-cash"
@@ -206,6 +210,128 @@
       ],
       "silk": [
         "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-047": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::dòng còn trả được 3, hạn trả 3 ngày lịch"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-054": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::trong ca: tiền mặt hoàn trừ vào két phải có"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-055": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::trả vượt số còn (2) ⇒ 400 RETURN_QTY",
+        "packages/retail-kernel/test/returns.test.ts::thiếu lý do ⇒ RETURN_REASON; không chọn dòng ⇒ RETURN_EMPTY"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-058": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::trả 1: hoàn 108.000 = 100.000 + 8.000"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-034": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::danh sách phiếu trả hôm nay"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-224": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::dòng còn trả được 3, hạn trả 3 ngày lịch"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-330": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::dòng còn trả được 3, hạn trả 3 ngày lịch"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-225": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::trả 1: hoàn 108.000 = 100.000 + 8.000",
+        "apps/api/test/tra-hang.test.ts::hai người trả nốt cùng lúc",
+        "apps/api/test/tra-hang.test.ts::trả vượt số còn (2) ⇒ 400 RETURN_QTY"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-331": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::trả 1: hoàn 108.000 = 100.000 + 8.000",
+        "apps/api/test/tra-hang.test.ts::hai người trả nốt cùng lúc"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-226": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::danh sách phiếu trả hôm nay"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-116": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts::quá hạn: người không có quyền duyệt",
+        "packages/retail-kernel/test/returns.test.ts::hạn trả theo ngày lịch"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-117": {
+      "tests": [
+        "packages/retail-kernel/test/returns.test.ts::hạn trả theo ngày lịch"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-120": {
+      "tests": [
+        "packages/retail-kernel/test/returns.test.ts::quà tay: còn giữ hàng mua thì giữ quà"
+      ],
+      "silk": [
+        "retail.sale-return"
       ],
       "decision": "PORT"
     }
