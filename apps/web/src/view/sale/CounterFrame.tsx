@@ -18,7 +18,7 @@ import { OVERVIEW_HASH } from '../../model/report/overview';
 import { REPORT_HASH } from '../../model/report/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { SETTINGS_HASH } from '../../model/settings/doc-code';
-import { themeAt, themeCss } from '../../model/settings/theme';
+import { accentAt, accentCss, themeAt, themeCss } from '../../model/settings/theme';
 import { QR_SETUP_HASH } from '../../model/qr-config/api';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
@@ -52,14 +52,15 @@ type Screen = (typeof MENU)[number][0];
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; /** Nút Mở ca / Chốt ca (chỉ màn bán). */ shift?: ShiftButton; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
 export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
-  const theme = themeAt(useShopInfo(), c.quay);
+  const shop = useShopInfo(), theme = themeAt(shop, c.quay);
+  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting'); // P5-HDDT-CT
   const tabs = useContext(PageTabsContext), shown = useTabShown();
   return (
     <div className="ks" data-giao-dien={theme}>
-      <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}</style>
+      <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}{accentCss(accentAt(shop, c.quay))}</style>
       <header className="ks-top">
         <b>{c.who?.tenantName ?? 'Open-Kiot'}</b>
-        <nav aria-label={t('screens')}>{MENU.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
+        <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
             <select value={c.quay ?? ''} disabled={lockCounter} onChange={(e) => c.chooseCounter(e.target.value)}>

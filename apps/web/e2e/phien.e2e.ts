@@ -3,7 +3,7 @@
 // [2026-12-27 05:36 PM Johnny Chu - Chu Hoàng Anh] L1-PHIEN — E2E phiên đăng nhập trên API thật: vé truy cập hết hạn giữa ca (30 phút) thì làm mới âm thầm, kể cả khi nhiều lần gọi hết hạn cùng lúc hoặc hai cửa sổ cùng làm mới.
 // [2026-12-27 10:40 PM Johnny Chu - Chu Hoàng Anh] L1-PHIEN-2 — chờ lần làm mới đang bay xong mới tải lại trang.
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { open, search } from './mau';
+import { HANG, open, row, scan, search, signIn } from './mau';
 
 /** Vé mà trang đang giữ coi như hết hạn: máy chủ thật từ chối (401), vé cấp sau đó vẫn dùng được. */
 async function hetHan(ctx: BrowserContext) {
@@ -69,4 +69,22 @@ test('đăng xuất sau khi vé hết hạn vẫn thoát được và đóng phi
   await expect(page.locator('input[type="password"]')).toBeVisible();
   await page.reload();
   await expect(page.locator('input[type="password"]')).toBeVisible();
+});
+
+test('phiên bị đóng giữa ca: về màn đăng nhập; đăng nhập lại thì nhật ký có lý do và việc đang làm', async ({ page, context }) => {
+  const ve = await hetHan(context);
+  await open(page, 'QUYA');
+  await scan(page, HANG.ao.barcode);
+  await expect(row(page, HANG.ao.name)).toBeVisible();
+  ve.batDau();
+  await context.clearCookies(); // trình duyệt không còn giữ phiên: máy chủ thật từ chối làm mới
+  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await expect(page.locator('input[type="password"]')).toBeVisible();
+  await page.reload();
+  const sent = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/v1/kiot/nhat-ky') && (r.request().postData() ?? '').includes('signed_out'));
+  await signIn(page);
+  expect((await sent).status()).toBe(200);
+  await expect(row(page, HANG.ao.name)).toBeVisible(); // giỏ còn nguyên
+  await page.goto('/#/thiet-lap/nhat-ky');
+  await expect(page.getByRole('table', { name: 'Nhật ký chi tiết' }).getByRole('row').filter({ hasText: 'Bị đưa về màn đăng nhập' }).first()).toContainText('trình duyệt không còn giữ phiên');
 });
