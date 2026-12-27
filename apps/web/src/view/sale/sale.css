@@ -107,3 +107,10 @@
   .ks-lines tfoot { display: none; }
   .ks .ks-qty input { width: 48px; padding: 0; }
 }
+/* [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — chuyển màn, xem trước bill, màn đơn hàng */
+.ks-top nav { display: flex; gap: var(--space-3); }
+.ks-top a[aria-current] { color: inherit; font-weight: 700; }
+.ks-bill { max-height: 40vh; overflow: auto; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: white; }
+.ks-orders { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
+.ks-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
+.ks-filters .bz-field { display: grid; gap: var(--space-1); font-size: var(--fs-sm); }

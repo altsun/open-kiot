@@ -1,0 +1,76 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:54 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — MODEL thuần: nội dung bill bán hàng, MỘT nguồn cho xem trước, in và in lại. ADAPT open-pos@104b3075:react/src/core/receipt.ts (buildReceipt, taxRows, maskPhone).
+//   Mọi số tiền lấy từ đơn máy chủ đã lưu, ở đây chỉ gộp để trình bày (bigint). Bill đưa cho khách nên luôn là tiếng Việt, không theo ngôn ngữ màn hình.
+import { dateTime } from '@bizcity/web-shell/format';
+import { rateOfTaxCode } from '@open-kiot/retail-kernel';
+import type { OrderDetail } from '../orders/api';
+import type { QuotedLine, Receipt } from '../sale/api';
+import { showMoney, showQty, sign, sum, sumQty } from '../sale/money';
+
+export interface BillRow { label: string; value: string; strong?: boolean }
+export interface BillItem { name: string; sku: string; unit: string; qty: string; price: string; discount: string; total: string }
+export interface BillModel { store: string; title: string; meta: BillRow[]; items: BillItem[]; summary: BillRow[]; payment: BillRow[]; footer: string[][] }
+/** Đơn vừa chốt chưa đọc lại được thì thiếu giờ lập và khách; phần còn lại vẫn đủ để in. */
+export type BillSource = Receipt & Partial<Pick<OrderDetail, 'created_at' | 'partner_phone'>>;
+export interface BillContext { store: string; counter?: string; cashier?: string }
+
+const VI = { locale: 'vi' };
+const vnd = (v: string) => showMoney(v, VI);
+const METHOD: Record<string, string> = { TM: 'Tiền mặt', CK: 'Chuyển khoản', QR: 'Chuyển khoản QR', POS: 'Quẹt thẻ', VOUCHER: 'Voucher' };
+
+/** Che số điện thoại khách: chỉ hiện 4 số cuối. */
+export const maskPhone = (phone: string): string => {
+  const p = phone.trim();
+  return p.length <= 4 ? p : `${'*'.repeat(p.length - 4)}${p.slice(-4)}`;
+};
+
+/** Mỗi thuế suất có tiền thuế một dòng, tăng dần; 0% và không chịu thuế không in. Tổng các dòng = tổng thuế của đơn. */
+export function taxRows(lines: readonly Pick<QuotedLine, 'tax_code' | 'tax'>[]): BillRow[] {
+  const by = new Map<string, string[]>();
+  for (const l of lines) by.set(l.tax_code, [...(by.get(l.tax_code) ?? []), l.tax]);
+  return [...by].map(([code, taxes]) => ({ rate: rateOfTaxCode(code), tax: sum(taxes) })).filter((r) => sign(r.tax) !== 0)
+    .sort((a, b) => Number(a.rate) - Number(b.rate)).map((r) => ({ label: `Thuế GTGT ${r.rate}%`, value: vnd(r.tax) }));
+}
+
+function paymentRows(o: BillSource): BillRow[] {
+  const owed = sign(o.debt) > 0;
+  const cash = o.payments.some((p) => p.method === 'TM');
+  const offset = sign(o.offset) > 0 ? [{ label: 'Đối trừ hàng trả', value: vnd(o.offset) }] : [];
+  if (o.payments.length === 0 && offset.length === 0) return [{ label: 'Chưa thanh toán', value: vnd(o.totals.total) }];
+  const rows = [...offset, ...o.payments.map((p) => ({ label: METHOD[p.method] ?? p.method, value: vnd(p.amount) }))];
+  if (cash || o.payments.length > 1) rows.push({ label: 'Khách thanh toán', value: vnd(sum(o.payments.map((p) => p.tendered ?? p.amount))) });
+  if (owed) rows.push({ label: 'Còn nợ', value: vnd(o.debt) });
+  else if (cash) rows.push({ label: 'Tiền trả lại khách', value: vnd(o.change) });
+  return rows;
+}
+
+export function buildBill(o: BillSource, ctx: BillContext): BillModel {
+  const discount = sum(o.lines.map((l) => l.discount_gross));
+  const date = o.created_at ? dateTime(o.created_at, VI) : o.business_date.split('-').reverse().join('/');
+  return {
+    store: ctx.store,
+    title: 'PHIẾU BÁN HÀNG',
+    meta: [
+      { label: 'Số HĐ', value: o.sale_no }, { label: 'Ngày', value: date },
+      ...(ctx.counter ? [{ label: 'Quầy', value: ctx.counter }] : []),
+      ...(ctx.cashier ? [{ label: 'Thu ngân', value: ctx.cashier }] : []),
+      ...(o.partner_name ? [{ label: 'Khách hàng', value: o.partner_name! }] : []),
+      ...(o.partner_phone ? [{ label: 'Số điện thoại', value: maskPhone(o.partner_phone) }] : []),
+    ],
+    items: o.lines.map((l) => ({ name: l.is_gift ? `${l.name} (quà tặng)` : l.name, sku: l.sku, unit: l.unit, qty: showQty(l.qty, VI),
+      price: vnd(l.unit_price_gross), discount: vnd(l.discount_gross), total: vnd(l.gross) })),
+    summary: [
+      { label: 'Số lượng mặt hàng', value: showQty(sumQty(o.lines.map((l) => l.qty)), VI) },
+      { label: 'Tổng tiền hàng', value: vnd(sum(o.lines.flatMap((l) => [l.gross, l.discount_gross]))) },
+      ...(sign(discount) > 0 ? [{ label: 'Tổng giảm giá', value: `-${vnd(discount)}` }] : []),
+      ...taxRows(o.lines),
+      { label: 'TỔNG THANH TOÁN', value: vnd(o.totals.total), strong: true },
+    ],
+    payment: paymentRows(o),
+    footer: [
+      ['Giá trên đã bao gồm thuế GTGT', 'Phiếu bán hàng có giá trị xuất hóa đơn trong ngày.'],
+      ['Quý khách vui lòng không đổi / trả.', 'Cảm ơn Quý khách và Hẹn gặp lại!'],
+    ],
+  };
+}

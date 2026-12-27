@@ -26,6 +26,8 @@ export function useSearch(api: SaleApi, quay: string | null, onPick: (it: FoundI
   const show = (r: { q: string; items: FoundItem[] } | null) => { setFound(r); setCursor(0); setPicked([]); };
   const setText = (v: string) => { typed.current = v; setTextState(v); setNote(null); };
   const clear = () => { setText(''); show(null); };
+  /** Không thấy mã: trả chữ về ô để sửa, trừ khi thu ngân đã gõ hay quét tiếp. */
+  const missed = (code: string) => { if (typed.current === '') { setText(code); show({ q: code, items: [] }); } setNote({ kind: 'not-found', q: code }); };
 
   useEffect(() => {
     if (!quay || !q || found?.q === q) return;
@@ -46,7 +48,7 @@ export function useSearch(api: SaleApi, quay: string | null, onPick: (it: FoundI
         const r = await api.search(quay, code, LIMIT);
         const exact = r.filter((x) => x.exact);
         const hit = exact.length === 1 ? exact[0] : r.length === 1 ? r[0] : undefined;
-        if (hit) { onPick(hit); setNote(null); } else if (r.length === 0) setNote({ kind: 'not-found', q: code });
+        if (hit) { onPick(hit); setNote(null); } else if (r.length === 0) missed(code);
         else if (typed.current === '') { setText(code); show({ q: code, items: r }); }
       } catch (error) { setNote({ kind: 'error', error }); }
       queue.current.shift();
@@ -67,6 +69,7 @@ export function useSearch(api: SaleApi, quay: string | null, onPick: (it: FoundI
   };
   return {
     text, setText, items, cursor, setCursor, picked, waiting, note, enter, add, clear,
+    close: () => show(null),
     move: (d: 1 | -1) => setCursor((c) => (items?.length ? (c + d + items.length) % items.length : 0)),
     togglePick: (id: string) => setPicked((x) => (x.includes(id) ? x.filter((v) => v !== id) : [...x, id])),
     addPicked: (keepOpen: boolean) => add((items ?? []).filter((x) => picked.includes(x.item_id)), keepOpen),

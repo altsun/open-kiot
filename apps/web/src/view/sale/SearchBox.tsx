@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW ô "Tìm sản phẩm" + bảng gợi ý 7 cột. ADAPT open-pos@104b3075:react/src/features/sale/legacy/LegacyProductSearch.tsx (bấm dòng = chọn, bấm đúp = thêm ngay, Chọn / Chọn và thoát / Thoát).
-import type { RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
@@ -25,9 +25,19 @@ function whyNot(b: NonNullable<Sale['notAdded']>, t: ShellT, f: Fmt): string {
 
 export function SearchBox({ search: s, notAdded, inputRef, t, f }: Props) {
   const open = s.items !== null;
+  // Bấm ra ngoài thì đóng bảng, chữ đang gõ giữ nguyên
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(s.close);
+  close.current = s.close;
+  useEffect(() => {
+    if (!open) return;
+    const on = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) close.current(); };
+    document.addEventListener('mousedown', on);
+    return () => document.removeEventListener('mousedown', on);
+  }, [open]);
   const note = s.note ? (s.note.kind === 'not-found' ? t('not_found', { q: s.note.q }) : cashierError(s.note.error, [], t, f).title) : notAdded ? whyNot(notAdded, t, f) : null;
   return (
-    <div className="ks-search">
+    <div className="ks-search" ref={box}>
       <label className="ks-field"><span>{t('search')}</span>
         <input ref={inputRef} type="text" role="combobox" aria-expanded={open} aria-controls="ks-found" aria-autocomplete="list" autoComplete="off" spellCheck={false}
           aria-activedescendant={s.items?.length ? `ks-found-${s.cursor}` : undefined} placeholder={t('search_ph')} value={s.text}

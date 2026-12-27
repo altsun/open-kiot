@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-BILL",
+  "ref": "L1-BILL",
+  "target_branch": "main",
+  "base_sha": "97b0b4cdb48d5c32412e2a3c0d0db82dd1572db2",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Bill bán hàng in và in lại từ số đã lưu của đơn; thuế gộp theo thuế suất bằng tổng thuế của đơn; đơn ghi nợ in còn nợ, không in tiền thối; che số điện thoại khách",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:52:31.308Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Bill bán hàng in và in lại từ số đã lưu của đơn; thuế gộp theo thuế suất bằng tổng thuế của đơn; đơn ghi nợ in còn nợ, không in tiền thối; che số điện thoại khách",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:52:31.308Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Bill bán hàng in và in lại từ số đã lưu của đơn; thuế gộp theo thuế suất bằng tổng thuế của đơn; đơn ghi nợ in còn nợ, không in tiền thối; che số điện thoại khách",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:52:31.308Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.sale-receipt"
+    ]
+  }
+}
