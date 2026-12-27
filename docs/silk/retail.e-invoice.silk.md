@@ -7,7 +7,7 @@ keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số 
 version: 0.4.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8c0a682dc66373dcdce2445ebdfc440571129858
+commit: 4fb8cbcc9ef24e63525ff65506030836203bfa66
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -22,6 +22,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 05:09 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT; trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 07:10 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim da519e29b: màn bán dùng R07, R08; luật không đổi -->
+
+<!-- [2026-12-27 10:05 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 4fb8cbcc9: gộp bản 0.4.1 của main, mã máy chủ không đổi thêm; thêm ba ca sau thu tiền ở màn bán -->
 
 # Silk — Hoá đơn điện tử của đơn bán tại cửa hàng
 
