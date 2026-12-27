@@ -45,10 +45,13 @@ export async function numberHolder(tx: Tx, tenantId: string, no: string, exceptI
     WHERE e.tenant_id = ${tenantId}::bigint AND e.invoice_no = ${no} AND e.id <> ${exceptId}::bigint`.execute(tx)).rows[0]?.doc_no ?? null;
 }
 
-export async function writeLog(tx: Tx, tenantId: string, id: string, l: { step: 'request' | 'lookup' | 'issue' | 'cqt'; outcome: string; code?: string; message?: string; actor?: string }): Promise<void> {
+export async function writeLog(tx: Tx, tenantId: string, id: string, l: { step: 'request' | 'lookup' | 'issue' | 'cqt' | 'email'; outcome: string; code?: string; message?: string; actor?: string }): Promise<void> {
   await sql`INSERT INTO kiot_einvoice_log (tenant_id, einvoice_id, step, outcome, code, message, actor_name)
     VALUES (${tenantId}::bigint, ${id}::bigint, ${l.step}, ${l.outcome}, ${l.code ?? ''}, ${(l.message ?? '').slice(0, 500)}, ${(l.actor ?? '').slice(0, 200)})`.execute(tx);
 }
+
+export const lastMail = async (tx: Tx, id: string): Promise<{ ok: boolean; message: string } | null> =>
+  (await sql<{ ok: boolean; message: string }>`SELECT outcome = 'sent' AS ok, message FROM kiot_einvoice_log WHERE einvoice_id = ${id}::bigint AND step = 'email' ORDER BY id DESC LIMIT 1`.execute(tx)).rows[0] ?? null;
 
 const DUE = sql`e.next_step <> 'none' AND e.next_at <= clock_timestamp() AND (e.lease_until IS NULL OR e.lease_until <= clock_timestamp())`;
 export const dueTenants = async (tx: Tx): Promise<string[]> =>

@@ -1,0 +1,30 @@
+/* [2026-12-27 07:29 PM Johnny Chu - Chu Hoàng Anh] L2-QR-CH — màn Cấu hình QR và bảng tổng hợp */
+.qc-form { display: grid; gap: var(--space-3); max-width: 960px; }
+.qc-form small, .qc-table small { display: block; color: var(--muted-foreground); }
+.qc-state { display: grid; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
+.qc-state[data-status='approved'] { border-color: var(--success); }
+.qc-state[data-status='rejected'] { border-color: var(--destructive); }
+.qc-state p { margin: 0; font-weight: 600; }
+.qc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
+.qc-grid .bz-field, .qc .ks-card .bz-field { display: grid; gap: var(--space-1); min-width: 0; }
+.qc-grid :is(input, select, textarea), .qc .ks-card input { width: 100%; min-height: 40px; }
+.qc-wide { grid-column: 1 / -1; }
+.qc-image { display: grid; place-items: center; height: 190px; overflow: hidden; border: 1px dashed var(--border); border-radius: var(--radius-sm); background: var(--muted); }
+.qc-image img { max-width: 100%; max-height: 188px; object-fit: contain; }
+.qc-tick { display: flex; align-items: flex-start; gap: var(--space-2); }
+.qc a.bz-chip { display: inline-flex; align-items: center; text-decoration: none; }
+.qc a[aria-current] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.qc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--space-2); }
+.qc-stats button { display: grid; gap: var(--space-1); padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.qc-stats button[aria-pressed='true'] { border-color: var(--primary); background: var(--primary-soft); }
+.qc-stats b { font-size: var(--fs-xl); }
+.qc-progress { display: grid; gap: var(--space-1); }
+.qc-progress progress { width: 100%; accent-color: var(--success); }
+.qc-table { overflow-x: auto; }
+.qc-table table { width: 100%; min-width: 1100px; border-collapse: collapse; font-size: var(--fs-sm); }
+.qc-table :is(th, td) { padding: var(--space-2); border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.qc-table textarea { width: 100%; min-width: 180px; }
+.qc-copy { display: block; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-weight: 700; cursor: copy; }
+.qc-clip { display: -webkit-box; max-width: 220px; padding: 0; overflow: hidden; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.qc-note { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qc-photo { max-width: 100%; }
