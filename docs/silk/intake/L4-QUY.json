@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-QUY",
+  "ref": "L4-QUY",
+  "target_branch": "main",
+  "base_sha": "7b91516e6ba472e46a349a83a82622e096ca5e55",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "sổ quỹ két tiền mặt ghi tay nộp ngân hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:05:09.338Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "sổ quỹ két tiền mặt ghi tay nộp ngân hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:05:09.338Z"
+    },
+    {
+      "op": "library.search",
+      "query": "sổ quỹ két tiền mặt ghi tay nộp ngân hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:05:09.338Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.cash-book"
+    ]
+  }
+}

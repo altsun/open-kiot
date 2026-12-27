@@ -1,0 +1,83 @@
+---
+silk: bizcity_silk_thread@1
+id: retail.cash-book
+title: Sổ quỹ két của cửa hàng
+intent: Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.
+keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so]
+version: 0.1.0
+language: vi
+repo: hoanganh8389/open-kiot
+commit: 47264853bae0463c2b104874efb3410e2b98880f
+updated: 2026-12-27
+origin: retrospective
+spec: proposed
+implementation: partial
+verification: none
+acceptance: not-recorded
+sharing: repo
+related: [retail.shift-cash]
+contributors: [gh:Thuy2k, gh:H-Joyy]
+---
+
+<!-- sinh bằng silk.mjs new (việc L4-QUY); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+# Silk — Sổ quỹ két của cửa hàng
+
+## Ý định
+
+Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.
+
+## Quy tắc hiện hành
+
+| ID | Quy tắc | Nguồn |
+|---|---|---|
+| R01 | Số dư bằng tổng tiền vào trừ tổng tiền ra; khoản ghi tay tính từ đầu kể cả trước ngày mở sổ, số tự động chỉ tính từ ngày mở sổ; ngày không phát sinh không có dòng | `packages/retail-kernel/src/quy.ts#cashBook` |
+| R02 | Lần đầu xem sổ thì chốt ngày mở sổ là hôm nay; đổi được về quá khứ (kéo theo doanh thu các ngày đó), không đặt ở tương lai | `apps/api/src/quy/nap.ts#openSo` · `apps/api/src/quy/actions.ts#quyCaiDatAction` |
+| R03 | Tiền bán và tiền hoàn thuộc ngày lập phiếu thu, phiếu chi theo giờ Việt Nam; chỉ tiền mặt đã trừ thối, không tính QR hay đơn huỷ | `apps/api/src/quy/nap.ts#cashDaily` |
+| R04 | Khoản ghi tay thuộc một trong năm loại, số nguyên đồng lớn hơn 0, chia hết cho 1.000, không ghi ngày ở tương lai; nộp ngân hàng ghi tay nằm ở cột nộp, không nằm ở chi khác | `packages/retail-kernel/src/quy.ts#checkFundEntry` · `packages/retail-kernel/src/quy.ts#FUND_ENTRY_TYPES` |
+| R05 | Khoản đã ghi không sửa, chỉ xoá mềm một lần, không bắt buộc lý do; thu ngân xem, ghi, xoá và cài đặt được như người dùng OpenPOS | `db/migrations/0250_kiot_quy.sql#kiot_quy_khoan_chi_xoa_mem` · `apps/api/src/quy/actions.ts#quyXoaAction` |
+| R06 | Mỗi chi nhánh một sổ, gồm mọi quầy của chi nhánh; cửa hàng một chi nhánh thì không phải chọn, nhiều chi nhánh thì phải chọn, ngoài phạm vi thì 403 | `apps/api/src/quy/nap.ts#fundBranch` |
+| R07 | Tình trạng quỹ theo thứ tự: âm, vượt mốc tiền (mặc định 20 triệu), quá số ngày chưa nộp (mặc định 3, tối đa 60), còn lại tốt; chỉ nhắc, không chặn | `packages/retail-kernel/src/quy.ts#fundStatus` |
+| R08 | Gửi lại cùng khoá nhận đúng khoản cũ; cửa hàng đang để Open POS ghi thì Kiot chỉ xem; sự kiện mang ledger post hoặc hold cho bên gửi Kế toán, Kiot không tự ghi bút toán | `apps/api/src/quy/actions.ts#quyGhiAction` · `apps/api/src/quy/nap.ts#fundLedger` |
+
+## Ghi công
+
+- gh:Thuy2k, gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@6c155449 (sổ quỹ), hoanganh8389/open-pos@0cbfaaa8 (màn React)
+
+## Lịch sử
+
+- 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@6c155449 (sổ quỹ), hoanganh8389/open-pos@0cbfaaa8 (màn React); không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `packages/retail-kernel/test/quy.test.ts` | 200 sổ ngẫu nhiên: từng dòng và tồn đầu khớp daily_book / balance_before của open-pos |
+| R01 | negative | `packages/retail-kernel/test/quy.test.ts` | phiếu chuyển tiền rút két vào cột nộp ngân hàng, cùng cột với khoản nộp ghi tay; phiếu trước ngày mở sổ bỏ |
+| R02 | positive | `apps/api/test/quy.test.ts` | xem lần đầu: chốt ngày mở sổ = hôm nay, số dư 0, tình trạng tốt, 30 ngày tới hôm nay, đủ năm loại khoản |
+| R02 | negative | `apps/api/test/quy.test.ts` | cài đặt: ngày mở sổ tương lai ⇒ 400, không lưu gì; 0 bỏ qua; quá 60 ngày lấy 60; vượt mốc tiền ⇒ too_much; nộp ngân hàng ghi tay vào cột nộp |
+| R03 | positive | `apps/api/test/quy-mot-cua-hang.test.ts` | hai quầy vào chung một sổ, không cần chọn chi nhánh; phiếu thu 23:30 và 00:30 giờ Việt Nam thuộc hai ngày, dù đơn cùng ngày kinh doanh |
+| R03 | negative | `apps/api/test/quy.test.ts` | tiền mặt ở quầy thuộc chi nhánh tự cộng; QR, quầy chi nhánh khác, đơn trước ngày mở sổ không; hoàn tiền mặt trừ |
+| R04 | positive | `packages/retail-kernel/test/quy.test.ts` | năm loại khoản đúng chiều của open-pos |
+| R04 | negative | `packages/retail-kernel/test/quy.test.ts` | số tiền > 0, chia hết 1.000, không ngày tương lai, loại phải có trong danh mục |
+| R05 | positive | `apps/api/test/quy.test.ts` | xoá mềm không cần lý do; số dư tính lại, quỹ âm báo; xoá lần hai ⇒ 404; CSDL chặn sửa khoản đã ghi |
+| R05 | negative | `apps/api/test/quy.test.ts` | không có quyền kiot:quy-* ⇒ 403 cả bốn việc; phạm vi chi nhánh khác ⇒ 403 BRANCH_OUT_OF_SCOPE |
+| R06 | positive | `apps/api/test/quy-mot-cua-hang.test.ts` | hai quầy vào chung một sổ, không cần chọn chi nhánh; phiếu thu 23:30 và 00:30 giờ Việt Nam thuộc hai ngày, dù đơn cùng ngày kinh doanh |
+| R06 | negative | `apps/api/test/quy.test.ts` | nhiều chi nhánh mà không chọn ⇒ 400 BRANCH_REQUIRED; chi nhánh không có quầy ⇒ 404 |
+| R07 | positive | `packages/retail-kernel/test/quy.test.ts` | âm ⇒ negative; ≥ mốc tiền ⇒ too_much; ≥ số ngày chưa nộp ⇒ stale; còn lại good |
+| R08 | positive | `apps/api/test/quy.test.ts` | ghi tay: sai bước 1.000 / tương lai / ngày không có / loại lạ ⇒ 400; thu ngân ghi công ty cấp quỹ ngày trước; gửi lại cùng khoá ⇒ cùng khoản |
+| R08 | negative | `apps/api/test/quy.test.ts` | Open POS đang ghi (legacy) ⇒ Kiot chỉ xem, không ghi / xoá khoản (một người ghi) |
+
+## Nguồn
+
+- `packages/retail-kernel/src/quy.ts`
+- `apps/api/src/quy/nap.ts`
+- `apps/api/src/quy/actions.ts`
+- `db/migrations/0250_kiot_quy.sql`
+- Nguồn luật ở hệ cũ: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-fund-service.php`
+- Tham khảo, chưa có trong thư viện (declared): `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.internal-transfer.silk.md` (tiền rời két đi ngân hàng / chi nhánh khác), `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.one-collection-one-entry.silk.md` (một lần thu ghi một lần)
+
+## Khác hệ cũ
+
+- OpenPOS một site một sổ; Kiot một chi nhánh một sổ. Cửa hàng một chi nhánh cho cùng số: `apps/api/test/quy-mot-cua-hang.test.ts`.
+- R08 phần "một người ghi" là luật mới của Kiot (`docs/adr/ADR-0010-chuyen-doi-tung-shop.md`), không có ở OpenPOS.
