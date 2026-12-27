@@ -7,7 +7,7 @@ keywords: [ý định trả tiền, chống bấm đôi, gửi lại cùng khoá
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e80aa793b21804ba9c4d8ac148b7f27ab84e151b
+commit: 2cc4e5616129fbac24997b4e033d718e68e7cc24
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -23,6 +23,8 @@ related: [retail.store-cutover]
 <!-- [2026-12-27 12:26 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH — đọc lại và ghim e3ecaae18: R01, R02 giữ nguyên, nội dung chốt thêm khách, ghi nợ, giảm tay; vẫn một khoá và một nội dung -->
 <!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L1-QR — đọc lại và ghim 0500c9a41: R01, R02 giữ nguyên, nội dung chốt thêm cờ chờ tiền QR; nhận tiền về chỉ thay số trên biên nhận đang hiện -->
 <!-- [2026-12-27 01:20 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại 984d2a9e7: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
+
+<!-- [2026-12-27 04:42 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — đọc lại và ghim 2cc4e5616: nội dung chốt lúc bấm có thêm ghi chú và nguồn, vẫn một khoá một nội dung (R01); thứ tự ghi kho bền rồi mới gửi giữ nguyên (R02) -->
 
 # Silk — Một ý định trả tiền ở màn bán
 
@@ -54,6 +56,8 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 | R04 | negative | `apps/web/test/sale-cart.test.ts` | hoá đơn chờ máy chủ xác nhận: không thêm, sửa, đổi hình thức, đóng |
 | R05 | negative | `apps/web/test/sale-checkout.test.ts` | quá hạn giữ khoá của máy chủ ⇒ không gửi lại |
 | R04 | negative | `apps/web/test/sale-cart.test.ts` | hàng, quà, khách, giảm tay vào hoá đơn đã nhắm chứ không phải hoá đơn đang mở; hoá đơn đã đóng, đã bán hoặc đang chờ thì không đổi gì |
+| R01 | positive | `apps/web/e2e/quay-ban.e2e.ts` | mạng chập chờn: gửi lại sau 0,5 rồi 1 rồi 2 giây cùng một khoá, có câu báo từng lần, chỉ một đơn |
+| R04 | positive | `apps/web/e2e/quay-ban.e2e.ts` | đóng hoá đơn còn hàng phải xác nhận; còn một hoá đơn hoặc hoá đơn đang gửi thì không có nút đóng; xoá giỏ hỏi lại rồi mới xoá |
 
 ## Nguồn
 
