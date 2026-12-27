@@ -117,6 +117,8 @@
     "kiot.report.care-log",
     "kiot.report.overview",
     "kiot.promo.running",
+    "kiot.training.list",
+    "kiot.training.save",
     "kiot.stock-max.context",
     "kiot.stock-max.suggest",
     "kiot.stock-max.speed",
