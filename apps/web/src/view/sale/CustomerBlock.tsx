@@ -31,11 +31,12 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
         </label>
         {(c || box.q) && !locked ? <button type="button" className="ks-x ks-customer-x" aria-label={t(c ? 'customer_drop' : 'customer_wipe')} title={t(c ? 'customer_drop' : 'customer_wipe')} onClick={c ? box.clear : box.reset}>×</button> : null}
         {box.error ? <p className="ks-warn" role="alert">{cashierError(box.error, [], t, f).title}</p> : null}
+        {c && box.existed ? <p className="ks-warn" role="status">{t('customer_existed', { phone: box.existed.phone, name: box.existed.name, code: box.existed.code })}</p> : null}
         {!c && box.creating ? <NewCustomer s={s} t={t} /> : !c && box.items ? (
           <div className="ks-found ks-found-up" onMouseDown={(e) => e.preventDefault()}>
             <table id="ks-customers" role="listbox" aria-label={t('customers_found')}><tbody>
               {box.items.map((x, i) => (
-                <tr key={x.id} role="option" aria-selected={i === box.cursor} onMouseEnter={() => box.setCursor(i)} onClick={() => void box.choose(x)}><td>{x.code}</td><td>{x.name}</td></tr>
+                <tr key={x.code} role="option" aria-selected={i === box.cursor} onMouseEnter={() => box.setCursor(i)} onClick={() => box.choose(x)}><td>{x.phone || x.code}</td><td>{x.name}</td><td className="ks-num">{x.order_count > 0 ? t('customer_orders_n', { n: x.order_count }) : ''}</td></tr>
               ))}
               {box.items.length === 0 ? <tr><td className="ks-none">{t('customer_none')}</td></tr> : null}
             </tbody></table>
@@ -55,9 +56,9 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
 function NewCustomer({ s, t }: { s: Sale; t: ShellT }) {
   const [name, setName] = useState('');
   return (
-    <form className="ks-found ks-found-up ks-new-customer" onSubmit={(e) => { e.preventDefault(); s.customer.create(name); }} onKeyDown={(e) => { if (e.key === 'Escape') s.customer.reset(); }}>
+    <form className="ks-found ks-found-up ks-new-customer" onSubmit={(e) => { e.preventDefault(); void s.customer.create(name); }} onKeyDown={(e) => { if (e.key === 'Escape') s.customer.reset(); }}>
       <label className="ks-field"><span>{t('customer_new_name', { phone: s.customer.phone ?? '' })}</span><input autoFocus value={name} maxLength={200} onChange={(e) => setName(e.target.value)} /></label>
-      <Btn type="submit" size="sm" tone="primary" disabled={!name.trim()}>{t('customer_use_new')}</Btn>
+      <Btn type="submit" size="sm" tone="primary" disabled={!name.trim() || s.customer.checking}>{t('customer_use_new')}</Btn>
     </form>
   );
 }

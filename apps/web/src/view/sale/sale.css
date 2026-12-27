@@ -156,3 +156,6 @@
 .ks-block ul { margin: var(--space-1) 0; }
 .ks-carry { padding: var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
 .ks-shift-done { padding: var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+/* [2026-12-27 01:42 PM Johnny Chu - Chu Hoàng Anh] L1-KH2 — màn khách hàng */
+.ks-history { display: grid; gap: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--border-strong); }
+.ks-history > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
