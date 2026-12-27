@@ -4,31 +4,26 @@
 import { useEffect, useRef } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
-import { useBill } from '../../controller/print/useBill';
-import type { Sale } from '../../controller/sale/useSale';
+import type { BillModel } from '../../model/print/bill';
 import type { Receipt } from '../../model/sale/api';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
 import { BillPreview } from '../print/BillPreview';
 
-export interface ReceiptProps { s: Sale; receipt: Receipt | null; sends: number; onNext: () => void; t: ShellT; f: Fmt }
+export interface ReceiptProps { receipt: Receipt; sends: number; bill: BillModel[] | null; print: () => void; /** Trạng thái hoá đơn điện tử; không có `open` thì không có nút. */ vat?: { state: string; open?: () => void }; onNext: () => void; t: ShellT; f: Fmt }
 
-export function ReceiptSheet({ s, receipt: r, sends, onNext, t, f }: ReceiptProps) {
-  const { bill, print } = useBill(s.orders, r, s.who, s.counterName);
+export function ReceiptSheet({ receipt: r, sends, bill, print, vat, onNext, t, f }: ReceiptProps) {
   // Phím P = in bill, chỉ khi hộp kết quả đang mở
   const onP = useRef(print);
   onP.current = print;
-  const open = r !== null;
   useEffect(() => {
-    if (!open) return;
     const on = (e: KeyboardEvent) => { if (e.key.toLowerCase() === 'p' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.repeat) { e.preventDefault(); onP.current(); } };
     addEventListener('keydown', on);
     return () => removeEventListener('keydown', on);
-  }, [open]);
-  if (!r) return null;
+  }, []);
   const tendered = r.payments.find((p) => p.method === 'TM')?.tendered;
   const row = (label: string, value: string, testid?: string, big = false) => <p key={label} data-big={big || undefined}><span>{label}</span><b data-testid={testid}>{value}</b></p>;
   return (
-    <Sheet open title={t('done', { no: r.sale_no })} onClose={onNext} footer={<><Btn onClick={print}>{t('print')}</Btn><Btn tone="primary" autoFocus onClick={onNext}>{t('next')}</Btn></>}>
+    <Sheet open title={t('done', { no: r.sale_no })} onClose={onNext} footer={<><Btn onClick={print}>{t('print')}</Btn>{vat?.open ? <Btn onClick={vat.open}>{t('ot_vat')}</Btn> : null}<Btn tone="primary" autoFocus onClick={onNext}>{t('next')}</Btn></>}>
       <div className="ks-form ks-result" data-testid="receipt" data-sale-id={r.sale_id}>
         <small>{t('done_saved')}</small>
         {row(t('customer'), r.partner_name || t('walk_in'))}
@@ -41,6 +36,7 @@ export function ReceiptSheet({ s, receipt: r, sends, onNext, t, f }: ReceiptProp
         {sign(r.debt) > 0 ? row(t('o_debt'), showMoney(r.debt, f), 'receipt-debt', true) : null}
         {tendered && sign(r.debt) === 0 ? row(t('change'), showMoney(r.change, f), 'receipt-change', true) : null}
         {r.z_code ? row(t('bz_title'), t('bz_lines', { code: r.z_code, n: r.lines.filter((l) => l.bill_z).length })) : null}
+        {vat ? row(t('ot_send'), vat.state, 'receipt-einvoice') : null}
         {r.gift_tax_warnings?.length ? <p role="alert" className="ks-problem">{t('bz_gift_tax', { items: r.gift_tax_warnings.map((g) => `${g.sku} (${g.name})`).join(', ') })}</p> : null}
         {bill ? bill.map((b) => <BillPreview key={b.title} bill={b} />) : <small role="status">{t('bill_wait')}</small>}
         {sends > 1 ? <small>{t('done_resent', { n: sends })}</small> : null}

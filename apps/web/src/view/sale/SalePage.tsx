@@ -12,12 +12,13 @@ import { showMoney, sign } from '../../model/sale/money';
 import { isWaiting } from '../../model/sale/qr';
 import { balanceOf } from '../../model/sale/split';
 import { QrSheet } from '../orders/QrSheet';
+import { AfterSale } from './AfterSale';
+import type { KeyedCall } from '../../model/http';
 import { CashSheet } from './CashSheet';
 import { CounterFrame, type CounterPageProps } from './CounterFrame';
 import { LinesTable } from './LinesTable';
 import { PayPanel } from './PayPanel';
 import { PromoSheet } from './PromoSheet';
-import { ReceiptSheet } from './ReceiptSheet';
 import { SaleTabs } from './SaleTabs';
 import { SaleToolbar } from './SaleToolbar';
 import { CustomerBlock } from './CustomerBlock';
@@ -33,7 +34,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
     <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} call={call} onSignedOut={onSignedOut} t={t} f={f}>
       {(quay) => (
         <>
-          <Body s={s} t={t} f={f} />
+          <Body call={call} s={s} t={t} f={f} />
           {s.shiftOpen ? <ShiftSheet key={quay} call={call} quay={quay} who={s.who} counter={s.counterName ?? quay} onChange={s.refreshShift} onClose={s.closeShift} t={t} f={f} /> : null}
         </>
       )}
@@ -43,7 +44,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
 
 type Tr = ReturnType<typeof useSaleT>;
 
-function Body({ s, t, f }: { s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f'>) {
+function Body({ call, s, t, f }: { call: KeyedCall; s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f'>) {
   const [focus, setFocus] = useState(false); // Toàn cảnh: thu gọn phần đầu, giữ khu thanh toán (LegacyInvoiceTabs của OpenPOS)
   if (s.cart.phase === 'waiting') return <State kind="empty" title={t('other_window')} desc={t('other_window_hint')} />;
   if (s.cart.phase === 'loading') return <State kind="loading" />;
@@ -79,7 +80,7 @@ function Body({ s, t, f }: { s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f
         <QrSheet key={waiting.sale_id} api={s.orders} order={waiting} canCancel={Boolean(s.who?.permissions?.includes('kiot:don-huy'))} onPaid={s.checkout.settled}
           onCancelled={(o) => s.leaveQr({ kind: 'cancelled', no: o.sale_no, refund: o.refund_due ?? o.paid_total })} onClose={() => s.leaveQr({ kind: 'open', no: waiting.sale_no, refund: '0' })} t={t} f={f} />
       ) : null}
-      <ReceiptSheet s={s} receipt={waiting ? null : done?.receipt ?? null} sends={done?.sends ?? 1} onNext={s.checkout.nextReceipt} t={t} f={f} />
+      {done && !waiting ? <AfterSale key={done.receipt.sale_id} call={call} s={s} receipt={done.receipt} sends={done.sends} t={t} f={f} /> : null}
     </>
   );
 }

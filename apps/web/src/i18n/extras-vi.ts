@@ -21,4 +21,5 @@ export const extrasVi = {
   focus_on: 'Toàn cảnh', focus_off: 'Thoát toàn cảnh', focus_hint: 'Toàn cảnh: thu gọn phần đầu và giữ khu vực thanh toán',
   send_unsure: 'Chưa nhận được trả lời của máy chủ. Bấm Gửi lại: không ghi hai lần.', send_again: 'Gửi lại',
   send_expired: 'Lần gửi trước chưa rõ kết quả và đã quá lâu để gửi lại. Xem lại danh sách rồi hãy ghi lần mới.',
+  ot_vat: 'Hoá đơn VAT', ot_send: 'Hoá đơn điện tử', ot_retry: 'Gửi lại hoá đơn', ot_cqt: 'Gửi lại CQT · {no}', ot_done: 'Đã lên thuế · {no}',
 } as const;
