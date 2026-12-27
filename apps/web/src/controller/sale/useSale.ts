@@ -4,31 +4,26 @@
 //   Luồng theo open-pos@104b3075:react/src/features/sale/SaleScreen.tsx (openPayment, requirePayMethod, F2 / F7 / F8 / F9).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyedCall } from '../../model/http';
-import { saleApi, type Counter, type Identity, type Shift } from '../../model/sale/api';
+import { ordersApi } from '../../model/orders/api';
+import { saleApi, type Identity, type Shift } from '../../model/sale/api';
 import { activeTab, addItem, cartScope, choosePay, isLocked, type FoundItem } from '../../model/sale/cart';
 import { commandOf } from '../../model/sale/shortcut';
 import type { PayChoice } from '../../model/sale/split';
 import { addBlock, type AddBlock } from '../../model/sale/stock-guard';
 import { useCart } from './useCart';
 import { useCheckout } from './useCheckout';
+import { useCounter } from './useCounter';
 import { useQuote } from './useQuote';
 import { useSearch } from './useSearch';
 
 /** Vì sao nút Thanh toán đang tắt. */
 export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | null;
 
-/** Quầy chọn lần trước là tuỳ chọn hiển thị (không phải dữ liệu giao dịch) ⇒ localStorage theo người. */
-const lastKey = (i: Identity) => `open-kiot:quay:${i.tenantId}:${i.userId}`;
-const readLast = (i: Identity) => { try { return localStorage.getItem(lastKey(i)); } catch { return null; } };
-const writeLast = (i: Identity, q: string) => { try { localStorage.setItem(lastKey(i), q); } catch { /* nuot-loi: không nhớ được quầy ⇒ lần sau chọn lại */ } };
-
 export function useSale(call: KeyedCall, known?: Identity) {
   const api = useMemo(() => saleApi(call), [call]);
-  const [who, setWho] = useState<Identity | null>(null);
-  const [counters, setCounters] = useState<Counter[] | null>(null);
-  const [quay, setQuay] = useState<string | null>(null);
-  const [bootError, setBootError] = useState<unknown>(null);
-  const [turn, setTurn] = useState(0);
+  const orders = useMemo(() => ordersApi(call), [call]);
+  const counter = useCounter(api, known);
+  const { who, quay } = counter;
   const [shift, setShift] = useState<Shift | undefined>(undefined);
   const [dialog, setDialog] = useState<PayChoice | null>(null);
   const [payNext, setPayNext] = useState<PayChoice | null>(null);
@@ -37,19 +32,7 @@ export function useSale(call: KeyedCall, known?: Identity) {
   const enforceStock = useRef(true); // chưa đọc được chính sách ⇒ chặn như OpenPOS
   const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    let off = false;
-    setBootError(null);
-    Promise.all([known ?? api.me(), api.counters()]).then(([i, list]) => {
-      if (off) return;
-      const last = readLast(i);
-      setWho(i);
-      setCounters(list);
-      setQuay(list.find((c) => c.code === last)?.code ?? (list.length === 1 ? list[0]!.code : null));
-    }, (e: unknown) => { if (!off) setBootError(e); });
-    api.blocksStock().then((v) => { enforceStock.current = v; }, () => undefined);
-    return () => { off = true; };
-  }, [api, known, turn]);
+  useEffect(() => { api.blocksStock().then((v) => { enforceStock.current = v; }, () => undefined); }, [api]);
   useEffect(() => {
     if (!quay) return;
     let off = false;
@@ -71,6 +54,8 @@ export function useSale(call: KeyedCall, known?: Identity) {
     if (!no) { clearFailure(); apply((c, e) => addItem(c, it, e)); }
   }, [apply, current, clearFailure]);
   const search = useSearch(api, quay, onPick);
+  // Không thấy mã ⇒ chữ vẫn nằm trong ô và được bôi đen: gõ hoặc quét tiếp là thay luôn (useProductSearch.ts của OpenPOS)
+  useEffect(() => { if (search.note?.kind === 'not-found') searchRef.current?.select(); }, [search.note]);
   useEffect(() => { setNotAdded(null); setPayMissing(0); }, [tab.id]);
 
   const payBlocked: PayBlocked = isLocked(tab) ? 'pending' : quote.status === 'empty' ? 'empty' : quote.status === 'error' ? 'no_quote'
@@ -111,10 +96,8 @@ export function useSale(call: KeyedCall, known?: Identity) {
   useEffect(() => { if (cart.phase === 'ready' && !dialog && !checkout.receipt) focusSearch(); }, [cart.phase, tab.id, dialog, checkout.receipt, focusSearch]);
 
   return {
-    who, counters, quay, shift, bootError, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
+    ...counter, orders, shift, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
     closePay: useCallback(() => setDialog(null), []),
-    reload: () => setTurn((n) => n + 1),
-    chooseCounter: (code: string) => { if (who) writeLast(who, code); setQuay(code); },
   };
 }
 export type Sale = ReturnType<typeof useSale>;

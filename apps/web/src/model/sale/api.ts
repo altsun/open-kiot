@@ -13,7 +13,7 @@ export interface QuotedLine {
 }
 export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string } }
 export interface Receipt extends Quote {
-  sale_id: string; sale_no: string; business_date: string; paid_total: string; change: string; partner_name?: string; payment_status: string; accounting_status: string;
+  sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; change: string; partner_name?: string; payment_status: string; accounting_status: string;
   payments: { method: string; amount: string; tendered: string | null }[];
 }
 
