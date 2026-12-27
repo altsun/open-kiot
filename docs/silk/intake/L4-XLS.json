@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-XLS",
+  "ref": "L4-XLS",
+  "target_branch": "main",
+  "base_sha": "6362b58ef6052d2d00e4b1e88eb27557245f553a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đọc tệp Excel đời cũ xls nhập liệu",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:08:58.285Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đọc tệp Excel đời cũ xls nhập liệu",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:08:58.285Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đọc tệp Excel đời cũ xls nhập liệu",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:08:58.285Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.shelf-layout"
+    ]
+  }
+}

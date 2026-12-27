@@ -21,7 +21,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "108ae6471eeb0582c03820e381a9a6cb37ef7899",
+      "commit": "1feac161dc9a8c59036c04fee524173744c505b1",
       "path": "docs/silk/identity.erp-authority-axis.silk.md",
       "relations": {
         "requires": [],
@@ -180,14 +180,14 @@
         "idempotency key",
         "POS"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "108ae6471eeb0582c03820e381a9a6cb37ef7899",
+      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
       "path": "docs/silk/retail.checkout-attempt.silk.md",
       "relations": {
         "requires": [],
@@ -677,14 +677,14 @@
         "shelf-layout",
         "duong-di-kiem-kho"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "4a11c8823c1ed5ae291db0adea08b725ea05bba8",
+      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
       "path": "docs/silk/retail.shelf-layout.silk.md",
       "relations": {
         "requires": [],
@@ -748,6 +748,46 @@
       }
     },
     {
+      "id": "retail.shop-voucher",
+      "title": "Voucher của cửa hàng và của hãng tại quầy",
+      "intent": "Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cửa hàng là chiết khấu, voucher hãng là khoản hãng trả thay. Mỗi mã dùng một lần, đúng khách, đúng hạn, và thu hồi được khi khách trả hàng đã làm phát sinh voucher.",
+      "keywords": [
+        "voucher",
+        "phiếu giảm giá",
+        "voucher hãng",
+        "gift voucher",
+        "coupon một lần",
+        "lần mua sau",
+        "phát voucher",
+        "thu hồi voucher"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
+      "path": "docs/silk/retail.shop-voucher.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.stock-issue",
       "title": "Phiếu xuất điều chỉnh của cửa hàng",
       "intent": "Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất) luôn có phiếu, có lý do và trừ tồn ngay một lần; lập nhầm thì huỷ để cộng lại, không ai sửa hay xoá được phiếu đã trừ tồn.",
@@ -766,7 +806,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "108ae6471eeb0582c03820e381a9a6cb37ef7899",
+      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
       "path": "docs/silk/retail.stock-issue.silk.md",
       "relations": {
         "requires": [],
@@ -802,14 +842,14 @@
         "sap-het-han",
         "stock-lot"
       ],
-      "version": "0.3.0",
+      "version": "0.4.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f7bf8a830c5671e930e0938b98866d7e3e65d584",
+      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
       "path": "docs/silk/retail.stock-lot.silk.md",
       "relations": {
         "requires": [],
@@ -993,7 +1033,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "108ae6471eeb0582c03820e381a9a6cb37ef7899",
+      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
       "path": "docs/silk/retail.store-cutover.silk.md",
       "relations": {
         "requires": [],
