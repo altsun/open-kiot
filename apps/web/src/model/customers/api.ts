@@ -13,9 +13,18 @@ const READ = { timeoutMs: 10_000 };
 export const HISTORY_PAGE = 50;
 export const LIST_MAX = 200;
 
+/** Ô trống = máy chủ giữ giá trị cũ. */
+export interface CustomerInfo { name: string; address: string; tax_code: string; email: string }
+const WRITE_MS = 20_000;
+
 export const customersApi = (call: KeyedCall) => ({
   search: async (q: string, limit = 20): Promise<Customer[]> => ((await call('kiot.customer.search', { q, limit }, READ)) as { items: Customer[] }).items,
   check: (phone: string, name: string): Promise<{ status: 'exists' | 'new'; customer: Customer }> => call('kiot.customer.check', { phone, name }, READ),
+  /** SĐT đã có khách thì máy chủ trả khách cũ, không đổi gì. */
+  create: (body: CustomerInfo & { phone: string }, key: string): Promise<{ status: 'exists' | 'new'; customer: Customer }> => call('kiot.customer.create', { ...body }, { key, timeoutMs: WRITE_MS }),
+  update: (code: string, info: CustomerInfo, key: string): Promise<Customer> => call('kiot.customer.update', { code, ...info }, { key, timeoutMs: WRITE_MS }),
+  /** Tổng khách còn nợ trên các đơn của Kiot. */
+  debt: async (code: string): Promise<string> => ((await call('kiot.customer.debt', { code }, READ)) as { remaining: string }).remaining,
   orders: (code: string, page = 1, size = HISTORY_PAGE): Promise<CustomerOrders> => call('kiot.customer.orders', { code, page, page_size: size }, READ),
 });
 export type CustomersApi = ReturnType<typeof customersApi>;

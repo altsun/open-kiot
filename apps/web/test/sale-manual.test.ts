@@ -74,9 +74,9 @@ describe('L1-KHACH khách và ghi nợ', () => {
   it('bán tiếp: khách mã trùng SĐT chỉ mang tên + SĐT, khách danh mục giữ mã, khách lẻ không mang gì', () => {
     // khách chỉ có trên đơn cũ: máy chủ chưa có mã trong danh mục, gửi tên + SĐT
     expect(cartCustomerOf({ code: '0900000222', name: 'Tư', phone: '0900000222', in_catalog: false })).toEqual({ name: 'Tư', phone: '0900000222' });
-    expect(cartCustomerOf({ code: '0900000222', name: 'Tư', phone: '', in_catalog: true })).toEqual({ code: '0900000222', name: 'Tư', phone: '0900000222' });
-    expect(customerOf({ partner_code: '0900000222', partner_name: 'Tư', partner_phone: '0900000222' })).toEqual({ name: 'Tư', phone: '0900000222' });
-    expect(customerOf({ partner_code: 'KH-HOA', partner_name: 'Hoa', partner_phone: '0900000111' })).toEqual({ code: 'KH-HOA', name: 'Hoa', phone: '0900000111' });
+    expect(cartCustomerOf({ code: '0900000222', name: 'Tư', phone: '', in_catalog: true })).toEqual({ code: '0900000222', name: 'Tư', phone: '0900000222', saved: true });
+    expect(customerOf({ partner_code: '0900000222', partner_name: 'Tư', partner_phone: '0900000222' })).toEqual({ name: 'Tư', phone: '0900000222', saved: true });
+    expect(customerOf({ partner_code: 'KH-HOA', partner_name: 'Hoa', partner_phone: '0900000111' })).toEqual({ code: 'KH-HOA', name: 'Hoa', phone: '0900000111', saved: true });
     expect(customerOf({ partner_code: 'KHACH-LE', partner_name: '', partner_phone: '' })).toBeUndefined();
   });
   it('hoá đơn chờ xác nhận không đổi khách được; bán xong hoá đơn mới về khách lẻ', () => {
