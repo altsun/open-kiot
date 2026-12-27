@@ -4,10 +4,10 @@ id: retail.stock-report
 title: Báo cáo tồn, sổ kho và thẻ kho
 intent: Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển động của Kiot: tồn đầu cộng các cột trong kỳ luôn bằng tồn cuối, thẻ kho luỹ kế tới đúng số dư, người xem chỉ thấy kho thuộc phạm vi của mình.
 keywords: [bao-cao-ton, so-kho, the-kho, ton-dau, ton-cuoi, phat-sinh, stock-ledger]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e303bb5dc97c2d2404c0b01e0d8fe87450033b62
+commit: 446940f6d5dc601be8c64c873861c8da91576958
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -42,6 +42,7 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 | R09 | Danh sách kiểm đặc biệt lấy lại cả tồn lẫn mã phát sinh ngay lúc bấm; lấy không được thì không xuất tệp và màn nói rõ đang hiện số cũ | `apps/web/src/view/stock/ReportTab.tsx` · `apps/web/src/controller/useFresh.ts` |
 | R10 | Ô tìm mã: Enter tới trước kết quả (máy quét) thì chờ kết quả của đúng chữ đó, không lấy dòng của lần gõ trước | `apps/web/src/view/stock/Finder.tsx` |
 | R11 | Tệp Excel gồm đúng các dòng đang lọc; mã giữ số 0 đầu, chữ không thành thẻ HTML hay công thức, ô số mang giá trị gốc | `apps/web/src/model/stock/sheet.ts` · `apps/web/src/model/stock/rows.ts` |
+| R12 | Máy bán xem được tồn của các chi nhánh khác cùng vùng: kho bán của từng chi nhánh, ĐVT nhỏ nhất, còn hàng đứng trước, chỉ số lượng, không giá; chi nhánh chưa khai vùng thì không thấy ai; chỉ người đứng được quầy của chi nhánh mới xem | `apps/api/src/ton-kho/cung-vung.ts#tonCungVungAction` · `db/migrations/0265_kiot_vung_ban.sql` |
 
 ## Ghi công
 
@@ -49,6 +50,7 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 
 ## Lịch sử
 
+- 2026-12-27: 0.3.0, thêm R12 (L4-TON-VUNG), từ hoanganh8389/open-pos@104b3075:react/src/features/stock/StockOthersDialog.tsx.
 - 2026-12-27: L4-MAN-TON thêm R08 tới R11 cùng ba màn React; R01, R02, R06 có thêm bài kiểm trên màn.
 - 2026-12-27: đọc lại sau L4-XUAT-DC: phiếu xuất điều chỉnh có cột riêng Xuất ĐC (trước đây luôn 0), luật R01 giữ nguyên.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
@@ -82,6 +84,9 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 | R01 | positive | `apps/web/e2e/kho.e2e.ts` | sổ kho theo mặt hàng: cột trong kỳ, đổi kỳ, chọn kho, lọc cột, Excel; bấm dòng mở thẻ kho của đúng mã |
 | R02 | positive | `apps/web/e2e/kho.e2e.ts` | thẻ kho: chưa chọn thì nhắc; tìm theo tên hoặc mã; tồn đầu, từng lần ghi, tồn lũy kế khớp tồn cuối; mở phiếu gốc; F5 giữ mã; Excel |
 | R06 | positive | `apps/web/e2e/kho.e2e.ts` | báo cáo tồn: chọn chi nhánh một lần, mỗi mã một dòng theo kho với đủ cột; lọc cột, chọn kho, chọn nhóm hàng; tổng và số mặt hàng theo phần đang hiện |
+| R12 | positive | `apps/api/test/ton-cung-vung.test.ts` | chỉ chi nhánh khác cùng vùng, kho bán của từng chi nhánh, còn hàng đứng trước; hết hàng vẫn hiện 0; người của một chi nhánh vẫn xem được; không có giá |
+| R12 | negative | `apps/api/test/ton-cung-vung.test.ts` | quầy của chi nhánh khác, thiếu quyền 403; quầy lạ 404; thu ngân không khai được vùng; cửa hàng khác không thấy |
+| R12 | positive | `apps/web/e2e/ton-cung-vung.e2e.ts` | bấm số tồn mở hộp cửa hàng cùng vùng: chưa khai vùng thì nói rõ; có vùng thì còn hàng đứng trước, không giá; lỗi mạng thử lại được; đóng thì con trỏ về nút |
 
 ## Nguồn
 
@@ -93,6 +98,8 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 - `apps/web/src/view/stock/ReportTab.tsx`
 - Màn: `hoanganh8389/open-pos@104b3075:react/src/features/khoTonXuat/StockReportPage.tsx`, `StockLedgerPage.tsx`, `StockCardPage.tsx`, `khoRows.ts` cùng thư mục
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php` (ledger, moved_skus, stock_card, doc_detail), `hoanganh8389/open-pos@104b3075:react/src/api/khoKetoan.ts`, `hoanganh8389/open-pos@104b3075:react/src/api/khoTheoKho.ts`
+- `apps/api/src/ton-kho/cung-vung.ts`
+- `apps/web/src/view/stock/StockElsewhere.tsx`
 
 ## Khác hệ cũ
 
@@ -102,3 +109,4 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 - Kiểm đặc biệt của OpenPOS đánh dấu theo mã nên mã có phát sinh ở một kho thì hiện ở mọi kho; Kiot đánh dấu theo từng kho.
 - Tệp Excel là bảng HTML đuôi .xls, không phải .xlsx.
 - Chưa có: lô và hạn dùng trên báo cáo. Cột Nhập và Xuất trả luôn 0 vì Kiot chưa có chứng từ sinh ra chúng.
+- Tồn cửa hàng cùng vùng: OpenPOS lấy vùng từ cấp cha của danh mục chi nhánh bên Kế toán và có công tắc bật; Kiot khai vùng ở màn Vùng bán, chưa khai là tắt.
