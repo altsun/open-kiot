@@ -24,9 +24,14 @@ test('Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì i
   await hop(page).getByLabel('Mã số thuế / căn cước').fill('0000000000');
   await hop(page).getByLabel('Tên người mua').fill('Công ty Mẫu');
   await hop(page).getByLabel('Địa chỉ').fill('1 phố Mẫu');
+  // [2026-12-28 02:29 AM Johnny Chu - Chu Hoàng Anh] DP — giữ câu trả lời tới khi thấy màn kết quả: nhà cung cấp giả lập từ chối nhanh thì hộp hoá đơn mở lại trước khi kịp nhìn
+  let tha = () => undefined as void;
+  const cho = new Promise<void>((r) => { tha = r; });
+  await page.route(HOI, async (r) => { await cho; await r.continue(); });
   await nut(page, 'Gửi thuế & in bill').click();
   await expect.poll(() => printed.length).toBe(1);
   await expect(receipt(page)).toBeVisible();
+  tha();
   await expect(hop(page)).toBeVisible({ timeout: 15_000 }); // nhà cung cấp từ chối người mua
   await expect(hop(page)).toContainText('Thông tin người mua hoặc mã số thuế chưa đúng');
   await hop(page).getByLabel('Mã số thuế / căn cước').fill('0101243150');

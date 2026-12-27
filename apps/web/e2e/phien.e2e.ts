@@ -37,7 +37,9 @@ test('vé hết hạn khi mở màn khác: các lần gọi cùng lúc chỉ là
   ve.batDau();
   await manKhach(page);
   await expect(page.locator('input[type="password"]')).toHaveCount(0);
-  expect(ve.dem().tuChoi).toBeGreaterThan(1);
+  // [2026-12-28 02:48 AM Johnny Chu - Chu Hoàng Anh] L1-CA-THOANG-QUA — ô Quầy hiện trước khi các lần gọi bị từ chối về đủ; chờ yên rồi mới đếm và tải lại
+  await expect.poll(() => ve.dem().tuChoi).toBeGreaterThan(1);
+  await ve.yen();
   expect(ve.dem().lamMoi).toBe(truoc + 1);
   await page.reload(); // phiên ở máy chủ còn sống: tải lại vẫn vào thẳng
   await expect(page.getByRole('combobox', { name: 'Quầy', exact: true })).toHaveValue('TRONG');
