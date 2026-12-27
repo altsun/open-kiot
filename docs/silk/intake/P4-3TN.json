@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-3TN",
+  "ref": "BACKLOG P4-3 phiếu thu nợ",
+  "target_branch": "main",
+  "base_sha": "56c3d107ec4c9158d2805b989ff46ff8865ce98d",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Phiếu thu nợ khách gửi sang Kế toán sau đơn bán, đúng một lần",
+      "status": "OK",
+      "ids": [
+        "retail.sale-receipt",
+        "retail.sell-on-credit",
+        "retail.checkout-attempt",
+        "retail.store-cutover",
+        "retail.customer"
+      ],
+      "result_digest": "sha256:2d7e033df9d6a48d85030a7ef09dbb0a3f52e40a637a350fb575d7ebad808bfd",
+      "at": "2026-12-27T09:07:41.423Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Phiếu thu nợ khách gửi sang Kế toán sau đơn bán, đúng một lần",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:07:41.423Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Phiếu thu nợ khách gửi sang Kế toán sau đơn bán, đúng một lần",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:07:41.423Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sell-on-credit"
+    ]
+  }
+}
