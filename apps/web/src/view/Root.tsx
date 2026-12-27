@@ -6,7 +6,7 @@ import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
 import { isCustomersHash, isEinvoicesHash, isFundHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
-import { App } from './App';
+import { AdminGate } from './AdminGate';
 import { CustomersPage } from './customers/CustomersPage';
 import { EinvoicesPage } from './einvoice/EinvoicesPage';
 import { FundPage } from './fund/FundPage';
@@ -62,7 +62,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
   const Screen = SCREENS.find(([is]) => is(hash))?.[1];
   return (
     <I18nProvider call={call}>
-      {Screen ? <Screen call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} /> : <App call={call} onSignedOut={onSignedOut} />}
+      {Screen ? <Screen call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} /> : <AdminGate call={call} identity={identity} onSignedOut={onSignedOut} />}
     </I18nProvider>
   );
 }
