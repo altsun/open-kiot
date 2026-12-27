@@ -44,10 +44,12 @@ export const ledgerStateAction = defineAction({
   expose: { http: { method: 'GET', path: BASE }, mcp: false, ai: 'read' }, handler: (ctx) => state(ctx),
 });
 
+// Nhật ký chỉ che ô api_key: khoá dán nhầm vào ô khác phải bị từ chối ngay ở khuôn vào, trước khi lõi ghi nhật ký. Dạng khoá: open-silk@v0.9.15:packages/platform/src/core/security/password.ts:43
+const noKey = (s: z.ZodString) => s.refine((v) => !/kt_[\w-]{20}/.test(v), 'Khoá API phải nhập ở ô Khoá API');
 export const ledgerConnectAction = defineAction({
   id: 'kiot.ke-toan.noi', title: 'Nối cửa hàng với Open Kế toán',
   permission: 'kiot:cau-hinh-sua', effect: 'write', idempotency: 'required', sideEffects: ['settings'], secretInput: true,
-  input: z.object({ base_url: z.string().trim().min(8).max(200), remote_tenant: z.string().trim().min(1).max(64), api_key: z.string().trim().min(16).max(500).optional() }), output: stateOut,
+  input: z.object({ base_url: noKey(z.string().trim().min(8).max(200)), remote_tenant: noKey(z.string().trim().min(1).max(64)), api_key: z.string().trim().max(500).regex(/^kt_[\w-]{20,}$/, 'Khoá API của Open Kế toán bắt đầu bằng kt_').optional() }), output: stateOut,
   expose: { http: { method: 'PUT', path: `${BASE}/ket-noi` }, mcp: false, ai: 'deny' },
   async handler(ctx, input) {
     const tx = txOf(ctx), old = await shopConnection(tx, ctx.tenant.id), baseUrl = normalizeBaseUrl(input.base_url);
@@ -59,7 +61,7 @@ export const ledgerConnectAction = defineAction({
       if (sent.rows.length) throw Errors.conflict('Đã gửi chứng từ sang đơn vị cũ, không đổi sang đơn vị khác được', { code: 'REMOTE_TENANT_CHANGED', from: old.remote_tenant });
     }
     const info = await new KetoanApiAdapter({ baseUrl, apiKey, timeoutMs: CALL_MS }).tenantInfo().catch(remoteError);
-    if (info.code !== input.remote_tenant) throw Errors.conflict(`Khoá API thuộc đơn vị "${info.code}", không phải "${input.remote_tenant}"`, { code: 'REMOTE_TENANT_MISMATCH', actual: info.code });
+    if (info.code !== input.remote_tenant) throw Errors.conflict(`Khoá API thuộc đơn vị "${info.code}", không phải đơn vị vừa nhập`, { code: 'REMOTE_TENANT_MISMATCH', actual: info.code });
     await saveConnection(tx, ctx.tenant.id, { baseUrl, remoteTenant: input.remote_tenant, ...(input.api_key ? { apiKey: input.api_key } : {}) }, ctx.actor.id);
     return state(ctx);
   },
@@ -84,7 +86,7 @@ export const ledgerQueueAction = defineAction({
 export const ledgerResendAction = defineAction({
   id: 'kiot.ke-toan.gui-lai', title: 'Gửi lại chứng từ sang Open Kế toán',
   permission: 'kiot:ke-toan-gui', effect: 'write', idempotency: 'required', sideEffects: ['documents'],
-  input: z.object({ doc_refs: z.array(z.string().regex(/^kiot\.[a-z_]+:\S{1,120}$/)).min(1).max(100) }),
+  input: z.object({ doc_refs: z.array(z.string().regex(/^kiot\.[a-z_-]+:\S{1,120}$/)).min(1).max(100) }),
   output: z.object({ results: z.array(z.object({ doc_ref: z.string(), result: z.enum(['queued', 'new_version', 'checking', 'refused']), version: z.number(), code: z.string(), message: z.string() })) }),
   expose: { http: { method: 'POST', path: `${BASE}/gui-lai` }, mcp: false, ai: 'deny' },
   async handler(ctx, input) {
@@ -123,7 +125,7 @@ export const ledgerCheckAction = defineAction({
 export const ledgerReconcileAction = defineAction({
   id: 'kiot.ke-toan.doi-soat', title: 'Đối soát một ngày bán với Open Kế toán',
   permission: 'kiot:ke-toan-xem', effect: 'read', idempotency: 'none', input: z.object({ date: day }),
-  output: z.object({ date: z.string(), ok: z.boolean(), counts: z.record(z.enum(DAY_RESULTS), z.number()), sale_total: z.string(), return_total: z.string(), posted_sale_total: z.string(), posted_return_total: z.string(), receipt_total: z.string(), posted_receipt_total: z.string(),
+  output: z.object({ date: z.string(), ok: z.boolean(), counts: z.record(z.enum(DAY_RESULTS), z.number()), sale_total: z.string(), return_total: z.string(), posted_sale_total: z.string(), posted_return_total: z.string(), receipt_total: z.string(), posted_receipt_total: z.string(), transfer_total: z.string(), posted_transfer_total: z.string(),
     differences: z.array(z.object({ doc_ref: z.string(), doc_no: z.string(), result: z.enum(DAY_RESULTS), kiot_total: z.string().nullable(), ledger_total: z.string().nullable() })) }),
   expose: { http: { method: 'GET', path: `${BASE}/doi-soat` }, mcp: false, ai: 'read' },
   async handler(ctx, input) {

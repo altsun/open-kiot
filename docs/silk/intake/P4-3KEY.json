@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-3KEY",
+  "ref": "BACKLOG P4-3 form nhập khoá API",
+  "target_branch": "main",
+  "base_sha": "d51ca2fa28e698ff8c21beadb22448fd95d3690f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Nhập khoá API nối Open Kế toán trên màn quản trị, khoá không hiện lại ra màn, log hay mẫu lỗi",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:37:28.437Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Nhập khoá API nối Open Kế toán trên màn quản trị, khoá không hiện lại ra màn, log hay mẫu lỗi",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:37:28.437Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Nhập khoá API nối Open Kế toán trên màn quản trị, khoá không hiện lại ra màn, log hay mẫu lỗi",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:37:28.437Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}

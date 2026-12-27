@@ -3,10 +3,9 @@
 // [2026-12-27 02:58 PM Johnny Chu - Chu Hoàng Anh] P4-3Z — chứng từ đổi nội dung SAU khi đã gửi: xếp phiên bản kế tiếp của cùng docKey, Kế toán đảo bút toán cũ rồi ghi lại.
 //   Theo module pos: open-ketoan@e387cf7f4:modules/pos/api/actions/order-move-to-z.ts:41-46, 73-82. Khác: pos ghi sổ ngay trong lần chuyển, Kiot xếp hàng nên quầy không chờ Kế toán.
 import { sql } from 'kysely';
-import { capabilitiesOf } from '@open-kiot/retail-kernel';
-import { cutoverAt } from '../ban-hang/cai-dat.js';
 import type { Tx } from '../ban-hang/nap.js';
-import { mirrorSaleStatus } from './hang-doi.js';
+import { mayPost } from './duoc-ghi.js';
+import { enqueue, mirrorSaleStatus, type NewDelivery } from './hang-doi.js';
 import { LedgerBlockedError } from './loi.js';
 import { loadDocument } from './nap-chung-tu.js';
 import { documentHash } from './so.js';
@@ -16,8 +15,23 @@ import { NEEDS_PERSON, type DeliveryStatus } from './trang-thai.js';
 export async function supersede(tx: Tx, id: string, next: number, sourceVersion: number): Promise<void> {
   await sql`UPDATE kiot_accounting_delivery SET status = 'cancelled', next_step = 'none', code = 'SUPERSEDED', message = ${`Thay bằng phiên bản ${next}`}, settled_at = now(),
       lease_token = NULL, lease_until = NULL, updated_at = now() WHERE id = ${id}::bigint`.execute(tx);
-  await sql`INSERT INTO kiot_accounting_delivery (tenant_id, doc_ref, doc_type, version, source_version, business_date, ledger, status, next_step, depends_on)
-    SELECT tenant_id, doc_ref, doc_type, ${next}, ${sourceVersion}, business_date, 'post', 'queued', 'send', depends_on FROM kiot_accounting_delivery WHERE id = ${id}::bigint`.execute(tx);
+  await sql`INSERT INTO kiot_accounting_delivery (tenant_id, doc_ref, doc_type, version, source_version, business_date, ledger, status, next_step, depends_on, doc_no)
+    SELECT tenant_id, doc_ref, doc_type, ${next}, ${sourceVersion}, business_date, 'post', 'queued', 'send', depends_on, doc_no FROM kiot_accounting_delivery WHERE id = ${id}::bigint`.execute(tx);
+}
+
+// [2026-12-27 03:10 PM Johnny Chu - Chu Hoàng Anh] P4-3CT — phiếu có nhiều phiên bản ở Kiot (phiếu chuyển tiền sửa trong ngày): mỗi phiên bản một sự kiện, sự kiện có thể tới lặp hoặc ngược thứ tự
+/** Xếp phiên bản `sourceVersion` của phiếu. Đã có bản bằng hoặc mới hơn ⇒ bỏ qua; bản cũ chưa xong thì thôi gửi, bản cũ đã ở Kế toán thì được thay. Số bản gửi = lớn nhất + 1. */
+export async function enqueueVersion(tx: Tx, tenantId: string, d: Omit<NewDelivery, 'version'> & { sourceVersion: number }): Promise<boolean> {
+  await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kiot.accounting:${tenantId}:${d.docRef}`}, 0))`.execute(tx); // hai phiên bản đầu tới cùng lúc: chưa có dòng nào để khoá
+  const { rows } = await sql<{ id: string; version: number; source_version: number; ledger: string; status: DeliveryStatus }>`SELECT id::text, version, source_version, ledger, status FROM kiot_accounting_delivery
+    WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${d.docRef} ORDER BY version DESC FOR UPDATE`.execute(tx);
+  const last = rows[0];
+  if (!last) return enqueue(tx, tenantId, { ...d, version: 1 });
+  if (last.source_version >= d.sourceVersion) return false;
+  // bản trước thuộc giai đoạn hệ khác ghi sổ thì bản sửa của nó cũng không gửi bù
+  if (last.ledger === 'hold' || d.ledger === 'hold') return enqueue(tx, tenantId, { ...d, version: last.version + 1, ledger: 'hold', code: d.code ?? 'CUTOVER_NO_POST' });
+  await supersede(tx, last.id, last.version + 1, d.sourceVersion);
+  return true;
 }
 
 export type ChangeResult = 'new_version' | 'reads_at_send' | 'unchanged' | 'not_in_ledger' | 'needs_person';
@@ -40,7 +54,7 @@ export async function saleChanged(tx: Tx, tenantId: string, docRef: string): Pro
     const m = await loadDocument(tx, tenantId, { docRef, docType: 'sale', version: d.version, sourceVersion: d.source_version });
     if (documentHash(m.doc) === d.payload_hash) return 'unchanged';
     // cửa hàng không còn để Kiot ghi sổ: bản ở Kế toán giữ nguyên, không xếp bản sẽ bị giữ lại
-    if (!capabilitiesOf((await cutoverAt(tx as never, tenantId, m.quayId)).state).post) return 'not_in_ledger';
+    if (!(await mayPost(tx, tenantId, m.scope))) return 'not_in_ledger';
   } catch (e) {
     if (!(e instanceof LedgerBlockedError)) throw e; // chặn ở ánh xạ: vẫn xếp bản mới, bước gửi chặn kèm lý do cho người sửa
   }

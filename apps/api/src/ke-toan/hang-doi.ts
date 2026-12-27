@@ -13,7 +13,7 @@ export const LEASE_MS = 330_000;
 const PENDING_POLL_MS = 5 * 60_000;
 const LOOKUP_MS = 10_000;
 
-export interface NewDelivery { docRef: string; docType: 'sale' | 'sale_return' | 'customer_payment'; version: number; /** Phiên bản chứng từ ở Kiot; bỏ trống = version. */ sourceVersion?: number; businessDate: string; ledger: 'post' | 'hold'; dependsOn?: string[]; code?: string; /** Phải ghi sổ nhưng chưa gửi được: chờ người. */ blocked?: boolean }
+export interface NewDelivery { docRef: string; docType: LedgerDocument['docType']; /** Số chứng từ để hiện ở màn; đơn và phiếu trả đọc từ bảng của nó. */ docNo?: string; version: number; /** Phiên bản chứng từ ở Kiot; bỏ trống = version. */ sourceVersion?: number; businessDate: string; ledger: 'post' | 'hold'; dependsOn?: string[]; code?: string; /** Phải ghi sổ nhưng chưa gửi được: chờ người. */ blocked?: boolean }
 export interface ClaimedDelivery {
   id: string; doc_ref: string; doc_type: string; version: number; source_version: number; status: DeliveryStatus; payload: LedgerDocument | null; payload_hash: string | null;
   attempts: number; sent_count: number; lease_token: string; /** Đơn đã huỷ: đang báo huỷ hoặc chờ Kế toán duyệt huỷ. */ cancelling: boolean; cancel_reason: string;
@@ -22,9 +22,9 @@ export interface ClaimedDelivery {
 /** Thêm một lần giao; cùng (doc_ref, version) đã có ⇒ giữ nguyên (outbox giao lặp không tạo việc thứ hai). */
 export async function enqueue(tx: Tx, tenantId: string, d: NewDelivery): Promise<boolean> {
   const hold = d.ledger === 'hold', status: DeliveryStatus = hold ? 'not_configured' : d.blocked ? 'rejected_blocked' : 'queued';
-  const r = await sql`INSERT INTO kiot_accounting_delivery (tenant_id, doc_ref, doc_type, version, source_version, business_date, ledger, status, next_step, depends_on, code)
+  const r = await sql`INSERT INTO kiot_accounting_delivery (tenant_id, doc_ref, doc_type, version, source_version, business_date, ledger, status, next_step, depends_on, code, doc_no)
     VALUES (${tenantId}::bigint, ${d.docRef}, ${d.docType}, ${d.version}, ${d.sourceVersion ?? d.version}, ${d.businessDate}::date, ${d.ledger}, ${status},
-            ${status === 'queued' ? 'send' : 'none'}, ${d.dependsOn ?? []}::text[], ${d.code ?? ''})
+            ${status === 'queued' ? 'send' : 'none'}, ${d.dependsOn ?? []}::text[], ${d.code ?? ''}, ${d.docNo ?? ''})
     ON CONFLICT (tenant_id, doc_ref, version, destination) DO NOTHING`.execute(tx);
   const added = Number(r.numAffectedRows ?? 0) === 1;
   if (added && !hold) await mirrorSaleStatus(tx, tenantId, d.docRef, status);

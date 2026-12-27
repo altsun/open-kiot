@@ -6,7 +6,7 @@
 import { z } from 'zod';
 import { ulidFrom } from '@bizcity/contracts';
 import { defineAction } from '@bizcity/platform/core/actions';
-import { recordCount } from '../ban-hang/kiem-ke.js';
+import { assertCountScope, recordCount } from '../ban-hang/kiem-ke.js';
 import type { Tx } from '../ban-hang/nap.js';
 
 // [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — đếm theo lô: số lô, hạn dùng, số đếm từng lô
@@ -34,6 +34,7 @@ export const stockCountAction = defineAction({
   expose: { http: { method: 'POST', path: '/api/v1/kiot/ton-kho/kiem-ke', status: 201 }, mcp: false, ai: 'deny' },
   evidence: { objectType: 'kiot.kiem-ke', objectId: (_i, o) => o.count_id },
   async handler(ctx, input) {
+    await assertCountScope(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.kho, ctx.branchScope);
     const countId = `kiot.kiem-ke:${ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)))}`;
     const res = await recordCount(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.kho, countId, ctx.actor.id,
       input.lines.map((l) => ({ itemId: l.item_id, counted: l.counted, lots: l.lots?.map((x) => ({ lotNo: x.lot_no, expDate: x.exp_date, qty: x.qty })) })));
