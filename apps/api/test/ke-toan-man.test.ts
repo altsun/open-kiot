@@ -95,6 +95,7 @@ describe('kiot:selfcheck', () => {
   it('mọi cửa hàng nối đạt ⇒ mã 0; một cửa hàng hỏng ⇒ mã 1, nêu đúng mục; cửa hàng chưa nối ⇒ mã 1; không in khoá', async () => {
     const { runSelfCheck } = await import('../src/ke-toan/lenh-tu-kiem.js');
     const run = async (shop: Shop | string) => { const out: string[] = []; const code = await runSelfCheck(typeof shop === 'string' ? shop : (await q<{ code: string }>('SELECT code FROM tenants WHERE id = $1', [shop.tenant]))[0]!.code, (l) => out.push(l)); return { code, text: out.join('\n') }; };
+    fake.lists['/api/v1/warehouses'] = (await q<{ kho: string; cn: string }>('SELECT kho, chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = $1', [A.tenant])).map((w) => ({ code: w.kho, branchCode: w.cn, isActive: true }));
     const a = await run(A);
     expect(a.code, a.text).toBe(0);
     expect(a.text).toContain('PREFLIGHT');

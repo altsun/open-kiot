@@ -89,14 +89,14 @@ export async function saleBranch(tx: Tx, tenantId: string, docRef: string): Prom
 interface HeadRow {
   id: string; sale_no: string; quay: string; business_date: string; version: number; before_tax: string; tax: string; total: string; paid_total: string; debt_total: string; offset_total: string; exchange_return_no: string | null; partner_phone: string;
   payment_status: string; accounting_status: string; partner_code: string; partner_name: string; created_by: string; created_by_name: string; created_at: Date;
-  sale_status: string; note: string; source_code: string; source_name: string; void_reason: string; qr_status: string; qr_total: string; qr_expires_at: Date | null; qr_paid_at: Date | null; qr_source: string; qr_ref: string | null;
+  points_earned: string; sale_status: string; note: string; source_code: string; source_name: string; void_reason: string; qr_status: string; qr_total: string; qr_expires_at: Date | null; qr_paid_at: Date | null; qr_source: string; qr_ref: string | null;
 }
 /** Một đơn đọc lại từ sổ bán, cùng hình với biên nhận lúc xác nhận + khách, người bán, chuyển động kho. */
 export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: string | null) {
   const h = (await sql<HeadRow>`
     SELECT s.id::text, s.sale_no, q.code AS quay, to_char(s.business_date, 'YYYY-MM-DD') AS business_date, s.version, s.before_tax::text, s.tax::text, s.total::text,
            s.paid_total::text, s.debt_total::text, s.offset_total::text, (SELECT r.return_no FROM kiot_return r WHERE r.id = s.exchange_return_id AND r.tenant_id = s.tenant_id) AS exchange_return_no, s.partner_phone, s.payment_status, s.accounting_status, s.partner_code, s.partner_name, s.created_by, s.created_by_name, s.created_at,
-           s.sale_status, s.note, s.source_code, s.source_name, s.void_reason, s.qr_status, s.qr_total::text, s.qr_expires_at, s.qr_paid_at, s.qr_source,
+           (SELECT coalesce(sum(e.points), 0)::text FROM kiot_point_entry e WHERE e.tenant_id = s.tenant_id AND e.sale_id = s.id AND e.kind = 'earn') AS points_earned, s.sale_status, s.note, s.source_code, s.source_name, s.void_reason, s.qr_status, s.qr_total::text, s.qr_expires_at, s.qr_paid_at, s.qr_source,
            (SELECT p.reference FROM kiot_sale_payment p WHERE p.tenant_id = s.tenant_id AND p.sale_id = s.id AND p.collection_id = s.qr_collection_id) AS qr_ref
       FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
      WHERE s.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef}`.execute(tx)).rows[0];
@@ -122,6 +122,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     lines: lines.map(({ unit_ratio: _r, ...l }) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
       gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
     z_code: zCodeOf(h.sale_no, lines), gift_tax_warnings: giftTaxWarnings(lines),
+    points_earned: money(h.points_earned),
     promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
     bundles: viewBundles(lines.map((l) => ({ lineKey: l.line_key, unitQty: l.qty, unitRatio: l.unit_ratio, unitPriceGross: l.unit_price_gross, total: l.gross })), promos.map((p) => ({ lineKey: p.line_key, programId: p.program_id, bundles: p.bundles }))), note: h.note, source_code: h.source_code, source_name: h.source_name,
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
