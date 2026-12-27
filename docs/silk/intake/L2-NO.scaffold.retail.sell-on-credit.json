@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L2-NO",
+  "id": "retail.sell-on-credit",
+  "tool": "silk.new",
+  "base_sha": "490de433dd6a21ff2d0e2a2583c51e28e99c0bcf",
+  "rules": 4,
+  "digest": "sha256:a25e5bbe8a8a7add8189a84c1d0db2f7295bb826219d002eb92f2ab500a816bf"
+}
