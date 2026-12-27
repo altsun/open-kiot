@@ -4,6 +4,7 @@
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import { fromScaled, SCALE, toScaled } from '@open-kiot/retail-kernel';
+import { giftTaxWarnings, hasZ, Z_COLS, zCodeOf } from './bill-z.js';
 import { assertCounterStaff, type Tx } from './nap.js';
 
 export const money = (v: string) => fromScaled(toScaled(v, SCALE.money), SCALE.money);
@@ -43,13 +44,15 @@ export interface SaleListRow {
   id: string; sale_id: string; sale_no: string; business_date: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
   // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — cột của màn Đơn hàng (open-pos orders/orderRows.ts:52-76)
   partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; qr_waiting: string; items: string; created_at: Date; created_by_name: string;
+  note: string; source_code: string; source_name: string; // L2-NB
+  z_code: string; // L2-Z
 }
 // [2026-12-27 11:24 AM Johnny Chu - Chu Hoàng Anh] L-85 (sổ lỗi open-silk) — sắp theo cột của bảng, không theo tên đầu ra: `id::text` ở SELECT che cột số, "9" đứng trước "10" và trang sau sót đơn
 /** Đơn của một quầy, mới nhất trước; con trỏ là mốc id nên đơn mới chen vào không làm lặp / sót trang sau. Lấy dư một dòng để biết còn trang. */
-export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { from: string; to: string; q: string; status?: string; cursor?: string; limit: number }): Promise<SaleListRow[]> {
+export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { from: string; to: string; q: string; status?: string; source?: string; cursor?: string; limit: number }): Promise<SaleListRow[]> {
   const p = like(f.q);
   return (await sql<SaleListRow>`
-    SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, sale_status, accounting_status, partner_phone, created_at, created_by_name,
+    SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, sale_status, accounting_status, partner_phone, created_at, created_by_name, note, source_code, source_name, CASE WHEN ${hasZ} THEN sale_no || 'Z' ELSE '' END AS z_code,
            coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id) FROM kiot_sale_payment p
                       WHERE p.tenant_id = kiot_sale.tenant_id AND p.sale_id = kiot_sale.id), '[]'::json) AS payments,
            CASE WHEN sale_status = 'voided' THEN 0 ELSE paid_total END::text AS paid_total, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total END::text AS debt, offset_total::text AS "offset",
@@ -59,6 +62,7 @@ export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { f
      WHERE tenant_id = ${tenantId}::bigint AND quay_id = ${quayId}::bigint AND business_date BETWEEN ${f.from}::date AND ${f.to}::date
        AND (${f.cursor ?? null}::bigint IS NULL OR id < ${f.cursor ?? null}::bigint)
        AND (${f.q} = '' OR sale_no ILIKE ${p} OR partner_name ILIKE ${p} OR partner_code ILIKE ${p})
+       AND (${f.source ?? null}::text IS NULL OR source_code = ${f.source ?? null})
        AND (${f.status ?? null}::text IS NULL OR ${f.status ?? null}::text = CASE sale_status WHEN 'awaiting_payment' THEN 'awaiting_payment' WHEN 'voided' THEN 'cancelled' ELSE 'completed' END)
      ORDER BY kiot_sale.id DESC LIMIT ${f.limit + 1}`.execute(tx)).rows;
 }
@@ -73,22 +77,22 @@ export async function saleBranch(tx: Tx, tenantId: string, docRef: string): Prom
 interface HeadRow {
   id: string; sale_no: string; quay: string; business_date: string; version: number; before_tax: string; tax: string; total: string; paid_total: string; debt_total: string; offset_total: string; exchange_return_no: string | null; partner_phone: string;
   payment_status: string; accounting_status: string; partner_code: string; partner_name: string; created_by: string; created_by_name: string; created_at: Date;
-  sale_status: string; void_reason: string; qr_status: string; qr_total: string; qr_expires_at: Date | null; qr_paid_at: Date | null; qr_source: string; qr_ref: string | null;
+  sale_status: string; note: string; source_code: string; source_name: string; void_reason: string; qr_status: string; qr_total: string; qr_expires_at: Date | null; qr_paid_at: Date | null; qr_source: string; qr_ref: string | null;
 }
 /** Một đơn đọc lại từ sổ bán, cùng hình với biên nhận lúc xác nhận + khách, người bán, chuyển động kho. */
 export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: string | null) {
   const h = (await sql<HeadRow>`
     SELECT s.id::text, s.sale_no, q.code AS quay, to_char(s.business_date, 'YYYY-MM-DD') AS business_date, s.version, s.before_tax::text, s.tax::text, s.total::text,
            s.paid_total::text, s.debt_total::text, s.offset_total::text, (SELECT r.return_no FROM kiot_return r WHERE r.id = s.exchange_return_id AND r.tenant_id = s.tenant_id) AS exchange_return_no, s.partner_phone, s.payment_status, s.accounting_status, s.partner_code, s.partner_name, s.created_by, s.created_by_name, s.created_at,
-           s.sale_status, s.void_reason, s.qr_status, s.qr_total::text, s.qr_expires_at, s.qr_paid_at, s.qr_source,
+           s.sale_status, s.note, s.source_code, s.source_name, s.void_reason, s.qr_status, s.qr_total::text, s.qr_expires_at, s.qr_paid_at, s.qr_source,
            (SELECT p.reference FROM kiot_sale_payment p WHERE p.tenant_id = s.tenant_id AND p.sale_id = s.id AND p.collection_id = s.qr_collection_id) AS qr_ref
       FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
      WHERE s.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef}`.execute(tx)).rows[0];
   if (!h) throw Errors.notFound(`đơn bán ${docRef}`);
   if (actor !== null) await assertCounterStaff(tx, tenantId, h.quay, actor); // null: khoá máy báo có, không đứng quầy
-  const lines = (await sql<Record<'line_key' | 'item_id' | 'sku' | 'name' | 'unit' | 'qty' | 'qty_base' | 'unit_price_gross' | 'discount_gross' | 'tax_code' | 'gross' | 'net' | 'tax', string> & { is_gift: boolean }>`
-    SELECT line_key, item_id, sku, name, unit, unit_qty::text AS qty, qty_base::text, unit_price_gross::text, discount_gross::text, tax_code, gross::text, net::text, tax::text, is_gift
-      FROM kiot_sale_line WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
+  const lines = (await sql<Record<'line_key' | 'item_id' | 'sku' | 'name' | 'unit' | 'qty' | 'qty_base' | 'unit_price_gross' | 'discount_gross' | 'tax_code' | 'gross' | 'net' | 'tax', string> & { is_gift: boolean; send_tax: boolean; bill_z: boolean }>`
+    SELECT line_key, item_id, sku, name, unit, unit_qty::text AS qty, qty_base::text, unit_price_gross::text, discount_gross::text, tax_code, gross::text, net::text, tax::text, is_gift, ${Z_COLS}
+      FROM kiot_sale_line l WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
   const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string }>`
     SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change
       FROM kiot_sale_payment WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
@@ -104,7 +108,8 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     sale_id: docRef, sale_no: h.sale_no, business_date: h.business_date, quay: h.quay, version: h.version,
     lines: lines.map((l) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
       gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
-    promotions: promos.map((p) => ({ ...p, discount: money(p.discount) })),
+    z_code: zCodeOf(h.sale_no, lines), gift_tax_warnings: giftTaxWarnings(lines),
+    promotions: promos.map((p) => ({ ...p, discount: money(p.discount) })), note: h.note, source_code: h.source_code, source_name: h.source_name,
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
     qr: h.qr_status === '' ? null : { amount: money(h.qr_total), status: h.qr_status, expires_at: h.qr_expires_at!.toISOString(), paid_at: h.qr_paid_at?.toISOString() ?? null, source: h.qr_source, payment_ref: h.qr_ref ?? '' },

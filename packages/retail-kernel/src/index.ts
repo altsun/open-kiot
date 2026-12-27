@@ -17,6 +17,7 @@ export type { CutoverState, CutoverCapabilities, CutoverFacts, CutoverDecision, 
 export { DENOMS, cashCountTotal, shiftNumbers, cashDifference, ShiftRuleError } from './shift.js';
 export type { CashCountLine, ShiftSale, ShiftNumbers, MethodAmount } from './shift.js';
 // [2026-12-27 10:34 AM Johnny Chu - Chu Hoàng Anh] POS-TR — phiếu trả hàng
+export type { ProgramGift } from './returns.js';
 export { computeReturn, returnableLines, refundFor, splitRefund, daysSince, returnDeadline, requiredGiftReturns, ReturnRuleError } from './returns.js';
 export type { SoldLine, ReturnedSoFar, ReturnableLine, ReturnRequestLine, ReturnLineResult, ReturnResult, ReturnInput } from './returns.js';
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
@@ -54,3 +55,9 @@ export { computePromotions } from './promo/compute.js';
 export { promoOrderLines } from './promo/lines.js';
 export type { PromoUse, PromoLineBase } from './promo/lines.js';
 export type { PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
+// [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn
+export { DEFAULT_SALE_SOURCE, SEED_SALE_SOURCES, matchSaleSource } from './sale-source.js';
+export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.js';
+// [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z, quà mã không gửi thuế
+export { assertBillZ, billZCode, giftTaxMessage, giftTaxOffenders, splitBillZ } from './bill-z.js';
+export type { BillZLine, GiftTaxItem } from './bill-z.js';

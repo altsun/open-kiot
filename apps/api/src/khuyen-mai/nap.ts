@@ -50,6 +50,7 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, coupons: 
     programs: (skuOf) => rows.map((r) => toKernel(r, skuOf)),
     giftItems: [...new Set(rows.flatMap((r) => itemsOf(r.rules).gifts))],
     used: new Map(used.map((u) => [u.program_id, { total: u.total, byCustomer: u.mine }])),
-    mainItems: (id) => [...new Set((byId.get(id)?.rules ?? []).flatMap((r) => (r.type === 'buy_get' ? r.buy.map((b) => b.item_id) : r.type === 'cheapest_free' ? r.items : [])))],
+    // [2026-12-27 02:20 PM Johnny Chu - Chu Hoàng Anh] L2-TQ — quà theo tổng đơn của chương trình có phạm vi mã: hàng mua là các mã trong phạm vi (POS-RULE-121)
+    mainItems: (id) => [...new Set((byId.get(id)?.rules ?? []).flatMap((r) => (r.type === 'buy_get' ? r.buy.map((b) => b.item_id) : r.type === 'cheapest_free' ? r.items : r.type === 'order_gift' ? byId.get(id)!.options.scope_items ?? [] : [])))],
   };
 }
