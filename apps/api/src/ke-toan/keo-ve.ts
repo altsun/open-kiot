@@ -17,7 +17,8 @@ const httpReader: ReaderFactory = (c) => new KetoanApiAdapter({ ...c, timeoutMs:
 
 const SYSTEM = 'system:kiot.accounting-pull';
 const CATALOG_EVERY_MIN = 10;
-const KEYS_PER_CALL = 200; // cửa nhận tối đa 20.000 ký tự (document.routes.ts:200)
+// [2026-12-27 05:27 PM Johnny Chu - Chu Hoàng Anh] P4-3KV — cửa Kế toán nhận 20.000 ký tự (document.routes.ts:200) nhưng Nginx đứng trước mặc định chỉ nhận dòng yêu cầu 8 KB: mỗi mã phiếu mã hoá xong dài khoảng 50 ký tự
+const KEYS_PER_CALL = 100;
 const CONFIRMED_RECHECK_DAYS = 62; // Kế toán bỏ xác nhận được; phiếu cũ hơn thì thôi hỏi lại
 const inTx = <T>(fn: (tx: Tx) => Promise<T>): Promise<T> => db.transaction().execute((trx) => fn(trx as unknown as Tx));
 

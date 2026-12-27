@@ -129,15 +129,18 @@ describe('xác nhận đã nhận tiền', () => {
     expect(fake.asked).toEqual([]);
     await k.ok(k.goi('ql', 'POST', '/kiot/ke-toan/tiep-tuc', {}));
   });
-  it('nhiều phiếu: chia lượt hỏi 200 mã, hỏi đủ mọi phiếu', async () => {
+  it('nhiều phiếu: chia lượt hỏi 100 mã, hỏi đủ mọi phiếu, địa chỉ lượt đầy dưới 8.000 ký tự', async () => {
     const [one] = await q<{ transfer_ref: string }>('SELECT transfer_ref FROM kiot_quy_chuyen WHERE tenant_id = $1 AND confirmed_at IS NULL LIMIT 1', [T]);
     const cols = (await q<{ c: string }>("SELECT string_agg(quote_ident(column_name), ', ') AS c FROM information_schema.columns WHERE table_name = 'kiot_quy_chuyen' AND column_name NOT IN ('id', 'transfer_ref', 'transfer_no')"))[0]!.c;
     await q(`INSERT INTO kiot_quy_chuyen (transfer_ref, transfer_no, ${cols}) SELECT 'kiot.cash-transfer:' || lpad(n::text, 26, '0'), 'N' || n, ${cols} FROM kiot_quy_chuyen, generate_series(1, 250) n WHERE transfer_ref = $1`, [one!.transfer_ref]);
     await q(`INSERT INTO kiot_accounting_delivery (tenant_id, doc_ref, doc_type, version, source_version, business_date, ledger, status, next_step) SELECT tenant_id, transfer_ref, 'cash_transfer', 1, version, transfer_date, 'post', 'posted', 'none' FROM kiot_quy_chuyen WHERE tenant_id = $1 AND transfer_no LIKE 'N%' AND transfer_ref LIKE 'kiot.cash-transfer:0000%'`, [T]);
     fake.asked = [];
-    await pull(T);
-    expect(fake.asked[0]).toHaveLength(200);
-    expect(Math.max(...fake.asked.map((a) => a.length))).toBe(200);
+    const { KetoanApiAdapter } = await import('../src/ke-toan/http.js'), urls: string[] = [];
+    await pull(T, (c) => { const real = new KetoanApiAdapter(c); return { list: (path) => { urls.push(c.baseUrl + path); return real.list(path); } }; });
+    expect(fake.asked[0]).toHaveLength(100);
+    expect(Math.max(...fake.asked.map((a) => a.length))).toBe(100);
+    expect(one!.transfer_ref).toHaveLength(45); // mã thật dài bằng mã gieo
+    expect(Math.max(...urls.map((u) => u.length))).toBeLessThan(8_000);
     expect(new Set(fake.asked.flat().filter((r) => r.includes(':0000'))).size).toBe(250);
   });
 });
