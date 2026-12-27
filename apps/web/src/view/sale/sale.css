@@ -121,8 +121,16 @@
 .ks-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
 .ks-filters .bz-field { display: grid; gap: var(--space-1); font-size: var(--fs-sm); }
 /* [2026-12-27 12:13 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH — khối khách, giảm tay, quà tay, ghi nợ */
-.ks-customer { display: grid; grid-template-columns: minmax(260px, 1.4fr) minmax(110px, .6fr) minmax(160px, 1fr); gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); flex: none; }
-.ks-customer-x { position: absolute; right: 4px; bottom: 4px; }
+.ks-customer { display: grid; grid-template-columns: minmax(300px, 1.1fr) 2fr; gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); flex: none; }
+/* [2026-12-27 06:45 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH-QUAY — năm ô thông tin, nút Sửa trong ô, nút tra cứu, chip nợ */
+.ks-customer-x { position: absolute; right: 4px; top: calc(var(--fs-sm) * 1.5 + var(--space-1) + 4px); }
+.ks-customer-add { position: absolute; top: 0; right: 0; padding: 0; border: 0; background: none; color: var(--primary); font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.ks-customer-links { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.ks-customer-info { display: grid; grid-template-columns: .8fr 1.2fr 1.6fr; gap: var(--space-2) var(--space-3); align-content: start; }
+.ks-customer-info .ks-field > label { display: grid; gap: var(--space-1); }
+.ks-customer-info .ks-field label > span { color: var(--muted-foreground); font-weight: 600; }
+.ks .ks-customer-info .ks-field input { width: 100%; min-width: 0; height: var(--control); padding-right: 52px; background: var(--muted); text-overflow: ellipsis; }
+.ks-customer-info .ks-field > button { position: absolute; right: 3px; bottom: 3px; }
 .ks-found-up { top: auto; bottom: calc(100% + 2px); max-height: 40vh; }
 .ks-new-customer { display: grid; gap: var(--space-2); padding: var(--space-3); }
 .ks .ks-discount { width: 84px; padding-inline: var(--space-2); text-align: right; }
@@ -134,7 +142,7 @@
 .ks-gift-found { display: flex; flex-wrap: wrap; gap: var(--space-2); max-height: 30vh; overflow: auto; }
 .ks-owe { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
 .ks-owe label { display: grid; gap: var(--space-1); }
-@media (max-width: 860px) { .ks-customer { grid-template-columns: 1fr; } .ks-customer > .ks-field { display: none; } }
+@media (max-width: 860px) { .ks-customer { grid-template-columns: 1fr; } .ks-customer-info { display: none; } }
 .ks-owed { color: var(--destructive); }
 /* [2026-12-27 01:01 PM Johnny Chu - Chu Hoàng Anh] L1-CA — ca bán: số liệu, đếm két, việc dở */
 .ks .ks-click { cursor: pointer; }

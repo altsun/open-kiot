@@ -28,8 +28,8 @@ export interface Receipt extends Quote {
   /** Trống = đơn không có bill Z. */ z_code?: string; gift_tax_warnings?: { sku: string; name: string; qty: string }[]; bundles?: Bundles;
 }
 
-/** Công tắc của cửa hàng: bán ghi nợ, giảm tay cho mọi nhân viên. */
-export interface SaleRule { sell_on_credit: boolean; manual_promo_all: boolean }
+/** Công tắc của cửa hàng: bán ghi nợ, giảm tay cho mọi nhân viên, sửa khách tại quầy. */
+export interface SaleRule { sell_on_credit: boolean; manual_promo_all: boolean; customer_edit: boolean }
 export type Shift = { opened_at: string } | null;
 
 const READ = { timeoutMs: 10_000 };

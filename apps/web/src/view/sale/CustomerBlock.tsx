@@ -1,20 +1,26 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 12:13 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH — VIEW khối khách hàng ở chân màn bán: ô tìm (F4), khách mới theo SĐT, thông tin khách chỉ đọc. ADAPT open-pos@104b3075:react/src/features/sale/{parts/SaleCustomerBlock,legacy/LegacyCustomerSearch}.tsx.
-//   Lịch sử mua, dư nợ, sửa khách chờ máy chủ có số liệu.
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { isLocked } from '../../model/sale/cart';
 import { cashierError } from '../../model/sale/errors';
-import type { Fmt } from '../../model/sale/money';
+import { showMoney, type Fmt } from '../../model/sale/money';
+import { CUSTOMERS_HASH, customersHash, ORDERS_HASH } from '../../model/route';
+import { CustomerSheet } from '../customers/CustomerSheet';
 
 export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const { customer: box, tab } = s;
-  const c = tab.customer;
+  const { care } = s, c = tab.customer;
   const locked = isLocked(tab) || Boolean(tab.exchange); // đơn đổi giữ khách của đơn gốc
-  const field = (label: string, value: string) => <label className="ks-field"><span>{label}</span><input readOnly tabIndex={-1} value={value} /></label>;
+  const canEdit = care.canEdit && !locked && !care.opening;
+  const field = (label: string, value: string, edit?: string) => (
+    <div className="ks-field"><label><span>{label}</span><input readOnly tabIndex={-1} value={value} title={value || undefined} /></label>
+      {edit && c ? <Btn size="sm" disabled={!canEdit} aria-label={t(edit)} title={t(canEdit ? 'cb_edit_hint' : care.isNew ? 'cb_edit_new' : 'cb_edit_off')} onClick={() => void care.openEdit()}>{t('cb_edit')}</Btn> : null}</div>
+  );
+  const history = () => { location.hash = c ? customersHash(c.phone, care.code ?? '') : CUSTOMERS_HASH; };
   return (
     <div className="ks-customer">
       <div className="ks-search">
@@ -30,6 +36,7 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
             }} />
         </label>
         {(c || box.q) && !locked ? <button type="button" className="ks-x ks-customer-x" aria-label={t(c ? 'customer_drop' : 'customer_wipe')} title={t(c ? 'customer_drop' : 'customer_wipe')} onClick={c ? box.clear : box.reset}>×</button> : null}
+        {!c && !locked ? <button type="button" className="ks-link ks-customer-add" title={t('cb_add_hint')} onClick={() => care.openAdd(box.q)}>{t('cb_add')}</button> : null}
         {box.error ? <p className="ks-warn" role="alert">{cashierError(box.error, [], t, f).title}</p> : null}
         {c && box.existed ? <p className="ks-warn" role="status">{t('customer_existed', { phone: box.existed.phone, name: box.existed.name, code: box.existed.code })}</p> : null}
         {!c && box.creating ? <NewCustomer s={s} t={t} /> : !c && box.items ? (
@@ -46,9 +53,22 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
             </div>
           </div>
         ) : null}
+        {care.error ? <p className="ks-warn" role="alert">{cashierError(care.error, [], t, f).title}</p> : null}
+        {care.said ? <p className="ks-warn" role="status">{t(`cb_${care.said.how}`, { name: care.said.name, phone: care.said.phone })}</p> : null}
+        <div className="ks-customer-links">
+          <Btn size="sm" onClick={() => { location.hash = ORDERS_HASH; }}>{t('cb_today')}</Btn>
+          <Btn size="sm" title={t(c ? 'cb_shop_of' : 'cb_shop_all')} onClick={history}>{t('cb_shop')}</Btn>
+          {care.owed ? <Btn size="sm" tone="danger" title={t('cb_owes_hint')} onClick={history}>{t('cb_owes', { amount: showMoney(care.owed, f) })}</Btn> : null}
+        </div>
       </div>
-      {field(t('customer_code'), c ? c.code ?? t('customer_is_new') : t('customer_walk_code'))}
-      {field(t('customer_name'), c ? c.name : t('customer_walk_name'))}
+      <div className="ks-customer-info">
+        {field(t('customer_code'), c ? c.code ?? (c.saved ? c.phone : t('customer_is_new')) : t('customer_walk_code'))}
+        {field(t('customer_name'), c ? c.name : t('customer_walk_name'), 'cb_edit_name')}
+        {field(t('c_address'), c?.address ?? '', 'cb_edit_address')}
+        {field(t('cb_tax'), c?.taxCode ?? '', 'cb_edit_tax')}
+        {field(t('c_email'), c?.email ?? '', 'cb_edit_email')}
+      </div>
+      {care.ask ? <CustomerSheet api={s.customers} ask={care.ask} canEdit={care.editOn} onDone={care.done} onClose={care.closeForm} t={t} f={f} /> : null}
     </div>
   );
 }

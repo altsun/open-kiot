@@ -18,6 +18,7 @@ import { useCart } from './useCart';
 import { useCheckout } from './useCheckout';
 import { useCounter } from './useCounter';
 import { useCustomer } from './useCustomer';
+import { useCustomerCare } from './useCustomerCare';
 import { useExchange } from './useExchange';
 import { useExtras } from './useExtras';
 import { useNextCustomer } from './useNextCustomer';
@@ -91,6 +92,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const lost = useCallback((name: string, no: number) => setNotAdded((x) => ({ code: 'gone', items: [...(x?.code === 'gone' ? x.items : []), { name, no }] })), []);
   const targetNow = useCallback((): Target => { const { id, no } = activeTab(current()); return { id, no }; }, [current]);
   const customer = useCustomer(customers, cart, lost);
+  const care = useCustomerCare(customers, cart, { credit: rule?.sell_on_credit === true, edit: rule?.customer_edit === true, sold: checkout.receipt?.receipt.sale_id ?? null, lost });
   useNextCustomer(cart, orders, customers, nextFor, nextCode, useCallback((no) => setNotice({ kind: 'busy', no, refund: '0' }), []));
   const canManual = Boolean(rule?.manual_promo_all || who?.permissions?.includes('kiot:chiet-khau-sua'));
   const { clearFailure, failure } = checkout;
@@ -148,20 +150,20 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
 
   useSaleKeys((c) => {
-    if (checkout.receipt || manual || shiftOpen || promo.open || extras.noteOpen || gate.report) return;
+    if (checkout.receipt || manual || care.ask || shiftOpen || promo.open || extras.noteOpen || gate.report) return;
     if (c.do === 'pay') payWith(c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
     else focusSearch();
   }, cart.phase === 'ready');
-  useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !manual && !shiftOpen && !gate.report && !checkout.receipt) focusSearch(); }, [cart.phase, gate.report, tab.id, tab.customer, dialog, promo.open, manual, shiftOpen, checkout.receipt, focusSearch]);
+  useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !manual && !care.ask && !shiftOpen && !gate.report && !checkout.receipt) focusSearch(); }, [cart.phase, care.ask, gate.report, tab.id, tab.customer, dialog, promo.open, manual, shiftOpen, checkout.receipt, focusSearch]);
 
   return {
     ...counter, orders, shift, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
     promo, repriced, ...swap, ...extras, ...gate,
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },
-    customer, canManual, manual, shiftOpen,
+    customer, care, customers, canManual, manual, shiftOpen,
     openShift: () => setShiftOpen(true),
     closeShift: useCallback(() => setShiftOpen(false), []),
     refreshShift: useCallback(() => setShiftTurn((n) => n + 1), []),
