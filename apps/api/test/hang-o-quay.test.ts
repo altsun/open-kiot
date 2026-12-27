@@ -97,7 +97,7 @@ describe('L3-QUET-MAY-CHU hàng cấm bán và tên ĐVT', () => {
     expect((await tim('Túi đựng vật tư'))[0]!.qty_available).toBe('99');
   });
   it('tên ĐVT gửi lên khác hoa thường hoặc thừa khoảng trắng vẫn ra đúng ĐVT, đơn lưu tên của danh mục; tên lạ thì báo', async () => {
-    const h = await hang('DV', 'Sữa đơn vị', { gia: '10000', loc: '110000' }), dong = (unit: string) => ban([{ line_key: 'a', item_id: h, unit, qty: '1' }], '110000');
+    const h = await hang('TDV', 'Sữa đơn vị', { gia: '10000', loc: '110000' }), dong = (unit: string) => ban([{ line_key: 'a', item_id: h, unit, qty: '1' }], '110000');
     expect((await k.ok(dong(' THÙNG '))).lines).toMatchObject([{ unit: 'Thùng', gross: '110000', qty_base: '12' }]);
     expect((await dong('Gói')).json().error.details.code).toBe('UNIT_INVALID');
   });
