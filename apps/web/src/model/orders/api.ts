@@ -28,7 +28,7 @@ export const MAX_PAGES = 25;
 
 /** Mã VietQR của đơn chờ chuyển khoản; `payload` là chuỗi để vẽ mã. */
 export interface QrCode { sale_no: string; amount: string; content: string; payload: string; account: { bank_bin: string; bank_code: string; bank_name: string; account_number: string; account_holder: string }; expires_at: string | null; auto_check: boolean }
-export interface QrCheck { state: 'off' | 'none' | 'mismatch' | 'match' | 'paid' | 'closed'; message: string; txn: { number: string; amount: string; time: string } | null }
+export interface QrCheck { state: 'off' | /** ngân hàng chưa trả lời kịp */ 'checking' | 'none' | 'mismatch' | 'match' | 'paid' | 'closed'; message: string; txn: { number: string; amount: string; time: string } | null }
 
 export const ordersApi = (call: KeyedCall) => ({
   async list(quay: string, from: string, to: string, status: OrderState | '' = '', stopped: () => boolean = () => false): Promise<OrderPage> {
