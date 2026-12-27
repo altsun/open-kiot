@@ -27,8 +27,7 @@ export interface SaleItem {
 export interface QuoteLineInput {
   lineKey: string;
   itemId: string;
-  /** Mặc định ĐVT gốc. */
-  unit?: string;
+  /** Mặc định ĐVT gốc. */ unit?: string;
   qty: string;
   discountGross?: string;
   isGift?: boolean;
