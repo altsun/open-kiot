@@ -99,9 +99,9 @@ describe('nhập Excel', () => {
     expect('misses' in six && six.misses.length).toBe(5);
   });
   it('trùng mã: giữ riêng từng dòng, hoặc gộp số lượng và nối ghi chú; khác lô thì không gộp', () => {
-    const rs = [row({ qty: '1', note: 'x' }), row({ qty: '2.5', note: 'y', lot_no: '' }), row({ qty: '3', lot_no: 'L1', exp_date: '2027-01-05' })];
+    const rs = [row({ qty: '1', note: 'x' }), row({ qty: '2.5', note: 'y', lot_no: '' }), row({ qty: '3', lot_no: 'L1', exp_date: '2027-01-05' }), row({ qty: '4', lot_no: 'L2' })];
     const keep = matchImport(rs, [], [A], true, id, F), join = matchImport(rs, [], [A], false, id, F);
-    expect('lines' in keep && keep.lines.map((l) => l.text)).toEqual(['1', '2,5', '3']);
-    expect('lines' in join && join.lines.map((l) => [l.text, l.note, l.lot_no, l.exp_date])).toEqual([['3,5', 'x; y', '', undefined], ['3', '', 'L1', '2027-01-05']]);
+    expect('lines' in keep && keep.lines.map((l) => l.text)).toEqual(['1', '2,5', '3', '4']);
+    expect('lines' in join && join.lines.map((l) => [l.text, l.note, l.lot_no, l.exp_date])).toEqual([['3,5', 'x; y', '', undefined], ['3', '', 'L1', '2027-01-05'], ['4', '', 'L2', undefined]]);
   });
 });
