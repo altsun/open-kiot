@@ -57,7 +57,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 
 ## Lịch sử
 
-- 2026-12-27: 0.3.0, thêm R08, R09 — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705 (`sales.no-invoice-lines` R01, R05; `actions/order-move-to-z.ts`); không tính là bằng chứng native (UIU-05b).
+- 2026-12-27: 0.3.0, thêm R08, R09 — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705 (`sales.no-invoice-lines` R01, R05; hành động chuyển dòng của module `pos`); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0, thêm R07 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `f5c0aecf2`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
 
