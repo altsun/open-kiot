@@ -1,0 +1,68 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer app
+// [2026-12-27 11:33 AM Johnny Chu - Chu Hoàng Anh] P4-2 — nhận sự kiện bán / trả từ outbox của lõi (chạy sau khi đơn đã chốt) và xếp vào hàng đợi giao. Không gọi mạng ở đây.
+import { sql } from 'kysely';
+import { defineSubscriber, registerSubscribers, type EventEnvelope, type SubscriberContext } from '@bizcity/platform/core/events';
+import type { Tx } from '../ban-hang/nap.js';
+import { enqueue } from './hang-doi.js';
+import { withdraw } from './huy.js';
+import { shopConnection } from './ket-noi.js';
+import { RECEIPT_PREFIX } from './nap-chung-tu.js';
+
+const CONSUMER = 'kiot.accounting-queue';
+
+/** Chứng từ mà chứng từ này dựa vào (đơn gốc của phiếu trả, phiếu trả được đối trừ) có đang đi sổ không. Chưa xếp hàng (đang chờ, hoặc hỏng hẳn chờ người phát lại) ⇒ ném để outbox giao lại sau. */
+async function followed(tx: Tx, tenantId: string, ref: string): Promise<'post' | 'hold' | 'absent'> {
+  const { rows } = await sql<{ ledger: 'post' | 'hold' }>`SELECT ledger FROM kiot_accounting_delivery WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${ref} ORDER BY version DESC LIMIT 1`.execute(tx);
+  if (rows[0]) return rows[0].ledger;
+  const waiting = await sql`SELECT 1 FROM event_deliveries d JOIN event_outbox o ON o.id = d.event_id
+    WHERE d.consumer = ${CONSUMER} AND d.status IN ('pending', 'dead') AND o.tenant_id = ${tenantId}::bigint AND o.subject = ${ref}`.execute(tx);
+  if (waiting.rows.length) throw new Error(`Chứng từ ${ref} chưa vào hàng đợi — chờ lượt sau`);
+  return 'absent';
+}
+
+/** Phiếu trả của đơn đổi hàng (0211); đơn thường ⇒ null. */
+async function exchangeReturnOf(tx: Tx, tenantId: string, saleRef: string): Promise<string | null> {
+  const { rows } = await sql<{ doc_ref: string }>`SELECT r.doc_ref FROM kiot_sale s JOIN kiot_return r ON r.id = s.exchange_return_id AND r.tenant_id = s.tenant_id
+    WHERE s.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${saleRef} AND s.offset_total > 0`.execute(tx);
+  return rows[0]?.doc_ref ?? null;
+}
+
+const vnDate = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date(iso));
+
+// [2026-12-27 12:32 PM Johnny Chu - Chu Hoàng Anh] P4-2 — đơn chờ tiền QR (cho-tien.ts): tiền về ⇒ phiếu thu dựa vào phiếu bán; huỷ ⇒ rút phiếu bán. Sự kiện bán chưa xử lý xong ⇒ followed ném, outbox giao lại sau.
+async function onTransfer(tx: Tx, t: string, d: { doc_ref: string; version: number; received_at: string }): Promise<void> {
+  const f = await followed(tx, t, d.doc_ref);
+  await enqueue(tx, t, { docRef: d.doc_ref.replace('kiot.sale:', RECEIPT_PREFIX), docType: 'customer_payment', version: 1, sourceVersion: d.version, businessDate: vnDate(d.received_at), dependsOn: [d.doc_ref],
+    ledger: f === 'post' ? 'post' : 'hold', ...(f === 'post' ? {} : { code: f === 'hold' ? 'ORIGINAL_ON_HOLD' : 'ORIGINAL_NOT_IN_LEDGER' }) });
+}
+
+async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<void> {
+  const tx = ctx.tx as unknown as Tx;
+  if (e.type === 'kiot.sale.voided') { // không cần đang nối: đơn có thể đã gửi từ trước lúc ngắt
+    const v = e.data as { doc_ref: string; reason?: string };
+    if ((await followed(tx, ctx.tenantId, v.doc_ref)) !== 'absent') await withdraw(tx, ctx.tenantId, v.doc_ref, v.reason || 'Huỷ đơn chờ thanh toán');
+    return;
+  }
+  if (!(await shopConnection(tx, ctx.tenantId))?.enabled) return; // cửa hàng chạy một mình: đơn giữ not_configured
+  const d = e.data as { doc_ref: string; version: number; business_date: string; ledger?: string; sale_doc_ref?: string };
+  if (e.type === 'kiot.sale.transfer-received') return onTransfer(tx, ctx.tenantId, e.data as never);
+  const base = { docRef: d.doc_ref, version: d.version, businessDate: d.business_date };
+  if (e.type === 'kiot.return.created') {
+    const saleRef = String(d.sale_doc_ref);
+    // đơn gốc không gửi sổ (hoặc bán trước khi nối Kế toán) thì phiếu trả cũng không
+    const f = await followed(tx, ctx.tenantId, saleRef);
+    await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale_return', dependsOn: [saleRef], ledger: f === 'post' ? 'post' : 'hold',
+      ...(f === 'post' ? {} : { code: f === 'hold' ? 'ORIGINAL_ON_HOLD' : 'ORIGINAL_NOT_IN_LEDGER' }) });
+    return;
+  }
+  // thiếu cờ ledger ⇒ giữ lại: chỉ gửi khi lúc bán đã quyết là Kiot ghi sổ
+  if (d.ledger !== 'post') { await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale', ledger: 'hold', code: 'CUTOVER_NO_POST' }); return; }
+  const ret = await exchangeReturnOf(tx, ctx.tenantId, d.doc_ref);
+  // đơn đổi phải ghi sổ nhưng phiếu trả nó đối trừ không ở Kế toán (đơn gốc bán trước khi nối): chờ người xử lý, không gửi thiếu đối trừ
+  const orphan = ret !== null && (await followed(tx, ctx.tenantId, ret)) !== 'post';
+  await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale', ledger: 'post', dependsOn: ret ? [ret] : [], ...(orphan ? { blocked: true, code: 'OFFSET_NOT_IN_LEDGER' } : {}) });
+}
+
+const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.return.created'], handle: onDocument });
+export const registerAccountingEvents = (): void => registerSubscribers([accountingQueue]);

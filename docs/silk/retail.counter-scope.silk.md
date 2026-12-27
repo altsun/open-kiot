@@ -7,7 +7,7 @@ keywords: [quay, counter, branch, chi-nhanh, scope]
 version: 0.3.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 984d2a9e710a4323971f3aa3b9a4b68715bbdb35
+commit: 3eaf2afb7c58f194ea6eea4d1905206808e13beb
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -20,8 +20,8 @@ contributors: [gh:H-Joyy]
 
 <!-- sinh bằng silk.mjs new (việc SR-K3); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 <!-- [2026-12-27 12:26 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại e3ecaae18: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
+
 <!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L1-QR — đọc lại và ghim 0500c9a41: R05 không đổi, lap-don.ts chỉ thêm tên người lập đơn -->
-<!-- [2026-12-27 01:20 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại 984d2a9e7: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
 
 # Silk — Quầy bán theo chi nhánh và người đứng quầy
 
@@ -41,6 +41,7 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 
 ## Lịch sử
 
+- 2026-12-27: đọc lại ở 0.3.1 sau khi nguồn đổi (danh sách đơn thêm cột, `lap-don.ts` thêm tên người lập; cửa quầy và chi nhánh không đổi); luật không đổi. Ghim lại `3eaf2afb7`.
 <!-- [2026-12-27 12:10 PM Johnny Chu - Chu Hoàng Anh] L2-HUY -->
 - 2026-12-27: 0.3.1, đọc lại R01–R05 sau khi mã bán chuyển sang `lap-don.ts`; luật không đổi, thêm nguồn cho R02 và R05. Ghim lại `9483c1c8a`.
 - 2026-12-27: 0.3.0, thêm R05 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@721e9631a5c955a7b2b56de2747e8f1542f068d4; không tính là bằng chứng native (UIU-05b). Ghim lại `449e96c31`.

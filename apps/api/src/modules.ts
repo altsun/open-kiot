@@ -34,6 +34,8 @@ import { caCloseAction, caCurrentAction, caOpenAction, caRuleGetAction, caRuleSe
 import { returnCreateAction, returnListAction, returnPrepareAction } from './actions/tra-hang.js';
 // [2026-12-27 11:41 AM Johnny Chu - Chu Hoàng Anh] L2-DH — đổi hàng
 import { exchangeCreateAction } from './actions/doi-hang.js';
+// [2026-12-27 12:51 PM Johnny Chu - Chu Hoàng Anh] L2-KH — khách tại quầy
+import { customerCheckAction, customerOrdersAction, customerSearchAction } from './actions/khach.js';
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
 import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
@@ -43,6 +45,8 @@ import { chuyenKhoBoNhanAction, chuyenKhoHuyAction, chuyenKhoLapAction, chuyenKh
 import { chuyenKhoListAction, chuyenKhoXemAction } from './chuyen-kho/hinh.js';
 import { baoCaoTonAction, phatSinhAction, soKhoAction, theKhoAction } from './ton-kho/bao-cao.js';
 import { chungTuAction, timMaAction } from './ton-kho/chung-tu.js';
+import { dinhMucBanNgayAction, dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucListAction, dinhMucXemAction } from './dinh-muc/doc.js';
+import { dinhMucDuyetAction, dinhMucGanMaAction, dinhMucHuyAction, dinhMucLapAction, dinhMucSuaAction } from './dinh-muc/actions.js';
 
 export const MODULES_DIR = process.env.KIOT_MODULES_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../modules');
 const manifest = JSON.parse(readFileSync(path.join(MODULES_DIR, 'bizcity.module.json'), 'utf8')) as ModuleManifestLike & { version: string };
@@ -65,10 +69,12 @@ export const KiotModule = {
       cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, // chuyển đổi, liên thông
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, // ca
       returnPrepareAction, returnCreateAction, returnListAction, exchangeCreateAction, // trả hàng, đổi hàng
+      customerSearchAction, customerCheckAction, customerOrdersAction, // khách tại quầy
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho
       baoCaoTonAction, soKhoAction, phatSinhAction, theKhoAction, chungTuAction, timMaAction, // báo cáo tồn, thẻ kho
+      dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucBanNgayAction, dinhMucListAction, dinhMucXemAction, dinhMucLapAction, dinhMucSuaAction, dinhMucDuyetAction, dinhMucHuyAction, dinhMucGanMaAction, // định mức tồn
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),

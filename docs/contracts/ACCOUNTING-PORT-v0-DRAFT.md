@@ -101,15 +101,20 @@ Thang Kiot (KI:`0202…sql:24-25`): `not_configured, queued, sending, pending, p
 | HTTP 5xx / mạng trước khi gửi xong | `rejected_retryable` | lùi luỹ thừa (§7) |
 | Hết giờ sau khi đã gửi | `unknown_timeout` | gửi lại **cùng** `docKey` + `version` |
 | Tra: `cancelled` | `cancelled` | — |
+| Báo huỷ: `cancelled: true` | `cancelled` | — |
+| Báo huỷ: nhận đề xuất, chờ duyệt | `pending` + `CANCEL_PENDING` | tra lại tới khi `cancelled`; không gửi lại đơn |
+| Báo huỷ: 404 và tra cũng không thấy | giữ nguyên; lần thứ ba ⇒ `cancelled` + `LEDGER_MISSING` | báo huỷ lại |
+| Báo huỷ: kỳ khoá, thiếu quyền | `rejected_blocked` + `CANCEL_…` | chờ người |
 | Tra: không có | sau hết giờ / lỗi: `rejected_retryable`, gửi lại; đang `pending` mà mất: giữ, người kiểm | không tự tạo lại chứng từ người ta đã xoá |
 
 **Tra trạng thái theo docKey (trả lời Q-R0-7):** `GET /api/v1/documents?search=<docKey>` khớp đúng `doc_key` (KT2:`packages/kernel/src/modules/documents/document.repository.ts:97-100`), một khoá mỗi lần gọi, cần quyền `documents:read`. `search` cũng khớp số phiếu / tên khách nên Kiot lọc lại `docKey` bằng nhau tuyệt đối. Tra hàng loạt theo ngày: `from & to & sourceSystem=kiot`. Đề xuất Kế toán thêm đường tra nhiều khoá để giảm số lần gọi.
 
 ## 7. Thử lại, ngắt mạch, cách ly, tạm dừng
 
-- Một runtime, hàng đợi theo tenant (= shop, ADR-0004); bảng `kiot_accounting_delivery` UNIQUE `(doc_ref, version, destination)` (ADR-0002) — **chưa có migration**.
+- Một runtime, hàng đợi theo tenant (= shop, ADR-0004); bảng `kiot_accounting_delivery` UNIQUE `(doc_ref, version, destination)` (ADR-0002) — migration `0230`, worker `apps/api/src/ke-toan/gui.ts`.
+- Nhận việc bằng `FOR UPDATE SKIP LOCKED` + khoá có hạn 330 giây; chốt kết quả chỉ ăn khi còn giữ khoá. Gọi mạng nằm ngoài giao dịch. <!-- [2026-12-27 11:50 AM Johnny Chu - Chu Hoàng Anh] P4-2 -->
 - Lô 100 chứng từ (giới hạn 200, OS:`documents.ts:694-695`; bridge cũng 100, BR:`includes/class-tgs-acc-pusher.php:21`). Preflight `{save:false}` (KT:`packages/kernel/src/modules/intake/intake.routes.ts:100-126`) chạy cho chứng từ đầu tiên của shop và sau mỗi lần đổi mapper (PROPOSED; preflight giới hạn 20 lần / phút / người).
-- `rejected_retryable`: lùi 2 / 4 / 8 / 15 phút có jitter, ngắt mạch theo shop (ADR-0008 §6). Lịch thật của bridge: UNKNOWN (chưa đọc).
+- `rejected_retryable`: lùi 2 / 4 / 8 / 15 phút có jitter, ngắt mạch theo shop sau 3 lần hỏng liền, mở lại thì thử một chứng từ trước (ADR-0008 §6). Lịch thật của bridge: UNKNOWN (chưa đọc).
 - Cách ly: `rejected_blocked` và `accepted_error` không tự gửi lại; cần người sửa và tăng version.
 - `paused` theo shop không đổi trạng thái chứng từ (ADR-0008 §6). Kế toán tắt: quầy vẫn bán, hàng đợi dài ra (ADR-0007 §1).
 
@@ -162,5 +167,5 @@ Kiot **không được**: dựng máy đóng ngày riêng (một cơ chế qua n
 - UNKNOWN: lịch lùi và ngưỡng ngắt mạch thật của bridge; toàn bộ enum `store_day_transfers.trang_thai`.
 - UNKNOWN: `BIZCITY-LEDGER-INTAKE-v1.schema.json` (KT) có khớp lõi 0.9.15 không.
 - TBD—SOURCE: cách tắt module `pos` theo tenant / chi nhánh (ADR-0010 "Phải xác minh").
-- Chưa có ở Kiot: adapter, worker, `kiot_accounting_delivery` (P4-2).
+- Đã có ở Kiot: adapter, worker, `kiot_accounting_delivery` (P4-2); đã thử với bản Kế toán thật dựng riêng (`apps/api/tich-hop`). Chưa có: `customer_payment` từ quầy, màn hàng đợi, đối soát ngày (P4-3, P4-4).
 - Không test nào ở tài liệu này được chạy; đối chiếu nghiệm thu ở `docs/research/07-golden-test-catalog.md`.

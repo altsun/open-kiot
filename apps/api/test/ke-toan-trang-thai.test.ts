@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
 // [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P4-1 — vector máy trạng thái giao: mọi hàng bảng trạng thái mục 6 của ACCOUNTING-PORT-v0; bảng mong đợi viết tay.
+import { settleCancel } from '../src/ke-toan/huy.js';
 import { describe, expect, it } from 'vitest';
 import { DELIVERY_STATUSES, retryDelayMs, settle, shouldSplitBatch, type DeliveryOutcome, type DeliveryStatus } from '../src/ke-toan/trang-thai.js';
 
@@ -84,4 +85,18 @@ describe('lùi giờ và chia lô', () => {
     expect([401, 403, 404, 429, 500, 503].map((s) => shouldSplitBatch(s, 5))).toEqual([false, false, false, false, false, false]);
     expect(shouldSplitBatch(400, 1)).toBe(false);
   });
+});
+
+describe('settleCancel — đơn bị huỷ sau khi đã gửi', () => {
+  it.each([
+    ['Kế toán huỷ luôn', 'posted', 0, { kind: 'cancel', status: 'cancelled' }, { status: 'cancelled', next: 'none' }],
+    ['mới là đề xuất ⇒ chưa phải đã huỷ', 'posted', 0, { kind: 'cancel', status: 'requested' }, { status: 'pending', next: 'lookup', code: 'CANCEL_PENDING' }],
+    ['tra thấy còn posted ⇒ báo huỷ lại', 'pending', 0, { kind: 'lookup', status: 'posted' }, { status: 'pending', next: 'cancel', backoff: true, code: 'CANCEL_NOT_APPLIED' }],
+    ['tra thấy đã huỷ', 'pending', 0, { kind: 'lookup', status: 'cancelled' }, { status: 'cancelled', next: 'none' }],
+    ['không có chứng từ lần đầu ⇒ chưa tin', 'unknown_timeout', 0, { kind: 'cancel', status: 'missing' }, { status: 'unknown_timeout', next: 'cancel', backoff: true }],
+    ['không có chứng từ lần thứ ba', 'unknown_timeout', 2, { kind: 'cancel', status: 'missing' }, { status: 'cancelled', next: 'none', code: 'LEDGER_MISSING' }],
+    ['thiếu quyền huỷ ⇒ chờ người, không dừng cửa hàng', 'posted', 0, { kind: 'http', status: 403, call: 'cancel', code: 'FORBIDDEN' }, { status: 'rejected_blocked', next: 'none', pauseShop: false, code: 'CANCEL_FORBIDDEN' }],
+    ['khoá sai ⇒ dừng cửa hàng, giữ việc huỷ', 'posted', 0, { kind: 'http', status: 401, call: 'cancel' }, { status: 'posted', next: 'cancel', pauseShop: true }],
+    ['mất trả lời ⇒ báo lại', 'pending', 0, { kind: 'network', sent: true, call: 'cancel' }, { status: 'pending', next: 'cancel', backoff: true, shopFailure: true }],
+  ] as const)('%s', (_n, current, attempts, outcome, want) => { expect(settleCancel(current, attempts, outcome)).toMatchObject(want); });
 });

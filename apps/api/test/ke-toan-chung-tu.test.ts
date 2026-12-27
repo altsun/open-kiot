@@ -72,14 +72,14 @@ describe('ánh xạ đơn bán', () => {
     const d = toSaleDocument({ ...SALE, payments: [{ method: 'TM', amount: '430000', collectionId: 'col-1', paidAt: '2026-10-09T08:00:00+07:00' }] });
     expect(d.payments).toEqual([{ methodCode: 'TM', amount: 430000, collectionId: 'col-1', paidAt: '2026-10-09T08:00:00+07:00' }]);
   });
-  it('ghi nợ: CONGNO không gửi như khoản thu; PV3 chỉ qua khi biết phần còn nợ', () => {
-    const m = mapSale(withIds({ ...SALE, payments: [{ method: 'TM', amount: '30000' }, { method: 'CONGNO', amount: '400000' }] }));
+  it('ghi nợ: phần nợ không gửi như khoản thu; PV3 chỉ qua khi biết phần còn nợ', () => {
+    const m = mapSale(withIds({ ...SALE, debt: '400000', payments: [{ method: 'TM', amount: '30000' }] }));
     expect(m).toMatchObject({ openAmount: '400000', doc: { payments: [{ methodCode: 'TM', amount: 30000, collectionId: 'kiot:T:1' }] } });
     expect(code(() => assertSendable(m.doc))).toBe('PV3_PAYMENT');
     expect(code(() => assertSendable(m.doc, m))).toBe('ok');
   });
-  it('đổi hàng: DOI_TRU đi vào offsets, không vào payments', () => {
-    const d = toSaleDocument({ ...SALE, payments: [{ method: 'TM', amount: '30000' }, { method: 'DOI_TRU', amount: '400000' }], offsets: [{ docRef: RETURN.docRef, amount: '400000' }] });
+  it('đổi hàng: phần đối trừ đi vào offsets, không vào payments', () => {
+    const d = toSaleDocument({ ...SALE, payments: [{ method: 'TM', amount: '30000' }], offsets: [{ docRef: RETURN.docRef, amount: '400000' }] });
     expect(d.payments).toEqual([{ methodCode: 'TM', amount: 30000, collectionId: 'kiot:T:1' }]);
     expect(d).toMatchObject({ offsets: [{ docKey: RETURN.docRef, amount: 400000 }] });
     expect(code(() => assertSendable(d))).toBe('ok');
@@ -88,10 +88,10 @@ describe('ánh xạ đơn bán', () => {
     ['phương thức lạ', { payments: [{ method: 'MOMO', amount: '430000' }] }, 'MAP_METHOD_UNKNOWN'],
     ['tên thuộc tính có sẵn của object', { payments: [{ method: 'constructor', amount: '430000' }] }, 'MAP_METHOD_UNKNOWN'],
     ['quầy chưa khai chi nhánh', { branchCode: ' ' }, 'MAP_BRANCH_MISSING'],
-    ['DOI_TRU thiếu phiếu trả', { payments: [{ method: 'DOI_TRU', amount: '430000' }] }, 'MAP_OFFSET_INVALID'],
+    ['DOI_TRU gửi như khoản thu', { payments: [{ method: 'DOI_TRU', amount: '430000' }] }, 'MAP_OFFSET_INVALID'],
     ['khoản thu chưa có collection_id', { payments: [{ method: 'TM', amount: '430000', collectionId: null }] }, 'MAP_COLLECTION_MISSING'],
-    ['ghi nợ cho khách lẻ', { partner: null, payments: [{ method: 'CONGNO', amount: '430000' }] }, 'MAP_DEBT_NO_CUSTOMER'],
-    ['đối trừ phiếu trả mà đơn không có khoản DOI_TRU', { offsets: [{ docRef: 'kiot.return:X', amount: '1' }] }, 'MAP_OFFSET_INVALID'],
+    ['ghi nợ cho khách lẻ', { partner: null, debt: '430000', payments: [] }, 'MAP_DEBT_NO_CUSTOMER'],
+    ['CONGNO không phải hình thức thu', { payments: [{ method: 'CONGNO', amount: '430000' }] }, 'MAP_METHOD_UNKNOWN'],
     ['ngày sai khuôn', { businessDate: '09/10/2026' }, 'MAP_SCHEMA'],
     ['số chứng từ quá dài', { docNo: 'X'.repeat(65) }, 'PV5_LENGTH'],
     ['số tiền mất chính xác khi thành number', { total: '9007199254740993.01' }, 'PV4_NUMBER'],
