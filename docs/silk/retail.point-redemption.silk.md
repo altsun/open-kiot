@@ -7,7 +7,7 @@ keywords: [đổi điểm, đổi quà, voucher đổi điểm, redeem, reward, 
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 108ae6471eeb0582c03820e381a9a6cb37ef7899
+commit: c72a0d7b986e46c6343fefc197073fbe3edc4053
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-DOI-DIEM); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 06:47 PM Johnny Chu - Chu Hoàng Anh] L1-DIEM — đọc lại và ghim e7c1e81fd: màn bán chọn quà và dùng voucher đổi điểm; luật máy chủ không đổi, gắn thêm ca E2E, bỏ dòng khác biệt đã làm xong -->
 
 # Silk — Đổi điểm lấy quà hoặc voucher tại quầy
 
@@ -43,7 +45,6 @@ Khách dùng điểm đổi quà hoặc voucher ngay trong đơn; điểm trừ 
 - Kế toán trừ điểm sau khi đơn đã ghi, thiếu thì trừ phần còn; Kiot trừ trong giao dịch của đơn nên thiếu thì đơn không lập.
 - Kế toán phát voucher khi nhận sự kiện đơn, kể cả đơn chờ tiền; Kiot chỉ phát khi đơn hoàn tất.
 - Trả hàng không hoàn lại điểm đã đổi và không trả lại voucher đã dùng, như POS.
-- Chưa có màn chọn quà ở quầy.
 
 ## Ghi công
 
@@ -66,6 +67,9 @@ Khách dùng điểm đổi quà hoặc voucher ngay trong đơn; điểm trừ 
 | R04 | detects | `packages/retail-kernel/test/rewards.test.ts` | chia ngẫu nhiên: tổng các dòng luôn đúng, không dòng nào giảm quá tiền của nó |
 | R05 | negative | `apps/api/test/doi-diem.test.ts` | đổi voucher rồi dùng: giảm chia vào dòng sau giảm tay, kẹp mức tối đa, mỗi mã một lần, đúng chủ, đủ đơn tối thiểu |
 | R06 | positive | `apps/api/test/doi-diem.test.ts` | đơn chờ tiền QR: trừ điểm ngay, phát voucher khi tiền về; huỷ thì trả điểm đúng hạn cũ và trả voucher |
+| R03 | positive | `apps/web/e2e/doi-diem.e2e.ts` | khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn |
+| R02 | negative | `apps/web/e2e/doi-diem.e2e.ts` | đổi voucher rồi dùng ở đơn sau như mã giảm giá: chưa đủ đơn tối thiểu thì báo lý do; quà đã chọn mà khách hết điểm thì không cho thanh toán; đổi khách thì bỏ |
+| R04 | positive | `apps/web/e2e/doi-diem.e2e.ts` | đổi voucher rồi dùng ở đơn sau như mã giảm giá: chưa đủ đơn tối thiểu thì báo lý do; quà đã chọn mà khách hết điểm thì không cho thanh toán; đổi khách thì bỏ |
 
 ## Nguồn
 
