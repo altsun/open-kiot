@@ -3,15 +3,16 @@
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW bảng hàng của hoá đơn. ADAPT open-pos@104b3075:react/src/features/sale/legacy/LegacyCartTable.tsx (thứ tự cột, dòng tổng hợp, không bớt dưới 1).
 //   Đơn giá, thuế, chiết khấu, thành tiền là số máy chủ báo giá; chưa có báo giá của đúng giỏ này thì hiện mờ số cũ hoặc "…". Bỏ cột HSD, Ghi chú: chưa có nguồn số ở máy chủ.
 // [2026-12-28 01:26 AM Johnny Chu - Chu Hoàng Anh] L1-TON-GIO — bấm số tồn mở hộp Tồn cửa hàng cùng vùng (LegacyCartTable.tsx:165 của OpenPOS).
+// [2026-12-28 02:09 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — ĐVT bán số lẻ gõ tới 3 chữ số lẻ, bớt được khi còn hơn 1; đổi ĐVT làm số lượng đổi thì báo (LegacyCartTable.tsx:99-137 của OpenPOS).
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { State } from '@bizcity/web-shell/ui-kit';
 import type { CartHandle } from '../../controller/sale/useCart';
 import type { Sale } from '../../controller/sale/useSale';
-import { isLocked, removeLine, setQty, setUnit, stepQty, type CartLine } from '../../model/sale/cart';
+import { canLess, decimalsOf, isLocked, qtyIn, removeLine, setQty, setUnit, stepQty, type CartLine } from '../../model/sale/cart';
 import { goodsAndDiscount } from '../../model/sale/extras';
 import { validDiscount, type ManualDiscount } from '../../model/sale/manual';
-import { readMoney, readQty, showMoney, showQty, sign, sumQty, type Fmt } from '../../model/sale/money';
+import { plainQty, readMoney, readSaleQty, showMoney, showQty, sign, sumQty, type Fmt } from '../../model/sale/money';
 import { RedeemRows } from './PointsPanel';
 import { GiftRows } from './PromoPanel';
 import { StockElsewhere } from '../stock/StockElsewhere';
@@ -23,13 +24,18 @@ interface Props { call: KeyedCall; quay: string; s: Sale; bad: string[]; t: Shel
 
 export function LinesTable({ call, quay, s, bad, t, f }: Props) {
   const { tab, quote } = s;
-  const { apply } = s.cart;
+  const { apply } = s.cart, [rounded, setRounded] = useState<{ key: string; unit: string; text: string } | null>(null);
   if (tab.lines.length === 0) return <div className="ks-empty"><State kind="empty" title={t('empty')} desc={t('empty_hint')} /></div>;
   const q = quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined;
   const byKey = new Map(q?.lines.map((l) => [l.line_key, l]));
   const locked = isLocked(tab), gifts = (s.promo.got?.gifts ?? []).filter((g) => sign(g.entitled) > 0 && !g.key.startsWith('cheapest:')); // quà lấy từ hàng trong giỏ đã đếm ở dòng của nó
+  const toUnit = (l: CartLine, unit: string) => {
+    const n = qtyIn(l, unit);
+    if (apply((c, env) => setUnit(c, l.key, unit, env))) setRounded(n === l.qty ? null : { key: l.key, unit, text: t('unit_rounded', { unit, from: showQty(l.qty, f), to: showQty(n, f) }) });
+  };
   return (
     <div className="ks-lines" data-cart>
+      {rounded && tab.lines.some((l) => l.key === rounded.key && l.unit === rounded.unit) ? <p className="ks-warn" role="status">{rounded.text}</p> : null}
       <table>
         <thead><tr>
           <th>{t('stt')}</th><th>{t('sku')}</th><th>{t('item')}</th><th>{t('qty')}</th><th>{t('unit')}</th><th className="ks-num">{t('price')}</th><th className="ks-num">{t('stock')}</th>
@@ -46,7 +52,7 @@ export function LinesTable({ call, quay, s, bad, t, f }: Props) {
                 <td>{l.gift ? <span className="ks-tag" title={l.reason}>{t('tag_gift')}</span> : l.discount ? <span className="ks-tag" title={l.reason}>{t('tag_manual')}{p ? ` −${showMoney(p.discount_gross, f)}` : ''}</span> : p && sign(p.discount_gross) > 0 ? <span className="ks-tag">{t('tag_promo')} −{showMoney(p.discount_gross, f)}</span> : null}<b>{l.name}</b></td>
                 <td><Qty line={l} locked={locked} apply={apply} t={t} f={f} /></td>
                 <td>{l.units.length > 1
-                  ? <select aria-label={t('unit_of', { name: l.name })} value={l.unit} disabled={locked} onChange={(e) => apply((c, env) => setUnit(c, l.key, e.target.value, env))}>{l.units.map((u) => <option key={u.unit}>{u.unit}</option>)}</select>
+                  ? <select aria-label={t('unit_of', { name: l.name })} value={l.unit} disabled={locked} onChange={(e) => toUnit(l, e.target.value)}>{l.units.map((u) => <option key={u.unit}>{u.unit}</option>)}</select>
                   : l.unit}</td>
                 <td className="ks-num">{p ? showMoney(p.unit_price_gross, f) : '…'}</td>
                 <td className="ks-num" data-out={stock.over || undefined} title={sign(stock.heldElsewhere) > 0 ? t('held_elsewhere', { qty: showQty(stock.heldElsewhere, f) }) : undefined}>
@@ -97,19 +103,19 @@ function Discount({ kind, line: l, shown, s, locked, t, f }: { kind: ManualDisco
 }
 
 function Qty({ line: l, locked, apply, t, f }: { line: CartLine; locked: boolean; apply: CartHandle['apply'] } & Pick<Props, 't' | 'f'>) {
-  const shown = showQty(l.qty, f);
+  const decimals = decimalsOf(l), shown = decimals ? plainQty(l.qty, f) : showQty(l.qty, f);
   /** null = không gõ dở: ô mất con trỏ lúc kiểm giỏ vừa sửa số lượng thì không được ghi đè lại số cũ. */
   const [text, setText] = useState<string | null>(null);
   const commit = () => {
     if (text === null) return;
-    const v = readQty(text, f);
+    const v = readSaleQty(text, decimals, f);
     setText(null);
     if (v && v !== l.qty) apply((s, e) => setQty(s, l.key, v, e));
   };
   return (
     <span className="ks-qty">
-      <button type="button" disabled={locked || l.qty === '1'} aria-label={t('less', { name: l.name })} onClick={() => apply((s, e) => stepQty(s, l.key, '-1', e))}>−</button>
-      <input inputMode="numeric" aria-label={t('qty_of', { name: l.name })} value={text ?? shown} disabled={locked} onFocus={(e) => e.target.select()} onChange={(e) => setText(e.target.value)}
+      <button type="button" disabled={locked || !canLess(l)} aria-label={t('less', { name: l.name })} onClick={() => apply((s, e) => stepQty(s, l.key, '-1', e))}>−</button>
+      <input inputMode={decimals ? 'decimal' : 'numeric'} aria-label={t('qty_of', { name: l.name })} value={text ?? shown} disabled={locked} onFocus={(e) => e.target.select()} onChange={(e) => setText(e.target.value)}
         onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
       <button type="button" disabled={locked} aria-label={t('more', { name: l.name })} onClick={() => apply((s, e) => stepQty(s, l.key, '1', e))}>+</button>
     </span>

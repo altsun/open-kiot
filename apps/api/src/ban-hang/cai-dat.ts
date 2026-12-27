@@ -29,6 +29,8 @@ export const CUSTOMER_EDIT_KEY = 'bizcity.kiot.customer_edit';
 export const EINVOICE_ISSUER_KEY = 'bizcity.kiot.einvoice_issuer';
 // [2026-12-27 06:53 PM Johnny Chu - Chu Hoàng Anh] P5-TT — tổng tối thiểu của một đơn bán; 0 là tắt (open-pos@104b3075:functions/class-tgs-pos-order-handler.php:283-286)
 export const MIN_TOTAL_KEY = 'bizcity.kiot.min_sale_total';
+// [2026-12-28 02:06 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — bán số lượng lẻ, mặc định tắt (open-pos features.decimalQty)
+export const DECIMAL_QTY_KEY = 'bizcity.kiot.decimal_qty';
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -78,6 +80,11 @@ const ENTRIES: SettingEntry[] = [{
   key: MIN_TOTAL_KEY, label: 'Tổng đơn tối thiểu (đồng, 0 là tắt)', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.min_sale_total', default: '1000', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'integer[0..1000000]', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.min-total.set' }],
+},
+{
+  key: DECIMAL_QTY_KEY, label: 'Bán số lượng lẻ', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.decimal_qty', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.quote' }, { kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.decimal-qty.set' }],
 },
 ...AXES.map((axis): SettingEntry => ({
   key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],
