@@ -10,6 +10,7 @@ import { isExpired } from '../../model/sale/attempt';
 import { addTab } from '../../model/sale/cart';
 import type { CashierError } from '../../model/sale/errors';
 import { showMoney, type Fmt } from '../../model/sale/money';
+import { PromoPanel } from './PromoPanel';
 
 interface Props { s: Sale; failure: CashierError | null; quoteError: CashierError | null; t: ShellT; f: Fmt }
 
@@ -24,6 +25,8 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
       {tab.attempt ? <Pending s={s} t={t} f={f} /> : null}
       {failure && !(tab.attempt && failure.code === 'NETWORK_ERROR') ? <Problem e={failure} /> : quoteError ? <Problem e={quoteError} action={<Btn size="sm" onClick={s.requote}>{t('retry')}</Btn>} /> : null}
       <OtherTab s={s} t={t} />
+      <Btn aria-expanded={s.promo.panel} disabled={empty} title={empty ? t('promo_need_lines') : undefined} onClick={s.promo.togglePanel}>{t('promo_button', { n: s.promo.count })}</Btn>
+      {s.promo.panel && !empty ? <PromoPanel s={s} t={t} f={f} /> : null}
       <dl data-stale={quote.status === 'loading' || undefined}>
         <div><dt>{t('before_tax')}</dt><dd>{show(totals?.before_tax)}</dd></div>
         <div><dt>{t('tax')}</dt><dd>{show(totals?.tax)}</dd></div>

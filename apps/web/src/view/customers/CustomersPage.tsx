@@ -10,7 +10,8 @@ import { useCustomers, type Customers } from '../../controller/customers/useCust
 import { useSaleT } from '../../i18n/sale';
 import { HISTORY_PAGE, LIST_MAX, type Customer, type CustomerOrder } from '../../model/customers/api';
 import { stateOf } from '../../model/orders/api';
-import { orderHash, sellToHash } from '../../model/route';
+import { cannotReturn } from '../../model/returns/draft';
+import { orderHash, returnHash, sellToHash } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
@@ -78,6 +79,7 @@ function History({ x, t, f }: P) {
     ...(items.some((r) => sign(r.debt) > 0) ? [{ key: 'debt', header: t('method.CONGNO'), type: 'money' as const, width: 110, value: (r: CustomerOrder) => Number(r.debt), render: (r: CustomerOrder) => (sign(r.debt) > 0 ? <span className="ks-owed">{showMoney(r.debt, f)}</span> : null) }] : []),
     { key: 'sale_status', header: t('o_state'), width: 110, value: (r) => t(`state.${stateOf(r)}`) },
     { key: 'created_by_name', header: t('o_staff'), width: 110 },
+    { key: 'back', header: '', width: 110, render: (r) => (cannotReturn(r.sale_status) || r.sale_status === 'returned' ? null : <Btn size="sm" onClick={(e) => { e.stopPropagation(); location.hash = returnHash(r.sale_no, r.sale_id); }}>{t(r.sale_status === 'partially_returned' ? 'return_more' : 'returns')}</Btn>) },
   ];
   return (
     <section className="ks-history" aria-label={t('c_history', { name: c.name })}>

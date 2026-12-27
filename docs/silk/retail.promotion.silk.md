@@ -4,10 +4,10 @@ id: retail.promotion
 title: Khuyến mại, combo và mã giảm giá tại quầy
 intent: Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.
 keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặng, mua X tặng Y]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 58b0b27e6eb2132007c904b6af91131ec0b95144
+commit: 9244fe25250fae33e2a8cfde457ead3e1c4fbc26
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-KM1); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 02:04 PM Johnny Chu - Chu Hoàng Anh] L1-KM — đọc lại và ghim 7423bd96e: luật và mã máy chủ không đổi từ lần ghim trước; thêm ca kiểm ở màn bán cho R05–R08 -->
 
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
@@ -40,6 +42,10 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R08 | Chốt đơn tính lại khuyến mại ở máy chủ từ lựa chọn của thu ngân, không tự chọn thêm; lựa chọn không còn đúng, mã hỏng hoặc kết quả khác màn hình thì từ chối cả đơn | `apps/api/src/ban-hang/khuyen-mai.ts#promote` · `apps/api/src/ban-hang/lap-don.ts#confirmSale` |
 | R09 | Lượt dùng của mã giảm giá đếm từ các đơn chưa huỷ, nên huỷ đơn là trả lại lượt; hai quầy cùng dùng lượt cuối thì chỉ một đơn được | `apps/api/src/khuyen-mai/nap.ts#loadPrograms` |
 | R10 | Quà vào đơn thành dòng giá 0 và trừ tồn; món rẻ nhất tách khỏi chính dòng bán nên tổng số lượng không đổi, và khoản giảm không quá tiền phần còn bán; đơn chụp mã và tên chương trình lúc bán | `packages/retail-kernel/src/promo/lines.ts#promoOrderLines` · `apps/api/src/ban-hang/khuyen-mai.ts#insertPromoUses` |
+| R11 | Combo giá cố định bán theo bộ: đủ số lượng từng mã mới thành bộ, bộ xét theo thứ tự khai và hàng đã vào bộ trước không dùng lại; khách trả giá trọn bộ, phần dư bán giá thường | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` |
+| R12 | Giảm của bộ không quá trần phần trăm tính trên giá lẻ cả bộ (mặc định 50, chương trình miễn trần thì bỏ); tiền giảm chia về dòng theo tỉ lệ tiền, đồng dư cho dòng tiền lớn nhất | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` |
+| R13 | Bộ chưa thành thì báo thiếu gì, bao nhiêu, hoặc hàng đã vào bộ nào | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` · `packages/retail-kernel/src/promo/evaluate.ts#bundleReasons` |
+| R14 | Combo không phải mặt hàng: đơn và tồn đi theo từng dòng hàng, mỗi dòng chụp phần thuộc từng bộ; bill gom theo bộ, cộng các phần đúng bằng tiền dòng | `packages/retail-kernel/src/promo/lines.ts#promoOrderLines` · `packages/retail-kernel/src/promo/bundle-bill.ts#bundleGroups` |
 
 ## Khác biệt đã biết
 
@@ -50,14 +56,17 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - POS tính khuyến mại ở máy bán rồi gửi kết quả; Kiot chỉ nhận lựa chọn (dòng chọn, mã nhập, số quà hạ tay) và máy chủ tính lại (2026-12-27 01:24 PM).
 - POS so id chương trình bằng số; Kiot dùng ULID nên so chuỗi, nghĩa vẫn là "tạo sau thắng".
 - Trả hàng có quà theo chương trình: chưa chia quà phải trả theo tỉ lệ, đang theo luật quà tay (`retail.sale-return`).
+- Combo theo bộ (2026-12-27 02:33 PM): Kế toán cho dòng đã vào bộ không nhận chương trình khác khi chương trình bật "áp riêng"; Kiot dùng luật trùng mã sẵn có, hai chương trình chỉ cộng dồn khi cả hai cho cộng dồn. Trần 50% của Kiot mới áp cho combo theo bộ.
 
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R08–R10 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+- gh:H-Joyy — làm ra R11–R14 trong hoanganh8389/open-ketoan@e387cf7f4
 
 ## Lịch sử
 
+- 2026-12-27: 0.3.0, thêm R11–R14 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `9244fe252`.
 - 2026-12-27: 0.2.0, thêm R08–R10 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `a47fe3f2f`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
 
@@ -86,6 +95,15 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R10 | positive | `apps/api/test/khuyen-mai.test.ts` | mua 2 tặng 1: thu ngân chọn mới có quà; quà là dòng giá 0, trừ tồn, không cần lý do; hạ được số quà |
 | R10 | positive | `apps/api/test/khuyen-mai.test.ts` | mua 3 tặng món rẻ nhất: tách khỏi chính dòng bán, tổng số lượng không đổi |
 | R10 | negative | `packages/retail-kernel/test/promo-dong.test.ts` | tách món rẻ nhất: khoản giảm không quá tiền phần còn bán, chương trình sau nhận phần còn lại; cả dòng thành quà thì bỏ dòng bán |
+| R08 | detects | `apps/web/e2e/khuyen-mai.e2e.ts` | chương trình đổi sau khi báo giá: đơn bị từ chối, không bán theo số cũ, tính lại rồi bán được |
+| R05 | detects | `apps/web/e2e/khuyen-mai.e2e.ts` | giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp |
+| R06 | detects | `apps/web/e2e/khuyen-mai.e2e.ts` | quà: máy không tự chọn; mỗi nhóm phải chọn một quà mới đi tiếp; hạ số quà; quà trừ tồn, dòng quà 0đ |
+| R07 | positive | `apps/web/e2e/khuyen-mai.e2e.ts` | mã giảm giá: gõ chữ thường vẫn nhận, mã sai báo riêng và không chặn bán, bỏ mã thì hết giảm; mỗi khách một lượt |
+| R11 | positive | `apps/api/test/combo-bo.test.ts` | đủ bộ thì máy tự áp, khách trả đúng giá bộ + phần dư; đơn giữ phần thuộc bộ dù chương trình đổi sau đó |
+| R11 | positive | `packages/retail-kernel/test/combo-bo.test.ts` | cùng mã ở hai dòng khác ĐVT: lấy theo thứ tự dòng, tiền theo giá từng dòng |
+| R12 | negative | `apps/api/test/combo-bo.test.ts` | bỏ chọn thì bán giá thường; giảm quá 50% giá lẻ của bộ bị kẹp, chương trình miễn trần thì không |
+| R13 | positive | `apps/api/test/combo-bo.test.ts` | chưa đủ bộ thì nói thiếu gì, kể cả mã chưa có trong giỏ; bán theo Kg vẫn tính đúng bộ |
+| R14 | positive | `packages/retail-kernel/test/combo-bo.test.ts` | bill gom theo bộ: phần dư ngoài bộ in riêng, cộng các phần = tiền dòng; làm tròn dồn vào phần cuối |
 
 ## Nguồn
 
@@ -100,3 +118,5 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - `apps/api/src/ban-hang/lap-don.ts`
 - `apps/api/src/khuyen-mai/nap.ts`
 - `packages/retail-kernel/src/promo/lines.ts`
+- `packages/retail-kernel/src/promo/bundle.ts`
+- `packages/retail-kernel/src/promo/bundle-bill.ts`

@@ -38,6 +38,10 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   { key: 'kiot:de-nghi-chuyen-xem', label: 'Xem đề nghị điều chuyển', risk: 'low' },
   { key: 'kiot:de-nghi-chuyen-lap', label: 'Lập, sửa, huỷ đề nghị điều chuyển của chi nhánh', risk: 'low' },
   { key: 'kiot:de-nghi-chuyen-duyet', label: 'Duyệt, từ chối đề nghị điều chuyển và lập phiếu chuyển kho nháp', risk: 'high' },
+  { key: 'kiot:xuat-dc-xem', label: 'Xem phiếu xuất điều chỉnh', risk: 'low' },
+  { key: 'kiot:xuat-dc-lap', label: 'Lập phiếu xuất điều chỉnh, trừ tồn kho của chi nhánh', risk: 'low' },
+  { key: 'kiot:xuat-dc-huy', label: 'Huỷ phiếu xuất điều chỉnh, cộng lại tồn', risk: 'high' },
+  { key: 'kiot:ke-kiem-sua', label: 'Sắp xếp kệ kiểm kho của chi nhánh', risk: 'low' },
   { key: 'kiot:ton-max-duyet', label: 'Duyệt, huỷ phiếu đăng ký và ghi định mức tồn', risk: 'high' },
   { key: 'kiot:ca-mo', label: 'Mở ca, khai tiền đầu ca', risk: 'low' },
   { key: 'kiot:ca-khoa', label: 'Đóng ca, đếm tiền', risk: 'low' },
@@ -55,14 +59,14 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
 ];
 
 // [2026-12-02 01:05 AM Johnny Chu - Chu Hoàng Anh] P2-2a — thu ngân xem danh mục (tìm hàng khi bán); quản lý sửa danh mục cục bộ (catalog:write).
-const CASHIER = ['kiot:ban-hang-xem', 'kiot:ban-hang-lap', 'kiot:ca-mo', 'kiot:ca-khoa', 'catalog:read', 'kiot:quy-xem', 'kiot:quy-ghi', 'kiot:chuyen-kho-xem', 'kiot:chuyen-kho-lap', 'kiot:chuyen-kho-nhan', 'kiot:ton-kho-xem', 'kiot:ton-max-xem', 'kiot:ton-max-lap', 'kiot:de-nghi-chuyen-xem', 'kiot:de-nghi-chuyen-lap']; // [2026-12-27 11:50 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — thêm chuyển kho ·  [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — thêm kiot:quy-xem, kiot:quy-ghi
+const CASHIER = ['kiot:ban-hang-xem', 'kiot:ban-hang-lap', 'kiot:ca-mo', 'kiot:ca-khoa', 'catalog:read', 'kiot:quy-xem', 'kiot:quy-ghi', 'kiot:chuyen-kho-xem', 'kiot:chuyen-kho-lap', 'kiot:chuyen-kho-nhan', 'kiot:ton-kho-xem', 'kiot:ton-max-xem', 'kiot:ton-max-lap', 'kiot:de-nghi-chuyen-xem', 'kiot:de-nghi-chuyen-lap', 'kiot:xuat-dc-xem', 'kiot:xuat-dc-lap', 'kiot:ke-kiem-sua']; // [2026-12-27 11:50 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — thêm chuyển kho ·  [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — thêm kiot:quy-xem, kiot:quy-ghi
 
 export const KIOT_ROLES = [
   { key: 'kiot_thu_ngan', label: 'Thu ngân', permissions: CASHIER },
   {
     key: 'kiot_quan_ly',
     label: 'Quản lý cửa hàng',
-    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:tra-hang-lap', 'kiot:tra-hang-duyet', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua', 'kiot:chuyen-kho-duyet', 'kiot:chuyen-kho-huy', 'kiot:chuyen-kho-chenh-lech', 'kiot:ton-max-duyet', 'kiot:de-nghi-chuyen-duyet',
+    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:tra-hang-lap', 'kiot:tra-hang-duyet', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua', 'kiot:chuyen-kho-duyet', 'kiot:chuyen-kho-huy', 'kiot:chuyen-kho-chenh-lech', 'kiot:ton-max-duyet', 'kiot:de-nghi-chuyen-duyet', 'kiot:xuat-dc-huy',
       'kiot:cau-hinh-xem', 'kiot:ke-toan-xem', 'catalog:write'],
   },
 ] as const;

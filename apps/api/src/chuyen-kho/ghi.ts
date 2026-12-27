@@ -12,8 +12,8 @@ import type { Tx } from '../ban-hang/nap.js';
 import { daNhan, dongQty, sumQty, veKhoGui, type Dau, type Dong, type Phieu } from './nap.js';
 
 export interface Viec { tx: Tx; t: string; actor: string; policy: StockPolicy }
-type Reason = 'transfer_out' | 'transfer_in' | 'transfer_return' | 'transfer_unreceive' | 'adjust';
-interface Dich { key: string; item: string; qty: string }
+type Reason = 'transfer_out' | 'transfer_in' | 'transfer_return' | 'transfer_unreceive' | 'adjust' | 'adjust_out';
+export interface Dich { key: string; item: string; qty: string }
 
 const gop = (ds: readonly Dich[]) => {
   const m = new Map<string, string>();
@@ -24,7 +24,7 @@ const dich = (p: Phieu, qs: readonly QtyLine[], key: (lineKey: string) => string
   qs.map((q) => ({ key: key(q.lineKey), item: p.lines.find((l) => l.line_key === q.lineKey)!.item_id, qty: q.qty }));
 
 /** Khoá trước mọi số dư sẽ đụng, theo thứ tự (kho, mặt hàng). */
-async function khoa(v: Viec, kho: readonly string[], items: readonly string[]) {
+export async function khoa(v: Viec, kho: readonly string[], items: readonly string[]) {
   const ks = [...new Set(kho)].sort(), is = [...new Set(items)].sort();
   await sql`INSERT INTO kiot_stock_balance (tenant_id, item_id, kho, qty_base) SELECT ${v.t}::bigint, i, k, 0 FROM unnest(${ks}::text[]) k CROSS JOIN unnest(${is}::text[]) i ORDER BY k, i
     ON CONFLICT DO NOTHING`.execute(v.tx);
@@ -35,15 +35,15 @@ async function ghiMove(v: Viec, ref: string, kho: string, reason: Reason, ds: re
   await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
     SELECT ${v.t}::bigint, i, ${kho}, q, ${reason}, ${ref}, k, ${v.actor} FROM unnest(${ds.map((d) => d.item)}::text[], ${ds.map((d) => dau + d.qty)}::numeric[], ${ds.map((d) => d.key)}::text[]) AS u(i, q, k)`.execute(v.tx);
 }
-async function tru(v: Viec, ref: string, kho: string, reason: Reason, ds: readonly Dich[]) {
+export async function tru(v: Viec, ref: string, kho: string, reason: Reason, ds: readonly Dich[]) {
   try { await takeStock(v.tx, v.t, kho, gop(ds), v.policy); } catch (e) {
     const d = (e as { details?: { code?: string } }).details;
     if (d?.code !== 'STOCK_INSUFFICIENT') throw e;
-    throw Errors.conflict(`Kho ${kho} không đủ tồn để ${reason === 'transfer_out' ? 'xuất chuyển' : 'bỏ nhận: hàng đã bán hoặc đã chuyển đi'}`, d);
+    throw Errors.conflict(`Kho ${kho} không đủ tồn để ${reason === 'transfer_out' ? 'xuất chuyển' : reason === 'adjust_out' ? 'xuất điều chỉnh' : 'bỏ nhận: hàng đã bán hoặc đã chuyển đi'}`, d);
   }
   await ghiMove(v, ref, kho, reason, ds, '-');
 }
-async function cong(v: Viec, ref: string, kho: string, reason: Reason, ds: readonly Dich[]) {
+export async function cong(v: Viec, ref: string, kho: string, reason: Reason, ds: readonly Dich[]) {
   const m = gop(ds), is = [...m.keys()];
   await sql`UPDATE kiot_stock_balance b SET qty_base = b.qty_base + n.q, updated_at = now() FROM unnest(${is}::text[], ${is.map((i) => m.get(i)!)}::numeric[]) AS n(i, q)
     WHERE b.tenant_id = ${v.t}::bigint AND b.kho = ${kho} AND b.item_id = n.i`.execute(v.tx);

@@ -1,0 +1,37 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 01:59 PM Johnny Chu - Chu Hoàng Anh] L1-KM — CONTROLLER khuyến mại của hoá đơn đang mở: khung nhanh, bảng chọn, mã giảm giá, và lúc nào phải xem bảng trước khi trả tiền.
+import { useEffect, useState } from 'react';
+import type { CartTab } from '../../model/sale/cart';
+import { addCoupon, dropCoupon, lowerGift, needsReview, pendingCount, pickOf, pickRows, rowsSig, toggled, type PromoRow } from '../../model/sale/promo';
+import type { PayChoice } from '../../model/sale/split';
+import type { CartHandle } from './useCart';
+import type { QuoteState } from './useQuote';
+
+export function usePromo(cart: CartHandle, tab: CartTab, quote: QuoteState) {
+  const [panel, setPanel] = useState(false);
+  /** Bảng đang mở thuộc về một hoá đơn; `next` = hình thức trả tiền đang chờ xem xong. */
+  const [sheet, setSheet] = useState<{ tabId: string; next: PayChoice | null } | null>(null);
+  const [seen, setSeen] = useState<Record<string, string>>({});
+  const got = quote.status === 'ok' ? quote.quote.promo : quote.status === 'loading' ? quote.last?.promo : null;
+  const rows: PromoRow[] = got?.rows ?? [];
+  const ready = quote.status === 'ok';
+  const open = sheet?.tabId === tab.id;
+  const sig = rowsSig(rows);
+  useEffect(() => { if (open && ready) setSeen((x) => (x[tab.id] === sig ? x : { ...x, [tab.id]: sig })); }, [open, ready, sig, tab.id]);
+  const { apply } = cart;
+  return {
+    got, rows, ready, panel, open, next: open ? sheet!.next : null, coupons: pickOf(tab).coupons,
+    count: got?.applied.length ?? 0, pending: pendingCount(rows),
+    /** Có báo giá đúng giỏ này và khuyến mại chưa được xem xong. */
+    due: ready && needsReview(rows, seen[tab.id]),
+    togglePanel: () => setPanel((x) => !x),
+    openSheet: (next: PayChoice | null = null) => setSheet({ tabId: tab.id, next }),
+    closeSheet: () => setSheet(null),
+    toggle: (key: string) => apply((s) => pickRows(s, tab.id, toggled(rows, key))),
+    addCoupon: (text: string) => apply((s) => addCoupon(s, tab.id, text)),
+    dropCoupon: (code: string) => apply((s) => dropCoupon(s, tab.id, code)),
+    lowerGift: (key: string, qty: number, entitled: number) => apply((s) => lowerGift(s, tab.id, key, qty, entitled)),
+  };
+}
+export type Promo = ReturnType<typeof usePromo>;

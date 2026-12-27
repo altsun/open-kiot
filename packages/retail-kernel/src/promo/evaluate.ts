@@ -3,8 +3,9 @@
 // [2026-12-27 12:29 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — tính một chương trình trên giỏ: khoản giảm theo mã hàng hoặc các nhóm quà (open-pos promo/engine.ts:284-1115)
 import { divRound, toScaled } from '../decimal.js';
 import { AMT_ONE, QTY_ONE, allocate, amt, baseQty, cmp, min, pctOf, ratioQty, roundDong } from './calc.js';
+import { evaluateBundles, type BundleHit } from './bundle.js';
 import { headerMatches } from './gate.js';
-import type { BuyGetRule, FixedPriceRule, GiftRef, PercentRule, PoolComboRule, PromoInput, PromoLine, PromoLookups, PromoProgram, VoucherRule } from './types.js';
+import type { BundleRule, BuyGetRule, FixedPriceRule, GiftRef, PercentRule, PoolComboRule, PromoInput, PromoLine, PromoLookups, PromoProgram, VoucherRule } from './types.js';
 
 export interface GiftOption { sku: string; unit: string; ratio: string; qty: bigint }
 /** Một lần đủ điều kiện quà. Một lựa chọn = quà cố định; nhiều lựa chọn = chọn 1 trong. */
@@ -16,6 +17,8 @@ export interface Evaluated {
   bySku: Map<string, bigint>;
   groups: GiftGroup[];
   cheapest?: FreeItem[];
+  /** Combo theo bộ: tiền giảm đã chia tới từng dòng, không qua bySku. */
+  bundles?: BundleHit[];
 }
 interface CartSku { base: bigint; saleQty: bigint; total: bigint }
 
@@ -124,11 +127,21 @@ function voucher(rules: readonly VoucherRule[], cartTotal: bigint): bigint {
   return 0n;
 }
 
+const bundlesOf = (p: PromoProgram, input: PromoInput, lines: readonly PromoLine[]) =>
+  evaluateBundles(p.rules.filter((r): r is BundleRule => r.type === 'bundle'), lines, input.lookups, p.legalCapPct);
+/** Lý do các bộ của chương trình combo chưa thành. */
+export const bundleReasons = (p: PromoProgram, input: PromoInput, lines: readonly PromoLine[], cartTotal: bigint): string[] =>
+  (p.kind === 'bundle_combo' && headerMatches(p, input, cartTotal) ? bundlesOf(p, input, lines).reasons : []);
+
 /** null = giỏ chưa đủ điều kiện của chương trình. `lines` đã bỏ dòng giảm tay; `cartTotal` là tổng cả giỏ. */
 export function evaluateProgram(p: PromoProgram, input: PromoInput, lines: readonly PromoLine[], cartTotal: bigint): Evaluated | null {
   const cart = cartBySku(lines), lk = input.lookups;
   if (!headerMatches(p, input, cartTotal)) return null;
   if (p.scopeSkus?.length && !p.scopeSkus.some((s) => cart.has(s))) return null;
+  if (p.kind === 'bundle_combo') {
+    const { hits } = bundlesOf(p, input, lines);
+    return hits.length ? { program: p, discount: hits.reduce((t, h) => t + h.discount, 0n) * AMT_ONE, bySku: new Map(), groups: [], bundles: hits } : null;
+  }
   const bySku = new Map<string, bigint>(), groups: GiftGroup[] = [];
   const add = (sku: string, v: bigint) => { if (v > 0n) bySku.set(sku, (bySku.get(sku) ?? 0n) + v); };
   const percents = new Map<string, PercentRule[]>();
