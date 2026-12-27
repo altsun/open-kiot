@@ -6,6 +6,7 @@ import { sql } from 'kysely';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import type { Tx } from '../ban-hang/nap.js';
+import { issuerOf } from '../hoa-don/xem-truoc.js';
 
 const PATH = '/api/v1/kiot/cai-dat/cua-hang', SHOP = '*';
 /** Bỏ thẻ, ký tự điều khiển và khoảng trắng thừa như hệ cũ (sanitize_text_field). */
@@ -16,6 +17,8 @@ const info = z.object({ name: z.string(), phone: z.string(), address: z.string()
 const out = z.object({
   shop: info.describe('Dòng chung; tên trống = tên cửa hàng đã đăng ký'), branches: z.array(info.extend({ branch: z.string(), theme: z.string().describe('Trống = giao diện mặc định') })).describe('Ô trống = theo dòng chung'),
   counters: z.array(z.object({ code: z.string(), branch: z.string() })),
+  /** P5-HDDT-CT: Kế toán phát hành thì máy bán ẩn màn Gửi thuế. */
+  einvoice_issuer: z.enum(['none', 'kiot', 'accounting']),
 });
 type Info = z.infer<typeof info>;
 const EMPTY: Info = { name: '', phone: '', address: '', hours: '', website: '', logo: '' };
@@ -26,7 +29,7 @@ async function read(ctx: ActionContext): Promise<z.infer<typeof out>> {
   const { rows: counters } = await sql<{ code: string; branch: string }>`SELECT code, chi_nhanh AS branch FROM kiot_quay WHERE tenant_id = ${t}::bigint AND archived_at IS NULL ORDER BY code`.execute(tx);
   const seen = counters.filter((c) => !ctx.branchScope || ctx.branchScope.includes(c.branch)), by = new Map(rows.map((r) => [r.branch, r]));
   const pick = (b: string): Info => { const r = by.get(b); return r ? { name: r.name, phone: r.phone, address: r.address, hours: r.hours, website: r.website, logo: r.logo } : EMPTY; };
-  return { shop: pick(SHOP), branches: [...new Set(seen.map((c) => c.branch))].sort().map((branch) => ({ branch, ...pick(branch), theme: by.get(branch)?.theme ?? '' })), counters: seen };
+  return { shop: pick(SHOP), branches: [...new Set(seen.map((c) => c.branch))].sort().map((branch) => ({ branch, ...pick(branch), theme: by.get(branch)?.theme ?? '' })), counters: seen, einvoice_issuer: await issuerOf(tx, t) };
 }
 
 export const shopInfoGetAction = defineAction({
