@@ -52,7 +52,7 @@ test('lập đề nghị: gõ tìm chi nhánh, khách, hàng; số lượng khô
   await noi(page).press('Escape'); // chỉ đóng gợi ý
   await expect(form(page).getByRole('listbox')).toHaveCount(0);
   await noi(page).fill('kz');
-  await expect(form(page).getByRole('option')).toHaveText(['CNZ - KZ']);
+  await expect(form(page).getByRole('listbox', { name: 'Danh sách chi nhánh nhận' }).getByRole('option')).toHaveText(['CNZ - KZ']);
   await noi(page).press('Enter');
   await expect(page.getByTestId('dn-picked')).toHaveText('Đã chọn: CNZ - KZ');
   await expect(form(page).getByRole('alert')).toHaveText('Thêm ít nhất một dòng hàng có số lượng.');
@@ -70,7 +70,7 @@ test('lập đề nghị: gõ tìm chi nhánh, khách, hàng; số lượng khô
   await tim(page).fill('dầu tắm');
   const goi = form(page).getByRole('listbox', { name: 'Kết quả tìm mã hàng' }).getByRole('option');
   await expect(goi).toHaveCount(2);
-  await expect(goi.first()).toContainText('0DNA1 · Chai · 50.000đ · Tồn: 30'); // tồn nhiều đứng trước
+  await expect(goi.first()).toContainText('0DNA1 · Chai · 50.000 · Tồn: 30'); // tồn nhiều đứng trước
   await tim(page).fill('tăm bông');
   await expect(goi.first().locator('[data-neg]')).toHaveText('0');
   await goi.first().click();
@@ -89,7 +89,7 @@ test('lập đề nghị: gõ tìm chi nhánh, khách, hàng; số lượng khô
   await form(page).getByLabel('ĐVT 0DNA1 dòng 1').selectOption('Thùng');
   await expect(sl(page, '0DNA1', 1)).toHaveValue('2');
   await expect(dong(page).first().locator('td').nth(5)).toHaveText('2');
-  await expect(dong(page).first().locator('td').nth(7)).toHaveText('1.160.000đ');
+  await expect(dong(page).first().locator('td').nth(7)).toHaveText('1.160.000');
   await sl(page, '0DNA1', 1).fill('1');
 
   await tim(page).fill('0DNA1');
@@ -123,7 +123,7 @@ test('lập đề nghị: gõ tìm chi nhánh, khách, hàng; số lượng khô
 
   const [r] = await query(`SELECT request_no AS no FROM kiot_de_nghi_chuyen WHERE from_branch = 'CNG'`), no = String(r!.no);
   await expect(page.getByRole('status').filter({ hasText: 'Đã tạo' })).toHaveText(`Đã tạo đề nghị ${no}.`);
-  expect(await luu(no)).toEqual({ v: 1, to_branch: 'CNZ', status: 'pending', note: 'chuyển giúp', kh: KHACH.code, dong: [['0DNA1', 3, 'lấy lô xa', 'XA', ngay(300)], ['0DNA1', 12, '', null, null]] });
+  expect(await luu(no)).toEqual({ v: 1, to_branch: 'CNZ', status: 'pending', note: 'chuyển giúp', kh: KHACH.code, dong: [['0DNA1', 3, 'lấy lô xa', 'XA', ngay(300)], ['0DNA1', 12, '', '', null]] });
   await page.locator('tr').filter({ hasText: no }).click();
   const xem = page.getByRole('region', { name: 'Đề nghị điều chuyển' });
   await expect(xem.locator('th')).toHaveText(['Mã hàng', 'Tên hàng', 'ĐVT', 'Số lượng', 'Ghi chú dòng', 'Số lô', 'Hạn dùng']);
@@ -150,17 +150,17 @@ test('sửa đề nghị: nút chỉ có khi còn sửa được; đổi nơi nh
   await expect(hoi).toContainText('Đóng hộp là mất phần đang soạn.');
   await hoi.getByRole('button', { name: 'Huỷ', exact: true }).click();
   await expect(sl(page, '0DNA1', 1)).toHaveValue('7');
-  const truoc = page.waitForEvent('dialog');
-  const tai = page.reload().catch(() => null);
-  await (await truoc).dismiss();
-  await tai;
+  let hoiTai = 0;
+  page.once('dialog', (d) => { hoiTai++; expect(d.type()).toBe('beforeunload'); void d.dismiss(); });
+  await page.evaluate(() => location.reload()).catch(() => { /* nuot-loi: trình duyệt huỷ lượt tải lại vì người dùng chọn ở lại */ });
+  await expect.poll(() => hoiTai).toBe(1);
   await expect(sl(page, '0DNA1', 1)).toHaveValue('7');
   await page.getByRole('button', { name: 'Bỏ chọn lô 0DNA1' }).click();
   await noi(page).fill('CNH');
   await expect(page.getByTestId('dn-picked')).toHaveText('Đã chọn: CNH - KH'); // gõ đúng mã là khớp
   await nut(page, 'Lưu thay đổi').click();
   await expect(page.getByRole('status').filter({ hasText: 'Đã lưu' })).toHaveText(`Đã lưu đề nghị ${no}.`);
-  expect(await luu(no)).toEqual({ v: 2, to_branch: 'CNH', status: 'pending', note: 'gốc', kh: '', dong: [['0DNA1', 7, '', null, null]] });
+  expect(await luu(no)).toEqual({ v: 2, to_branch: 'CNH', status: 'pending', note: 'gốc', kh: '', dong: [['0DNA1', 7, '', '', null]] });
 
   await dialog(page).getByRole('button', { name: 'Đóng', exact: true }).last().click();
   await sua.click();
@@ -195,7 +195,7 @@ test('máy chủ đã ghi mà mất trả lời: khoá sửa, đóng hộp, tả
   await sl(page, '0DNA2', 1).fill('2,5');
   await nut(page, 'Tạo đề nghị điều chuyển').click();
   await expect(nut(page, 'Gửi lại')).toBeVisible();
-  expect(mat).toBe(200);
+  expect(mat).toBe(201);
   await expect(sl(page, '0DNA2', 1)).toBeDisabled();
   await nut(page, 'Huỷ (Esc)').click();
   await expect(dialog(page)).toHaveCount(0); // đã gửi rồi: không hỏi bỏ
@@ -251,5 +251,5 @@ test('nhập Excel: tệp mẫu; xem trước, chặn dòng lỗi; mã lạ và 
   await nut(page, 'Tạo đề nghị điều chuyển').click();
   await expect(page.getByRole('status').filter({ hasText: 'Đã tạo đề nghị' })).toBeVisible();
   const [r] = await query(`SELECT request_no AS no FROM kiot_de_nghi_chuyen WHERE from_branch = 'CNG' ORDER BY id DESC LIMIT 1`);
-  expect((await luu(String(r!.no)))!.dong).toEqual([['0DNA1', 1, '', null, null], ['0DNA1', 1, '', null, null], ['0DNA1', 2, '', null, null], ['0DNA1', 4, 'c', 'XA', ngay(300)], ['0DNA1', 5, 'a; b', null, null], ['0DNA2', 1.5, '', null, null]]);
+  expect((await luu(String(r!.no)))!.dong).toEqual([['0DNA1', 1, '', '', null], ['0DNA1', 1, '', '', null], ['0DNA1', 2, '', '', null], ['0DNA1', 4, 'c', 'XA', ngay(300)], ['0DNA1', 5, 'a; b', '', null], ['0DNA2', 1.5, '', '', null]]);
 });

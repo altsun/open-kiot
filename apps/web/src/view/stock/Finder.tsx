@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 04:22 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-TON — VIEW ô tìm mã hàng có danh sách gợi ý, dùng chung cho các màn kho; Enter lấy dòng đầu, máy quét gửi Enter trước khi có kết quả thì chờ đúng kết quả đó.
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { useFind } from '../../controller/stock/useStock';
 import { cashierError } from '../../model/sale/errors';
@@ -14,12 +14,10 @@ export function Finder<T extends Found>({ find, scope, onPick, exact, line, t, f
   const [want, setWant] = useState('');
   const { q, rows, error } = useFind(scope, text, find);
   const open = q !== '' && text.trim() !== '';
-  const taken = useRef(''); // chữ đã thêm: các lượt vẽ sau của cùng kết quả không thêm nữa
-  const pick = (x: T) => { taken.current = q; setText(''); setWant(''); onPick(x); };
+  const pick = (x: T) => { setText(''); setWant(''); onPick(x); };
   useEffect(() => {
-    if (q === '') taken.current = '';
     const same = exact && rows ? rows.filter((x) => exact(x, q)) : [], one = same.length === 1 ? same[0] : undefined;
-    if (want !== '' && want === q && rows?.[0]) pick(one ?? rows[0]); else if (one && q === text.trim() && taken.current !== q) pick(one);
+    if (want !== '' && want === q && rows?.[0]) pick(one ?? rows[0]); else if (one && q === text.trim()) pick(one); // thêm xong ô trống lại nên không thêm lần nữa
   }); // chạy mỗi lượt vẽ: pick là hàm mới từng lượt, want rỗng thì không làm gì
   return (
     <div className="st-find">
