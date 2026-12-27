@@ -58,3 +58,24 @@ it('sai mệnh giá, sai số tờ, loại lạ, loại đã ngừng, loại c�
   ]).toEqual([[400, 'VOUCHER_DENOMINATION'], [400, 'VOUCHER_COUNT'], [400, 'VOUCHER_TYPE_UNKNOWN'], [400, 'VOUCHER_TYPE_UNKNOWN'], [400, 'VOUCHER_TYPE_UNKNOWN'], [400, 'PAYMENT_METHOD_DUPLICATE'], [400, 'VOUCHER_COUNT'], [400, 'PAYMENT_MISMATCH']]);
   expect(await soDon()).toBe(n);
 });
+
+// [2026-12-28 01:45 AM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER-GIAY
+it('đổi hàng: khách bù phần chênh bằng voucher giấy và tiền mặt; đối trừ không thành voucher; sai số tờ thì cả phiếu trả cũng không ghi', async () => {
+  const s = await k.ok(ban([{ method: 'TM', amount: '100000' }])) as Row;
+  const doi = (count: number) => k.goi('ql', 'POST', '/kiot/doi-hang', { quay: Q1, return: { sale_no: s.sale_no, lines: [{ line_key: '1', qty: '1' }], reason: 'Khách đổi' }, order: { lines: [{ line_key: 'n1', item_id: AO, qty: '2' }], payments: [giay('20K', '40000', count), { method: 'TM', amount: '60000' }] } });
+  const n = await soDon(), tra = async () => (await q<{ n: string }>('SELECT count(*)::text AS n FROM kiot_return WHERE tenant_id = $1', [T]))[0]!.n, tr = await tra();
+  expect([await loi(doi(3)), await soDon(), await tra()]).toEqual([[400, 'VOUCHER_COUNT'], n, tr]);
+  const x = await k.ok(doi(2)) as Row, m = (x.order ?? x.sale) as Row;
+  expect([m.totals.total, m.offset, m.payments.map((p: Row) => [p.method, p.amount, p.voucher?.count])]).toEqual(['200000', '100000', [['VOUCHER', '40000', 2], ['TM', '60000', undefined]]]);
+  for (let i = 0; i < 3; i++) { await pump(T); await skipWait(T); await deliver(T); } // đơn mới chờ phiếu trả vào sổ trước
+  const g = (await deliveries(T)).filter((d) => d.doc_ref === m.sale_id).at(-1)! as Row;
+  expect([g.status, g.payload.payments.map((p: Row) => [p.methodCode, p.amount])]).toEqual(['posted', [['PMH-20K', 40000], ['TM', 60000]]]);
+});
+
+it('voucher giấy cùng phần chờ chuyển khoản: đơn chờ đã thu đúng số voucher, tiền về thì đủ; ngừng nhận loại sau khi bán thì đơn cũ vẫn xem đúng', async () => {
+  const s = await k.ok(k.goi('tn', 'POST', '/kiot/ban-hang', { quay: Q1, lines: [{ line_key: '1', item_id: AO, qty: '1' }], payments: [giay('37K', '37000', 1), { method: 'QR', amount: '63000' }], qr_wait: true })) as Row;
+  expect([s.sale_status, s.paid_total, s.qr.amount]).toEqual(['awaiting_payment', '37000', '63000']);
+  await q('UPDATE kiot_voucher_giay SET dang_dung = false, ten = $2 WHERE tenant_id = $1 AND ma = $3', [T, 'Tên mới', '37K']);
+  const d = await k.ok(k.goi('tn', 'GET', `/kiot/ban-hang/${s.sale_id}`)) as Row;
+  expect(d.payments.find((p: Row) => p.method === 'VOUCHER').voucher).toEqual({ name: 'Voucher 37K', count: 1, denomination: '37000' });
+});
