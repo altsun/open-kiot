@@ -48,8 +48,8 @@ export type { ExportReason, BaseQty } from './xuat-dieu-chinh.js';
 export { cleanShelves, shelfSkuCount, MAX_SHELF_SKUS } from './ke-kiem.js';
 export type { Shelf } from './ke-kiem.js';
 // [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — luật chọn lô
-export { checkLotCount, fillLots, lotCountDiff, lotOrder, noLotQty, pickLots } from './chon-lo.js';
-export type { CountedLot, LotCountError, LotHow, LotOnHand, LotPart, LotQty } from './chon-lo.js';
+export { checkLotCount, chooseLots, fillLots, lotCountDiff, lotOrder, noLotQty, pickLots } from './chon-lo.js';
+export type { ChosenLot, CountedLot, LotCountError, LotHow, LotOnHand, LotPart, LotQty, LotWish, LotWishError } from './chon-lo.js';
 export { daysLeft, expiryEntries, expirySummary } from './han-dung.js';
 export type { ExpiryEntry, ExpiryFilter, ExpiryLot } from './han-dung.js';
 // [2026-12-27 01:26 PM Johnny Chu - Chu Hoàng Anh] L4-TRA-THIEU — phiếu trả, biên bản chênh lệch của chuyển kho
@@ -65,6 +65,12 @@ export type { PromoUse, PromoLineBase } from './promo/lines.js';
 export { applyPromoLimits, budgetLevel, countsAsGift, limitNote, remainingOf, type LimitCut, type PromoLimits, type Remaining } from './promo/limits.js';
 export { bundleGroups, type BundleGroup, type BillPart, type UseBundle } from './promo/bundle-bill.js';
 export type { BundleRule, PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
+// [2026-12-27 03:30 PM Johnny Chu - Chu Hoàng Anh] L2-TNO — thu nợ khách tại quầy
+export { collectDebt, DEBT_METHODS } from './collect-debt.js';
+export type { DebtOrder, DebtReceipt } from './collect-debt.js';
+// [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — sửa hình thức của khoản đã thu
+export { checkPaymentFix } from './payment-fix.js';
+export type { MethodLine } from './payment-fix.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn
 export { DEFAULT_SALE_SOURCE, SEED_SALE_SOURCES, matchSaleSource } from './sale-source.js';
 export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.js';

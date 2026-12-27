@@ -12,6 +12,8 @@ import { assertStep, planReceipt, shipBlockedFor, statusOf, TransferRuleError, t
 import { asStockPolicy, STOCK_POLICY_KEY } from '../ban-hang/cai-dat.js';
 import { loadItemHeads, type Tx } from '../ban-hang/nap.js';
 import { today } from '../quy/nap.js';
+import { ganLo } from '../ton-kho/lo-chon.js';
+import { loXin } from '../ton-kho/lo-dong.js';
 import { boNhanCuoi, chenPhieu, dong, lanConHieuLuc, nhan, suaNhap, xuat, type Viec } from './ghi.js';
 import { assertSide, conTra, cungChiNhanh, daNhan, dauGui, dauNhan, dongQty, khoLedger, loadDau, loadPhieu, qty, viewPhieu, type Dau, type Dong, type Phieu } from './nap.js';
 import { phieuOut } from './hinh.js';
@@ -20,7 +22,7 @@ export const TransferRef = z.string().regex(/^kiot\.transfer:[0-9A-HJKMNP-TV-Z]{
 const Kho = z.string().regex(/^[A-Z0-9_.-]{1,20}$/), Cn = z.string().regex(/^([A-Z0-9_.-]{1,20})?$/).optional(), Key = z.string().regex(/^[A-Za-z0-9_-]{1,40}$/);
 const QTY = z.string().regex(/^\d{1,14}(\.\d{1,4})?$/, 'Số lượng ≥ 0, tối đa 4 số lẻ, theo ĐVT nhỏ nhất');
 const body = z.object({ from_kho: Kho, from_branch: Cn, to_kho: Kho, to_branch: Cn, note: z.string().trim().max(1000).default(''),
-  lines: z.array(z.object({ line_key: Key, item_id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/), qty: QTY, note: z.string().trim().max(500).default('') })).min(1).max(500) });
+  lines: z.array(z.object({ line_key: Key, item_id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/), qty: QTY, note: z.string().trim().max(500).default(''), ...loXin })).min(1).max(500) });
 const ref = z.object({ transfer_ref: TransferRef });
 const PERM_SHIP = 'kiot:chuyen-kho-duyet';
 
@@ -46,7 +48,7 @@ async function kiem(ctx: ActionContext, v: Viec, i: z.infer<typeof body>): Promi
     if (qty(l.qty) === '0') throw Errors.validation(`Dòng ${h.sku}: số lượng phải lớn hơn 0`, { code: 'QTY_INVALID', line_key: l.line_key });
     return { line_key: l.line_key, item_id: l.item_id, sku: h.sku, name: h.name, unit: h.units[0]!.unit, qty_base: qty(l.qty), note: l.note };
   });
-  return { from, to, lines };
+  return { from, to, lines: await ganLo(v.tx, v.t, from.kho, lines, new Map(i.lines.map((l) => [l.line_key, l]))) };
 }
 
 /** Lưu bản chứng từ; bước đổi tồn thì phát sự kiện cho Kế toán. */

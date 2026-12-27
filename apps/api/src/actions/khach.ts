@@ -48,13 +48,13 @@ export const customerOrdersAction = defineAction({
   permission: 'kiot:ban-hang-lap', effect: 'read', idempotency: 'natural',
   input: z.object({ code: CODE, page: z.coerce.number().int().min(1).max(100000).default(1), page_size: z.coerce.number().int().min(1).max(200).default(20) }),
   output: z.object({ customer, total: z.number(), sum_total: z.string(), page: z.number(), page_size: z.number(), items: z.array(z.object({ sale_id: z.string(), sale_no: z.string(), quay: z.string(), business_date: z.string(),
-    created_at: z.string(), created_by_name: z.string(), sale_status: z.string(), total: z.string(), paid_total: z.string(), debt: z.string() })) }),
+    created_at: z.string(), created_by_name: z.string(), sale_status: z.string(), total: z.string(), paid_total: z.string(), debt: z.string(), debt_remaining: z.string() })) }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/khach/:code/don' }, mcp: false, ai: 'read' },
   async handler(ctx, { code, page, page_size }) {
     const tx = ctx.data.tx as unknown as Tx, c: Customer | undefined = (await findCustomers(tx, ctx.tenant.id, { code }))[0];
     if (!c) throw Errors.notFound(`khách ${code}`);
     const r = await customerOrders(tx, ctx.tenant.id, code, page, page_size);
     return { customer: c, total: r.total, sum_total: r.sum_total, page, page_size,
-      items: r.rows.map((o) => ({ ...o, created_at: o.created_at.toISOString(), total: money(o.total), paid_total: money(o.paid_total), debt: money(o.debt) })) };
+      items: r.rows.map((o) => ({ ...o, created_at: o.created_at.toISOString(), total: money(o.total), paid_total: money(o.paid_total), debt: money(o.debt), debt_remaining: money(o.debt_remaining) })) };
   },
 });

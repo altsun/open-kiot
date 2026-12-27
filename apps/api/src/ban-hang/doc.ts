@@ -3,8 +3,9 @@
 // [2026-12-27 11:04 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — truy vấn chỉ đọc cho màn bán: tìm hàng ở quầy, danh sách đơn theo con trỏ, một đơn đầy đủ, quầy của người gọi.
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import { fromScaled, SCALE, toScaled, type UseBundle } from '@open-kiot/retail-kernel';
+import { fromScaled, SCALE, toScaled, type UseBundle, sumAmounts } from '@open-kiot/retail-kernel';
 import { giftTaxWarnings, hasZ, Z_COLS, zCodeOf } from './bill-z.js';
+import { collectedOf, collectionsOf, paymentEditsOf } from './cong-no.js'; // L2-TNO
 import { viewBundles } from './khuyen-mai.js';
 import { assertCounterStaff, type Tx } from './nap.js';
 
@@ -47,6 +48,7 @@ export interface SaleListRow {
   partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; qr_waiting: string; items: string; created_at: Date; created_by_name: string;
   note: string; source_code: string; source_name: string; // L2-NB
   z_code: string; // L2-Z
+  debt_collected: string; debt_remaining: string; // L2-TNO
 }
 // [2026-12-27 03:18 PM Johnny Chu - Chu Hoàng Anh] L2-DL — điều kiện lọc dùng chung cho danh sách và dòng tổng
 interface SaleFilter { from: string; to: string; q: string; status?: string; source?: string }
@@ -66,9 +68,10 @@ export async function saleTotals(tx: Tx, tenantId: string, quayId: string, f: Sa
 export async function listSales(tx: Tx, tenantId: string, quayId: string, f: SaleFilter & { cursor?: string; limit: number }): Promise<SaleListRow[]> {
   return (await sql<SaleListRow>`
     SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, sale_status, accounting_status, partner_phone, created_at, created_by_name, note, source_code, source_name, CASE WHEN ${hasZ} THEN sale_no || 'Z' ELSE '' END AS z_code,
-           coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id) FROM kiot_sale_payment p
+           coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id, p.n) FROM kiot_sale_payment_hl p
                       WHERE p.tenant_id = kiot_sale.tenant_id AND p.sale_id = kiot_sale.id), '[]'::json) AS payments,
-           CASE WHEN sale_status = 'voided' THEN 0 ELSE paid_total END::text AS paid_total, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total END::text AS debt, offset_total::text AS "offset",
+           CASE WHEN sale_status = 'voided' THEN 0 ELSE paid_total END::text AS paid_total, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total END::text AS debt,
+           ${collectedOf('kiot_sale')}::text AS debt_collected, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total - ${collectedOf('kiot_sale')} END::text AS debt_remaining, offset_total::text AS "offset",
            CASE WHEN qr_status = 'waiting' THEN qr_total ELSE 0 END::text AS qr_waiting,
            (SELECT coalesce(sum(l.unit_qty), 0)::text FROM kiot_sale_line l WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id) AS items
       FROM kiot_sale
@@ -102,9 +105,9 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
   const lines = (await sql<Record<'line_key' | 'item_id' | 'sku' | 'name' | 'unit' | 'unit_ratio' | 'qty' | 'qty_base' | 'unit_price_gross' | 'discount_gross' | 'tax_code' | 'gross' | 'net' | 'tax', string> & { is_gift: boolean; send_tax: boolean; bill_z: boolean }>`
     SELECT line_key, item_id, sku, name, unit, unit_ratio::text, unit_qty::text AS qty, qty_base::text, unit_price_gross::text, discount_gross::text, tax_code, gross::text, net::text, tax::text, is_gift, ${Z_COLS}
       FROM kiot_sale_line l WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
-  const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string }>`
-    SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change
-      FROM kiot_sale_payment WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
+  const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string; collection_id: string; origin_id: string }>`
+    SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change, collection_id, origin_id
+      FROM kiot_sale_payment_hl WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id, n`.execute(tx)).rows;
   const moves = (await sql<{ line_key: string; item_id: string; kho: string; qty_base: string }>`
     SELECT source_line_key AS line_key, item_id, kho, qty_base::text FROM kiot_stock_move
      WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} ORDER BY id`.execute(tx)).rows;
@@ -112,6 +115,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
   const promos = (await sql<{ line_key: string; program_id: string; code: string; name: string; via_coupon: boolean; discount: string; gift: boolean; bundles: UseBundle[] }>`
     SELECT line_key, program_id, program_code AS code, program_name AS name, via_coupon, discount::text, gift_key <> '' AS gift, bundles FROM kiot_sale_khuyen_mai
      WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY kiot_sale_khuyen_mai.id`.execute(tx)).rows;
+  const collections = await collectionsOf(tx, tenantId, h.id), collected = sumAmounts(collections.map((c) => money(c.amount)));
   const change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), 0n);
   return {
     sale_id: docRef, sale_no: h.sale_no, business_date: h.business_date, quay: h.quay, version: h.version,
@@ -121,9 +125,12 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
     bundles: viewBundles(lines.map((l) => ({ lineKey: l.line_key, unitQty: l.qty, unitRatio: l.unit_ratio, unitPriceGross: l.unit_price_gross, total: l.gross })), promos.map((p) => ({ lineKey: p.line_key, programId: p.program_id, bundles: p.bundles }))), note: h.note, source_code: h.source_code, source_name: h.source_name,
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
-    paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
+    paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), debt_collected: collected,
+    debt_remaining: h.sale_status === 'voided' ? '0' : fromScaled(toScaled(h.debt_total, SCALE.money) - toScaled(collected, SCALE.money), SCALE.money), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
     qr: h.qr_status === '' ? null : { amount: money(h.qr_total), status: h.qr_status, expires_at: h.qr_expires_at!.toISOString(), paid_at: h.qr_paid_at?.toISOString() ?? null, source: h.qr_source, payment_ref: h.qr_ref ?? '' },
-    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered) })),
+    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered), collection_id: p.collection_id, origin_id: p.origin_id })),
+    payment_edits: await paymentEditsOf(tx, tenantId, h.id),
+    collections: collections.map((c) => ({ ...c, amount: money(c.amount), created_at: c.created_at.toISOString() })),
     partner_code: h.partner_code, partner_name: h.partner_name, partner_phone: h.partner_phone, exchange_return_no: h.exchange_return_no, void_reason: h.void_reason, created_by: h.created_by, created_by_name: h.created_by_name, created_at: h.created_at.toISOString(),
     moves: moves.map((m) => ({ ...m, qty_base: qty(m.qty_base) })),
   };

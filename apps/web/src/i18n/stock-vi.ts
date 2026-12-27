@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 04:22 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-TON — chữ tiếng Việt của nhóm màn này.
 export const stockVi = {
-  stock: 'Kho',
+  stock_screen: 'Kho',
   st_tab_ton: 'Báo cáo tồn kho',
   st_tab_so: 'Sổ kho theo mặt hàng',
   st_tab_the: 'Thẻ kho chi tiết',

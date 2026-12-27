@@ -26,7 +26,7 @@ const MENU = [
   ['shift', SHIFT_HASH, 'shift_screen'],
   ['fund', FUND_HASH, 'fund'],
   ['transfer', TRANSFER_HASH, 'transfer'],
-  ['stock', STOCK_HASH, 'stock'],
+  ['stock', STOCK_HASH, 'stock_screen'],
   ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
 ] as const;
 type Screen = (typeof MENU)[number][0];

@@ -21,6 +21,9 @@ export interface ConfirmBody extends PartnerFields {
   qr_wait?: true;
   /** Lựa chọn khuyến mại đang hiện; máy chủ tính lại, khác thì PROMO_CHANGED. */
   promo?: PromoAsk;
+  /** Ghi chú tổng, nguồn bán. */
+  note?: string;
+  source?: string;
   expected_total: string;
 }
 export interface Attempt { key: string; body: ConfirmBody; startedAt: number; /** Số lần đã rời máy (ghi xuống trước khi gửi). */ sends: number; /** Đổi hàng: phiếu hoàn ghi cùng một lần với đơn (retail.sale-return R07). */ exchange?: ReturnPart }
@@ -38,8 +41,8 @@ export const saleLines = (t: Pick<CartTab, 'lines'>): ConfirmBody['lines'] =>
 export interface Owe { amount: string; customer: CartCustomer }
 
 /** `due` = tiền khách trả lần này; đơn đổi thì tổng đơn = due + tiền hàng trả. */
-export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], due: string, env: { now: number; id: () => string }, owe?: Owe, promo?: PromoAsk): Attempt {
-  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), ...(promo ? { promo } : {}), expected_total: fullTotal(due, tab.exchange) }, startedAt: env.now, sends: 0, ...(tab.exchange ? { exchange: tab.exchange.part } : {}) };
+export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], due: string, env: { now: number; id: () => string }, owe?: Owe, promo?: PromoAsk, source?: string): Attempt {
+  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), ...(promo ? { promo } : {}), ...(tab.note?.trim() ? { note: tab.note.trim() } : {}), ...(source ? { source } : {}), expected_total: fullTotal(due, tab.exchange) }, startedAt: env.now, sends: 0, ...(tab.exchange ? { exchange: tab.exchange.part } : {}) };
 }
 
 export const markSent = (a: Attempt): Attempt => ({ ...a, sends: a.sends + 1 });

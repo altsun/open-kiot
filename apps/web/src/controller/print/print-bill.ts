@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-12-27 11:54 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — in bill qua khung ẩn khổ 80 mm: đo chiều cao thật rồi mới đặt khổ giấy, dọn khung sau khi in hoặc sau 60 giây. ADAPT open-pos@104b3075:react/src/features/receipt/printReceipt.ts.
+// [2026-12-27 11:54 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — in bill qua khung ẩn khổ 80 mm: đo chiều cao thật rồi mới đặt khổ giấy theo phiếu cao nhất, dọn khung sau khi in hoặc sau 60 giây. ADAPT open-pos@104b3075:react/src/features/receipt/printReceipt.ts.
 import type { BillModel } from '../../model/print/bill';
 import { PAPER_MM, billDocument, pageCss } from '../../model/print/bill-html';
 
@@ -8,7 +8,7 @@ import { PAPER_MM, billDocument, pageCss } from '../../model/print/bill-html';
 const PADDING_PX = 23;
 export const CLEANUP_MS = 60_000;
 
-export function printBill(model: BillModel): void {
+export function printBill(model: BillModel | BillModel[]): void {
   const back = document.activeElement;
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
@@ -20,7 +20,7 @@ export function printBill(model: BillModel): void {
   doc.open();
   doc.write(billDocument(model));
   doc.close();
-  doc.getElementById('bill-page')!.textContent = pageCss(doc.querySelector<HTMLElement>('.bill')!.scrollHeight + PADDING_PX);
+  doc.getElementById('bill-page')!.textContent = pageCss(Math.max(...Array.from(doc.querySelectorAll<HTMLElement>('.bill-page'), (p) => p.scrollHeight)) + PADDING_PX);
   const win = frame.contentWindow!;
   // Khung in giữ con trỏ; trả về chỗ cũ để Enter bán đơn mới ngay sau khi in
   const cleanup = () => { if (!frame.isConnected) return; frame.remove(); if (back instanceof HTMLElement && back.isConnected) back.focus(); };

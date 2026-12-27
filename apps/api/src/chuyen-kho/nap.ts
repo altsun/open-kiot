@@ -7,6 +7,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { capabilitiesOf, fromScaled, backToSender, pendingQty, SCALE, toScaled, transferLabel, type QtyLine, type SettleCause, type TransferStatus } from '@open-kiot/retail-kernel';
 import { cutoverAt } from '../ban-hang/cai-dat.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { boLoTrong, type LoDong } from '../ton-kho/lo-dong.js';
 
 export const qty = (s: string) => fromScaled(toScaled(s, SCALE.qty), SCALE.qty);
 export const sumQty = (xs: readonly string[]) => fromScaled(xs.reduce((a, x) => a + toScaled(x, SCALE.qty), 0n), SCALE.qty);
@@ -44,7 +45,7 @@ export async function khoLedger(tx: Tx, t: string, dau: readonly Dau[]): Promise
   return post ? 'post' : 'hold';
 }
 
-export interface Dong { line_key: string; item_id: string; sku: string; name: string; unit: string; qty_base: string; note: string }
+export interface Dong extends LoDong { line_key: string; item_id: string; sku: string; name: string; unit: string; qty_base: string; note: string }
 export interface LanNhan { n: number; line_key: string; qty_base: string; note: string; received_by: string; received_at: Date; cancelled_at: Date | null; /** rỗng = lần nhận; có = dòng biên bản chênh lệch */ cause: SettleCause | '' }
 export interface PhieuTra { transfer_ref: string; transfer_no: string; status: TransferStatus; lines: QtyLine[] }
 export interface Phieu {
@@ -65,13 +66,13 @@ export async function loadPhieu(tx: Tx, t: string, ref: string, lock = false): P
   const h = (await sql<Omit<Phieu, 'lines' | 'receipts' | 'returns'>>`SELECT id::text, transfer_ref, transfer_no, version, to_char(doc_date, 'YYYY-MM-DD') AS doc_date, from_branch, from_kho, to_branch, to_kho,
       status, note, close_reason, created_by, edited_by, shipped_by, return_of FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND transfer_ref = ${ref} ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx)).rows[0];
   if (!h) throw Errors.notFound(`phiếu chuyển kho ${ref}`);
-  const lines = await sql<Dong>`SELECT line_key, item_id, sku, name, unit, qty_base::text, note FROM kiot_chuyen_kho_dong WHERE tenant_id = ${t}::bigint AND transfer_id = ${h.id}::bigint ORDER BY pos`.execute(tx);
+  const lines = await sql<Dong>`SELECT line_key, item_id, sku, name, unit, qty_base::text, note, lot_no, to_char(exp_date, 'YYYY-MM-DD') AS exp_date FROM kiot_chuyen_kho_dong WHERE tenant_id = ${t}::bigint AND transfer_id = ${h.id}::bigint ORDER BY pos`.execute(tx);
   const nhan = await sql<LanNhan>`SELECT n, line_key, qty_base::text, note, received_by, received_at, cancelled_at, cause FROM kiot_chuyen_kho_nhan
     WHERE tenant_id = ${t}::bigint AND transfer_id = ${h.id}::bigint ORDER BY n, line_key`.execute(tx);
   // phiếu trả còn hiệu lực hay không đều nạp; khoá theo phiếu gốc để không ai duyệt xuất phiếu trả giữa lúc bỏ nhận phiếu gốc
   const tra = await sql<Omit<PhieuTra, 'lines'> & { id: string }>`SELECT id::text, transfer_ref, transfer_no, status FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND return_of = ${ref} ORDER BY id ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx);
   const traDong = tra.rows.length ? (await sql<{ id: string; k: string; q: string }>`SELECT transfer_id::text AS id, line_key AS k, qty_base::text AS q FROM kiot_chuyen_kho_dong WHERE tenant_id = ${t}::bigint AND transfer_id = ANY(${tra.rows.map((r) => r.id)}::bigint[]) ORDER BY pos`.execute(tx)).rows : [];
-  return { ...h, returns: tra.rows.map(({ id, ...r }) => ({ ...r, lines: traDong.filter((d) => d.id === id).map((d) => ({ lineKey: d.k, qty: qty(d.q) })) })), lines: lines.rows.map((l) => ({ ...l, qty_base: qty(l.qty_base) })), receipts: nhan.rows.map((r) => ({ ...r, qty_base: qty(r.qty_base) })) };
+  return { ...h, returns: tra.rows.map(({ id, ...r }) => ({ ...r, lines: traDong.filter((d) => d.id === id).map((d) => ({ lineKey: d.k, qty: qty(d.q) })) })), lines: lines.rows.map((l) => ({ ...boLoTrong(l), qty_base: qty(l.qty_base) })), receipts: nhan.rows.map((r) => ({ ...r, qty_base: qty(r.qty_base) })) };
 }
 export const dongQty = (p: Phieu): QtyLine[] => p.lines.map((l) => ({ lineKey: l.line_key, qty: l.qty_base }));
 const dongLan = (rs: readonly LanNhan[]): QtyLine[] => rs.filter((r) => !r.cancelled_at).map((r) => ({ lineKey: r.line_key, qty: r.qty_base }));

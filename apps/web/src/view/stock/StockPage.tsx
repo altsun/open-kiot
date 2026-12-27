@@ -29,7 +29,7 @@ export function StockPage({ call, identity, hash, onSignedOut }: CounterPageProp
       {() => (
         <main className="ks-orders st">
           <FilterKitStyles />
-          <nav className="st-tabs" aria-label={t('stock')}>{STOCK_TABS.map((x) => <a key={x} href={stockHash(x)} aria-current={x === tab ? 'page' : undefined}>{t(`st_tab_${x}`)}</a>)}</nav>
+          <nav className="st-tabs" aria-label={t('stock_screen')}>{STOCK_TABS.map((x) => <a key={x} href={stockHash(x)} aria-current={x === tab ? 'page' : undefined}>{t(`st_tab_${x}`)}</a>)}</nav>
           {v.mustPick ? <BranchPick v={v} t={t} />
             : !v.ready ? <Waiting error={v.error} title="st_failed" retry={v.retry} t={t} f={f} />
             : tab === 'so' ? <LedgerTab {...p} /> : tab === 'the' ? <CardTab {...p} sku={sku} /> : tab === 'dc' ? <IssueTab {...p} /> : <ReportTab {...p} />}
