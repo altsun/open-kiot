@@ -27,12 +27,12 @@ test('hàng sắp hết hạn: tô theo ngày còn lại, chọn khoảng ngày,
   await expect(hang('0HAN2').locator('td').last()).toHaveAttribute('data-hot', 'hot');
   await expect(hang('0HAN3').locator('td').last()).not.toHaveAttribute('data-hot');
   await expect(hang('0HAN4')).toContainText('Không có hạn dùng');
-  await page.getByLabel('Hạn dùng', { exact: true }).selectOption({ label: 'Có hạn dùng' });
+  await page.getByRole('combobox', { name: 'Hạn dùng', exact: true }).selectOption({ label: 'Có hạn dùng' });
   await expect(dem).toHaveText('3 mặt hàng · 36,5 sản phẩm'); // phần không hạn của 0HAN1 không tính
   await page.getByLabel('Còn hạn trong').selectOption('7');
   await expect(dem).toHaveText('2 mặt hàng · 9,5 sản phẩm');
   await page.getByLabel('Còn hạn trong').selectOption('0');
-  await page.getByLabel('Hạn dùng', { exact: true }).selectOption({ label: 'Tất cả' });
+  await page.getByRole('combobox', { name: 'Hạn dùng', exact: true }).selectOption({ label: 'Tất cả' });
   await expect(dem).toHaveText('4 mặt hàng · 46,5 sản phẩm');
 
   await hang('0HAN1').click();
