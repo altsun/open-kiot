@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-KH2",
+  "ref": "L1-KH2",
+  "target_branch": "main",
+  "base_sha": "8d47db3cbd646bbeafed0d12db6c103eab114f7f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Tìm khách và lịch sử mua tại quầy",
+      "status": "OK",
+      "ids": [
+        "retail.customer",
+        "retail.promotion",
+        "retail.sell-on-credit",
+        "retail.sale-return"
+      ],
+      "result_digest": "sha256:13da4bdd65c79a819e0142b35e993201dab5e063b9d5764a8e0b559066156848",
+      "at": "2026-12-27T06:42:26.887Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Tìm khách và lịch sử mua tại quầy",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T06:42:26.887Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Tìm khách và lịch sử mua tại quầy",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T06:42:26.887Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
