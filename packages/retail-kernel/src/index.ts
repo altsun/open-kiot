@@ -37,6 +37,9 @@ export type { MoveReason, MoveSum, LedgerColumn, LedgerLine, SaleQty } from './b
 // [2026-12-27 12:44 PM Johnny Chu - Chu Hoàng Anh] L4-DINH-MUC — định mức tồn (Lane 4)
 export { DEFAULT_WINDOW_DAYS, DEFAULT_COVER_DAYS, avgPerDay, suggestMax, needQty, sameQty, MAX_STATUS_LABEL, maxStepBlocked } from './dinh-muc-ton.js';
 export type { MaxStatus, MaxStep } from './dinh-muc-ton.js';
+// [2026-12-27 01:00 PM Johnny Chu - Chu Hoàng Anh] L4-DE-NGHI — đề nghị điều chuyển
+export { REQUEST_STATUS_LABEL, requestStepBlocked, requestDayBlocked, keepLines, overStock, stockFirst } from './de-nghi-chuyen.js';
+export type { RequestStatus, RequestStep, AskedLine } from './de-nghi-chuyen.js';
 // [2026-12-27 12:31 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuyến mại tự động, mã giảm giá, quà (thuần)
 export { computePromotions } from './promo/compute.js';
 export type { PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';

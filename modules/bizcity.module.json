@@ -87,6 +87,15 @@
     "kiot.stock-max.update",
     "kiot.stock-max.approve",
     "kiot.stock-max.cancel",
-    "kiot.stock-max.link"
+    "kiot.stock-max.link",
+    "kiot.transfer-request.options",
+    "kiot.transfer-request.items",
+    "kiot.transfer-request.list",
+    "kiot.transfer-request.get",
+    "kiot.transfer-request.create",
+    "kiot.transfer-request.update",
+    "kiot.transfer-request.cancel",
+    "kiot.transfer-request.approve",
+    "kiot.transfer-request.reject"
   ]
 }

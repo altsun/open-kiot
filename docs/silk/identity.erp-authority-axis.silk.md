@@ -7,7 +7,7 @@ keywords: [lien-thong, erp, authority, sso, grant, configure-once]
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 820f597e2f6f9bd2a2fa64c7f1b1c4c51491bc6d
+commit: 9b4192aec15ce82896ea67acecc5469ec7dfd34f
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -18,6 +18,7 @@ sharing: repo
 ---
 
 <!-- sinh bằng silk.mjs new (việc SR-K2A); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+<!-- [2026-12-27 01:33 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại 9b4192aec: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
 
 # Silk — Kiot cài một mình hoặc nối Open Kế toán theo trục quản trị
 
