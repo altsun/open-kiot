@@ -36,4 +36,14 @@
 .st-pages { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .ks .st-sl { width: 96px; }
 .st-form .st-table { overflow: visible; }
+.st-shelves { flex: 1; min-height: 160px; overflow: auto; display: grid; align-content: start; gap: var(--space-3); }
+.st-shelf { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); }
+.st-shelf header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2); background: var(--muted); }
+.ks .st-shelf header input { flex: 1; min-width: 120px; max-width: 360px; height: 32px; font-weight: 600; }
+.st-shelf table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.st-shelf td { padding: var(--space-1) var(--space-2); border-top: 1px solid var(--border); }
+.st-shelf [data-hit] { background: var(--warning-soft); }
+.st-grip { cursor: grab; padding: 0 var(--space-1); color: var(--muted-foreground); }
+.st-acts { white-space: nowrap; text-align: right; }
+.st-moves { display: grid; gap: var(--space-2); }
 .st-plain { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }

@@ -1,0 +1,53 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 05:25 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — MODEL hoá đơn điện tử: hợp đồng API, nhãn trạng thái và câu lỗi dễ hiểu (open-pos react/src/features/einvoice/taxStatus.ts).
+import type { KeyedCall } from '../http';
+import { newId } from '../http';
+
+export type Issuer = 'none' | 'kiot' | 'accounting';
+export type EinvoiceState = 'none' | 'queued' | 'issued' | 'done' | 'issue_error' | 'cqt_error' | 'skipped' | 'accounting';
+export const GROUPS = ['sent', 'pending', 'failed', 'skipped'] as const;
+export type Group = (typeof GROUPS)[number];
+export interface EinvoiceRow {
+  sale_id: string; sale_no: string; created_at: string; total: string; quay: string; partner_name: string; partner_phone: string; buyer_name: string; buyer_tax_code: string;
+  state: EinvoiceState; group: Group; invoice_no: string; invoice_date: string | null; code: string; message: string; has_z: boolean; all_z: boolean;
+}
+export interface EinvoiceList { issuer: Issuer; counts: Record<Group, number>; items: EinvoiceRow[] }
+export const BUYER_FIELDS = ['tax_code', 'name', 'company', 'address', 'phone', 'email'] as const;
+export type Buyer = Record<(typeof BUYER_FIELDS)[number], string>;
+export interface EinvoiceLine { line_key: string; sku: string; name: string; unit: string; qty: string; unit_price: string; tax_code: string; net: string; tax: string; gross: string; is_gift: boolean; send: boolean; lock: 'z' | 'under24' | 'under24_order' | 'paid' | null }
+export interface Einvoice {
+  sale_id: string; sale_no: string; z_code: string; issuer: Issuer; state: EinvoiceState; simulated: boolean; can_issue: boolean; can_retry: boolean; all_z: boolean;
+  buyer: Buyer; lines: EinvoiceLine[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string;
+}
+export interface EinvoiceLog { step: string; outcome: string; code: string; message: string; actor_name: string; created_at: string }
+
+const READ = { timeoutMs: 10_000 }, WRITE = { timeoutMs: 20_000 };
+export const LIST_MAX = 2000;
+export const einvoiceApi = (call: KeyedCall) => ({
+  list: (from: string, to: string): Promise<EinvoiceList> => call('kiot.einvoice.list', { from, to }, READ),
+  get: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.get', { sale_id }, READ),
+  log: async (sale_id: string): Promise<EinvoiceLog[]> => ((await call('kiot.einvoice.log', { sale_id }, READ)) as { items: EinvoiceLog[] }).items,
+  issue: (sale_id: string, buyer: Buyer, skip: string[]): Promise<Einvoice> => call('kiot.einvoice.issue', { sale_id, buyer, skip }, { key: newId(), ...WRITE }),
+  retry: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.retry', { sale_id }, { key: newId(), ...WRITE }),
+  setIssuer: (issuer: Issuer, reason: string): Promise<{ issuer: Issuer }> => call('kiot.einvoice-rule.set', { issuer, reason }, { key: newId(), ...WRITE }),
+});
+export type EinvoiceApi = ReturnType<typeof einvoiceApi>;
+
+/** Còn đang chạy ngầm: màn hỏi lại tới khi xong. */
+export const running = (s: EinvoiceState): boolean => s === 'queued' || s === 'issued';
+/** Khoá chữ của trạng thái; đơn chưa gửi mà không có dòng phải khai là không cần gửi. */
+export const stateKey = (x: { state: EinvoiceState; all_z: boolean }): string => `ei_state.${x.state === 'none' && x.all_z ? 'skipped' : x.state}`;
+
+const FRIENDLY: readonly (readonly [RegExp, string])[] = [
+  [/UNAVAILABLE|ECONN|TIMEOUT|FETCH FAILED|SOCKET|NETWORK/, 'ei_err_network'],
+  [/ORIGINAL.*NOT.*ACCEPT|CHƯA CHẤP NHẬN/, 'ei_err_original'],
+  [/INVOICE_NOT_FOUND|KHÔNG TÌM THẤY HOÁ ĐƠN|KHÔNG TÌM THẤY HÓA ĐƠN/, 'ei_err_not_found'],
+  [/TAX_RATE|TAX_PERCENTAGE|THUẾ SUẤT/, 'ei_err_rate'],
+  [/BUYER|TAX_CODE|MÃ SỐ THUẾ|MST/, 'ei_err_buyer'],
+];
+/** Khoá câu dễ hiểu cho lỗi của nhà cung cấp; null = giữ nguyên câu gốc. */
+export const friendlyKey = (code: string, message: string): string | null => { const s = `${code} ${message}`.toUpperCase(); return FRIENDLY.find(([re]) => re.test(s))?.[1] ?? null; };
+export const failed = (s: EinvoiceState): boolean => s === 'issue_error' || s === 'cqt_error';
+/** Lỗi do thông tin người mua: mở lại ô để sửa. */
+export const buyerFault = (x: { state: EinvoiceState; code: string; message: string }): boolean => x.state === 'issue_error' && friendlyKey(x.code, x.message) === 'ei_err_buyer';
