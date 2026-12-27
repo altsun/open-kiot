@@ -2,7 +2,7 @@
 // @bizcity-layer app
 // [2026-12-27 01:09 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — khuôn chương trình khuyến mại nhận qua API: tên trường snake_case, mặt hàng là item_id; đổi sang khuôn của retail-kernel (camelCase, mã hàng) khi tính.
 import { z } from 'zod';
-import type { PromoKind, PromoRule } from '@open-kiot/retail-kernel';
+import { CUSTOMER_FIELDS, type PromoKind, type PromoRule } from '@open-kiot/retail-kernel';
 
 export const ITEM = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/, 'Mã định danh mặt hàng không hợp lệ');
 const MONEY = z.string().regex(/^\d{1,12}(\.\d{1,2})?$/, 'Số tiền dạng chuỗi, tối đa 2 số lẻ');
@@ -14,11 +14,15 @@ const N = z.number().int().min(1).max(100000);
 const unit = z.string().min(1).max(20).optional();
 const items = z.array(ITEM).min(1).max(500), gifts = z.array(z.object({ item_id: ITEM, unit, qty: N })).min(1).max(50);
 
-const fixedPrice = z.object({ type: z.literal('fixed_price'), item_id: ITEM, unit, price: POS_MONEY, min_qty: N.optional() });
-const percent = z.object({ type: z.literal('percent'), item_id: ITEM, unit, pct: PCT.optional(), amount: POS_MONEY.optional(), min_qty: N.optional(), max_discount: MONEY.optional(), max_mode: z.enum(['line', 'unit']).optional() })
+// [2026-12-27 06:22 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — chỉ phần hàng thuộc lô khớp được đếm và được giảm: hạn còn tối đa N ngày, tháng / năm hạn dùng, số lô; khai nhiều thì phải khớp cả
+const lots = z.object({ exp_within_days: z.number().int().min(0).max(3650).optional(), exp_month: z.string().regex(/^(19\d{2}|20\d{2}|2100)-(0[1-9]|1[0-2])$/, 'Tháng hạn dùng dạng YYYY-MM').optional(), exp_year: z.string().regex(/^(19\d{2}|20\d{2}|2100)$/, 'Năm hạn dùng dạng YYYY').optional(),
+  lot_nos: z.array(z.string().trim().min(1).max(64)).min(1).max(50).optional() }).refine((f) => Object.values(f).some((v) => v !== undefined), 'Lọc lô phải có ít nhất một tiêu chí').optional();
+
+const fixedPrice = z.object({ type: z.literal('fixed_price'), item_id: ITEM, unit, price: POS_MONEY, min_qty: N.optional(), lots });
+const percent = z.object({ type: z.literal('percent'), item_id: ITEM, unit, pct: PCT.optional(), amount: POS_MONEY.optional(), min_qty: N.optional(), max_discount: MONEY.optional(), max_mode: z.enum(['line', 'unit']).optional(), lots })
   .refine((r) => (r.pct === undefined) !== (r.amount === undefined), 'Khai đúng một trong hai: pct hoặc amount');
-const buyGet = z.object({ type: z.literal('buy_get'), buy: z.array(z.object({ item_id: ITEM, unit, qty: QTY })).min(1).max(100), gifts });
-const orderGift = z.object({ type: z.literal('order_gift'), gifts });
+const buyGet = z.object({ type: z.literal('buy_get'), buy: z.array(z.object({ item_id: ITEM, unit, qty: QTY })).min(1).max(100), gifts, lots });
+const orderGift = z.object({ type: z.literal('order_gift'), gifts, lots });
 const cheapest = z.object({ type: z.literal('cheapest_free'), items, required: N, gift_qty: N });
 const pool = z.object({ type: z.literal('pool_combo'), items, tiers: z.array(z.object({ min_qty: N, pct: PCT })).max(20), combo_pct: PCT.optional(), min_distinct: N.optional() })
   .refine((r) => r.tiers.length > 0 || r.combo_pct !== undefined, 'Khai bậc giảm hoặc combo_pct');
@@ -38,6 +42,8 @@ export const optionsIn = z.object({
   weekdays: z.array(z.number().int().min(1).max(7)).max(7).optional(), time_start: HHMM.optional(), time_end: HHMM.optional(),
   // [2026-12-27 03:02 PM Johnny Chu - Chu Hoàng Anh] L2-KSN — chương trình sinh nhật và loại đơn; quầy Kiot luôn bán lẻ (open-pos corePromotions.ts:109)
   birthday: z.enum(['day', 'week', 'month']).optional(), order_types: z.array(z.enum(['retail', 'wholesale', 'so'])).max(3).optional(),
+  // [2026-12-27 06:22 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — kênh bán (mã, loại) và thông tin khách bắt buộc phải có mới chốt được đơn
+  channels: z.array(z.string().min(1).max(100)).max(100).optional(), channel_kinds: z.array(z.enum(['online', 'offline'])).max(2).optional(), require_customer: z.array(z.enum(CUSTOMER_FIELDS)).max(6).optional(),
   min_order_total: MONEY.optional(), scope_items: z.array(ITEM).max(500).optional(),
   /** Kho quà dùng chung giữa các chương trình cùng khoá. */
   gift_pool: z.object({ shared: z.boolean(), key: z.string().min(1).max(64) }).optional(),
@@ -57,7 +63,16 @@ export function ruleMismatch(kind: PromoKind, rules: readonly RuleIn[]): string 
   if (odd) return `Chương trình loại ${kind} không nhận luật ${odd.type}`;
   const codes = rules.flatMap((r) => (r.type === 'bundle' ? [r.code] : []));
   if (new Set(codes).size !== codes.length) return 'Mã bộ bị trùng trong chương trình';
+  const byItem = new Map<string, Set<string>>();
+  for (const r of rules) if ('item_id' in r) byItem.set(r.item_id, (byItem.get(r.item_id) ?? new Set()).add(JSON.stringify(r.lots ?? null)));
+  if ([...byItem.values()].some((s) => s.size > 1)) return 'Một mặt hàng trong chương trình chỉ dùng một điều kiện lô: tách điều kiện khác sang chương trình riêng';
   return ['voucher', 'order_gift'].includes(kind) && rules.length !== 1 ? `Chương trình loại ${kind} chỉ có một luật` : null;
+}
+
+/** Mặt hàng cần biết lô: của luật có điều kiện lô; quà theo tổng đơn có điều kiện lô thì là mọi hàng trong giỏ (all). */
+export function lotItems(rules: readonly RuleIn[]): { items: string[]; all: boolean } {
+  const mine = rules.filter((r) => 'lots' in r && r.lots !== undefined);
+  return { items: [...new Set(mine.flatMap((r) => ('item_id' in r ? [r.item_id] : r.type === 'buy_get' ? r.buy.map((b) => b.item_id) : [])))], all: mine.some((r) => r.type === 'order_gift') };
 }
 
 /** Mọi item_id nêu trong luật. */

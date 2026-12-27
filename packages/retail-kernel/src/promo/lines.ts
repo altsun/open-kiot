@@ -30,7 +30,8 @@ export function promoOrderLines(lines: readonly QuoteLineInput[], priced: Readon
       if (got <= 0n) continue;
       room -= got; taken += got;
       const mine = outcome.bundles.flatMap((b) => (b.programId !== p.programId ? [] : b.parts.filter((x) => x.lineKey === l.lineKey).map((x): UseBundle => ({ code: b.code, name: b.name, times: b.times, qtyBase: x.qtyBase, amount: x.amount }))));
-      use(l.lineKey, p.programId, fromScaled(got, 2), mine.length ? fromScaled(mine.reduce((t, b) => t + toScaled(b.qtyBase, 4), 0n), 4) : base(left, priced.get(l.lineKey)!.unitRatio), mine);
+      const lot = outcome.lotParts?.find((x) => x.programId === p.programId && x.lineKey === l.lineKey), all = base(left, priced.get(l.lineKey)!.unitRatio);
+      use(l.lineKey, p.programId, fromScaled(got, 2), mine.length ? fromScaled(mine.reduce((t, b) => t + toScaled(b.qtyBase, 4), 0n), 4) : lot && toScaled(lot.qtyBase, 4) < toScaled(all, 4) ? lot.qtyBase : all, mine);
     }
     out.push({ ...l, ...(carved > 0n ? { qty: fromScaled(left, 4) } : {}), ...(taken > 0n ? { discountGross: fromScaled(taken, 2) } : {}) });
   }
