@@ -7,10 +7,11 @@ import { defineAction } from '@bizcity/platform/core/actions';
 import { canStep, transferLabel, type TransferStatus } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { fundBranch } from '../quy/nap.js';
+import { loRa } from '../ton-kho/lo-dong.js';
 import { loadPhieu, phiaXem, qty, viewPhieu } from './nap.js';
 
 const TT = z.enum(['draft', 'shipped', 'receiving', 'received', 'rejected', 'cancelled']);
-const dong = z.object({ line_key: z.string(), item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty_base: z.string(), note: z.string(), received: z.string(), settled: z.string(), returned: z.string(), pending: z.string() });
+const dong = z.object({ line_key: z.string(), item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty_base: z.string(), note: z.string(), ...loRa, received: z.string(), settled: z.string(), returned: z.string(), pending: z.string() });
 export const phieuOut = z.object({ transfer_ref: z.string(), transfer_no: z.string(), version: z.number(), doc_date: z.string(), from_branch: z.string().nullable(), from_kho: z.string(),
   to_branch: z.string().nullable(), to_kho: z.string(), status: TT, note: z.string(), close_reason: z.string(), created_by: z.string(), edited_by: z.string(), shipped_by: z.string().nullable(), return_of: z.string().nullable(),
   returns: z.array(z.object({ transfer_ref: z.string(), transfer_no: z.string(), status: TT, total_qty: z.string() })),
