@@ -103,8 +103,6 @@ describe('kiot.sale.search-items', () => {
 
 describe('kiot.sale.list / kiot.sale.get', () => {
   it('phân trang ổn định: đơn mới chen vào giữa hai trang không làm lặp hay sót', async () => {
-    // [2026-12-27 11:24 AM Johnny Chu - Chu Hoàng Anh] L-85 — ép id đơn đi qua mốc thêm một chữ số (…99 → …100): sắp theo chữ thì trang sau sót đơn
-    await superSql(`SELECT setval(s.q, greatest(10 ^ length(m.v::text), 100)::bigint - 3) FROM (SELECT pg_get_serial_sequence('kiot_sale', 'id') AS q) s, (SELECT coalesce(max(id), 1) AS v FROM kiot_sale) m`);
     const ids: string[] = [];
     for (let i = 0; i < 5; i++) ids.unshift((await sell(K.tn1)).sale_id);
     const seen: string[] = [];
@@ -120,6 +118,7 @@ describe('kiot.sale.list / kiot.sale.get', () => {
     expect(seen).toEqual(ids);
   });
 
+  // [2026-12-27 11:35 AM Johnny Chu - Chu Hoàng Anh] L2-NO — L-85: chèn id sẵn thay cho đẩy sequence (setval nhân 10 mỗi lượt, CSDL thử dùng lại ~15 lượt là tràn bigint)
   it('số thứ tự đơn sang thêm một chữ số (999 → 1000) vẫn xếp mới trước, lật trang không sót', async () => {
     const n = Date.now() % 1e9, ids = [9e11 + n, 1e12 + n]; // chữ "9…" > "1…" nhưng số thì ngược lại
     for (const id of ids) await superSql(`INSERT INTO kiot_sale (id, tenant_id, doc_ref, sale_no, quay_id, business_date, payment_status, before_tax, tax, total, created_by)

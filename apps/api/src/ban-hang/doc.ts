@@ -46,7 +46,6 @@ export interface SaleListRow {
 /** Đơn của một quầy, mới nhất trước; con trỏ là mốc id nên đơn mới chen vào không làm lặp / sót trang sau. Lấy dư một dòng để biết còn trang. */
 export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { from: string; to: string; q: string; cursor?: string; limit: number }): Promise<SaleListRow[]> {
   const p = like(f.q);
-  // [2026-12-27 11:26 AM Johnny Chu - Chu Hoàng Anh] L2-NO — xếp theo kiot_sale.id (số): ORDER BY id trỏ cột xuất id::text nên xếp theo chữ, 999 đứng trên 1000, lật trang sót đơn
   return (await sql<SaleListRow>`
     SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, accounting_status
       FROM kiot_sale
