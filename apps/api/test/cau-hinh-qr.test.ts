@@ -82,8 +82,10 @@ describe('L2-QR-CH cấu hình nhận tiền QR', () => {
     expect([(await tong('ql2')).map((s) => s.branch), (await tong('la')).map((s) => [s.branch, s.config])]).toEqual([['CN2'], [['CN1', null]]]);
   });
 
-  it('hai máy cùng gửi lần đầu: một cấu hình, đủ hai lần gửi, ảnh đang dùng là của bản sau', async () => {
-    const r = await Promise.all(['x1', 'x2'].map((c) => gui(Q3, du({ submitter_name: c, qr_image: anh(c) })))), c = (await xem(Q3)).config;
-    expect([r.map((x) => x.submit_count).sort(), c.submit_count, new Set(r.map((x) => x.id)).size, await hinh(c.id, 'qr_image')]).toEqual([[1, 2], 2, 1, c.submitter_name]);
+  it('sáu máy cùng gửi lần đầu: một cấu hình, đủ sáu lần gửi, ảnh đang dùng là của bản sau', async () => {
+    const r = await Promise.all(['x1', 'x2', 'x3', 'x4', 'x5', 'x6'].map((c) => gui(Q3, du({ submitter_name: c, qr_image: anh(c) })))), c = (await xem(Q3)).config;
+    expect([r.map((x) => x.submit_count).sort(), c.submit_count, new Set(r.map((x) => x.id)).size, await hinh(c.id, 'qr_image')]).toEqual([[1, 2, 3, 4, 5, 6], 6, 1, c.submitter_name]);
+    // bản sau thấy ảnh của bản trước nên gỡ đủ: chỉ còn đúng một ảnh mã QR, một ảnh phiếu đang dùng
+    expect(await pgq("SELECT kind, count(*)::int AS n FROM document_attachments WHERE tenant_id = $1 AND doc_ref = $2 AND archived_at IS NULL GROUP BY kind ORDER BY kind", [A, `kiot.qr-config:${c.id}`])).toEqual([{ kind: 'bill-image', n: 1 }, { kind: 'qr-image', n: 1 }]);
   });
 });
