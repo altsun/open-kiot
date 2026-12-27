@@ -103,6 +103,12 @@ export class KetoanApiAdapter implements AccountingPort {
     throw new KetoanApiError('TOO_MANY', 'Quá nhiều chứng từ trong một ngày');
   }
 
+  async list(path: string): Promise<Record<string, unknown>[]> {
+    const rows = await this.ask('GET', path);
+    if (!Array.isArray(rows)) throw new KetoanApiError('BAD_REPLY', 'Danh sách của Open Kế toán không đọc được');
+    return rows as Record<string, unknown>[];
+  }
+
   private batch(docs: readonly LedgerDocument[]): Promise<Reply> { return this.call('POST', '/api/v1/documents/batch', { documents: docs }, 'submit'); }
 
   private async ask(method: 'GET' | 'POST', path: string, body?: unknown): Promise<unknown> { return (await this.answer(method, path, body)).data; }

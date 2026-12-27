@@ -24,7 +24,9 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Mi
 const lineOut = z.object({ line_key: z.string(), item_id: z.string(), is_gift: z.boolean(), sold_qty: z.string(), returned_qty: z.string(), returnable_qty: z.string(),
   line_total: z.string(), refunded_amount: z.string(),
   // [2026-12-27 02:18 PM Johnny Chu - Chu Hoàng Anh] L2-TQ — quà theo chương trình: hàng mua của chương trình (trống = cả đơn) để màn trả tự điền quà phải trả; null = hàng mua hoặc quà tay
-  unit_ratio: z.string(), gift: z.object({ program_id: z.string(), program_name: z.string(), main_items: z.array(z.string()) }).nullable() });
+  unit_ratio: z.string(), gift: z.object({ program_id: z.string(), program_name: z.string(), main_items: z.array(z.string()) }).nullable(),
+  /** Quà đổi điểm: không trả được. */
+  point_gift: z.boolean() });
 
 export const returnPrepareAction = defineAction({
   id: 'kiot.return.prepare', title: 'Xem dòng còn trả được của đơn',
@@ -42,7 +44,7 @@ export const returnPrepareAction = defineAction({
       deadline: returnDeadline(s.business_date, days), late: daysSince(s.business_date, today()) > days,
       lines: returnableLines(sold, done).map((l) => ({ line_key: l.lineKey, item_id: l.itemId, is_gift: l.isGift, sold_qty: l.soldQty, returned_qty: l.returnedQty,
         returnable_qty: l.returnableQty, line_total: l.lineTotal, refunded_amount: l.refundedAmount,
-        unit_ratio: fromScaled(toScaled(l.unitRatio ?? '1', SCALE.ratio), SCALE.ratio), gift: l.gift ? { program_id: l.gift.programId, program_name: gifts.get(l.lineKey)!.program_name, main_items: [...l.gift.mainItems] } : null })),
+        unit_ratio: fromScaled(toScaled(l.unitRatio ?? '1', SCALE.ratio), SCALE.ratio), gift: l.gift ? { program_id: l.gift.programId, program_name: gifts.get(l.lineKey)!.program_name, main_items: [...l.gift.mainItems] } : null, point_gift: l.kept === true })),
     };
   },
 });

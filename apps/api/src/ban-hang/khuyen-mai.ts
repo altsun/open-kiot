@@ -55,7 +55,7 @@ export function customerCode(i: { partner_code?: string; partner_phone?: string 
   return /^0\d{9}$/.test(phone) ? phone : undefined;
 }
 
-export interface PromoResult { lines: QuoteLineInput[]; uses: PromoUse[]; outcome: PromoOutcome; items: Map<string, SaleItem>; loaded: LoadedPrograms; fingerprint: string; limits: z.infer<typeof promoOut>['limits'] }
+export interface PromoResult { lines: QuoteLineInput[]; uses: PromoUse[]; outcome: PromoOutcome; items: Map<string, SaleItem>; loaded: LoadedPrograms; fingerprint: string; limits: z.infer<typeof promoOut>['limits']; /** Mã nhập là voucher đổi điểm nhưng không dùng được (L2-DOI-DIEM). */ voucherErrors?: Record<string, { code: string; message: string }> }
 
 // [2026-12-27 02:49 PM Johnny Chu - Chu Hoàng Anh] L2-KM4 — kết quả hiện cho thu ngân sau khi kẹp hạn mức: tiền giảm, số quà còn thật; chương trình không còn dòng nào thì coi như không áp
 function afterLimits(o: PromoOutcome, r: ReturnType<typeof applyPromoLimits>): { outcome: PromoOutcome; limits: PromoResult['limits'] } {
@@ -112,7 +112,7 @@ export function viewPromo(p: PromoResult): z.infer<typeof promoOut> {
   return {
     rows: o.rows.map((r) => ({ key: r.key, program_id: r.programId, code: r.code, name: r.name, type: r.type, sku: r.sku, item_name: name.get(r.sku) ?? '', unit: r.unit, gift_qty: r.giftQty, choice_group: r.choiceGroup ?? null, selected: r.selected, blocked: r.blocked })),
     selected: o.selected, applied: o.applied.map((a) => ({ program_id: a.programId, code: a.code, name: a.name, via_coupon: a.viaCoupon, discount: a.discount })),
-    coupon_errors: Object.entries(o.couponErrors).map(([coupon, e]) => ({ coupon, code: e.code, message: e.message })),
+    coupon_errors: Object.entries({ ...o.couponErrors, ...p.voucherErrors }).map(([coupon, e]) => ({ coupon, code: e.code, message: e.message })),
     gifts: o.gifts.map((g) => ({ key: g.key, line_key: lineOf.get(g.key) ?? null, program_id: g.programId, sku: g.sku, item_name: name.get(g.sku) ?? '', unit: g.unit, qty: g.qty, entitled: g.entitled, cut: g.cut ?? '' })),
     limits: p.limits, hints: o.hints.map((h) => ({ program_id: h.programId, code: h.code, text: h.text })),
     fingerprint: p.fingerprint,
