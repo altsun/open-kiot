@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-PHIEN-2",
+  "ref": "L1-PHIEN-2",
+  "target_branch": "main",
+  "base_sha": "f0bebcbae494af98657b0a008eaf8ccfae4cde91",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "vé làm mới xoay vòng, vé truy cập cũ bị thu hồi",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:33:36.045Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "vé làm mới xoay vòng, vé truy cập cũ bị thu hồi",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:33:36.045Z"
+    },
+    {
+      "op": "library.search",
+      "query": "vé làm mới xoay vòng, vé truy cập cũ bị thu hồi",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:33:36.045Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}
