@@ -2,6 +2,7 @@
 // @bizcity-layer app
 // [2026-12-28 01:44 AM Johnny Chu - Chu Hoàng Anh] L4-KHO-QUA — kho quà riêng của chi nhánh: bán, huỷ, trả, đổi hàng, chuyển hàng sang kho quà, chứng từ Kế toán. API và PostgreSQL thật.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import pg from 'pg';
 import { khung, pgq } from './quy-khung.js';
 
 const A = 2_010_000 + (Date.now() % 9000);
@@ -104,6 +105,22 @@ describe('L4-KHO-QUA', () => {
     const sau = await boTon();
     // mỗi vòng: đổi [+2 áo, −1 áo quà, −2 quà, +1 quà quà]; bán [−1 quà, −1 áo quà], [−1 áo, −1 quà quà]; chuyển 1 áo, 1 quà
     expect(sau.map((x, i) => x - truoc[i]!)).toEqual([0, -4, -16, 4]);
+  });
+
+  it('đổi hàng khoá tồn mọi kho một lượt theo thứ tự mã kho: đang chờ kho quà thì chưa giữ kho bán', async () => {
+    await datLai();
+    const cu = await k.ok(ban([dong(AO, '2')], '200000')), c = new pg.Client({ connectionString: process.env.DATABASE_URL! });
+    const giu = (kho: string) => c.query('SELECT 1 FROM kiot_stock_balance WHERE tenant_id = $1 AND kho = $2 AND item_id = $3 FOR UPDATE NOWAIT', [A, kho, AO]);
+    await c.connect();
+    try {
+      await c.query('BEGIN'); await giu(KKM);
+      const r = k.goi('ql', 'POST', '/kiot/doi-hang', { quay: Q, return: { sale_no: cu.sale_no, reason: 'Đổi', lines: [{ line_key: '1', qty: '2' }] }, order: { lines: [dong(QUA, '2'), tang(AO, '1')], payments: [] } }).then((x) => x);
+      await expect.poll(async () => (await pgq("SELECT count(*)::int AS n FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock' AND query LIKE '%kiot_stock_balance%'"))[0]!.n, { timeout: 10_000 }).toBe(1);
+      await giu(BAN);
+      await c.query('COMMIT');
+      expect((await r).statusCode).toBe(201);
+    } finally { await c.end(); }
+    expect(await boTon()).toEqual([100, 4, 48, 5]);
   });
 
   it('chuyển từ kho bán sang kho quà ở quầy: thu ngân làm được, nhận luôn, tồn đổi ngay; số 0, quá tồn kho bán, quầy chi nhánh khác thì từ chối', async () => {
