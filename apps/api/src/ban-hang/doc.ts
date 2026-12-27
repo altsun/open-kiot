@@ -11,6 +11,7 @@ import { saleVouchers } from '../voucher/tren-don.js';
 import { viewBundles } from './khuyen-mai.js';
 import { fold, folded } from './bo-dau.js';
 import { assertCounterStaff, type Tx } from './nap.js';
+import { shipOf } from './tien-ship.js'; // L2-SHIP
 
 export const money = (v: string) => fromScaled(toScaled(v, SCALE.money), SCALE.money);
 export const qty = (v: string) => fromScaled(toScaled(v, SCALE.qty), SCALE.qty);
@@ -133,7 +134,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     SELECT line_key, program_id, program_code AS code, program_name AS name, via_coupon, discount::text, gift_key <> '' AS gift, bundles FROM kiot_sale_khuyen_mai
      WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY kiot_sale_khuyen_mai.id`.execute(tx)).rows;
   const collections = await collectionsOf(tx, tenantId, h.id), collected = sumAmounts(collections.map((c) => money(c.amount)));
-  const change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), 0n);
+  const { ship, change: shipChange } = await shipOf(tx, tenantId, h.id), change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), toScaled(shipChange, SCALE.money));
   return {
     sale_id: docRef, sale_no: h.sale_no, business_date: h.business_date, quay: h.quay, version: h.version,
     lines: lines.map(({ unit_ratio: _r, ...l }) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
@@ -146,7 +147,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), returned_total: money(h.returned_total), debt_collected: collected,
     debt_remaining: h.sale_status === 'voided' ? '0' : fromScaled(toScaled(h.debt_total, SCALE.money) - toScaled(collected, SCALE.money), SCALE.money), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
     qr: h.qr_status === '' ? null : { amount: money(h.qr_total), status: h.qr_status, expires_at: h.qr_expires_at!.toISOString(), paid_at: h.qr_paid_at?.toISOString() ?? null, source: h.qr_source, payment_ref: h.qr_ref ?? '' },
-    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered), collection_id: p.collection_id, origin_id: p.origin_id, ...(p.voucher ? { voucher: p.voucher } : {}) })),
+    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered), collection_id: p.collection_id, origin_id: p.origin_id, ...(p.voucher ? { voucher: p.voucher } : {}) })), ship,
     payment_edits: await paymentEditsOf(tx, tenantId, h.id),
     collections: collections.map((c) => ({ ...c, amount: money(c.amount), created_at: c.created_at.toISOString() })),
     partner_code: h.partner_code, partner_name: h.partner_name, partner_phone: h.partner_phone, exchange_return_no: h.exchange_return_no, void_reason: h.void_reason, created_by: h.created_by, created_by_name: h.created_by_name, created_at: h.created_at.toISOString(),

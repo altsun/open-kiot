@@ -35,6 +35,16 @@ describe('L1-BILL nội dung bill', () => {
     expect(part).toEqual({ 'Tiền mặt': '15.000', 'Khách thanh toán': '15.000', 'Còn nợ': '1.000.000' });
     expect(of(buildBill(don({ payments: [], debt: '1015000', change: '0' }), C).payment)).toEqual({ 'Chưa thanh toán': '1.015.000' });
   });
+  // [2026-12-28 01:55 AM Johnny Chu - Chu Hoàng Anh] L2-SHIP
+  it('tiền ship thu hộ: hai dòng riêng, mỗi hình thức gồm cả phần ship, tổng đơn giữ nguyên', () => {
+    const ship = { amount: '30000', payments: [{ method: 'TM', amount: '30000' }] };
+    const b = buildBill(don({ ship, change: '20000', payments: [{ method: 'TM', amount: '1015000', tendered: '1035000' }] }), C);
+    expect([of(b.summary)['TỔNG THANH TOÁN'], b.payment.map((r) => [r.label, r.value])]).toEqual(['1.015.000', [['Tiền ship thu hộ', '30.000'], ['Khách trả (gồm ship)', '1.045.000'], ['Tiền mặt', '1.045.000'], ['Khách thanh toán', '1.065.000'], ['Tiền trả lại khách', '20.000']]]);
+    // tiền mặt chỉ đủ tiền ship: đơn không còn khoản tiền mặt nào mà bill vẫn phải có dòng tiền mặt và tiền trả lại
+    expect(of(buildBill(don({ ship, change: '20000', payments: [{ method: 'CK', amount: '1015000', tendered: null }] }), C).payment)).toMatchObject({ 'Tiền mặt': '30.000', 'Chuyển khoản': '1.015.000', 'Khách thanh toán': '1.065.000', 'Tiền trả lại khách': '20.000' });
+    // nợ cả tiền hàng, chỉ trả tiền ship
+    expect(of(buildBill(don({ ship, change: '0', debt: '1015000', payments: [] }), C).payment)).toEqual({ 'Tiền ship thu hộ': '30.000', 'Khách trả (gồm ship)': '1.045.000', 'Tiền mặt': '30.000', 'Khách thanh toán': '30.000', 'Còn nợ': '1.015.000' });
+  });
   it('đơn đổi hàng: tiền hàng trả đối trừ là một dòng, đối trừ hết thì không ghi chưa thanh toán', () => {
     expect(of(buildBill(don({ payments: [], offset: '1015000', change: '0' }), C).payment)).toEqual({ 'Đối trừ hàng trả': '1.015.000' });
     expect(of(buildBill(don({ payments: [{ method: 'CK', amount: '15000', tendered: null }], offset: '1000000', change: '0' }), C).payment)).toEqual({ 'Đối trừ hàng trả': '1.000.000', 'Chuyển khoản': '15.000' });

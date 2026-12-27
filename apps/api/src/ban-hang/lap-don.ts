@@ -22,6 +22,7 @@ import { assertVouchers, brandPayments, ledgerMethodOf, phoneOf, planVouchers, r
 import { sourceOfSale } from './nguon-ban.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
 import { recordPaper, takePaper, viewPaper, type PaidIn } from '../voucher/giay.js';
+import { recordShip, takeShip, viewShip } from './tien-ship.js'; // L2-SHIP
 import { nextSaleNo } from '../ma-phieu/cap-so.js';
 import { assertSaleWindow } from '../khung-gio/luat.js';
 import { assertMinTotal } from '../khung-gio/tong-toi-thieu.js';
@@ -102,7 +103,9 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   // voucher hãng trả thay khách: khách trả phần còn lại, voucher thành dòng thanh toán nối sau
   // [2026-12-28 01:34 AM Johnny Chu - Chu Hoàng Anh] L3-VOUCHER-GIAY — dòng voucher giấy: kiểm loại, mệnh giá, số tờ trước khi khớp tổng
   let given: PaidIn[];
-  try { given = await takePaper(tx, ctx.tenant.id, quay.chiNhanh, input.payments); } catch (e) { throw saleRuleError(e); }
+  // [2026-12-28 01:50 AM Johnny Chu - Chu Hoàng Anh] L2-SHIP — tiền ship thu hộ: cắt khỏi phần khách trả trước khi khớp tổng đơn
+  let ship;
+  try { ship = await takeShip(tx, ctx.tenant.id, await takePaper(tx, ctx.tenant.id, quay.chiNhanh, input.payments), { ship: input.ship_collect, exchange: ex !== undefined, qrWait: input.qr_wait === true, debt: input.debt }); given = ship.payments; } catch (e) { throw saleRuleError(e); }
   const brand = brandPayments(vouchers), brandPaid = vouchers?.paid ?? '0', due = dueOf(quote, vouchers), payments: PaidIn[] = [...given, ...brand];
   // một mã chỉ là một khoản: thu ngân gõ lại mã của voucher hãng thành dòng VOUCHER thì hai khoản lẫn nhau khi ghi sổ
   if (brand.some((b) => input.payments.some((p) => p.method === VOUCHER_METHOD && p.reference?.trim().toUpperCase() === b.reference))) throw Errors.validation('Mã voucher hãng đã dùng ở đơn này: bỏ dòng thanh toán VOUCHER trùng mã', { code: 'PAYMENT_VOUCHER' });
@@ -133,15 +136,16 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   if (redeem) await recordRedeem(tx, ctx.tenant.id, docRef, customerCode(input), redeem, ctx.actor.id);
   if (vouchers) await recordVouchers(tx, ctx.tenant.id, docRef, vouchers, ctx.actor.id);
   await recordPaper(tx, ctx.tenant.id, docRef, payments);
+  await recordShip(tx, ctx.tenant.id, docRef, ship.parts);
   const pointsEarned = await completeSale(tx, ctx.tenant.id, docRef, ctx.actor.id); // L2-DIEM; đơn chờ tiền thì chưa tích, chưa phát voucher
   await documentSpine.mirror(ctx.data.tx, ctx.tenant.id, SALE_DOC_TYPE,
     { key, status: qr ? 'awaiting_payment' : 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
   const lines = viewLines(quote);
   const out = {
     sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines, young), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), points_earned: pointsEarned, loyalty: await saleLoyalty(tx, ctx.tenant.id, docRef), vouchers: await saleVouchers(tx, ctx.tenant.id, docRef), note, source_code: source.code, source_name: source.name,
-    paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
+    paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: ship.change ?? pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
     qr: qr ? { amount: qr.amount, status: 'waiting', expires_at: qr.expiresAt.toISOString(), paid_at: null, source: '', payment_ref: '' } : null, accounting_status: 'not_configured',
-    payments: payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null, ...viewPaper(p) })),
+    payments: payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null, ...viewPaper(p) })), ship: viewShip(ship.parts),
   };
   // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — bản chứng từ lưu mang mã khoản thu (collection_id) cho bên gửi Kế toán
   const ids = collectionIds(docRef, out.payments.length);
