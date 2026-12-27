@@ -92,6 +92,8 @@
     "kiot.counter-user.list",
     "kiot.counter-user.set",
     "kiot.counter-user.limit",
+    "kiot.notification.mine",
+    "kiot.notification.read",
     "kiot.return.prepare",
     "kiot.return.create",
     "kiot.return.list",

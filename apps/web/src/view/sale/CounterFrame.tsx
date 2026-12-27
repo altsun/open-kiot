@@ -17,6 +17,7 @@ import { SETTINGS_HASH } from '../../model/settings/doc-code';
 import { themeAt, themeCss } from '../../model/settings/theme';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
+import { CounterBell } from '../CounterBell'; // P5-NHAC
 import './sale.css';
 
 export interface CounterPageProps { call: KeyedCall; onSignedOut?: () => void }
@@ -55,6 +56,7 @@ export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, ov
         ) : null}
         <span className="ks-gap" />
         <a href="#/">{t('admin')}</a>
+        {c.who ? <CounterBell call={call} /> : null}
         {c.who ? <span className="ks-who">{t('cashier')}: <b>{c.who.userName}</b></span> : null}
         <LocaleSwitch className="ks-locale" />
         {onSignedOut ? <SignOutButton call={call} onSignedOut={onSignedOut} /> : null}

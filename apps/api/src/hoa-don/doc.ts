@@ -19,13 +19,15 @@ const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const LIST_STATES = [...STATES, 'waiting'] as const;
 const GROUPS = ['sent', 'pending', 'failed', 'skipped'] as const;
 const GROUP = sql`CASE WHEN x.state = 'done' THEN 'sent' WHEN x.state IN ('issue_error', 'cqt_error') THEN 'failed' WHEN x.state = 'skipped' OR (x.state = 'none' AND x.all_z) THEN 'skipped' ELSE 'pending' END`;
-const atMine = (ctx: ActionContext) => sql`(${ctx.branchScope === null} OR q.chi_nhanh = '' OR q.chi_nhanh = ANY(${[...(ctx.branchScope ?? [])]}::text[]))
+/** Người xem danh sách; `job`: việc nền đếm cả cửa hàng, không đứng ở quầy nào. */
+type Viewer = Pick<ActionContext, 'branchScope'> & { tenant: { id: string }; actor: { id: string }; job?: true };
+const atMine = (ctx: Viewer) => ctx.job ? sql`true` : sql`(${ctx.branchScope === null} OR q.chi_nhanh = '' OR q.chi_nhanh = ANY(${[...(ctx.branchScope ?? [])]}::text[]))
      AND (NOT EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL)
           OR EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL AND n.nguoi = ${ctx.actor.id}))`;
 /** Đơn hoàn tất, và phiếu trả của đơn đã lập hoá đơn ở Kiot mà có tiền phải giảm; ở quầy người gọi được đứng, trong phạm vi chi nhánh. */
-const rowsOf = (ctx: ActionContext, i: { from: string; to: string; q: string }) => {
+const rowsOf = (ctx: Viewer, i: { from: string; to: string; q: string }) => {
   const p = `%${i.q.replace(/[\\%_]/g, '\\$&')}%`;
-  return sql`SELECT kiot_sale.id, 'sale' AS kind, '' AS return_no, kiot_sale.doc_ref AS sale_id, kiot_sale.sale_no, kiot_sale.created_at, kiot_sale.total::text, kiot_sale.partner_name, kiot_sale.partner_phone, q.code AS quay, coalesce(e.state, 'none') AS state, coalesce(e.invoice_no, '') AS invoice_no,
+  return sql`SELECT kiot_sale.id, 'sale' AS kind, '' AS return_no, kiot_sale.doc_ref AS sale_id, kiot_sale.sale_no, kiot_sale.created_at, kiot_sale.total::text, kiot_sale.partner_name, kiot_sale.partner_phone, q.code AS quay, q.chi_nhanh AS branch, coalesce(e.state, 'none') AS state, coalesce(e.invoice_no, '') AS invoice_no,
       to_char(e.invoice_date, 'YYYY-MM-DD') AS invoice_date, coalesce(e.code, '') AS code, coalesce(e.message, '') AS message, coalesce(e.buyer, '{}'::jsonb) AS buyer, ${hasZ} AS has_z,
       NOT EXISTS (SELECT 1 FROM kiot_sale_line l WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id AND l.send_tax
         AND NOT EXISTS (SELECT 1 FROM kiot_sale_chuyen_z z WHERE z.tenant_id = l.tenant_id AND z.sale_id = l.sale_id AND z.line_key = l.line_key)) AS all_z
@@ -33,7 +35,7 @@ const rowsOf = (ctx: ActionContext, i: { from: string; to: string; q: string }) 
    WHERE kiot_sale.tenant_id = ${ctx.tenant.id}::bigint AND kiot_sale.business_date BETWEEN ${i.from}::date AND ${i.to}::date AND kiot_sale.sale_status NOT IN ('awaiting_payment', 'voided')
      AND ${atMine(ctx)} AND (${i.q} = '' OR kiot_sale.sale_no ILIKE ${p} OR kiot_sale.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})
   UNION ALL
-  SELECT r.id, 'adjustment', r.return_no, s.doc_ref, s.sale_no, r.created_at, coalesce(e.gross, r.total)::text, s.partner_name, s.partner_phone, q.code, coalesce(e.state, CASE WHEN o.state = 'done' THEN 'none' ELSE 'waiting' END), coalesce(e.invoice_no, ''),
+  SELECT r.id, 'adjustment', r.return_no, s.doc_ref, s.sale_no, r.created_at, coalesce(e.gross, r.total)::text, s.partner_name, s.partner_phone, q.code, q.chi_nhanh, coalesce(e.state, CASE WHEN o.state = 'done' THEN 'none' ELSE 'waiting' END), coalesce(e.invoice_no, ''),
       to_char(e.invoice_date, 'YYYY-MM-DD'), coalesce(e.code, ''), coalesce(e.message, ''), o.buyer, false, false
     FROM kiot_return r JOIN kiot_sale s ON s.id = r.sale_id AND s.tenant_id = r.tenant_id JOIN kiot_quay q ON q.id = r.quay_id AND q.tenant_id = r.tenant_id
     JOIN kiot_einvoice o ON o.tenant_id = r.tenant_id AND o.sale_id = r.sale_id AND o.return_id IS NULL LEFT JOIN kiot_einvoice e ON e.tenant_id = r.tenant_id AND e.return_id = r.id
@@ -42,6 +44,13 @@ const rowsOf = (ctx: ActionContext, i: { from: string; to: string; q: string }) 
      AND (${i.q} = '' OR r.return_no ILIKE ${p} OR s.sale_no ILIKE ${p} OR s.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})`;
 };
 interface Row { kind: 'sale' | 'adjustment'; return_no: string; sale_id: string; sale_no: string; created_at: Date; total: string; partner_name: string; partner_phone: string; quay: string; state: (typeof LIST_STATES)[number]; invoice_no: string; invoice_date: string | null; code: string; message: string; buyer: { name?: string; tax_code?: string }; has_z: boolean; all_z: boolean; group: (typeof GROUPS)[number] }
+
+export interface Unfinished { branch: string; failed: number; pending: number }
+/** Chứng từ của một ngày, lập trước `before`, chưa có hoá đơn; đếm cùng luật với danh sách gửi thuế. */
+export const unfinishedOf = async (tx: Tx, tenantId: string, day: string, before: Date): Promise<Unfinished[]> => (await sql<Unfinished>`
+  SELECT branch, count(*) FILTER (WHERE g = 'failed')::int AS failed, count(*) FILTER (WHERE g = 'pending')::int AS pending
+    FROM (SELECT x.branch, ${GROUP} AS g FROM (${rowsOf({ tenant: { id: tenantId }, actor: { id: '' }, branchScope: null, job: true }, { from: day, to: day, q: '' })}) x WHERE x.created_at <= ${before}) y
+   WHERE g IN ('failed', 'pending') GROUP BY branch ORDER BY branch`.execute(tx)).rows;
 
 export const einvoiceListAction = defineAction({
   id: 'kiot.einvoice.list', title: 'Danh sách gửi hoá đơn điện tử',
