@@ -43,6 +43,23 @@ Hàng tặng xuất và nhập ở kho quà riêng khi chi nhánh có kho đó, 
 
 - gh:Thuy2k — làm ra luật trong hoanganh8389/open-ketoan@e387cf7f4
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/kho-qua.test.ts` | quà của chương trình và quà tay trừ kho quà, hàng bán trừ kho bán; quà xét tồn kho quà, không trừ số đang bán; chứng từ nêu kho từng dòng |
+| R01 | negative | `apps/api/test/kho-qua.test.ts` | chưa khai kho quà: quà trừ kho bán, hàng cùng mã đang bán giữ trước; chứng từ không nêu kho |
+| R01 | negative | `apps/api/test/kho-qua.test.ts` | kho quà thiếu hàng: không bán dù kho bán còn, không ghi gì; kho bán thiếu thì vẫn báo kho bán |
+| R02 | positive | `packages/retail-kernel/test/promo-qua.test.ts` | kho quà riêng: hàng cùng mã đang bán không trừ vào tồn quà; kho quà hết thì không tặng dù đang bán |
+| R03 | negative | `apps/api/test/kho-qua.test.ts` | khai kho quà: chi nhánh phải có quầy, kho không được là kho bán; một kho chỉ thuộc một chi nhánh |
+| R03 | negative | `apps/api/test/kho-qua.test.ts` | kho quà thành kho bán của một quầy: đơn có quà bị chặn kèm lý do, đơn không quà vẫn bán; tắt kho quà thì quà lại trừ kho bán |
+| R04 | positive | `apps/api/test/kho-qua.test.ts` | huỷ đơn: quà về đúng kho quà, hàng bán về kho bán |
+| R04 | positive | `apps/api/test/kho-qua.test.ts` | trả hàng: quà nguyên vẹn về kho quà, quà lỗi về kho hàng trả lại, hàng bán về kho bán; chứng từ trả nêu kho quà và kho lỗi |
+| R05 | positive | `apps/api/test/kho-qua.test.ts` | đổi hàng khoá tồn mọi kho một lượt theo thứ tự mã kho: đang chờ kho quà thì chưa giữ kho bán |
+| R05 | positive | `apps/api/test/kho-qua.test.ts` | đổi hàng có quà ở cả hai phía: từng kho đúng số; nhiều lượt bán, đổi, chuyển cùng lúc không khoá chéo và không lệch tồn |
+| R06 | positive | `apps/api/test/kho-qua.test.ts` | chuyển từ kho bán sang kho quà ở quầy: thu ngân làm được, nhận luôn, tồn đổi ngay; số 0, quá tồn kho bán, quầy chi nhánh khác thì từ chối |
+| R07 | positive | `apps/api/test/kho-qua-ke-toan.test.ts` | chưa có kho quà thì chứng từ không nêu kho; có kho quà thì dòng bán nêu kho bán, dòng quà nêu kho quà; phiếu trả nêu kho quà ở dòng quà |
+
 ## Nguồn
 
 - `apps/api/src/kho-qua/kho.ts`
@@ -53,3 +70,10 @@ Hàng tặng xuất và nhập ở kho quà riêng khi chi nhánh có kho đó, 
 - `apps/api/src/ban-hang/lap-phieu-tra.ts`
 - `apps/api/src/kho-qua/actions.ts`
 - `apps/api/src/ke-toan/chung-tu.ts`
+- Nguồn luật: `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/catalog.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/domain/order.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/domain/returns.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/promotions/giftTransfer.ts`
+
+## Khác hệ cũ
+
+- Open Kế toán đòi kho quà thuộc loại KKM ở danh mục kho; Kiot không có loại kho nên chỉ chặn khi kho đang là kho bán hoặc kho hàng trả lại.
+- Quà "món rẻ nhất" lấy từ kệ bán nhưng vẫn trừ kho quà như Open Kế toán; số lượng của suất này không kẹp trước theo tồn kho quà, thiếu thì chặn lúc chốt đơn.
+- Màn bán chưa hiện tồn kho quà và nút chuyển sang kho quà: phần này của lane màn bán, máy chủ đã có đường gọi.
