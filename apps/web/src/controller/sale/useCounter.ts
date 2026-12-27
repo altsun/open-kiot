@@ -29,6 +29,8 @@ export function useCounter(api: SaleApi, known?: Identity) {
   }, [api, known, turn]);
   return {
     who, counters, quay, bootError,
+    /** Đơn vị và người đang đăng nhập: chỗ giữ ý định gửi dở. */
+    scope: `${who?.tenantId}:${who?.userId}`,
     counterName: counters?.find((c) => c.code === quay)?.name,
     reload: () => setTurn((n) => n + 1),
     chooseCounter: (code: string) => { if (who) writeLast(who, code); setQuay(code); },
