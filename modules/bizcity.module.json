@@ -147,6 +147,7 @@
     "kiot.transfer.settle",
     "kiot.transfer.note",
     "kiot.transfer.log",
+    "kiot.transfer.report",
     "kiot.quy.xuat",
     "kiot.transfer-request.options",
     "kiot.transfer-request.items",
