@@ -89,7 +89,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - gh:H-Joyy — làm ra R15–R19 trong hoanganh8389/open-ketoan@e387cf7f4
 - gh:H-Joyy — làm ra R20 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R21–R24 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
-- gh:H-Joyy — làm ra R26 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+- gh:H-Joyy — làm ra R29 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 
 ## Lịch sử
 
