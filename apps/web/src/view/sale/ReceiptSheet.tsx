@@ -35,7 +35,8 @@ export function ReceiptSheet({ s, receipt: r, sends, onNext, t, f }: ReceiptProp
         {row(t('line_count'), String(r.lines.length))}
         {row(t('goods_and_tax'), `${showMoney(r.totals.before_tax, f)} / ${showMoney(r.totals.tax, f)}`)}
         {row(t('sum'), showMoney(r.totals.total, f), 'receipt-total', true)}
-        {r.payments.length > 1 || r.payments[0]?.method !== 'TM' ? r.payments.map((p) => row(t(`method.${p.method}`), showMoney(p.amount, f))) : null}
+        {r.exchange_return ? row(t('exchange_done', { no: r.exchange_return.return_no }), `−${showMoney(r.exchange_return.total, f)}`, 'receipt-exchange') : null}
+        {r.payments.length > 1 || (r.payments[0] && r.payments[0].method !== 'TM') ? r.payments.map((p) => row(t(`method.${p.method}`), showMoney(p.amount, f))) : null}
         {tendered ? row(t('tendered'), showMoney(tendered, f)) : null}
         {sign(r.debt) > 0 ? row(t('o_debt'), showMoney(r.debt, f), 'receipt-debt', true) : null}
         {tendered && sign(r.debt) === 0 ? row(t('change'), showMoney(r.change, f), 'receipt-change', true) : null}

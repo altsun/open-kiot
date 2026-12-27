@@ -8,6 +8,9 @@ import { Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
 import { useReturnForm, type Returns } from '../../controller/returns/useReturns';
 import type { Returnable } from '../../model/returns/api';
 import { APPROVAL_MIN, cannotReturn, clampQty, missing, planReturn, type ReturnLine } from '../../model/returns/draft';
+import { SALE_HASH } from '../../model/route';
+import { customerOf } from '../../model/sale/customer';
+import { handOver } from '../../model/sale/exchange';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, showQty, sign, type Fmt } from '../../model/sale/money';
 
@@ -28,27 +31,34 @@ export function ReturnSheet(p: Props) {
   );
 }
 
-function Form({ r, info, form, onClose, t, f }: Props & { info: Returnable; form: ReturnType<typeof useReturnForm> }) {
+function Form({ r, quay, info, form, onClose, t, f }: Props & { info: Returnable; form: ReturnType<typeof useReturnForm> }) {
   const [typed, setTyped] = useState<Record<string, string>>({});
   const [method, setMethod] = useState<'TM' | 'CK'>('TM');
   const [reason, setReason] = useState('');
   const [note, setNote] = useState('');
   const [approval, setApproval] = useState('');
-  const [asked, setAsked] = useState(false);
+  const [asked, setAsked] = useState<'back' | 'swap' | null>(null);
   const can = (p: string) => Boolean(r.who?.permissions?.includes(p));
   const plan = planReturn(info.lines, typed);
   const nothingLeft = info.lines.every((l) => sign(l.left) === 0);
   const blocked = cannotReturn(info.status) ? t(`return_blocked_${info.status}`) : nothingLeft ? t('return_all_done') : !can('kiot:tra-hang-lap') ? t('return_denied') : info.late && !can('kiot:tra-hang-duyet') ? t('return_late_denied') : null;
   const need = missing({ picked: plan.picked.length, reason, late: info.late, approval });
   const e = form.error ? cashierError(form.error, [], t, f) : null;
+  const swap = () => {
+    setAsked('swap');
+    if (blocked || need) return;
+    const c = info.order ? customerOf(info.order) : undefined;
+    handOver({ quay, exchange: { credit: plan.total, part: { sale_no: info.saleNo, lines: plan.picked.map((x) => ({ line_key: x.line.key, qty: x.qty })), reason: reason.trim(), ...(note.trim() ? { note: note.trim() } : {}), ...(info.late ? { approval_note: approval.trim() } : {}) }, ...(c ? { customer: c } : {}) } });
+    location.hash = SALE_HASH;
+  };
   const submit = () => {
-    setAsked(true);
+    setAsked('back');
     if (blocked || need) return;
     void form.submit({ lines: plan.picked.map((x) => ({ line_key: x.line.key, qty: x.qty })), reason: reason.trim(), refund_method: method, ...(note.trim() ? { note: note.trim() } : {}), ...(info.late ? { approval_note: approval.trim() } : {}) }, info.saleNo);
   };
   return (
-    <Sheet open title={t('return_title', { no: info.saleNo })} onClose={onClose} error={e ? [e.title, e.hint].filter(Boolean).join('. ') : asked && need && !blocked ? t(need) : null}
-      footer={<><Btn onClick={onClose}>{t('cancel')}</Btn><Btn type="submit" form="ks-return" tone="primary" disabled={form.busy || blocked !== null}>{t(form.busy ? 'return_sending' : 'return_submit')}</Btn></>}>
+    <Sheet open title={t('return_title', { no: info.saleNo })} onClose={onClose} error={e ? [e.title, e.hint].filter(Boolean).join('. ') : asked && need && !blocked ? t(asked === 'swap' && need === 'return_need_qty' ? 'exchange_need_qty' : asked === 'swap' && need === 'return_need_reason' ? 'exchange_need_reason' : need) : null}
+      footer={<><Btn onClick={onClose}>{t('cancel')}</Btn><Btn disabled={form.busy || blocked !== null || !can('kiot:ban-hang-lap')} onClick={swap}>{t('exchange')}</Btn><Btn type="submit" form="ks-return" tone="primary" disabled={form.busy || blocked !== null}>{t(form.busy ? 'return_sending' : 'return_submit')}</Btn></>}>
       <form id="ks-return" className="ks-form ks-return" data-testid="return" onSubmit={(x) => { x.preventDefault(); submit(); }}>
         <small>{[info.order ? info.order.partner_name || t('walk_in') : null, info.order ? t('return_paid', { amount: showMoney(info.order.totals.total, f) }) : null, t('return_deadline', { date: date(info.deadline, f) })].filter(Boolean).join(' · ')}</small>
         {blocked ? <p className="ks-warn" role="alert">{blocked}</p> : null}

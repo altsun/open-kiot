@@ -66,4 +66,5 @@ export const splitParts = (rows: readonly SplitRow[], tendered: string | null): 
 /** Ghi nợ phần còn thiếu: chỉ thu số khách đưa; đưa 0 đồng thì không có dòng thu. */
 export const owedCashParts = (given: string): PaymentPart[] => (M(given) > 0n ? [{ method: 'TM', amount: given, tendered: given }] : []);
 
-export const cashParts = (total: string, tendered: string | null): PaymentPart[] => [{ method: 'TM', amount: total, tendered: tendered ?? total }];
+/** Đổi hàng ngang giá: khách không trả thêm ⇒ không có dòng thu. */
+export const cashParts = (total: string, tendered: string | null): PaymentPart[] => (M(total) > 0n ? [{ method: 'TM', amount: total, tendered: tendered ?? total }] : []);

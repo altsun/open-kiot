@@ -29,7 +29,7 @@ export function SaleTabs({ s, t }: { s: Sale; t: ShellT }) {
       ))}
       <button type="button" className="ks-add" title={full ? t('tab_max', { n: MAX_TABS }) : t('tab_new')} aria-label={t('tab_new')} disabled={full} onClick={() => cart.apply((s, e) => addTab(s, e))}>+</button>
       <span className="ks-gap" />
-      <Btn size="sm" disabled={!s.canManual || isLocked(active)} title={s.canManual ? undefined : t('manual_denied')} onClick={s.openGift}>{t('gift_title')}</Btn>
+      {active.exchange ? null : <Btn size="sm" disabled={!s.canManual || isLocked(active)} title={s.canManual ? undefined : t('manual_denied')} onClick={s.openGift}>{t('gift_title')}</Btn>}
       <Btn size="sm" disabled={active.lines.length === 0 || isLocked(active)} onClick={() => setAsking({ kind: 'clear', tab: active })}>{t('clear')}</Btn>
       <Confirm open={asking !== null} title={asking?.kind === 'clear' ? t('clear_title') : t('close_title', { no: asking?.tab.no ?? '' })}
         consequence={t('close_text', { no: asking?.tab.no ?? '', count: asking?.tab.lines.length ?? 0 })}

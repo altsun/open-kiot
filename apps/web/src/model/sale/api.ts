@@ -3,6 +3,7 @@
 // [2026-12-27 11:08 AM Johnny Chu - Chu Hoàng Anh] P3-2 — hợp đồng máy chủ màn bán dùng (mã action + hình trả về). Tiền, số lượng là chuỗi thập phân.
 import type { PromoAsk, PromoQuote } from './promo';
 import type { KeyedCall } from '../http';
+import type { ReturnPart } from './exchange';
 import type { ConfirmBody } from './attempt';
 import type { FoundItem } from './cart';
 
@@ -18,7 +19,7 @@ export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax
 /** Phần chuyển khoản QR của đơn: waiting | paid | cancelled. */
 export interface QrPart { amount: string; status: string; expires_at: string; paid_at: string | null; source: string; payment_ref: string }
 export interface Receipt extends Quote {
-  sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null;
+  sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null; /** Đổi hàng: phiếu hoàn ghi cùng lần. */ exchange_return?: { return_no: string; total: string };
   payments: { method: string; amount: string; tendered: string | null }[];
 }
 
@@ -47,5 +48,10 @@ export const saleApi = (call: KeyedCall) => ({
   blocksStock: async (): Promise<boolean> => ((await call('kiot.stock-policy.get', {}, READ)) as { value: string }).value === 'block',
   quote: (ask: QuoteAsk): Promise<Quote> => call('kiot.sale.quote', { ...ask }, READ),
   confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),
+  /** Đổi hàng: phiếu hoàn + đơn mới, máy chủ ghi cả hai hoặc không ghi gì. Khách do máy chủ lấy từ đơn gốc. */
+  async exchange(part: ReturnPart, { quay, partner_code: _c, partner_name: _n, partner_phone: _p, ...order }: ConfirmBody, key: string): Promise<Receipt> {
+    const r = (await call('kiot.exchange.create', { quay, return: part, order }, { key, timeoutMs: CONFIRM_TIMEOUT_MS })) as { return: { return_no: string; total: string }; sale: Receipt };
+    return { ...r.sale, exchange_return: r.return };
+  },
 });
 export type SaleApi = ReturnType<typeof saleApi>;

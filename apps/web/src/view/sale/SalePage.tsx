@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:13 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW màn bán: đầu trang, thanh tab, ô tìm, bảng dòng, khung thanh toán. Chỉ nhận dữ liệu từ useSale, không fetch.
-import { State } from '@bizcity/web-shell/ui-kit';
+import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { useSale } from '../../controller/sale/useSale';
 import { useSaleT } from '../../i18n/sale';
 import { sellNextOf, sellToOf } from '../../model/route';
@@ -57,7 +57,8 @@ function Body({ s, t, f }: { s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f
       <div className="ks-body">
         <section className="ks-left">
           {s.cart.saved ? null : <p className="ks-warn" role="alert">{t('not_saved')}</p>}
-          {notice ? <p className="ks-warn" role="status">{t(notice.kind === 'busy' ? 'next_busy' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f) })}</p> : null}
+          {notice ? <p className="ks-warn" role="status">{t(notice.kind === 'busy' ? 'next_busy' : notice.kind === 'exchange' ? 'exchange_started' : notice.kind === 'exchange_full' ? 'exchange_full' : notice.kind === 'exchange_qr' ? 'exchange_no_qr' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f) })}</p> : null}
+          {s.exchange ? <p className="ks-swap-banner" data-testid="exchange-banner"><em>{t('exchange_tag')}</em> <span>{t('exchange_for', { no: s.exchange.part.sale_no, amount: showMoney(s.exchange.credit, f) })}</span> {s.tab.attempt ? null : <Btn size="sm" title={t('exchange_drop_title')} onClick={s.dropExchange}>{t('exchange_drop')}</Btn>}</p> : null}
           <LinesTable s={s} bad={(failure ?? quoteError)?.lineKeys ?? []} t={t} f={f} />
           <CustomerBlock s={s} t={t} f={f} />
         </section>
