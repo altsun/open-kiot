@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — CONTROLLER màn đơn hàng: tải hết đơn trong khoảng ngày của quầy, mở một đơn theo địa chỉ, in lại bill.
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
 import { ordersApi, type OrderDetail, type OrderPage, type OrderState } from '../../model/orders/api';
@@ -11,21 +11,7 @@ import { saleApi, type Identity } from '../../model/sale/api';
 import { cashierOf } from '../print/useBill';
 import { printBill } from '../print/print-bill';
 import { useCounter } from '../sale/useCounter';
-
-export type Loaded<T> = { data: T } | { error: unknown } | null;
-
-/** Trả lời của lượt hỏi cũ (đổi ngày, đổi quầy, đóng hộp) bị bỏ. */
-function useLoaded<T>(key: string | null, load: (stopped: () => boolean) => Promise<T>): { got: Loaded<T>; busy: boolean } {
-  const [state, setState] = useState<{ key: string; got: NonNullable<Loaded<T>> } | null>(null);
-  useEffect(() => {
-    if (!key) return;
-    let off = false;
-    load(() => off).then((data) => { if (!off) setState({ key, got: { data } }); }, (error: unknown) => { if (!off) setState({ key, got: { error } }); });
-    return () => { off = true; };
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps -- key đã gồm mọi thứ load dùng
-  const got = key && state?.key === key ? state.got : null;
-  return { got, busy: key !== null && got === null };
-}
+import { useLoaded } from '../useLoaded';
 
 export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
   const api = useMemo(() => ordersApi(call), [call]);
