@@ -21,7 +21,7 @@ export function useReports(call: KeyedCall, known?: Identity) {
 }
 export type ReportsView = ReturnType<typeof useReports>;
 
-export type SaveNote = { text: 'bc_nothing' | 'bc_failed' } | { text: 'bc_too_many'; total: number };
+export type SaveNote = { text: 'rp_nothing' | 'rp_failed' } | { text: 'rp_too_many'; total: number };
 export function useReport<R>(v: ReportsView, id: string, query: ReportQuery, load: (b: string | null, x: ReportQuery) => Promise<Got<R>>) {
   const problem = reportRangeProblem(query.from, query.to), key = JSON.stringify([id, v.branch, query]);
   const r = useFresh<Got<R>>(problem ? null : key, () => load(v.branch, query)), { learn } = v;
@@ -36,11 +36,11 @@ export function useReport<R>(v: ReportsView, id: string, query: ReportQuery, loa
     const say = (note: SaveNote) => setSaid({ key, note });
     try {
       const all = r.data && r.data.size === 0 ? { rows: r.data.items } : await loadAll((page) => load(v.branch, { ...query, page }));
-      if ('tooMany' in all) return say({ text: 'bc_too_many', total: all.tooMany });
+      if ('tooMany' in all) return say({ text: 'rp_too_many', total: all.tooMany });
       const rows = filterRows(all.rows, cols, filters, w);
-      if (rows.length === 0) return say({ text: 'bc_nothing' });
+      if (rows.length === 0) return say({ text: 'rp_nothing' });
       put(sheetFile(name, gridSheet(cols, rows, unit, w)));
-    } catch { /* nuot-loi: báo ngay trên màn, người dùng bấm xuất lại */ say({ text: 'bc_failed' }); } finally { setSaving(false); }
+    } catch { /* nuot-loi: báo ngay trên màn, người dùng bấm xuất lại */ say({ text: 'rp_failed' }); } finally { setSaving(false); }
   };
   return { ...r, problem, mustPick, error: mustPick ? null : r.error, groups: groups.current ?? [], save, saving, note: said?.key === key ? said.note : null };
 }

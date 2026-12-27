@@ -14,17 +14,17 @@ export function ReportGrid<R>({ title, got, cols, unit, filters, setFilters, key
   return (
     <div className="st-table"><table aria-label={title}>
       <thead>
-        <tr><th className="ks-num">{t('st_no')}</th>{cols.map((c) => <th key={c.k} className={c.kind ? 'ks-num' : undefined}>{t(`bc_${c.k}`)}</th>)}</tr>
-        <tr className="st-filter"><th />{cols.map((c) => <th key={c.k}><input type="search" autoComplete="off" aria-label={t('st_filter', { col: t(`bc_${c.k}`) })} placeholder={t('st_filter_ph')} value={filters[c.k] ?? ''} onChange={(e) => setFilters({ ...filters, [c.k]: e.target.value })} /></th>)}</tr>
+        <tr><th className="ks-num">{t('st_no')}</th>{cols.map((c) => <th key={c.k} className={c.kind ? 'ks-num' : undefined}>{t(`rp_${c.k}`)}</th>)}</tr>
+        <tr className="st-filter"><th />{cols.map((c) => <th key={c.k}><input type="search" autoComplete="off" aria-label={t('st_filter', { col: t(`rp_${c.k}`) })} placeholder={t('st_filter_ph')} value={filters[c.k] ?? ''} onChange={(e) => setFilters({ ...filters, [c.k]: e.target.value })} /></th>)}</tr>
       </thead>
       <tbody>
-        {rows.length === 0 ? <Empty span={cols.length + 1}>{t(got.items.length ? 'bc_no_match' : 'bc_empty')}</Empty> : null}
+        {rows.length === 0 ? <Empty span={cols.length + 1}>{t(got.items.length ? 'rp_no_match' : 'rp_empty')}</Empty> : null}
         {rows.map((r, i) => {
           const go = open?.(r) ?? null;
-          return <tr key={keyOf(r)} {...(go ? { ...opens(go), title: t('bc_open_order') } : {})}><td className="ks-num">{offset + i + 1}</td>{cols.map((c) => { const v = c.get(r, w); return <td key={c.k} className={c.kind ? 'ks-num' : undefined} data-neg={c.kind && v.startsWith('-') ? '' : undefined}>{show(c.kind, v, f)}</td>; })}</tr>;
+          return <tr key={keyOf(r)} {...(go ? { ...opens(go), title: t('rp_open_order') } : {})}><td className="ks-num">{offset + i + 1}</td>{cols.map((c) => { const v = c.get(r, w); return <td key={c.k} className={c.kind ? 'ks-num' : undefined} data-neg={c.kind && v.startsWith('-') ? '' : undefined}>{show(c.kind, v, f)}</td>; })}</tr>;
         })}
       </tbody>
-      <tfoot><tr><td />{cols.map((c, i) => { const v = footOf(c, rows, filtering ? null : got.sums, w); return <td key={c.k} className={c.kind ? 'ks-num' : undefined} data-sum={c.sum}>{v !== null ? show(c.kind, v, f) : i === 0 ? t(filtering ? 'bc_foot_filter' : 'bc_foot', { n: n(filtering ? rows.length : got.total), unit: t(unit) }) : ''}</td>; })}</tr></tfoot>
+      <tfoot><tr><td />{cols.map((c, i) => { const v = footOf(c, rows, filtering ? null : got.sums, w); return <td key={c.k} className={c.kind ? 'ks-num' : undefined} data-sum={c.sum}>{v !== null ? show(c.kind, v, f) : i === 0 ? t(filtering ? 'rp_foot_filter' : 'rp_foot', { n: n(filtering ? rows.length : got.total), unit: t(unit) }) : ''}</td>; })}</tr></tfoot>
     </table></div>
   );
 }
@@ -32,11 +32,11 @@ export function Pager({ got, busy, go, w: { t, f } }: { got: Got<unknown>; busy:
   const pages = got.size ? Math.ceil(got.total / got.size) : 1, offset = (got.page - 1) * got.size, n = (x: number) => show('qty', String(x), f);
   if (pages < 2 && got.page === 1) return null;
   return (
-    <nav className="st-pages" aria-label={t('bc_pages')}>
-      <span>{t('bc_rows', { from: n(got.items.length ? offset + 1 : 0), to: n(got.items.length ? offset + got.items.length : 0), total: n(got.total) })}</span>
-      <Btn size="sm" disabled={busy || got.page <= 1} onClick={() => go(got.page - 1)}>{t('bc_prev')}</Btn>
-      <span>{t('bc_page', { page: n(got.page), pages: n(pages) })}</span>
-      <Btn size="sm" disabled={busy || got.page >= pages} onClick={() => go(got.page + 1)}>{t('bc_next')}</Btn>
+    <nav className="st-pages" aria-label={t('rp_pages')}>
+      <span>{t('rp_rows', { from: n(got.items.length ? offset + 1 : 0), to: n(got.items.length ? offset + got.items.length : 0), total: n(got.total) })}</span>
+      <Btn size="sm" disabled={busy || got.page <= 1} onClick={() => go(got.page - 1)}>{t('rp_prev')}</Btn>
+      <span>{t('rp_page', { page: n(got.page), pages: n(pages) })}</span>
+      <Btn size="sm" disabled={busy || got.page >= pages} onClick={() => go(got.page + 1)}>{t('rp_next')}</Btn>
     </nav>
   );
 }
