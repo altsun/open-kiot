@@ -6,7 +6,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { E2E_URL, query, recreate } from './csdl';
 
-Object.assign(process.env, { DATABASE_URL: E2E_URL, KIOT_APP_ROLE: 'kiot_app', DB_SET_ROLE: 'kiot_app', BIZCITY_INSTANCE: 'kiot-e2e', JWT_SECRET: 'kiot-e2e-secret-khong-dung-o-ban-that', BIZCITY_SECRETS_KEY: randomBytes(32).toString('hex') });
+Object.assign(process.env, { DATABASE_URL: E2E_URL, KIOT_APP_ROLE: 'kiot_app', DB_SET_ROLE: 'kiot_app', BIZCITY_INSTANCE: 'kiot-e2e', DATA_DIR: path.resolve('output/e2e-data'), JWT_SECRET: 'kiot-e2e-secret-khong-dung-o-ban-that', BIZCITY_SECRETS_KEY: randomBytes(32).toString('hex') });
 export const TENANT = 9001;
 
 async function main() {
