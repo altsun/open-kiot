@@ -101,6 +101,10 @@ Thang Kiot (KI:`0202…sql:24-25`): `not_configured, queued, sending, pending, p
 | HTTP 5xx / mạng trước khi gửi xong | `rejected_retryable` | lùi luỹ thừa (§7) |
 | Hết giờ sau khi đã gửi | `unknown_timeout` | gửi lại **cùng** `docKey` + `version` |
 | Tra: `cancelled` | `cancelled` | — |
+| Báo huỷ: `cancelled: true` | `cancelled` | — |
+| Báo huỷ: nhận đề xuất, chờ duyệt | `pending` + `CANCEL_PENDING` | tra lại tới khi `cancelled`; không gửi lại đơn |
+| Báo huỷ: 404 và tra cũng không thấy | giữ nguyên; lần thứ ba ⇒ `cancelled` + `LEDGER_MISSING` | báo huỷ lại |
+| Báo huỷ: kỳ khoá, thiếu quyền | `rejected_blocked` + `CANCEL_…` | chờ người |
 | Tra: không có | sau hết giờ / lỗi: `rejected_retryable`, gửi lại; đang `pending` mà mất: giữ, người kiểm | không tự tạo lại chứng từ người ta đã xoá |
 
 **Tra trạng thái theo docKey (trả lời Q-R0-7):** `GET /api/v1/documents?search=<docKey>` khớp đúng `doc_key` (KT2:`packages/kernel/src/modules/documents/document.repository.ts:97-100`), một khoá mỗi lần gọi, cần quyền `documents:read`. `search` cũng khớp số phiếu / tên khách nên Kiot lọc lại `docKey` bằng nhau tuyệt đối. Tra hàng loạt theo ngày: `from & to & sourceSystem=kiot`. Đề xuất Kế toán thêm đường tra nhiều khoá để giảm số lần gọi.
