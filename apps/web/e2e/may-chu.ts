@@ -2,6 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] P3-2 — máy chủ E2E: dựng lại CSDL kiot_test_e2e, migrate, gieo cửa hàng mẫu (dữ liệu giả) qua API thật, rồi mở cổng.
 import { randomBytes } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { E2E_URL, query, recreate } from './csdl';
@@ -15,11 +16,17 @@ async function main() {
   await migrateInstance(() => {});
   const { createKiotServer } = await import('../../api/src/server');
   const { hashPassword } = await import(pathToFileURL(path.resolve('apps/api/node_modules/@bizcity/platform/dist/core/security/password.js')).href) as { hashPassword: (p: string) => Promise<string> };
-  const { MAT_KHAU, QUAY, HANG, HANG_RIENG, KHACH } = await import('./mau');
+  const { MAT_KHAU, QUAY, HANG, HANG_RIENG, KHACH, NGAN_HANG_GIA } = await import('./mau');
+  // ngân hàng giả lập đọc giao dịch từ một tệp, không gọi máy thật
+  const { registerBankGateway } = await import('../../api/src/qr/cong');
+  registerBankGateway({ name: 'Ngân hàng thử', detailUrl: (id) => `https://vi-du.test/gd/${id}`, list: async (q) => {
+    const all = existsSync(NGAN_HANG_GIA) ? JSON.parse(readFileSync(NGAN_HANG_GIA, 'utf8')) as never[] : [];
+    return { total: all.length, rows: all.slice(q.page * q.size, (q.page + 1) * q.size) };
+  } });
   const server = await createKiotServer();
   await query('INSERT INTO tenants (id, code, name) VALUES ($1, $2, $3)', [TENANT, 'e2e', 'Cửa hàng E2E']);
   const h = await hashPassword(MAT_KHAU);
-  for (const [email, name, role] of [['lan@vi-du.test', 'Lan', 'kiot_thu_ngan'], ['minh@vi-du.test', 'Minh', 'kiot_thu_ngan'], ['quan-ly@vi-du.test', 'Quản lý', 'kiot_quan_ly']]) {
+  for (const [email, name, role] of [['lan@vi-du.test', 'Lan', 'kiot_thu_ngan'], ['minh@vi-du.test', 'Minh', 'kiot_thu_ngan'], ['quan-ly@vi-du.test', 'Quản lý', 'kiot_quan_ly'], ['doi-mk@vi-du.test', 'Hà', 'kiot_thu_ngan']]) {
     await query('INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) VALUES ($1, $2, $3, $4, $5, now())', [TENANT, email, name, h, role]);
   }
   for (const code of QUAY) await query(`INSERT INTO kiot_quay (tenant_id, code, name, kho, created_by) VALUES ($1, $2, $3, 'KE2E', 'e2e')`, [TENANT, code, `Quầy ${code}`]);

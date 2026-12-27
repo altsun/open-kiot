@@ -17,11 +17,14 @@ export function useExchange(cart: CartHandle, quay: string | null, tab: CartTab,
     if (!full) apply((s, e) => startExchange(s, x, e));
     say({ kind: full ? 'exchange_full' : 'exchange', no: x.part.sale_no, refund: x.credit });
   }, [phase, quay, current, apply, say]);
-  const total = quote.status === 'ok' ? quote.quote.totals.total : null;
+  /** Voucher hãng trả thay một phần thì khách chỉ trả phần còn lại. */
+  const all = quote.status === 'ok' ? quote.quote.totals.total : null, total = quote.status === 'ok' ? quote.quote.vouchers?.due ?? all : null, due = total === null ? null : dueOf(total, tab.exchange);
   return {
     exchange: tab.exchange,
-    /** Khách phải trả: tổng đơn, trừ tiền hàng trả nếu là hoá đơn đổi. */
-    due: total === null ? null : dueOf(total, tab.exchange),
+    /** Khách phải trả: tổng đơn, trừ voucher hãng trả thay, trừ tiền hàng trả nếu là hoá đơn đổi. */
+    due,
+    /** Đơn có tiền mà khách không phải đưa thêm đồng nào. */
+    covered: due === '0' && all !== '0',
     low: total !== null && tooLow(total, tab.exchange),
     dropExchange: () => { apply((s) => dropExchange(s, tab.id)); },
   };

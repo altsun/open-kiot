@@ -33,6 +33,11 @@ describe('L2-DHQL danh sách đơn', () => {
     expect(book[2]!.slice(0, 3)).toEqual(['2', 'Q1-2', 'Khách lẻ']);
     expect(book[3]!.slice(1)).toEqual(['Tổng 2 đơn', '', '', '', '9007199254840993.25', '9007199254840993.25', '0', '2.5']);
     expect(book).toHaveLength(4);
+    const owed = await readBook(writeBook('x', orderSheet([row({ debt: '60000', debt_remaining: '20000', paid_total: '40000' })], t, f)));
+    expect(owed.slice(1).map((r) => r.slice(5, 8))).toEqual([['100000', '80000', '20000'], ['100000', '80000', '20000']]); // đã thu nợ một phần
+    // tệp không nén nên đọc thẳng được XML: Excel không mở tệp có dấu < hay & chưa thoát
+    const xml = new TextDecoder().decode(writeBook('A&B', [['a<b>&"c"']]));
+    expect(xml).toContain('a&#60;b&#62;&#38;&#34;c&#34;</t>'); expect(xml).toContain('name="A&#38;B"');
   });
   it('ô số chỉ nhận chuỗi số; tên tệp theo khoảng ngày và giờ xuất, ngày bỏ trống thì bỏ', () => {
     expect(() => writeBook('x', [[{ n: '1<2' }]])).toThrow();

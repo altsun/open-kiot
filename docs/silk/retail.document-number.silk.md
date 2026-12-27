@@ -7,7 +7,7 @@ keywords: [mã phiếu, số phiếu, đánh số, nối tiếp số cũ, docume
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8c0a682dc66373dcdce2445ebdfc440571129858
+commit: f100b49f11ebf7f60884837f5e8cd8755590983a
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

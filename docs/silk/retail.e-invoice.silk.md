@@ -4,10 +4,10 @@ id: retail.e-invoice
 title: Hoá đơn điện tử của đơn bán tại cửa hàng
 intent: Hoá đơn khai đúng số khách đã trả, đúng người mua, và không khai hàng không gửi thuế; thiếu thông tin thì báo đúng ô phải sửa trước khi phát hành.
 keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số khai, e-invoice, bill Z]
-version: 0.6.0
+version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 69c00dda13811973e2296f74d1f74dcd5bf6c58c
+commit: 3168acba4d7ef964a32e3ab0f4e09cf95c0bde90
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -20,6 +20,16 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- [2026-12-27 05:09 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT; trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 07:10 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim da519e29b: màn bán dùng R07, R08; luật không đổi -->
+
+<!-- [2026-12-27 10:05 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 4fb8cbcc9: gộp bản 0.4.1 của main, mã máy chủ không đổi thêm; thêm ba ca sau thu tiền ở màn bán -->
+
+<!-- [2026-12-27 11:33 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 30e1d61c1: gộp main (PDF, email, tra MST của #189); nhánh này chỉ gắn hộp vào màn bán, câu luật giữ nguyên. -->
+
+<!-- [2026-12-27 11:37 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 23960fa5a: gộp main bản 0.6.0 (hàng dưới 24 tháng); hộp sau thu tiền dùng chung bước xác nhận mới, câu luật giữ nguyên. -->
+
+<!-- [2026-12-28 12:50 AM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim f54644d48: gộp main bản 0.7.0; hộp sau thu tiền không đổi luật. -->
 
 # Silk — Hoá đơn điện tử của đơn bán tại cửa hàng
 
@@ -52,12 +62,15 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R19 | Hàng dưới 24 tháng khai theo mã, dùng chung mọi chi nhánh; một mã lạ thì không ghi mã nào. Quà của chương trình khai theo mặt hàng thì xét đúng mặt hàng làm phát sinh quà; quà cả đơn, quà tay, quà đổi điểm thì xét cả đơn; quà tự nó dưới 24 tháng không làm đơn thành đơn dưới 24 tháng | `apps/api/src/hoa-don/duoi-24.ts#ageView` |
 | R20 | Đơn có hàng bán dưới 24 tháng do Kiot phát hành thì phải xác nhận lần hai mới gửi; Kế toán phát hành thì không hỏi | `apps/api/src/hoa-don/actions.ts#einvoiceIssueAction` |
 | R21 | Hoá đơn đã gửi hoặc chưa rõ kết quả thì hiện đúng dòng đã gửi, dù danh sách mã đổi sau đó | `apps/api/src/hoa-don/xem-truoc.ts#isFrozen` |
+| R22 | Kế toán phát hành thì máy bán không có màn Gửi thuế: mục trên đầu trang ẩn, mở thẳng địa chỉ thì về màn bán; nơi phát hành đổi ở Thiết lập, kèm lý do | `apps/api/src/cua-hang/thong-tin-in.ts` · `apps/web/src/view/einvoice/EinvoicesPage.tsx` |
+| R23 | Hộp hoá đơn kèm chứng từ gốc: phiếu bán đủ giờ, khách, thu ngân, thanh toán, hàng không gửi thuế ở bill Z riêng; phiếu trả đủ mọi dòng khách trả dù không có trên hoá đơn | `apps/api/src/hoa-don/actions.ts#einvoiceGetAction` · `apps/web/src/view/einvoice/DocCard.tsx` |
 
 ## Khác biệt đã biết
 
 - POS cũ tính số thực rồi bù sai số; Kiot tính số nguyên. 3.000 dòng do mã PHP của hệ cũ tính ra cùng số.
 - Hàng không gửi thuế mà có thu tiền cũng không lên hoá đơn (như `hoanganh8389/open-ketoan:sales.no-invoice-lines`); POS cũ chỉ cho mã này đi với giá 0 đồng.
 - Mới có nhà cung cấp giả lập, chưa nối nhà cung cấp thật nào. PDF, email và tra mã số thuế cũng chỉ chạy với bản giả lập. Quà của hàng dưới 24 tháng chỉ bị bỏ khỏi hoá đơn; chưa tự tách sang bill Z lúc chốt đơn như hệ cũ. Quà do nhiều mặt hàng cùng làm phát sinh thì chỉ cần một mặt hàng dưới 24 tháng là bị bỏ; hệ cũ gắn mỗi quà với một dòng hàng.
+- Còn hở, phải xong trước khi nối nhà cung cấp thật: gửi email tay và lấy PDF đang gọi ra ngoài khi còn trong giao dịch cơ sở dữ liệu (chờ tối đa 15 giây), cần đưa ra khỏi giao dịch.
 - Hệ cũ hỏi một mật khẩu chung khi nhập hoá đơn thay thế hoặc sửa ngày; Kiot dùng quyền `kiot:hoa-don-sua` và bắt ghi lý do.
 - Ở hệ cũ tra theo mã giao dịch là một nút riêng do người bấm; Kiot tự tra trước mỗi lần gửi lại.
 - Cửa hàng đổi nơi phát hành sang Kế toán sau khi Kiot đã phát hành thì Kế toán chưa được báo là đơn đã có hoá đơn.
@@ -69,6 +82,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 ## Lịch sử
 
+- 2026-12-27: 0.7.0, thêm R22–R23. Ghim lại `658369674`.
 - 0.6.0 (2026-12-27): thêm R19–R21, hàng dưới 24 tháng.
 - 0.5.1 (2026-12-27): nhận bản sửa R13 của 0.4.1.
 - 0.5.0 (2026-12-27): thêm R15–R18, email, PDF, tra mã số thuế.
@@ -116,6 +130,9 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | nhà cung cấp cấp đúng số đã ghi nhầm ở đơn khác: dừng ở lỗi nói rõ số và đơn đang giữ, đơn sau vẫn chạy, gửi lại không phát hành thêm; sửa đơn kia xong thì lấy được số |
 | R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | tự ghi số và nhà cung cấp trả số cùng lúc: chỉ một đơn giữ số, không lượt nào hỏng |
 | R14 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | hoá đơn thay thế, sửa ngày: quản lý, có lý do, không ngày tương lai, không trùng số; nhật ký ghi số cũ và số mới |
+| R08 | positive | `apps/web/e2e/hoa-don-sau-ban.e2e.ts` | Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì in bill ngay và chạy ngầm; người mua sai thì tự mở lại để sửa; chi tiết đơn ghi đã lên thuế |
+| R07 | positive | `apps/web/e2e/hoa-don-sau-ban.e2e.ts` | Kế toán phát hành thì vẫn hỏi người mua nhưng màn kết quả không có nút; chưa bật hoặc chưa đọc được nơi phát hành thì không hỏi gì, in bill bình thường |
+| R05 | detects | `apps/web/e2e/hoa-don-sau-ban.e2e.ts` | máy chủ đã nhận lệnh gửi mà mất trả lời: bấm lại thì in bill và đóng, không gửi hai lần, không nhắc gửi lại |
 
 ## Nguồn
 
@@ -132,3 +149,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R20 | negative | `apps/api/test/hoa-don-duoi-24.test.ts` | gửi thuế lần đầu bị hỏi lại kèm mã hàng, chưa ghi gì; xác nhận rồi mới vào hàng chờ và quà không có trên hoá đơn |
 | R20 | positive | `apps/api/test/hoa-don-duoi-24.test.ts` | Kế toán phát hành thì Kiot chỉ lưu người mua, không hỏi lần hai |
 | R21 | positive | `apps/api/test/hoa-don-duoi-24.test.ts` | đã gửi rồi mới khai mã: hộp vẫn hiện đúng dòng đã gửi |
+| R22 | negative | `apps/web/e2e/gui-thue.e2e.ts` | dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc; Kế toán phát hành thì máy bán không có màn này |
+| R22 | positive | `apps/web/e2e/thue-chi-tiet.e2e.ts` | Thiết lập > Nơi phát hành: chủ đổi kèm lý do, mục Gửi thuế trên đầu trang ẩn hiện ngay; thu ngân không đổi được |
+| R23 | positive | `apps/api/test/hoa-don.test.ts` | hộp hoá đơn kèm phiếu bán: giờ, khách, thu ngân, thanh toán; danh sách kèm mã bill Z của đơn có hàng không gửi thuế |
+| R23 | positive | `apps/web/e2e/thue-chi-tiet.e2e.ts` | bấm một dòng: đơn bán có giờ, khách, thu ngân, thanh toán và bill Z riêng; phiếu trả có đủ hàng khách trả; cột Ghi chú nói chứng từ liên quan |

@@ -3,7 +3,6 @@
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — CONTROLLER màn đơn hàng: tải hết đơn trong khoảng ngày của quầy, mở một đơn theo địa chỉ, in lại bill.
 import { useMemo, useState } from 'react';
 import { todayIso } from '@bizcity/web-shell/date-model';
-import { einvoiceApi } from '../../model/einvoice/api';
 import type { KeyedCall } from '../../model/http';
 import { ordersApi, type OrderDetail, type OrderPage, type OrderState } from '../../model/orders/api';
 import { ledgerIdOf, ledgerRow, LEDGER_SOURCE, mergeRows, wantsSales } from '../../model/orders/ledger'; // L2-BH10
@@ -24,8 +23,7 @@ export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
   const [range, setRange] = useState(() => { const d = todayIso(); return { from: d, to: d }; });
   const [state, setState] = useState<OrderState | ''>('');
   // [2026-12-28 12:34 AM Johnny Chu - Chu Hoàng Anh] L2-DHQL — lọc theo nguồn bán; nút hoá đơn của đơn
-  const [source, setSource] = useState(''), [invoicing, setInvoicing] = useState<string | null>(null);
-  const einvoice = useMemo(() => einvoiceApi(call), [call]);
+  const [source, setSource] = useState('');
   /** Hộp chuyển khoản đang mở lại từ chi tiết đơn. */
   const [qrOpen, setQrOpen] = useState<OrderDetail | null>(null);
   const [turn, setTurn] = useState(0);
@@ -50,7 +48,6 @@ export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
     /** Đọc lại đơn đang mở và danh sách sau khi ghi. */
     reread: () => { setCollecting(false); setTurn((n) => n + 1); },
     api, state, setState, source, setSource, sources: sources.got && 'data' in sources.got ? sources.got.data : [],
-    einvoice, canInvoice: Boolean(who?.permissions?.includes('kiot:hoa-don-xem')), /** Đơn đang mở hộp hoá đơn. */ invoicing, setInvoicing,
     ledger, qrOpen, openQr: () => setQrOpen(order),
     canCancel: Boolean(who?.permissions?.includes('kiot:don-huy')),
     /** Rời hộp chuyển khoản: đọc lại đơn và danh sách. */

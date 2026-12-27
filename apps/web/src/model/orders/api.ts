@@ -28,6 +28,10 @@ const EARLIEST = '2000-01-01';
 export const PAGE = 200;
 export const MAX_PAGES = 25;
 
+/** Mã VietQR của đơn chờ chuyển khoản; `payload` là chuỗi để vẽ mã. */
+export interface QrCode { sale_no: string; amount: string; content: string; payload: string; account: { bank_bin: string; bank_code: string; bank_name: string; account_number: string; account_holder: string }; expires_at: string | null; auto_check: boolean }
+export interface QrCheck { state: 'off' | 'none' | 'mismatch' | 'match' | 'paid' | 'closed'; message: string; txn: { number: string; amount: string; time: string } | null }
+
 export const ordersApi = (call: KeyedCall) => ({
   async list(quay: string, from: string, to: string, status: OrderState | '' = '', stopped: () => boolean = () => false, source = ''): Promise<OrderPage> {
     const rows: OrderRow[] = [];
@@ -45,6 +49,10 @@ export const ordersApi = (call: KeyedCall) => ({
   find: async (quay: string, saleNo: string): Promise<string | null> => ((await call('kiot.sale.list', { quay, from: EARLIEST, q: saleNo, limit: 20 }, READ)) as { items: OrderRow[] }).items.find((r) => r.sale_no === saleNo)?.sale_id ?? null,
   detail: (saleId: string): Promise<OrderDetail> => call('kiot.sale.get', { sale_id: saleId }, READ),
   qrConfirm: (saleId: string, amount: string, note: string, key: string): Promise<OrderDetail> => call('kiot.sale.qr-confirm', { sale_id: saleId, amount, ...(note ? { note } : {}) }, { key, timeoutMs: WRITE_MS }),
+  qrCode: (saleId: string): Promise<QrCode> => call('kiot.sale.qr-code', { sale_id: saleId }, READ),
+  /** Hỏi ngân hàng; chỉ đọc. Thấy đúng tiền thì gọi qrCheck để ghi nhận. */
+  qrStatus: (saleId: string): Promise<QrCheck> => call('kiot.sale.qr-status', { sale_id: saleId }, { timeoutMs: 12_000 }),
+  qrCheck: (saleId: string, key: string): Promise<{ check: QrCheck; sale: OrderDetail | null }> => call('kiot.sale.qr-check', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),
   qrRenew: (saleId: string, key: string): Promise<OrderDetail> => call('kiot.sale.qr-renew', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),
   moveToZ: (saleId: string, lineKey: string, key: string): Promise<OrderDetail> => call('kiot.sale.move-to-z', { sale_id: saleId, line_key: lineKey }, { key, timeoutMs: WRITE_MS }),
   cancel: (saleId: string, key: string): Promise<Cancelled> => call('kiot.sale.cancel', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),

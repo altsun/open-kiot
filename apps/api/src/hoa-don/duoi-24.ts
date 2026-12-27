@@ -20,18 +20,24 @@ export async function under24Of(tx: Tx, tenantId: string, skus: readonly string[
 
 export interface AgeLine { line_key: string; item_id: string; sku: string; is_gift: boolean }
 export interface AgeView { /** Hàng bán (không phải quà) dưới 24 tháng. */ main: ReadonlySet<string>; giftOf: (l: AgeLine) => ReviewLine['gift'] }
+// [2026-12-27 11:40 PM Johnny Chu - Chu Hoàng Anh] L2-Z24 — tách phần luật khỏi phần đọc đơn đã lưu, để lúc chốt đơn dùng đúng luật này
+/** Mã dòng quà → các mặt hàng mua của chương trình đã tặng nó. */
+export type GiftParents = ReadonlyMap<string, readonly string[]>;
 /** Quà của chương trình khai theo mặt hàng thì xét đúng mặt hàng đó; quà cả đơn, quà tay, quà đổi điểm thì xét cả đơn. */
-export async function ageView(tx: Tx, tenantId: string, docRef: string, lines: readonly AgeLine[]): Promise<AgeView> {
+export async function ageOf(tx: Tx, tenantId: string, lines: readonly AgeLine[], parents: GiftParents): Promise<AgeView> {
   const sold = lines.filter((l) => !l.is_gift), young = await under24Of(tx, tenantId, sold.map((l) => l.sku));
   const youngItems = new Set(sold.filter((l) => young.has(l.sku)).map((l) => l.item_id));
-  const { rows } = await sql<{ line_key: string; main_items: string[] }>`SELECT k.line_key, k.main_items FROM kiot_sale_khuyen_mai k JOIN kiot_sale s ON s.id = k.sale_id AND s.tenant_id = k.tenant_id
-     WHERE k.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef} AND k.gift_key <> '' AND k.main_items <> '{}'`.execute(tx);
-  const parents = new Map(rows.map((r) => [r.line_key, r.main_items]));
   return { main: young, giftOf: (l) => {
     if (!l.is_gift) return undefined;
     const p = parents.get(l.line_key);
     return p ? { scope: 'line', parentUnder24: p.some((id) => youngItems.has(id)) } : { scope: 'order' };
   } };
+}
+/** Như trên, cho đơn đã lưu. */
+export async function ageView(tx: Tx, tenantId: string, docRef: string, lines: readonly AgeLine[]): Promise<AgeView> {
+  const { rows } = await sql<{ line_key: string; main_items: string[] }>`SELECT k.line_key, k.main_items FROM kiot_sale_khuyen_mai k JOIN kiot_sale s ON s.id = k.sale_id AND s.tenant_id = k.tenant_id
+     WHERE k.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef} AND k.gift_key <> '' AND k.main_items <> '{}'`.execute(tx);
+  return ageOf(tx, tenantId, lines, new Map(rows.map((r) => [r.line_key, r.main_items])));
 }
 
 const SKU = z.string().trim().min(1).max(100);

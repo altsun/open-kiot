@@ -9,5 +9,5 @@ export const orderListEn: Record<keyof typeof orderListVi, string> = {
   'ol_kt.view_only': 'Entered by accounting — view only here, not part of shifts / drawer / counter reports. Return, edit or cancel it in the accounting software (BH10 / BH11).',
   'ol_kt.unreachable': 'Could not read new accounting sales; counter orders are complete.', 'ol_kt.permission': 'The accounting key may not read sales documents, so accounting sales are missing.', 'ol_kt.missing': 'The Sales documents module is off in accounting, so there are no accounting sales.', 'ol_kt.bad_rows': 'Some accounting sales could not be read, so the list may be incomplete.',
   'ol_kt.cut': 'Too many accounting sales; only the latest 2,000 are shown. Narrow the dates.', 'ol_kt.covered': 'Accounting sales are only available from {from}.',
-  'ol_tax.done': 'Sent to tax · {no}', 'ol_tax.cqt': 'Resend to tax office · {no}', 'ol_tax.running': 'Sending invoice', 'ol_tax.retry': 'Resend invoice', 'ol_tax.skipped': 'No tax invoice needed', 'ol_tax.send': 'E-invoice', ol_tax_view: 'View invoice',
+  ot_skipped: 'No tax invoice needed', ot_view: 'View invoice',
 };

@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 05:31 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — nhãn trạng thái, câu lỗi dễ hiểu, địa chỉ màn Gửi thuế.
 import { describe, expect, it } from 'vitest';
-import { adjustmentAction, ageKey, buyerFault, friendlyKey, stateKey, youngSkus, type EinvoiceLine } from '../src/model/einvoice/api';
+import { adjustmentAction, ageKey, buyerFault, errorNote, friendlyKey, relatedKey, stateKey, youngSkus, type EinvoiceLine } from '../src/model/einvoice/api';
 import { adjustmentHash, adjustmentOf, einvoiceHash, einvoiceOf, isEinvoicesHash } from '../src/model/route';
 import { saleT } from '../src/i18n/sale';
 
@@ -31,5 +31,11 @@ describe('P5-HDDT-MAN mô hình', () => {
     const vi = saleT('vi'), dong = (sku: string, under24: boolean) => ({ sku, under24 }) as EinvoiceLine, lines = [dong('A', true), dong('B', false), dong('A', true)];
     expect([youngSkus({ issuer: 'kiot', lines }), youngSkus({ issuer: 'accounting', lines })]).toEqual([['A'], []]);
     expect([true, false, null].map((x) => vi(ageKey(x)))).toEqual(['Có SP dưới 24 tháng', 'Chỉ SP trên 24 tháng', '-']);
+  });
+  it('cột Ghi chú nói chứng từ liên quan, cột Lỗi nói lỗi; hai cột không lẫn nhau', () => {
+    const vi = saleT('vi'), o = { kind: 'sale' as const, sale_no: 'BH1', z_code: '' }, ghi = (x: Parameters<typeof relatedKey>[0]) => { const r = relatedKey(x); return r ? vi(r[0], r[1]) : ''; };
+    expect([ghi(o), ghi({ ...o, z_code: 'BH1Z' }), ghi({ ...o, kind: 'adjustment' })]).toEqual(['', 'Có bill Z BH1Z, không gửi thuế', 'Điều chỉnh cho đơn bán BH1']);
+    const loi = (code: string, message: string, all_z = false) => { const e = errorNote({ code, message, all_z }); return 'key' in e ? vi(e.key) : e.text; };
+    expect([loi('', ''), loi('', '', true), loi('UNAVAILABLE', 'fetch failed'), loi('E9', 'lạ')]).toEqual(['', 'Toàn hàng không gửi thuế', 'Chưa liên lạc được nhà cung cấp hoá đơn', 'lạ']);
   });
 });
