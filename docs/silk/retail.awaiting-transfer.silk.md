@@ -7,7 +7,7 @@ keywords: [QR, chuyển khoản, chờ tiền, awaiting payment, huỷ đơn, ca
 version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 98d08dd14f7deb2547df0b8ce3a576d3c2f082c1
+commit: 0bc06245ecd215f0e4dc6b31b5b64676d14d87ba
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -32,6 +32,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-28 01:51 AM Johnny Chu - Chu Hoàng Anh] L1-KHOA-QR — đọc lại và ghim 8c4a906c0: thêm R10; luật cũ không đổi, ca QR của màn bán chỉ đổi cách chọn hình thức -->
 
 <!-- [2026-12-28 01:55 AM Johnny Chu - Chu Hoàng Anh] L1-KHOA-QR — đọc lại và ghim 98d08dd14: R10 thêm đơn đổi hàng giữ Chuyển khoản -->
+
+<!-- [2026-12-28 01:59 AM Johnny Chu - Chu Hoàng Anh] L1-LECH-GIO — đọc lại và ghim 0bc06245e: thêm R11 -->
 
 # Silk — Đơn chờ tiền chuyển khoản và huỷ đơn chờ
 
@@ -105,6 +107,8 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 | R10 | negative | `apps/web/e2e/khoa-qr.e2e.ts` | cửa hàng chưa khai QR: dòng QR bị khoá kèm lý do, F8 là Chuyển khoản, hộp chia tiền không có QR và dồn phần chênh vào thẻ |
 | R10 | positive | `apps/web/test/sale-money.test.ts` | dòng cân bằng nhận phần chênh: QR rồi thẻ rồi tiền mặt; đổi hàng không có dòng QR, giữ Chuyển khoản |
 | R10 | negative | `apps/web/e2e/doi-hang.e2e.ts` | cửa hàng có QR: đơn đổi hàng vẫn thu phần chênh bằng Chuyển khoản, F8 mở đúng dòng đó; đơn thường thì không có Chuyển khoản |
+| R11 | positive | `apps/web/e2e/lech-gio.e2e.ts` | máy bán nhanh 1 giờ: cảnh báo ở màn bán và hộp QR, mã còn hạn theo giờ máy chủ; hết hạn thật thì vẫn báo hết hạn |
+| R11 | negative | `apps/web/test/clock.test.ts` | không đọc được giờ, chờ quá 10 giây hoặc đồng hồ lùi giữa chừng thì không lấy làm mốc |
 
 ## Nguồn
 
