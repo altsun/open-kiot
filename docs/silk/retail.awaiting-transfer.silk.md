@@ -4,11 +4,11 @@ id: retail.awaiting-transfer
 title: Đơn chờ tiền chuyển khoản và huỷ đơn chờ
 intent: Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu phần QR; tiền về thì hoàn tất, khách không trả thì huỷ và hàng về kho. Đơn đã thu xong không huỷ, phải lập phiếu trả.
 keywords: [QR, chuyển khoản, chờ tiền, awaiting payment, huỷ đơn, cancel order, báo có]
-version: 0.2.2
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f82844c21edca40e24394ec37f486695f0b46ce5
-updated: 2026-12-27
+commit: 8c4a906c0efd132def089cc336d926ae2fe548cd
+updated: 2026-12-28
 origin: retrospective
 spec: proposed
 implementation: partial
@@ -28,6 +28,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 04:42 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — đọc lại và ghim 2cc4e5616: chỉ dời dòng, không đổi luật -->
 
 <!-- [2026-12-27 05:05 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim fd2f5c076: loadDocument thêm nhánh phiếu thu nợ (#136), đường phiếu bán và phiếu thu QR của R08 không đổi. -->
+
+<!-- [2026-12-28 01:51 AM Johnny Chu - Chu Hoàng Anh] L1-KHOA-QR — đọc lại và ghim 8c4a906c0: thêm R10; luật cũ không đổi, ca QR của màn bán chỉ đổi cách chọn hình thức -->
 
 # Silk — Đơn chờ tiền chuyển khoản và huỷ đơn chờ
 
@@ -64,6 +66,7 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 
 ## Lịch sử
 
+- 2026-12-28: 0.3.0, thêm R10 — hình thức thanh toán ở màn bán theo cấu hình QR của cửa hàng (L1-KHOA-QR).
 - 2026-12-27: 0.2.2, R09 nói rõ trường hợp bản cũ đã gửi, bản thay thế chưa gửi: vẫn phải báo huỷ (P4-3, lỗi thấy khi viết gửi lại).
 - 2026-12-27: 0.2.1, R09 nói rõ khoảng từ lúc báo huỷ tới khi có trả lời (bản 0.2.0 vẫn báo `posted` khi mất trả lời). Lỗi do Kiot tự tìm ra bằng test ngẫu nhiên.
 - 2026-12-27: 0.2.0, thêm R08–R09 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `ca0ba802b` sau khi gộp main; phần đổi từ #91–#93 không đụng nguồn của R01–R07.
@@ -94,6 +97,9 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 | R06 | negative | `apps/web/e2e/qr.e2e.ts` | huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu |
 | R09 | negative | `apps/api/test/ke-toan-api.test.ts` | đơn đã huỷ: gửi lại chỉ báo huỷ lại, không gửi đơn; bản cũ từng gửi, bản mới chưa gửi vẫn phải báo huỷ |
 | R09 | detects | `apps/api/test/ke-toan-huy-mat-tra-loi.test.ts` | mất trả lời: ghi là chưa rõ, vẫn giữ việc huỷ; mạng thông thì tự về đã huỷ, không cần người |
+| R10 | positive | `apps/web/e2e/khoa-qr.e2e.ts` | cửa hàng đã khai QR: không có dòng Chuyển khoản, F8 lập đơn chờ QR ngay; cấu hình bị trả lại giữa ca thì khoá, nêu lý do, không lập đơn |
+| R10 | negative | `apps/web/e2e/khoa-qr.e2e.ts` | cửa hàng chưa khai QR: dòng QR bị khoá kèm lý do, F8 là Chuyển khoản, hộp chia tiền không có QR và dồn phần chênh vào thẻ |
+| R10 | positive | `apps/web/test/sale-money.test.ts` | dòng cân bằng nhận phần chênh: QR rồi thẻ rồi tiền mặt; đổi hàng không có dòng QR |
 
 ## Nguồn
 
