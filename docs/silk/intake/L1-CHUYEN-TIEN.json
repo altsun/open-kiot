@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-CHUYEN-TIEN",
+  "ref": "L1-CHUYEN-TIEN",
+  "target_branch": "main",
+  "base_sha": "c268fc809f4b9fae449fb17a890f5f43ee04717a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phiếu chuyển tiền, nộp ngân hàng từ két, kế toán xác nhận đã nhận",
+      "status": "OK",
+      "ids": [
+        "retail.cash-book",
+        "retail.sale-receipt"
+      ],
+      "result_digest": "sha256:c0111c36d58d1903a73bacd9d3cda146a8891642266479d30ca157262c189812",
+      "at": "2026-12-27T08:26:13.314Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phiếu chuyển tiền, nộp ngân hàng từ két, kế toán xác nhận đã nhận",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:26:13.314Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phiếu chuyển tiền, nộp ngân hàng từ két, kế toán xác nhận đã nhận",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:26:13.314Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
