@@ -18,10 +18,16 @@ export function useStock(call: KeyedCall, known?: Identity) {
   const gate = useFresh(counter.quay ? `chi-nhanh:${branch}` : null, () => api.find(branch, ''));
   const mustPick = gate.error !== null && branchesToPick(gate.error) !== null;
   useEffect(() => { if (gate.error) learn(gate.error); }, [gate.error, learn]);
-  return { ...counter, api, branch, branches, pick, mustPick, ready: gate.data !== null, error: mustPick ? null : gate.error, retry: gate.again };
+  return { ...counter, call, api, branch, branches, pick, mustPick, ready: gate.data !== null, error: mustPick ? null : gate.error, retry: gate.again };
 }
 export type StockView = ReturnType<typeof useStock>;
 
+/** Giá trị sau khi ngừng đổi `ms` mili giây (ô lọc hỏi máy chủ). */
+export function useSettled<T>(value: T, ms: number): T {
+  const [x, setX] = useState(value);
+  useEffect(() => { const t = setTimeout(() => setX(value), ms); return () => clearTimeout(t); }, [value, ms]);
+  return x;
+}
 /** Gõ xong 250 ms mới hỏi máy chủ; chữ trống thì không hỏi. */
 export function useFind<T>(scope: string, text: string, find: (q: string) => Promise<T[]>): { q: string; rows: T[] | null; error: unknown } {
   const [q, setQ] = useState('');

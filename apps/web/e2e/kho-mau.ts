@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 04:26 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-TON — dữ liệu và thao tác chung của E2E nhóm màn Kho.
 import fs from 'node:fs';
-import { expect, type APIRequestContext, type Download, type Page } from '@playwright/test';
+import { expect, type APIRequestContext, type Download, type Locator, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, open } from './mau';
 
@@ -12,20 +12,20 @@ export const line = (p: Page, ...co: string[]) => co.reduce((l, x) => l.filter({
 export const cells = async (p: Page, ...co: string[]) => (await line(p, ...co).locator('td').allTextContents()).map((x) => x.trim());
 export const btn = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
 export const count = (p: Page) => p.getByTestId('st-count');
-export async function file(p: Page, name: string): Promise<{ name: string; rows: string[][] }> {
+export async function file(p: Page, name: string, tu: Page | Locator = p): Promise<{ name: string; rows: string[][] }> {
   const wait = p.waitForEvent('download');
-  await btn(p, name).click();
+  await tu.getByRole('button', { name, exact: true }).click();
   return read(await wait);
 }
-async function read(d: Download) {
+export async function read(d: Download) {
   const text = fs.readFileSync((await d.path())!, 'utf8');
   const rows = [...text.matchAll(/<tr>(.*?)<\/tr>/g)].map((r) => [...r[1]!.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((c) => c[1]!));
   return { name: d.suggestedFilename(), rows };
 }
-export async function kho(page: Page, tab?: string) {
-  await open(page, 'KHOA');
+export async function kho(page: Page, tab?: string, quay: Parameters<typeof open>[1] = 'KHOA', chiNhanh = 'CNK', email?: string) {
+  await open(page, quay, email);
   await page.getByRole('link', { name: 'Kho', exact: true }).click();
-  const pick = btn(page, 'CNK');
+  const pick = btn(page, chiNhanh);
   await expect(pick.or(count(page))).toBeVisible();
   if (await pick.isVisible()) await pick.click();
   await expect(count(page)).toBeVisible();
