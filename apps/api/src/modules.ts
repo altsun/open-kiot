@@ -39,6 +39,7 @@ import { exchangeCreateAction } from './actions/doi-hang.js';
 import { customerCheckAction, customerOrdersAction, customerSearchAction } from './actions/khach.js';
 import { customerCreateAction, customerUpdateAction } from './actions/khach-sua.js';
 import { customerDebtAction, debtCollectAction } from './actions/thu-no.js'; // L2-TNO
+import { paymentFixAction } from './actions/sua-hinh-thuc.js'; // L2-HTT
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — chương trình khuyến mại
 import { promoArchiveAction, promoListAction, promoSaveAction } from './actions/khuyen-mai.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán, ghi chú đơn
@@ -91,7 +92,7 @@ export const KiotModule = {
       saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, // ca
       returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
-      customerSearchAction, customerCheckAction, customerOrdersAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, // khách tại quầy
+      customerSearchAction, customerCheckAction, customerOrdersAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, paymentFixAction, // khách tại quầy
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho
