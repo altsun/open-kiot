@@ -36,3 +36,6 @@ export const isOrdersHash = (hash: string): boolean => /^#\/?don-hang(\/|\?|$)/.
 export const orderHash = (saleId: string): string => `${ORDERS_HASH}/${encodeURIComponent(saleId)}`;
 export const orderOf = (hash: string): string | null => { const m = /^#\/?don-hang\/([^?/]+)/.exec(hash); return m ? decodeURIComponent(m[1]!) : null; };
 export const isSaleHash = (hash: string): boolean => /^#\/?ban-hang(\/|\?|$)/.test(hash);
+/** Bán tiếp cho khách của một đơn: màn bán đọc đơn đó rồi gắn khách vào hoá đơn đang mở. */
+export const sellNextHash = (saleId: string): string => `${SALE_HASH}?khach=${encodeURIComponent(saleId)}`;
+export const sellNextOf = (hash: string): string | null => (isSaleHash(hash) ? new URLSearchParams(hash.split('?')[1] ?? '').get('khach') : null);

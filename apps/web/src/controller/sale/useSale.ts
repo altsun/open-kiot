@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyedCall } from '../../model/http';
 import { ordersApi } from '../../model/orders/api';
+import { SALE_HASH } from '../../model/route';
+import { customerOf, setCustomer } from '../../model/sale/customer';
 import { saleApi, type Identity, type SaleRule, type Shift } from '../../model/sale/api';
 import { activeTab, addItem, cartScope, choosePay, isLocked, type FoundItem } from '../../model/sale/cart';
 import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
@@ -21,9 +23,11 @@ import { useSearch } from './useSearch';
 /** Vì sao nút Thanh toán đang tắt. */
 export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | null;
 
+/** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
+export type QrNotice = { kind: 'open' | 'cancelled' | 'busy'; no: string; refund: string };
 export type ManualAsk = { kind: 'gift' } | { kind: 'discount'; key: string; d: ManualDiscount };
 
-export function useSale(call: KeyedCall, known?: Identity) {
+export function useSale(call: KeyedCall, known?: Identity, nextFor: string | null = null) {
   const api = useMemo(() => saleApi(call), [call]);
   const orders = useMemo(() => ordersApi(call), [call]);
   const counter = useCounter(api, known);
@@ -36,6 +40,8 @@ export function useSale(call: KeyedCall, known?: Identity) {
   const [rule, setRule] = useState<SaleRule | null>(null);
   /** Hộp giảm tay (chờ lý do) hoặc quà tay đang mở. */
   const [manual, setManual] = useState<ManualAsk | null>(null);
+  /** Câu báo sau khi rời hộp chuyển khoản; mất khi thêm hàng cho đơn kế. */
+  const [notice, setNotice] = useState<QrNotice | null>(null);
   const enforceStock = useRef(true); // chưa đọc được chính sách ⇒ chặn như OpenPOS
   const searchRef = useRef<HTMLInputElement>(null);
 
@@ -55,13 +61,24 @@ export function useSale(call: KeyedCall, known?: Identity) {
   const checkout = useCheckout(api, quay, cart, requote);
   const { apply, current } = cart;
   const customer = useCustomer(api, cart);
+  // Bán tiếp từ màn Đơn hàng: gắn khách của đơn đó; hoá đơn đang chờ xác nhận thì giữ khách cũ (OrdersPage.tsx sellNext của OpenPOS)
+  useEffect(() => {
+    if (!nextFor || cart.phase !== 'ready') return;
+    let off = false;
+    orders.detail(nextFor).then((o) => {
+      if (off) return;
+      if (isLocked(activeTab(current()))) setNotice({ kind: 'busy', no: o.sale_no, refund: '0' });
+      else apply((s) => setCustomer(s, customerOf(o)));
+    }, () => undefined).then(() => { if (!off) location.replace(SALE_HASH); });
+    return () => { off = true; };
+  }, [nextFor, cart.phase, orders, current, apply]);
   const canManual = Boolean(rule?.manual_promo_all || who?.permissions?.includes('kiot:chiet-khau-sua'));
   const { clearFailure } = checkout;
   const onPick = useCallback((it: FoundItem) => {
     const s = current();
     const no = isLocked(activeTab(s)) ? { code: 'locked' as const } : addBlock(s, it, enforceStock.current);
     setNotAdded(no);
-    if (!no) { clearFailure(); apply((c, e) => addItem(c, it, e)); }
+    if (!no) { clearFailure(); setNotice(null); apply((c, e) => addItem(c, it, e)); }
   }, [apply, current, clearFailure]);
   const search = useSearch(api, quay, onPick);
   // Không thấy mã ⇒ chữ vẫn nằm trong ô và được bôi đen: gõ hoặc quét tiếp là thay luôn (useProductSearch.ts của OpenPOS)
@@ -87,6 +104,13 @@ export function useSale(call: KeyedCall, known?: Identity) {
     if (tab.payMethod) return payWith(tab.payMethod);
     setPayMissing((n) => n + 1);
   };
+  // QR: không có hộp nhập, có báo giá đúng giỏ này thì lập đơn chờ ngay (SaleScreen.tsx:238 của OpenPOS)
+  const { pay: send } = checkout;
+  useEffect(() => {
+    if (dialog !== 'QR' || quote.status === 'loading') return;
+    setDialog(null);
+    if (quote.status === 'ok') { const { total } = quote.quote.totals; send([{ method: 'QR', amount: total }], total); }
+  }, [dialog, quote, send]);
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
 
   const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -118,6 +142,8 @@ export function useSale(call: KeyedCall, known?: Identity) {
     findItems: (q: string) => api.search(quay ?? '', q.trim(), 20),
     addGift: (it: FoundItem, g: { unit: string; qty: string; reason: string }) => { apply((c, e) => addGift(c, it, g, e)); setManual(null); },
     closeManual: useCallback(() => setManual(null), []),
+    notice,
+    leaveQr: (n: QrNotice) => { setNotice(n); checkout.nextReceipt(); },
     closePay: useCallback(() => setDialog(null), []),
   };
 }

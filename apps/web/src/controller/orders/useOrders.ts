@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
-import { ordersApi, type OrderDetail, type OrderPage } from '../../model/orders/api';
+import { ordersApi, type OrderDetail, type OrderPage, type OrderState } from '../../model/orders/api';
 import { buildBill, type BillModel } from '../../model/print/bill';
 import { orderOf } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
@@ -31,16 +31,23 @@ export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
   const api = useMemo(() => ordersApi(call), [call]);
   const counter = useCounter(useMemo(() => saleApi(call), [call]), known);
   const [range, setRange] = useState(() => { const d = todayIso(); return { from: d, to: d }; });
+  const [state, setState] = useState<OrderState | ''>('');
+  /** Hộp chuyển khoản đang mở lại từ chi tiết đơn. */
+  const [qrOpen, setQrOpen] = useState<OrderDetail | null>(null);
   const [turn, setTurn] = useState(0);
   const { quay, who } = counter;
-  const list = useLoaded<OrderPage>(quay ? JSON.stringify([quay, range, turn]) : null, (stopped) => api.list(quay!, range.from, range.to, stopped));
+  const list = useLoaded<OrderPage>(quay ? JSON.stringify([quay, range, state, turn]) : null, (stopped) => api.list(quay!, range.from, range.to, state, stopped));
   const openId = orderOf(hash);
-  const detail = useLoaded<OrderDetail>(openId, () => api.detail(openId!));
+  const detail = useLoaded<OrderDetail>(openId ? JSON.stringify([openId, turn]) : null, () => api.detail(openId!));
   const order = detail.got && 'data' in detail.got ? detail.got.data : null;
   const bill = useMemo<BillModel | null>(() => (order ? buildBill(order, {
     store: who?.tenantName ?? '', counter: counter.counters?.find((c) => c.code === order.quay)?.name ?? order.quay, cashier: cashierOf(order, who),
   }) : null), [order, who, counter.counters]);
   return {
+    api, state, setState, qrOpen, openQr: () => setQrOpen(order),
+    canCancel: Boolean(who?.permissions?.includes('kiot:don-huy')),
+    /** Rời hộp chuyển khoản: đọc lại đơn và danh sách. */
+    leaveQr: () => { setQrOpen(null); setTurn((n) => n + 1); },
     ...counter, range, list, openId, detail: detail.got, bill,
     setRange: (from: string, to: string) => setRange({ from, to }),
     refresh: () => setTurn((n) => n + 1),

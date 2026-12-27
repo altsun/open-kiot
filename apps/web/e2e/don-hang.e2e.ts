@@ -75,12 +75,13 @@ test('đơn hàng: danh sách đúng quầy có dòng cộng, mở đơn, tải 
   await expect(page.getByText('Không có đơn nào trong khoảng lọc.')).toBeVisible();
 });
 
-test('người khác in lại: không ghi tên thu ngân thay người bán; đơn không có thì báo không tìm thấy', async ({ page }) => {
+test('người khác mở đơn: thu ngân là người đã bán, không phải người đang xem; đơn không có thì báo không tìm thấy', async ({ page }) => {
   await signIn(page, 'minh@vi-du.test');
   await expect(page.getByRole('combobox', { name: 'Quầy', exact: true })).toBeVisible();
   const [sale] = await query(`SELECT s.doc_ref FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = 'DON' ORDER BY s.id LIMIT 1`);
   await page.goto(`/#/don-hang/${encodeURIComponent(String(sale!.doc_ref))}`);
   await expect(page.getByTestId('order-detail')).toBeVisible();
+  await expect(page.getByTestId('order-detail')).toContainText('Lan');
   await expect(page.getByTestId('order-detail')).not.toContainText('Minh');
   await page.goto('/#/don-hang/kiot.sale:00000000000000000000000000');
   await expect(dialog(page)).toContainText('Không tìm thấy đơn này');
@@ -96,4 +97,26 @@ test('bảng tìm: bấm ra ngoài thì đóng, không thấy mã thì chữ đ�
   await scan(page, '9999999999999');
   await expect(search(page)).toHaveValue('9999999999999');
   expect(await search(page).evaluate((e: HTMLInputElement) => [e.selectionStart, e.selectionEnd])).toEqual([0, 13]);
+});
+
+test('xem trước bill dùng đúng HTML và CSS của bản in; trình duyệt không báo đã in thì 60 giây sau khung in được dọn', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => undefined; }); // không bao giờ bắn afterprint
+  await open(page, 'BILLXEM');
+  await sell(page, '500000', HANG.sua.barcode);
+  const preview = page.getByTestId('bill-preview');
+  await expect(preview).toBeVisible();
+  await page.clock.install();
+  await page.keyboard.press('p');
+  const frame = page.locator('iframe[data-bill]');
+  await expect(frame).toHaveCount(1);
+  const [seen, printed] = await page.evaluate(() => {
+    const parts = (root: ParentNode) => ({ html: root.querySelector('.bill')!.outerHTML, css: [...root.querySelectorAll('style')].map((x) => x.textContent).join('\n') });
+    return [parts(document.querySelector('[data-testid="bill-preview"]')!), parts(document.querySelector<HTMLIFrameElement>('iframe[data-bill]')!.contentDocument!)];
+  });
+  expect(printed!.html).toBe(seen!.html);
+  expect(printed!.css).toContain(seen!.css.trim());
+  await page.clock.runFor(59_000);
+  await expect(frame).toHaveCount(1);
+  await page.clock.runFor(1_500);
+  await expect(frame).toHaveCount(0);
 });

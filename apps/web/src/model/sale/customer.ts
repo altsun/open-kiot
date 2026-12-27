@@ -26,3 +26,6 @@ export function partnerFields(c: CartCustomer | undefined): PartnerFields {
   const phone = fullPhone(c.phone);
   return { ...(c.code ? { partner_code: c.code } : {}), ...(c.name.trim() ? { partner_name: c.name.trim() } : {}), ...(phone ? { partner_phone: phone } : {}) };
 }
+/** Khách của một đơn đã lưu. Mã trùng SĐT thì chỉ mang tên + SĐT: khách đó có thể chưa vào danh mục. */
+export const customerOf = (o: { partner_code: string; partner_name: string; partner_phone: string }): CartCustomer | undefined =>
+  (!o.partner_phone ? undefined : { ...(o.partner_code && o.partner_code !== o.partner_phone ? { code: o.partner_code } : {}), name: o.partner_name, phone: o.partner_phone });
