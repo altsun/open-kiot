@@ -2,6 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 10:07 PM Johnny Chu - Chu Hoàng Anh] L4-TON-VUNG — E2E hộp Tồn cửa hàng cùng vùng mở từ báo cáo tồn, trên API + PostgreSQL thật.
 import { expect, test } from '@playwright/test';
+import { query } from './csdl';
 import { btn, kho, line } from './kho-mau';
 import { client } from './mau';
 
@@ -17,7 +18,7 @@ test('bấm số tồn mở hộp cửa hàng cùng vùng: chưa khai vùng thì
   await page.keyboard.press('Escape');
   await expect(hop).toBeHidden();
   await expect(nut).toBeFocused();
-  for (const [chi_nhanh, ten] of [['CNS', 'Shop S'], ['CNH', 'Shop H'], ['CNT', 'Shop T']]) await post('/api/v1/kiot/vung-ban', { chi_nhanh, vung: 'E2E', ten });
+  await query(`INSERT INTO kiot_vung_ban (tenant_id, chi_nhanh, vung, ten) VALUES (9001, 'CNS', 'E2E', 'Shop S'), (9001, 'CNH', 'E2E', 'Shop H'), (9001, 'CNT', 'E2E', 'Shop T')`);
   await page.route('**/kiot/ton-kho/cung-vung*', (r) => r.abort(), { times: 1 });
   await nut.click();
   await expect(hop).toContainText('Không tải được tồn cửa hàng khác');
