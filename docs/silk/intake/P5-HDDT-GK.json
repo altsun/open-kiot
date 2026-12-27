@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-HDDT-GK",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "dac07afa3961aa594b9ff2e762125b208713ab74",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hoá đơn điện tử pdf email",
+      "status": "OK",
+      "ids": [
+        "retail.e-invoice",
+        "retail.sale-receipt",
+        "retail.unsent-invoice-reminder",
+        "retail.sale-source"
+      ],
+      "result_digest": "sha256:f1805bbf84520138b75ce43b9c5a2479d738f0cf920cbd51b05d1bd278ced7fe",
+      "at": "2026-12-27T13:45:44.446Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hoá đơn điện tử pdf email",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:45:44.446Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hoá đơn điện tử pdf email",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:45:44.446Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

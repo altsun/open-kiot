@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 05:31 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — nhãn trạng thái, câu lỗi dễ hiểu, địa chỉ màn Gửi thuế.
 import { describe, expect, it } from 'vitest';
-import { adjustmentAction, buyerFault, friendlyKey, stateKey } from '../src/model/einvoice/api';
+import { adjustmentAction, ageKey, buyerFault, friendlyKey, stateKey, youngSkus, type EinvoiceLine } from '../src/model/einvoice/api';
 import { adjustmentHash, adjustmentOf, einvoiceHash, einvoiceOf, isEinvoicesHash } from '../src/model/route';
 import { saleT } from '../src/i18n/sale';
 
@@ -26,5 +26,10 @@ describe('P5-HDDT-MAN mô hình', () => {
   it('địa chỉ mở thẳng hoá đơn của một đơn; tải lại trang vẫn đúng', () => {
     const id = 'kiot.sale:01ABC', h = einvoiceHash(id);
     expect([isEinvoicesHash(h), einvoiceOf(h), einvoiceOf('#/gui-thue'), isEinvoicesHash('#/gui-thue-khac')]).toEqual([true, id, null, false]);
+  });
+  it('hàng dưới 24 tháng: chỉ hỏi lại khi Kiot gửi; cột nhóm tuổi theo đơn, hoá đơn điều chỉnh là dấu gạch', () => {
+    const vi = saleT('vi'), dong = (sku: string, under24: boolean) => ({ sku, under24 }) as EinvoiceLine, lines = [dong('A', true), dong('B', false), dong('A', true)];
+    expect([youngSkus({ issuer: 'kiot', lines }), youngSkus({ issuer: 'accounting', lines })]).toEqual([['A'], []]);
+    expect([true, false, null].map((x) => vi(ageKey(x)))).toEqual(['Có SP dưới 24 tháng', 'Chỉ SP trên 24 tháng', '-']);
   });
 });

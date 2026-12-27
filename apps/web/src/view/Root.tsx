@@ -6,8 +6,12 @@ import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
 import { isAdminHash, isCustomersHash, isEinvoicesHash, isFundHash, isHomeHash, isLookupHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
+import { isQrSetupHash } from '../model/qr-config/api';
 import { SalePage } from './sale/SalePage';
 import { isStockHash } from '../model/stock/route';
+import { isReportHash } from '../model/report/route';
+import { isOverviewHash } from '../model/report/overview';
+import { isTrainingHash } from '../model/training';
 import { isSettingsHash } from '../model/settings/doc-code';
 import { NotFound, ScreenGuard } from './shell/ScreenGuard';
 import { TabPane } from './shell/TabPane';
@@ -28,6 +32,10 @@ const ShiftPage = lazy(() => import('./shift/ShiftPage').then((m) => ({ default:
 const StockPage = lazy(() => import('./stock/StockPage').then((m) => ({ default: m.StockPage })));
 const StockTransferPage = lazy(() => import('./stock/StockTransferPage').then((m) => ({ default: m.StockTransferPage })));
 const SettingsPage = lazy(() => import('./settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const QrConfigPage = lazy(() => import('./qr-config/QrConfigPage').then((m) => ({ default: m.QrConfigPage })));
+const OverviewPage = lazy(() => import('./report/OverviewPage').then((m) => ({ default: m.OverviewPage })));
+const ReportsPage = lazy(() => import('./report/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const TrainingPage = lazy(() => import('./training/TrainingPage').then((m) => ({ default: m.TrainingPage })));
 
 export interface ScreenProps { call: KeyedCall; identity?: Identity; hash: string; onSignedOut?: () => void }
 /** Mỗi màn quầy một dòng; thêm màn thì thêm dòng ở đây, ở route.ts và ở MENU của CounterFrame. */
@@ -40,8 +48,12 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isFundHash, FundPage],
   [isTransferHash, TransferPage],
   [isStockHash, StockPage],
+  [isReportHash, ReportsPage],
+  [isOverviewHash, OverviewPage],
+  [isTrainingHash, TrainingPage],
   [isStockMoveHash, StockTransferPage],
   [isShiftHash, ShiftPage],
+  [isQrSetupHash, QrConfigPage],
   [isEinvoicesHash, EinvoicesPage],
   [isSettingsHash, SettingsPage],
 ];

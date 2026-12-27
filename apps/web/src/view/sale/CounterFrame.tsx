@@ -13,9 +13,13 @@ import { PageTabsContext, useTabShown } from '../../controller/shell/usePageTabs
 import { tabKey } from '../../model/page-tabs';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, LOOKUP_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
+import { TRAINING_HASH } from '../../model/training';
+import { OVERVIEW_HASH } from '../../model/report/overview';
+import { REPORT_HASH } from '../../model/report/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { SETTINGS_HASH } from '../../model/settings/doc-code';
 import { themeAt, themeCss } from '../../model/settings/theme';
+import { QR_SETUP_HASH } from '../../model/qr-config/api';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import { AccountCard, type ShiftButton } from '../shell/AccountCard';
@@ -37,8 +41,12 @@ const MENU = [
   ['transfer', TRANSFER_HASH, 'transfer'],
   ['stock', STOCK_HASH, 'stock_screen'],
   ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
+  ['overview', OVERVIEW_HASH, 'tq_title'],
+  ['reports', REPORT_HASH, 'rp_title'],
   ['einvoices', EINVOICES_HASH, 'einvoices'],
   ['settings', SETTINGS_HASH, 'settings'],
+  ['qr-config', QR_SETUP_HASH, 'qc_title'],
+  ['training', TRAINING_HASH, 'dao_title'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; /** Nút Mở ca / Chốt ca (chỉ màn bán). */ shift?: ShiftButton; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
