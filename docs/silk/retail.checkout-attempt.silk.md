@@ -9,7 +9,7 @@ language: vi
 repo: hoanganh8389/open-kiot
 commit: a637d5894924c3cdb85f62e88ff32a8c0ff7e779
 updated: 2026-12-27
-origin: native
+origin: retrospective
 spec: proposed
 implementation: partial
 verification: none
@@ -36,9 +36,29 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 | R04 | Hoá đơn đang chờ xác nhận bị khoá: không thêm, sửa, đổi hình thức, đóng; thu ngân mở hoá đơn khác để bán tiếp | `apps/web/src/model/sale/cart.ts#isLocked` |
 | R05 | Quá hạn máy chủ giữ khoá thì cùng khoá sẽ tạo đơn mới, nên màn bán không gửi lại nữa mà buộc tra đơn trước khi bỏ chờ | `apps/web/src/model/sale/attempt.ts#isExpired` |
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/web/test/sale-checkout.test.ts` | chốt khoá và nội dung lúc bấm; đếm lần gửi không đổi hai thứ đó |
+| R01 | negative | `apps/web/e2e/ban-hang.e2e.ts` | bấm đôi Xác nhận và Enter dồn dập: một lần gửi, một đơn |
+| R01 | detects | `apps/web/e2e/ban-hang.e2e.ts` | đứt mạng sau khi máy chủ đã ghi: tự gửi lại cùng khoá, một đơn; bán đơn sau là khoá mới |
+| R02 | positive | `apps/web/e2e/ban-hang.e2e.ts` | tải lại trang khi đang xác nhận: Gửi lại dùng đúng khoá và nội dung cũ, vẫn một đơn |
+| R02 | negative | `apps/web/test/sale-cart.test.ts` | mở lại sau 8 giờ: bỏ giỏ cũ nhưng giữ hoá đơn chưa rõ kết quả |
+| R03 | positive | `apps/web/test/sale-checkout.test.ts` | máy chủ từ chối dứt khoát ở lần đầu ⇒ mở giỏ |
+| R03 | negative | `apps/web/test/sale-checkout.test.ts` | gửi lại mà bị chặn TRƯỚC lớp chống trùng (vé, quyền, khuôn) thì lần trước vẫn có thể đã tạo đơn ⇒ giữ khoá |
+| R04 | negative | `apps/web/test/sale-cart.test.ts` | hoá đơn chờ máy chủ xác nhận: không thêm, sửa, đổi hình thức, đóng |
+| R05 | negative | `apps/web/test/sale-checkout.test.ts` | quá hạn giữ khoá của máy chủ ⇒ không gửi lại |
+
 ## Nguồn
 
 - `apps/web/src/model/sale/attempt.ts`
 - `apps/web/src/controller/sale/useCheckout.ts`
 - `apps/web/src/model/http.ts`
 - `apps/web/src/model/sale/cart.ts`
+
+## Phạm vi và chỗ dùng lại
+
+- Phía máy chủ (cùng khoá thì không nhân đôi đơn) là luật của lõi, không lập lại ở đây: `hoanganh8389/open-silk@e9e180991:docs/silk/trust.idempotency.silk.md` 0.1.0 (declared: phạm vi đã kiểm của sợi đó là Event Engine, chưa phủ action HTTP).
+- Bài học lõi đã dùng: L-27 (một lần bấm = một khoá), L-29 (gửi lại sau mất mạng phải giữ khoá cũ; lõi còn mở, màn bán tự đưa khoá vào).
+- Hồi cứu từ OpenPOS: giữ khoá và nguyên đơn trong giỏ, chờ bấm Gửi lại, khoá giỏ (`hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586:react/src/features/cart/cartLogic.ts`, `hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586:react/src/features/checkout/useCheckout.ts`). Phần chưa rõ khi gửi lại bị chặn trước lớp chống trùng (R03) và hạn giữ khoá (R05) là của Kiot.
