@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-KM1",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "08645ec7bcb43a4c80a9ffed224554b8e1f8a7af",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "khuyến mại máy chủ tính: giá cố định, giảm %, mua X tặng Y, quà theo tổng đơn, combo, voucher",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:27:40.308Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "khuyến mại máy chủ tính: giá cố định, giảm %, mua X tặng Y, quà theo tổng đơn, combo, voucher",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:27:40.308Z"
+    },
+    {
+      "op": "library.search",
+      "query": "khuyến mại máy chủ tính: giá cố định, giảm %, mua X tặng Y, quà theo tổng đơn, combo, voucher",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:27:40.308Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.promotion"
+    ]
+  }
+}
