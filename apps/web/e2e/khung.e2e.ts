@@ -15,7 +15,7 @@ const MAN = [
   ['Quản lý quỹ', '#/quy', null], ['Phiếu chuyển tiền', '#/chuyen-tien', null], ['Kho', '#/kho', null], ['Phiếu chuyển kho', '#/chuyen-kho', null], ['Gửi thuế', '#/gui-thue', null],
 ] as const;
 const dangO = async (p: Page, ten: string, dau: (typeof MAN)[number][2]) => {
-  await expect(p.locator('nav a[aria-current="page"]')).toHaveText(ten);
+  await expect(p.locator('.ks-top nav a[aria-current="page"]')).toHaveText(ten);
   if (dau) await expect(dau(p).first()).toBeVisible();
   await expect(p.locator('.kiot-crash')).toHaveCount(0);
 };
