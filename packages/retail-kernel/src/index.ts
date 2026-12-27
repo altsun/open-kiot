@@ -20,5 +20,5 @@ export type { CashCountLine, ShiftSale, ShiftNumbers, MethodAmount } from './shi
 export { computeReturn, returnableLines, refundFor, splitRefund, daysSince, returnDeadline, requiredGiftReturns, ReturnRuleError } from './returns.js';
 export type { SoldLine, ReturnedSoFar, ReturnableLine, ReturnRequestLine, ReturnLineResult, ReturnResult, ReturnInput } from './returns.js';
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
-export { FUND_ENTRY_TYPES, CASH_STEP, DEFAULT_ALERT_AMOUNT, DEFAULT_ALERT_DAYS, FundRuleError, isFundEntryType, checkFundEntry, fundRange, cashBook, fundStatus } from './quy.js';
+export { FUND_ENTRY_TYPES, CASH_STEP, DEFAULT_ALERT_AMOUNT, DEFAULT_ALERT_DAYS, FundRuleError, isFundEntryType, checkFundEntry, fundRange, cashBook, fundStatus, TRANSFER_SHIFTS, DEFAULT_REASON, DEFAULT_RECV_REASON, transferShift, defaultTransferNote, checkCashTransfer } from './quy.js';
 export type { FundDirection, FundEntryType, ManualEntry, CashBookInput, CashBookRow, FundStatus, FundStatusCode } from './quy.js';

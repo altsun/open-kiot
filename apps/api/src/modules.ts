@@ -34,6 +34,8 @@ import { returnCreateAction, returnListAction, returnPrepareAction } from './act
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
 import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
+import { chuyenTienFormAction, chuyenTienLapAction, chuyenTienListAction, chuyenTienSuaAction } from './quy/chuyen-tien.js';
+import { chuyenTienXacNhanAction, danhMucAction } from './quy/chuyen-tien-ke-toan.js';
 
 export const MODULES_DIR = process.env.KIOT_MODULES_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../modules');
 const manifest = JSON.parse(readFileSync(path.join(MODULES_DIR, 'bizcity.module.json'), 'utf8')) as ModuleManifestLike & { version: string };
@@ -57,6 +59,7 @@ export const KiotModule = {
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, // ca
       returnPrepareAction, returnCreateAction, returnListAction, // trả hàng
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
+      chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),

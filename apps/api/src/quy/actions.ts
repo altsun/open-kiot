@@ -7,6 +7,7 @@
 //   Quyền theo open-pos: xem, ghi, xoá, cài đặt cùng một cổng người dùng POS ⇒ thu ngân có kiot:quy-xem + kiot:quy-ghi.
 // [2026-12-27 11:17 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — đủ hình get_state (cash-fund-service.php:925): tồn đầu kỳ, khoản trước kỳ (50 mới nhất), cờ trước ngày mở sổ,
 //   danh mục loại; xoá không bắt buộc lý do (delete_entry:371); khoảng ngược / quá hôm nay tự kéo; mốc nhắc 0 bỏ qua, quá 60 ngày lấy 60 (save_settings:274).
+// [2026-12-27 11:38 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-TIEN — tiền mặt rời két theo phiếu chuyển tiền vào cột nộp, danh sách phiếu trong kỳ, lần nộp gần nhất (get_state:958, last_deposit_date:849).
 import { z } from 'zod';
 import { sql } from 'kysely';
 import { ulidFrom } from '@bizcity/contracts';
@@ -15,12 +16,13 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { cashBook, checkFundEntry, fundRange, fundStatus, FundRuleError, FUND_ENTRY_TYPES, fromScaled, SCALE, toScaled, type FundEntryType } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { asManual, cashDaily, fundBranch, fundLedger, loadKhoan, openSo, today } from './nap.js';
+import { cashIn, cashOut } from './chuyen-tien-nap.js';
 
-const CN = z.string().regex(/^([A-Z0-9_.-]{1,20})?$/).optional().describe('Chi nhánh của sổ; bỏ trống khi cửa hàng chỉ có một chi nhánh');
+export const CN = z.string().regex(/^([A-Z0-9_.-]{1,20})?$/).optional().describe('Chi nhánh của sổ; bỏ trống khi cửa hàng chỉ có một chi nhánh');
 const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
-const branchOf = async (ctx: { data: { tx: unknown }; tenant: { id: string } }, input: { chi_nhanh?: string }) =>
+export const branchOf = async (ctx: { data: { tx: unknown }; tenant: { id: string } }, input: { chi_nhanh?: string }) =>
   (await fundBranch(ctx.data.tx as Tx, ctx.tenant.id, input.chi_nhanh)) || null;
-const rule = <R>(f: () => R): R => { try { return f(); } catch (e) { if (e instanceof FundRuleError) throw Errors.validation(e.message, { code: e.code }); throw e; } };
+export const rule = <R>(f: () => R): R => { try { return f(); } catch (e) { if (e instanceof FundRuleError) throw Errors.validation(e.message, { code: e.code }); throw e; } };
 const sum = (xs: string[]) => fromScaled(xs.reduce((a, x) => a + toScaled(x, SCALE.money), 0n), SCALE.money);
 
 const row = z.object({ date: z.string(), opening: z.string(), cash_sale: z.string(), manual_in: z.string(), cash_refund: z.string(), deposit: z.string(), manual_out: z.string(), closing: z.string() });
@@ -36,7 +38,8 @@ export const quySoAction = defineAction({
     status: z.object({ code: z.string(), label: z.string(), note: z.string(), tone: z.string(), days: z.number().optional() }), settings,
     entry_types: z.array(z.object({ key: z.string(), label: z.string(), direction: z.string(), hint: z.string() })),
     summary: z.object({ cash_sale_today: z.string(), cash_sale: z.string(), cash_refund: z.string(), deposit: z.string(), manual_in: z.string(), manual_out: z.string(), company_float: z.string() }),
-    rows: z.array(row), entries: z.array(entry), entries_before: z.array(entry) }),
+    rows: z.array(row), entries: z.array(entry), entries_before: z.array(entry),
+    vouchers: z.array(z.object({ transfer_ref: z.string(), code: z.string(), amount: z.string(), date: z.string(), confirmed: z.boolean(), note: z.string() })) }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/quy' }, mcp: true, ai: 'read' },
   branchOf,
   async handler(ctx, input) {
@@ -45,7 +48,10 @@ export const quySoAction = defineAction({
     const { from, to } = rule(() => fundRange(input.from, input.to, now));
     const so = await openSo(tx, t, cn, ctx.actor.id);
     const khoan = (await loadKhoan(tx, t, cn)).map((k) => ({ ...k, type_label: FUND_ENTRY_TYPES[k.entry_type as FundEntryType].label }));
-    const data = { openDate: so.open_date, manual: asManual(khoan), ...(await cashDaily(tx, t, cn, so.open_date)), vouchers: {} };
+    const phieu = await cashOut(tx, t, cn, from < so.open_date ? from : so.open_date), autoOut = phieu.filter((p) => p.transfer_date >= so.open_date);
+    const vouchers: Record<string, string> = {};
+    for (const p of autoOut) vouchers[p.transfer_date] = sum([vouchers[p.transfer_date] ?? '0', p.amount]);
+    const data = { openDate: so.open_date, manual: asManual(khoan), ...(await cashDaily(tx, t, cn, so.open_date)), vouchers, received: await cashIn(tx, t, cn, so.open_date) };
     const range = rule(() => cashBook({ ...data, from, to }));
     const balance = cashBook({ ...data, from: now, to: now }).closing;
     const inRange = khoan.filter((k) => k.entry_date >= from && k.entry_date <= to);
@@ -53,12 +59,14 @@ export const quySoAction = defineAction({
     return {
       chi_nhanh: cn, from, to, today: now, open_date: so.open_date, balance, opening_balance: range.opening, before_open: from < so.open_date,
       status: fundStatus({ balance, alertAmount: so.alert_amount, alertDays: so.alert_days, today: now,
-        lastDeposit: khoan.filter((k) => k.entry_type === 'bank_deposit').at(-1)?.entry_date ?? null }),
+        lastDeposit: [khoan.filter((k) => k.entry_type === 'bank_deposit').at(-1)?.entry_date, autoOut[0]?.transfer_date].filter((d) => d !== undefined).sort().at(-1) ?? null }),
       settings: so,
       entry_types: Object.entries(FUND_ENTRY_TYPES).map(([key, v]) => ({ key, ...v })),
       summary: { cash_sale_today: data.sales[now] ?? '0', cash_sale: col('cash_sale'), cash_refund: col('cash_refund'), deposit: col('deposit'), manual_in: col('manual_in'),
         manual_out: col('manual_out'), company_float: sum(inRange.filter((k) => k.entry_type === 'company_float').map((k) => k.amount)) },
       rows: range.rows, entries: inRange.reverse(), entries_before: khoan.filter((k) => k.entry_date < from).reverse().slice(0, 50),
+      vouchers: phieu.filter((p) => p.transfer_date >= from && p.transfer_date <= to)
+        .map((p) => ({ transfer_ref: p.transfer_ref, code: p.transfer_no, amount: p.amount, date: p.transfer_date, confirmed: !!p.confirmed_at, note: p.description })),
     };
   },
 });

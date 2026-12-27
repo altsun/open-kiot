@@ -113,6 +113,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:quy-ke-toan",
+      "label": "Nhận danh mục chuyển tiền và xác nhận nhận tiền từ Open Kế toán (khoá máy liên thông)",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:quy-xem",
       "label": "Xem sổ quỹ két",
       "risk": "low",

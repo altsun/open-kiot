@@ -21,6 +21,8 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4): như open-pos, người dùng POS (thu ngân) xem, ghi, xoá khoản tay, cài đặt sổ
   { key: 'kiot:quy-xem', label: 'Xem sổ quỹ két', risk: 'low' },
   { key: 'kiot:quy-ghi', label: 'Ghi / xoá khoản tay, cài đặt sổ quỹ két', risk: 'low' },
+  // [2026-12-27 11:38 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-TIEN — danh mục và xác nhận đã nhận tiền do Kế toán gửi; chỉ khoá máy, không vai nào của cửa hàng có
+  { key: 'kiot:quy-ke-toan', label: 'Nhận danh mục chuyển tiền và xác nhận nhận tiền từ Open Kế toán (khoá máy liên thông)', risk: 'low' },
   { key: 'kiot:ca-mo', label: 'Mở ca, khai tiền đầu ca', risk: 'low' },
   { key: 'kiot:ca-khoa', label: 'Đóng ca, đếm tiền', risk: 'low' },
   { key: 'kiot:danh-muc-sua', label: 'Sửa danh mục hàng, bảng giá của cửa hàng', risk: 'high' },
