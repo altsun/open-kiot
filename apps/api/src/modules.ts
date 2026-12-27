@@ -67,6 +67,7 @@ import { chuyenKhoBoNhanAction, chuyenKhoHuyAction, chuyenKhoLapAction, chuyenKh
 import { chuyenKhoListAction, chuyenKhoXemAction } from './chuyen-kho/hinh.js';
 import { chuyenKhoBaoCaoAction } from './chuyen-kho/bao-cao.js';
 import { baoCaoTonAction, phatSinhAction, soKhoAction, theKhoAction } from './ton-kho/bao-cao.js';
+import { baoCaoDanhMucAction, baoCaoDongAction, baoCaoNgayAction, baoCaoPhieuAction, baoCaoThuAction } from './bao-cao/ban-hang.js';
 import { chungTuAction, timMaAction } from './ton-kho/chung-tu.js';
 import { dinhMucBanNgayAction, dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucListAction, dinhMucXemAction } from './dinh-muc/doc.js';
 import { dinhMucDuyetAction, dinhMucGanMaAction, dinhMucHuyAction, dinhMucLapAction, dinhMucSuaAction } from './dinh-muc/actions.js';
@@ -126,6 +127,7 @@ export const KiotModule = {
       deNghiDanhMucAction, deNghiHangAction, deNghiListAction, deNghiXemAction, deNghiLapAction, deNghiSuaAction, deNghiHuyAction, deNghiDuyetAction, deNghiTuChoiAction, // đề nghị điều chuyển
       xuatDcBoiCanhAction, xuatDcHangAction, xuatDcListAction, xuatDcXemAction, xuatDcLapAction, xuatDcHuyAction, // phiếu xuất điều chỉnh
       keXemAction, keLuuAction, keNguonAction, keLayAction, // cấu hình kệ kiểm kho
+      baoCaoDongAction, baoCaoPhieuAction, baoCaoThuAction, baoCaoDanhMucAction, baoCaoNgayAction, // báo cáo bán hàng
       tonLoAction, sapHetHanAction, // lô và hạn dùng
       einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử

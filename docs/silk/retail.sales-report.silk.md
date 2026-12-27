@@ -1,0 +1,85 @@
+---
+silk: bizcity_silk_thread@1
+id: retail.sales-report
+title: Báo cáo bán hàng của chi nhánh
+intent: Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên số khớp nhau: hàng trả trừ lại đúng dấu, đơn chưa thu tiền và đơn đã huỷ không lọt vào, người xem chỉ thấy chi nhánh của mình và không thấy giá vốn.
+keywords: [bao-cao-ban-hang, doanh-thu, thu-tien, danh-muc, doanh-so-theo-ngay, sales-report]
+version: 0.1.0
+language: vi
+repo: hoanganh8389/open-kiot
+commit: 34e8c47cf761077e2624bec92a1deccf5622bec4
+updated: 2026-12-27
+origin: retrospective
+spec: proposed
+implementation: partial
+verification: none
+acceptance: not-recorded
+sharing: repo
+related: [retail.stock-report, retail.counter-scope]
+contributors: [gh:Thuy2k, gh:H-Joyy]
+---
+
+<!-- sinh bằng silk.mjs new (việc L4-BCB-1); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+# Silk — Báo cáo bán hàng của chi nhánh
+
+## Ý định
+
+Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên số khớp nhau: hàng trả trừ lại đúng dấu, đơn chưa thu tiền và đơn đã huỷ không lọt vào, người xem chỉ thấy chi nhánh của mình và không thấy giá vốn.
+
+## Quy tắc hiện hành
+
+| ID | Quy tắc | Nguồn |
+|---|---|---|
+| R01 | Đơn còn chờ tiền và đơn đã huỷ không nằm trong báo cáo nào; ngày của báo cáo là ngày kinh doanh của phiếu | `apps/api/src/bao-cao/nap.ts` |
+| R02 | Phiếu trả là dòng riêng ở ngày trả: số lượng và thành tiền ghi số dương, doanh thu ghi số âm; tổng doanh thu là bán trừ trả | `apps/api/src/bao-cao/nap.ts#dong` |
+| R03 | Tổng ở chân báo cáo tính trên cả khoảng lọc, không phụ thuộc trang đang xem | `apps/api/src/bao-cao/nap.ts#dongBan` · `apps/api/src/bao-cao/ban-hang.ts` |
+| R04 | Khoảng ngày thiếu, ngược hoặc quá 92 ngày tính cả hai đầu thì bị từ chối trước khi đọc sổ | `packages/retail-kernel/src/bao-cao-ban.ts#reportRangeProblem` |
+| R05 | Người bị giới hạn chi nhánh chỉ xem chi nhánh của mình, làm một chi nhánh thì khỏi chọn; không báo cáo nào trả giá vốn | `apps/api/src/bao-cao/ban-hang.ts` |
+| R06 | Còn nợ của phiếu là nợ lúc bán trừ phần khách đã trả sau; phiếu trả không còn nợ | `apps/api/src/bao-cao/nap.ts#phieu` |
+| R07 | Báo cáo thu tiền gồm tiền thu lúc bán và phiếu thu nợ theo ngày thu; đối trừ đổi hàng và phần ghi nợ không phải tiền thu; tổng từng hình thức không đổi khi đang lọc một hình thức | `apps/api/src/bao-cao/thu-tien.ts#khoanThu` |
+| R08 | Chọn nhóm hàng cha gồm mọi nhóm con cháu; không chọn nhóm nào là mọi hàng, kể cả hàng chưa phân nhóm | `packages/retail-kernel/src/bao-cao-ban.ts#expandGroups` · `packages/retail-kernel/src/bao-cao-ban.ts#groupPath` |
+| R09 | Doanh số theo ngày có đủ mọi ngày trong khoảng; tỉ trọng tính trên doanh thu cả khoảng, doanh thu 0 thì tỉ trọng 0 | `packages/retail-kernel/src/bao-cao-ban.ts#dailyRows` |
+
+## Ghi công
+
+- gh:Thuy2k, gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075
+
+## Lịch sử
+
+- 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | negative | `apps/api/test/bao-cao-ban.test.ts` | một dòng một mặt hàng: bán, trả, tất cả; dòng trả ghi số dương nhưng doanh thu âm; đơn huỷ, đơn chờ tiền và đơn chi nhánh khác không có; tổng tính trên cả khoảng lọc |
+| R01 | positive | `apps/api/test/bao-cao-ban.test.ts` | theo danh mục và theo ngày: số lượng quy về ĐVT nhỏ nhất, đã trừ hàng trả; chọn nhóm cha gồm nhóm con; ngày không bán vẫn có dòng |
+| R02 | positive | `apps/api/test/bao-cao-ban.test.ts` | một dòng một mặt hàng: bán, trả, tất cả; dòng trả ghi số dương nhưng doanh thu âm; đơn huỷ, đơn chờ tiền và đơn chi nhánh khác không có; tổng tính trên cả khoảng lọc |
+| R03 | positive | `apps/api/test/bao-cao-ban.test.ts` | tìm theo phiếu, mã, tên, khách trên cả khoảng; ký tự đại diện là chữ thường; chia trang nối tiếp, tổng không đổi theo trang |
+| R04 | positive | `packages/retail-kernel/test/bao-cao-ban.test.ts` | 92 ngày tính cả hai đầu thì được, 93 ngày thì báo kèm số ngày; thiếu ngày, ngày không có thật, đến trước từ đều chặn |
+| R04 | negative | `apps/api/test/bao-cao-ban.test.ts` | bỏ trống ngày là hôm nay; khoảng sai chặn: thiếu, ngược, quá 92 ngày |
+| R05 | negative | `apps/api/test/bao-cao-ban.test.ts` | chỉ xem chi nhánh mình: chi nhánh khác 403, quản lý phải chọn chi nhánh, thiếu quyền 403, cửa hàng khác không thấy gì |
+| R06 | positive | `apps/api/test/bao-cao-ban.test.ts` | một dòng một phiếu: còn nợ đã trừ phần khách trả sau; phiếu trả ghi tổng âm, không còn nợ; đơn có quà tặng tay được đánh dấu |
+| R07 | positive | `apps/api/test/bao-cao-ban.test.ts` | thu tiền: mỗi hình thức một dòng, phiếu thu nợ vào ngày thu, phần ghi nợ không phải tiền thu; lọc hình thức vẫn thấy tổng mọi hình thức |
+| R07 | negative | `apps/api/test/bao-cao-ban.test.ts` | đổi hàng: phần đối trừ là đã trả nhưng không phải tiền thu; dòng đi bill Z mang số bill Z; sửa hình thức thu thì báo cáo theo hình thức mới |
+| R08 | positive | `packages/retail-kernel/test/bao-cao-ban.test.ts` | chọn cha lấy cả con cháu; cây xếp cha rồi con, cùng cấp theo tên có số, cha đã mất thì con lên gốc |
+| R08 | negative | `packages/retail-kernel/test/bao-cao-ban.test.ts` | đường nhóm từ gốc xuống; mã lạ hiện chính mã; chưa phân nhóm là chuỗi rỗng; cha trỏ vòng không treo |
+| R09 | positive | `packages/retail-kernel/test/bao-cao-ban.test.ts` | đủ mọi ngày kể cả ngày không bán; tỉ trọng trên doanh thu cả khoảng, làm tròn 2 số lẻ |
+| R09 | negative | `packages/retail-kernel/test/bao-cao-ban.test.ts` | trả hàng bằng bán thì tỉ trọng 0, không chia cho 0; ngày âm giữ dấu |
+
+## Nguồn
+
+- `packages/retail-kernel/src/bao-cao-ban.ts`
+- `apps/api/src/bao-cao/nap.ts`
+- `apps/api/src/bao-cao/thu-tien.ts`
+- `apps/api/src/bao-cao/ban-hang.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/reports/salesFacts.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/sales-report.ts`
+
+## Khác hệ cũ
+
+- OpenPOS trừ nợ trên phiếu theo số liệu lúc bán ở màn React và theo số còn lại ở màn PHP; Kiot theo màn PHP: Còn nợ đã trừ phần khách trả sau.
+- Báo cáo thu tiền của màn React chỉ có tiền thu lúc bán; Kiot thêm phiếu thu nợ vào ngày thu.
+- Đơn chờ tiền chuyển khoản chưa về không tính vào báo cáo.
+- Doanh số theo ngày hỏi thẳng một khoảng ngày thay vì từng tháng.
+- Chưa có cột Ngân hàng ở báo cáo thu tiền: Kiot chưa gắn tài khoản ngân hàng cho hình thức thu. Chưa có giá vốn.
