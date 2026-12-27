@@ -4,10 +4,10 @@ id: retail.counter-item
 title: Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 intent: Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầu, thấy đúng đơn vị và giá bán được, và dòng hàng tự biết có lên hoá đơn hay không.
 keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8b398bc893e0501d6e4abc8dea8ebb6ece4e47ac
+commit: a2327313cc8186ed655a9b636ddb80b01549eaf0
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -22,6 +22,8 @@ contributors: [gh:Thuy2k]
 <!-- sinh bằng silk.mjs new (việc L4-DANH-MUC); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-28 02:19 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — đọc lại và ghim d7ba282d3: thêm R06, R07; nap.ts và doc.ts không đổi luật, chỉ thêm cờ bán số lẻ vào ĐVT trả ra -->
+
+<!-- [2026-12-28 02:31 AM Johnny Chu - Chu Hoàng Anh] L1-DONG-GIO — đọc lại và ghim a2327313c: thêm R08 ở màn bán; luật máy chủ không đổi -->
 
 # Silk — Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 
@@ -42,6 +44,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R07 | Đơn vị nhận ra bằng tên, không bằng tỉ lệ: hai đơn vị cùng tỉ lệ giữ giá riêng, tên lạ thì từ chối | `apps/api/src/ban-hang/nap.ts#loadItemHeads` |
 | R10 | Số lượng chỉ được lẻ, tối đa 3 chữ số, khi cửa hàng bật bán số lẻ (mặc định tắt) và đúng ĐVT đó được đánh dấu; còn lại chỉ số nguyên. Chỉ xét lúc báo giá và lập đơn mới: đơn đã lập vẫn trả, đổi, thu nợ được, gửi lại cùng khoá ra kết quả cũ | `apps/api/src/ban-hang/so-le.ts#assertQtyDecimals` · `db/migrations/0310_kiot_dvt_so_le.sql` |
 | R11 | Đổi ĐVT giữ số lượng đã gõ; đang lẻ mà ĐVT mới chỉ bán số nguyên thì làm tròn xuống, tối thiểu 1, và báo. Dòng đang lẻ vượt tồn thì kẹp xuống tới 3 chữ số lẻ, không hạ ĐVT | `packages/retail-kernel/src/so-le.ts#qtyForUnit` · `apps/web/src/model/sale/verify.ts#verifyCart` |
+| R12 | Hàng trong giỏ mất thuế suất hoặc mất giá thì ghi ngay ở dòng đó (chưa khai, 0 · chưa khai giá), nêu có bao nhiêu mã chưa khai thuế, và không thanh toán được | `apps/web/src/controller/sale/useUntaxed.ts#useUntaxed` · `apps/web/src/view/sale/LinesTable.tsx#LinesTable` |
 
 ## Ghi công
 
@@ -52,6 +55,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 - 2026-12-27: 0.2.0, thêm R06, R07 (L4-DVT) từ hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/units.ts.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.3.0 thêm R10, R11 (L1-SO-LE) từ hoanganh8389/open-pos@104b3075.
+- 2026-12-28: 0.4.0 thêm R12 (L1-DONG-GIO) từ hoanganh8389/open-pos@104b3075.
 
 ## Kiểm chứng
 
@@ -74,6 +78,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R11 | positive | `packages/retail-kernel/test/so-le.test.ts` | sang ĐVT không bán số lẻ thì bỏ phần lẻ, tối thiểu 1; được bán số lẻ hoặc đang nguyên thì giữ |
 | R11 | positive | `apps/web/test/verify.test.ts` | kẹp theo tồn tới 3 chữ số lẻ, không hạ ĐVT; dòng số nguyên vẫn hạ ĐVT như cũ |
 | R11 | positive | `apps/web/e2e/so-le.e2e.ts` | tồn không đủ thì kẹp số lẻ mà không hạ ĐVT; tắt công tắc lúc giỏ đang lẻ thì phải gõ lại số nguyên mới bán được |
+| R12 | detects | `apps/web/e2e/dong-gio.e2e.ts` | hai mã trong giỏ vừa mất thuế suất: đếm đúng hai mã, cột thuế ghi chưa khai ở đúng dòng; khai lại thì bán được; ĐVT mất giá thì ghi chưa khai giá |
 
 ## Nguồn
 
@@ -94,3 +99,4 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 - OpenPOS đổi dòng quy đổi có tỉ lệ nhỏ hơn 1 thành nghịch đảo và xét tỉ lệ khi không tên nào khớp; Kiot giữ đúng tỉ lệ của danh mục và chỉ nhận theo tên.
 - OpenPOS chọn đơn vị bán chính cả khi chưa có giá rồi chặn; Kiot chuyển sang đơn vị nhỏ nhất có giá.
 - Bán số lẻ: OpenPOS chỉ khoá ở ô gõ, dòng đang lẻ khi tắt công tắc vẫn đi tiếp; Kiot chặn cả ở máy chủ nên lúc kiểm giỏ bỏ phần lẻ và báo thu ngân. Ô được gõ số lẻ hiện số không ngăn hàng nghìn, vì chấm và phẩy đều đọc là dấu thập phân.
+- ĐVT chưa khai giá: OpenPOS bán giá 0 và ghi chú, Kế toán mới chặn; Kiot chặn ngay từ báo giá.

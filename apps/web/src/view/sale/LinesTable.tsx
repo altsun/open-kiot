@@ -4,12 +4,14 @@
 //   Đơn giá, thuế, chiết khấu, thành tiền là số máy chủ báo giá; chưa có báo giá của đúng giỏ này thì hiện mờ số cũ hoặc "…". Bỏ cột HSD, Ghi chú: chưa có nguồn số ở máy chủ.
 // [2026-12-28 01:26 AM Johnny Chu - Chu Hoàng Anh] L1-TON-GIO — bấm số tồn mở hộp Tồn cửa hàng cùng vùng (LegacyCartTable.tsx:165 của OpenPOS).
 // [2026-12-28 02:09 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — ĐVT bán số lẻ gõ tới 3 chữ số lẻ, bớt được khi còn hơn 1; đổi ĐVT làm số lượng đổi thì báo (LegacyCartTable.tsx:99-137 của OpenPOS).
+// [2026-12-28 02:23 AM Johnny Chu - Chu Hoàng Anh] L1-DONG-GIO — nêu rõ dòng chưa khai giá, chưa khai thuế (LegacyCartTable.tsx:155-180 của OpenPOS).
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { State } from '@bizcity/web-shell/ui-kit';
 import type { CartHandle } from '../../controller/sale/useCart';
 import type { Sale } from '../../controller/sale/useSale';
 import { canLess, decimalsOf, isLocked, qtyIn, removeLine, setQty, setUnit, stepQty, type CartLine } from '../../model/sale/cart';
+import { errorCode, errorLine } from '../../model/sale/attempt';
 import { goodsAndDiscount } from '../../model/sale/extras';
 import { validDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { plainQty, readMoney, readSaleQty, showMoney, showQty, sign, sumQty, type Fmt } from '../../model/sale/money';
@@ -29,6 +31,8 @@ export function LinesTable({ call, quay, s, bad, t, f }: Props) {
   const q = quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined;
   const byKey = new Map(q?.lines.map((l) => [l.line_key, l]));
   const locked = isLocked(tab), gifts = (s.promo.got?.gifts ?? []).filter((g) => sign(g.entitled) > 0 && !g.key.startsWith('cheapest:')); // quà lấy từ hàng trong giỏ đã đếm ở dòng của nó
+  /** ĐVT chưa có giá: biết từ lúc thêm hàng, hoặc máy chủ vừa từ chối báo giá đúng dòng này. */
+  const unpriced = (l: CartLine) => !l.gift && (l.units.find((u) => u.unit === l.unit)?.price_gross === null || (quote.status === 'error' && errorCode(quote.error) === 'PRICE_MISSING' && errorLine(quote.error) === l.key));
   const toUnit = (l: CartLine, unit: string) => {
     const n = qtyIn(l, unit);
     if (apply((c, env) => setUnit(c, l.key, unit, env))) setRounded(n === l.qty ? null : { key: l.key, unit, text: t('unit_rounded', { unit, from: showQty(l.qty, f), to: showQty(n, f) }) });
@@ -54,11 +58,11 @@ export function LinesTable({ call, quay, s, bad, t, f }: Props) {
                 <td>{l.units.length > 1
                   ? <select aria-label={t('unit_of', { name: l.name })} value={l.unit} disabled={locked} onChange={(e) => toUnit(l, e.target.value)}>{l.units.map((u) => <option key={u.unit}>{u.unit}</option>)}</select>
                   : l.unit}</td>
-                <td className="ks-num">{p ? showMoney(p.unit_price_gross, f) : '…'}</td>
+                <td className="ks-num">{p ? showMoney(p.unit_price_gross, f) : unpriced(l) ? <em className="ks-missing" title={t('line_no_price_hint')}>{t('line_no_price')}</em> : '…'}</td>
                 <td className="ks-num" data-out={stock.over || undefined} title={sign(stock.heldElsewhere) > 0 ? t('held_elsewhere', { qty: showQty(stock.heldElsewhere, f) }) : undefined}>
                   <StockElsewhere call={call} quay={quay} item={{ item_id: l.itemId, sku: l.sku, name: l.name, unit: baseUnit(l) }}>{showQty(stock.qty, f)}</StockElsewhere>{sign(stock.heldElsewhere) > 0 ? <small>(−{showQty(stock.heldElsewhere, f)})</small> : null}
                 </td>
-                <td className="ks-num">{p ? taxLabel(p.tax_code) : '…'}</td>
+                <td className="ks-num">{p ? taxLabel(p.tax_code) : s.untaxed.has(l.itemId) ? <em className="ks-missing" title={t('line_no_tax_hint')}>{t('line_no_tax')}</em> : '…'}</td>
                 {l.gift ? <><td /><td /></> : (['percent', 'amount'] as const).map((kind) => (
                   <td key={kind} className="ks-num"><Discount kind={kind} line={l} shown={kind === 'amount' ? (p && sign(p.discount_gross) > 0 ? showMoney(p.discount_gross, f) : '') : l.discount?.kind === 'percent' ? showQty(l.discount.value, f) : ''} s={s} locked={locked} t={t} f={f} /></td>
                 ))}

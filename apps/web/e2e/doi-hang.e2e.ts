@@ -89,6 +89,7 @@ test('hàng mới chưa đủ bù thì không thanh toán được; đủ đúng
 
   const other = await sell(post, 'DOITHAP');
   await swap(page, other.sale_no!, '1');
+  await expect(banner(page)).toContainText(`cho phiếu ${other.sale_no} · trừ 35.000`);
   await scan(page, HANG.khan.barcode);
   await banner(page).getByRole('button', { name: 'Bỏ phần hoàn' }).click();
   await expect(banner(page)).toHaveCount(0);
