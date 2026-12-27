@@ -13,8 +13,8 @@ export function TabPane({ tab, shown, children }: { tab: string; shown: boolean;
   const own = useMemo(() => ({ key: tab, turn, shown }), [tab, turn, shown]);
   return (
     <>
-      <Attach box={box} slot={slot} shown={shown} />
       <div ref={slot} />
+      <Attach box={box} slot={slot} shown={shown} />
       {createPortal(<OwnTabContext.Provider value={own}>{children}</OwnTabContext.Provider>, box)}
     </>
   );

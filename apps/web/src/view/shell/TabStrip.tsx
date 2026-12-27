@@ -21,7 +21,7 @@ export function TabStrip({ labelOf, t }: { labelOf: (key: string) => string; t: 
     return (
       <span key={x.key} className="ks-page" data-on={tabs.active === x.key || undefined} data-hot={hot || undefined} draggable={!x.pinned} onDragStart={() => setDrag(x.key)} onDragEnd={() => setDrag(null)} {...drop(x.key)}>
         <button type="button" role="tab" aria-selected={tabs.active === x.key} title={t(x.pinned ? 'tabs_fixed' : 'tabs_drag', { name: label })} onClick={() => tabs.open(x.key)}>
-          {label}{hot ? <em title={count} aria-label={count}>({badge.total})</em> : null}
+          {label}{hot ? <>{' '}<em title={count} aria-label={count}>({badge.total})</em></> : null}
         </button>
         {x.pinned ? null : <button type="button" aria-label={t('tabs_close', { name: label })} title={t('tabs_close', { name: label })} onClick={() => close(x.key)}>×</button>}
       </span>
