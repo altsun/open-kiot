@@ -19,7 +19,7 @@ beforeAll(async () => {
   HD = await import('../src/hoa-don/gui.js');
   Q = `HZ${k.RUN}`;
   await k.quay(A, Q, `KZ${k.RUN}`, 'CN1');
-  AO = await k.hang('ql', `AZ${k.RUN}`, `KZ${k.RUN}`, '100'); QUA = await k.hang('ql', `QZ${k.RUN}`, `KZ${k.RUN}`, '100'); // cả hai mã đều gửi thuế: chỉ dấu bill Z làm nên khác biệt
+  AO = await k.hang('ql', `AZ${k.RUN}`, `KZ${k.RUN}`, '100'); QUA = await k.hang('ql', `QZ${k.RUN}`, `KZ${k.RUN}`, '100'); // cả hai mã đều gửi thuế, quà vào bill Z do dấu của dòng
   await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/hoa-don', { issuer: 'kiot', reason: 'thử hoá đơn' }));
 });
 afterAll(() => k?.dong());
@@ -28,6 +28,8 @@ describe('L2-HOAN-Z trả hàng của bill Z', () => {
   it('trả riêng quà bill Z: không cần điều chỉnh, bấm gửi bị từ chối và không có tờ nào; trả cùng hàng chính thì chỉ điều chỉnh hàng chính', async () => {
     const s = await ban([{ line_key: '1', item_id: AO, qty: '2' }, Z('2', '3')], '200000');
     await k.ok(k.goi('ql', 'POST', `/kiot/hoa-don/don/${s.sale_id}/phat-hanh`, { buyer: { name: 'Chị Hoa' } })); await HD.issueDue(String(A));
+    const [goc] = await pgq('SELECT lines FROM kiot_einvoice WHERE tenant_id = $1 AND return_id IS NULL', [A]);
+    expect((goc!.lines as Row[]).map((l) => l.line_key)).toEqual(['1']); // hoá đơn gốc không có quà bill Z
     const quaZ = await tra(s, [{ line_key: '2', qty: '1' }]);
     expect(quaZ.total).toBe('0'); // kho nhận lại hàng, không có tiền hoàn
     expect([await xem(quaZ), await gui(quaZ), await soTo()]).toMatchObject([{ state: 'not_required', can_send: false, lines: [], original: { invoice_no: expect.stringMatching(/./) } }, [409, 'not_required'], 0]);
