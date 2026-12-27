@@ -7,7 +7,7 @@ keywords: [quay, counter, branch, chi-nhanh, scope]
 version: 0.3.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0
+commit: e3ecaae18889713a66f98754f4f39c63f184b4bb
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -19,6 +19,7 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc SR-K3); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+<!-- [2026-12-27 12:26 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại e3ecaae18: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
 
 # Silk — Quầy bán theo chi nhánh và người đứng quầy
 
@@ -52,6 +53,8 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 |---|---|---|---|
 | R05 | positive | `apps/api/test/ban-no.test.ts` | cửa hàng bật cho mọi nhân viên: thu ngân giảm được, vẫn phải ghi lý do |
 | R05 | negative | `apps/api/test/ban-no.test.ts` | giảm tay / quà tay: thu ngân 403; quản lý phải ghi lý do, lý do lưu ở dòng |
+| R05 | positive | `apps/web/e2e/khach-no.e2e.ts` | giảm tay: quản lý giảm theo % và theo tiền, bắt buộc lý do, CSDL lưu số giảm và lý do; thu ngân chỉ xem |
+| R05 | negative | `apps/web/test/sale-manual.test.ts` | thiếu lý do, quá 200 ký tự, % ngoài khoảng, giảm quá tiền dòng: không đổi giỏ |
 
 ## Nguồn
 

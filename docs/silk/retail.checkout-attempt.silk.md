@@ -7,7 +7,7 @@ keywords: [ý định trả tiền, chống bấm đôi, gửi lại cùng khoá
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e81d6802480551da24f2e8e918eff7e5aa15ff3b
+commit: e3ecaae18889713a66f98754f4f39c63f184b4bb
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -20,6 +20,8 @@ related: [retail.store-cutover]
 
 <!-- sinh bằng silk.mjs new (việc P3-2); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 <!-- [2026-12-27 12:02 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại e81d68024: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
+
+<!-- [2026-12-27 12:26 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH — đọc lại và ghim e3ecaae18: R01, R02 giữ nguyên, nội dung chốt thêm khách, ghi nợ, giảm tay; vẫn một khoá và một nội dung -->
 
 # Silk — Một ý định trả tiền ở màn bán
 
