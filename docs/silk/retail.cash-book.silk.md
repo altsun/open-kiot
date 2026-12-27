@@ -7,7 +7,7 @@ keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, phieu
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: cc663a2ff90793b63977f2eeaf306528302768ed
+commit: b61a57dfe142dbae5e07bb5f051211efe7c153d6
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -22,6 +22,8 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc L4-QUY); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 03:05 PM Johnny Chu - Chu Hoàng Anh] L1-QUY — đọc lại và ghim cc663a2ff: thêm test màn Quản lý quỹ cho R01, R04–R08, R13; mã máy chủ không đổi -->
+
+<!-- [2026-12-27 03:30 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-TIEN — đọc lại và ghim b61a57dfe: chỉ gắn ba ca E2E màn Phiếu chuyển tiền; mã máy chủ không đổi -->
 
 # Silk — Sổ quỹ két của cửa hàng
 
@@ -92,6 +94,9 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R07 | positive | `apps/web/e2e/quy.e2e.ts` | cài đặt mốc nhắc đổi tình trạng quỹ; màn tự làm mới mỗi phút; ghi mà mất trả lời rồi bấm lại vẫn một khoản |
 | R08 | detects | `apps/web/e2e/quy.e2e.ts` | cài đặt mốc nhắc đổi tình trạng quỹ; màn tự làm mới mỗi phút; ghi mà mất trả lời rồi bấm lại vẫn một khoản |
 | R13 | positive | `apps/web/e2e/quy.e2e.ts` | khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số |
+| R09 | positive | `apps/web/e2e/chuyen-tien.e2e.ts` | nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn |
+| R10 | negative | `apps/web/e2e/chuyen-tien.e2e.ts` | chưa nối Kế toán thì màn và form đều báo thiếu danh mục, không lập được phiếu |
+| R11 | positive | `apps/web/e2e/chuyen-tien.e2e.ts` | sửa trong ngày: giữ số phiếu, mất trả lời bấm lại vẫn một lần sửa; Kế toán xác nhận thì khoá, mở lại chỉ lập được phiếu mới |
 
 ## Nguồn
 
