@@ -95,6 +95,15 @@ describe('L2-QR-GD mã QR của đơn', () => {
     expect((await kiem(s)).sale.sale_status).toBe('confirmed');
     expect([goi, (await k.ok(ds())).rows.length, await thu(s)]).toEqual([2, 1, [{ m: 'QR', a: 100000, r: 'FT5' }]]);
   });
+  it('máy chủ khởi động lại giữa lúc đang hỏi: đơn vẫn chờ, chưa thu; hỏi lại từ đầu thì chốt được', async () => {
+    const s = await ban();
+    go = registerBankGateway({ name: 'Treo', list: () => new Promise(() => {}) });
+    expect((await kiem(s)).check.state).toBe('checking');
+    expect([(await k.ok(k.goi('tn', 'GET', `/kiot/ban-hang/${s.sale_id}`))).sale_status, await thu(s)]).toEqual(['awaiting_payment', []]);
+    sao = [gd({ number: 'FT6', description: s.sale_no })]; moi(); // bộ nhớ trống như tiến trình mới
+    expect((await kiem(s)).sale.sale_status).toBe('confirmed');
+    expect(await thu(s)).toEqual([{ m: 'QR', a: 100000, r: 'FT6' }]);
+  });
 
   it('phần còn nợ của đơn: có mã đúng số còn nợ, nhưng không tự nhận tiền', async () => {
     noi();
