@@ -8,6 +8,7 @@ import { State } from '@bizcity/web-shell/ui-kit';
 import type { CartHandle } from '../../controller/sale/useCart';
 import type { Sale } from '../../controller/sale/useSale';
 import { isLocked, removeLine, setQty, setUnit, stepQty, type CartLine } from '../../model/sale/cart';
+import { goodsAndDiscount } from '../../model/sale/extras';
 import { validDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { readMoney, readQty, showMoney, showQty, sign, sumQty, type Fmt } from '../../model/sale/money';
 import { GiftRows } from './PromoPanel';
@@ -21,7 +22,7 @@ export function LinesTable({ s, bad, t, f }: Props) {
   if (tab.lines.length === 0) return <div className="ks-empty"><State kind="empty" title={t('empty')} desc={t('empty_hint')} /></div>;
   const q = quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined;
   const byKey = new Map(q?.lines.map((l) => [l.line_key, l]));
-  const locked = isLocked(tab);
+  const locked = isLocked(tab), gifts = (s.promo.got?.gifts ?? []).filter((g) => sign(g.entitled) > 0 && !g.key.startsWith('cheapest:')); // quà lấy từ hàng trong giỏ đã đếm ở dòng của nó
   return (
     <div className="ks-lines">
       <table>
@@ -58,7 +59,8 @@ export function LinesTable({ s, bad, t, f }: Props) {
           <GiftRows s={s} t={t} f={f} />
         </tbody>
         <tfoot><tr>
-          <td colSpan={3}>{t('sum_row')}</td><td className="ks-mid" data-testid="qty-total">{showQty(sumQty(tab.lines.map((l) => l.qty)), f)}</td><td colSpan={6} />
+          <td colSpan={2}>{t('sum_row')}</td><td data-testid="item-total">{t('sum_items', { n: new Set([...tab.lines.map((l) => l.sku), ...gifts.map((g) => g.sku)]).size })}</td><td className="ks-mid" data-testid="qty-total">{showQty(sumQty([...tab.lines.map((l) => l.qty), ...gifts.map((g) => g.qty)]), f)}</td><td colSpan={5} />
+          <td className="ks-num">{q ? showMoney(goodsAndDiscount(q.lines).discount, f) : '…'}</td>
           <td className="ks-num">{q ? showMoney(q.totals.total, f) : '…'}</td><td />
         </tr></tfoot>
       </table>

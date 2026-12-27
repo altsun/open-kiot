@@ -62,12 +62,19 @@ function Summary({ s, who, t, f }: { s: ShiftSummary; who: Identity | null; t: S
         {stat('cash', t('shift_cash_sales'), showMoney(s.cash_sales, f))}
         {stat('refunds', t('shift_refunds', { n: s.return_count }), showMoney(s.cash_refunds, f))}
         {sign(s.debt_sales) > 0 ? stat('debt', t('shift_debt', { n: s.debt_order_count }), showMoney(s.debt_sales, f)) : null}
+        {sign(s.cash_debt_collected) > 0 ? stat('debt-cash', t('shift_debt_cash'), showMoney(s.cash_debt_collected, f)) : null}
         {stat('expected', t('shift_expected'), showMoney(s.expected_cash, f))}
       </dl>
       <ul className="ks-by-method" data-testid="shift-methods">
         {s.by_payment.map((m) => <li key={m.method}><span>{t(`method.${m.method}`)}</span><b>{showMoney(m.amount, f)}</b></li>)}
         {s.by_payment.length === 0 ? <li>{t('shift_no_order')}</li> : null}
       </ul>
+      {s.debt_collected.length > 0 ? (
+        <ul className="ks-by-method" data-testid="shift-debt-methods" aria-label={t('shift_debt_methods')}>
+          <li><b>{t('shift_debt_methods')}</b></li>
+          {s.debt_collected.map((m) => <li key={m.method}><span>{t(`method.${m.method}`)}</span><b>{showMoney(m.amount, f)}</b></li>)}
+        </ul>
+      ) : null}
     </>
   );
 }

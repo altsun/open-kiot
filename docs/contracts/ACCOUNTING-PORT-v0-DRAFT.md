@@ -84,6 +84,7 @@ Khuôn: OS:`documents.ts:232-241`. `docKey` = **`kiot.return:<ULID>`** (mã th�
 | `kiot.transfer.settled`, hàng mất | **chưa gửi**, chặn `MAP_LOSS_PURPOSE` | Kế toán đòi mục đích xuất, Kiot không hỏi: lập biên bản ở Kế toán |
 | `kiot.fund.entry.*` (thu chi ghi tay) | **không gửi** | Máy bán OpenPOS nối Kế toán không lập loại này; thu chi khác lập phiếu ở Kế toán (`ketoanQuy.ts:14-17`) |
 | Thu nợ khách | `customer_payment`, đã có ánh xạ (`ke-toan/thu-tien.ts`) | Đã gửi (P4-3TN, mới thử với Kế toán giả lập): mỗi hình thức một phiếu, sau mọi đơn nó trừ. Không đơn nào ở sổ ⇒ giữ; có đơn ở, đơn không ⇒ chặn chờ người (`DEBT_SALE_NOT_IN_LEDGER`) |
+| Đổi, chia hình thức của khoản đã thu | đơn: `sale` phiên bản + 1; phiếu thu: `customer_payment` phiên bản + 1, phần thứ n là phiếu riêng `<docKey>:s<n>` | Đã gửi (P4-3HT, mới thử với Kế toán giả lập). Phần đầu giữ `collectionId` gốc, phần sau `<mã gốc>:s<n>`; phần không còn ⇒ báo huỷ. Bên nhận nhả mã cũ của chính chứng từ khi lên phiên bản (KT `11cc2b1e0`:`packages/kernel/src/modules/intake/collection.ts:77`) |
 | Chênh lệch két khi chốt ca | **chưa gửi** | Module `pos` gửi `manual_journal` với mã lý do do cửa hàng khai (KT:`modules/pos/api/domain/shifts.ts:186-213`) |
 
 ## 5. Kiểm trước khi gửi (ADR-0008 §5, mã PV)
