@@ -109,6 +109,8 @@ export type { AdjustedLine, Declared } from './hoa-don-dieu-chinh.js';
 export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, LineReview, ReviewLine } from './hoa-don.js';
 // [2026-12-27 07:02 PM Johnny Chu - Chu Hoàng Anh] P5-NK — số liệu nhật ký hoạt động
 export { ACTIVITY, activityBand, activityBoard, type HourBucket, dayGoal, daysBetween, hourBuckets, placeActivity, rankBranches, sessionMinutes, summarizeActivity, summarizeBuckets, vnDate, type ActivityBand, type ActivityEvent, type BranchActivity, type DayActivity, type Device } from './activity.js';
+export { SHIP_MAX, splitShip, type ShipPart, type ShipSplit } from './ship.js';
+export { checkPaper, paperFill, paperIssue, type PaperIssue, type PaperVoucherType } from './paper-voucher.js';
 export { autoCampaigns, keepsVoucher, planShopVouchers, qualifyingQty, shopVoucherBlock, voucherExpiry } from './shop-voucher.js';
 export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode, VoucherOrder, VoucherPlan, VoucherUse } from './shop-voucher.js';
 // [2026-12-28 02:05 AM Johnny Chu - Chu Hoàng Anh] L3-DANH-MUC-BAN — duyệt hàng theo nhóm ở màn bán

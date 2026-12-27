@@ -84,6 +84,7 @@
     "kiot.voucher.code-issue",
     "kiot.voucher.code-list",
     "kiot.voucher.code-revoke",
+    "kiot.voucher.paper-types",
     "kiot.voucher.report",
     "kiot.stock.count",
     "kiot.stock-policy.get",

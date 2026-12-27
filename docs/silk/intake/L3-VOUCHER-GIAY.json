@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-VOUCHER-GIAY",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "6f2ed2fc0fe4db2caba5b53802db80fa79eb5599",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "voucher giấy mệnh giá: số tiền là bội số mệnh giá, số tờ khớp số tiền, chia tiền nhiều hình thức",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:33:55.035Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "voucher giấy mệnh giá: số tiền là bội số mệnh giá, số tờ khớp số tiền, chia tiền nhiều hình thức",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:33:55.035Z"
+    },
+    {
+      "op": "library.search",
+      "query": "voucher giấy mệnh giá: số tiền là bội số mệnh giá, số tờ khớp số tiền, chia tiền nhiều hình thức",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:33:55.035Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.shop-voucher"
+    ]
+  }
+}
