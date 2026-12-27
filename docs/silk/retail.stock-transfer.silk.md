@@ -4,10 +4,10 @@ id: retail.stock-transfer
 title: Chuyển kho giữa kho và chi nhánh của cửa hàng
 intent: Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho gửi giảm khi xuất, kho nhận chỉ tăng theo số thực nhận, phần chưa nhận nhìn thấy được là đang trên đường.
 keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thieu, de-nghi-dieu-chuyen, phieu-tra, bien-ban-chenh-lech, nhat-ky-chuyen-kho, stock-transfer]
-version: 0.7.0
+version: 0.7.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 6a5d59b62b4e0fe9f83ad18649d05003b8179a49
+commit: 31bce7427c63ee628ef75062f4b91c000ae8c791
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -51,7 +51,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R11 | Ghi chú phiếu và ghi chú từng dòng sửa được ở cả hai phía cho tới khi phiếu đóng, kể cả sau khi xuất và nhận; không đổi mặt hàng, số lượng, tồn, không phát sự kiện, không tính là người sửa cuối khi duyệt xuất | `apps/api/src/chuyen-kho/ghi-chu.ts#chuyenKhoGhiChuAction` · `db/migrations/0257_kiot_chuyen_kho_ghi_chu.sql` |
 | R12 | Nhật ký thay đổi đọc từ các bản chứng từ đã lưu trong 10 ngày, mới nhất trước: việc gì, ai làm, trước và sau; bên nhận không thấy việc làm trên phiếu nháp | `packages/retail-kernel/src/nhat-ky-chuyen.ts#transferDiff` · `apps/api/src/chuyen-kho/ghi-chu.ts#chuyenKhoNhatKyAction` |
 | R13 | Phiếu chuyển mang lô: lô chốt lúc xuất, hạn gần trước, kể cả lô quá hạn; nhận, trả phần thiếu, bỏ nhận, phiếu trả đi theo đúng lô đã xuất; tổng từng lô ở kho gửi, trên đường và kho nhận không đổi, trừ phần đã lập biên bản mất | `apps/api/src/ton-kho/lo.ts#phanLo` · `apps/api/src/chuyen-kho/ghi.ts` |
-| R14 | Sang Kế toán mỗi đầu một chứng từ, chỉ có lượng: đầu xuất dùng mã phiếu, mỗi lần nhận một mã riêng theo số thực nhận và chờ đầu xuất; bỏ nhận, từ chối, huỷ thì huỷ đúng chứng từ đó; hàng chưa rời hoặc đã về kho gửi thì đầu xuất có bản kế tiếp; phần mất chờ người chọn mục đích xuất ở Kế toán, không tự đặt | `apps/api/src/ke-toan/chuyen-kho.ts#toStockTransferDocument` · `apps/api/src/ke-toan/chuyen-kho.ts#onStockTransfer` |
+| R14 | Sang Kế toán mỗi đầu một chứng từ, chỉ có lượng, kèm lô nếu người lập đã chọn: đầu xuất dùng mã phiếu, mỗi lần nhận một mã riêng theo số thực nhận và chờ đầu xuất; bỏ nhận, từ chối, huỷ thì huỷ đúng chứng từ đó; hàng chưa rời hoặc đã về kho gửi thì đầu xuất có bản kế tiếp; phần mất chờ người chọn mục đích xuất ở Kế toán, không tự đặt | `apps/api/src/ke-toan/chuyen-kho.ts#toStockTransferDocument` · `apps/api/src/ke-toan/chuyen-kho.ts#onStockTransfer` |
 | R15 | Dòng đề nghị và dòng phiếu chuyển chọn được lô hoặc để tự động; lô đi từ đề nghị sang phiếu nháp rồi tới lúc xuất; đổi lô ở phiếu nháp có trong nhật ký; đã xuất thì không đổi; bên nhận thấy số lô, hạn dùng, không thấy tồn bên gửi | `apps/api/src/ton-kho/lo-chon.ts#ganLo` · `apps/api/src/de-nghi-chuyen/actions.ts` · `apps/api/src/chuyen-kho/actions.ts` |
 
 ## Ghi công
@@ -60,6 +60,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 
 ## Lịch sử
 
+- 2026-12-27: 0.7.1, R14 thêm lô người lập đã chọn (P4-3XK), từ hoanganh8389/open-ketoan@11cc2b1e0.
 - 2026-12-27: 0.6.0, thêm R14 (gửi từng đầu sang Kế toán) — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0, thêm R08 (phiếu lập từ đề nghị điều chuyển) từ hoanganh8389/open-ketoan@e387cf7f4.
@@ -115,6 +116,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R14 | negative | `apps/api/test/ke-toan-chuyen-kho.test.ts` | một kho chưa được Kiot ghi sổ thì cả phiếu giữ lại, kể cả phiếu xếp lúc còn được ghi |
 | R15 | positive | `apps/api/test/lo-chon.test.ts` | đề nghị chọn lô hạn xa: hạn lấy theo lô, hai bên đều thấy số lô và hạn, bên nhận không thấy tồn; duyệt, xuất, nhận đều đúng lô đó; dòng để tự động thì không có trường lô và lấy hạn gần trước |
 | R15 | negative | `apps/api/test/lo-chon.test.ts` | sửa đề nghị: đổi lô, bỏ chọn về tự động; sửa phiếu nháp: đổi lô có trong nhật ký; đã xuất thì CSDL không cho đổi lô |
+| R14 | positive | `apps/api/test/ke-toan-chuyen-kho.test.ts` | dòng đã chọn lô: cả hai đầu mang số lô và hạn; dòng để tự động thì không nói lô |
 
 ## Nguồn
 
