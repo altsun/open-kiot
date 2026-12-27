@@ -40,18 +40,19 @@ describe('L4-DINH-MUC định mức tồn', () => {
     expect((await k.ok(k.goi('tn1', 'GET', `${P}/goi-y?chi_nhanh=CN1&window_days=8`))).rows[0]).toMatchObject({ total: '100', suggested_max: '88' });
   });
   it('gợi ý theo danh sách mã: khớp đúng mã, không phân biệt hoa thường, kể cả mã chưa bán, chưa có tồn; mã gần giống hoặc của cửa hàng khác không trả', async () => {
+    await pgq('UPDATE cc_items SET code = lower(code) WHERE tenant_id = $1 AND id = $2', [A, Z], true); // mã nhập từ hệ khác có thể là chữ thường
     const r = await k.ok(k.goi('tn1', 'GET', `${P}/goi-y?chi_nhanh=CN1&codes=${encodeURIComponent(` x${k.RUN} ,Z${k.RUN},Y,LA${k.RUN}`)}`));
     expect(r.rows.map((x: { item_id: string; suggested_max: string }) => [x.item_id, x.suggested_max])).toEqual([[X, '10'], [Z, '0']]);
     expect((await k.ok(k.goi('qlb', 'GET', `${P}/goi-y?codes=X${k.RUN}`))).rows).toEqual([]);
   });
   it('xem phiếu: tên người lập, phiếu của mình hay của người khác; danh sách có số dòng chờ gắn mã và lúc cập nhật', async () => {
-    const p = await k.ok(lap('tn1', [{ name: 'Hàng chờ mã', max: '3' }], { kind: 'new_item', submit: false })), [u] = await pgq("INSERT INTO users (tenant_id, email, full_name, password_hash, role) VALUES ($1, $2, 'Chị Mai', 'x', 'kiot_thu_ngan') RETURNING id::text AS id", [A, `mai${k.RUN}@vi-du.test`]);
+    const p = await k.ok(lap('tn1', [{ name: 'Hàng chờ mã', max: '3' }, { item_id: Y, max: '1' }], { kind: 'new_item', submit: false })), [u] = await pgq("INSERT INTO users (tenant_id, email, full_name, password_hash, role) VALUES ($1, $2, 'Chị Mai', 'x', 'kiot_thu_ngan') RETURNING id::text AS id", [A, `mai${k.RUN}@vi-du.test`]);
     const xem = (ai: string) => k.ok(k.goi(ai, 'GET', `${P}/phieu/${p.doc_ref}`));
     expect([(await xem('tn1')).mine, (await xem('ql')).mine, (await xem('tn1')).created_by_name]).toEqual([true, false, 'user:tn1']);
     await pgq('UPDATE kiot_dinh_muc_phieu SET created_by = $3 WHERE tenant_id = $1 AND doc_ref = $2', [A, p.doc_ref, `user:${u!.id}`], true);
     expect(await xem('tn1')).toMatchObject({ mine: false, created_by_name: 'Chị Mai', approved_by_name: null });
     const d = (await k.ok(k.goi('tn1', 'GET', `${P}/phieu?chi_nhanh=CN1&kind=new_item`))).items.find((x: { doc_ref: string }) => x.doc_ref === p.doc_ref);
-    expect(d).toMatchObject({ created_by_name: 'Chị Mai', unlinked: 1, line_count: 1, approved_by_name: null }); expect(Date.parse(d.updated_at)).toBeGreaterThanOrEqual(Date.parse(d.created_at));
+    expect(d).toMatchObject({ created_by_name: 'Chị Mai', unlinked: 1, line_count: 2, approved_by_name: null }); expect(Date.parse(d.updated_at)).toBeGreaterThanOrEqual(Date.parse(d.created_at));
     expect((await k.ok(k.goi('tn1', 'GET', `${P}/goi-y?chi_nhanh=CN1&q=z${k.RUN}`))).rows).toEqual([expect.objectContaining({ item_id: Z, current_max: null, total: '0' })]);
   });
 
