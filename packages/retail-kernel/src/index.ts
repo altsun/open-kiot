@@ -96,6 +96,10 @@ export { CODE_START, CodeRangeError, returnCode, returnSeqOf, saleCode, saleSeqM
 // L2-QR-CH
 export { findQrBank, qrAccountNumber, qrGroups, QR_BANKS, qrImageProblem, QR_IMAGE_MAX, qrImageType, qrMissing, QR_REQUIRED, QR_REQUIRED_LABEL } from './qr-config.js';
 export type { QrBank, QrGroup, QrImageType, QrRequired, QrStatus } from './qr-config.js';
+// L2-QR-GD
+export { qrMatrix } from './qr-matrix.js';
+export { hasToken, isCredit, matchTransfer, transferContent, transferToken, vietQr } from './vietqr.js';
+export type { BankMatch, BankTxn } from './vietqr.js';
 // [2026-12-27 05:08 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT — số khai hoá đơn, người mua, dòng gửi thuế
 export { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuyerError, isPlaceholderBuyer, reviewLine, taxDigits, validEmail } from './hoa-don.js';
 export { invoiceReductions } from './hoa-don-dieu-chinh.js';
