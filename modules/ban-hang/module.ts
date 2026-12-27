@@ -117,3 +117,4 @@ export const ManGia = defineScreen({
   entity: 'kiot.gia', views: ['list', 'form', 'detail'], searchable: ['item_id', 'unit'], filters: ['kho'],
   actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Giá bán', order: 31 },
 });
+export { ManMaVachLo, MaVachLo } from './ma-vach-lo.js';

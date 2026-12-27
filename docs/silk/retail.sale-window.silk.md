@@ -4,11 +4,11 @@ id: retail.sale-window
 title: Khung giờ được ra đơn bán
 intent: Ngoài giờ mở cửa thì quầy không ra được đơn, nên không có đơn lập khống lúc đêm; việc trả hàng, thu nợ và tiền khách đã chuyển vẫn xử lý được.
 keywords: [khung giờ bán, giờ mở cửa, ngoài giờ, chặn bán, sale-window]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f100b49f11ebf7f60884837f5e8cd8755590983a
-updated: 2026-12-27
+commit: 21a70251f9e847389bda276e71f0dac7eb7cae31
+updated: 2026-12-28
 origin: retrospective
 spec: proposed
 implementation: partial
@@ -38,6 +38,7 @@ Ngoài giờ mở cửa thì quầy không ra được đơn, nên không có đ
 | R05 | Gửi lại đúng khoá của đơn đã ghi trước giờ đóng thì trả lại đơn cũ, không báo ngoài giờ | `apps/api/src/khung-gio/luat.ts#assertSaleWindow` |
 | R06 | Mỗi chi nhánh một khung; chỉ người có quyền sửa cấu hình mới đổi được; để trống cả hai giờ là về mặc định | `apps/api/src/khung-gio/actions.ts` |
 | R07 | Lối bán cả ngày cho máy chạy thử không có tác dụng ở bản chạy thật | `apps/api/src/khung-gio/luat.ts#windowOf` |
+| R08 | Mỗi lần chặn phát một sự kiện nêu chi nhánh, quầy, giờ và khung giờ, đi bằng giao dịch riêng nên không mất khi đơn lùi; người quản cấu hình được báo chuông, mỗi chi nhánh một lần trong một giờ | `apps/api/src/khung-gio/bao-chan.ts#announceBlocked` · `apps/api/src/khung-gio/luat.ts#assertSaleWindow` |
 
 ## Ghi công
 
@@ -45,6 +46,7 @@ Ngoài giờ mở cửa thì quầy không ra được đơn, nên không có đ
 
 ## Lịch sử
 
+- 2026-12-28: 0.2.0, thêm R08 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586:includes/class-tgs-pos-sale-guard.php:139-155; không tính là bằng chứng native (UIU-05b). Ghim lại `21a70251f`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
 
 ## Nguồn
@@ -52,6 +54,7 @@ Ngoài giờ mở cửa thì quầy không ra được đơn, nên không có đ
 - `packages/retail-kernel/src/sale-window.ts`
 - `apps/api/src/khung-gio/luat.ts`
 - `apps/api/src/khung-gio/actions.ts`
+- `apps/api/src/khung-gio/bao-chan.ts`
 - `db/migrations/0239_kiot_khung_gio.sql`
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-sale-guard.php:44` (giờ mặc định), `hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-order.php:266` (chỗ duy nhất chặn: lưu đơn, gồm cả đơn đổi hàng)
 
@@ -59,6 +62,7 @@ Ngoài giờ mở cửa thì quầy không ra được đơn, nên không có đ
 
 - OpenPOS chặn trước mọi kiểm tra khác. Kiot kiểm giờ sau khi tính giá đơn, nên giỏ vừa ngoài giờ vừa sai hàng thì báo lỗi hàng trước; cả hai trường hợp đều không ra đơn.
 - OpenPOS còn lựa chọn cấm bán trên điện thoại (mặc định cho phép). Kiot chưa có.
+- OpenPOS báo lần chặn ra nhóm Zalo kèm tổng tiền đơn. Kiot báo chuông trong ứng dụng, chưa gửi Zalo; nội dung đơn bị chặn nằm trong nhật ký thao tác.
 
 ## Kiểm chứng
 
@@ -74,3 +78,4 @@ Ngoài giờ mở cửa thì quầy không ra được đơn, nên không có đ
 | R05 | positive | `apps/api/test/khung-gio.test.ts` | gửi lại đúng khoá của đơn đã ghi trước giờ đóng: trả đơn cũ, không báo ngoài giờ |
 | R06 | positive | `apps/api/test/khung-gio.test.ts` | đổi khung: giờ gõ thiếu số 0 vẫn nhận, giờ sai thì báo đúng ô, bỏ trống thì về mặc định; thu ngân và chi nhánh lạ bị từ chối |
 | R07 | negative | `apps/api/test/khung-gio.test.ts` | chưa đặt thì 06:30 tới 22:15; biến bán cả ngày chỉ có tác dụng ngoài bản chạy thật và không đè khung đã đặt |
+| R08 | positive | `apps/api/test/khung-gio.test.ts` | đơn bị chặn thì phát sự kiện nêu quầy, giờ, khung giờ; quản lý được báo chuông một lần mỗi giờ; lệnh đúng giờ không phát gì |

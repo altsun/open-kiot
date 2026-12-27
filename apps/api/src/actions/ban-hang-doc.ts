@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { unitPriceOf } from '@open-kiot/retail-kernel';
+import { daysLeft, unitPriceOf } from '@open-kiot/retail-kernel';
 import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
 import { counterForRead, countersOf, findItems, itemsById, listSales, saleTotals, money, qty, readSale, saleBranch, type ItemHit } from '../ban-hang/doc.js';
 import { decimalUnits } from '../ban-hang/so-le.js';
@@ -19,6 +19,7 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Mi
 const foundItems = z.object({ items: z.array(z.object({
   item_id: z.string(), sku: z.string(), barcodes: z.array(z.string()), name: z.string(), tax_code: z.string().nullable(), qty_available: z.string(), exact: z.boolean(),
   /** Mã quy định không được bán: vẫn tìm thấy để biết, thêm vào đơn thì bị chặn. */ not_for_sale: z.boolean(),
+  /** Có khi quét mã vạch dán theo lô; `qty` là tồn của lô ở kho của quầy, `days_left` âm khi đã quá hạn. */ lot: z.object({ lot_no: z.string(), exp_date: z.string().nullable(), days_left: z.number().nullable(), qty: z.string() }).optional(),
   units: z.array(z.object({ unit: z.string(), ratio: z.string(), price_gross: z.string().nullable(), /** Được bán số lẻ (L1-SO-LE); công tắc cửa hàng tắt thì luôn false. */ decimal: z.boolean() })),
 })) });
 /** Người đứng quầy hỏi hàng của quầy mình: tồn, ĐVT, giá, thuế cùng cửa với báo giá. */
@@ -31,7 +32,7 @@ async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (tx: Tx, 
   const decimal = await decimalUnits(tx, ctx.tenant.id, [...items.keys()]);
   return { items: hits.flatMap((h) => {
     const i = items.get(h.id);
-    return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact, not_for_sale: i.noSale === true,
+    return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact, not_for_sale: i.noSale === true, ...(h.lot ? { lot: { ...h.lot, qty: qty(h.lot.qty), days_left: daysLeft(h.lot.exp_date, today()) } } : {}),
       // L4-DVT: ĐVT bán chính đứng đầu vì máy bán chọn sẵn ĐVT đầu tiên có giá
       units: [...i.units].sort((a, b) => Number(b.unit === i.mainUnit) - Number(a.unit === i.mainUnit)).map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit), decimal: decimal(h.id, u.unit) })) }] : [];
   }) };
@@ -91,6 +92,7 @@ export const saleListAction = defineAction({
 // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — tách saleOut: huỷ / nhận tiền trả cùng hình với xem đơn, thêm lý do huỷ
 const methodAmount = z.object({ method: z.string(), amount: z.string() });
 export const saleOut = confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), exchange_return_no: z.string().nullable(), created_by: z.string(), created_by_name: z.string(), created_at: z.string(),
+  /** Bản chương trình khuyến mại đã dùng để tính đơn. */ policy_refs: z.array(z.object({ key: z.string(), version: z.number(), hash: z.string() })),
   void_reason: z.string(), /** Tổng tiền các phiếu trả hàng của đơn. */ returned_total: z.string(),
   // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — từng khoản thu theo hình thức đang có hiệu lực; origin_id là mã để sửa hình thức (kiot.payment.fix-method)
   payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable(), collection_id: z.string(), origin_id: z.string() })),
