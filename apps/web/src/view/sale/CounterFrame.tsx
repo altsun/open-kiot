@@ -16,6 +16,7 @@ import { REPORT_HASH } from '../../model/report/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { SETTINGS_HASH } from '../../model/settings/doc-code';
 import { themeAt, themeCss } from '../../model/settings/theme';
+import { QR_SETUP_HASH } from '../../model/qr-config/api';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import { CounterBell } from '../CounterBell'; // P5-NHAC
@@ -36,6 +37,7 @@ const MENU = [
   ['reports', REPORT_HASH, 'rp_title'],
   ['einvoices', EINVOICES_HASH, 'einvoices'],
   ['settings', SETTINGS_HASH, 'settings'],
+  ['qr-config', QR_SETUP_HASH, 'qc_title'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }

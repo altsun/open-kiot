@@ -93,6 +93,9 @@ export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.
 export { assertBillZ, billZCode, giftTaxMessage, giftTaxOffenders, splitBillZ } from './bill-z.js';
 export type { BillZLine, GiftTaxItem } from './bill-z.js';
 export { CODE_START, CodeRangeError, returnCode, returnSeqOf, saleCode, saleSeqMax, saleSeqOf, SHOP_CODE_FALLBACK, shopCode, type CodeStyle } from './ma-phieu.js'; // P5-MP
+// L2-QR-CH
+export { findQrBank, qrAccountNumber, qrGroups, QR_BANKS, qrImageProblem, QR_IMAGE_MAX, qrImageType, qrMissing, QR_REQUIRED, QR_REQUIRED_LABEL } from './qr-config.js';
+export type { QrBank, QrGroup, QrImageType, QrRequired, QrStatus } from './qr-config.js';
 // [2026-12-27 05:08 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT — số khai hoá đơn, người mua, dòng gửi thuế
 export { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuyerError, isPlaceholderBuyer, reviewLine, taxDigits, validEmail } from './hoa-don.js';
 export { invoiceReductions } from './hoa-don-dieu-chinh.js';
