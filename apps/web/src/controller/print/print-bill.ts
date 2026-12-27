@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:54 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — in bill qua khung ẩn khổ 80 mm: đo chiều cao thật rồi mới đặt khổ giấy theo phiếu cao nhất, dọn khung sau khi in hoặc sau 60 giây. ADAPT open-pos@104b3075:react/src/features/receipt/printReceipt.ts.
+import { tracker } from '../../model/activity/tracker';
 import type { BillModel } from '../../model/print/bill';
 import { PAPER_MM, billDocument, pageCss } from '../../model/print/bill-html';
 
@@ -28,4 +29,5 @@ export function printBill(model: BillModel | BillModel[]): void {
   setTimeout(cleanup, CLEANUP_MS); // trình duyệt không báo khi người dùng huỷ hộp in
   win.focus();
   win.print();
+  tracker.push('order_print'); // P5-NK
 }

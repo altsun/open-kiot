@@ -11,27 +11,29 @@ import { saleApi, type Identity } from '../../model/sale/api';
 import type { Fmt } from '../../model/sale/money';
 import { SETTINGS_HASH, SETTINGS_READ, SETTINGS_WRITE } from '../../model/settings/doc-code';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { ActivitySection } from './ActivitySection';
 import { DocCodeSection } from './DocCodeSection';
 import { MinTotalSection } from './MinTotalSection';
 import { SaleWindowSection } from './SaleWindowSection';
 
-export interface SectionProps { call: KeyedCall; canEdit: boolean; t: ShellT; f: Fmt }
-const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>])[] = [
+export interface SectionProps { call: KeyedCall; quay: string; canEdit: boolean; t: ShellT; f: Fmt }
+const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>, open?: boolean])[] = [
   ['ma-phieu', 'dc_title', DocCodeSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
+  ['nhat-ky', 'ac_title', ActivitySection, true], // ai đứng quầy cũng xem được số của chi nhánh mình
 ];
 
 export function SettingsPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const c = useCounter(useMemo(() => saleApi(call), [call]), identity), { t, f } = useSaleT();
-  const slug = hash.split('/')[2]?.split('?')[0], [here, , Section] = SECTIONS.find(([s]) => s === slug) ?? SECTIONS[0]!;
+  const slug = hash.split('/')[2]?.split('?')[0], [here, , Section, open] = SECTIONS.find(([s]) => s === slug) ?? SECTIONS[0]!;
   const can = (p: string) => Boolean(c.who?.permissions?.includes(p));
   return (
     <CounterFrame c={c} here="settings" call={call} onSignedOut={onSignedOut} t={t} f={f}>
-      {() => (
+      {(quay) => (
         <main className="ks-orders">
           <nav className="ks-chips" aria-label={t('settings')}>{SECTIONS.map(([s, label]) => <a key={s} className="bz-btn" href={`${SETTINGS_HASH}/${s}`} aria-current={s === here ? 'page' : undefined}>{t(label)}</a>)}</nav>
-          {can(SETTINGS_READ) ? <Section call={call} canEdit={can(SETTINGS_WRITE)} t={t} f={f} /> : <State kind="denied" title={t('st_forbidden')} />}
+          {open || can(SETTINGS_READ) ? <Section call={call} quay={quay} canEdit={can(SETTINGS_WRITE)} t={t} f={f} /> : <State kind="denied" title={t('st_forbidden')} />}
         </main>
       )}
     </CounterFrame>

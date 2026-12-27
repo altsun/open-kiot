@@ -79,6 +79,8 @@
     "kiot.sale-window.set",
     "kiot.min-total.get",
     "kiot.min-total.set",
+    "kiot.activity.report",
+    "kiot.activity.track",
     "kiot.return.prepare",
     "kiot.return.create",
     "kiot.return.list",
