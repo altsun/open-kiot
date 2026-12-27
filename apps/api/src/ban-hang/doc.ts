@@ -42,6 +42,7 @@ export async function findItems(tx: Tx, tenantId: string, kho: string, q: string
 export interface SaleListRow {
   id: string; sale_id: string; sale_no: string; business_date: string; partner_name: string; total: string; payment_status: string; accounting_status: string;
 }
+// [2026-12-27 11:24 AM Johnny Chu - Chu Hoàng Anh] L-85 (sổ lỗi open-silk) — sắp theo cột của bảng, không theo tên đầu ra: `id::text` ở SELECT che cột số, "9" đứng trước "10" và trang sau sót đơn
 /** Đơn của một quầy, mới nhất trước; con trỏ là mốc id nên đơn mới chen vào không làm lặp / sót trang sau. Lấy dư một dòng để biết còn trang. */
 export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { from: string; to: string; q: string; cursor?: string; limit: number }): Promise<SaleListRow[]> {
   const p = like(f.q);
@@ -51,7 +52,7 @@ export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { f
      WHERE tenant_id = ${tenantId}::bigint AND quay_id = ${quayId}::bigint AND business_date BETWEEN ${f.from}::date AND ${f.to}::date
        AND (${f.cursor ?? null}::bigint IS NULL OR id < ${f.cursor ?? null}::bigint)
        AND (${f.q} = '' OR sale_no ILIKE ${p} OR partner_name ILIKE ${p} OR partner_code ILIKE ${p})
-     ORDER BY id DESC LIMIT ${f.limit + 1}`.execute(tx)).rows;
+     ORDER BY kiot_sale.id DESC LIMIT ${f.limit + 1}`.execute(tx)).rows;
 }
 
 /** Chi nhánh của quầy đã bán đơn này — kể cả quầy đã lưu trữ, để đơn cũ không lọt phạm vi. Đơn không có ⇒ null, handler báo 404. */
