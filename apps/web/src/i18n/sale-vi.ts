@@ -33,6 +33,7 @@ export const saleVi = {
   drop_text: 'Giỏ sẽ mở lại và lần thanh toán sau là một đơn mới. Nếu đơn cũ đã có thì sẽ thành hai đơn.',
   done: 'Đã chốt đơn {no}', done_saved: 'Đơn đã lưu, tồn đã trừ.', done_resent: 'Gửi {n} lần do mạng chập chờn, không tạo trùng.', customer: 'Khách', walk_in: 'Khách lẻ',
   line_count: 'Số dòng hàng', goods_and_tax: 'Tiền hàng / thuế', sum: 'Tổng', next: 'Bán đơn mới (Enter)', retry: 'Thử lại',
+  add_gone_item: '{name}: chưa thêm vào Hóa đơn {no}', add_gone: '{items}. Hoá đơn đó đã đóng, đã bán, đang chờ xác nhận hoặc đã đổi quầy. Mở đúng hoá đơn rồi làm lại.', found_many: '{q}: có nhiều mặt hàng khớp, chưa thêm vào Hóa đơn {no}. Tìm lại rồi chọn.',
   tab_locked: 'Hoá đơn đang chờ máy chủ xác nhận, chưa thêm hàng được. Mở hoá đơn khác (+).',
   'err.stock_item': '{name} cần {need}, tồn {available}',
   'err.OTHER': 'Chưa làm được, thử lại sau.',

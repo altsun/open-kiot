@@ -4,6 +4,8 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_TABS, TAB_TTL_MS, activeTab, addItem, addTab, cartScope, choosePay, closeTab, emptyCart, putAttempt, removeLine, resetTab, reviveCart, selectTab, setQty, setUnit, stepQty, type FoundItem } from '../src/model/sale/cart';
 import { newAttempt } from '../src/model/sale/attempt';
+import { setCustomer } from '../src/model/sale/customer';
+import { addGift, setDiscount } from '../src/model/sale/manual';
 import { addBlock, sellable } from '../src/model/sale/stock-guard';
 
 let n = 0;
@@ -97,5 +99,23 @@ describe('P3-2 chặn thêm hàng', () => {
   it('hết hàng và không đủ một ĐVT', () => {
     expect(addBlock(s0, { ...SUA, qty_available: '0' }, true)?.code).toBe('out');
     expect(addBlock(s0, { ...SUA, qty_available: '3', units: [SUA.units[1]!] }, true)).toMatchObject({ code: 'short', unit: 'Lốc', available: '3' });
+  });
+});
+
+describe('L1-QUET kết quả về trễ', () => {
+  it('hàng, quà, khách, giảm tay vào hoá đơn đã nhắm chứ không phải hoá đơn đang mở; hoá đơn đã đóng, đã bán hoặc đang chờ thì không đổi gì', () => {
+    const s1 = emptyCart(env()), id = s1.activeId;
+    const gift = { unit: 'Hộp', qty: '1', reason: 'mẫu thử' };
+    let s = addGift(addItem(addTab(s1, env()), SUA, env(), id), SUA, gift, env(), id);
+    s = setCustomer(s, { name: 'Hoa', phone: '0900000111' }, id);
+    s = setDiscount(s, s.tabs[0]!.lines[0]!.key, { kind: 'percent', value: '10' }, 'khách quen', env());
+    expect(s.tabs[0]).toMatchObject({ customer: { name: 'Hoa' }, lines: [{ discount: { value: '10' } }, { gift: true }] });
+    expect(activeTab(s)).toMatchObject({ no: 2, lines: [] });
+    expect(activeTab(s)).not.toHaveProperty('customer');
+    for (const x of [closeTab(s, id, env()), resetTab(s, id, env()), locked(selectTab(s, id))]) {
+      expect(addItem(x, SUA, env(), id)).toBe(x);
+      expect(addGift(x, SUA, gift, env(), id)).toBe(x);
+      expect(setCustomer(x, undefined, id)).toBe(x);
+    }
   });
 });

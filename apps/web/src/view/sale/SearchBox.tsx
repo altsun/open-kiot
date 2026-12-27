@@ -14,6 +14,7 @@ interface Props { search: Sale['search']; notAdded: Sale['notAdded']; inputRef: 
 /** Câu báo vì sao chưa thêm được (stockGuard.ts của OpenPOS). */
 function whyNot(b: NonNullable<Sale['notAdded']>, t: ShellT, f: Fmt): string {
   switch (b.code) {
+    case 'gone': return t('add_gone', { items: b.items.map((x) => t('add_gone_item', x)).join('; ') });
     case 'locked': return t('tab_locked');
     case 'no_tax': return t('add_no_tax', { name: b.name });
     case 'no_price': return t('add_no_price', { name: b.name, unit: b.unit });
@@ -35,7 +36,8 @@ export function SearchBox({ search: s, notAdded, inputRef, t, f }: Props) {
     document.addEventListener('mousedown', on);
     return () => document.removeEventListener('mousedown', on);
   }, [open]);
-  const note = s.note ? (s.note.kind === 'not-found' ? t('not_found', { q: s.note.q }) : cashierError(s.note.error, [], t, f).title) : notAdded ? whyNot(notAdded, t, f) : null;
+  const found = s.note ? (s.note.kind === 'not-found' ? t('not_found', { q: s.note.q }) : s.note.kind === 'many' ? t('found_many', { q: s.note.q, no: s.note.no }) : cashierError(s.note.error, [], t, f).title) : null;
+  const note = [found, notAdded ? whyNot(notAdded, t, f) : null].filter(Boolean).join(' ');
   return (
     <div className="ks-search" ref={box}>
       <label className="ks-field"><span>{t('search')}</span>
