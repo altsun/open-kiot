@@ -4,7 +4,7 @@
 import { eachSite } from '@bizcity/platform/core/events';
 import { currentRequest, withRequestContext } from '@bizcity/platform/core/request-context';
 import { mayPost } from '../ke-toan/duoc-ghi.js';
-import { claim, dueTenants, markIssuing, nextOf, numberTaken, settle, writeLog, type Claimed, type Result } from './ghi.js';
+import { claim, dueTenants, markIssuing, nextOf, settle, writeLog, type Claimed, type Result } from './ghi.js';
 import { inTx } from './ngu-canh.js';
 import { defaultProvider, InvoiceRejected, type InvoiceProvider, type ProviderFactory } from './nha-cung-cap.js';
 import { issuerOf } from './xem-truoc.js';
@@ -56,7 +56,6 @@ async function searchStep(tenantId: string, c: Claimed, p: InvoiceProvider): Pro
     }
     const got = await p.findByNo(c.attach_no);
     if (!got) return { step: 'lookup', r: missing(`Không tìm thấy hoá đơn ${c.attach_no} ở nhà cung cấp`) };
-    if (await inTx((tx) => numberTaken(tx, tenantId, got.invoiceNo, c.id))) return { step: 'lookup', r: { kind: 'rejected', code: 'INVOICE_NO_USED', message: `Hoá đơn ${got.invoiceNo} đã gắn với chứng từ khác` } };
     const diff = Number(got.gross) !== Number(c.gross);
     return { step: 'lookup', r: { kind: 'issued', inv: { invoiceNo: got.invoiceNo, invoiceDate: got.invoiceDate, taxAccepted: true }, ...(diff ? { warn: `Tổng tiền trên hoá đơn ${got.invoiceNo} là ${Number(got.gross)}, khác đơn là ${Number(c.gross)}` } : {}) } };
   } catch (e) { return { step: 'lookup', r: { kind: 'unknown', message: say(e) } }; }
@@ -70,9 +69,9 @@ async function runOne(tenantId: string, p: InvoiceProvider): Promise<'next' | 's
     ? { step: 'cqt' as const, r: await p.sendTax(c.txn_id).then((): Result => ({ kind: 'tax_accepted' }), failure) }
     : c.task === 'issue' ? await issueStep(tenantId, c, p) : await searchStep(tenantId, c, p);
   if (!done) return 'next';
-  const n = nextOf(c, done.r);
   await inTx(async (tx) => {
-    if (await settle(tx, c, n)) await writeLog(tx, tenantId, c.id, { step: done.step, outcome: done.r.kind, code: n.code ?? '', message: n.message || (n.inv?.invoiceNo ?? '') });
+    const n = await settle(tx, tenantId, c, nextOf(c, done.r));
+    if (n) await writeLog(tx, tenantId, c.id, { step: done.step, outcome: n.code === 'INVOICE_NO_USED' ? 'rejected' : done.r.kind, code: n.code ?? '', message: n.message || (n.inv?.invoiceNo ?? '') });
   });
   return done.r.kind === 'unknown' ? 'stop' : 'next';
 }

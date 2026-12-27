@@ -38,9 +38,12 @@ export async function amend(tx: Tx, id: string, a: { no: string; date: string; s
   await sql`UPDATE kiot_einvoice SET invoice_no = ${a.no}, invoice_date = ${a.date}::date, state = ${a.state}, next_step = ${a.state === 'issued' ? 'cqt' : 'none'}, uncertain = false, task = 'issue', code = CASE WHEN ${a.state} = 'cqt_error' THEN code ELSE '' END, message = CASE WHEN ${a.state} = 'cqt_error' THEN message ELSE '' END,
     attempts = 0, next_at = now(), lease_token = NULL, lease_until = NULL, updated_at = now() WHERE id = ${id}::bigint`.execute(tx);
 }
-/** Số này đã nằm trên chứng từ khác của cửa hàng? */
-export const numberTaken = async (tx: Tx, tenantId: string, no: string, exceptId: string): Promise<boolean> =>
-  (await sql`SELECT 1 FROM kiot_einvoice WHERE tenant_id = ${tenantId}::bigint AND invoice_no = ${no} AND id <> ${exceptId}::bigint`.execute(tx)).rows.length > 0;
+/** Mã chứng từ khác của cửa hàng đang giữ số này; null = chưa ai giữ. Giữ khoá của số đó tới hết giao dịch: ai sắp ghi số cũng phải hỏi qua đây, nên hai bên ghi sát nhau thì người sau thấy người trước. */
+export async function numberHolder(tx: Tx, tenantId: string, no: string, exceptId: string): Promise<string | null> {
+  await sql`SELECT pg_advisory_xact_lock(hashtextextended(${`kiot_einvoice_so:${tenantId}:${no}`}, 0))`.execute(tx);
+  return (await sql<{ doc_no: string }>`SELECT coalesce(r.return_no, s.sale_no) AS doc_no FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id AND s.tenant_id = e.tenant_id LEFT JOIN kiot_return r ON r.id = e.return_id AND r.tenant_id = e.tenant_id
+    WHERE e.tenant_id = ${tenantId}::bigint AND e.invoice_no = ${no} AND e.id <> ${exceptId}::bigint`.execute(tx)).rows[0]?.doc_no ?? null;
+}
 
 export async function writeLog(tx: Tx, tenantId: string, id: string, l: { step: 'request' | 'lookup' | 'issue' | 'cqt'; outcome: string; code?: string; message?: string; actor?: string }): Promise<void> {
   await sql`INSERT INTO kiot_einvoice_log (tenant_id, einvoice_id, step, outcome, code, message, actor_name)
@@ -84,11 +87,14 @@ export function nextOf(c: Pick<Claimed, 'next_step' | 'attempts' | 'uncertain' |
   }
 }
 
-/** Chốt một lượt. false = đã mất việc cho tiến trình khác, không ghi gì. */
-export async function settle(tx: Tx, c: Claimed, n: Next): Promise<boolean> {
+/** Chốt một lượt. null = đã mất việc cho tiến trình khác, không ghi gì; không thì trả đúng những gì đã ghi. */
+// [2026-12-27 09:10 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-SS — số nhà cung cấp trả đã có người tự ghi ở chứng từ khác: dừng ở lỗi. Hoá đơn này có thật nên giữ là chưa rõ: gửi lại chỉ tra, không phát hành thêm, không cho sửa nội dung.
+export async function settle(tx: Tx, tenantId: string, c: Claimed, next: Next): Promise<Next | null> {
+  const no = next.inv?.invoiceNo, holder = no ? await numberHolder(tx, tenantId, no, c.id) : null;
+  const n: Next = holder === null ? next : { state: 'issue_error', step: 'none', uncertain: c.task === 'issue' || c.task === 'lookup' || c.uncertain, code: 'INVOICE_NO_USED', message: `Hoá đơn ${no} đang ghi ở chứng từ ${holder}: sửa số ở ${holder} rồi gửi lại` };
   const r = await sql`UPDATE kiot_einvoice SET state = ${n.state}, next_step = ${n.step}, uncertain = ${n.uncertain}, code = ${n.code ?? ''}, message = ${(n.message ?? '').slice(0, 500)},
       invoice_no = coalesce(${n.inv?.invoiceNo ?? null}::text, invoice_no), invoice_date = coalesce(${n.inv?.invoiceDate ?? null}::date, invoice_date),
       attempts = ${n.delayMs === undefined ? 0 : c.attempts + 1}, next_at = ${dbAfterMs(n.delayMs ?? 0)}, lease_token = NULL, lease_until = NULL, updated_at = now()
     WHERE id = ${c.id}::bigint AND lease_token = ${c.lease}::uuid`.execute(tx);
-  return Number(r.numAffectedRows ?? 0) === 1;
+  return Number(r.numAffectedRows ?? 0) === 1 ? n : null;
 }
