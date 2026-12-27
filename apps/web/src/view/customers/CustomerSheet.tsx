@@ -16,14 +16,15 @@ export function CustomerSheet({ api, ask, canEdit, onDone, onClose, t, f }: Prop
   const x = useCustomerForm(api, ask, canEdit, onDone), { found } = x;
   const phone = found ? found.phone || found.code : '';
   const e = x.error ? cashierError(x.error, [], t, f) : null;
-  const fields: CustomerField[] = [...(ask.edit ? [] : ['phone'] as const), 'name', ...(found ? ['email'] as const : []), 'address', 'tax_code'];
+  const fields: CustomerField[] = [...(ask.edit ? [] : ['phone'] as const), 'name', ...(found || ask.need?.includes('email') ? ['email'] as const : []), 'address', 'tax_code', ...(ask.need?.includes('birthday') ? ['birthday'] as const : [])];
+  const first = ask.need?.find((k) => k !== 'phone') ?? 'name';
   /** Hộp của lõi đặt con trỏ vào ô đầu; đã có SĐT thì ô cần gõ là tên. */
   const name = useRef<HTMLInputElement>(null);
   const typed = useRef(Boolean(x.values.phone));
-  useEffect(() => { if (typed.current) name.current?.focus(); }, []);
+  useEffect(() => { if (typed.current || ask.need) name.current?.focus(); }, []);
   const field = (k: CustomerField) => (
-    <label key={k}>{t(`cf_${k}`)}
-      <input autoComplete="off" ref={k === 'name' ? name : undefined} inputMode={k === 'phone' ? 'tel' : k === 'tax_code' ? 'numeric' : k === 'email' ? 'email' : undefined}
+    <label key={k}>{t(`cf_${k}`)}{ask.need?.includes(k) && !x.values[k].trim() ? <em className="ks-need">{t('cf_need')}</em> : null}
+      <input autoComplete="off" ref={k === first ? name : undefined} type={k === 'birthday' ? 'date' : undefined} inputMode={k === 'phone' ? 'tel' : k === 'tax_code' ? 'numeric' : k === 'email' ? 'email' : undefined}
         placeholder={k === 'phone' ? '0xxxxxxxxx' : k === 'tax_code' ? t('cf_tax_ph') : undefined} aria-invalid={x.badField === k || undefined} value={x.values[k]} disabled={x.busy} readOnly={k !== 'phone' && x.readOnly} onChange={(ev) => x.set(k, ev.target.value)} />
     </label>
   );

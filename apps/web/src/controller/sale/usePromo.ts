@@ -23,6 +23,8 @@ export function usePromo(cart: CartHandle, tab: CartTab, quote: QuoteState) {
   return {
     got, rows, ready, panel, open, next: open ? sheet!.next : null, coupons: pickOf(tab).coupons,
     count: got?.applied.length ?? 0, pending: pendingCount(rows),
+    /** Báo giá đúng giỏ này đang đòi thông tin khách: không mở hộp trả tiền, không lập đơn chờ chuyển khoản. */
+    lacks: ready && (got?.need_customer?.length ?? 0) > 0,
     /** Có báo giá đúng giỏ này và khuyến mại chưa được xem xong. */
     due: ready && needsReview(rows, seen[tab.id]),
     togglePanel: () => setPanel((x) => !x),

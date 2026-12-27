@@ -47,6 +47,18 @@ describe('SR-K1B phiên web', () => {
     expect(h.get().refreshed).toBe(0);
   });
 
+  it('đổi mật khẩu xong thì giữ vé mới: lần gọi sau không bị coi là hết phiên', async () => {
+    let token: string | null = 'cu';
+    const seen: (string | null)[] = [];
+    const call = createSessionCall({
+      makeCall: (t) => async (id) => { seen.push(t); return id === 'core.auth.change-password' ? login('moi') : { ok: t }; },
+      getToken: () => token, refresh: async () => null, onToken: (r) => { token = r.accessToken; }, onExpired: () => { token = null; },
+    });
+    await call('core.auth.change-password', {});
+    expect(await call('kiot.quay.list', {})).toEqual({ ok: 'moi' });
+    expect(seen).toEqual(['cu', 'moi']);
+  });
+
   it('đăng nhập và làm mới bị 401 thì không làm mới (không vòng lặp); me, đăng xuất, đổi mật khẩu hết vé thì có', async () => {
     for (const id of ['core.auth.login', 'core.auth.refresh']) {
       const h = harness({ refreshTo: 'moi' });

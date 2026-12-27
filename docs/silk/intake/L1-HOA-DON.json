@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-HOA-DON",
+  "ref": "L1-HOA-DON",
+  "target_branch": "main",
+  "base_sha": "2d6aaec8339e40157ec645245bec90d466a541c3",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "mở hộp hoá đơn điện tử ngay sau thanh toán",
+      "status": "OK",
+      "ids": [
+        "retail.sale-receipt"
+      ],
+      "result_digest": "sha256:0668e209bfca4fa96e35ed23948ae96ab50b16a8dee7f5988f04b2318e8bcfa4",
+      "at": "2026-12-27T11:58:25.715Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "mở hộp hoá đơn điện tử ngay sau thanh toán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:58:25.715Z"
+    },
+    {
+      "op": "library.search",
+      "query": "mở hộp hoá đơn điện tử ngay sau thanh toán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:58:25.715Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

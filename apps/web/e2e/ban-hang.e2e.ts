@@ -136,6 +136,7 @@ test('giỏ nhiều hoá đơn còn nguyên sau khi tải lại; người khác 
   await expect(row(page, HANG.sua.name).getByLabel(/^Số lượng/)).toHaveValue('2');
   await expect(row(page, HANG.khan.name)).toBeVisible();
   await expect(page.getByTestId('total')).toContainText('895.000');
+  await page.getByRole('button', { name: 'Nhân viên phụ trách' }).click();
   await page.getByRole('button', { name: /Đăng xuất/ }).click();
   await open(page, 'GIO', 'minh@vi-du.test');
   await expect(page.getByText('Giỏ hàng trống').first()).toBeVisible();

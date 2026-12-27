@@ -6,6 +6,7 @@ import { shelf, stockOfShop, unplaced, type EditShelf, type Shelf } from '../../
 import { shelfApi, type Layout } from '../../model/stock/shelf-api';
 import { useFresh } from '../useFresh';
 import { useSend } from '../useSend';
+import { useTabDirty } from '../shell/usePageTabs';
 import { useUnsaved } from './useUnsaved';
 import type { StockView } from './useStock';
 
@@ -35,6 +36,7 @@ export function useShelf(v: StockView, onSaved: (cleared: boolean) => void) {
   // lần lưu chưa rõ kết quả: hiện đúng danh sách đã gửi, khoá sửa cho tới khi gửi lại xong
   useEffect(() => { if (held) setDraft((d) => (d && JSON.stringify(plain(d)) === JSON.stringify(held.body.shelves) ? d : held.body.shelves.map((x) => shelf(x.name, [...x.skus])))); }, [held]);
   const dirty = draft !== null && held === null;
+  useTabDirty(held !== null); // lần lưu chưa rõ kết quả: đóng tab thì hỏi lại; bản nháp do useUnsaved lo
   useUnsaved(dirty);
   return {
     api, load: r, shelves, dirty, held: held !== null, send: s, saving: s.busy, stock: r.data?.stock, sources: r.data?.sources ?? [], savedAt: layout?.updated_at ?? null,

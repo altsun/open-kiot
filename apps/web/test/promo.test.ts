@@ -3,7 +3,7 @@
 // [2026-12-27 02:00 PM Johnny Chu - Chu Hoàng Anh] L1-KM — lựa chọn khuyến mại của hoá đơn: tự chọn lại khi giỏ đổi, chọn 1 trong nhóm, mã giảm giá, hạ quà, khi nào phải xem bảng.
 import { describe, expect, it } from 'vitest';
 import { addItem, emptyCart, putAttempt, setQty, activeTab, type CartState, type FoundItem } from '../src/model/sale/cart';
-import { addCoupon, confirmAsk, dropCoupon, filterRows, lowerGift, needsReview, pendingCount, pickRows, quoteAsk, rowsSig, toggled, type PromoQuote, type PromoRow } from '../src/model/sale/promo';
+import { addCoupon, confirmAsk, dropCoupon, filterRows, lowerGift, needFix, needsReview, pendingCount, pickRows, quoteAsk, rowsSig, toggled, type PromoQuote, type PromoRow } from '../src/model/sale/promo';
 import type { Attempt } from '../src/model/sale/attempt';
 
 let n = 0;
@@ -64,5 +64,10 @@ describe('L1-KM phải xem bảng trước khi trả tiền', () => {
   it('lọc theo mã hoặc tên, không dấu', () => {
     const rows = [row('SUA900', { item_name: 'Sữa bột' }), row('GAU', { item_name: 'Đồ chơi gấu' })];
     expect(['sua bot', 'gau', 'do choi', 'mua ao', 'zz'].map((x) => filterRows(rows, x).length)).toEqual([1, 1, 1, 2, 0]);
+  });
+  it('chương trình đòi thông tin khách: khách lẻ thì chọn khách, khách đã lưu thì sửa, khách vừa gõ thì thêm; thiếu SĐT, tắt sửa khách hoặc đơn đổi hàng thì không mở hộp sửa', () => {
+    const c = { chosen: true, locked: false, canEdit: true, isNew: false };
+    expect([needFix(['address'], { ...c, chosen: false, canEdit: false }), needFix(['address', 'birthday'], c), needFix(['address'], { ...c, canEdit: false, isNew: true })]).toEqual(['pick', 'edit', 'add']);
+    expect([needFix(['phone', 'address'], c), needFix(['address'], { ...c, canEdit: false }), needFix(['address'], { ...c, locked: true })]).toEqual(['other', 'other', 'off']);
   });
 });
