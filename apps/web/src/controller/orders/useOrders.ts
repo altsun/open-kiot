@@ -33,7 +33,7 @@ export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
   }) : null), [order, who, counter.counters, shop]);
   const [collecting, setCollecting] = useState(() => collectOf(hash));
   return {
-    call, scope: `${who?.tenantId}:${who?.userId}`, canSell: Boolean(who?.permissions?.includes('kiot:ban-hang-lap')), collecting, setCollecting,
+    call, canSell: Boolean(who?.permissions?.includes('kiot:ban-hang-lap')), collecting, setCollecting,
     /** Đọc lại đơn đang mở và danh sách sau khi ghi. */
     reread: () => { setCollecting(false); setTurn((n) => n + 1); },
     api, state, setState, qrOpen, openQr: () => setQrOpen(order),

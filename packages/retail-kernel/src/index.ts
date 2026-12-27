@@ -82,17 +82,15 @@ export type { EarnInput, EarnKind, EarnResult, PointPolicy, PointProgram, PointT
 export { availablePoints, expiredPointLots, pointExpiry, reversePoints, takePoints, usablePointLots } from './point-ledger.js';
 export type { PointLot, PointTake, ReversePlan } from './point-ledger.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn
-export { DEFAULT_SALE_WINDOW, inSaleWindow, normTime, type SaleWindow } from './sale-window.js'; // P5-KG
 export { DEFAULT_SALE_SOURCE, SEED_SALE_SOURCES, matchSaleSource } from './sale-source.js';
 export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.js';
 // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z, quà mã không gửi thuế
 export { assertBillZ, billZCode, giftTaxMessage, giftTaxOffenders, splitBillZ } from './bill-z.js';
 export type { BillZLine, GiftTaxItem } from './bill-z.js';
-export { CODE_START, CodeRangeError, returnCode, returnSeqOf, saleCode, saleSeqMax, saleSeqOf, SHOP_CODE_FALLBACK, shopCode, type CodeStyle } from './ma-phieu.js'; // P5-MP
 // [2026-12-27 05:08 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT — số khai hoá đơn, người mua, dòng gửi thuế
 export { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuyerError, isPlaceholderBuyer, reviewLine, taxDigits, validEmail } from './hoa-don.js';
 export { invoiceReductions } from './hoa-don-dieu-chinh.js';
 export type { AdjustedLine, Declared } from './hoa-don-dieu-chinh.js';
 export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, LineReview, ReviewLine } from './hoa-don.js';
-// [2026-12-27 07:02 PM Johnny Chu - Chu Hoàng Anh] P5-NK — số liệu nhật ký hoạt động
-export { ACTIVITY, activityBand, activityBoard, dayGoal, daysBetween, placeActivity, sessionMinutes, summarizeActivity, vnDate, type ActivityBand, type ActivityEvent, type BranchActivity, type DayActivity, type Device } from './activity.js';
+export { autoCampaigns, keepsVoucher, planShopVouchers, qualifyingQty, shopVoucherBlock, voucherExpiry } from './shop-voucher.js';
+export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode, VoucherOrder, VoucherPlan, VoucherUse } from './shop-voucher.js';

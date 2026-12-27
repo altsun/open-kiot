@@ -62,6 +62,22 @@ describe('phiếu xuất điều chỉnh sang Kế toán', () => {
     const { PURPOSE_OF_REASON } = await import('../src/ke-toan/dieu-chinh-kho.js'); // nạp muộn: khung phải đặt DATABASE_URL trước
     expect(Object.keys(PURPOSE_OF_REASON).filter((c) => !EXPORT_REASONS.some(([x]) => x === c))).toEqual([]); // không có mã lạ, sai hoa thường
   });
+  // [2026-12-27 06:21 PM Johnny Chu - Chu Hoàng Anh] P4-3XKT — đọc qua đúng địa chỉ mà màn "Gửi Kế toán" đọc
+  it('8 lý do nhập tay: không phiếu nào sang Kế toán, màn hàng đợi nói rõ phải nhập tay; gửi lại vẫn chặn', async () => {
+    const TAY = ['CPMAR', 'XTA', 'XTA1.2', 'XTA_64113', 'XTA_642', 'XDT_642', 'XHH03', 'XDC'];
+    const { PURPOSE_OF_REASON } = await import('../src/ke-toan/dieu-chinh-kho.js');
+    expect(EXPORT_REASONS.map(([c]) => c as string).filter((c) => !PURPOSE_OF_REASON[c] && c !== 'XKK').sort()).toEqual([...TAY].sort());
+    const made: Row[] = []; for (const r of TAY) made.push(await xuat(r, [[A, '1']]));
+    await sync();
+    const shown = async () => { const items = (await k.ok(k.goi('ql', 'GET', '/kiot/chung-tu-ke-toan?limit=100'))).data as Row[]; return made.map((p) => items.find((x) => x.doc_ref === p.issue_ref)); };
+    const want = TAY.map((r) => expect.objectContaining({ status: 'rejected_blocked', error_code: 'MAP_PURPOSE_UNKNOWN', message: expect.stringMatching(new RegExp(`^Lý do ${r.replace('.', '\\.')} .*phải nhập tay phiếu này ở Kế toán`)) }));
+    expect(await shown()).toEqual(want);
+    await k.ok(k.goi('ql', 'POST', '/kiot/ke-toan/gui-lai', { doc_refs: made.map((p) => p.issue_ref) })); await sync();
+    expect(await shown()).toEqual(want);
+    expect(made.filter((p) => fake.docs.has(p.issue_ref))).toEqual([]);
+    for (const p of made) await huy(p.issue_ref); await sync(); // huỷ phiếu thì hết việc phải nhập tay
+    expect((await shown()).map((x) => x!.status)).toEqual(TAY.map(() => 'cancelled'));
+  });
 });
 
 describe('kiểm kê sang Kế toán', () => {

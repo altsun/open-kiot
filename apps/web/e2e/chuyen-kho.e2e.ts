@@ -85,9 +85,9 @@ test('đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu 
   await expect(dialog(page).last()).toContainText(`Nhận THIẾU 1 dòng: ${ao.sku} 8/10.`);
   await dialog(page).last().getByLabel('Ghi chú nhận hàng').fill('thiếu hai cái');
   await button(page, 'Duyệt nhận hàng').click();
-  await expect(dialog(page).last()).toContainText('Mất kết nối');
+  await expect(dialog(page).last()).toContainText('Chưa nhận được trả lời của máy chủ');
   expect(lost).toBe(200);
-  await button(page, 'Duyệt nhận hàng').click();
+  await button(page, 'Gửi lại').click();
   await expect(page.getByTestId('ck-status')).toHaveText('Đang nhận');
   expect(await stock('KY')).toEqual({ [ao.sku]: 8, [khan.sku]: 4 });
   await expect(got).toHaveValue('2');

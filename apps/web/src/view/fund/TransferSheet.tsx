@@ -1,14 +1,15 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 03:09 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-TIEN — VIEW hộp lập / sửa phiếu chuyển tiền. ADAPT open-pos@104b3075:react/src/features/quy/TransferForm.tsx trên Sheet của lõi.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { date } from '@bizcity/web-shell/format';
 import { Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
-import { useSend } from '../../controller/fund/useFund';
+import { useSend } from '../../controller/useSend';
+import { sendNote } from '../send-note';
 import type { Transfers } from '../../controller/fund/useTransfers';
-import type { CodeName, Transfer, TransferForm } from '../../model/fund/transfer-api';
-import { optionLabel, startDraft, toBody, withFrom } from '../../model/fund/transfer';
+import type { CodeName, Transfer, TransferBody, TransferForm } from '../../model/fund/transfer-api';
+import { draftOf, optionLabel, startDraft, toBody, withFrom } from '../../model/fund/transfer';
 import { cashierError } from '../../model/sale/errors';
 import { readMoney, showMoney, type Fmt } from '../../model/sale/money';
 
@@ -25,18 +26,24 @@ export function TransferSheet(p: Props) {
   );
 }
 
+/** Phiếu sửa gửi kèm đúng bản đã xem. */
+interface Sent { body: TransferBody; edit: { transfer_ref: string; version: number } | null }
+
 function Form({ s, v, onSaved, onClose, t, f }: Props & { s: TransferForm }) {
   const editing = s.editing?.can_edit ? s.editing : null;
   const [d, setD] = useState(() => startDraft(s));
   const [text, setText] = useState(editing ? showMoney(editing.amount, f) : '');
   const [asked, setAsked] = useState(false);
-  const [saved, setSaved] = useState<Transfer | null>(null);
-  const { busy, error, send } = useSend(() => {});
+  const [saved, setSaved] = useState(false);
+  const x = useSend<Sent, Transfer>(`${v.scope}:chuyen-tien:${editing ? `${editing.transfer_ref}:${editing.version}` : `moi:${v.data?.chi_nhanh ?? ''}`}`, (b, key) => v.api.save(b.body, b.edit, key), (r, b) => { setSaved(true); onSaved(r, b.edit !== null); }), { held } = x;
+  useEffect(() => { if (held) { setD(draftOf(held.body.body, s)); setText(showMoney(held.body.body.amount, f)); } }, [held]); // eslint-disable-line react-hooks/exhaustive-deps -- chỉ khi có ý định dở
+  const close = () => { onClose(); if (held) v.refresh(); };
   const ready = toBody({ ...d, amount: text.trim() === '' ? null : readMoney(text, f) }, s);
-  const e = error ? cashierError(error, [], t, f) : null;
   const submit = () => {
+    if (saved) return;
+    if (held) { void x.submit(held.body); return; }
     setAsked(true);
-    if ('body' in ready && !saved) void send(async (key) => { const x = await v.api.save(ready.body, editing, key); setSaved(x); onSaved(x, editing !== null); });
+    if ('body' in ready) void x.submit({ body: ready.body, edit: editing ? { transfer_ref: editing.transfer_ref, version: editing.version } : null });
   };
   const pick = (label: string, list: string, value: string, on: (x: string) => void, ph: string) => <label>{t(label)}<input list={list} autoComplete="off" value={value} placeholder={t(ph)} onChange={(x) => on(x.target.value)} /></label>;
   const choose = (label: string, value: string, list: CodeName[], on: (x: string) => void) => (
@@ -44,9 +51,10 @@ function Form({ s, v, onSaved, onClose, t, f }: Props & { s: TransferForm }) {
   );
   const data = (id: string, list: CodeName[]) => <datalist id={id}>{list.map((x) => <option key={x.code} value={optionLabel(x)} />)}</datalist>;
   return (
-    <Sheet open title={t(editing ? 'ct_edit_title' : 'ct_new_title')} onClose={onClose} error={e ? [e.title, e.hint].filter(Boolean).join('. ') : asked && 'issue' in ready ? t(ready.issue) : null}
-      footer={<><Btn onClick={onClose}>{t('cancel')}</Btn><Btn type="submit" form="ks-transfer" tone="primary" disabled={busy}>{t(busy ? 'fund_saving' : editing ? 'ct_update_yes' : 'ct_save_yes')}</Btn></>}>
-      <form id="ks-transfer" className="ks-form ks-text" autoComplete="off" onSubmit={(x) => { x.preventDefault(); submit(); }}>
+    <Sheet open title={t(editing ? 'ct_edit_title' : 'ct_new_title')} onClose={close} error={sendNote(x, t, f) ?? (asked && 'issue' in ready ? t(ready.issue) : null)}
+      footer={<><Btn onClick={close}>{t('cancel')}</Btn><Btn type="submit" form="ks-transfer" tone="primary" disabled={x.busy || !x.ready || saved}>{t(x.busy ? 'fund_saving' : held ? 'send_again' : editing ? 'ct_update_yes' : 'ct_save_yes')}</Btn></>}>
+      <form id="ks-transfer" className="ks-form ks-text" autoComplete="off" onSubmit={(z) => { z.preventDefault(); submit(); }}>
+       <fieldset className="ks-held" disabled={held !== null}>
         {v.editRef && !editing ? <p className="ks-warn" role="alert">{t('ct_locked')}</p> : null}
         {s.catalog_ready ? null : <p className="ks-warn" role="alert">{t('ct_no_catalog')}</p>}
         <div className="ks-two">
@@ -70,6 +78,7 @@ function Form({ s, v, onSaved, onClose, t, f }: Props & { s: TransferForm }) {
           </div>
         </div>
         <label>{t('fund_note')}<input value={d.note} maxLength={500} placeholder={t('ct_note_ph')} onChange={(x) => setD({ ...d, note: x.target.value, noteTyped: true })} /></label>
+       </fieldset>
         {data('ks-branches', s.branches)}{data('ks-banks', s.banks)}
       </form>
     </Sheet>
