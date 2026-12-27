@@ -4,10 +4,10 @@ id: retail.cash-book
 title: Sổ quỹ két của cửa hàng
 intent: Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.
 keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, thu-no, phieu-chuyen-tien]
-version: 0.5.0
+version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f7bf8a830c5671e930e0938b98866d7e3e65d584
+commit: b235fa9c3ac0df3aaae6e41bf8e467d66e3a35ac
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -51,6 +51,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R14 | Mỗi phiên bản phiếu chuyển tiền vào hàng đợi gửi Kế toán một lần, đúng nội dung của phiên bản đó, trạng thái luôn là đã gửi chứ không phải đã nhận; bản mới thay bản cũ dưới cùng mã, sự kiện lặp hay ngược thứ tự không đưa bản cũ đi; phiếu lập khi Kiot chưa được ghi sổ thì không gửi bù, kể cả bản sửa | `apps/api/src/ke-toan/chuyen-tien.ts#toCashTransferDocument` · `apps/api/src/ke-toan/ban-ke-tiep.ts#enqueueVersion` |
 | R15 | Tiền mặt thu nợ khách vào cột doanh thu tiền mặt của ngày lập phiếu thu, thuộc chi nhánh của quầy đã thu, không phải chi nhánh đã bán; chuyển khoản và thẻ không vào; phần bán chịu chưa thu không vào | `apps/api/src/quy/nap.ts#cashDaily` |
 | R16 | Sổ quỹ tính theo hình thức đang có hiệu lực của khoản đã thu: sửa hay chia tiền mặt sang hình thức khác thì sổ quỹ giảm đúng phần đó, vẫn ở ngày thu gốc, bằng két phải có của ca đang mở | `apps/api/src/quy/nap.ts#cashDaily` · `db/migrations/0222_kiot_sua_hinh_thuc.sql` |
+| R17 | Danh mục chi nhánh, ngân hàng, lý do của phiếu chuyển tiền lấy từ Kế toán; đọc lỗi thì giữ danh mục đang có. Xác nhận đã nhận tiền chỉ tính cho đúng phiên bản Kế toán đang giữ và còn khớp nội dung; Kế toán bỏ xác nhận thì phiếu mở khoá, còn đọc lỗi thì không coi là bỏ | `apps/api/src/ke-toan/keo-ve.ts#readCatalog` · `apps/api/src/quy/chuyen-tien-ke-toan.ts#setConfirmation` |
 
 ## Ghi công
 
@@ -59,6 +60,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 ## Lịch sử
 
 - 2026-12-27: 0.5.0 thêm R15 tiền mặt thu nợ khách, R16 hình thức đã sửa (L4-QUY-NO) từ hoanganh8389/open-pos@104b3075, không phải bằng chứng native.
+- 2026-12-27: 0.6.0, thêm R17 (kéo danh mục và xác nhận nhận tiền từ Kế toán) — hồi cứu từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.4.0, thêm R14 (gửi phiếu chuyển tiền sang Kế toán) — hồi cứu từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.3.0 thêm R13 xuất Excel từ hoanganh8389/open-pos@104b3075.
 - 2026-12-27: 0.2.0 thêm R09–R12 phiếu chuyển tiền / nộp ngân hàng (L4-CHUYEN-TIEN), từ OpenPOS, không phải bằng chứng native.
@@ -109,6 +111,10 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R15 | positive | `apps/api/test/quy-thu-no.test.ts` | thu ở quầy nào thì vào quỹ chi nhánh của quầy đó, dù đơn bán ở chi nhánh khác; cửa hàng khác không thấy |
 | R03 | negative | `apps/api/test/quy-thu-no.test.ts` | tính theo ngày lập phiếu thu, giờ Việt Nam, không theo ngày bán; phiếu lập trước ngày mở sổ không vào, lùi ngày mở sổ thì vào |
 | R16 | positive | `apps/api/test/quy-thu-no.test.ts` | đổi tiền mặt sang chuyển khoản thì sổ quỹ giảm đúng số đó, chia thì giữ lại phần tiền mặt, đổi lại thì tăng lại; luôn khớp két của ca |
+| R17 | positive | `apps/api/test/ke-toan-keo-ve.test.ts` | chưa nối thì không kéo gì; nối rồi kéo về là lập được phiếu, đúng loại, bỏ mã ngừng dùng và mã không giữ được |
+| R17 | positive | `apps/api/test/ke-toan-keo-ve.test.ts` | chưa tới Kế toán thì chưa hỏi; xác nhận về một lần, phiếu khoá sửa; Kế toán bỏ xác nhận thì sửa lại được |
+| R17 | negative | `apps/api/test/ke-toan-keo-ve.test.ts` | phiếu vừa sửa, bản mới chưa tới Kế toán: xác nhận của bản cũ không khoá bản mới; sửa đúng lúc đang hỏi cũng vậy |
+| R17 | negative | `apps/api/test/ke-toan-keo-ve.test.ts` | Kế toán hỏng lúc hỏi: xác nhận đã có giữ nguyên, không bị coi là bỏ xác nhận |
 
 ## Nguồn
 
@@ -136,5 +142,4 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 - R08 phần "một người ghi" là luật mới của Kiot (`docs/adr/ADR-0010-chuyen-doi-tung-shop.md`), không có ở OpenPOS.
 - Hai đường của OpenPOS khác nhau: máy chủ cũ không cộng tiền nhận vào quỹ, đường React nối Kế toán có cộng (`transferIn`). Kiot theo đường React.
 - Khoản thu, chi ghi tay (`kiot.fund.entry.*`) không gửi Kế toán: máy bán OpenPOS nối Kế toán không lập loại này, thu chi tiền mặt khác lập phiếu ở Kế toán (`open-pos@104b3075:react/src/features/quy/ketoanQuy.ts:14-17`). Kế toán chưa có khuôn nhận qua cửa này nên Kiot không tự đặt.
-- Xác nhận đã nhận tiền và danh mục chi nhánh, ngân hàng, lý do: Kiot có cửa nhận nhưng chưa tự lấy từ Kế toán.
 - OpenPOS đường React không kiểm bản đang sửa; Kiot trả 409 khi phiếu vừa được sửa ở nơi khác. OpenPOS cũ lập phiếu thay cho chi nhánh khác; Kiot chỉ cho chi nhánh trong phạm vi của người lập.
