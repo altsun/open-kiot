@@ -7,6 +7,7 @@ import { Btn } from '@bizcity/web-shell/ui-kit';
 import { showMoney, showQty } from '../../model/sale/money';
 import type { SaleQtyParts, StockRow } from '../../model/stock/api';
 import { matches, reportTotals, rowKey, type Filters, type Group } from '../../model/stock/rows';
+import { StockElsewhere } from './StockElsewhere';
 import { Empty, FilterRow, hintOf, Qty } from './parts';
 import type { TabProps } from './StockPage';
 
@@ -28,7 +29,7 @@ export function Groups({ all, picked, onChange, t }: { all: readonly Group[]; pi
 }
 
 const COLS: readonly [string, boolean][] = [['no', true], ['sku', false], ['name', false], ['kho', false], ['alias', false], ['qty', true], ['sale_qty', false], ['price', true], ['transit', true], ['max', true], ['need', true], ['unit', false]];
-export function ReportTable({ rows, kho, filters, setFilters, t, f }: { rows: readonly StockRow[]; kho: string; filters: Filters; setFilters: (x: Filters) => void } & Pick<TabProps, 't' | 'f'>) {
+export function ReportTable({ v, rows, kho, filters, setFilters, t, f }: { rows: readonly StockRow[]; kho: string; filters: Filters; setFilters: (x: Filters) => void } & TabProps) {
   const sum = reportTotals(rows);
   return (
     <div className="st-table"><table aria-label={t('st_tab_ton')}>
@@ -40,7 +41,7 @@ export function ReportTable({ rows, kho, filters, setFilters, t, f }: { rows: re
         {rows.length === 0 ? <Empty span={12}>{t('st_none')}</Empty> : null}
         {rows.map((r, i) => (
           <tr key={rowKey(r)}>
-            <td className="ks-num">{i + 1}</td><td><b>{r.sku}</b></td><td>{r.name}</td><td>{r.kho}</td><td>{r.alias}</td><Qty v={r.qty} f={f} bold /><td title={r.sale_qty.text}><SaleQty p={r.sale_qty} t={t} /></td>
+            <td className="ks-num">{i + 1}</td><td><b>{r.sku}</b></td><td>{r.name}</td><td>{r.kho}</td><td>{r.alias}</td><td className="ks-num" data-neg={r.qty.startsWith('-') ? '' : undefined}>{v.quay ? <StockElsewhere call={v.call} quay={v.quay} item={r}><b>{showQty(r.qty, f)}</b></StockElsewhere> : <b>{showQty(r.qty, f)}</b>}</td><td title={r.sale_qty.text}><SaleQty p={r.sale_qty} t={t} /></td>
             <td className="ks-num">{showMoney(r.price, f)}đ</td><Qty v={r.in_transit} f={f} /><Qty v={r.max} f={f} /><Qty v={r.need} f={f} /><td>{r.unit}</td>
           </tr>
         ))}

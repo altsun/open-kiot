@@ -8,6 +8,8 @@ import { defineScreen } from '@bizcity/platform/entity/screen';
 
 const CODE = /^[A-Z0-9_.-]{1,20}$/;
 
+export { ManVung, Vung } from './vung.js';
+
 export const Quay = defineEntity({
   key: 'kiot.quay',
   label: 'Quầy bán',
