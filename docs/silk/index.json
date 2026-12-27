@@ -51,14 +51,14 @@
         "mức tương tác",
         "activity-log"
       ],
-      "version": "0.1.1",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c0a682dc66373dcdce2445ebdfc440571129858",
+      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
       "path": "docs/silk/retail.activity-log.silk.md",
       "relations": {
         "requires": [],
@@ -177,14 +177,14 @@
         "phiếu đóng băng",
         "book-close"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
+      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
       "path": "docs/silk/retail.book-close.silk.md",
       "relations": {
         "requires": [],
@@ -270,7 +270,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
+      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
       "path": "docs/silk/retail.checkout-attempt.silk.md",
       "relations": {
         "requires": [],
@@ -388,7 +388,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
+      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -435,7 +435,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c72a0d7b986e46c6343fefc197073fbe3edc4053",
+      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
       "path": "docs/silk/retail.customer.silk.md",
       "relations": {
         "requires": [],
@@ -508,14 +508,14 @@
         "e-invoice",
         "bill Z"
       ],
-      "version": "0.6.0",
+      "version": "0.7.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
+      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
       "path": "docs/silk/retail.e-invoice.silk.md",
       "relations": {
         "requires": [],
@@ -1016,7 +1016,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c72a0d7b986e46c6343fefc197073fbe3edc4053",
+      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
       "path": "docs/silk/retail.sell-on-credit.silk.md",
       "relations": {
         "requires": [],
@@ -1131,19 +1131,20 @@
       "intent": "Phiếu đưa cho khách mang đúng tên, địa chỉ và số gọi của nơi bán, và mỗi cửa hàng đổi màu máy bán theo dịp mà không động tới cách bán.",
       "keywords": [
         "thông tin cửa hàng",
+        "màu chủ đạo",
         "đầu phiếu",
         "logo trên bill",
         "giao diện máy bán",
         "shop-profile"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c0a682dc66373dcdce2445ebdfc440571129858",
+      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
       "path": "docs/silk/retail.shop-profile.silk.md",
       "relations": {
         "requires": [],
@@ -1532,7 +1533,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c0a682dc66373dcdce2445ebdfc440571129858",
+      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
       "path": "docs/silk/retail.unsent-invoice-reminder.silk.md",
       "relations": {
         "requires": [],
