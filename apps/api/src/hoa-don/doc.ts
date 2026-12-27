@@ -10,6 +10,7 @@ import { EINVOICE_ISSUER_KEY } from '../ban-hang/cai-dat.js';
 import { hasZ } from '../ban-hang/bill-z.js';
 import { money, saleBranch } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { booksOf } from '../khoa-so/actions.js';
 import { STATES } from './actions.js';
 import { issuerOf } from './xem-truoc.js';
 
@@ -30,20 +31,21 @@ const rowsOf = (ctx: Viewer, i: { from: string; to: string; q: string }) => {
   return sql`SELECT kiot_sale.id, 'sale' AS kind, '' AS return_no, kiot_sale.doc_ref AS sale_id, kiot_sale.sale_no, kiot_sale.created_at, kiot_sale.total::text, kiot_sale.partner_name, kiot_sale.partner_phone, q.code AS quay, q.chi_nhanh AS branch, coalesce(e.state, 'none') AS state, coalesce(e.invoice_no, '') AS invoice_no,
       to_char(e.invoice_date, 'YYYY-MM-DD') AS invoice_date, coalesce(e.code, '') AS code, coalesce(e.message, '') AS message, coalesce(e.buyer, '{}'::jsonb) AS buyer, ${hasZ} AS has_z,
       NOT EXISTS (SELECT 1 FROM kiot_sale_line l WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id AND l.send_tax
-        AND NOT EXISTS (SELECT 1 FROM kiot_sale_chuyen_z z WHERE z.tenant_id = l.tenant_id AND z.sale_id = l.sale_id AND z.line_key = l.line_key)) AS all_z
+        AND NOT EXISTS (SELECT 1 FROM kiot_sale_chuyen_z z WHERE z.tenant_id = l.tenant_id AND z.sale_id = l.sale_id AND z.line_key = l.line_key)) AS all_z,
+      EXISTS (SELECT 1 FROM kiot_sale_line l JOIN kiot_hang_duoi_24 u ON u.tenant_id = l.tenant_id AND u.sku = l.sku WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id AND NOT l.is_gift) AS under24
     FROM kiot_sale JOIN kiot_quay q ON q.id = kiot_sale.quay_id AND q.tenant_id = kiot_sale.tenant_id LEFT JOIN kiot_einvoice e ON e.tenant_id = kiot_sale.tenant_id AND e.sale_id = kiot_sale.id AND e.return_id IS NULL
    WHERE kiot_sale.tenant_id = ${ctx.tenant.id}::bigint AND kiot_sale.business_date BETWEEN ${i.from}::date AND ${i.to}::date AND kiot_sale.sale_status NOT IN ('awaiting_payment', 'voided')
      AND ${atMine(ctx)} AND (${i.q} = '' OR kiot_sale.sale_no ILIKE ${p} OR kiot_sale.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})
   UNION ALL
   SELECT r.id, 'adjustment', r.return_no, s.doc_ref, s.sale_no, r.created_at, coalesce(e.gross, r.total)::text, s.partner_name, s.partner_phone, q.code, q.chi_nhanh, coalesce(e.state, CASE WHEN o.state = 'done' THEN 'none' ELSE 'waiting' END), coalesce(e.invoice_no, ''),
-      to_char(e.invoice_date, 'YYYY-MM-DD'), coalesce(e.code, ''), coalesce(e.message, ''), o.buyer, false, false
+      to_char(e.invoice_date, 'YYYY-MM-DD'), coalesce(e.code, ''), coalesce(e.message, ''), o.buyer, false, false, NULL::boolean
     FROM kiot_return r JOIN kiot_sale s ON s.id = r.sale_id AND s.tenant_id = r.tenant_id JOIN kiot_quay q ON q.id = r.quay_id AND q.tenant_id = r.tenant_id
     JOIN kiot_einvoice o ON o.tenant_id = r.tenant_id AND o.sale_id = r.sale_id AND o.return_id IS NULL LEFT JOIN kiot_einvoice e ON e.tenant_id = r.tenant_id AND e.return_id = r.id
    WHERE r.tenant_id = ${ctx.tenant.id}::bigint AND r.business_date BETWEEN ${i.from}::date AND ${i.to}::date AND ${atMine(ctx)}
      AND (e.id IS NOT NULL OR ((o.invoice_no <> '' OR o.state = 'queued') AND EXISTS (SELECT 1 FROM kiot_return_line x JOIN jsonb_array_elements(o.lines) j ON j->>'line_key' = x.line_key WHERE x.tenant_id = r.tenant_id AND x.return_id = r.id AND x.gross > 0)))
      AND (${i.q} = '' OR r.return_no ILIKE ${p} OR s.sale_no ILIKE ${p} OR s.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})`;
 };
-interface Row { kind: 'sale' | 'adjustment'; return_no: string; sale_id: string; sale_no: string; created_at: Date; total: string; partner_name: string; partner_phone: string; quay: string; state: (typeof LIST_STATES)[number]; invoice_no: string; invoice_date: string | null; code: string; message: string; buyer: { name?: string; tax_code?: string }; has_z: boolean; all_z: boolean; group: (typeof GROUPS)[number] }
+interface Row { kind: 'sale' | 'adjustment'; return_no: string; sale_id: string; sale_no: string; created_at: Date; total: string; partner_name: string; partner_phone: string; quay: string; state: (typeof LIST_STATES)[number]; invoice_no: string; invoice_date: string | null; code: string; message: string; buyer: { name?: string; tax_code?: string }; has_z: boolean; all_z: boolean; under24: boolean | null; group: (typeof GROUPS)[number] }
 
 export interface Unfinished { branch: string; failed: number; pending: number }
 /** Chứng từ của một ngày, lập trước `before`, chưa có hoá đơn; đếm cùng luật với danh sách gửi thuế. */
@@ -56,9 +58,9 @@ export const einvoiceListAction = defineAction({
   id: 'kiot.einvoice.list', title: 'Danh sách gửi hoá đơn điện tử',
   permission: 'kiot:hoa-don-xem', effect: 'read', idempotency: 'natural',
   input: z.object({ from: DAY, to: DAY, group: z.enum(GROUPS).optional(), q: z.string().trim().max(100).default('') }),
-  output: z.object({ issuer: z.enum(['none', 'kiot', 'accounting']), counts: z.object({ sent: z.number(), pending: z.number(), failed: z.number(), skipped: z.number() }),
+  output: z.object({ issuer: z.enum(['none', 'kiot', 'accounting']), /** Chi nhánh đang khoá sổ. */ books: z.array(z.object({ branch: z.string(), label: z.string() })), counts: z.object({ sent: z.number(), pending: z.number(), failed: z.number(), skipped: z.number() }),
     items: z.array(z.object({ kind: z.enum(['sale', 'adjustment']), /** Phiếu trả của hoá đơn điều chỉnh. */ return_no: z.string(), sale_id: z.string(), sale_no: z.string(), created_at: z.string(), total: z.string(), quay: z.string(), partner_name: z.string(), partner_phone: z.string(), buyer_name: z.string(), buyer_tax_code: z.string(),
-      state: z.enum(LIST_STATES), group: z.enum(GROUPS), invoice_no: z.string(), invoice_date: z.string().nullable(), code: z.string(), message: z.string(), has_z: z.boolean(), all_z: z.boolean() })) }),
+      state: z.enum(LIST_STATES), group: z.enum(GROUPS), invoice_no: z.string(), invoice_date: z.string().nullable(), code: z.string(), message: z.string(), has_z: z.boolean(), all_z: z.boolean(), /** Có hàng bán dưới 24 tháng; null = hoá đơn điều chỉnh. */ under24: z.boolean().nullable() })) }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/hoa-don' }, mcp: true, ai: 'read' },
   async handler(ctx, i) {
     if (i.from > i.to) throw Errors.validation('Ngày bắt đầu sau ngày kết thúc', { code: 'RANGE_INVALID' });
@@ -66,8 +68,8 @@ export const einvoiceListAction = defineAction({
     const counts = { sent: 0, pending: 0, failed: 0, skipped: 0 };
     for (const c of (await sql<{ g: keyof typeof counts; n: number }>`SELECT ${GROUP} AS g, count(*)::int AS n FROM (${base}) x GROUP BY 1`.execute(tx)).rows) counts[c.g] = c.n;
     const rows = (await sql<Row>`SELECT x.*, ${GROUP} AS "group" FROM (${base}) x WHERE (${i.group ?? null}::text IS NULL OR ${GROUP} = ${i.group ?? null}) ORDER BY x.created_at DESC, x.kind, x.id DESC LIMIT 2000`.execute(tx)).rows;
-    return { issuer: await issuerOf(tx, ctx.tenant.id), counts, items: rows.map((r) => ({ kind: r.kind, return_no: r.return_no, sale_id: r.sale_id, sale_no: r.sale_no, created_at: r.created_at.toISOString(), total: money(r.total), quay: r.quay, partner_name: r.partner_name, partner_phone: r.partner_phone,
-      buyer_name: r.buyer.name ?? '', buyer_tax_code: r.buyer.tax_code ?? '', state: r.state, group: r.group, invoice_no: r.invoice_no, invoice_date: r.invoice_date, code: r.code, message: r.message, has_z: r.has_z, all_z: r.all_z })) };
+    return { issuer: await issuerOf(tx, ctx.tenant.id), books: (await booksOf(ctx)).filter((b) => b.at).map(({ branch, label }) => ({ branch, label })), counts, items: rows.map((r) => ({ kind: r.kind, return_no: r.return_no, sale_id: r.sale_id, sale_no: r.sale_no, created_at: r.created_at.toISOString(), total: money(r.total), quay: r.quay, partner_name: r.partner_name, partner_phone: r.partner_phone,
+      buyer_name: r.buyer.name ?? '', buyer_tax_code: r.buyer.tax_code ?? '', state: r.state, group: r.group, invoice_no: r.invoice_no, invoice_date: r.invoice_date, code: r.code, message: r.message, has_z: r.has_z, all_z: r.all_z, under24: r.under24 })) };
   },
 });
 
