@@ -23,7 +23,7 @@ export function QrSheet({ api, order: first, canCancel, onClose, t, f, ...on }: 
   const part = sign(minus(order.totals.total, amount)) > 0;
   const e = q.error ? cashierError(q.error, [], t, f) : null;
   return (
-    <>
+    <div onClickCapture={(ev) => { if ((ev.target as HTMLElement).classList.contains('bz-overlay')) ev.stopPropagation(); }}>{/* bấm nhầm ra ngoài không đóng hộp đang chờ tiền (QrDialog.tsx của OpenPOS) */}
       <Sheet open title={t('qr_title', { no: order.sale_no })} onClose={onClose} error={e ? [e.title, e.hint].filter(Boolean).join('. ') : null}
         footer={(
           <>
@@ -50,6 +50,6 @@ export function QrSheet({ api, order: first, canCancel, onClose, t, f, ...on }: 
       </Sheet>
       <Confirm open={asking} title={t('qr_cancel_title', { no: order.sale_no })} consequence={t(sign(order.paid_total) > 0 ? 'qr_cancel_refund' : 'qr_cancel_text', { amount: showMoney(order.paid_total, f) })}
         confirmLabel={t('qr_cancel')} onConfirm={() => { setAsking(false); void q.cancel(); }} onCancel={() => setAsking(false)} />
-    </>
+    </div>
   );
 }

@@ -20,7 +20,7 @@
 .ks-add { width: var(--control-sm); height: var(--control-sm); border: 0; background: none; color: var(--primary); font-size: var(--fs-xl); cursor: pointer; }
 .ks-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; border-top: 1px solid var(--border); background: var(--card); }
 .ks-left { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
-.ks-toolbar { display: grid; grid-template-columns: minmax(280px, 1fr) repeat(4, minmax(120px, 170px)); gap: var(--space-3); align-items: start; padding: var(--space-3) var(--space-4) 0; flex: none; }
+.ks-toolbar { display: grid; grid-template-columns: minmax(280px, 1fr); grid-auto-flow: column; grid-auto-columns: minmax(110px, 165px); gap: var(--space-3); align-items: start; padding: var(--space-3) var(--space-4) 0; flex: none; }
 .ks-field { display: grid; gap: var(--space-1); position: relative; font-size: var(--fs-sm); }
 .ks-field > span { color: var(--muted-foreground); font-weight: 600; }
 .ks .ks-field > :is(input, select) { width: 100%; min-width: 0; height: var(--control); }
@@ -106,7 +106,7 @@
   .ks-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
   .ks-pay { position: sticky; bottom: 0; border-left: 0; border-top: 1px solid var(--border-strong); }
   .ks-lines td, .ks-lines th { padding-inline: var(--space-2); }
-  .ks-toolbar { grid-template-columns: 1fr 1fr; padding-inline: var(--space-3); }
+  .ks-toolbar { grid-template-columns: 1fr 1fr; grid-auto-flow: row; padding-inline: var(--space-3); }
   .ks-search { grid-column: 1 / -1; }
   .ks-toolbar > .ks-field:nth-child(2), .ks-toolbar > .ks-field:nth-child(3) { display: none; }
   .ks-lines :is(th, td):is(:nth-child(1), :nth-child(2), :nth-child(7), :nth-child(8), :nth-child(9), :nth-child(10)):not([colspan]) { display: none; }
@@ -229,3 +229,10 @@
 .ks-wide > .bz-field { display: grid; gap: var(--space-1); }
 .ks-wide > .bz-field input { width: 100%; }
 .ks-wide .ks-lines td:nth-child(3) { min-width: 140px; }
+/* [2026-12-27 04:34 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — ghi chú tổng, thu gọn khung tổng */
+.ks-note-total > span { display: flex; justify-content: space-between; align-items: center; }
+.ks .ks-note-total textarea { width: 100%; padding: var(--space-2); border: 1px solid var(--input); border-radius: var(--radius-sm); font: inherit; resize: vertical; }
+.ks .ks-note-total textarea[readonly] { background: var(--muted); }
+.ks .ks-pay > .ks-fold { align-self: end; margin-top: auto; }
+.ks-pay dl { margin-top: 0; }
+.ks:has(.ks-focus[aria-pressed="true"]) > .ks-top { display: none; }

@@ -12,7 +12,7 @@ Cần Node.js 22.12+ (có `corepack`). Lệnh chạy thử nằm ở mục chạ
 
 ```bash
 pnpm run typecheck
-pnpm test
+TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test pnpm test
 pnpm run selfcheck
 ```
 

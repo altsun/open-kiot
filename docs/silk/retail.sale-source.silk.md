@@ -7,7 +7,7 @@ keywords: [nguồn bán, kênh bán hàng, ghi chú hoá đơn, bán online, sà
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 072be2617e3c348d0f1c7947fce5a53f9ef79ac8
+commit: e303bb5dc97c2d2404c0b01e0d8fe87450033b62
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-NB); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 04:42 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — đọc lại và ghim 2cc4e5616: nối R01, R02 với ca màn bán -->
 
 # Silk — Nguồn bán và ghi chú của đơn
 
@@ -65,6 +67,8 @@ Biết đơn đến từ đâu (gần shop, Zalo, sàn…) để lọc và báo 
 | R04 | negative | `apps/api/test/nguon-ban.test.ts` | thêm nguồn: xếp cuối; trùng mã, trùng tên không kể hoa thường, mã sai khuôn, sửa mã chưa có thì từ chối; thu ngân không sửa được |
 | R05 | positive | `apps/api/test/nguon-ban.test.ts` | sửa sau khi bán: đơn ra ghi chú mới, có vết ai sửa từ gì sang gì; gửi lại y như cũ thì không ghi; tiền và bản chứng từ không đổi |
 | R05 | negative | `apps/api/test/nguon-ban.test.ts` | không sửa được đơn của chi nhánh khác, cửa hàng khác |
+| R01 | positive | `apps/web/e2e/ghi-chu.e2e.ts` | ghi chú tổng và nguồn bán đi vào đơn, ghi chú in trên bill; ô ghi chú mở rộng; đơn kế tiếp trở về mặc định |
+| R02 | negative | `apps/web/e2e/ghi-chu.e2e.ts` | nguồn bán ngừng dùng giữa chừng: máy chủ từ chối, danh sách tải lại, bán lại với nguồn đang dùng |
 
 ## Nguồn
 

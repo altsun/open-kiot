@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-BAN2",
+  "ref": "L1-BAN2",
+  "target_branch": "main",
+  "base_sha": "e885a877ea472159dc0865ea536a84d589a927a8",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "ghi chú tổng nguồn bán hoá đơn quầy",
+      "status": "OK",
+      "ids": [
+        "retail.sale-source",
+        "retail.sell-on-credit",
+        "retail.sale-receipt",
+        "retail.shift-cash"
+      ],
+      "result_digest": "sha256:382156e163e3166f8ff07e8c85f4b7da8e439670d27f1c3b50546763d2a05f69",
+      "at": "2026-12-27T09:34:56.273Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "ghi chú tổng nguồn bán hoá đơn quầy",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:34:56.273Z"
+    },
+    {
+      "op": "library.search",
+      "query": "ghi chú tổng nguồn bán hoá đơn quầy",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:sales.pos-line-money"
+      ],
+      "result_digest": "sha256:d6c5f82f0626cf58843a847cbe165b3ecdbe3241794db01f09ebcd184d35e07f",
+      "at": "2026-12-27T09:34:56.273Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
