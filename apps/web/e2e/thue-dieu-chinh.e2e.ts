@@ -26,7 +26,7 @@ test('trả hàng sau khi xuất hoá đơn: xem trước số giảm rồi mớ
   await expect.poll(async () => (await query('SELECT e.state FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id WHERE s.doc_ref = $1', [sale.sale_id]))[0]?.state, { timeout: 15_000 }).toBe('done');
   await open(page, 'THUE');
   await page.getByRole('link', { name: 'Gửi thuế' }).click();
-  await expect(page.getByText('Điều chỉnh hoàn')).toBeVisible();
+  await expect(page.getByRole('row').filter({ hasText: no })).toContainText('Điều chỉnh hoàn'); // ca khác ở quầy này cũng có phiếu trả
   await page.getByRole('row').filter({ hasText: no }).getByRole('button', { name: 'Xem trước' }).click();
   await expect(box(page)).toHaveAttribute('data-state', 'none');
   await expect(box(page)).toContainText('GIALAP');
