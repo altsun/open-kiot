@@ -46,7 +46,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 - POS cũ tính số thực rồi bù sai số; Kiot tính số nguyên. 3.000 dòng do mã PHP của hệ cũ tính ra cùng số.
 - Hàng không gửi thuế mà có thu tiền cũng không lên hoá đơn (như `hoanganh8389/open-ketoan:sales.no-invoice-lines`); POS cũ chỉ cho mã này đi với giá 0 đồng.
 - Mới có nhà cung cấp giả lập, chưa nối nhà cung cấp thật nào. Chưa có: hoá đơn điều chỉnh khi trả hàng, hoá đơn thay thế, PDF, email. Mặt hàng chưa có trường nhóm tuổi nên máy chủ chưa biết hàng dưới 24 tháng.
-- Hệ cũ gửi lại không tra trước; Kiot tra theo mã giao dịch vì mất trả lời rồi gửi lại có thể ra hai hoá đơn.
+- Ở hệ cũ tra theo mã giao dịch là một nút riêng do người bấm; Kiot tự tra trước mỗi lần gửi lại.
 - Cửa hàng đổi nơi phát hành sang Kế toán sau khi Kiot đã phát hành thì Kế toán chưa được báo là đơn đã có hoá đơn.
 
 ## Ghi công
