@@ -10,6 +10,8 @@ import { HANG, KHACH, client, dialog, itemId, open } from './mau';
 const issuer = (v: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,einvoice_issuer}', to_jsonb($1::text)) WHERE code = 'e2e'`, [v]);
 const line = (p: Page, no: string) => p.locator('.ks-orders tbody tr').filter({ hasText: no });
 const cell = (p: Page, no: string, header: string) => line(p, no).locator(`td[data-l="${header}"]`);
+/** Hộp hoá đơn nằm trong hộp chi tiết đơn. */
+const hoaDon = (p: Page) => dialog(p).filter({ has: p.getByTestId('einvoice') }).last();
 const close = (p: Page) => dialog(p).getByRole('button', { name: 'Đóng', exact: true }).last().click();
 const exported = async (p: Page) => {
   const wait = p.waitForEvent('download');
@@ -101,19 +103,19 @@ test('hoá đơn từ chi tiết đơn: gửi, người mua sai thì sửa ngay 
   await open(page, 'DHQL');
   await page.goto(`/#/don-hang/${encodeURIComponent(zalo.sale_id)}`);
   await dialog(page).getByRole('button', { name: 'Hoá đơn điện tử', exact: true }).click();
-  const box = page.getByTestId('einvoice'), send = dialog(page).getByRole('button', { name: 'Gửi thuế', exact: true });
+  const box = page.getByTestId('einvoice'), send = hoaDon(page).getByRole('button', { name: 'Gửi thuế', exact: true });
   await box.getByLabel('Mã số thuế / căn cước').fill('0000000000');
   await box.getByLabel('Tên người mua').fill('Công ty Mẫu');
   await box.getByLabel('Địa chỉ').fill('1 phố Mẫu');
   await send.click();
   await expect(box).toContainText('Thông tin người mua hoặc mã số thuế chưa đúng', { timeout: 15_000 });
   await expect(box.getByLabel('Địa chỉ')).toHaveValue('1 phố Mẫu');
-  await close(page);
+  await hoaDon(page).getByRole('button', { name: 'Đóng', exact: true }).click();
   await dialog(page).getByRole('button', { name: 'Gửi lại hoá đơn' }).click();
   await box.getByLabel('Mã số thuế / căn cước').fill('0101243150');
   await send.click();
   await expect(box).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
-  await close(page);
+  await hoaDon(page).getByRole('button', { name: 'Đóng', exact: true }).click();
   await expect(dialog(page)).toContainText('Đã lên thuế · GIALAP');
   await expect(dialog(page).getByRole('button', { name: /Hoá đơn điện tử|Gửi lại/ })).toHaveCount(0);
   await dialog(page).getByRole('button', { name: 'Xem hoá đơn' }).click();
