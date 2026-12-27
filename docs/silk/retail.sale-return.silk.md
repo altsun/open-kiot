@@ -7,7 +7,7 @@ keywords: [trả hàng, hoàn tiền, hạn đổi trả, quà tặng, return, r
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 6c1e8da1c12f38fc0df763575fec5e8c2f7e6678
+commit: e80aa793b21804ba9c4d8ac148b7f27ab84e151b
 updated: 2026-12-27
 origin: native
 spec: proposed

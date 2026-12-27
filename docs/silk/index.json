@@ -21,7 +21,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "820f597e2f6f9bd2a2fa64c7f1b1c4c51491bc6d",
+      "commit": "9b4192aec15ce82896ea67acecc5469ec7dfd34f",
       "path": "docs/silk/identity.erp-authority-axis.silk.md",
       "relations": {
         "requires": [],
@@ -53,14 +53,14 @@
         "cancel order",
         "báo có"
       ],
-      "version": "0.1.0",
+      "version": "0.2.2",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -86,6 +86,43 @@
       }
     },
     {
+      "id": "retail.bill-z",
+      "title": "Bill Z: hàng tặng không lên hoá đơn thuế",
+      "intent": "Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kèm đơn, để hoá đơn thuế chỉ có hàng khách mua và tồn thuế không lệch.",
+      "keywords": [
+        "bill Z",
+        "hàng tặng",
+        "quà không gửi thuế",
+        "hoá đơn thuế",
+        "tồn thuế"
+      ],
+      "version": "0.3.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "4f6804cc0cd7a13265b8c8f13c2872c6bf0ece73",
+      "path": "docs/silk/retail.bill-z.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.cash-book",
       "title": "Sổ quỹ két của cửa hàng",
       "intent": "Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.",
@@ -98,14 +135,14 @@
         "ngay-mo-so",
         "phieu-chuyen-tien"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "626a32612a03b00829d882e445f57fa942079865",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
       "path": "docs/silk/retail.cash-book.silk.md",
       "relations": {
         "requires": [],
@@ -147,7 +184,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e81d6802480551da24f2e8e918eff7e5aa15ff3b",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
       "path": "docs/silk/retail.checkout-attempt.silk.md",
       "relations": {
         "requires": [],
@@ -186,7 +223,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -200,8 +237,50 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
+          "retail.shelf-layout",
+          "retail.stock-issue",
+          "retail.stock-max",
+          "retail.stock-report",
           "retail.stock-transfer"
         ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.customer",
+      "title": "Khách hàng tại quầy: tìm, kiểm trùng, lịch sử mua",
+      "intent": "Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và khoản đã ghi nợ; một SĐT không thành hai khách; khách mới không cần khai trước khi bán.",
+      "keywords": [
+        "khách hàng",
+        "tìm khách",
+        "số điện thoại",
+        "lịch sử mua",
+        "khách quen",
+        "trùng SĐT"
+      ],
+      "version": "0.2.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "d8b6d68072599ec172db5ec2f06289a577eaa252",
+      "path": "docs/silk/retail.customer.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -253,6 +332,45 @@
       }
     },
     {
+      "id": "retail.promotion",
+      "title": "Khuyến mại, combo và mã giảm giá tại quầy",
+      "intent": "Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.",
+      "keywords": [
+        "khuyến mại",
+        "promotion",
+        "combo",
+        "mã giảm giá",
+        "voucher",
+        "quà tặng",
+        "mua X tặng Y"
+      ],
+      "version": "0.5.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "d8b6d68072599ec172db5ec2f06289a577eaa252",
+      "path": "docs/silk/retail.promotion.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.sale-receipt",
       "title": "Bill bán hàng in từ đơn đã lưu",
       "intent": "Bill in lúc bán và in lại sau này cùng một nội dung, lấy từ số tiền máy chủ đã lưu của đơn, để khách, quầy và kế toán nhìn cùng một con số.",
@@ -275,7 +393,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "1f7adf1eac179381ec747d9b556dc891c9081aef",
+      "commit": "fed4cb7b4e3b6858a9c8be1a3ee615b2e5a2b269",
       "path": "docs/silk/retail.sale-receipt.silk.md",
       "relations": {
         "requires": [],
@@ -309,14 +427,14 @@
         "return",
         "refund"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8b5227e84e78327264ae8d596561fc5220005408",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
       "path": "docs/silk/retail.sale-return.silk.md",
       "relations": {
         "requires": [],
@@ -334,6 +452,43 @@
         "related_by": [
           "retail.awaiting-transfer"
         ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.sale-source",
+      "title": "Nguồn bán và ghi chú của đơn",
+      "intent": "Biết đơn đến từ đâu (gần shop, Zalo, sàn…) để lọc và báo cáo theo nguồn, và sửa được ghi chú của đơn đã bán mà không đụng tiền.",
+      "keywords": [
+        "nguồn bán",
+        "kênh bán hàng",
+        "ghi chú hoá đơn",
+        "bán online",
+        "sàn TMĐT"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "path": "docs/silk/retail.sale-source.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -361,7 +516,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
       "path": "docs/silk/retail.sell-on-credit.silk.md",
       "relations": {
         "requires": [],
@@ -388,6 +543,46 @@
       }
     },
     {
+      "id": "retail.shelf-layout",
+      "title": "Sắp xếp kệ kiểm kho theo chi nhánh",
+      "intent": "Mỗi chi nhánh có thứ tự kệ và thứ tự mã trong kệ của mình, để người kiểm kho đi đúng đường đi; chưa cấu hình thì danh sách như cũ.",
+      "keywords": [
+        "ke-kiem-kho",
+        "sap-xep-ke",
+        "thu-tu-kiem",
+        "shelf-layout",
+        "duong-di-kiem-kho"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "11aaa97df480feba008a996a93c67cd957995cba",
+      "path": "docs/silk/retail.shelf-layout.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.stock-report",
+          "retail.counter-scope"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.shift-cash",
       "title": "Ca bán theo quầy và đếm két",
       "intent": "Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phải có tính từ đơn trong ca, chênh lệch ghi vào biên bản; cửa hàng có thể bắt buộc mở ca trước khi bán.",
@@ -405,7 +600,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -429,17 +624,16 @@
       }
     },
     {
-      "id": "retail.stock-transfer",
-      "title": "Chuyển kho giữa kho và chi nhánh của cửa hàng",
-      "intent": "Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho gửi giảm khi xuất, kho nhận chỉ tăng theo số thực nhận, phần chưa nhận nhìn thấy được là đang trên đường.",
+      "id": "retail.stock-issue",
+      "title": "Phiếu xuất điều chỉnh của cửa hàng",
+      "intent": "Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất) luôn có phiếu, có lý do và trừ tồn ngay một lần; lập nhầm thì huỷ để cộng lại, không ai sửa hay xoá được phiếu đã trừ tồn.",
       "keywords": [
-        "chuyen-kho",
-        "dieu-chuyen",
-        "nhan-hang",
-        "hang-di-duong",
-        "kho-qua",
-        "nhan-thieu",
-        "stock-transfer"
+        "xuat-dieu-chinh",
+        "xuat-su-dung",
+        "huy-hang-hong",
+        "xuat-tang",
+        "ly-do-xuat",
+        "stock-issue"
       ],
       "version": "0.1.0",
       "spec": "proposed",
@@ -448,14 +642,13 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "b3fc5c2f02f6237b84be181145dff600e2a7899e",
-      "path": "docs/silk/retail.stock-transfer.silk.md",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "path": "docs/silk/retail.stock-issue.silk.md",
       "relations": {
         "requires": [],
-        "extends": [
-          "hoanganh8389/open-ketoan:inventory.stock-transfer"
-        ],
+        "extends": [],
         "related": [
+          "retail.stock-report",
           "retail.counter-scope",
           "retail.store-cutover"
         ],
@@ -473,6 +666,144 @@
       }
     },
     {
+      "id": "retail.stock-max",
+      "title": "Định mức tồn của chi nhánh: đăng ký, duyệt, số cần nhập",
+      "intent": "Định mức tồn của mỗi kho bán chỉ đổi qua phiếu đăng ký đã được công ty duyệt; chi nhánh đề nghị dựa trên tốc độ bán thật và thấy ngay còn thiếu bao nhiêu.",
+      "keywords": [
+        "dinh-muc-ton",
+        "ton-max",
+        "dang-ky-max",
+        "toc-do-ban",
+        "can-nhap",
+        "goi-y-nhap",
+        "stock-max"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "path": "docs/silk/retail.stock-max.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.stock-report",
+          "retail.counter-scope"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.stock-report",
+      "title": "Báo cáo tồn, sổ kho và thẻ kho",
+      "intent": "Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển động của Kiot: tồn đầu cộng các cột trong kỳ luôn bằng tồn cuối, thẻ kho luỹ kế tới đúng số dư, người xem chỉ thấy kho thuộc phạm vi của mình.",
+      "keywords": [
+        "bao-cao-ton",
+        "so-kho",
+        "the-kho",
+        "ton-dau",
+        "ton-cuoi",
+        "phat-sinh",
+        "stock-ledger"
+      ],
+      "version": "0.1.1",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "151e4f469262ef125865fd0de5c864118d5ab724",
+      "path": "docs/silk/retail.stock-report.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.stock-transfer",
+          "retail.counter-scope"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [
+          "retail.shelf-layout",
+          "retail.stock-issue",
+          "retail.stock-max"
+        ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.stock-transfer",
+      "title": "Chuyển kho giữa kho và chi nhánh của cửa hàng",
+      "intent": "Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho gửi giảm khi xuất, kho nhận chỉ tăng theo số thực nhận, phần chưa nhận nhìn thấy được là đang trên đường.",
+      "keywords": [
+        "chuyen-kho",
+        "dieu-chuyen",
+        "nhan-hang",
+        "hang-di-duong",
+        "kho-qua",
+        "nhan-thieu",
+        "de-nghi-dieu-chuyen",
+        "phieu-tra",
+        "bien-ban-chenh-lech",
+        "nhat-ky-chuyen-kho",
+        "stock-transfer"
+      ],
+      "version": "0.4.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "path": "docs/silk/retail.stock-transfer.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [
+          "hoanganh8389/open-ketoan:inventory.stock-transfer"
+        ],
+        "related": [
+          "retail.counter-scope",
+          "retail.store-cutover"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [
+          "retail.stock-report"
+        ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.store-cutover",
       "title": "Một người ghi theo cửa hàng khi chuyển từ Open POS",
       "intent": "Khi Open Kiot thay Open POS, mỗi cửa hàng ở đúng một trạng thái chuyển đổi; trạng thái quyết định Kiot được bán thật và được gửi sổ Kế toán hay không, để hai app không bao giờ cùng ghi doanh thu, tồn, công nợ của một cửa hàng.",
@@ -483,14 +814,14 @@
         "single-writer",
         "chuyen-doi"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e94acf4203756e2550c4c8098da6c2160e198aba",
+      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
       "path": "docs/silk/retail.store-cutover.silk.md",
       "relations": {
         "requires": [],
@@ -505,6 +836,7 @@
         "extended_by": [],
         "related_by": [
           "retail.checkout-attempt",
+          "retail.stock-issue",
           "retail.stock-transfer"
         ],
         "superseded_by": [],
