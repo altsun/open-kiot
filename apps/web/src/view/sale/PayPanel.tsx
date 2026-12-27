@@ -12,13 +12,14 @@ import { dueOf, tooLow } from '../../model/sale/exchange';
 import type { CashierError } from '../../model/sale/errors';
 import { showMoney, type Fmt } from '../../model/sale/money';
 import { PromoPanel } from './PromoPanel';
+import { MoneySummary, NoteField } from './SummaryParts';
 
 interface Props { s: Sale; failure: CashierError | null; quoteError: CashierError | null; t: ShellT; f: Fmt }
 
 export function PayPanel({ s, failure, quoteError, t, f }: Props) {
   const { quote, tab, checkout } = s;
   const empty = quote.status === 'empty';
-  const totals = quote.status === 'ok' ? quote.quote.totals : quote.status === 'loading' ? quote.last?.totals : undefined;
+  const priced = quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined, totals = priced?.totals;
   const all = tab.attempt?.body.expected_total ?? totals?.total;
   /** Đơn đổi: khách chỉ trả phần chênh. */
   const due = tab.exchange && all !== undefined ? (tooLow(all, tab.exchange) ? '0' : dueOf(all, tab.exchange)) : all;
@@ -31,11 +32,8 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
       <OtherTab s={s} t={t} />
       <Btn aria-expanded={s.promo.panel} disabled={empty} title={empty ? t('promo_need_lines') : undefined} onClick={s.promo.togglePanel}>{t('promo_button', { n: s.promo.count })}</Btn>
       {s.promo.panel && !empty ? <PromoPanel s={s} t={t} f={f} /> : null}
-      <dl data-stale={quote.status === 'loading' || undefined}>
-        <div><dt>{t('before_tax')}</dt><dd>{show(totals?.before_tax)}</dd></div>
-        <div><dt>{t('tax')}</dt><dd>{show(totals?.tax)}</dd></div>
-        <div className="ks-total"><dt>{t(tab.exchange ? 'exchange_due' : 'total')}</dt><dd data-testid="total">{show(due)}</dd></div>
-      </dl>
+      <NoteField s={s} t={t} />
+      <MoneySummary s={s} quote={empty ? undefined : priced} due={show(due)} show={show} stale={quote.status === 'loading'} t={t} />
       {tab.exchange ? (
         <div className="ks-swap" data-testid="exchange-money">
           <p><span>{t('exchange_back', { no: tab.exchange.part.sale_no })}</span><b>−{showMoney(tab.exchange.credit, f)}</b></p>

@@ -59,6 +59,7 @@ export function buildBill(o: BillSource, ctx: BillContext): BillModel {
       ...(ctx.cashier ? [{ label: 'Thu ngân', value: ctx.cashier }] : []),
       ...(o.partner_name ? [{ label: 'Khách hàng', value: o.partner_name! }] : []),
       ...(o.partner_phone ? [{ label: 'Số điện thoại', value: maskPhone(o.partner_phone) }] : []),
+      ...(o.note?.trim() ? [{ label: 'Ghi chú', value: o.note.trim() }] : []),
     ],
     items: o.lines.map((l) => ({ name: l.is_gift ? `${l.name} (quà tặng)` : l.name, sku: l.sku, unit: l.unit, qty: showQty(l.qty, VI),
       price: vnd(l.unit_price_gross), discount: vnd(l.discount_gross), total: vnd(l.gross) })),

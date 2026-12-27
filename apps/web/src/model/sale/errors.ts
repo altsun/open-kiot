@@ -31,7 +31,7 @@ export function cashierError(err: unknown, lines: readonly CartLine[], t: ShellT
   });
   const params = {
     quay: String(d.quay ?? ''), state: String(d.state ?? ''), total: showMoney(typeof d.total === 'string' ? d.total : null, f), items: named.join('; '),
-    line: lines.find((l) => l.key === d.line_key)?.name ?? '',
+    line: lines.find((l) => l.key === d.line_key)?.name ?? '', unit: lines.find((l) => l.key === d.line_key)?.unit ?? '',
   };
   const hintKey = `err.${code}.hint`;
   const hint = t(hintKey, params);
