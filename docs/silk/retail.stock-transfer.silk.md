@@ -133,7 +133,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R17 | positive | `apps/web/e2e/de-nghi-nhap.e2e.ts` | nhập Excel: tệp mẫu; xem trước, chặn dòng lỗi; mã lạ và vượt tồn thì không thêm gì; gộp dòng trùng hoặc giữ riêng |
 | R17 | positive | `apps/api/test/de-nghi-chuyen.test.ts` | tìm hàng theo danh sách mã: khớp đúng mã hoặc mã vạch, không phân biệt hoa thường, kèm giá từng ĐVT; mã gần giống không trả; thiếu cả chữ lẫn mã ⇒ 400 |
 | R17 | negative | `apps/web/test/request.test.ts` | mỗi mã đúng một mặt hàng (mã hoặc mã vạch, không phân biệt hoa thường); tổng cả lưới không quá tồn; tối đa 5 lỗi |
-| R18 | positive | `apps/web/e2e/de-nghi-chuyen.e2e.ts` | máy chủ đã ghi mà mất trả lời: khoá sửa, đóng hộp, tải lại trang rồi mở lại vẫn đúng đề nghị đó; gửi lại chỉ có một đề nghị |
+| R18 | positive | `apps/web/e2e/de-nghi-nhap.e2e.ts` | máy chủ đã ghi mà mất trả lời: khoá sửa, đóng hộp, tải lại trang rồi mở lại vẫn đúng đề nghị đó; gửi lại chỉ có một đề nghị |
 | R12 | positive | `apps/web/e2e/chuyen-kho-nhat-ky.e2e.ts` | nhật ký: mới nhất trước, lọc theo chiều và cần chú ý; mở bản ghi thấy lý do, trước → sau, dòng hàng, bản ghi gốc sao chép được |
 | R12 | positive | `apps/web/test/transfer-log.test.ts` | trước → sau: dòng thêm chưa có số trước, dòng bỏ về 0, chữ trống hiện là trống, số theo kiểu Việt |
 | R19 | positive | `apps/api/test/chuyen-kho-bao-cao.test.ts` | mỗi dòng hàng một dòng: nơi đối ứng theo phía đang xem, giá bán × số lượng, ghi chú phiếu và dòng, tổng của trang; phiếu nháp bên nhận chưa thấy |
