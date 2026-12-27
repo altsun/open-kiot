@@ -8,12 +8,12 @@ import { query } from './csdl';
 
 const id: Record<string, string> = {}, CO = 'Đăng ký max hàng có sẵn', MOI = 'Đăng ký max hàng mới', SEP = 'quan-ly@vi-du.test';
 const duyet = (p: Page) => p.getByRole('region', { name: 'Duyệt phiếu' });
-const chot = (p: Page, sku: string) => p.getByLabel(`Max chốt ${sku} của CNX`);
+const chot = (p: Page, sku: string) => p.getByLabel(`Max chốt ${sku} của CNDM`);
 const hoi = (p: Page, nut: string) => p.getByRole('alertdialog').getByRole('button', { name: nut, exact: true }).click();
 const bao = (p: Page, co: string) => expect(p.getByRole('status').filter({ hasText: co })).toBeVisible();
-const db = async (sku: string) => (await query("SELECT trim_scale(max_qty)::text AS m FROM kiot_dinh_muc WHERE tenant_id = 9001 AND kho = 'KX' AND item_id = $1", [id[sku]]))[0]?.m ?? null;
+const db = async (sku: string) => (await query("SELECT trim_scale(max_qty)::text AS m FROM kiot_dinh_muc WHERE tenant_id = 9001 AND kho = 'KDM' AND item_id = $1", [id[sku]]))[0]?.m ?? null;
 async function mo(p: Page, tab: string, tieuDe: string, email?: string) {
-  await kho(p, tab, 'DMA', 'CNX', email);
+  await kho(p, tab, 'DMA', 'CNDM', email);
   await p.getByRole('table', { name: 'Phiếu đăng ký' }).locator('tbody tr').filter({ hasText: tieuDe }).getByRole('button').click();
   await expect(p.getByRole('heading', { name: tieuDe })).toBeVisible();
 }
@@ -25,7 +25,7 @@ test.beforeAll(async ({ request }) => {
     const d = await sep('/api/v1/catalog/item', { code: sku, name, uom: 'Gói' });
     id[sku] = String(d.item_id ?? d.id);
   }
-  const phieu = (kind: string, title: string, lines: object[]) => sep('/api/v1/kiot/ton-max/phieu', { kind, chi_nhanh: 'CNX', title, submit: true, lines });
+  const phieu = (kind: string, title: string, lines: object[]) => sep('/api/v1/kiot/ton-max/phieu', { kind, chi_nhanh: 'CNDM', title, submit: true, lines });
   await phieu('existing', 'Chờ chốt số', [{ line_key: 'a', item_id: id['DUYET1'], max: '20' }, { line_key: 'b', item_id: id['DUYET2'], max: '8' }]);
   await phieu('existing', 'Chờ bị huỷ', [{ line_key: 'a', item_id: id['DUYET3'], max: '5' }]);
   await phieu('new_item', 'Hàng mới chờ mã', [{ line_key: 'a', name: 'Tã mới A', max: '12' }, { line_key: 'b', name: 'Tã mới B', max: '7' }]);

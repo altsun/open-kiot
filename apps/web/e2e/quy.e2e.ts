@@ -149,9 +149,9 @@ test('cài đặt mốc nhắc đổi tình trạng quỹ; màn tự làm mới 
   await box.getByRole('radio', { name: /^Chi khác/ }).check();
   await box.getByLabel('Số tiền').fill('90000');
   await box.getByRole('button', { name: 'Ghi vào sổ' }).click();
-  await expect(box).toContainText('Mất kết nối');
+  await expect(box).toContainText('Chưa nhận được trả lời của máy chủ');
   expect(lost).toBe(201);
-  await box.getByRole('button', { name: 'Ghi vào sổ' }).click();
+  await box.getByRole('button', { name: 'Gửi lại' }).click();
   await expect(balance(page)).toHaveText('1.600.000đ');
   expect((await entries()).filter((e) => e.type === 'other_out')).toHaveLength(1);
 });

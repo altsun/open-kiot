@@ -28,7 +28,7 @@ export function TransferDetail({ v, onEdit, onClose, t, f }: Props) {
       {d?.request ? <RequestPart v={v} r={d.request} onEdit={onEdit} onAsk={setAsk} t={t} f={f} /> : null}
       {d?.ticket ? <TicketPart key={d.ticket.version} v={v} p={d.ticket} onAsk={setAsk} t={t} f={f} /> : null}
       {d?.request && d.request.status !== 'pending' && !d.ticket ? <p className="ks-none">{t('ck_no_ticket')}</p> : null}
-      {ask ? <AskSheet key={ask.title} ask={ask} onDone={() => { setAsk(null); v.refresh(); }} onClose={() => setAsk(null)} t={t} f={f} /> : null}
+      {ask ? <AskSheet key={ask.slot} ask={ask} scope={v.scope} onDone={() => { setAsk(null); v.refresh(); }} onClose={() => setAsk(null)} t={t} f={f} /> : null}
     </Sheet>
   );
 }
@@ -51,8 +51,8 @@ function RequestPart({ v, r, onEdit, onAsk, t, f }: Omit<Props, 'onClose'> & { r
         <Btn onClick={() => saveFile(sheet(r.request_no, line, head, r.lines.map((l) => [l.sku, l.name, l.unit, showQty(l.qty_base, f), l.note, l.lot_no ?? '', exp(l)])))}>{t('fund_excel')}</Btn>
         {onEdit && r.status === 'pending' ? <Btn disabled={!can} title={can ? undefined : t('dn_edit_not')} onClick={() => onEdit(r.request_ref)}>{t('dn_edit')}</Btn> : null}
         {decide ? <>
-          <Btn onClick={() => onAsk({ title: t('ck_req_reject'), text: line, yes: t('ck_req_reject_yes'), reason: t('ck_req_reject_reason'), min: 5, danger: true, run: (key, reason) => v.api.rejectRequest(r.request_ref, reason, key) })}>{t('ck_req_reject')}</Btn>
-          <Btn tone="primary" onClick={() => onAsk({ title: t('ck_req_approve'), text: `${line}. ${t('ck_req_approve_text')}`, yes: t('ck_req_approve'), run: (key) => v.api.approve(r.request_ref, key) })}>{t('ck_req_approve')}</Btn>
+          <Btn onClick={() => onAsk({ slot: `kho:de-nghi-tu-choi:${r.request_ref}:${r.version}`, title: t('ck_req_reject'), text: line, yes: t('ck_req_reject_yes'), reason: t('ck_req_reject_reason'), min: 5, danger: true, run: (key, reason) => v.api.rejectRequest(r.request_ref, reason, key) })}>{t('ck_req_reject')}</Btn>
+          <Btn tone="primary" onClick={() => onAsk({ slot: `kho:de-nghi-duyet:${r.request_ref}:${r.version}`, title: t('ck_req_approve'), text: `${line}. ${t('ck_req_approve_text')}`, yes: t('ck_req_approve'), run: (key) => v.api.approve(r.request_ref, key) })}>{t('ck_req_approve')}</Btn>
         </> : null}
       </div>
     </section>

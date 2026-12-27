@@ -8,14 +8,14 @@ import { query } from './csdl';
 import { xlsxOf } from '../test/xlsx-mau';
 
 const id: Record<string, string> = {}, CO = 'Đăng ký max hàng có sẵn', MOI = 'Đăng ký max hàng mới';
-const vao = (p: Page, tab: string) => kho(p, tab, 'DMA', 'CNX');
+const vao = (p: Page, tab: string) => kho(p, tab, 'DMA', 'CNDM');
 const phieu = (p: Page, co: string) => p.getByRole('table', { name: 'Phiếu đăng ký' }).locator('tbody tr').filter({ hasText: co });
 const dong = (p: Page, co: string) => p.getByRole('table', { name: 'Dòng hàng của phiếu' }).locator('tbody tr').filter({ hasText: co });
 const max = (p: Page, sku: string) => p.getByLabel(`Max đề nghị ${sku}`, { exact: true });
 const bao = (p: Page, co: string) => expect(p.getByRole('status').filter({ hasText: co })).toBeVisible();
 const loi = (p: Page) => p.getByRole('alert');
 const chon = (p: Page, name: string, b: Uint8Array | string) => dialog(p).getByLabel('Chọn tệp Excel').setInputFiles({ name, mimeType: 'application/octet-stream', buffer: Buffer.from(b) });
-const db = async (sku: string) => (await query("SELECT trim_scale(max_qty)::text AS m FROM kiot_dinh_muc WHERE tenant_id = 9001 AND kho = 'KX' AND item_id = $1", [id[sku]]))[0]?.m ?? null;
+const db = async (sku: string) => (await query("SELECT trim_scale(max_qty)::text AS m FROM kiot_dinh_muc WHERE tenant_id = 9001 AND kho = 'KDM' AND item_id = $1", [id[sku]]))[0]?.m ?? null;
 
 test.describe.configure({ mode: 'serial' });
 test.beforeAll(async ({ request }) => {
@@ -26,9 +26,9 @@ test.beforeAll(async ({ request }) => {
     await sep('/api/v1/kiot/hang-ban', { item_id: id[sku], tax_code: 'R08' });
     await sep('/api/v1/kiot/gia', { item_id: id[sku], unit: 'Lon', kho: '', gia: '10000' });
   }
-  await sep('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KX', lines: [{ item_id: id['0DM1'], counted: '50' }, { item_id: id['0DM2'], counted: '9' }] });
+  await sep('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KDM', lines: [{ item_id: id['0DM1'], counted: '50' }, { item_id: id['0DM2'], counted: '9' }] });
   await sep('/api/v1/kiot/ban-hang', { quay: 'DMA', lines: [{ line_key: 'a', item_id: id['0DM1'], unit: 'Lon', qty: '14' }], payments: [{ method: 'TM', amount: '140000' }] });
-  await query("INSERT INTO kiot_dinh_muc (tenant_id, kho, item_id, max_qty, doc_ref, updated_by) VALUES (9001, 'KX', $1, 10, 'E2E', 'e2e')", [id['0DM2']]);
+  await query("INSERT INTO kiot_dinh_muc (tenant_id, kho, item_id, max_qty, doc_ref, updated_by) VALUES (9001, 'KDM', $1, 10, 'E2E', 'e2e')", [id['0DM2']]);
 });
 
 test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng dòng, gõ ở bảng xổ, lưu nháp, sửa, gửi, công ty duyệt thì tồn max đổi', async ({ page, request }) => {
@@ -37,7 +37,7 @@ test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng d
   await page.goto('/#/kho/max');
   await expect(page.getByText('Chọn chi nhánh muốn xem')).toBeVisible();
   await expect(btn(page, 'Tạo phiếu')).toHaveCount(0);
-  await btn(page, 'CNX').click();
+  await btn(page, 'CNDM').click();
   await expect(page.getByText('Chưa có phiếu đăng ký max nào.')).toBeVisible();
   await btn(page, 'Tạo phiếu').click();
   await btn(page, 'Lưu nháp').click();
@@ -84,7 +84,7 @@ test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng d
   await expect(btn(page, 'Huỷ nháp')).toHaveCount(0);
   expect(await db('0DM1')).toBeNull();
   const [p] = await query("SELECT doc_ref, doc_no, version FROM kiot_dinh_muc_phieu WHERE tenant_id = 9001 AND title = 'Max tháng này'");
-  await sep('/api/v1/kiot/ton-max/duyet', { doc_ref: p!.doc_ref, version: p!.version, cells: [{ line_key: id['0DM1'], chi_nhanh: 'CNX', max: '22' }] });
+  await sep('/api/v1/kiot/ton-max/duyet', { doc_ref: p!.doc_ref, version: p!.version, cells: [{ line_key: id['0DM1'], chi_nhanh: 'CNDM', max: '22' }] });
   expect([await db('0DM1'), await db('0DM3'), await db('0DM2')]).toEqual(['22', '6', '10']);
   await btn(page, 'Phiếu đăng ký').click(); await btn(page, 'Làm mới').click();
   await expect(phieu(page, 'Max tháng này')).toContainText('Đã duyệt');
@@ -98,7 +98,7 @@ test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng d
 
 test('hàng mới: thêm dòng, chặn dòng thiếu, lưu nháp rồi huỷ; nháp của người khác chỉ xem; tìm, lọc trạng thái, xuất danh sách', async ({ page, request }) => {
   const sep = await client(request);
-  await sep('/api/v1/kiot/ton-max/phieu', { kind: 'new_item', chi_nhanh: 'CNX', title: 'Nháp của sếp', submit: false, lines: [{ line_key: 'a', name: 'Bỉm sếp', max: '2' }] });
+  await sep('/api/v1/kiot/ton-max/phieu', { kind: 'new_item', chi_nhanh: 'CNDM', title: 'Nháp của sếp', submit: false, lines: [{ line_key: 'a', name: 'Bỉm sếp', max: '2' }] });
   await vao(page, MOI);
   await btn(page, 'Tạo phiếu').click();
   await page.getByLabel('Mã NCC / barcode dòng 1').fill('8930');
