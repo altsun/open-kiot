@@ -7,7 +7,7 @@ keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, t�
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 95a83cdc7eb13bd1ca6049571bc394fe6552b478
+commit: e043d189cac4fca3017aeb680092c1028fd62d57
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-Z); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 05:06 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim e043d189c: loadDocument thêm nhánh phiếu thu nợ (#136), không đụng mã dòng không lên hoá đơn của R08; gắn ca màn hình cho R04, R05. -->
 
 # Silk — Bill Z: hàng tặng không lên hoá đơn thuế
 
@@ -85,6 +87,8 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R09 | positive | `apps/api/test/ke-toan-z-sau-gui.test.ts` | đơn đã vào sổ: bản kế tiếp cùng docKey thêm mã dòng, tiền và dòng không đổi; giao lặp không sinh bản nữa; chuyển tiếp dòng khác thì thêm một bản |
 | R09 | negative | `apps/api/test/ke-toan-z-sau-gui.test.ts` | bản cũ đang trên đường gửi thì trả lời của nó không chốt đè bản mới; Kế toán giữ bản mới |
 | R09 | negative | `apps/api/test/ke-toan-z-sau-gui.test.ts` | worker mới nhận việc, chưa gửi: thu lại việc, bản đầu tiên đã đúng nên không có bản thừa |
+| R04 | positive | `apps/web/e2e/bill-z.e2e.ts` | quà không gửi thuế: màn kết quả báo bill Z, xem trước hai phiếu, P in cả hai trong một lượt, in lại cũng đủ hai |
+| R05 | positive | `apps/web/e2e/bill-z.e2e.ts` | tặng mã còn gửi thuế: vẫn ra đơn, không có bill Z, báo đúng mã cho thu ngân |
 
 ## Nguồn
 
