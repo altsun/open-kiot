@@ -187,7 +187,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
+      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
       "path": "docs/silk/retail.checkout-attempt.silk.md",
       "relations": {
         "requires": [],
@@ -517,7 +517,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e303bb5dc97c2d2404c0b01e0d8fe87450033b62",
+      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
       "path": "docs/silk/retail.sale-receipt.silk.md",
       "relations": {
         "requires": [],
@@ -599,7 +599,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "4a11c8823c1ed5ae291db0adea08b725ea05bba8",
+      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
       "path": "docs/silk/retail.sale-source.silk.md",
       "relations": {
         "requires": [],
@@ -768,7 +768,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
+      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
       "path": "docs/silk/retail.shop-voucher.silk.md",
       "relations": {
         "requires": [],
@@ -888,14 +888,14 @@
         "goi-y-nhap",
         "stock-max"
       ],
-      "version": "0.1.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f4e441030314dffe8f6b209401c084bf5b2a8b9c",
+      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
       "path": "docs/silk/retail.stock-max.silk.md",
       "relations": {
         "requires": [],
@@ -980,14 +980,14 @@
         "nhat-ky-chuyen-kho",
         "stock-transfer"
       ],
-      "version": "0.7.1",
+      "version": "0.9.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c72a0d7b986e46c6343fefc197073fbe3edc4053",
+      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
       "path": "docs/silk/retail.stock-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -1033,7 +1033,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
+      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
       "path": "docs/silk/retail.store-cutover.silk.md",
       "relations": {
         "requires": [],
