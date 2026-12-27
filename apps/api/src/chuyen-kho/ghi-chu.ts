@@ -29,28 +29,30 @@ export const chuyenKhoGhiChuAction = defineAction({
   },
 });
 
+interface Ban extends TransferShot { lines: (TransferShot['lines'][number] & { name: string; unit: string })[] }
 const change = z.object({ k: z.string(), sku: z.string(), from: z.string(), to: z.string() });
 export const chuyenKhoNhatKyAction = defineAction({
   id: 'kiot.transfer.log', title: 'Nhật ký thay đổi phiếu chuyển kho 10 ngày gần nhất', permission: 'kiot:chuyen-kho-xem', effect: 'read', idempotency: 'natural',
   input: z.object({ chi_nhanh: z.string().regex(/^([A-Z0-9_.-]{1,20})?$/).optional(), limit: z.coerce.number().int().min(20).max(500).default(300) }),
   output: z.object({ chi_nhanh: z.string(), retention_days: z.number(), count: z.number(), rows: z.array(z.object({ transfer_ref: z.string(), transfer_no: z.string(), version: z.number(), direction: z.enum(['in', 'out']), at: z.string(), by: z.string(),
-    event: z.string(), tone: z.string(), title: z.string(), detail: z.string(), diff: z.array(change) })) }),
+    event: z.string(), tone: z.string(), by_name: z.string(), title: z.string(), detail: z.string(), reason: z.string(), diff: z.array(change), lines: z.array(z.object({ sku: z.string(), name: z.string(), unit: z.string(), qty_base: z.string() })) })) }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/chuyen-kho/nhat-ky' }, mcp: true, ai: 'read' },
   branchOf: async (ctx, i) => (await fundBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, i.chi_nhanh)) || null,
   async handler(ctx, i) {
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, me = await fundBranch(tx, t, i.chi_nhanh);
     // bên nhận chưa thấy phiếu nháp nên cũng không thấy việc làm trên phiếu nháp
-    const { rows } = await sql<{ ref: string; no: string; version: number; sau: TransferShot; truoc: TransferShot | null; by: string; at: Date; di: boolean }>`
-      SELECT v.doc_ref AS ref, c.transfer_no AS no, v.version, v.snapshot AS sau, u.snapshot AS truoc, v.created_by AS by, v.created_at AS at, c.from_branch IS NOT DISTINCT FROM ${me} AS di
+    const { rows } = await sql<{ ref: string; no: string; version: number; sau: Ban; truoc: Ban | null; by: string; by_name: string; at: Date; di: boolean }>`
+      SELECT v.doc_ref AS ref, c.transfer_no AS no, v.version, v.snapshot AS sau, u.snapshot AS truoc, v.created_by AS by, coalesce(n.full_name, v.created_by) AS by_name, v.created_at AS at, c.from_branch IS NOT DISTINCT FROM ${me} AS di
         FROM kiot_chuyen_kho c JOIN document_versions v ON v.tenant_id = c.tenant_id AND v.doc_ref = c.transfer_ref
         LEFT JOIN document_versions u ON u.tenant_id = v.tenant_id AND u.doc_ref = v.doc_ref AND u.version = v.version - 1
+        LEFT JOIN users n ON n.tenant_id = v.tenant_id AND 'user:' || n.id::text = v.created_by
        WHERE c.tenant_id = ${t}::bigint AND v.created_at >= now() - make_interval(days => ${LOG_DAYS})
          AND (c.from_branch = ${me} OR (c.to_branch = ${me} AND v.snapshot->>'status' <> 'draft' AND NOT (v.snapshot->>'status' = 'cancelled' AND u.snapshot->>'status' = 'draft')))
        ORDER BY v.id DESC LIMIT ${i.limit}`.execute(tx);
     return { chi_nhanh: me, retention_days: LOG_DAYS, count: rows.length, rows: rows.map((r) => {
       const diff = transferDiff(r.truoc, r.sau), e = transferEvent(r.truoc, r.sau), cuoi = r.sau.receipts.at(-1);
-      const ly = e.event === 'cancelled' || e.event === 'rejected' ? r.sau.close_reason : ['received', 'received_short', 'settled'].includes(e.event) ? cuoi?.note : '';
-      return { transfer_ref: r.ref, transfer_no: r.no, version: r.version, direction: r.di ? 'out' as const : 'in' as const, at: r.at.toISOString(), by: r.by, ...e, diff,
+      const ly = e.event === 'cancelled' || e.event === 'rejected' ? (r.sau.close_reason ?? '') : ['received', 'received_short', 'settled'].includes(e.event) ? (cuoi?.note ?? '') : '';
+      return { transfer_ref: r.ref, transfer_no: r.no, version: r.version, direction: r.di ? 'out' as const : 'in' as const, at: r.at.toISOString(), by: r.by, by_name: r.by_name, ...e, diff, reason: ly, lines: r.sau.lines.map((l) => ({ sku: l.sku, name: l.name, unit: l.unit, qty_base: l.qty_base })),
         detail: [diffSummary(diff), `${r.sau.lines.length} dòng hàng`, ly ? `Lý do: ${ly}` : ''].filter(Boolean).join(' · ') };
     }) };
   },

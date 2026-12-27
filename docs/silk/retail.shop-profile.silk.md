@@ -7,7 +7,7 @@ keywords: [thông tin cửa hàng, đầu phiếu, logo trên bill, giao diện 
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: fe1f8bbbc42ea9db7a3b64323180bfb2b5389769
+commit: 8c0a682dc66373dcdce2445ebdfc440571129858
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

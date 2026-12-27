@@ -11,8 +11,8 @@ export interface BoxState { /** null = chưa đọc được hoá đơn. */ x: {
 
 /** Lần gửi trước đã tới máy chủ, chỉ mất câu trả lời. */
 const RECEIVED = ['EINVOICE_BUSY', 'EINVOICE_ISSUED'];
-/** Người mua sai thì ở lại sửa; mọi lỗi khác, kể cả mã lạ, là lỗi kỹ thuật để không ai kẹt trong hộp. */
-export const isBuyerProblem = (e: unknown): boolean => errorCode(e) === 'BUYER_INVALID';
+/** Người mua sai, hoặc phải xem lại đơn có hàng dưới 24 tháng, thì ở lại sửa; mọi lỗi khác, kể cả mã lạ, là lỗi kỹ thuật để không ai kẹt trong hộp. */
+export const isBuyerProblem = (e: unknown): boolean => ['BUYER_INVALID', 'UNDER24_CONFIRM'].includes(errorCode(e));
 
 export function boxExits({ x, error, busy, slow }: BoxState): BoxExit[] {
   if (busy) return slow ? ['fail'] : ['wait'];
