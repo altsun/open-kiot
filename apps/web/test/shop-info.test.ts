@@ -2,6 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 07:34 PM Johnny Chu - Chu Hoàng Anh] P5-TC — đầu và cuối phiếu lấy từ thông tin cửa hàng: ô riêng của chi nhánh thắng, ô trống không in, chữ được thoát ký tự.
 import { describe, expect, it } from 'vitest';
+import { shopInfo } from '../src/controller/print/shop-info';
 import { renderBill } from '../src/model/print/bill-html';
 import type { BillModel } from '../src/model/print/bill';
 import { billShop, shopProblem, type ShopForm, type ShopInfo } from '../src/model/print/shop';
@@ -31,5 +32,15 @@ describe('P5-TC thông tin cửa hàng trên phiếu', () => {
   });
   it('logo chỉ nhận địa chỉ https', () => {
     expect(['', 'https://a.vn/l.png', 'http://a.vn/l.png', 'javascript:alert(1)', 'https://a.vn/"x'].map((logo) => shopProblem({ ...O, logo }))).toEqual([null, null, 'logo', 'logo', 'logo']);
+  });
+  it('đổi cửa hàng khi lượt đọc trước chưa xong: bản đến muộn của cửa hàng cũ không đè lên, cũng không đè bản vừa lưu', async () => {
+    const waiting: ((v: ShopInfo) => void)[] = [], call = (() => new Promise((r) => { waiting.push(r as never); })) as never, late = async (i: number, name: string) => { waiting[i]!(info({ name })); await new Promise((r) => setTimeout(r)); return shopInfo.now()?.shop.name; };
+    shopInfo.load(call); shopInfo.load(call);
+    expect(await late(0, 'Cửa hàng cũ')).toBeUndefined();
+    expect(await late(1, 'Cửa hàng mới')).toBe('Cửa hàng mới');
+    shopInfo.load(call); shopInfo.load(call);
+    expect([await late(3, 'Mới trước'), await late(2, 'Cũ sau')]).toEqual(['Mới trước', 'Mới trước']);
+    shopInfo.load(call); shopInfo.set(info({ name: 'Vừa lưu' }));
+    expect(await late(4, 'Đọc dở')).toBe('Vừa lưu');
   });
 });

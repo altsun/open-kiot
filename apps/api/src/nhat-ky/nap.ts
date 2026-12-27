@@ -3,7 +3,7 @@
 // [2026-12-27 07:02 PM Johnny Chu - Chu Hoàng Anh] P5-NK — đọc nhật ký hoạt động từ bằng chứng thao tác của lõi (audit_logs): mọi lệnh ghi của người dùng đã có sẵn ở đó. Việc chỉ xem (tìm hàng, mở lại đơn, in) do máy bán gửi theo lô qua kiot.activity.track, cũng nằm trong bằng chứng.
 import { sql } from 'kysely';
 import { findAction, type ActionContext } from '@bizcity/platform/core/actions';
-import { placeActivity, type ActivityEvent, type Device } from '@open-kiot/retail-kernel';
+import type { ActivityEvent, Device } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 
 export const TRACK_ID = 'kiot.activity.track';
@@ -20,24 +20,24 @@ export const DEVICES: Record<Device, string> = { pc: 'Máy tính', tablet: 'Máy
 export interface LoggedEvent extends ActivityEvent { id: string; action: string; ref: string }
 interface Raw { id: string; at: number; actor: string; action: string; ok: boolean; quay: string | null; kho: string | null; object_id: string | null; track: TrackInput | null }
 
-/** Thao tác của người dùng trong các ngày [from, to] theo giờ Việt Nam, đã gắn chi nhánh và loại máy. */
-export async function loadActivity(ctx: Pick<ActionContext, 'data' | 'tenant'>, from: string, to: string): Promise<LoggedEvent[]> {
-  const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id;
-  const counters = (await sql<{ code: string; branch: string; kho: string }>`SELECT code, chi_nhanh AS branch, kho FROM kiot_quay WHERE tenant_id = ${t}::bigint`.execute(tx)).rows;
-  const branches = new Map(counters.map((r) => [r.code, r.branch])), stores = new Map(counters.filter((r) => counters.every((x) => x.kho !== r.kho || x.branch === r.branch)).map((r) => [r.kho, r.branch])); // kho dùng chung nhiều chi nhánh thì không suy ra được
-  const only = new Set(branches.values()).size === 1 ? [...branches.values()][0]! : null;
+export interface Counters { branches: Map<string, string>; stores: Map<string, string>; only: string | null; /** Đổi thì mọi số đã nhớ phải tính lại. */ sign: string }
+export async function loadCounters(ctx: Pick<ActionContext, 'data' | 'tenant'>): Promise<Counters> {
+  const rows = (await sql<{ code: string; branch: string; kho: string }>`SELECT code, chi_nhanh AS branch, kho FROM kiot_quay WHERE tenant_id = ${ctx.tenant.id}::bigint ORDER BY code`.execute(ctx.data.tx as unknown as Tx)).rows;
+  const branches = new Map(rows.map((r) => [r.code, r.branch])), stores = new Map(rows.filter((r) => rows.every((x) => x.kho !== r.kho || x.branch === r.branch)).map((r) => [r.kho, r.branch])); // kho dùng chung nhiều chi nhánh thì không suy ra được
+  return { branches, stores, only: new Set(branches.values()).size === 1 ? [...branches.values()][0]! : null, sign: JSON.stringify(rows) };
+}
+
+/** Thao tác của người dùng được ghi trong một ngày theo giờ Việt Nam; chi nhánh, loại máy chưa biết thì null. Lô của máy bán gửi muộn nên thao tác trong đó có thể xảy ra từ hôm trước. */
+export async function loadDay(ctx: Pick<ActionContext, 'data' | 'tenant'>, c: Counters, date: string): Promise<LoggedEvent[]> {
   const { rows } = await sql<Raw>`SELECT id::text, extract(epoch FROM created_at)::float8 AS at, actor, action, result_ok AS ok, after_data->'input'->>'quay' AS quay, coalesce(after_data->'input'->>'kho', after_data->'input'->>'from_kho') AS kho, object_id,
       CASE WHEN action = ${TRACK_ID} THEN after_data->'input' END AS track
-    FROM audit_logs WHERE tenant_id = ${t}::bigint AND actor_kind = 'user' AND NOT dry_run
-      AND created_at >= (${from}::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') AND created_at < ((${to}::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') ORDER BY id`.execute(tx);
-  const list = rows.flatMap((r): LoggedEvent[] => {
-    const base = { id: r.id, actor: r.actor, branch: branches.get((r.track?.quay ?? r.quay) || '') ?? stores.get(r.kho ?? '') ?? null };
+    FROM audit_logs WHERE tenant_id = ${ctx.tenant.id}::bigint AND actor_kind = 'user' AND NOT dry_run
+      AND created_at >= (${date}::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') AND created_at < ((${date}::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') ORDER BY audit_logs.id`.execute(ctx.data.tx as unknown as Tx);
+  return rows.flatMap((r): LoggedEvent[] => {
+    const base = { id: r.id, actor: r.actor, branch: c.branches.get((r.track?.quay ?? r.quay) || '') ?? c.stores.get(r.kho ?? '') ?? null };
     if (r.track) return r.track.events.map((e) => ({ ...base, at: Math.round(r.at - e.ago), action: e.type, ref: e.ref ?? '', device: r.track!.device, order: false }));
     return r.action === TRACK_ID ? [] : [{ ...base, at: Math.round(r.at), action: r.action, ref: r.object_id ?? '', device: null, order: r.ok && ORDER.has(r.action) }];
   });
-  // Cửa hàng chỉ có một chi nhánh thì mọi thao tác là của chi nhánh đó.
-  const placed = placeActivity(list) as LoggedEvent[];
-  return only === null ? placed : placed.map((e) => ({ ...e, branch: e.branch ?? only }));
 }
 
 /** Chữ cho các dòng sẽ hiện: tên người, mã phiếu, quầy, số dòng hàng, lý do. Không đưa tên hay số điện thoại khách. */

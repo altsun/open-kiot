@@ -82,10 +82,10 @@ function Summary({ s, who, t, f }: { s: ShiftSummary; who: Identity | null; t: S
 }
 
 function Report({ x, r, who, counter, t, f }: ShiftViewProps & { r: ShiftReport }) {
-  const s = sign(r.difference), shop = useShopInfo();
+  const s = sign(r.difference), shop = useShopInfo(), [unprinted, setUnprinted] = useState(false);
   const amount = showMoney(abs(r.difference), f);
-  const print = () => printBill(buildSlip(r, { ...billShop(shop, r.quay, who?.tenantName), counter, cashier: cashierName(r, who),
-    warnings: x.machine.held > 0 ? [`Còn ${x.machine.held} hoá đơn đang giữ trên máy này (chưa thanh toán)`] : [] }));
+  const print = () => void printBill(buildSlip(r, { ...billShop(shop, r.quay, who?.tenantName), counter, cashier: cashierName(r, who),
+    warnings: x.machine.held > 0 ? [`Còn ${x.machine.held} hoá đơn đang giữ trên máy này (chưa thanh toán)`] : [] })).then(() => setUnprinted(false), () => setUnprinted(true));
   return (
     <div className="ks-shift">
       <p role="status" className="ks-shift-done" data-testid="shift-done">
@@ -93,6 +93,7 @@ function Report({ x, r, who, counter, t, f }: ShiftViewProps & { r: ShiftReport 
         {r.note ? ` ${t(r.forced ? 'shift_forced' : 'shift_noted', { note: r.note })}` : null}
       </p>
       <Summary s={r} who={who} t={t} f={f} />
+      {unprinted ? <p role="alert">{t('shift_print_failed')}</p> : null}
       <div className="ks-chips"><Btn onClick={print}>{t('shift_print')}</Btn><Btn tone="primary" onClick={x.done}>{t('shift_new')}</Btn></div>
     </div>
   );

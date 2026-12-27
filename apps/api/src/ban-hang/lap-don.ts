@@ -16,6 +16,7 @@ import { collectionIds, insertSale, takeStock } from './ghi.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
 import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
 import { assertRedeem, planRedeem, typedVouchers, type RedeemPlan } from '../diem/doi-diem.js';
+import { assertLots, lotsToTake } from '../khuyen-mai/dieu-kien.js';
 import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js';
 import { assertVouchers, brandPayments, ledgerMethodOf, phoneOf, planVouchers, recordVouchers, saleVouchers, VOUCHER_METHOD, withDiscounts, type ShopPlan } from '../voucher/tren-don.js';
 import { sourceOfSale } from './nguon-ban.js';
@@ -29,7 +30,7 @@ type Ctx = ActionContext;
 
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — có `promo` ⇒ tính khuyến mại rồi báo giá lại trên các dòng đã giảm / tách quà; không gửi ⇒ như trước
 /** Báo giá dùng chung cho quote và confirm: luật bán sai ⇒ VALIDATION_ERROR có mã + dòng. */
-export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ quay: Awaited<ReturnType<typeof loadQuay>>; quote: Quote; promo: PromoResult | null; redeem: RedeemPlan | null; vouchers: ShopPlan | null }> {
+export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ quay: Awaited<ReturnType<typeof loadQuay>>; quote: Quote; promo: PromoResult | null; /** Báo giá trước mọi khuyến mại. */ base: Quote; redeem: RedeemPlan | null; vouchers: ShopPlan | null }> {
   const tx = ctx.data.tx as unknown as Tx;
   await assertManualRight(ctx, input.lines);
   const quay = await loadQuay(tx, ctx.tenant.id, input.quay);
@@ -41,7 +42,8 @@ export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ qua
     const quote = quoteSale(lines, items);
     // [2026-12-27 05:21 PM Johnny Chu - Chu Hoàng Anh] L2-DOI-DIEM L2-DOI-DIEM — mã nhập là voucher đổi điểm thì không đưa sang chương trình khuyến mại; đổi điểm và voucher tính trên đơn đã giảm khuyến mại
     const t = ctx.tenant.id, customer = customerCode(input), typed = await typedVouchers(tx, t, input.promo?.coupons ?? [], confirm), own = new Set(typed.map((v) => v.code));
-    const promo = input.promo ? await promote(ctx, quay, { ...input.promo, coupons: input.promo.coupons.filter((c) => !own.has(c.toUpperCase())) }, lines, quote, items, customer, confirm) : null;
+    const promo = input.promo ? await promote(ctx, quay, { ...input.promo, coupons: input.promo.coupons.filter((c) => !own.has(c.toUpperCase())) }, lines, quote, items,
+      { code: customer, name: input.partner_name ?? '', phone: input.partner_phone ?? '' }, await sourceOfSale(tx, t, input.source), confirm) : null;
     const after = promo ? quoteSale(promo.lines, promo.items) : quote;
     const redeem = await planRedeem(tx, t, { branch: quay.chiNhanh, kho: quay.kho, customer, redeem: input.redeem ?? [], vouchers: typed, now: Date.now() }, promo?.lines ?? lines, after, promo?.items ?? items);
     if (redeem && confirm) assertRedeem(redeem);
@@ -49,9 +51,13 @@ export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ qua
     // [2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — voucher cửa hàng / hãng trừ sau khuyến mại và voucher đổi điểm
     const vouchers = await planVouchers(tx, t, { customer, phone: await phoneOf(tx, t, input), branch: quay.chiNhanh, codes: input.vouchers ?? [], total: after.totals.total }, base, confirm);
     if (vouchers && confirm) assertVouchers(vouchers);
-    return { quay, quote: vouchers?.discounts.size ? quoteSale(withDiscounts(cur.lines, vouchers), cur.items) : base, redeem, vouchers, promo: shown };
+    return { quay, quote: vouchers?.discounts.size ? quoteSale(withDiscounts(cur.lines, vouchers), cur.items) : base, base: quote, redeem, vouchers, promo: shown };
   } catch (e) { throw saleRuleError(e); }
 }
+
+// [2026-12-27 07:35 PM Johnny Chu - Chu Hoàng Anh] L2-KM5
+/** Kết quả tính của một đơn. Đổi hàng tính một lần, trước phiếu trả, rồi dùng nguyên cho đơn mới. */
+export type Priced = Awaited<ReturnType<typeof price>>;
 
 export const viewLines = (q: Quote, z = zKeys(q)) => q.lines.map((l) => ({
   line_key: l.lineKey, item_id: l.itemId, sku: l.sku, name: l.name, unit: l.unit, qty: l.unitQty, qty_base: l.qtyBase,
@@ -67,9 +73,9 @@ export const newSaleKey = () => ulidFrom(Date.now(), crypto.getRandomValues(new 
 export interface ExchangeCredit { key: string; credit: string; returnId: string; returnDocRef: string; buyer: Buyer }
 
 /** Ghi một đơn: kiểm quyền, cổng cắt chuyển, ca, giá, tiền, khách ⇒ trừ kho ⇒ đơn + chứng từ + sự kiện. */
-export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit) {
+export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit, priced?: Priced) {
   const tx = ctx.data.tx as unknown as Tx;
-  const { quay, quote, promo, redeem, vouchers } = await price(ctx, input, true);
+  const { quay, quote, promo, redeem, vouchers } = priced ?? await price(ctx, input, true);
   await assertSaleWindow(ctx, quay); // P5-KG — ngoài khung giờ thì không ra đơn
   await assertMinTotal(ctx, quote.totals.total); // P5-TT — đơn 0đ hoặc dưới mức tối thiểu thì không ra
   assertManualReasons(input.lines);
@@ -114,8 +120,9 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   const docRef = saleDocRef(key);
   const saleNo = await nextSaleNo(ctx, quay, businessDate); // P5-MP — kiểu mã theo chi nhánh
   await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id, actorName: ctx.actor.name, note, source,
-    reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])) },
+    reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])), ...(promo?.lots.size ? { lots: lotsToTake(promo.lots) } : {}) },
     quote, pay, payments, ex?.returnId, qr);
+  if (promo?.lots.size) await assertLots(tx, ctx.tenant.id, docRef, promo.lots);
   if (promo) await insertPromoUses(tx, ctx.tenant.id, docRef, promo);
   if (redeem) await recordRedeem(tx, ctx.tenant.id, docRef, customerCode(input), redeem, ctx.actor.id);
   if (vouchers) await recordVouchers(tx, ctx.tenant.id, docRef, vouchers, ctx.actor.id);
