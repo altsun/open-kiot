@@ -12,6 +12,7 @@ import { useShopInfo } from '../../controller/print/shop-info'; // P5-GD
 import type { CounterState } from '../../controller/sale/useCounter';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
+import { REPORT_HASH } from '../../model/report/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { SETTINGS_HASH } from '../../model/settings/doc-code';
 import { themeAt, themeCss } from '../../model/settings/theme';
@@ -33,6 +34,7 @@ const MENU = [
   ['transfer', TRANSFER_HASH, 'transfer'],
   ['stock', STOCK_HASH, 'stock_screen'],
   ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
+  ['reports', REPORT_HASH, 'rp_title'],
   ['einvoices', EINVOICES_HASH, 'einvoices'],
   ['settings', SETTINGS_HASH, 'settings'],
   ['qr-config', QR_SETUP_HASH, 'qc_title'],

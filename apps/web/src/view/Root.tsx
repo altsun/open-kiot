@@ -18,6 +18,8 @@ import { ReturnsPage } from './returns/ReturnsPage';
 import { SalePage } from './sale/SalePage';
 import { ShiftPage } from './shift/ShiftPage';
 import { isStockHash } from '../model/stock/route';
+import { isReportHash } from '../model/report/route';
+import { ReportsPage } from './report/ReportsPage';
 import { StockPage } from './stock/StockPage';
 import { StockTransferPage } from './stock/StockTransferPage';
 import { isSettingsHash } from '../model/settings/doc-code';
@@ -33,6 +35,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isFundHash, FundPage],
   [isTransferHash, TransferPage],
   [isStockHash, StockPage],
+  [isReportHash, ReportsPage],
   [isStockMoveHash, StockTransferPage],
   [isShiftHash, ShiftPage],
   [isQrSetupHash, QrConfigPage],

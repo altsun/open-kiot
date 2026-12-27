@@ -4,10 +4,10 @@ id: retail.sales-report
 title: Báo cáo bán hàng của chi nhánh
 intent: Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên số khớp nhau: hàng trả trừ lại đúng dấu, đơn chưa thu tiền và đơn đã huỷ không lọt vào, người xem chỉ thấy chi nhánh của mình và không thấy giá vốn.
 keywords: [bao-cao-ban-hang, doanh-thu, thu-tien, danh-muc, doanh-so-theo-ngay, sales-report]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 34e8c47cf761077e2624bec92a1deccf5622bec4
+commit: 57afe406e656bec9e4db4966c37132c7daa314f7
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -40,6 +40,9 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R07 | Báo cáo thu tiền gồm tiền thu lúc bán và phiếu thu nợ theo ngày thu; đối trừ đổi hàng và phần ghi nợ không phải tiền thu; tổng từng hình thức không đổi khi đang lọc một hình thức | `apps/api/src/bao-cao/thu-tien.ts#khoanThu` |
 | R08 | Chọn nhóm hàng cha gồm mọi nhóm con cháu; không chọn nhóm nào là mọi hàng, kể cả hàng chưa phân nhóm | `packages/retail-kernel/src/bao-cao-ban.ts#expandGroups` · `packages/retail-kernel/src/bao-cao-ban.ts#groupPath` |
 | R09 | Doanh số theo ngày có đủ mọi ngày trong khoảng; tỉ trọng tính trên doanh thu cả khoảng, doanh thu 0 thì tỉ trọng 0 | `packages/retail-kernel/src/bao-cao-ban.ts#dailyRows` |
+| R10 | Lọc trên cột chỉ lọc các dòng của trang đang xem; khi đó chân bảng cộng các dòng đang hiện, không lọc thì lấy tổng của cả khoảng do máy chủ tính | `apps/web/src/model/report/grid.ts#footOf` · `apps/web/src/model/report/grid.ts#filterRows` |
+| R11 | Xuất Excel lấy mọi trang của khoảng lọc theo đúng thứ tự; quá 20.000 dòng thì không xuất và báo thu hẹp khoảng ngày | `apps/web/src/model/report/grid.ts#loadAll` |
+| R12 | Địa chỉ trang giữ khoảng ngày, loại, từ tìm và trang; giá trị lạ trở về mặc định là hôm nay, hàng bán, trang một | `apps/web/src/model/report/route.ts#queryHash` |
 
 ## Ghi công
 
@@ -48,6 +51,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 ## Lịch sử
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
+- 2026-12-27: 0.2.0 thêm R10–R12 của năm màn báo cáo (L4-BCB-2).
 
 ## Kiểm chứng
 
@@ -67,6 +71,10 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R08 | negative | `packages/retail-kernel/test/bao-cao-ban.test.ts` | đường nhóm từ gốc xuống; mã lạ hiện chính mã; chưa phân nhóm là chuỗi rỗng; cha trỏ vòng không treo |
 | R09 | positive | `packages/retail-kernel/test/bao-cao-ban.test.ts` | đủ mọi ngày kể cả ngày không bán; tỉ trọng trên doanh thu cả khoảng, làm tròn 2 số lẻ |
 | R09 | negative | `packages/retail-kernel/test/bao-cao-ban.test.ts` | trả hàng bằng bán thì tỉ trọng 0, không chia cho 0; ngày âm giữ dấu |
+| R10 | positive | `apps/web/test/report.test.ts` | chân bảng lấy tổng máy chủ của cả khoảng; đang lọc cột thì cộng các dòng đang hiện; cột SL theo ĐVT bán không cộng |
+| R10 | negative | `apps/web/test/report.test.ts` | ô chữ bỏ dấu và chứa là khớp; ô số chỉ so chữ số nên gõ 150.000 vẫn khớp, gõ chữ thì không khớp dòng nào |
+| R11 | positive | `apps/web/test/report.test.ts` | tải đủ mọi trang theo thứ tự; quá 20.000 dòng thì dừng ngay ở trang đầu, đúng 20.000 thì vẫn xuất |
+| R12 | positive | `apps/web/test/report.test.ts` | địa chỉ giữ đủ ô lọc để F5 và quay lại vẫn đúng; phần lạ về mặc định |
 
 ## Nguồn
 
@@ -74,6 +82,10 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - `apps/api/src/bao-cao/nap.ts`
 - `apps/api/src/bao-cao/thu-tien.ts`
 - `apps/api/src/bao-cao/ban-hang.ts`
+- `apps/web/src/model/report/route.ts`
+- `apps/web/src/model/report/grid.ts`
+- `apps/web/src/model/report/columns.ts`
+- `apps/web/src/view/report/ReportsPage.tsx`
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/reports/salesFacts.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/sales-report.ts`
 
 ## Khác hệ cũ
