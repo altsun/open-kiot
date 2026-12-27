@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-BCB-1",
+  "ref": "L4-BCB-1",
+  "target_branch": "main",
+  "base_sha": "3deb03a92a83babf4dcd9a8354de5e0427094ce6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "báo cáo bán hàng theo dòng, theo phiếu, thu tiền, theo danh mục, theo ngày của chi nhánh",
+      "status": "OK",
+      "ids": [
+        "retail.cash-book",
+        "retail.stock-transfer",
+        "retail.stock-max",
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:aaeb2e458d90b78fccc7850d99db04ba62576e3052a6f40d62cf788d9a6722ee",
+      "at": "2026-12-27T13:03:37.685Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "báo cáo bán hàng theo dòng, theo phiếu, thu tiền, theo danh mục, theo ngày của chi nhánh",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:03:37.685Z"
+    },
+    {
+      "op": "library.search",
+      "query": "báo cáo bán hàng theo dòng, theo phiếu, thu tiền, theo danh mục, theo ngày của chi nhánh",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:03:37.685Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.sales-report"
+    ]
+  }
+}
