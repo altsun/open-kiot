@@ -76,6 +76,7 @@ test('không bỏ qua được hộp ngay sau thu tiền: Esc, bấm ra ngoài, 
   expect(printed).toHaveLength(0);
   await hop(page).getByLabel('Mã số thuế / căn cước').fill('');
   await hop(page).getByLabel('Tên người mua').fill('Chị Mẫu');
+  await page.waitForTimeout(500); // hộp bỏ qua Enter trong nửa giây đầu
   await page.keyboard.press('Enter');
   await expect(receipt(page)).toBeVisible();
   await expect.poll(() => printed.length).toBe(1);
