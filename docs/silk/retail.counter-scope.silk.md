@@ -60,6 +60,9 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 | R05 | negative | `apps/api/test/ban-no.test.ts` | giảm tay / quà tay: thu ngân 403; quản lý phải ghi lý do, lý do lưu ở dòng |
 | R05 | positive | `apps/web/e2e/khach-no.e2e.ts` | giảm tay: quản lý giảm theo % và theo tiền, bắt buộc lý do, CSDL lưu số giảm và lý do; thu ngân chỉ xem |
 | R05 | negative | `apps/web/test/sale-manual.test.ts` | thiếu lý do, quá 200 ký tự, % ngoài khoảng, giảm quá tiền dòng: không đổi giỏ |
+| R06 | negative | `apps/api/test/kiem-ke-pham-vi.test.ts` | người chi nhánh A đếm được kho A, không đếm được kho chi nhánh B; số tồn kho B giữ nguyên |
+| R06 | limit | `apps/api/test/kiem-ke-pham-vi.test.ts` | kho dùng chung: thuộc một chi nhánh trong đó là đếm được, chi nhánh khác thì không |
+| R06 | limit | `apps/api/test/kiem-ke-pham-vi.test.ts` | kho không quầy nào dùng chỉ người toàn cửa hàng đếm được; kho của quầy chưa khai chi nhánh thì ai có quyền cũng đếm được |
 
 ## Nguồn
 
