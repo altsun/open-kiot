@@ -4,7 +4,7 @@
 //   Số đơn luôn đếm ở CSDL.
 import { expect, test } from '@playwright/test';
 import { paymentsOf, query, salesOf } from './csdl';
-import { HANG, confirm, dialog, loseReplies, open, receipt, row, scan, search, spy } from './mau';
+import { HANG, HANG_RIENG, confirm, dialog, itemId, loseReplies, open, receipt, row, scan, search, spy } from './mau';
 
 test('bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL', async ({ page }) => {
   await open(page, 'TIEN');
@@ -146,24 +146,21 @@ test('giỏ nhiều hoá đơn còn nguyên sau khi tải lại; người khác 
 test('giá đổi giữa lúc thu tiền: báo tổng mới, không tạo đơn; thu lại là ý định mới', async ({ page }) => {
   await open(page, 'GIADOI');
   const sent = spy(page);
-  await scan(page, HANG.binh.barcode);
+  await scan(page, HANG_RIENG.GIADOI.barcode);
   await page.keyboard.press('F7');
   await expect(confirm(page)).toBeEnabled();
-  const doi = (tu: string, den: string) => query('UPDATE kiot_gia SET gia = $1 WHERE gia = $2::numeric', [den, tu]);
-  await doi('189000', '199000');
-  try {
-    await page.keyboard.press('Enter');
-    await expect(page.getByRole('alert').filter({ hasText: 'Giá vừa đổi, tổng mới là' })).toContainText('199.000');
-    expect(await salesOf('GIADOI')).toHaveLength(0);
-    await expect(page.getByTestId('total')).toContainText('199.000');
-    await page.keyboard.press('F7');
-    await expect(confirm(page)).toBeEnabled();
-    await page.keyboard.press('Enter');
-    await expect(receipt(page).getByTestId('receipt-total')).toContainText('199.000');
-    expect(sent).toHaveLength(2);
-    expect(sent[0]!.key).not.toBe(sent[1]!.key);
-    expect(await salesOf('GIADOI')).toHaveLength(1);
-  } finally { await doi('199000', '189000'); }
+  await query("UPDATE kiot_gia SET gia = '199000' WHERE item_id = $1", [await itemId(HANG_RIENG.GIADOI.sku)]);
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert').filter({ hasText: 'Giá vừa đổi, tổng mới là' })).toContainText('199.000');
+  expect(await salesOf('GIADOI')).toHaveLength(0);
+  await expect(page.getByTestId('total')).toContainText('199.000');
+  await page.keyboard.press('F7');
+  await expect(confirm(page)).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(receipt(page).getByTestId('receipt-total')).toContainText('199.000');
+  expect(sent).toHaveLength(2);
+  expect(sent[0]!.key).not.toBe(sent[1]!.key);
+  expect(await salesOf('GIADOI')).toHaveLength(1);
 });
 
 test('thiếu tồn: máy bán chặn khi giỏ đã lấy hết; máy chủ chặn khi quầy khác bán trước', async ({ page }) => {
