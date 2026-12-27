@@ -12,6 +12,7 @@ import { cartCustomerOf, customerOf, setCustomer } from '../../model/sale/custom
 import { saleApi, type Identity, type SaleRule, type Shift } from '../../model/sale/api';
 import { activeTab, addItem, cartScope, choosePay, isLocked, tabById, tabOfLine, type FoundItem } from '../../model/sale/cart';
 import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
+import { confirmAsk } from '../../model/sale/promo';
 import { commandOf } from '../../model/sale/shortcut';
 import type { PayChoice } from '../../model/sale/split';
 import { errorCode } from '../../model/sale/attempt';
@@ -20,6 +21,7 @@ import { useCart } from './useCart';
 import { useCheckout } from './useCheckout';
 import { useCounter } from './useCounter';
 import { useCustomer } from './useCustomer';
+import { usePromo } from './usePromo';
 import { useQuote } from './useQuote';
 import { useSearch, type Target } from './useSearch';
 
@@ -67,10 +69,16 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const scope = who && quay ? cartScope({ ...who, quay }) : null;
   const cart = useCart(scope);
   const tab = activeTab(cart.state);
-  /** Hộp trả tiền thuộc về hoá đơn đã mở nó; sang hoá đơn khác là hết. */
-  const dialog = dialogOf?.tabId === tab.id ? dialogOf.choice : null;
   const { quote, requote } = useQuote(api, cart.phase === 'ready' ? quay : null, tab);
-  const checkout = useCheckout(api, quay, cart, requote);
+  const promo = usePromo(cart, tab, quote);
+  /** Hộp trả tiền thuộc về hoá đơn đã mở nó; sang hoá đơn khác là hết. Khuyến mại chưa xem thì bảng khuyến mại mở trước (SaleScreen.tsx:216 của OpenPOS). */
+  const asked = dialogOf?.tabId === tab.id ? dialogOf.choice : null;
+  const dialog = promo.due || promo.open ? null : asked;
+  const { due, openSheet } = promo;
+  useEffect(() => { if (asked && due) { setDialogOf(null); openSheet(asked); } }, [asked, due]); // eslint-disable-line react-hooks/exhaustive-deps -- openSheet đổi theo tab đang mở
+  const shown = useRef(quote);
+  shown.current = quote;
+  const checkout = useCheckout(api, quay, cart, requote, useCallback((x) => (shown.current.status === 'ok' && shown.current.quote.promo ? confirmAsk(x, shown.current.quote.promo) : undefined), []));
   const { apply, current } = cart;
   const lost = useCallback((name: string, no: number) => setNotAdded((x) => ({ code: 'gone', items: [...(x?.code === 'gone' ? x.items : []), { name, no }] })), []);
   const targetNow = useCallback((): Target => { const { id, no } = activeTab(current()); return { id, no }; }, [current]);
@@ -147,7 +155,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     const c = commandOf(e);
     if (!c || cart.phase !== 'ready') return;
     e.preventDefault();
-    if (checkout.receipt || manual || shiftOpen) return;
+    if (checkout.receipt || manual || shiftOpen || promo.open) return;
     if (c.do === 'pay') payWith(c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
@@ -158,10 +166,13 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     addEventListener('keydown', on);
     return () => removeEventListener('keydown', on);
   }, []);
-  useEffect(() => { if (cart.phase === 'ready' && !dialog && !manual && !shiftOpen && !checkout.receipt) focusSearch(); }, [cart.phase, tab.id, tab.customer, dialog, manual, shiftOpen, checkout.receipt, focusSearch]);
+  useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !manual && !shiftOpen && !checkout.receipt) focusSearch(); }, [cart.phase, tab.id, tab.customer, dialog, promo.open, manual, shiftOpen, checkout.receipt, focusSearch]);
 
   return {
     ...counter, orders, shift, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
+    promo,
+    /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
+    payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },
     customer, canManual, manual, shiftOpen,
     openShift: () => setShiftOpen(true),
     closeShift: useCallback(() => setShiftOpen(false), []),

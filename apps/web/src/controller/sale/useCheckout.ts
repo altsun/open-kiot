@@ -6,12 +6,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { newId } from '../../model/http';
 import type { Receipt, SaleApi } from '../../model/sale/api';
 import { RETRY_WAITS_MS, classify, isExpired, markSent, newAttempt, type Owe, type PaymentPart } from '../../model/sale/attempt';
-import { activeTab, isLocked, putAttempt, resetTab } from '../../model/sale/cart';
+import { activeTab, isLocked, putAttempt, resetTab, type CartTab } from '../../model/sale/cart';
+import type { PromoAsk } from '../../model/sale/promo';
 import type { CartHandle } from './useCart';
 
 export interface Failure { tabId: string; error: unknown }
 
-export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle, onRejected: () => void) {
+export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle, onRejected: () => void, promoOf: (tab: CartTab) => PromoAsk | undefined) {
   const { apply, current, flush } = cart;
   /** tab ⇒ lượt gửi đang chạy (1 = lần đầu). */
   const [sending, setSending] = useState<Record<string, number>>({});
@@ -62,10 +63,10 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
   const pay = useCallback((parts: PaymentPart[], total: string, owe?: Owe) => {
     const tab = activeTab(current());
     if (!quay || isLocked(tab) || tab.lines.length === 0) return;
-    const a = newAttempt(quay, tab, parts, total, { now: Date.now(), id: newId }, owe);
+    const a = newAttempt(quay, tab, parts, total, { now: Date.now(), id: newId }, owe, promoOf(tab));
     apply((s) => putAttempt(s, tab.id, a));
     void send(tab.id);
-  }, [quay, current, apply, send]);
+  }, [quay, current, apply, send, promoOf]);
 
   return {
     pay, resend: send, sending, failure, receipt: receipts[0] ?? null,

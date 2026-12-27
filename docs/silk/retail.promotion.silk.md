@@ -7,7 +7,7 @@ keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặ
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 58b0b27e6eb2132007c904b6af91131ec0b95144
+commit: 7423bd96e3614657af7ab3ae6a447905728102df
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-KM1); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 02:04 PM Johnny Chu - Chu Hoàng Anh] L1-KM — đọc lại và ghim 7423bd96e: luật và mã máy chủ không đổi từ lần ghim trước; thêm ca kiểm ở màn bán cho R05–R08 -->
 
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
@@ -86,6 +88,10 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R10 | positive | `apps/api/test/khuyen-mai.test.ts` | mua 2 tặng 1: thu ngân chọn mới có quà; quà là dòng giá 0, trừ tồn, không cần lý do; hạ được số quà |
 | R10 | positive | `apps/api/test/khuyen-mai.test.ts` | mua 3 tặng món rẻ nhất: tách khỏi chính dòng bán, tổng số lượng không đổi |
 | R10 | negative | `packages/retail-kernel/test/promo-dong.test.ts` | tách món rẻ nhất: khoản giảm không quá tiền phần còn bán, chương trình sau nhận phần còn lại; cả dòng thành quà thì bỏ dòng bán |
+| R08 | detects | `apps/web/e2e/khuyen-mai.e2e.ts` | chương trình đổi sau khi báo giá: đơn bị từ chối, không bán theo số cũ, tính lại rồi bán được |
+| R05 | detects | `apps/web/e2e/khuyen-mai.e2e.ts` | giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp |
+| R06 | detects | `apps/web/e2e/khuyen-mai.e2e.ts` | quà: máy không tự chọn; mỗi nhóm phải chọn một quà mới đi tiếp; hạ số quà; quà trừ tồn, dòng quà 0đ |
+| R07 | positive | `apps/web/e2e/khuyen-mai.e2e.ts` | mã giảm giá: gõ chữ thường vẫn nhận, mã sai báo riêng và không chặn bán, bỏ mã thì hết giảm; mỗi khách một lượt |
 
 ## Nguồn
 
