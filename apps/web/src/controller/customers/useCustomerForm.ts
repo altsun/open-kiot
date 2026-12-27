@@ -7,12 +7,12 @@ import { checkForm, fieldOf, firstForm, formOf, type CustomerField, type FormIss
 import { newId } from '../../model/http';
 import { fullPhone } from '../../model/sale/customer';
 
-export interface FormAsk { /** Sửa đúng khách này; không có = hộp Thêm khách. */ edit?: Customer; /** Chữ đang gõ ở ô tìm khách. */ typed?: string }
+export interface FormAsk { /** Sửa đúng khách này; không có = hộp Thêm khách. */ edit?: Customer; /** Chữ đang gõ ở ô tìm khách. */ typed?: string; name?: string; /** Ô chương trình khuyến mại đang đòi. */ need?: readonly CustomerField[] }
 /** picked = khách đã có, không ghi gì. */
 export type FormDone = (c: Customer, how: 'added' | 'existed' | 'edited' | 'picked') => void;
 
 export function useCustomerForm(api: CustomersApi, ask: FormAsk, canEdit: boolean, onDone: FormDone) {
-  const [values, setValues] = useState(() => (ask.edit ? formOf(ask.edit) : firstForm(ask.typed ?? '')));
+  const [values, setValues] = useState(() => (ask.edit ? formOf(ask.edit) : { ...firstForm(ask.typed ?? ''), ...(ask.name ? { name: ask.name } : {}) }));
   const [found, setFound] = useState<Customer | null>(ask.edit ?? null);
   const [issue, setIssue] = useState<FormIssue | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -45,7 +45,7 @@ export function useCustomerForm(api: CustomersApi, ask: FormAsk, canEdit: boolea
     const bad = checkForm(values, !found);
     setIssue(bad); setError(null);
     if (bad) return;
-    const info = { name: values.name.trim(), address: values.address.trim(), tax_code: values.tax_code.trim(), email: values.email.trim() };
+    const info = { name: values.name.trim(), address: values.address.trim(), tax_code: values.tax_code.trim(), email: values.email.trim(), ...(values.birthday ? { birthday: values.birthday } : {}) };
     setBusy(true);
     try {
       if (found) { const c = await api.update(found.code, info, keyFor(info)); if (live.current) onDone(c, 'edited'); return; }

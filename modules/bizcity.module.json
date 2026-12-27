@@ -36,6 +36,7 @@
     "kiot.customer.search",
     "kiot.customer.check",
     "kiot.customer.orders",
+    "kiot.customer.lookup",
     "kiot.customer.create",
     "kiot.customer.update",
     "kiot.customer.debt",
