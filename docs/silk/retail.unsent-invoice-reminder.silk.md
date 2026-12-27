@@ -7,7 +7,7 @@ keywords: [nhắc gửi thuế, chưa có hoá đơn, thông báo theo giờ, un
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: bede8e0886071559170b9f0665b5326029f93e66
+commit: 8c0a682dc66373dcdce2445ebdfc440571129858
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
