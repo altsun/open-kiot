@@ -44,9 +44,12 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 ## Khác biệt đã biết
 
 <!-- [2026-12-27 12:43 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 -->
-- POS tính bằng số thực: khoản giảm đúng nửa đồng có lúc tròn xuống (thiếu 1 đồng, 14/100.000 giỏ khi dò). Kiot tính bằng bigint nên luôn tròn lên.
+- POS tính bằng số thực: khoản giảm đúng nửa đồng có lúc tròn xuống (thiếu 1 đồng, 14/100.000 giỏ khi dò). Kiot giữ cách tròn của ADR-0011: bigint, nửa đồng luôn tròn lên.
 - Dòng cân lẻ tiền (4,25 kg × 110.727) giảm 100%: POS ghi giảm 470.590, lớn hơn tiền dòng 0,25 đồng; Kiot giảm đúng 470.589,75. Tổng phải trả như nhau.
-- Chưa port: giá theo lô, lọc theo hạn dùng, hạng thành viên, hạn mức số lượng, combo giá cố định theo bộ. Chưa nối vào báo giá và chốt đơn.
+- Chưa port: giá theo lô, lọc theo hạn dùng, hạng thành viên, hạn mức số lượng, combo giá cố định theo bộ. Sinh nhật và loại đơn có trong máy tính nhưng API chưa nhận vì danh mục khách của lõi chưa có ngày sinh.
+- POS tính khuyến mại ở máy bán rồi gửi kết quả; Kiot chỉ nhận lựa chọn (dòng chọn, mã nhập, số quà hạ tay) và máy chủ tính lại (2026-12-27 01:24 PM).
+- POS so id chương trình bằng số; Kiot dùng ULID nên so chuỗi, nghĩa vẫn là "tạo sau thắng".
+- Trả hàng có quà theo chương trình: chưa chia quà phải trả theo tỉ lệ, đang theo luật quà tay (`retail.sale-return`).
 
 ## Ghi công
 
@@ -76,6 +79,13 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R06 | positive | `packages/retail-kernel/test/promo-qua.test.ts` | kho quà chung: doanh thu của đơn chỉ được tính cho một lần quà, chương trình nào cũng tiêu từ đó |
 | R07 | negative | `packages/retail-kernel/test/promo-giam-gia.test.ts` | mỗi lý do từ chối có mã riêng |
 | R07 | detects | `packages/retail-kernel/test/promo-giam-gia.test.ts` | mã nhập tay thắng dòng tự áp của cùng chương trình: không giảm hai lần |
+| R08 | positive | `apps/api/test/khuyen-mai.test.ts` | máy tự chọn chương trình giảm %; bán xong đơn giữ giá, khoản giảm và chương trình theo dòng |
+| R08 | negative | `apps/api/test/khuyen-mai.test.ts` | chương trình vừa đổi hoặc tắt sau báo giá: từ chối, không bán theo số cũ; tiền giảm máy khách không tự khai được |
+| R09 | positive | `apps/api/test/khuyen-mai.test.ts` | mỗi khách một lượt (mặc định); khách khác vẫn dùng được; huỷ đơn thì trả lại lượt |
+| R09 | detects | `apps/api/test/khuyen-mai.test.ts` | lượt cuối: hai quầy chốt cùng lúc chỉ một đơn được giảm |
+| R10 | positive | `apps/api/test/khuyen-mai.test.ts` | mua 2 tặng 1: thu ngân chọn mới có quà; quà là dòng giá 0, trừ tồn, không cần lý do; hạ được số quà |
+| R10 | positive | `apps/api/test/khuyen-mai.test.ts` | mua 3 tặng món rẻ nhất: tách khỏi chính dòng bán, tổng số lượng không đổi |
+| R10 | negative | `packages/retail-kernel/test/promo-dong.test.ts` | tách món rẻ nhất: khoản giảm không quá tiền phần còn bán, chương trình sau nhận phần còn lại; cả dòng thành quà thì bỏ dòng bán |
 
 ## Nguồn
 
