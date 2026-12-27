@@ -49,6 +49,7 @@ import { customerCreateAction, customerUpdateAction } from './actions/khach-sua.
 import { customerDebtAction, debtCollectAction } from './actions/thu-no.js'; // L2-TNO
 import { paymentFixAction } from './actions/sua-hinh-thuc.js'; // L2-HTT
 import { customerPointsAction, pointProgramGetAction, pointProgramSaveAction } from './diem/actions.js'; // L2-DIEM
+import { qrConfigGetAction, qrConfigImageAction, qrConfigOverviewAction, qrConfigReviewAction, qrConfigSubmitAction } from './qr/actions.js';
 import { voucherCampaignListAction, voucherCampaignSaveAction, voucherCodeListAction, voucherIssueAction, voucherReportAction, voucherRevokeAction } from './voucher/actions.js'; // L2-VOUCHER
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — chương trình khuyến mại
 import { promoArchiveAction, promoListAction, promoSaveAction } from './actions/khuyen-mai.js';
@@ -87,6 +88,8 @@ import { deNghiDuyetAction, deNghiHuyAction, deNghiLapAction, deNghiSuaAction, d
 import { einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction } from './hoa-don/actions.js'; // P5-HDDT-MC
 import { einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction } from './hoa-don/dieu-chinh.js';
 import { einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction } from './hoa-don/doc.js';
+import { einvoiceEmailAction, einvoicePdfAction } from './hoa-don/giay.js'; // P5-HDDT-GK
+import { taxpayerLookupAction } from './hoa-don/tra-mst.js';
 import { einvoiceAmendAction, einvoiceAttachAction, einvoiceLookupAction } from './hoa-don/sua-so.js';
 
 export const MODULES_DIR = process.env.KIOT_MODULES_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../modules');
@@ -110,6 +113,7 @@ export const KiotModule = {
       cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, // chuyển đổi, liên thông
       promoListAction, promoSaveAction, promoArchiveAction, // khuyến mại
       pointProgramGetAction, pointProgramSaveAction, customerPointsAction, // điểm thành viên
+      qrConfigGetAction, qrConfigSubmitAction, qrConfigImageAction, qrConfigOverviewAction, qrConfigReviewAction,
       voucherCampaignListAction, voucherCampaignSaveAction, voucherIssueAction, voucherCodeListAction, voucherRevokeAction, voucherReportAction, // voucher
       saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, activityReportAction, activityTrackAction, shopInfoGetAction, shopInfoSetAction, themeSetAction, counterUsersAction, counterUserSetAction, counterLimitAction, // ca, mã phiếu, khung giờ, đơn tối thiểu, nhật ký, thông tin in, giao diện
@@ -130,6 +134,7 @@ export const KiotModule = {
       baoCaoDongAction, baoCaoPhieuAction, baoCaoThuAction, baoCaoDanhMucAction, baoCaoNgayAction, soCskhAction, chinhSachAction, tongQuanAction, // báo cáo bán hàng
       daoTaoListAction, daoTaoSaveAction, // đào tạo nhân viên
       tonLoAction, sapHetHanAction, // lô và hạn dùng
+      einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],

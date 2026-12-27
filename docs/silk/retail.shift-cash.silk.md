@@ -7,7 +7,7 @@ keywords: [ca-ban, shift, dem-ket, cash-count, pos]
 version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c72a0d7b986e46c6343fefc197073fbe3edc4053
+commit: 6dc28c344d1341ca16e9ccb2ce40a3243521cdb3
 updated: 2026-12-27
 origin: native
 spec: proposed
