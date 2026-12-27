@@ -22,7 +22,8 @@ If you have built a POS for a shop, you know the selling screen is the easy part
 
 <!-- [2026-12-08 12:23 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — bỏ ghi chú nội bộ khỏi README (chủ 2026-12-08) -->
 <!-- [2026-12-26 10:44 PM Johnny Chu - Chu Hoàng Anh] P1-R — core 0.9.15 -->
-**What runs today:** the API on the Open Silk core 0.9.15, permissions, the money engine, a local catalog and the sales schema, all tested on real PostgreSQL. Next on the [ROADMAP](docs/phases/ROADMAP.md) (Vietnamese): the checkout screen and sending sales documents to Open-Ketoan.
+<!-- [2026-12-27 07:04 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.17 — core 0.9.17 -->
+**What runs today:** the API on the Open Silk core 0.9.17, permissions, the money engine, a local catalog and the sales schema, all tested on real PostgreSQL. Next on the [ROADMAP](docs/phases/ROADMAP.md) (Vietnamese): the checkout screen and sending sales documents to Open-Ketoan.
 
 <!-- [2026-12-10 12:45 AM Johnny Chu - Chu Hoàng Anh] RETAIL-KEYWORDS — opensilk-growth registry/keywords.json: retail clusters for this repo (owner retail leadership positioning 2026-12-09) -->
 **In a retail chain:** Open-Kiot is the till end of **order-to-ledger**: sell in the store, then post to [open-ketoan](https://github.com/hoanganh8389/open-ketoan), the **open source retail accounting** part of the ecosystem. Checkout and posting to open-ketoan are on the ROADMAP, not running yet.
