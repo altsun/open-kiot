@@ -14,7 +14,7 @@ test('cửa hàng chưa khai QR: dòng QR bị khoá kèm lý do, F8 là Chuyể
   await scan(page, HANG.khan.barcode);
   await expect(page.getByTestId('total')).toContainText('35.000');
   await expect(dong(page)).toHaveText(['Chọn hình thức', 'Tiền mặt (F7)', 'Chuyển khoản (F8)', 'Thẻ', 'Chuyển khoản QR (chưa khai tài khoản QR)', 'Đa hình thức (F9)']);
-  await expect(dong(page).filter({ hasText: 'Chuyển khoản QR' })).toBeDisabled();
+  await expect(dong(page).filter({ hasText: 'Chuyển khoản QR' })).toHaveAttribute('disabled', '');
   await expect(o(page)).toHaveAttribute('title', /chưa gửi cấu hình nhận tiền QR/);
   await page.keyboard.press('F9');
   await expect(dialog(page).getByRole('checkbox')).toHaveCount(3);
@@ -39,18 +39,16 @@ test('cửa hàng đã khai QR: không có dòng Chuyển khoản, F8 lập đơ
   await scan(page, HANG.khan.barcode);
   await expect(page.getByTestId('total')).toContainText('35.000');
   await o(page).selectOption('QR');
-  await query("UPDATE kiot_qr_config SET status = 'pending' WHERE tenant_id = 9001 AND chi_nhanh = 'CNCOQR'");
-  try {
-    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-    await expect(dong(page)).toHaveText(['Chọn hình thức', 'Tiền mặt (F7)', 'Chuyển khoản (F8)', 'Thẻ', 'Chuyển khoản QR (chưa khai tài khoản QR)', 'Đa hình thức (F9)']);
-    await expect(o(page)).toHaveValue('');
-    await page.getByRole('button', { name: 'Thanh toán', exact: true }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'chưa được duyệt' })).toContainText('Chọn hình thức khác hoặc vào "Cấu hình QR và bill bán hàng".');
-    await expect(page.getByRole('alert')).toHaveText('Chọn hình thức thanh toán');
-    await expect(dialog(page)).toHaveCount(0);
-    expect(await don('QRKHOA')).toEqual(['awaiting_payment']);
-    await page.keyboard.press('F7');
-    await expect(dialog(page)).toContainText('Thanh toán tiền mặt');
-    await expect(page.getByText('Chọn hình thức khác hoặc vào')).toHaveCount(0);
-  } finally { await query("UPDATE kiot_qr_config SET status = 'approved' WHERE tenant_id = 9001 AND chi_nhanh = 'CNCOQR'"); }
+  await query("UPDATE kiot_qr_config SET status = 'pending', reviewed_by = '', reviewed_at = NULL WHERE tenant_id = 9001 AND chi_nhanh = 'CNQRKHOA'"); // chi nhánh của riêng ca này
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(dong(page)).toHaveText(['Chọn hình thức', 'Tiền mặt (F7)', 'Chuyển khoản (F8)', 'Thẻ', 'Chuyển khoản QR (chưa khai tài khoản QR)', 'Đa hình thức (F9)']);
+  await expect(o(page)).toHaveValue('');
+  await page.getByRole('button', { name: 'Thanh toán', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'chưa được duyệt' })).toContainText('Chọn hình thức khác hoặc vào "Cấu hình QR và bill bán hàng".');
+  await expect(page.getByRole('alert')).toHaveText('Chọn hình thức thanh toán');
+  await expect(dialog(page)).toHaveCount(0);
+  expect(await don('QRKHOA')).toEqual(['awaiting_payment']);
+  await page.keyboard.press('F7');
+  await expect(dialog(page)).toContainText('Thanh toán tiền mặt');
+  await expect(page.getByText('Chọn hình thức khác hoặc vào')).toHaveCount(0);
 });

@@ -48,6 +48,7 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 | R07 | Đổi hàng không để đơn chờ: huỷ đơn sẽ bỏ mất tiền hàng trả đã đối trừ | `apps/api/src/ban-hang/lap-don.ts#confirmSale` |
 | R08 | Chứng từ bán gửi Kế toán chỉ khai tiền đã thu lúc bán, phần QR là công nợ mở, nội dung không đổi khi tiền về; tiền về thành đúng một phiếu thu mã cố định theo đơn, đối trừ đúng phiếu bán, gửi sau phiếu bán | `apps/api/src/ke-toan/nap-chung-tu.ts#loadDocument` · `apps/api/src/ke-toan/su-kien.ts#registerAccountingEvents` · `apps/api/src/ke-toan/thu-tien.ts#toCustomerPaymentDocument` |
 | R09 | Huỷ đơn chờ: chưa phiên bản nào gửi Kế toán thì rút khỏi hàng đợi; đã gửi bất kỳ phiên bản nào thì báo huỷ và không gửi lại đơn; chỉ là đã huỷ khi Kế toán xác nhận, đề xuất huỷ còn chờ duyệt thì vẫn là chờ; từ lúc báo huỷ tới khi có trả lời là chưa rõ, không còn được báo đã ghi sổ | `apps/api/src/ke-toan/hang-doi.ts#claim` · `apps/api/src/ke-toan/huy.ts#withdraw` · `apps/api/src/ke-toan/huy.ts#settleCancel` |
+| R10 | Cửa hàng nhận được QR thì màn bán ẩn Chuyển khoản, phần chênh dồn vào QR, rồi thẻ, rồi tiền mặt; chưa nhận được thì khoá QR kèm lý do, không lập đơn chờ; hỏi không được thì không khoá | `apps/web/src/model/sale/split.ts#payMethods` · `apps/web/src/model/sale/split.ts#balanceOf` · `apps/web/src/controller/sale/useShift.ts#useShift` |
 
 ## Khác với module `pos`
 
