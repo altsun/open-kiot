@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-12-27 09:55 PM Johnny Chu - Chu Hoàng Anh] L1-KM-KHACH — E2E khuyến mại theo nguồn bán và chương trình bắt buộc thông tin khách, trên API + PostgreSQL thật.
+// [2026-12-27 09:27 PM Johnny Chu - Chu Hoàng Anh] L1-KM-KHACH — E2E khuyến mại theo nguồn bán và chương trình bắt buộc thông tin khách, trên API + PostgreSQL thật.
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { query, salesOf } from './csdl';
 import { HANG_RIENG, client, confirm, dialog, itemId, open, receipt, scan } from './mau';
