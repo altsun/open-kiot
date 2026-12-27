@@ -1,11 +1,13 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer kernel
 // [2026-12-27 07:02 PM Johnny Chu - Chu Hoàng Anh] P5-NK — số liệu nhật ký hoạt động của cửa hàng: giờ dùng, phủ ca, mức tương tác, mục tiêu ngày. PORT open-pos@104b3075:includes/class-tgs-pos-activity-stats.php (session_minutes, my_summary, activity_band, today_goal). Mọi mốc là giây; ngày và giờ theo Việt Nam.
+import { divRound } from './decimal.js';
 export const ACTIVITY = { gapMinutes: 30, graceMinutes: 5, shiftStart: 7, shiftEnd: 21, maxDays: 31, deviceHours: 12 } as const;
 export type Device = 'mobile' | 'tablet' | 'pc';
 export interface ActivityEvent { at: number; actor: string; branch: string | null; device: Device | null; order: boolean }
 export interface DayActivity { date: string; orders: number; events: number; first_at: string; last_at: string; minutes: number; hours_active: number }
 
+const ratio = (n: number, d: number) => Number(divRound(BigInt(Math.trunc(n)), BigInt(d)));
 const VN = 7 * 3600;
 const local = (at: number) => new Date((at + VN) * 1000).toISOString();
 export const vnDate = (at: number): string => local(at).slice(0, 10);
@@ -16,7 +18,7 @@ const clock = (at: number) => local(at).slice(11, 16);
 export function sessionMinutes(marks: readonly number[]): number {
   const t = [...marks].sort((a, b) => a - b);
   if (!t.length) return 0;
-  const length = (a: number, b: number) => Math.max(ACTIVITY.graceMinutes, Math.round((b - a) / 60));
+  const length = (a: number, b: number) => Math.max(ACTIVITY.graceMinutes, ratio(b - a, 60));
   let sum = 0, start = t[0]!, last = start;
   for (const x of t) {
     if (x - last > ACTIVITY.gapMinutes * 60) { sum += length(start, last); start = x; }
@@ -52,8 +54,8 @@ export function summarizeActivity(events: readonly Pick<ActivityEvent, 'at' | 'o
   });
   const peak = by_hour.reduce((a, b) => (b.orders > a.orders ? b : a)), minutes = by_day.reduce((t, d) => t + d.minutes, 0);
   const total = ACTIVITY.shiftEnd - ACTIVITY.shiftStart + 1, covered = by_hour.filter((h) => h.hour >= ACTIVITY.shiftStart && h.hour <= ACTIVITY.shiftEnd && h.events > 0).length;
-  return { orders: count, events: events.length, last_order_at: last || null, peak_hour: peak.orders > 0 ? peak.hour : null, minutes, hours: Math.round(minutes / 6) / 10,
-    shift_covered: covered, shift_total: total, shift_percent: Math.round((covered / total) * 100), by_hour, by_day };
+  return { orders: count, events: events.length, last_order_at: last || null, peak_hour: peak.orders > 0 ? peak.hour : null, minutes, hours: ratio(minutes, 6) / 10,
+    shift_covered: covered, shift_total: total, shift_percent: ratio(covered * 100, total), by_hour, by_day };
 }
 
 export interface BranchActivity { branch: string; minutes: number; hours: number; events: number }
@@ -63,7 +65,7 @@ export function activityBoard(events: readonly Pick<ActivityEvent, 'at' | 'branc
   for (const e of events) if (e.branch !== null) { const l = by.get(e.branch); if (l) l.push(e); else by.set(e.branch, [e]); }
   return [...by].map(([branch, list]) => {
     const minutes = [...minutesByDay(list).values()].reduce((t, m) => t + sessionMinutes(m), 0);
-    return { branch, minutes, hours: Math.round(minutes / 6) / 10, events: list.length };
+    return { branch, minutes, hours: ratio(minutes, 6) / 10, events: list.length };
   }).sort((a, b) => b.minutes - a.minutes || b.events - a.events || (a.branch < b.branch ? -1 : 1));
 }
 export type ActivityBand = 'none' | 'low' | 'mid' | 'high';
@@ -76,7 +78,7 @@ export function activityBand(board: readonly BranchActivity[], branch: string): 
 }
 /** Mục tiêu hôm nay là số đơn của hôm qua. */
 export function dayGoal(today: number, yesterday: number) {
-  return { today, yesterday, remaining: Math.max(0, yesterday - today), reached: yesterday > 0 && today >= yesterday, percent: yesterday > 0 ? Math.min(100, Math.round((today / yesterday) * 100)) : today > 0 ? 100 : 0 };
+  return { today, yesterday, remaining: Math.max(0, yesterday - today), reached: yesterday > 0 && today >= yesterday, percent: yesterday > 0 ? Math.min(100, ratio(today * 100, yesterday)) : today > 0 ? 100 : 0 };
 }
 
 /** Thao tác ghi không mang chi nhánh hay loại máy thì lấy theo thao tác gần nhất của cùng người có mang, cách không quá 12 giờ. */
