@@ -18,6 +18,9 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   { key: 'kiot:tra-hang-lap', label: 'Nhận trả / đổi hàng, hoàn tiền', risk: 'high' },
   // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — duyệt trả quá hạn (OpenPOS: kế toán trưởng / bộ phận kinh doanh duyệt, POS-RULE-116)
   { key: 'kiot:tra-hang-duyet', label: 'Duyệt trả hàng quá hạn', risk: 'high' },
+  // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4): như open-pos, người dùng POS (thu ngân) xem, ghi, xoá khoản tay, cài đặt sổ
+  { key: 'kiot:quy-xem', label: 'Xem sổ quỹ két', risk: 'low' },
+  { key: 'kiot:quy-ghi', label: 'Ghi / xoá khoản tay, cài đặt sổ quỹ két', risk: 'low' },
   { key: 'kiot:ca-mo', label: 'Mở ca, khai tiền đầu ca', risk: 'low' },
   { key: 'kiot:ca-khoa', label: 'Đóng ca, đếm tiền', risk: 'low' },
   { key: 'kiot:danh-muc-sua', label: 'Sửa danh mục hàng, bảng giá của cửa hàng', risk: 'high' },
@@ -32,7 +35,7 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
 ];
 
 // [2026-12-02 01:05 AM Johnny Chu - Chu Hoàng Anh] P2-2a — thu ngân xem danh mục (tìm hàng khi bán); quản lý sửa danh mục cục bộ (catalog:write).
-const CASHIER = ['kiot:ban-hang-xem', 'kiot:ban-hang-lap', 'kiot:ca-mo', 'kiot:ca-khoa', 'catalog:read'];
+const CASHIER = ['kiot:ban-hang-xem', 'kiot:ban-hang-lap', 'kiot:ca-mo', 'kiot:ca-khoa', 'catalog:read', 'kiot:quy-xem', 'kiot:quy-ghi']; // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — thêm kiot:quy-xem, kiot:quy-ghi
 
 export const KIOT_ROLES = [
   { key: 'kiot_thu_ngan', label: 'Thu ngân', permissions: CASHIER },

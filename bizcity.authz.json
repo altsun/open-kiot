@@ -107,6 +107,18 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:quy-ghi",
+      "label": "Ghi / xoá khoản tay, cài đặt sổ quỹ két",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:quy-xem",
+      "label": "Xem sổ quỹ két",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:ton-kho-sua",
       "label": "Nhập tồn đầu kỳ, điều chỉnh tồn sau kiểm kê",
       "risk": "high",
@@ -143,6 +155,8 @@
         "kiot:don-huy",
         "kiot:gia-sua",
         "kiot:ke-toan-xem",
+        "kiot:quy-ghi",
+        "kiot:quy-xem",
         "kiot:ton-kho-sua",
         "kiot:tra-hang-duyet",
         "kiot:tra-hang-lap"
@@ -157,7 +171,9 @@
         "kiot:ban-hang-lap",
         "kiot:ban-hang-xem",
         "kiot:ca-khoa",
-        "kiot:ca-mo"
+        "kiot:ca-mo",
+        "kiot:quy-ghi",
+        "kiot:quy-xem"
       ]
     }
   ],
