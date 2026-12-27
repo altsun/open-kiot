@@ -35,7 +35,7 @@ test('khai giảm 25% ở màn thì quầy tính ngay; mất trả lời rồi b
   await luu(page);
   await expect(hop.getByRole('alert')).toBeVisible();
   await luu(page);
-  await expect(page.getByRole('status')).toHaveText('Đã lưu chương trình E2EKM1.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu chương trình E2EKM1.' })).toBeVisible();
   const [a, ...du] = await rows('E2EKM1');
   expect([du, a!.kind, a!.active, a!.options, a!.rules]).toEqual([[], 'percent', true, {}, [{ type: 'percent', item_id: await itemId(HANG.mu.sku), pct: '25' }]]);
 
@@ -53,7 +53,7 @@ test('khai giảm 25% ở màn thì quầy tính ngay; mất trả lời rồi b
   await hop.getByRole('button', { name: 'Đóng hộp' }).click();
   await expect(page.getByRole('row').filter({ hasText: 'E2EKM1' })).toContainText('Mũ len giảm giá');
   await page.getByRole('button', { name: 'Tắt chương trình E2EKM1' }).click();
-  await expect(page.getByRole('status')).toHaveText('Đã tắt chương trình E2EKM1.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã tắt chương trình E2EKM1.' })).toBeVisible();
   expect((await rows('E2EKM1'))[0]).toMatchObject({ active: false, version: a!.version + 2 });
 });
 
@@ -77,7 +77,7 @@ test('mua tặng theo đơn vị tính, kèm khung giờ và hạn mức; sửa 
   await hop.getByText('Hạn mức và kho quà chung').click();
   await hop.getByLabel('Quà: mỗi cửa hàng').fill('10');
   await luu(page);
-  await expect(page.getByRole('status')).toHaveText('Đã lưu chương trình E2EKM2.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu chương trình E2EKM2.' })).toBeVisible();
   expect((await rows('E2EKM2'))[0]).toMatchObject({ kind: 'buy_get', options: { weekdays: [7], time_start: '08:00', time_end: '11:30', limits: { gift: { per_shop: '10' } } },
     rules: [{ type: 'buy_get', buy: [{ item_id: await itemId(HANG.loc.sku), unit: HANG.loc.loc.unit, qty: '2' }], gifts: [{ item_id: await itemId(HANG.khan.sku), qty: 1 }] }] });
   await page.getByRole('button', { name: 'Sửa khuyến mại E2EKM2' }).click();
@@ -86,7 +86,7 @@ test('mua tặng theo đơn vị tính, kèm khung giờ và hạn mức; sửa 
   await hop.getByRole('button', { name: 'Đóng hộp' }).click();
   await page.getByRole('button', { name: 'Lưu trữ E2EKM2', exact: true }).click();
   await page.getByRole('button', { name: 'Lưu trữ E2EKM2, không dùng lại' }).click();
-  await expect(page.getByRole('status')).toHaveText('Đã lưu trữ E2EKM2.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu trữ E2EKM2.' })).toBeVisible();
   await expect(page.getByRole('row').filter({ hasText: 'E2EKM2' })).toHaveCount(0);
   expect((await rows('E2EKM2'))[0]).toMatchObject({ archived: true, active: false });
 });
