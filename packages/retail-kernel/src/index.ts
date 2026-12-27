@@ -42,7 +42,7 @@ export type { MaxStatus, MaxStep } from './dinh-muc-ton.js';
 export { REQUEST_STATUS_LABEL, requestStepBlocked, requestDayBlocked, keepLines, overStock, stockFirst } from './de-nghi-chuyen.js';
 export type { RequestStatus, RequestStep, AskedLine } from './de-nghi-chuyen.js';
 // [2026-12-27 02:18 PM Johnny Chu - Chu Hoàng Anh] L4-XUAT-DC — phiếu xuất điều chỉnh
-export { EXPORT_REASONS, exportReasonLabel, reasonsMatching, toBaseQty } from './xuat-dieu-chinh.js';
+export { boDau, EXPORT_REASONS, exportReasonLabel, reasonsMatching, toBaseQty } from './xuat-dieu-chinh.js';
 export type { ExportReason, BaseQty } from './xuat-dieu-chinh.js';
 // [2026-12-27 02:31 PM Johnny Chu - Chu Hoàng Anh] L4-KE — cấu hình kệ kiểm kho
 export { cleanShelves, shelfSkuCount, MAX_SHELF_SKUS } from './ke-kiem.js';
@@ -71,9 +71,22 @@ export type { DebtOrder, DebtReceipt } from './collect-debt.js';
 // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — sửa hình thức của khoản đã thu
 export { checkPaymentFix } from './payment-fix.js';
 export type { MethodLine } from './payment-fix.js';
+// [2026-12-27 04:36 PM Johnny Chu - Chu Hoàng Anh] L2-DIEM — điểm thành viên
+export { earnPoints, runningPolicies, tierOf, tiersOf } from './points.js';
+// [2026-12-27 05:21 PM Johnny Chu - Chu Hoàng Anh] L2-DOI-DIEM — đổi điểm, voucher đổi điểm
+export { quoteRedeem, rewardChoices } from './rewards.js';
+export type { PointReward, RedeemProblem, RedeemQuote, RewardChoice, RewardInput, RewardPolicy } from './rewards.js';
+export { addDiscount, voucherBlock, voucherFace, voucherOnLines } from './voucher.js';
+export type { VoucherBlock, VoucherLine, VoucherState, VoucherValue } from './voucher.js';
+export type { EarnInput, EarnKind, EarnResult, PointPolicy, PointProgram, PointTier } from './points.js';
+export { availablePoints, expiredPointLots, pointExpiry, reversePoints, takePoints, usablePointLots } from './point-ledger.js';
+export type { PointLot, PointTake, ReversePlan } from './point-ledger.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn
 export { DEFAULT_SALE_SOURCE, SEED_SALE_SOURCES, matchSaleSource } from './sale-source.js';
 export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.js';
 // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z, quà mã không gửi thuế
 export { assertBillZ, billZCode, giftTaxMessage, giftTaxOffenders, splitBillZ } from './bill-z.js';
 export type { BillZLine, GiftTaxItem } from './bill-z.js';
+// [2026-12-27 05:08 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT — số khai hoá đơn, người mua, dòng gửi thuế
+export { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuyerError, isPlaceholderBuyer, reviewLine, taxDigits, validEmail } from './hoa-don.js';
+export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, LineReview, ReviewLine } from './hoa-don.js';

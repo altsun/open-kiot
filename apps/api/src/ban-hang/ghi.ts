@@ -58,6 +58,8 @@ export interface SaleHeader {
   buyer: Buyer; actor: string; actorName: string; note: string; source: { code: string; name: string };
   /** line_key ⇒ lý do giảm tay / quà tay */
   reasons: ReadonlyMap<string, string>;
+  /** line_key ⇒ khoá phần thưởng của quà đổi điểm */
+  rewards: ReadonlyMap<string, string>;
 }
 
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — mã khoản thu: suy từ ULID của đơn + thứ tự khoản thu, không đổi khi chứng từ lên phiên bản (migration 0209 điền dòng cũ cùng công thức)
@@ -81,10 +83,10 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
   const z = splitBillZ(q.lines);
   for (const l of q.lines) {
     await sql`INSERT INTO kiot_sale_line (tenant_id, sale_id, line_key, item_id, sku, name, unit, unit_qty, unit_ratio, qty_base,
-                unit_price_gross, discount_gross, tax_code, gross, net, tax, is_gift, manual_reason, send_tax, bill_z)
+                unit_price_gross, discount_gross, tax_code, gross, net, tax, is_gift, manual_reason, send_tax, bill_z, reward_key)
       VALUES (${t}::bigint, ${saleId}::bigint, ${l.lineKey}, ${l.itemId}, ${l.sku}, ${l.name}, ${l.unit}, ${l.unitQty}::numeric, ${l.unitRatio}::numeric,
               ${l.qtyBase}::numeric, ${l.unitPriceGross}::numeric, ${l.discountGross}::numeric, ${l.taxCode}, ${l.gross}::numeric, ${l.net}::numeric,
-              ${l.tax}::numeric, ${l.isGift}, ${h.reasons.get(l.lineKey) ?? ''}, ${l.sendTax}, ${z.has(l.lineKey)})`.execute(tx);
+              ${l.tax}::numeric, ${l.isGift}, ${h.reasons.get(l.lineKey) ?? ''}, ${l.sendTax}, ${z.has(l.lineKey)}, ${h.rewards.get(l.lineKey) ?? ''})`.execute(tx);
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
       VALUES (${t}::bigint, ${l.itemId}, ${h.quay.kho}, -(${l.qtyBase}::numeric), 'sale', ${h.docRef}, ${l.lineKey}, ${h.actor})`.execute(tx);
   }

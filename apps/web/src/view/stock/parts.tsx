@@ -49,3 +49,6 @@ export const Qty = ({ v, f, bold }: { v: string | null; f: Fmt; bold?: boolean }
 export const Empty = ({ span, children }: { span: number; children: ReactNode }) => <tr><td colSpan={span} className="ks-none">{children}</td></tr>;
 /** Dòng bấm được bằng chuột lẫn bàn phím. */
 export const opens = (go: () => void) => ({ className: 'st-open', tabIndex: 0, onClick: go, onKeyDown: (e: { key: string; preventDefault: () => void }) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } });
+/** Dòng báo của một lần gửi (useSend): chưa rõ kết quả thì nhắc gửi lại, không hiện câu lỗi mạng. */
+export const sendNote = (s: { error: unknown; held: unknown; expired: boolean }, say: (e: unknown) => string, t: ShellT): string | null =>
+  s.held ? t('st_unsure') : s.error ? say(s.error) : s.expired ? t('st_expired') : null;
