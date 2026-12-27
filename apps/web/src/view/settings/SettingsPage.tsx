@@ -22,6 +22,7 @@ import { GiftTaxSection } from './GiftTaxSection';
 import { MinTotalSection } from './MinTotalSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
+import { ShownGroupsSection } from './ShownGroupsSection';
 import { ThemeSection } from './ThemeSection';
 import { Under24Section } from './Under24Section';
 
@@ -32,6 +33,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['hoa-don', 'ei_issuer_label', EinvoiceSection],
   ['qua-tang', 'gt_title', GiftTaxSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
+  ['nhom-hang', 'sg_title', ShownGroupsSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
   ['ban-so-le', 'dq_title', DecimalQtySection],
   ['nguoi-quay', 'nq_title', CounterUsersSection],
