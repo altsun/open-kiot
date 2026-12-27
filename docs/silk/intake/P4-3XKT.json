@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-3XKT",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "505701850368ced04438d7a750c6b7185e512056",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phiếu xuất điều chỉnh lý do chưa có mục đích xuất Kế toán nhập tay",
+      "status": "OK",
+      "ids": [
+        "retail.stock-issue"
+      ],
+      "result_digest": "sha256:8a7a098cd6f066d5c8c9efc866885c85fdf0d0facc9b9ab9fa1bc260bceaf1d7",
+      "at": "2026-12-27T11:21:03.769Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phiếu xuất điều chỉnh lý do chưa có mục đích xuất Kế toán nhập tay",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:21:03.769Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phiếu xuất điều chỉnh lý do chưa có mục đích xuất Kế toán nhập tay",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:21:03.769Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-issue"
+    ]
+  }
+}

@@ -15,7 +15,7 @@ async function main() {
   await migrateInstance(() => {});
   const { createKiotServer } = await import('../../api/src/server');
   const { hashPassword } = await import(pathToFileURL(path.resolve('apps/api/node_modules/@bizcity/platform/dist/core/security/password.js')).href) as { hashPassword: (p: string) => Promise<string> };
-  const { MAT_KHAU, QUAY, HANG, KHACH } = await import('./mau');
+  const { MAT_KHAU, QUAY, HANG, HANG_RIENG, KHACH } = await import('./mau');
   const server = await createKiotServer();
   await query('INSERT INTO tenants (id, code, name) VALUES ($1, $2, $3)', [TENANT, 'e2e', 'Cửa hàng E2E']);
   const h = await hashPassword(MAT_KHAU);
@@ -29,8 +29,11 @@ async function main() {
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'CKA' THEN 'CNX' ELSE 'CNY' END, kho = CASE code WHEN 'CKA' THEN 'KX' ELSE 'KY' END WHERE tenant_id = $1 AND code IN ('CKA', 'CKB')`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNZ', kho = 'KZ' WHERE tenant_id = $1 AND code = 'XDCA'`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'KEA' THEN 'CNS' ELSE 'CNT' END, kho = CASE code WHEN 'KEA' THEN 'KS' ELSE 'KT' END WHERE tenant_id = $1 AND code IN ('KEA', 'KEB')`, [TENANT]);
+  await query(`UPDATE kiot_quay SET chi_nhanh = 'CNH', kho = 'KH' WHERE tenant_id = $1 AND code = 'HANA'`, [TENANT]);
   // hai quầy hai kho của một chi nhánh riêng để xem các màn Kho
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNK', kho = CASE code WHEN 'KHOA' THEN 'KKA' ELSE 'KKB' END WHERE tenant_id = $1 AND code IN ('KHOA', 'KHOB')`, [TENANT]);
+  // hai chi nhánh riêng cho các ca mất trả lời (quỹ, chuyển tiền, chuyển kho)
+  await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'MATQUY' THEN 'CNM' ELSE 'CNN' END, kho = CASE code WHEN 'MATQUY' THEN 'KM' ELSE 'KN' END WHERE tenant_id = $1 AND code IN ('MATQUY', 'MATNHAN')`, [TENANT]);
   const login = await server.app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: 'quan-ly@vi-du.test', password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
   const token = login.json().data.accessToken as string;
   let n = 0;
@@ -39,7 +42,7 @@ async function main() {
     if (r.statusCode >= 300) throw new Error(`Gieo dữ liệu hỏng ${url}: ${r.statusCode} ${r.body}`);
     return r.json().data as Record<string, unknown>;
   };
-  for (const x of Object.values(HANG)) {
+  for (const x of [...Object.values(HANG), ...Object.values(HANG_RIENG)]) {
     const d = await post('/api/v1/catalog/item', { code: x.sku, name: x.name, uom: x.unit });
     const id = String(d.item_id ?? d.id);
     if (x.barcode) await post(`/api/v1/catalog/item/${id}/codes`, { kind: 'barcode', code: x.barcode });
