@@ -15,6 +15,8 @@ import { ActivitySection } from './ActivitySection';
 import { BookCloseSection } from './BookCloseSection';
 import { CounterUsersSection } from './CounterUsersSection';
 import { DocCodeSection } from './DocCodeSection';
+import { EinvoiceSection } from './EinvoiceSection';
+import { GiftTaxSection } from './GiftTaxSection';
 import { MinTotalSection } from './MinTotalSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
@@ -25,6 +27,8 @@ export interface SectionProps { call: KeyedCall; /** Đơn vị và người đa
 const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>, open?: boolean])[] = [
   ['ma-phieu', 'dc_title', DocCodeSection],
   ['cua-hang', 'si_title', ShopInfoSection],
+  ['hoa-don', 'ei_issuer_label', EinvoiceSection],
+  ['qua-tang', 'gt_title', GiftTaxSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
   ['nguoi-quay', 'nq_title', CounterUsersSection],

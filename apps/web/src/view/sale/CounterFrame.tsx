@@ -47,13 +47,14 @@ type Screen = (typeof MENU)[number][0];
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
 export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
-  const theme = themeAt(useShopInfo(), c.quay);
+  const shop = useShopInfo(), theme = themeAt(shop, c.quay);
+  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting'); // P5-HDDT-CT
   return (
     <div className="ks" data-giao-dien={theme}>
       <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}</style>
       <header className="ks-top">
         <b>Open-Kiot</b>
-        <nav aria-label={t('screens')}>{MENU.map(([key, href, label]) => <a key={key} href={href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
+        <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
             <select value={c.quay ?? ''} disabled={lockCounter} onChange={(e) => c.chooseCounter(e.target.value)}>

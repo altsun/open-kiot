@@ -86,6 +86,15 @@ describe('P5-KSO tiền', () => {
     expect(await loi(k.goi('ql', 'POST', '/kiot/thu-no', { quay: Q, partner_code: KH, payments: [{ method: 'TM', amount: '10000' }] }))).toEqual(KHOA);
     expect(await dem()).toBe(truoc);
   });
+  it('không sửa được ghi chú của đơn đã khoá, ghi chú cũ giữ nguyên; đơn sau mốc và lúc bỏ mốc thì sửa được', async () => {
+    const s = await ban(), ghi = (x: Row, note: string) => k.goi('ql', 'PUT', `/kiot/ban-hang/${x.sale_id}/ghi-chu`, { note }), doc = async (x: Row) => (await k.ok(k.goi('ql', 'GET', `/kiot/ban-hang/${x.sale_id}`))).note;
+    await k.ok(ghi(s, 'giao buổi sáng')); await khoa(s); await nghi(1_100);
+    const sau = await ban();
+    expect(await loi(ghi(s, 'đổi sau khi khoá'))).toEqual(KHOA);
+    expect([await doc(s), (await ghi(sau, 'đơn mới')).statusCode]).toEqual(['giao buổi sáng', 200]);
+    await k.ok(dat('')); await k.ok(ghi(s, 'đã mở lại'));
+    expect(await doc(s)).toBe('đã mở lại');
+  });
   it('gửi lại cùng khoá chống trùng sau khi khoá sổ: trả đúng kết quả cũ, không báo lỗi và không ghi thêm', async () => {
     const s = await banNo(), h = `kso-${k.RUN}`, a = await k.ok(thu(s, h));
     await khoa(s);
