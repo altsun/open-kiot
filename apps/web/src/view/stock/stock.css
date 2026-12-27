@@ -63,4 +63,13 @@
 .st-log h3, .st-log p { margin: 0 0 var(--space-1); }
 .st-log [data-tone='red'] h3 { color: var(--destructive); }
 .st-log [data-tone='amber'] h3 { color: var(--warning); }
+.st-pane:not([hidden]) { display: contents; }
+.st-pane h2 { margin: 0; font-size: var(--fs-lg); }
+.st-pane .ks-filters p { margin: 0; }
+.st-table td[data-hint='send'] { color: var(--success); }
+.st-table td[data-hint='bad'] { color: var(--destructive); }
+.st-max-find { width: 100%; }
+.st-max-pop { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; background: var(--popover); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: 0 12px 28px var(--overlay); }
+.st-max-pop .st-table { max-height: 50vh; border: 0; }
+.st-max-pop p { margin: 0; padding: var(--space-2); }
 .st-raw { max-height: 220px; overflow: auto; padding: var(--space-2); background: var(--muted); font-size: var(--fs-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
