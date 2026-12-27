@@ -30,6 +30,8 @@ interface LedgerLineBase {
   lineKey: string; sku: string; name: string; unit: string;
   unitQty: string; unitRatio: string; qtyBase: string;
   taxCode: string; net: string; tax: string; isGift: boolean;
+  /** false = dòng không lên hoá đơn thuế (mặt hàng không gửi thuế hoặc dòng ở bill Z). */
+  sendTax: boolean;
 }
 export interface SaleLedgerLine extends LedgerLineBase { unitPriceGross: string }
 
@@ -60,6 +62,15 @@ export interface ReturnLedgerSource extends LedgerSourceBase {
   payments: readonly LedgerPayment[];
 }
 
+// [2026-12-27 02:55 PM Johnny Chu - Chu Hoàng Anh] P4-3Z — dòng không lên hoá đơn, như module pos (open-ketoan@e387cf7f4:modules/pos/api/domain/order.ts:515-526, 579-612): mã dòng vào `extra.zLines`
+//   (sổ kho ghi không hoá đơn), dòng có thu tiền thì cả thuế vào doanh thu, không 33311. Phiếu trả làm cùng cách để đảo đúng phần đã ghi; pos chưa làm ở phiếu trả (returns.ts:478-482).
+const offInvoice = <L extends LedgerLineBase>(l: L): L => (l.sendTax ? l : { ...l, net: fromScaled(toScaled(l.net, SCALE.money) + toScaled(l.tax, SCALE.money), SCALE.money), tax: '0' });
+function foldTax<S extends LedgerSourceBase & { lines: readonly LedgerLineBase[] }>(s: S): S {
+  const folded = s.lines.reduce((t, l) => (l.sendTax ? t : t + toScaled(l.tax, SCALE.money)), 0n);
+  return { ...s, lines: s.lines.map(offInvoice), beforeTax: fromScaled(toScaled(s.beforeTax, SCALE.money) + folded, SCALE.money), tax: fromScaled(toScaled(s.tax, SCALE.money) - folded, SCALE.money) };
+}
+const zLines = (lines: readonly LedgerLineBase[]) => { const z = lines.filter((l) => !l.sendTax).map((l) => l.lineKey); return z.length ? { extra: { zLines: z } } : {}; };
+
 const isOpen = (p: LedgerPayment) => p.method === OFFSET_METHOD || p.awaiting === true;
 const total = (ps: readonly { amount: string }[]) => ps.reduce((t, p) => t + toScaled(p.amount, SCALE.money), 0n);
 const mapPayments = (payments: readonly LedgerPayment[]) => payments.flatMap((p, i) => {
@@ -75,13 +86,13 @@ function mapLine(l: LedgerLineBase, i: number) {
   const plainUnit = toScaled(l.unitRatio, SCALE.ratio) === 10n ** BigInt(SCALE.ratio);
   return { lineKey: l.lineKey, sku: l.sku, name: l.name, unit: l.unit, qty: exactNumber(l.qtyBase, at('qty'), SCALE.qty),
     ...(plainUnit ? {} : { unitQty: exactNumber(l.unitQty, at('unitQty'), SCALE.qty), unitRatio: exactNumber(l.unitRatio, at('unitRatio'), SCALE.ratio) }),
-    amountBeforeTax: exactNumber(l.net, at('amountBeforeTax')), taxCode: l.taxCode, taxAmount: exactNumber(l.tax, at('taxAmount')), ...(l.isGift ? { isGift: true } : {}) };
+    amountBeforeTax: exactNumber(l.net, at('amountBeforeTax')), taxCode: l.taxCode, taxAmount: exactNumber(l.tax, at('taxAmount')), ...(l.isGift || (!l.sendTax && toScaled(l.net, SCALE.money) === 0n) ? { isGift: true } : {}) };
 }
 
 /** Đơn giá và chiết khấu trước thuế, chỉ để đọc: đơn giá × SL − chiết khấu ≈ amountBeforeTax (cách module pos của Kế toán gửi). */
 function displayPrice(l: SaleLedgerLine, i: number) {
   if (l.isGift) return {};
-  const full = toScaled(priceLine({ unitPriceGross: l.unitPriceGross, unitQty: l.unitQty, unitRatio: l.unitRatio, taxRate: rateOfTaxCode(l.taxCode) }).net, SCALE.money);
+  const full = toScaled(priceLine({ unitPriceGross: l.unitPriceGross, unitQty: l.unitQty, unitRatio: l.unitRatio, taxRate: l.sendTax ? rateOfTaxCode(l.taxCode) : '0' }).net, SCALE.money);
   const unitPrice = divRound(full * 10n ** BigInt(SCALE.qty), toScaled(l.unitQty, SCALE.qty) * 10n ** BigInt(SCALE.money));
   return { unitPrice: exactNumber(unitPrice.toString(), `lines[${i}].unitPrice`),
     discount: exactNumber(fromScaled(full - toScaled(l.net, SCALE.money), SCALE.money), `lines[${i}].discount`) };
@@ -103,7 +114,8 @@ export function parse(doc: unknown): LedgerDocument {
   throw new LedgerBlockedError(issue?.code === 'too_big' ? 'PV5_LENGTH' : 'MAP_SCHEMA', `Chứng từ không đúng khuôn Kế toán: ${path} ${issue?.message ?? ''}`.trim(), path);
 }
 
-export function toSaleDocument(s: SaleLedgerSource): MappedDocument {
+export function toSaleDocument(src: SaleLedgerSource): MappedDocument {
+  const s = foldTax(src);
   const offsets = (s.offsets ?? []).map((o, i) => ({ docKey: o.docRef, amount: exactNumber(o.amount, `offsets[${i}].amount`) }));
   if (s.payments.some((p) => p.method === OFFSET_METHOD)) throw new LedgerBlockedError('MAP_OFFSET_INVALID', 'Đối trừ phải nêu phiếu trả, không phải là khoản thu', 'offsets');
   // cùng luật POS_DEBT_NEED_CUSTOMER của module pos: không ghi nợ cho khách lẻ
@@ -114,11 +126,12 @@ export function toSaleDocument(s: SaleLedgerSource): MappedDocument {
   const noId = s.payments.findIndex((p) => !p.collectionId);
   if (noId >= 0) throw new LedgerBlockedError('MAP_COLLECTION_MISSING', 'Khoản thu chưa có mã (collection_id)', `payments[${noId}].collectionId`);
   const doc = parse({ docType: 'sale', ...header(s, 'kiot.sale'), totals: totals(s), description: 'Bán hàng tại quầy',
-    lines: s.lines.map((l, i) => ({ ...mapLine(l, i), ...displayPrice(l, i) })), payments: mapPayments(s.payments), ...(offsets.length ? { offsets } : {}) });
+    lines: s.lines.map((l, i) => ({ ...mapLine(l, i), ...displayPrice(l, i) })), payments: mapPayments(s.payments), ...(offsets.length ? { offsets } : {}), ...zLines(s.lines) });
   return { doc, openAmount: fromScaled(debt + total(s.payments.filter((p) => isOpen(p))), SCALE.money) };
 }
 
-export function toSaleReturnDocument(s: ReturnLedgerSource): MappedDocument {
-  const doc = parse({ docType: 'sale_return', ...header(s, 'kiot.return'), totals: totals(s), originalDocKey: s.originalDocRef, lines: s.lines.map(mapLine), payments: mapPayments(s.payments) });
+export function toSaleReturnDocument(src: ReturnLedgerSource): MappedDocument {
+  const s = foldTax(src);
+  const doc = parse({ docType: 'sale_return', ...header(s, 'kiot.return'), totals: totals(s), originalDocKey: s.originalDocRef, lines: s.lines.map(mapLine), payments: mapPayments(s.payments), ...zLines(s.lines) });
   return { doc, openAmount: fromScaled(total(s.payments.filter(isOpen)), SCALE.money) };
 }

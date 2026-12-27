@@ -541,5 +541,258 @@
         }
       }
     }
-  ]
+  ],
+  "offInvoice": {
+    "how": "computeOrder → toSaleDocument; actions/order-move-to-z.ts › withZLine; computeReturn → toSaleReturnDocument. CO: có hoá đơn; KHONG: có thu tiền, không khai thuế, giảm 12.000; QUA: quà mã không gửi thuế; QUACO: quà mã gửi thuế, sau bán chuyển sang bill Z.",
+    "sale": {
+      "docType": "sale",
+      "docKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001",
+      "version": 1,
+      "branchCode": "CN01",
+      "docNo": "HD1",
+      "docDate": "2026-12-14",
+      "description": "Bán lẻ máy POS HD1",
+      "sourceRef": {
+        "type": "pos.order",
+        "id": "0193a1b2-0000-7000-8000-000000000001",
+        "label": "HD1",
+        "version": 1
+      },
+      "lines": [
+        {
+          "lineKey": "l1",
+          "sku": "CO",
+          "name": "CO",
+          "unit": "Hộp",
+          "qty": 1,
+          "unitQty": 1,
+          "unitRatio": 1,
+          "unitPrice": 100000,
+          "amountBeforeTax": 100000,
+          "discount": 0,
+          "taxCode": "R08",
+          "taxAmount": 8000
+        },
+        {
+          "lineKey": "l2",
+          "sku": "KHONG",
+          "name": "KHONG",
+          "unit": "Hộp",
+          "qty": 3,
+          "unitQty": 3,
+          "unitRatio": 1,
+          "unitPrice": 54000,
+          "amountBeforeTax": 150000,
+          "discount": 12000,
+          "taxCode": "R08",
+          "taxAmount": 0,
+          "policyRef": {
+            "key": "CT1",
+            "version": 1,
+            "line": "discount"
+          }
+        },
+        {
+          "lineKey": "l3",
+          "sku": "QUA",
+          "name": "QUA",
+          "unit": "Hộp",
+          "qty": 2,
+          "unitQty": 2,
+          "unitRatio": 1,
+          "unitPrice": 0,
+          "amountBeforeTax": 0,
+          "discount": 0,
+          "taxCode": "R08",
+          "taxAmount": 0,
+          "isGift": true
+        },
+        {
+          "lineKey": "l4",
+          "sku": "QUACO",
+          "name": "QUACO",
+          "unit": "Hộp",
+          "qty": 1,
+          "unitQty": 1,
+          "unitRatio": 1,
+          "unitPrice": 0,
+          "amountBeforeTax": 0,
+          "discount": 0,
+          "taxCode": "R08",
+          "taxAmount": 0,
+          "isGift": true
+        }
+      ],
+      "policyRefs": [
+        {
+          "key": "CT1",
+          "version": 1,
+          "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "payments": [
+        {
+          "methodCode": "TM",
+          "amount": 258000
+        }
+      ],
+      "extra": {
+        "zLines": [
+          "l2",
+          "l3"
+        ]
+      },
+      "totals": {
+        "beforeTax": 250000,
+        "tax": 8000,
+        "total": 258000
+      }
+    },
+    "moved": {
+      "docType": "sale",
+      "docKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001",
+      "version": 2,
+      "branchCode": "CN01",
+      "docNo": "HD1",
+      "docDate": "2026-12-14",
+      "description": "Bán lẻ máy POS HD1",
+      "sourceRef": {
+        "type": "pos.order",
+        "id": "0193a1b2-0000-7000-8000-000000000001",
+        "label": "HD1",
+        "version": 1
+      },
+      "lines": [
+        {
+          "lineKey": "l1",
+          "sku": "CO",
+          "name": "CO",
+          "unit": "Hộp",
+          "qty": 1,
+          "unitQty": 1,
+          "unitRatio": 1,
+          "unitPrice": 100000,
+          "amountBeforeTax": 100000,
+          "discount": 0,
+          "taxCode": "R08",
+          "taxAmount": 8000
+        },
+        {
+          "lineKey": "l2",
+          "sku": "KHONG",
+          "name": "KHONG",
+          "unit": "Hộp",
+          "qty": 3,
+          "unitQty": 3,
+          "unitRatio": 1,
+          "unitPrice": 54000,
+          "amountBeforeTax": 150000,
+          "discount": 12000,
+          "taxCode": "R08",
+          "taxAmount": 0,
+          "policyRef": {
+            "key": "CT1",
+            "version": 1,
+            "line": "discount"
+          }
+        },
+        {
+          "lineKey": "l3",
+          "sku": "QUA",
+          "name": "QUA",
+          "unit": "Hộp",
+          "qty": 2,
+          "unitQty": 2,
+          "unitRatio": 1,
+          "unitPrice": 0,
+          "amountBeforeTax": 0,
+          "discount": 0,
+          "taxCode": "R08",
+          "taxAmount": 0,
+          "isGift": true
+        },
+        {
+          "lineKey": "l4",
+          "sku": "QUACO",
+          "name": "QUACO",
+          "unit": "Hộp",
+          "qty": 1,
+          "unitQty": 1,
+          "unitRatio": 1,
+          "unitPrice": 0,
+          "amountBeforeTax": 0,
+          "discount": 0,
+          "taxCode": "R08",
+          "taxAmount": 0,
+          "isGift": true
+        }
+      ],
+      "policyRefs": [
+        {
+          "key": "CT1",
+          "version": 1,
+          "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "payments": [
+        {
+          "methodCode": "TM",
+          "amount": 258000
+        }
+      ],
+      "extra": {
+        "zLines": [
+          "l2",
+          "l3",
+          "l4"
+        ]
+      },
+      "totals": {
+        "beforeTax": 250000,
+        "tax": 8000,
+        "total": 258000
+      }
+    },
+    "return": {
+      "docType": "sale_return",
+      "docKey": "pos:CN01:sale_return:r1",
+      "version": 1,
+      "branchCode": "CN01",
+      "docNo": "TH1",
+      "docDate": "2026-12-15",
+      "description": "Khách trả hàng máy POS TH1: Khách đổi ý",
+      "sourceRef": {
+        "type": "pos.return",
+        "id": "r1",
+        "label": "TH1"
+      },
+      "originalDocKey": "pos:CN01:sale:o1",
+      "lines": [
+        {
+          "lineKey": "l2",
+          "sku": "KHONG",
+          "name": "KHONG",
+          "unit": "Hộp",
+          "qty": 1,
+          "unitQty": 1,
+          "unitRatio": 1,
+          "unitPrice": 46296,
+          "amountBeforeTax": 46296,
+          "taxCode": "R08",
+          "taxAmount": 3704
+        }
+      ],
+      "payments": [
+        {
+          "methodCode": "TM",
+          "amount": 50000
+        }
+      ],
+      "totals": {
+        "beforeTax": 46296,
+        "tax": 3704,
+        "total": 50000
+      }
+    }
+  }
 }

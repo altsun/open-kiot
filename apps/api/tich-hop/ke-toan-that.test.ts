@@ -74,6 +74,22 @@ describe('Kiot ⇄ Open Kế toán thật', () => {
     expect([await balance(d, '111'), await balance(d, '131'), await balance(d, '511'), await balance(d, '3331')]).toEqual([216000, 0, -200000, -16000]);
   });
 
+  // [2026-12-27 03:04 PM Johnny Chu - Chu Hoàng Anh] P4-3Z
+  it('dòng thu tiền không lên hoá đơn: cả tiền vào doanh thu, 33311 không phát sinh lúc bán lẫn lúc trả', async () => {
+    const taxable = (on: boolean) => sqlq('UPDATE kiot_hang_ban SET gui_thue = $2 WHERE tenant_id = $1', [shop.tenant, on]);
+    await taxable(false);
+    const s = await shop.sell('2');
+    await taxable(true);
+    const ret = await shop.giveBack(s.no, '1');
+    await round();
+    const d = (await docsOf(s.ref))[0]!;
+    await approve(d); await round(2);
+    const r = (await docsOf(ret))[0]!;
+    await approve(r); await round();
+    expect([await balance(d, '111'), await balance(d, '511'), await balance(d, '3331')]).toEqual([216000, -216000, 0]);
+    expect([await balance(r, '111'), await balance(r, '3331')]).toEqual([-108000, 0]);
+  });
+
   it('mất trả lời sau khi Kế toán đã nhận ⇒ gửi lại không sinh chứng từ hay bút toán thứ hai; gửi lại cả khi đã lên sổ cũng vậy', async () => {
     const s = await shop.sell();
     cut = 2; const before = forwarded;

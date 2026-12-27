@@ -4,7 +4,7 @@ id: retail.bill-z
 title: Bill Z: hàng tặng không lên hoá đơn thuế
 intent: Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kèm đơn, để hoá đơn thuế chỉ có hàng khách mua và tồn thuế không lệch.
 keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, tồn thuế]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 2c8562999fb61c85c2c75bcb971a5dc9a3bed023
@@ -36,12 +36,14 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R04 | Mã bill Z là mã đơn cộng chữ Z, không lấy số mới | `packages/retail-kernel/src/bill-z.ts#billZCode` |
 | R05 | Quà dùng mã còn gửi thuế thì báo thu ngân; cửa hàng bật chặn thì không chốt được đơn | `apps/api/src/ban-hang/bill-z.ts#checkBillZ` · `packages/retail-kernel/src/bill-z.ts#giftTaxOffenders` |
 | R06 | Sau khi bán, dòng 0đ của đơn đã hoàn tất chuyển được sang bill Z, một chiều, có vết người chuyển; tiền và tồn không đổi | `apps/api/src/ban-hang/bill-z.ts#moveLineToZ` |
+| R07 | Chứng từ sang Kế toán nêu mã các dòng không lên hoá đơn; dòng không lên hoá đơn mà có thu tiền thì cả tiền gồm thuế vào doanh thu, thuế 0; phiếu trả của dòng đó cũng thuế 0; tổng thanh toán không đổi | `apps/api/src/ke-toan/chung-tu.ts#toSaleDocument` · `apps/api/src/ke-toan/chung-tu.ts#toSaleReturnDocument` · `apps/api/src/ke-toan/nap-chung-tu.ts#loadDocument` |
 
 ## Khác biệt đã biết
 
 <!-- [2026-12-27 01:57 PM Johnny Chu - Chu Hoàng Anh] L2-Z -->
 - Module `pos` có chế độ `any` cho dòng thu tiền vào bill Z. Kiot không có: dòng đã thu tiền luôn ở bill chính.
-- Module `pos` gửi Kế toán bản mới của chứng từ khi chuyển dòng sang bill Z (`extra.zLines`). Kiot mới lưu cờ `send_tax`, `bill_z` ở dòng đơn; bên gửi Kế toán chưa đọc.
+- Module `pos` gửi Kế toán bản mới của chứng từ khi chuyển dòng sang bill Z (`extra.zLines`). Kiot đã gửi mã dòng khi đơn chưa đi lúc chuyển; đơn đã gửi rồi mới chuyển thì chưa có bản mới, vì việc chuyển chưa phát sự kiện.
+- R07: module `pos` gửi phiếu trả của dòng không lên hoá đơn với thuế khác 0 (`open-ketoan@e387cf7f4:modules/pos/api/domain/returns.ts:478-482`), nên Kế toán ghi giảm 33311 dù lúc bán không ghi. Kiot gửi thuế 0.
 - Chưa có: chương trình khuyến mại tự đánh dấu quà đi bill Z (Xuất VAT của chương trình); quà của hàng dưới 24 tháng tuổi; hoá đơn điện tử.
 - Tài liệu cũ của POS đọc đuôi Z của mã hàng; mã nguồn POS đang chạy chỉ đọc cờ. Kiot theo mã nguồn.
 
@@ -51,6 +53,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 
 ## Lịch sử
 
+- 2026-12-27: 0.2.0, thêm R07 — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705 (`sales.no-invoice-lines` R01, R05); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -73,3 +76,5 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 
 - `packages/retail-kernel/src/bill-z.ts`
 - `apps/api/src/ban-hang/bill-z.ts`
+- `apps/api/src/ke-toan/chung-tu.ts`
+- `apps/api/src/ke-toan/nap-chung-tu.ts`
