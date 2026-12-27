@@ -173,6 +173,24 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:ton-max-duyet",
+      "label": "Duyệt, huỷ phiếu đăng ký và ghi định mức tồn",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:ton-max-lap",
+      "label": "Lập, sửa, gửi, huỷ nháp phiếu đăng ký định mức tồn",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:ton-max-xem",
+      "label": "Xem định mức tồn, phiếu đăng ký định mức",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:tra-hang-duyet",
       "label": "Duyệt trả hàng quá hạn",
       "risk": "high",
@@ -212,6 +230,9 @@
         "kiot:quy-xem",
         "kiot:ton-kho-sua",
         "kiot:ton-kho-xem",
+        "kiot:ton-max-duyet",
+        "kiot:ton-max-lap",
+        "kiot:ton-max-xem",
         "kiot:tra-hang-duyet",
         "kiot:tra-hang-lap"
       ]
@@ -231,7 +252,9 @@
         "kiot:chuyen-kho-xem",
         "kiot:quy-ghi",
         "kiot:quy-xem",
-        "kiot:ton-kho-xem"
+        "kiot:ton-kho-xem",
+        "kiot:ton-max-lap",
+        "kiot:ton-max-xem"
       ]
     }
   ],

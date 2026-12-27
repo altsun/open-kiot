@@ -4,7 +4,7 @@
 import { z } from 'zod';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { ledgerLine, moveLabel, movedSummary, runningStock, saleQty, stockUnitOf, unitPriceOf, wholeDong, type LedgerLine } from '@open-kiot/retail-kernel';
+import { ledgerLine, moveLabel, movedSummary, needQty, runningStock, saleQty, stockUnitOf, unitPriceOf, wholeDong, type LedgerLine } from '@open-kiot/retail-kernel';
 import { loadItemHeads } from '../ban-hang/nap.js';
 import { today } from '../quy/nap.js';
 import { dongThe, tenHang, timMotHang, tongTheoKy, tonHienTai } from './nap.js';
@@ -24,7 +24,7 @@ const kyXem = (i: { from?: string | undefined; to?: string | undefined }) => {
 const so = z.object({ n: z.string(), u: z.string(), r: z.string(), ru: z.string(), neg: z.boolean(), text: z.string() });
 export const baoCaoTonAction = defineAction({
   id: 'kiot.stock.report', title: 'Báo cáo tồn kho hiện tại', ...doc, expose: get('bao-cao'), input: z.object({ ...noi, q: Q }),
-  output: z.object({ khos: z.array(z.string()), rows: z.array(z.object({ kho: z.string(), item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), in_transit: z.string(),
+  output: z.object({ khos: z.array(z.string()), rows: z.array(z.object({ kho: z.string(), item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), in_transit: z.string(), max: z.string().nullable(), need: z.string().nullable(),
     price: z.string(), sale_unit: z.string(), sale_unit_ratio: z.string(), sale_qty: so })) }),
   async handler(ctx, i) {
     const { tx, t, v } = await mo(ctx, i), ton = await tonHienTai(tx, v), ten = await tenHang(tx, t, ton.map((r) => r.item_id));
@@ -32,7 +32,7 @@ export const baoCaoTonAction = defineAction({
     for (const k of v.khos) heads.set(k, await loadItemHeads(tx, t, ton.filter((r) => r.kho === k).map((r) => r.item_id), k));
     const rows = ton.map((r) => {
       const h = ten.get(r.item_id)!, i2 = heads.get(r.kho)!.get(r.item_id), sale = stockUnitOf(i2?.units ?? [{ unit: h.unit, ratio: '1' }]);
-      return { kho: r.kho, item_id: r.item_id, sku: h.sku, name: h.name, unit: h.unit, qty: r.qty, in_transit: r.di_duong, price: wholeDong(i2 ? unitPriceOf(i2, h.unit) : null),
+      return { kho: r.kho, item_id: r.item_id, sku: h.sku, name: h.name, unit: h.unit, qty: r.qty, in_transit: r.di_duong, max: r.max, need: needQty(r.max, r.qty), price: wholeDong(i2 ? unitPriceOf(i2, h.unit) : null),
         sale_unit: sale.unit, sale_unit_ratio: sale.ratio, sale_qty: saleQty(r.qty, sale, h.unit) };
     });
     return { khos: v.khos, rows: sapXep(rows.filter((r) => khop(i.q, r.sku, r.name)), v.khos) };

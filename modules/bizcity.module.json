@@ -65,6 +65,16 @@
     "kiot.stock.moved",
     "kiot.stock.card",
     "kiot.stock.document",
-    "kiot.stock.find"
+    "kiot.stock.find",
+    "kiot.stock-max.context",
+    "kiot.stock-max.suggest",
+    "kiot.stock-max.speed",
+    "kiot.stock-max.list",
+    "kiot.stock-max.get",
+    "kiot.stock-max.create",
+    "kiot.stock-max.update",
+    "kiot.stock-max.approve",
+    "kiot.stock-max.cancel",
+    "kiot.stock-max.link"
   ]
 }
