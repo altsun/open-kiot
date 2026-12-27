@@ -3,13 +3,11 @@
 // [2026-12-27 06:59 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — khi nào tự mở hộp hoá đơn sau thanh toán, khi nào có nút Hoá đơn VAT, khi nào mở lại để sửa người mua.
 import { describe, expect, it } from 'vitest';
 import type { EinvoiceState, Issuer } from '../src/model/einvoice/api';
-import { hasVatButton, opensAfterPay, reopens } from '../src/model/einvoice/after-pay';
+import { hasVatButton, asksAfterPay, reopens } from '../src/model/einvoice/after-pay';
 
-const x = (issuer: Issuer, state: EinvoiceState = 'none', can_issue = true) => ({ issuer, state, can_issue });
 describe('L1-HOA-DON sau thanh toán', () => {
-  it('tự mở khi cửa hàng có hoá đơn điện tử và đơn chưa qua hộp này; chưa bật, đơn còn chờ tiền hoặc đã xử lý thì không', () => {
-    expect([x('kiot'), x('accounting')].map(opensAfterPay)).toEqual([true, true]);
-    expect([x('none'), x('kiot', 'none', false), x('kiot', 'queued'), x('kiot', 'skipped'), x('accounting', 'accounting')].map(opensAfterPay)).toEqual([false, false, false, false, false]);
+  it('tự mở khi cửa hàng có hoá đơn điện tử, kể cả Kế toán phát hành; chưa bật hoặc chưa biết thì không', () => {
+    expect((['kiot', 'accounting', 'none', null] as const).map(asksAfterPay)).toEqual([true, true, false, false]);
   });
   it('đơn chờ Kế toán phát hành thì màn kết quả không có nút Hoá đơn VAT', () => {
     expect((['kiot', 'accounting', 'none'] as const).map((issuer) => hasVatButton({ issuer }))).toEqual([true, false, false]);
