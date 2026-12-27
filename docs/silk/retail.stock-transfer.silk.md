@@ -7,7 +7,7 @@ keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thie
 version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 83ecbcab1876ba94bebfa451273aca6cb48f0a00
+commit: 072be2617e3c348d0f1c7947fce5a53f9ef79ac8
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
