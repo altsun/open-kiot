@@ -11,6 +11,7 @@ import { saleVouchers } from '../voucher/tren-don.js';
 import { viewBundles } from './khuyen-mai.js';
 import { fold, folded } from './bo-dau.js';
 import { assertCounterStaff, type Tx } from './nap.js';
+import { shipOf } from './tien-ship.js'; // L2-SHIP
 
 export const money = (v: string) => fromScaled(toScaled(v, SCALE.money), SCALE.money);
 export const qty = (v: string) => fromScaled(toScaled(v, SCALE.qty), SCALE.qty);
@@ -123,9 +124,10 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
   const lines = (await sql<Record<'line_key' | 'item_id' | 'sku' | 'name' | 'unit' | 'unit_ratio' | 'qty' | 'qty_base' | 'unit_price_gross' | 'discount_gross' | 'tax_code' | 'gross' | 'net' | 'tax', string> & { is_gift: boolean; send_tax: boolean; bill_z: boolean }>`
     SELECT line_key, item_id, sku, name, unit, unit_ratio::text, unit_qty::text AS qty, qty_base::text, unit_price_gross::text, discount_gross::text, tax_code, gross::text, net::text, tax::text, is_gift, ${Z_COLS}
       FROM kiot_sale_line l WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
-  const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string; collection_id: string; origin_id: string }>`
-    SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change, collection_id, origin_id
-      FROM kiot_sale_payment_hl WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id, n`.execute(tx)).rows;
+  const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string; collection_id: string; origin_id: string; voucher: { name: string; count: number; denomination: string } | null }>`
+    SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change, collection_id, origin_id,
+           (SELECT json_build_object('name', v.name, 'count', v.sheets, 'denomination', trunc(v.amount / v.sheets)::text) FROM kiot_sale_voucher v WHERE v.tenant_id = p.tenant_id AND v.sale_id = p.sale_id AND v.kind = 'paper' AND v.code = p.reference AND NOT p.fixed) AS voucher
+      FROM kiot_sale_payment_hl p WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id, n`.execute(tx)).rows;
   const moves = (await sql<{ line_key: string; item_id: string; kho: string; qty_base: string }>`
     SELECT source_line_key AS line_key, item_id, kho, qty_base::text FROM kiot_stock_move
      WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} ORDER BY id`.execute(tx)).rows;
@@ -137,7 +139,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
   const refs = (await sql<{ key: string; version: number; hash: string }>`SELECT program_code AS key, program_version AS version, program_hash AS hash FROM kiot_sale_khuyen_mai
      WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint AND program_version IS NOT NULL GROUP BY program_id, 1, 2, 3 ORDER BY min(id)`.execute(tx)).rows;
   const collections = await collectionsOf(tx, tenantId, h.id), collected = sumAmounts(collections.map((c) => money(c.amount)));
-  const change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), 0n);
+  const { ship, change: shipChange } = await shipOf(tx, tenantId, h.id), change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), toScaled(shipChange, SCALE.money));
   return {
     sale_id: docRef, sale_no: h.sale_no, business_date: h.business_date, quay: h.quay, version: h.version,
     lines: lines.map(({ unit_ratio: _r, ...l }) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
@@ -150,7 +152,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), returned_total: money(h.returned_total), debt_collected: collected,
     debt_remaining: h.sale_status === 'voided' ? '0' : fromScaled(toScaled(h.debt_total, SCALE.money) - toScaled(collected, SCALE.money), SCALE.money), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
     qr: h.qr_status === '' ? null : { amount: money(h.qr_total), status: h.qr_status, expires_at: h.qr_expires_at!.toISOString(), paid_at: h.qr_paid_at?.toISOString() ?? null, source: h.qr_source, payment_ref: h.qr_ref ?? '' },
-    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered), collection_id: p.collection_id, origin_id: p.origin_id })),
+    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered), collection_id: p.collection_id, origin_id: p.origin_id, ...(p.voucher ? { voucher: p.voucher } : {}) })), ship,
     payment_edits: await paymentEditsOf(tx, tenantId, h.id),
     collections: collections.map((c) => ({ ...c, amount: money(c.amount), created_at: c.created_at.toISOString() })),
     partner_code: h.partner_code, partner_name: h.partner_name, partner_phone: h.partner_phone, exchange_return_no: h.exchange_return_no, void_reason: h.void_reason, created_by: h.created_by, created_by_name: h.created_by_name, created_at: h.created_at.toISOString(),

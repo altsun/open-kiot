@@ -17,8 +17,8 @@ import { BookCloseSection } from './BookCloseSection';
 import { CounterUsersSection } from './CounterUsersSection';
 import { DocCodeSection } from './DocCodeSection';
 import { EinvoiceSection } from './EinvoiceSection';
-import { GiftTaxSection } from './GiftTaxSection';
 import { MinTotalSection } from './MinTotalSection';
+import { GiftTaxSection, ShipSection } from './SaleSwitchSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
 import { ShownGroupsSection } from './ShownGroupsSection';
@@ -31,6 +31,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['cua-hang', 'si_title', ShopInfoSection],
   ['hoa-don', 'ei_issuer_label', EinvoiceSection],
   ['qua-tang', 'gt_title', GiftTaxSection],
+  ['tien-ship', 'sh_title', ShipSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['nhom-hang', 'sg_title', ShownGroupsSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],

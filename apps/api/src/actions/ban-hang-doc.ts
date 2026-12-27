@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { daysLeft, unitPriceOf } from '@open-kiot/retail-kernel';
+import { paperOut } from '../voucher/giay.js';
 import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type QuayBan, type Tx } from '../ban-hang/nap.js';
 import { counterForRead, countersOf, findItems, itemsById, listSales, saleTotals, money, qty, readSale, saleBranch, type ItemHit } from '../ban-hang/doc.js';
 import { confirmOut } from './ban-hang.js';
@@ -94,7 +95,7 @@ export const saleOut = confirmOut.extend({ partner_code: z.string(), partner_nam
   /** Bản chương trình khuyến mại đã dùng để tính đơn. */ policy_refs: z.array(z.object({ key: z.string(), version: z.number(), hash: z.string() })),
   void_reason: z.string(), /** Tổng tiền các phiếu trả hàng của đơn. */ returned_total: z.string(),
   // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — từng khoản thu theo hình thức đang có hiệu lực; origin_id là mã để sửa hình thức (kiot.payment.fix-method)
-  payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable(), collection_id: z.string(), origin_id: z.string() })),
+  payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable(), collection_id: z.string(), origin_id: z.string(), voucher: paperOut.optional() })),
   payment_edits: z.array(z.object({ origin_id: z.string(), before: z.array(methodAmount), after: z.array(methodAmount), reason: z.string(), created_by_name: z.string(), created_at: z.string() })),
   /** Đã thu nợ, còn nợ và từng lần thu (L2-TNO); `debt` là phần nợ lúc bán. */
   debt_collected: z.string(), debt_remaining: z.string(), collections: z.array(z.object({ receipt_no: z.string(), origin_id: z.string(), method: z.string(), amount: z.string(), reference: z.string(), note: z.string(), quay: z.string(), created_by_name: z.string(), created_at: z.string() })), moves: z.array(z.object({ line_key: z.string(), item_id: z.string(), kho: z.string(), qty_base: z.string() })) });

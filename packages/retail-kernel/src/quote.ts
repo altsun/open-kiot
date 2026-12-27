@@ -52,7 +52,7 @@ export interface QuotedLine extends LineResult {
 
 export interface Quote { lines: QuotedLine[]; totals: Totals }
 
-export interface PaymentInput { method: string; amount: string; tendered?: string; reference?: string }
+export interface PaymentInput { method: string; amount: string; tendered?: string; reference?: string; /** Loại voucher giấy: mỗi loại là một phần thu riêng. */ paperType?: string }
 // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — thêm phần khách nợ lại
 export type PaymentStatus = 'paid' | 'partially_paid' | 'unpaid';
 export interface Settlement { paidTotal: string; debt: string; change: string; paymentStatus: PaymentStatus }
@@ -145,8 +145,9 @@ export function settlePayments(total: string, payments: readonly PaymentInput[],
   const seen = new Set<string>();
   for (const p of payments) {
     if (!METHOD_RE.test(p.method)) throw new SaleRuleError('PAYMENT_METHOD_INVALID', `Phương thức "${p.method}" không có trong danh mục`);
-    if (seen.has(p.method)) throw new SaleRuleError('PAYMENT_METHOD_DUPLICATE', `Hình thức ${p.method} lặp lại`);
-    seen.add(p.method);
+    const key = `${p.method}|${p.paperType ?? ''}`;
+    if (seen.has(key)) throw new SaleRuleError('PAYMENT_METHOD_DUPLICATE', `Hình thức ${p.paperType ?? p.method} lặp lại`);
+    seen.add(key);
     const amount = moneyOf(p.amount, 'PAYMENT_AMOUNT_INVALID');
     if (amount <= 0n) throw new SaleRuleError('PAYMENT_AMOUNT_INVALID', 'Số tiền thanh toán phải > 0');
     if (p.tendered !== undefined) {

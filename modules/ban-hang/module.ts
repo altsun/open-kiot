@@ -118,3 +118,4 @@ export const ManGia = defineScreen({
   actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Giá bán', order: 31 },
 });
 export { ManMaVachLo, MaVachLo } from './ma-vach-lo.js';
+export { ManVoucherGiay, VoucherGiay } from './voucher-giay.js';

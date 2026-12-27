@@ -24,10 +24,11 @@ export interface QuoteAsk { quay: string; lines: ConfirmBody['lines']; promo: Pr
 export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string }; promo?: PromoQuote | null; points?: PointsPreview | null; redeem?: RedeemQuote | null; vouchers?: VoucherQuote | null }
 /** Phần chuyển khoản QR của đơn: waiting | paid | cancelled. */
 export interface QrPart { amount: string; status: string; expires_at: string; paid_at: string | null; source: string; payment_ref: string }
+export interface ShipPaid { amount: string; payments: { method: string; amount: string }[] }
 export interface Receipt extends Omit<Quote, 'vouchers'> {
   vouchers?: SaleVouchers;
   sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; note?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null; /** Đổi hàng: phiếu hoàn ghi cùng lần. */ exchange_return?: { return_no: string; total: string };
-  payments: { method: string; amount: string; tendered: string | null }[];
+  payments: { method: string; amount: string; tendered: string | null }[]; /** Tiền ship thu hộ: ngoài tổng đơn và phần thu của đơn (L2-SHIP). */ ship?: ShipPaid | null;
   /** Trống = đơn không có bill Z. */ z_code?: string; gift_tax_warnings?: { sku: string; name: string; qty: string }[]; bundles?: Bundles;
 }
 

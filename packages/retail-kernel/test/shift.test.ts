@@ -38,3 +38,12 @@ describe('POS-CA số liệu ca', () => {
     expect(cashDifference('1260000', '1260000')).toBe('0');
   });
 });
+
+// [2026-12-28 01:55 AM Johnny Chu - Chu Hoàng Anh] L2-SHIP
+describe('tiền ship thu hộ trong ca', () => {
+  it('vào két và hình thức thu, không vào doanh thu; đơn huỷ, đơn chờ không tính', () => {
+    const d = (status: string) => ({ status, total: '100000', payments: [{ method: 'CK', amount: '100000' }], ship: [{ method: 'TM', amount: '20000' }, { method: 'CK', amount: '10000' }] });
+    const n = shiftNumbers({ openingCash: '500000', sales: [d('completed'), d('voided'), d('awaiting_payment')] });
+    expect([n.total, n.byPayment, n.cashSales, n.expectedCash, n.shipCollected]).toEqual(['100000', [{ method: 'CK', amount: '110000' }, { method: 'TM', amount: '20000' }], '20000', '520000', '30000']);
+  });
+});

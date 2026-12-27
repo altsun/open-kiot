@@ -13,6 +13,8 @@ import { confirmSale, dueOf, price, viewLines, viewTotals } from '../ban-hang/la
 import { bundlesOut, customerCode, promoIn, promoOut, quoteBundles, promoUses, viewPromo } from '../ban-hang/khuyen-mai.js';
 import { redeemIn, redeemOut, viewRedeem } from '../diem/doi-diem.js';
 import { saleLoyaltyOut } from '../diem/ghi-doi-diem.js';
+import { paperOut } from '../voucher/giay.js';
+import { shipOut } from '../ban-hang/tien-ship.js'; // L2-SHIP
 import { saleVouchersOut, shopVouchersOut, vouchersIn, viewVouchers } from '../voucher/tren-don.js';
 import { previewPoints } from '../diem/so-diem.js';
 
@@ -38,11 +40,15 @@ export const quoteIn = z.object({ quay: z.string().regex(/^[A-Z0-9_.-]{1,20}$/),
   partner_code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/).optional(), partner_phone: z.string().max(30).optional(), partner_name: z.string().max(200).optional(),
   /** Nguồn bán theo mã, không gửi ⇒ Gần shop; chương trình theo kênh bán xét theo nguồn này. */
   source: z.string().max(100).optional() });
-const payIn = z.object({ method: z.string().max(32), amount: DEC, tendered: DEC.optional(), reference: z.string().max(120).optional() });
+const payIn = z.object({ method: z.string().max(32), amount: DEC, tendered: DEC.optional(), reference: z.string().max(120).optional(),
+  /** Voucher giấy (method VOUCHER): mã loại ở kiot.voucher.paper-types và số tờ; số tiền = mệnh giá × số tờ. */
+  voucher_type: z.string().max(20).optional(), voucher_count: z.number().int().min(1).max(10_000).optional() });
 export const confirmIn = quoteIn.extend({
   // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — bán ghi nợ: Σ payments + debt = tổng; nợ hết thì payments rỗng
   payments: z.array(payIn).max(10),
   debt: DEC.optional(),
+  /** Tiền ship khách trả cùng đơn (thu hộ bên giao): nằm trong `payments`, không nằm trong tổng đơn hay `expected_total`. */
+  ship_collect: DEC.optional(),
   /** true: phần QR chưa thấy tiền về ⇒ đơn chờ chuyển khoản (giữ hàng, chưa ghi thu phần QR). Không gửi: thu ngân đã thấy tiền mới bấm bán. */
   qr_wait: z.boolean().optional(),
   // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — ghi chú hoá đơn (đầu cuối bỏ khoảng trắng); nguồn bán theo mã, không gửi ⇒ Gần shop
@@ -82,7 +88,8 @@ export const confirmOut = billOut.extend({
   z_code: z.string(),
   sale_id: z.string(), sale_no: z.string(), business_date: z.string(), version: z.number(),
   paid_total: z.string(), debt: z.string(), offset: z.string(), change: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(), qr: qrOut.nullable(),
-  payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable() })),
+  payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable(), /** Voucher giấy: tên, số tờ. */ voucher: paperOut.optional() })),
+  /** Tiền ship thu hộ, ngoài tổng đơn; `payments` không gồm phần này. */ ship: shipOut.nullable(),
 });
 
 export const saleQuoteAction = defineAction({
