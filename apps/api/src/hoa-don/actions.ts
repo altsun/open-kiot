@@ -30,6 +30,8 @@ export const einvoiceOut = z.object({
   /** Tra theo mã giao dịch; gắn số đã lập bên nhà cung cấp; tự ghi số hoặc ngày (cần quyền riêng). */
   can_lookup: z.boolean(), can_attach: z.boolean(), can_amend: z.boolean(), all_z: z.boolean(),
   buyer: buyerOut, buyer_problem: z.object({ field: z.enum(['taxCode', 'name', 'address', 'email']), message: z.string() }).nullable(), lines: z.array(line), totals: z.object({ net: z.string(), tax: z.string(), gross: z.string() }),
+  /** Phiếu bán của hoá đơn. */
+  doc: z.object({ created_at: z.string(), customer: z.string(), phone: z.string(), cashier: z.string(), total: z.string(), debt: z.string(), payments: z.array(z.object({ method: z.string(), amount: z.string() })) }),
   invoice_no: z.string(), invoice_date: z.string().nullable(), code: z.string(), message: z.string(),
   /** Lần gửi thư gần nhất cho khách; null = chưa gửi. */
   mail: z.object({ ok: z.boolean(), message: z.string() }).nullable(),
@@ -45,6 +47,7 @@ export const show = async (ctx: ActionContext, r: Review) => {
     book_closed: closed ?? '', can_issue: open && issuer !== 'none' && ended(sale.sale_status) && (!row || (OPEN.includes(row.state) && !row.uncertain)), can_retry: open && (row?.state === 'issue_error' || row?.state === 'cqt_error'),
     can_lookup: open && issuer === 'kiot' && row?.state === 'issue_error', can_attach: open && issuer === 'kiot' && ended(sale.sale_status) && !allZ(lines) && (!row || row.state === 'issue_error'), can_amend: open && issuer === 'kiot' && ctx.can('kiot:hoa-don-sua') && LIVE.includes(row?.state ?? ''), all_z: allZ(lines),
     buyer, buyer_problem: problemOf(buyer), lines, totals: frozen ? { net: row!.net, tax: row!.tax, gross: row!.gross } : totalsOf(sent),
+    doc: { created_at: sale.created_at, customer: sale.partner_name, phone: sale.partner_phone, cashier: sale.created_by_name, total: sale.totals.total, debt: sale.debt, payments: sale.payments.map(({ method, amount }) => ({ method, amount })) },
     invoice_no: row?.invoice_no ?? '', invoice_date: row?.invoice_date ?? null, code: row?.code ?? '', message: row?.message ?? '', mail: row ? await lastMail(ctx.data.tx as unknown as Tx, row.id) : null };
 };
 

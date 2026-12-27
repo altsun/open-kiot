@@ -52,6 +52,7 @@ export const HANG_RIENG = {
   KMKENH: { sku: 'BANGDO', name: 'Bảng đồ chơi', unit: 'Cái', barcode: '8931000000146', tax: 'R08', price: '100000', stock: '500' },
   KMKHACH: { sku: 'NONVANH', name: 'Nón vành', unit: 'Cái', barcode: '8931000000153', tax: 'R08', price: '100000', stock: '500' },
   KMKHOA: { sku: 'MUBAOHIEM', name: 'Mũ bảo hiểm bé', unit: 'Cái', barcode: '8931000000160', tax: 'R08', price: '100000', stock: '500' },
+  THUECT: { sku: 'CHUONGGO', name: 'Chuông gỗ', unit: 'Cái', barcode: '8932000000022', tax: 'R08', price: '40000', stock: '500' },
   DUOI24: { sku: 'SUASO1', name: 'Sữa số 1', unit: 'Lon', barcode: '8932000000015', tax: 'R08', price: '400000', stock: '500' },
 } as const;
 

@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-HDDT-CT",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "0b649bc24be9604879ea14c9e2dce6cf287d8fea",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "chi tiết chứng từ gửi thuế, màn gửi thuế khi kế toán phát hành",
+      "status": "OK",
+      "ids": [
+        "retail.e-invoice"
+      ],
+      "result_digest": "sha256:d2225a6da27c56aecf990a10a9558400e4a248043d8a050888072932f789af45",
+      "at": "2026-12-27T15:25:10.882Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "chi tiết chứng từ gửi thuế, màn gửi thuế khi kế toán phát hành",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:25:10.882Z"
+    },
+    {
+      "op": "library.search",
+      "query": "chi tiết chứng từ gửi thuế, màn gửi thuế khi kế toán phát hành",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:25:10.882Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.e-invoice"
+    ]
+  }
+}

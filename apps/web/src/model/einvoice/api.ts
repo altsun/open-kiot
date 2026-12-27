@@ -13,7 +13,7 @@ export interface EinvoiceRow {
   /** adjustment: hoá đơn điều chỉnh của phiếu trả return_no. */
   kind: 'sale' | 'adjustment'; return_no: string;
   sale_id: string; sale_no: string; created_at: string; total: string; quay: string; partner_name: string; partner_phone: string; buyer_name: string; buyer_tax_code: string;
-  state: EinvoiceState | 'waiting'; group: Group; invoice_no: string; invoice_date: string | null; code: string; message: string; has_z: boolean; all_z: boolean; /** null: hoá đơn điều chỉnh. */ under24: boolean | null;
+  state: EinvoiceState | 'waiting'; group: Group; invoice_no: string; invoice_date: string | null; code: string; message: string; has_z: boolean; z_code: string; all_z: boolean; /** null: hoá đơn điều chỉnh. */ under24: boolean | null;
 }
 export interface Mail { ok: boolean; message: string }
 export interface Taxpayer { code: string; found: boolean; name: string; address: string; /** Câu nhắc hoặc lý do không tra được. */ message: string }
@@ -21,7 +21,11 @@ export interface EinvoiceList { issuer: Issuer; /** Chi nhánh đang khoá sổ.
 export const BUYER_FIELDS = ['tax_code', 'name', 'company', 'address', 'phone', 'email'] as const;
 export type Buyer = Record<(typeof BUYER_FIELDS)[number], string>;
 export interface EinvoiceLine { line_key: string; sku: string; name: string; unit: string; qty: string; unit_price: string; tax_code: string; net: string; tax: string; gross: string; is_gift: boolean; /** Hàng bán dưới 24 tháng. */ under24: boolean; send: boolean; lock: 'z' | 'under24' | 'under24_order' | 'paid' | null }
+export interface SaleDoc { created_at: string; customer: string; phone: string; cashier: string; total: string; debt: string; payments: { method: string; amount: string }[] }
+/** Phiếu trả của hoá đơn điều chỉnh: mọi dòng khách trả, kể cả dòng không có trên hoá đơn. */
+export interface ReturnDoc { return_no: string; sale_no: string; created_at: string; created_by_name: string; partner_name: string; partner_phone: string; total: string; refund_method: string; reason: string; lines: { line_key: string; sku: string; name: string; unit: string; qty: string; refund: string }[] }
 export interface Einvoice {
+  /** Phiếu bán của hoá đơn. */ doc: SaleDoc;
   sale_id: string; sale_no: string; z_code: string; issuer: Issuer; state: EinvoiceState; simulated: boolean; /** Câu báo khi đơn đã khoá sổ; trống = còn mở. */ book_closed: string; can_issue: boolean; can_retry: boolean; can_lookup: boolean; can_attach: boolean; can_amend: boolean; all_z: boolean;
   buyer: Buyer; lines: EinvoiceLine[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string; /** Lần gửi thư gần nhất cho khách. */ mail: Mail | null;
 }
@@ -40,7 +44,6 @@ export const LIST_MAX = 2000;
 export const einvoiceApi = (call: KeyedCall) => ({
   list: (from: string, to: string): Promise<EinvoiceList> => call('kiot.einvoice.list', { from, to }, READ),
   get: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.get', { sale_id }, READ),
-  issuer: async (): Promise<Issuer> => ((await call('kiot.einvoice-rule.get', {}, READ)) as { issuer: Issuer }).issuer,
   log: async (sale_id: string, return_no?: string): Promise<EinvoiceLog[]> => ((await call('kiot.einvoice.log', { sale_id, ...(return_no ? { return_no } : {}) }, READ)) as { items: EinvoiceLog[] }).items,
   issue: (sale_id: string, buyer: Buyer, skip: string[], confirm_under24: boolean): Promise<Einvoice> => call('kiot.einvoice.issue', { sale_id, buyer, skip, confirm_under24 }, { key: newId(), ...WRITE }),
   retry: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.retry', { sale_id }, { key: newId(), ...WRITE }),
@@ -48,10 +51,12 @@ export const einvoiceApi = (call: KeyedCall) => ({
   attach: (sale_id: string, invoice_no: string): Promise<Einvoice> => call('kiot.einvoice.attach', { sale_id, invoice_no }, { key: newId(), ...WRITE }),
   amend: (sale_id: string, a: Amendment): Promise<Einvoice> => call('kiot.einvoice.amend', { sale_id, reason: a.reason, ...(a.invoice_no ? { invoice_no: a.invoice_no } : {}), ...(a.invoice_date ? { invoice_date: a.invoice_date } : {}) }, { key: newId(), ...WRITE }),
   adjustment: (return_no: string): Promise<Adjustment> => call('kiot.einvoice-adjustment.get', { return_no }, READ),
+  returnDoc: (return_no: string): Promise<ReturnDoc> => call('kiot.return.get', { return_no }, READ),
   adjust: (return_no: string): Promise<Adjustment> => call('kiot.einvoice-adjustment.issue', { return_no }, { key: newId(), ...WRITE }),
   pdf: (sale_id: string, return_no?: string): Promise<{ filename: string; content_type: string; content: string }> => call('kiot.einvoice.pdf', { sale_id, ...(return_no ? { return_no } : {}) }, WRITE),
   email: (sale_id: string, emails: string[], key: string): Promise<{ emails: string[] }> => call('kiot.einvoice.email', { sale_id, emails }, { key, ...WRITE }),
   taxpayer: (tax_code: string): Promise<Taxpayer> => call('kiot.taxpayer.lookup', { tax_code }, READ),
+  issuer: async (): Promise<Issuer> => ((await call('kiot.einvoice-rule.get', {}, READ)) as { issuer: Issuer }).issuer,
   setIssuer: (issuer: Issuer, reason: string): Promise<{ issuer: Issuer }> => call('kiot.einvoice-rule.set', { issuer, reason }, { key: newId(), ...WRITE }),
 });
 export type EinvoiceApi = ReturnType<typeof einvoiceApi>;
@@ -74,6 +79,10 @@ const FRIENDLY: readonly (readonly [RegExp, string])[] = [
   [/TAX_RATE|TAX_PERCENTAGE|THUẾ SUẤT/, 'ei_err_rate'],
   [/BUYER|TAX_CODE|MÃ SỐ THUẾ|MST/, 'ei_err_buyer'],
 ];
+/** Cột Ghi chú: chứng từ liên quan (hoá đơn điều chỉnh của đơn nào, bill Z nào). */
+export const relatedKey = (x: Pick<EinvoiceRow, 'kind' | 'sale_no' | 'z_code'>): readonly [string, Record<string, string>] | null => (x.kind === 'adjustment' ? ['ei_for_sale', { no: x.sale_no }] : x.z_code ? ['ei_has_bill_z', { z: x.z_code }] : null);
+/** Cột Lỗi: đơn không có dòng nào gửi thuế thì nói thẳng. */
+export const errorNote = (x: Pick<EinvoiceRow, 'code' | 'message' | 'all_z'>): { key: string } | { text: string } => { const k = x.message ? friendlyKey(x.code, x.message) : null; return k ? { key: k } : x.message ? { text: x.message } : x.all_z ? { key: 'ei_all_z' } : { text: '' }; };
 /** Khoá câu dễ hiểu cho lỗi của nhà cung cấp; null = giữ nguyên câu gốc. */
 export const friendlyKey = (code: string, message: string): string | null => { const s = `${code} ${message}`.toUpperCase(); return FRIENDLY.find(([re]) => re.test(s))?.[1] ?? null; };
 /** Nhãn nút mở hoá đơn điều chỉnh, theo việc còn phải làm. */

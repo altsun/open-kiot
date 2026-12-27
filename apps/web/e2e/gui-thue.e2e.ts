@@ -53,7 +53,7 @@ test('gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà 
   expect(r).toEqual({ state: 'done', n: 1, mst: '0101243150' });
 });
 
-test('dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc; Kế toán phát hành thì màn chỉ báo', async ({ page }) => {
+test('dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc; Kế toán phát hành thì máy bán không có màn này', async ({ page }) => {
   await open(page, 'THUE');
   await page.goto('/#/gui-thue');
   await chip(page, /^Đã gửi/).click();
@@ -67,8 +67,15 @@ test('dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc; Kế
   expect(text.match(/<tr>/g)).toHaveLength(2); // dòng tiêu đề và một đơn
   await chip(page, /^Lỗi 0$/).click();
   await expect(page.getByText('Không có đơn nào trong bộ lọc.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Đổi', exact: true })).toHaveCount(0); // thu ngân không đổi được nơi phát hành
   await noi('accounting');
   await page.getByRole('button', { name: 'Làm mới' }).click();
-  await expect(page.getByText('Hoá đơn do Kế toán phát hành')).toBeVisible();
+  const muc = page.getByRole('link', { name: 'Gửi thuế', exact: true });
+  await expect(page).toHaveURL(/#\/ban-hang$/);
+  await expect(page.getByRole('combobox', { name: 'Tìm sản phẩm' })).toBeVisible();
+  await expect(muc).toHaveCount(0);
+  await page.goto(`/#/gui-thue?don=${encodeURIComponent(sale.sale_id)}`); // địa chỉ cũ đã lưu
+  await page.reload();
+  await expect(page).toHaveURL(/#\/ban-hang$/);
+  await expect(page.getByRole('link', { name: 'Đơn hàng' })).toBeVisible();
+  await expect(muc).toHaveCount(0);
 });
