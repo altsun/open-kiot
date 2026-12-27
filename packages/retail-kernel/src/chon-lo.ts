@@ -5,7 +5,7 @@
 import { fromScaled, SCALE, toScaled } from './decimal.js';
 
 export type LotHow = 'fefo' | 'chosen' | 'origin';
-export interface LotOnHand { lotId: string; expDate: string | null; firstDate: string; qty: string }
+export interface LotOnHand { lotId: string; lotNo?: string; expDate: string | null; firstDate: string; qty: string }
 export interface LotQty { lotId: string; qty: string }
 export interface LotPart extends LotQty { how: LotHow }
 
@@ -21,9 +21,10 @@ export const lotOrder = (a: LotOnHand, b: LotOnHand): number => {
 
 /**
  * Hàng ra. `origin`: các lô phải lấy trước (đảo một lần nhận, trả hàng đã nhận). Còn thiếu thì tự chọn theo hạn.
+ * `chosen`: người lập đã chọn lô ⇒ chỉ lấy lô đó, thiếu thì phần thiếu là phần không lô, không tự lấy lô khác.
  * `saleDate`: có khi bán; bỏ lô hết hạn trước ngày đó, hết hạn đúng ngày bán vẫn lấy.
  */
-export function pickLots(need: string, stock: readonly LotOnHand[], o: { origin?: readonly LotQty[]; saleDate?: string } = {}): LotPart[] {
+export function pickLots(need: string, stock: readonly LotOnHand[], o: { origin?: readonly LotQty[]; saleDate?: string; chosen?: ChosenLot } = {}): LotPart[] {
   const con = new Map(stock.map((l) => [l.lotId, n(l.qty)])), out: LotPart[] = [];
   let left = n(need);
   const lay = (lotId: string, cap: bigint, how: LotHow) => {
@@ -31,9 +32,26 @@ export function pickLots(need: string, stock: readonly LotOnHand[], o: { origin?
     if (q <= 0n) return;
     out.push({ lotId, qty: s(q), how }); left -= q; con.set(lotId, con.get(lotId)! - q);
   };
+  if (o.chosen) { for (const l of stock) if (l.lotNo === o.chosen.lotNo && l.expDate === o.chosen.expDate) lay(l.lotId, con.get(l.lotId)!, 'chosen'); return out; }
   for (const g of o.origin ?? []) lay(g.lotId, n(g.qty), 'origin');
   for (const l of [...stock].sort(lotOrder)) if (!(o.saleDate && l.expDate && l.expDate < o.saleDate)) lay(l.lotId, con.get(l.lotId)!, 'fefo');
   return out;
+}
+
+export interface ChosenLot { lotNo: string; expDate: string | null }
+export interface LotWish { lineKey: string; itemId: string; qty: string; lotNo: string; /** undefined = không nói hạn: lô cùng số có hạn gần nhất */ expDate?: string | null | undefined }
+export type LotWishError = { code: 'LOT_UNKNOWN'; lineKey: string } | { code: 'LOT_OVER'; lineKey: string; have: string };
+/** [2026-12-27 03:37 PM Johnny Chu - Chu Hoàng Anh] L4-LO-CHON — lô chọn trên phiếu phải còn tồn; hạn dùng lấy theo lô, không theo ô gõ; các dòng cùng lô cộng lại không quá tồn lô. Số lô không phân biệt hoa thường. */
+export function chooseLots(lines: readonly LotWish[], stock: ReadonlyMap<string, readonly LotOnHand[]>): { lots: Map<string, ChosenLot> } | LotWishError {
+  const lots = new Map<string, ChosenLot>(), dung = new Map<string, bigint>(), gon = (x: string) => x.trim().toUpperCase();
+  for (const l of lines) {
+    const lo = [...(stock.get(l.itemId) ?? [])].sort(lotOrder).find((x) => x.lotNo && gon(x.lotNo) === gon(l.lotNo) && (l.expDate === undefined || x.expDate === l.expDate));
+    if (!lo) return { code: 'LOT_UNKNOWN', lineKey: l.lineKey };
+    const tong = (dung.get(lo.lotId) ?? 0n) + n(l.qty);
+    if (tong > n(lo.qty)) return { code: 'LOT_OVER', lineKey: l.lineKey, have: s(n(lo.qty)) };
+    dung.set(lo.lotId, tong); lots.set(l.lineKey, { lotNo: lo.lotNo!, expDate: lo.expDate });
+  }
+  return { lots };
 }
 
 /** Hàng quay về hoặc tới nơi: vào đúng các lô đã đi, theo thứ tự đã đi, không quá số của từng lô. Dư ra là phần không lô. */

@@ -1,0 +1,49 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-LO-CHON",
+  "ref": "L4-LO-CHON",
+  "target_branch": "main",
+  "base_sha": "e09818ff236d7f68a2cdc58e4debc4fc90fd2fe3",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "chọn lô chuyển kho",
+      "status": "OK",
+      "ids": [
+        "retail.stock-lot",
+        "retail.stock-transfer",
+        "retail.awaiting-transfer",
+        "retail.stock-report"
+      ],
+      "result_digest": "sha256:fdcc48678cf93ba542d28789a657ea872461d6da2ba4f031e7ea560751d2daa4",
+      "at": "2026-12-27T08:51:31.052Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "chọn lô chuyển kho",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:51:31.052Z"
+    },
+    {
+      "op": "library.search",
+      "query": "chọn lô chuyển kho",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.fefo-picking",
+        "hoanganh8389/open-ketoan:inventory.fifo-picking",
+        "hoanganh8389/open-ketoan:inventory.stock-transfer"
+      ],
+      "result_digest": "sha256:4bacf0831d919fdaa978f95abb9ec084eaf9a3de69a81bb01846d891ae67cb31",
+      "at": "2026-12-27T08:51:31.052Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-lot",
+      "retail.stock-transfer"
+    ]
+  }
+}

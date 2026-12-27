@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-QUY-NO",
+  "ref": "L4-QUY-NO",
+  "target_branch": "main",
+  "base_sha": "8484ad1c2d0562c220edcaf6e56656cf00feb8a3",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "sổ quỹ két cộng tiền mặt thu nợ khách",
+      "status": "OK",
+      "ids": [
+        "retail.cash-book",
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:da3e018245931fd3ff4b34086ee48976ad294dc7f8eed44bf1e33f133fa41acc",
+      "at": "2026-12-27T09:05:04.385Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "sổ quỹ két cộng tiền mặt thu nợ khách",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:05:04.385Z"
+    },
+    {
+      "op": "library.search",
+      "query": "sổ quỹ két cộng tiền mặt thu nợ khách",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:05:04.385Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.cash-book"
+    ]
+  }
+}

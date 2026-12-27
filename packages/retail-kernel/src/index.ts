@@ -48,8 +48,8 @@ export type { ExportReason, BaseQty } from './xuat-dieu-chinh.js';
 export { cleanShelves, shelfSkuCount, MAX_SHELF_SKUS } from './ke-kiem.js';
 export type { Shelf } from './ke-kiem.js';
 // [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — luật chọn lô
-export { checkLotCount, fillLots, lotCountDiff, lotOrder, noLotQty, pickLots } from './chon-lo.js';
-export type { CountedLot, LotCountError, LotHow, LotOnHand, LotPart, LotQty } from './chon-lo.js';
+export { checkLotCount, chooseLots, fillLots, lotCountDiff, lotOrder, noLotQty, pickLots } from './chon-lo.js';
+export type { ChosenLot, CountedLot, LotCountError, LotHow, LotOnHand, LotPart, LotQty, LotWish, LotWishError } from './chon-lo.js';
 export { daysLeft, expiryEntries, expirySummary } from './han-dung.js';
 export type { ExpiryEntry, ExpiryFilter, ExpiryLot } from './han-dung.js';
 // [2026-12-27 01:26 PM Johnny Chu - Chu Hoàng Anh] L4-TRA-THIEU — phiếu trả, biên bản chênh lệch của chuyển kho
