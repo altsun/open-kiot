@@ -4,10 +4,10 @@ id: retail.stock-max
 title: Định mức tồn của chi nhánh: đăng ký, duyệt, số cần nhập
 intent: Định mức tồn của mỗi kho bán chỉ đổi qua phiếu đăng ký đã được công ty duyệt; chi nhánh đề nghị dựa trên tốc độ bán thật và thấy ngay còn thiếu bao nhiêu.
 keywords: [dinh-muc-ton, ton-max, dang-ky-max, toc-do-ban, can-nhap, goi-y-nhap, stock-max]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f4e441030314dffe8f6b209401c084bf5b2a8b9c
+commit: be2e53552dcba460058942ef36c633b672602418
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -39,6 +39,9 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 | R06 | Hàng có sẵn: dòng giữ nguyên định mức bị bỏ qua, phiếu không còn dòng nào thì không lập; dòng sai chặn cả phiếu | `apps/api/src/dinh-muc/actions.ts` |
 | R07 | Hàng mới chưa có mã vẫn đăng ký và duyệt được; dòng đó chỉ thành định mức sau khi gắn mã, không gắn mã đã có ở dòng khác | `apps/api/src/dinh-muc/actions.ts#dinhMucGanMaAction` |
 | R08 | Cần nhập là định mức trừ tồn, thừa thì âm, chưa có định mức thì để trống; hết hàng mà có định mức vẫn hiện trên báo cáo tồn | `packages/retail-kernel/src/dinh-muc-ton.ts#needQty` · `apps/api/src/ton-kho/nap.ts#tonHienTai` |
+| R09 | Màn soạn nói trước số phận từng dòng: trống hoặc bằng max hiện tại (chưa có là 0) thì bỏ qua, gõ sai thì chặn cả phiếu, còn lại ghi rõ từ số nào sang số nào; tải lại gợi ý hay nhập tệp không đè số đang gõ | `apps/web/src/model/stock/max.ts#hintOf` · `apps/web/src/model/stock/max.ts#mergeRows` |
+| R10 | Trên máy bán chỉ nháp do chính mình lập mới sửa, gửi, huỷ được; nháp của người khác và phiếu đã gửi chỉ xem | `apps/web/src/model/stock/max.ts#ownDraft` · `apps/api/src/dinh-muc/doc.ts#dinhMucXemAction` |
+| R11 | Nhập Excel: tiêu đề nằm trong 20 dòng đầu; mã trùng, mã không có trong danh mục, số sai đều báo ở dòng đó; còn một dòng lỗi thì chưa nhập được | `apps/web/src/model/stock/max-import.ts#readMax` · `apps/web/src/model/stock/max-import.ts#checkSkus` |
 
 ## Ghi công
 
@@ -47,6 +50,7 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 ## Lịch sử
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
+- 2026-12-27: 0.2.0, thêm R09 tới R11 cùng hai màn Đăng ký max trên React, từ hoanganh8389/open-pos@104b3075.
 
 ## Kiểm chứng
 
@@ -68,9 +72,26 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 | R07 | negative | `apps/api/test/dinh-muc-ton.test.ts` | dòng sai: thiếu mã, mã lạ, hai dòng một mã, thiếu số, số âm, số cho chi nhánh khác ⇒ chặn cả phiếu |
 | R08 | positive | `packages/retail-kernel/test/dinh-muc-ton.test.ts` | cần nhập = định mức − tồn, thừa thì âm, chưa có định mức thì để trống |
 | R08 | negative | `apps/api/test/dinh-muc-ton.test.ts` | gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập |
+| R01 | positive | `apps/web/e2e/dang-ky-max.e2e.ts` | hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng dòng, gõ ở bảng xổ, lưu nháp, sửa, gửi, công ty duyệt thì tồn max đổi |
+| R07 | positive | `apps/web/e2e/dang-ky-max.e2e.ts` | hàng mới: thêm dòng, chặn dòng thiếu, lưu nháp rồi huỷ; nháp của người khác chỉ xem; tìm, lọc trạng thái, xuất danh sách |
+| R09 | positive | `apps/web/e2e/dang-ky-max.e2e.ts` | hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng dòng, gõ ở bảng xổ, lưu nháp, sửa, gửi, công ty duyệt thì tồn max đổi |
+| R09 | positive | `apps/web/test/max.test.ts` | gộp: mã đã có giữ số và ghi chú đang gõ; dòng từ gợi ý xoá trắng vẫn còn, dòng tự gõ xoá trắng thì bỏ |
+| R09 | negative | `apps/web/test/max.test.ts` | câu từng dòng: trống bỏ qua, sai thì báo, bằng max hiện tại (chưa có là 0) thì bỏ qua, còn lại mới gửi |
+| R10 | positive | `apps/api/test/dinh-muc-ton.test.ts` | xem phiếu: tên người lập, phiếu của mình hay của người khác; danh sách có số dòng chờ gắn mã và lúc cập nhật |
+| R10 | negative | `apps/web/e2e/dang-ky-max.e2e.ts` | hàng mới: thêm dòng, chặn dòng thiếu, lưu nháp rồi huỷ; nháp của người khác chỉ xem; tìm, lọc trạng thái, xuất danh sách |
+| R11 | positive | `apps/api/test/dinh-muc-ton.test.ts` | gợi ý theo danh sách mã: khớp đúng mã, không phân biệt hoa thường, kể cả mã chưa bán, chưa có tồn; mã gần giống hoặc của cửa hàng khác không trả |
+| R11 | positive | `apps/web/e2e/dang-ky-max.e2e.ts` | nhập Excel: tệp mẫu, xem trước có dòng lỗi thì chưa nhập được, tệp đúng thì vào phiếu và giữ số đang gõ |
+| R11 | negative | `apps/web/test/max.test.ts` | đọc tệp hàng có sẵn: tiêu đề trong 20 dòng đầu, có dấu sao; mã trùng, thiếu, số sai ghi lỗi; mã lạ kiểm theo danh mục; ghi chú và số vào dòng soạn |
 
 ## Nguồn
 
+- `apps/web/src/model/stock/max.ts`
+- `apps/web/src/model/stock/max-import.ts`
+- `apps/web/src/controller/stock/useMax.ts`
+- `apps/web/src/view/stock/MaxTab.tsx`
+- `apps/web/src/view/stock/MaxForm.tsx`
+- `apps/web/src/view/stock/MaxDetail.tsx`
+- Nguồn hai màn: `hoanganh8389/open-pos@104b3075:react/src/features/thietLap/MaxRequestScreen.tsx`, `hoanganh8389/open-pos@104b3075:react/src/features/thietLap/maxRequest.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/thietLap/MaxSearchDropdown.tsx`, `hoanganh8389/open-pos@104b3075:react/src/features/thietLap/StockMaxImportDialog.tsx`
 - `apps/api/src/dinh-muc/ghi.ts`
 - `db/migrations/0254_kiot_dinh_muc_ton.sql`
 - `apps/api/src/dinh-muc/actions.ts`
@@ -85,3 +106,5 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 - Kế toán nhân số ngày với số trung bình đã làm tròn 3 số lẻ nên có lúc gợi ý thừa 1 (bán 10 trong 7 ngày ra 11). Kiot tính từ tổng bán, ra 10.
 - Định mức gắn kho bán (kho của quầy lập đầu tiên) của chi nhánh. Hai chi nhánh dùng chung kho bán thì dùng chung định mức, phiếu duyệt sau ghi đè.
 - Chưa có: tự duyệt theo phần trăm lệch, số ngày đo riêng từng mã, định mức kho tổng, nhập Excel ở máy chủ. Kế toán nhận sự kiện, chưa nối thật.
+- Màn: OpenPOS gửi phiếu sang Kế toán rồi mới biết mã sai; Kiot kiểm mã ngay lúc xem trước tệp. Kiot đọc trang đầu của tệp, không có ô chọn trang. Bảng xổ khi tìm mã giữ nguyên thứ tự lúc đang gõ, OpenPOS xếp lại sau mỗi phím.
+- Không có tab "Phiếu cũ (website)": Kiot không có bảng của website WordPress để xem lại.
