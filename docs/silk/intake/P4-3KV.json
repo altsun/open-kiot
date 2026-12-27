@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-3KV",
+  "ref": "BACKLOG P4-3 kéo danh mục, xác nhận; P4-4 tự kiểm mã kho",
+  "target_branch": "main",
+  "base_sha": "83958403fb5fd0737bd700ded2093b0618f5df59",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Kéo danh mục chuyển tiền và xác nhận đã nhận tiền từ Kế toán về cửa hàng",
+      "status": "OK",
+      "ids": [
+        "retail.sale-receipt"
+      ],
+      "result_digest": "sha256:0668e209bfca4fa96e35ed23948ae96ab50b16a8dee7f5988f04b2318e8bcfa4",
+      "at": "2026-12-27T08:58:56.142Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Kéo danh mục chuyển tiền và xác nhận đã nhận tiền từ Kế toán về cửa hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:58:56.142Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Kéo danh mục chuyển tiền và xác nhận đã nhận tiền từ Kế toán về cửa hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:58:56.142Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.cash-book"
+    ]
+  }
+}
