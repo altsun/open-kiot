@@ -14,4 +14,5 @@ export const qrEn: Record<keyof typeof qrVi, string> = {
   next_busy: 'The open tab is still awaiting confirmation, so the customer was not changed. Open another tab and pick the customer again.', o_state: 'Status', o_items: 'Items', o_staff: 'Staff', o_unpaid: 'Owed', o_qr_wait: 'Awaiting transfer', o_void_reason: 'Cancel reason',
   'state.completed': 'Completed', 'state.awaiting_payment': 'Awaiting QR', 'state.cancelled': 'Cancelled',
   'err.QR_EXPIRED': 'The sale date of this order has passed', 'err.QR_EXPIRED.hint': 'Cancel the order and sell again; late money is reported by the gateway.', 'err.SALE_VOIDED': 'This order was cancelled', 'err.CANCEL_COMPLETED': 'A paid order cannot be cancelled', 'err.CANCEL_COMPLETED.hint': 'Create a return instead.',
+  qr_not_set: '(QR account not set up)', qr_off_pay: '{why}. Pick another method or open "QR and receipt setup".',
 };
