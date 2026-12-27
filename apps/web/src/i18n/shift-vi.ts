@@ -5,7 +5,7 @@ export const shiftVi = {
   shift_screen: 'Ca bán', shift_open_title: 'Mở ca', shift_close_title: 'Chốt ca', shift_loading: 'Đang tải ca…', shift_failed: 'Không tải được thông tin ca',
   shift_open_hint: 'Quầy chưa mở ca. Đếm tiền có sẵn trong két rồi mở ca.', shift_opening: 'Tiền đầu ca', shift_open: 'Mở ca', shift_later: 'Để sau', shift_click: 'Bấm để mở hoặc chốt ca',
   shift_opened: 'Ca mở lúc {time}', shift_orders: 'Số đơn', shift_revenue: 'Doanh thu', shift_cash_sales: 'Tiền mặt bán', shift_refunds: 'Tiền mặt hoàn ({n} phiếu)', shift_debt: 'Ghi nợ ({n} đơn)', shift_expected: 'Két phải có',
-  shift_no_order: 'Chưa có đơn trong ca.', shift_denom: 'Mệnh giá', shift_sheets: 'Số tờ', shift_amount: 'Thành tiền', shift_sheets_of: 'Số tờ {denom}', shift_other: 'Tiền lẻ khác', shift_counted: 'Tiền mặt đếm được',
+  shift_no_order: 'Chưa có đơn trong ca.', shift_denom: 'Mệnh giá', shift_sheets: 'Số tờ', shift_sheets_of: 'Số tờ {denom}', shift_other: 'Tiền lẻ khác', shift_counted: 'Tiền mặt đếm được',
   shift_uncounted: 'Chưa đếm két', shift_match: 'Khớp két', shift_short: 'Thiếu {amount}', shift_over: 'Thừa {amount}', shift_bad: 'Có ô không đọc được, xem lại số tờ và tiền lẻ.',
   shift_must_count: 'Đếm tiền trong két theo mệnh giá (két trống thì ghi 0 ở Tiền lẻ khác).', shift_blocked: 'Còn {n} việc chưa xong trong ca:', shift_blocked_hint: 'Nên xử lý xong rồi mới chốt. Vẫn chốt thì ghi lý do bên dưới.',
   shift_unsure: 'Còn {n} đơn đã gửi mà chưa rõ kết quả (tổng {total}). Số liệu ca có thể thiếu các đơn đó: về màn Bán hàng bấm Gửi lại trước, vẫn chốt thì ghi lý do bên dưới.',

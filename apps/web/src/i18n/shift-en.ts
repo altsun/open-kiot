@@ -7,7 +7,7 @@ export const shiftEn: Record<keyof typeof shiftVi, string> = {
   shift_screen: 'Shift', shift_open_title: 'Open shift', shift_close_title: 'Close shift', shift_loading: 'Loading the shift…', shift_failed: 'Could not load the shift',
   shift_open_hint: 'No shift is open at this counter. Count the cash in the drawer, then open the shift.', shift_opening: 'Opening cash', shift_open: 'Open shift', shift_later: 'Later', shift_click: 'Click to open or close the shift',
   shift_opened: 'Shift opened at {time}', shift_orders: 'Orders', shift_revenue: 'Sales', shift_cash_sales: 'Cash sales', shift_refunds: 'Cash refunds ({n})', shift_debt: 'On credit ({n} orders)', shift_expected: 'Expected in drawer',
-  shift_no_order: 'No orders in this shift yet.', shift_denom: 'Note', shift_sheets: 'Count', shift_amount: 'Amount', shift_sheets_of: 'Count of {denom}', shift_other: 'Other small change', shift_counted: 'Cash counted',
+  shift_no_order: 'No orders in this shift yet.', shift_denom: 'Note', shift_sheets: 'Count', shift_sheets_of: 'Count of {denom}', shift_other: 'Other small change', shift_counted: 'Cash counted',
   shift_uncounted: 'Drawer not counted', shift_match: 'Drawer matches', shift_short: 'Short {amount}', shift_over: 'Over {amount}', shift_bad: 'Some cells cannot be read; check the counts and small change.',
   shift_must_count: 'Count the drawer by note (enter 0 in Other small change when it is empty).', shift_blocked: '{n} unfinished items in this shift:', shift_blocked_hint: 'Finish them before closing. To close anyway, write the reason below.',
   shift_unsure: '{n} orders were sent but their result is unknown (total {total}). This shift may be missing them: press Resend on the sale screen first, or write the reason below to close anyway.',

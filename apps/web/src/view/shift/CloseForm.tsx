@@ -37,7 +37,7 @@ export function CloseForm({ x, s, alert, t, f }: { x: ShiftState; s: ShiftSummar
       {machine.unsure > 0 ? <div role="alert" className="ks-block" data-testid="shift-unsure">{t('shift_unsure', { n: machine.unsure, total: showMoney(machine.unsureTotal, f) })}</div> : null}
       {machine.held > 0 ? <div className="ks-carry" data-testid="shift-carry"><b>{t('shift_carry')}</b> {t('shift_held', { n: machine.held })}</div> : null}
       <table className="ks-count">
-        <thead><tr><th>{t('shift_denom')}</th><th>{t('shift_sheets')}</th><th>{t('shift_amount')}</th></tr></thead>
+        <thead><tr><th>{t('shift_denom')}</th><th>{t('shift_sheets')}</th><th>{t('amount')}</th></tr></thead>
         <tbody>
           {DENOMS.map((n) => {
             const label = showMoney(String(n), f);
