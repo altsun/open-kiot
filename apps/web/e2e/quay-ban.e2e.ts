@@ -125,10 +125,19 @@ test('hàng trong giỏ vừa mất thuế suất hoặc mất giá ở ĐVT đa
 });
 
 test('mạng chập chờn: gửi lại sau 0,5 rồi 1 rồi 2 giây cùng một khoá, có câu báo từng lần, chỉ một đơn', async ({ page }) => {
+  // Đo ngay trong trang bằng đồng hồ của trang: từ lúc máy bán biết lần gửi trước hỏng tới lúc gửi lại. Thời gian máy chủ xử lý không nằm trong phần chờ này.
+  await page.addInitScript(() => {
+    const goc = window.fetch, lan: { gui: number; xong: number }[] = [];
+    Object.assign(window, { lan });
+    window.fetch = (u, i) => {
+      if (i?.method !== 'POST' || !String(u instanceof Request ? u.url : u).endsWith('/kiot/ban-hang')) return goc(u, i);
+      const x = { gui: performance.now(), xong: 0 };
+      lan.push(x);
+      return goc(u, i).finally(() => { x.xong = performance.now(); });
+    };
+  });
   await open(page, 'GUILAI');
-  const at: number[] = [];
   const sent = spy(page);
-  page.on('request', (r) => { if (r.method() === 'POST' && r.url().endsWith('/kiot/ban-hang')) at.push(Date.now()); });
   await loseReplies(page, 3);
   await scan(page, HANG.khan.barcode);
   await page.keyboard.press('F7');
@@ -138,8 +147,10 @@ test('mạng chập chờn: gửi lại sau 0,5 rồi 1 rồi 2 giây cùng mộ
   await page.keyboard.press('Enter');
   await expect(receipt(page)).toBeVisible();
   expect(await page.evaluate(() => (window as unknown as { da: string[] }).da)).toEqual(['Đang gửi đơn…', ...[2, 3, 4].map((n) => `Mạng chập chờn, gửi lại lần ${n}…`)]);
-  expect(at).toHaveLength(4);
-  for (const [i, wait] of [500, 1000, 2000].entries()) { expect(at[i + 1]! - at[i]!).toBeGreaterThanOrEqual(wait - 20); expect(at[i + 1]! - at[i]!).toBeLessThan(wait + 1500); }
+  expect(sent).toHaveLength(4);
+  const lan = await page.evaluate(() => (window as unknown as { lan: { gui: number; xong: number }[] }).lan);
+  expect(lan).toHaveLength(4);
+  for (const [i, wait] of [500, 1000, 2000].entries()) { const cho = lan[i + 1]!.gui - lan[i]!.xong; expect(cho).toBeGreaterThanOrEqual(wait - 20); expect(cho).toBeLessThan(wait + 1500); }
   expect(new Set(sent.map((x) => x.key)).size).toBe(1);
   expect(await orders('GUILAI')).toBe(1);
 });
