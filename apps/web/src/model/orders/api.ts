@@ -7,7 +7,8 @@ import type { Receipt } from '../sale/api';
 
 export interface OrderRow { sale_id: string; sale_no: string; business_date: string; quay: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
   partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; /** Phần QR chưa về. */ qr_waiting: string; items: string; created_at: string; created_by_name: string;
-  /** Nợ còn lại sau các lần thu. */ debt_remaining: string; source_name: string; /** Mã bill Z, trống = không có. */ z_code: string }
+  /** Nợ còn lại sau các lần thu. */ debt_remaining: string; source_name: string; /** Mã bill Z, trống = không có. */ z_code: string;
+  /** Phiếu kế toán lập (L2-BH10): chỉ xem, không cộng; mã khách trống = không bán tiếp được. */ ledger?: { partner_code: string } }
 /** Bộ lọc trạng thái của máy chủ; bỏ trống = mọi đơn. */
 export type OrderState = 'completed' | 'awaiting_payment' | 'cancelled';
 export const ORDER_STATES: readonly OrderState[] = ['completed', 'awaiting_payment', 'cancelled'];

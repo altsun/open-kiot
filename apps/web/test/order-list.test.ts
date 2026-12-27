@@ -17,7 +17,7 @@ describe('L2-DHQL danh sách đơn', () => {
   it('đã thu và nợ: thu nợ sau tính vào đã thu, chuyển khoản chưa về là còn phải thu, đối trừ hàng trả là đã thu, đơn huỷ bằng 0', () => {
     const xs = [row({ debt: '60000.5', debt_remaining: '20000.5', paid_total: '39999.5' }), row({ sale_status: 'awaiting_payment', qr_waiting: '70000', paid_total: '30000' }), row({ offset: '40000', paid_total: '60000' }), row({ sale_status: 'voided', debt_remaining: '100000', qr_waiting: '5' })];
     expect(xs.map((r) => [paidOf(r), owedOf(r)])).toEqual([['79999.5', '20000.5'], ['30000', '70000'], ['100000', '0'], ['0', '0']]);
-    expect(sumsOf([...xs, row({ items: '1.5' })])).toEqual({ orders: 5, total: '500000', paid: '309999.5', owed: '90000.5', items: '5.5' });
+    expect(sumsOf([...xs, row({ items: '1.5' })])).toEqual({ orders: 5, total: '500000', paid: '309999.5', owed: '90000.5', items: '5.5', ledger: 0 });
   });
   it('mã đơn kèm +Z và trạng thái; khách không tên lấy số điện thoại; hình thức nối bằng dấu cộng', () => {
     expect([row(), row({ z_code: 'Q1-1Z' }), row({ z_code: 'Q1-1Z', sale_status: 'voided' }), row({ sale_status: 'awaiting_payment' })].map((r) => codeText(r, t))).toEqual(['Q1-1', 'Q1-1 +Z', 'Q1-1 +Z (Đã huỷ)', 'Q1-1 (Chờ QR)']);

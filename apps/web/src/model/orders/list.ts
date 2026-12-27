@@ -14,11 +14,16 @@ export const owedOf = (r: OrderRow): string => (stateOf(r) === 'cancelled' ? '0'
 export const paidOf = (r: OrderRow): string => (stateOf(r) === 'cancelled' ? '0' : minus(r.total, owedOf(r)));
 /** Mã đơn, "+Z" khi đơn có bill Z, kèm trạng thái khi chưa hoàn tất. */
 export const codeText = (r: OrderRow, t: ShellT): string => `${r.sale_no}${r.z_code ? ' +Z' : ''}${stateOf(r) === 'completed' ? '' : ` (${t(`state.${stateOf(r)}`)})`}`;
+/** Tên hình thức; mã riêng của Kế toán mà Kiot chưa có tên thì hiện đúng mã đó. */
+export const methodText = (code: string, t: ShellT): string => { const k = `method.${code}`, s = t(k); return s === k || s.endsWith(`:${k}`) ? code : s; };
 /** Hình thức thu của đơn, nối bằng dấu cộng (OpenPOS paymentText). */
-export const paidBy = (r: OrderRow, t: ShellT): string => [...r.payments.map((p) => t(`method.${p.method}`)), ...(sign(r.qr_waiting) > 0 ? [t('method.QR')] : []), ...(sign(r.debt) > 0 ? [t('method.CONGNO')] : [])].join(' + ');
+export const paidBy = (r: OrderRow, t: ShellT): string => [...r.payments.map((p) => methodText(p.method, t)), ...(sign(r.qr_waiting) > 0 ? [t('method.QR')] : []), ...(sign(r.debt) > 0 ? [t('method.CONGNO')] : [])].join(' + ');
 export const customerText = (r: OrderRow, t: ShellT): string => r.partner_name || r.partner_phone || t('walk_in');
 
-export const sumsOf = (rows: readonly OrderRow[]) => ({ orders: rows.length, total: sum(rows.map((r) => r.total)), paid: sum(rows.map(paidOf)), owed: sum(rows.map(owedOf)), items: sumQty(rows.map((r) => r.items)) });
+/** Phiếu kế toán lập không cộng: dòng cộng là tiền của quầy (OpenPOS orderSums). */
+export const sumsOf = (all: readonly OrderRow[]) => { const rows = all.filter((r) => !r.ledger); return { orders: rows.length, total: sum(rows.map((r) => r.total)), paid: sum(rows.map(paidOf)), owed: sum(rows.map(owedOf)), items: sumQty(rows.map((r) => r.items)), ledger: all.length - rows.length }; };
+/** Chữ đếm ở chân bảng và dòng tổng Excel. */
+export const countText = (rows: readonly OrderRow[], t: ShellT, key: 'o_count' | 'ol_sum'): string => { const s = sumsOf(rows), n = t(key, { n: s.orders }); return s.ledger ? t('ol_kt.count', { orders: n, n: s.ledger }) : n; };
 
 export const SHEET_WIDTHS = [6, 22, 22, 13, 22, 13, 13, 11, 8, 17, 16, 16] as const;
 /** Đúng các dòng đang lọc, thêm dòng tổng. */
@@ -27,7 +32,7 @@ export function orderSheet(rows: readonly OrderRow[], t: ShellT, f: Fmt): Cell[]
   return [
     ['stt', 'o_code', 'o_customer', 'o_phone', 'o_status', 'o_total', 'o_paid', 'o_unpaid', 'o_items', 'o_created', 'o_staff', 'source'].map((k) => t(k)),
     ...rows.map((r, i) => [n(String(i + 1)), codeText(r, t), customerText(r, t), r.partner_phone, paidBy(r, t), n(r.total), n(paidOf(r)), n(owedOf(r)), n(r.items), dateTime(r.created_at, f), r.created_by_name, r.source_name]),
-    ['', t('ol_sum', { n: rows.length }), '', '', '', n(s.total), n(s.paid), n(s.owed), n(s.items), '', '', ''],
+    ['', countText(rows, t, 'ol_sum'), '', '', '', n(s.total), n(s.paid), n(s.owed), n(s.items), '', '', ''],
   ];
 }
 /** don-hang-<từ>-<đến>-<ngày giờ>.xlsx; ngày bỏ trống thì bỏ khỏi tên. */

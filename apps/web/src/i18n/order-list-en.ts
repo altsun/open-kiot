@@ -5,5 +5,9 @@ import type { orderListVi } from './order-list-vi';
 
 export const orderListEn: Record<keyof typeof orderListVi, string> = {
   ol_source_all: 'All sources', ol_export: 'Export Excel', ol_export_none: 'No orders to export.', ol_export_failed: 'Could not export to Excel.', ol_sheet: 'Orders', ol_sum: 'Total of {n} orders', ol_no_match: 'No order matches the column filters.',
+  'ol_kt.source': 'Accounting', 'ol_kt.title': 'Accounting sale {no}', 'ol_kt.count': '{orders} · {n} accounting sale(s) (not summed)', 'ol_kt.not_summed': 'Sales entered by accounting are not summed: the counter did not take that money', 'ol_kt.gone': 'This document is gone. Accounting may have withdrawn its approval.',
+  'ol_kt.view_only': 'Entered by accounting — view only here, not part of shifts / drawer / counter reports. Return, edit or cancel it in the accounting software (BH10 / BH11).',
+  'ol_kt.unreachable': 'Could not read new accounting sales; counter orders are complete.', 'ol_kt.permission': 'The accounting key may not read sales documents, so accounting sales are missing.', 'ol_kt.missing': 'The Sales documents module is off in accounting, so there are no accounting sales.', 'ol_kt.bad_rows': 'Some accounting sales could not be read, so the list may be incomplete.',
+  'ol_kt.cut': 'Too many accounting sales; only the latest 2,000 are shown. Narrow the dates.', 'ol_kt.covered': 'Accounting sales are only available from {from}.',
   'ol_tax.done': 'Sent to tax · {no}', 'ol_tax.cqt': 'Resend to tax office · {no}', 'ol_tax.running': 'Sending invoice', 'ol_tax.retry': 'Resend invoice', 'ol_tax.skipped': 'No tax invoice needed', 'ol_tax.send': 'E-invoice', ol_tax_view: 'View invoice',
 };

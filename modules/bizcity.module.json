@@ -23,6 +23,8 @@
     "kiot.sale.confirm",
     "kiot.sale.search-items",
     "kiot.sale.items-now",
+    "kiot.accounting-sale.list",
+    "kiot.accounting-sale.get",
     "kiot.sale.list",
     "kiot.sale.get",
     "kiot.sale.cancel",
