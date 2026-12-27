@@ -83,6 +83,8 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R08 | negative | `apps/api/test/hoa-don.test.ts` | dòng có tiền không bỏ được; quà 0đ thì bỏ được và được nhớ; đơn không còn dòng phải khai thì không gửi |
 | R08 | negative | `apps/api/test/hoa-don-treo.test.ts` | phát hành treo: vòng nền vẫn xong, mỗi vòng chỉ treo một lời gọi, cửa hàng khác ra hoá đơn; lượt sau tra trước |
 | R09 | negative | `apps/api/test/hoa-don.test.ts` | quầy còn chạy hệ thống cũ thì Kiot không phát hành; bản chạy thật không dùng nhà cung cấp giả lập |
+| R08 | positive | `apps/web/e2e/hoa-don-sau-ban.e2e.ts` | Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì in bill ngay và chạy ngầm; người mua sai thì tự mở lại để sửa; chi tiết đơn ghi đã lên thuế |
+| R07 | positive | `apps/web/e2e/hoa-don-sau-ban.e2e.ts` | bỏ qua hộp thì mở lại bằng nút Hoá đơn VAT; Kế toán phát hành thì vẫn hỏi người mua nhưng màn kết quả không có nút; chưa bật thì không hỏi gì |
 
 ## Nguồn
 
