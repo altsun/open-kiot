@@ -4,10 +4,10 @@ id: retail.shift-cash
 title: Ca bán theo quầy và đếm két
 intent: Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phải có tính từ đơn trong ca, chênh lệch ghi vào biên bản; cửa hàng có thể bắt buộc mở ca trước khi bán.
 keywords: [ca-ban, shift, dem-ket, cash-count, pos]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 160078058a842311a6240eb6639d5beb026c5074
+commit: 449e96c317b9c11e5fee880a2ed02c31ef91ea81
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -15,6 +15,7 @@ implementation: partial
 verification: none
 acceptance: not-recorded
 sharing: repo
+contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc POS-CA); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
@@ -34,6 +35,21 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 | R03 | Chênh lệch bằng đếm được trừ phải có, âm là thiếu; biên bản lưu trong ca, gửi lại cùng khoá nhận đúng biên bản, ca đã chốt thì 409 SHIFT_CLOSED | `packages/retail-kernel/src/shift.ts#cashDifference` · `apps/api/src/actions/ca.ts#caCloseAction` |
 | R04 | Một quầy chỉ một ca mở, chặn bằng chỉ mục duy nhất ở CSDL; mở lần hai thì 409 SHIFT_ALREADY_OPEN | `db/migrations/0207_kiot_ca_ban.sql#kiot_ca_mot_ca_mo` · `apps/api/src/actions/ca.ts#caOpenAction` |
 | R05 | Cửa hàng bật bắt buộc mở ca thì quầy chưa mở ca không bán được (409 SHIFT_REQUIRED); mặc định tắt là ca theo ngày | `apps/api/src/actions/ca.ts#requireShift` · `apps/api/src/actions/ban-hang.ts#saleConfirmAction` |
+| R06 | Phần khách nợ của đơn trong ca không vào két và không vào hình thức thu nào; ca hiện riêng tổng ghi nợ và số đơn ghi nợ | `packages/retail-kernel/src/shift.ts#shiftNumbers` · `apps/api/src/actions/ca.ts#caCurrentAction` |
+
+## Lịch sử
+
+- 2026-12-27: 0.2.0, thêm R06 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81; không tính là bằng chứng native (UIU-05b). Ghim lại `449e96c31`.
+
+## Ghi công
+
+- gh:H-Joyy — làm ra R06 trong hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R06 | positive | `apps/api/test/ban-no.test.ts` | ca: phần nợ không vào két phải có, hiện riêng số tiền và số đơn ghi nợ |
 
 ## Nguồn
 

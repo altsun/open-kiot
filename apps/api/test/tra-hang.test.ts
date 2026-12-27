@@ -117,7 +117,7 @@ describe('POS-TR trả hàng tại quầy', () => {
   });
 
   it('dòng lẻ tiền: bán 3 chai giảm 1đ (323.999) trả 1 + 1 + 1 ⇒ 108.000 · 108.000 · 107.999, cộng lại đúng tiền dòng', async () => {
-    const s = await req('POST', '/api/v1/kiot/ban-hang', K.qlA, { quay: QUAY, lines: [{ line_key: '1', item_id: ITEM, qty: '3', discount_gross: '1' }], payments: [{ method: 'TM', amount: '323999' }] });
+    const s = await req('POST', '/api/v1/kiot/ban-hang', K.qlA, { quay: QUAY, lines: [{ line_key: '1', item_id: ITEM, qty: '3', discount_gross: '1', manual_reason: 'Bớt lẻ' }], payments: [{ method: 'TM', amount: '323999' }] });
     expect(s.statusCode, s.body).toBe(201);
     const no = s.json().data.sale_no;
     const got: string[] = [];
