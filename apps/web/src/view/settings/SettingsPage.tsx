@@ -15,6 +15,7 @@ import { ReturnRuleSection } from '../return-approval/ReturnRuleSection';
 import { ActivitySection } from './ActivitySection';
 import { BookCloseSection } from './BookCloseSection';
 import { CounterUsersSection } from './CounterUsersSection';
+import { DecimalQtySection } from './DecimalQtySection';
 import { DocCodeSection } from './DocCodeSection';
 import { EinvoiceSection } from './EinvoiceSection';
 import { GiftTaxSection } from './GiftTaxSection';
@@ -34,6 +35,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['nhom-hang', 'sg_title', ShownGroupsSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
+  ['ban-so-le', 'dq_title', DecimalQtySection],
   ['nguoi-quay', 'nq_title', CounterUsersSection],
   ['nhan-tra', 'rr_title', ReturnRuleSection],
   ['hang-duoi-24', 'u24_title', Under24Section],

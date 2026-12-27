@@ -114,3 +114,4 @@ export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode
 // [2026-12-28 02:05 AM Johnny Chu - Chu Hoàng Anh] L3-DANH-MUC-BAN — duyệt hàng theo nhóm ở màn bán
 export { backDays, BEST_SELLING_DAYS, bestSellingPeriod, BROWSE_MAX, browseTree, IDLE_CANDIDATES, IDLE_DAYS, IDLE_LOOKBACK_DAYS, idleItems, idlePeriod } from './browse.js';
 export type { BrowseNode, IdleItem, StockedItem } from './browse.js';
+export { QTY_DECIMALS, floorQty, isWholeQty, qtyDecimalsOf, qtyFits, qtyForUnit } from './so-le.js'; // L1-SO-LE
