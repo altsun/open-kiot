@@ -4,7 +4,7 @@
 //   kho gắn một chi nhánh ⇒ chi nhánh đó; nhiều chi nhánh dùng chung ⇒ phải chọn; không quầy nào (kho tổng) ⇒ null, chỉ người không bị giới hạn chi nhánh dùng được.
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import { capabilitiesOf, fromScaled, pendingQty, SCALE, toScaled, transferLabel, type QtyLine, type TransferStatus } from '@open-kiot/retail-kernel';
+import { capabilitiesOf, fromScaled, backToSender, pendingQty, SCALE, toScaled, transferLabel, type QtyLine, type SettleCause, type TransferStatus } from '@open-kiot/retail-kernel';
 import { cutoverAt } from '../ban-hang/cai-dat.js';
 import type { Tx } from '../ban-hang/nap.js';
 
@@ -45,37 +45,49 @@ export async function khoLedger(tx: Tx, t: string, dau: readonly Dau[]): Promise
 }
 
 export interface Dong { line_key: string; item_id: string; sku: string; name: string; unit: string; qty_base: string; note: string }
-export interface LanNhan { n: number; line_key: string; qty_base: string; note: string; received_by: string; received_at: Date; cancelled_at: Date | null }
+export interface LanNhan { n: number; line_key: string; qty_base: string; note: string; received_by: string; received_at: Date; cancelled_at: Date | null; /** rỗng = lần nhận; có = dòng biên bản chênh lệch */ cause: SettleCause | '' }
+export interface PhieuTra { transfer_ref: string; transfer_no: string; status: TransferStatus; lines: QtyLine[] }
 export interface Phieu {
   id: string; transfer_ref: string; transfer_no: string; version: number; doc_date: string; from_branch: string | null; from_kho: string; to_branch: string | null; to_kho: string;
-  status: TransferStatus; note: string; close_reason: string; created_by: string; edited_by: string; shipped_by: string | null; lines: Dong[]; receipts: LanNhan[];
+  status: TransferStatus; note: string; close_reason: string; created_by: string; edited_by: string; shipped_by: string | null; return_of: string | null; lines: Dong[]; receipts: LanNhan[]; returns: PhieuTra[];
 }
 export const dauGui = (p: Phieu): Dau => ({ branch: p.from_branch, kho: p.from_kho });
 export const dauNhan = (p: Phieu): Dau => ({ branch: p.to_branch, kho: p.to_kho });
 export const cungChiNhanh = (a: Dau, b: Dau) => a.branch !== null && a.branch === b.branch;
 
 export async function loadPhieu(tx: Tx, t: string, ref: string, lock = false): Promise<Phieu> {
-  const h = (await sql<Omit<Phieu, 'lines' | 'receipts'>>`SELECT id::text, transfer_ref, transfer_no, version, to_char(doc_date, 'YYYY-MM-DD') AS doc_date, from_branch, from_kho, to_branch, to_kho,
-      status, note, close_reason, created_by, edited_by, shipped_by FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND transfer_ref = ${ref} ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx)).rows[0];
+  const h = (await sql<Omit<Phieu, 'lines' | 'receipts' | 'returns'>>`SELECT id::text, transfer_ref, transfer_no, version, to_char(doc_date, 'YYYY-MM-DD') AS doc_date, from_branch, from_kho, to_branch, to_kho,
+      status, note, close_reason, created_by, edited_by, shipped_by, return_of FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND transfer_ref = ${ref} ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx)).rows[0];
   if (!h) throw Errors.notFound(`phiếu chuyển kho ${ref}`);
   const lines = await sql<Dong>`SELECT line_key, item_id, sku, name, unit, qty_base::text, note FROM kiot_chuyen_kho_dong WHERE tenant_id = ${t}::bigint AND transfer_id = ${h.id}::bigint ORDER BY pos`.execute(tx);
-  const nhan = await sql<LanNhan>`SELECT n, line_key, qty_base::text, note, received_by, received_at, cancelled_at FROM kiot_chuyen_kho_nhan
+  const nhan = await sql<LanNhan>`SELECT n, line_key, qty_base::text, note, received_by, received_at, cancelled_at, cause FROM kiot_chuyen_kho_nhan
     WHERE tenant_id = ${t}::bigint AND transfer_id = ${h.id}::bigint ORDER BY n, line_key`.execute(tx);
-  return { ...h, lines: lines.rows.map((l) => ({ ...l, qty_base: qty(l.qty_base) })), receipts: nhan.rows.map((r) => ({ ...r, qty_base: qty(r.qty_base) })) };
+  // phiếu trả còn hiệu lực hay không đều nạp; khoá theo phiếu gốc để không ai duyệt xuất phiếu trả giữa lúc bỏ nhận phiếu gốc
+  const tra = await sql<Omit<PhieuTra, 'lines'> & { id: string }>`SELECT id::text, transfer_ref, transfer_no, status FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND return_of = ${ref} ORDER BY id ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx);
+  const traDong = tra.rows.length ? (await sql<{ id: string; k: string; q: string }>`SELECT transfer_id::text AS id, line_key AS k, qty_base::text AS q FROM kiot_chuyen_kho_dong WHERE tenant_id = ${t}::bigint AND transfer_id = ANY(${tra.rows.map((r) => r.id)}::bigint[]) ORDER BY pos`.execute(tx)).rows : [];
+  return { ...h, returns: tra.rows.map(({ id, ...r }) => ({ ...r, lines: traDong.filter((d) => d.id === id).map((d) => ({ lineKey: d.k, qty: qty(d.q) })) })), lines: lines.rows.map((l) => ({ ...l, qty_base: qty(l.qty_base) })), receipts: nhan.rows.map((r) => ({ ...r, qty_base: qty(r.qty_base) })) };
 }
 export const dongQty = (p: Phieu): QtyLine[] => p.lines.map((l) => ({ lineKey: l.line_key, qty: l.qty_base }));
-export const daNhan = (p: Phieu): QtyLine[] => p.receipts.filter((r) => !r.cancelled_at).map((r) => ({ lineKey: r.line_key, qty: r.qty_base }));
+const dongLan = (rs: readonly LanNhan[]): QtyLine[] => rs.filter((r) => !r.cancelled_at).map((r) => ({ lineKey: r.line_key, qty: r.qty_base }));
+/** Đã xử lý = đã nhận + đã lập biên bản: phần không còn chờ. */
+export const daNhan = (p: Phieu): QtyLine[] => dongLan(p.receipts);
+export const thucNhan = (p: Phieu): QtyLine[] => dongLan(p.receipts.filter((r) => !r.cause));
+export const veKhoGui = (p: Phieu): QtyLine[] => dongLan(p.receipts.filter((r) => r.cause && backToSender(r.cause)));
+export const conTra = (r: PhieuTra) => r.status !== 'cancelled' && r.status !== 'rejected';
+const cua = (ds: readonly QtyLine[], k: string) => sumQty(ds.filter((r) => r.lineKey === k).map((r) => r.qty));
 
 /** Hình trả ra: từng dòng có số đã nhận, số còn chờ; các lần nhận gộp theo n. */
 export function viewPhieu(p: Phieu, side: 'in' | 'out') {
   const pending = pendingQty(dongQty(p), daNhan(p)), closed = p.status === 'rejected' || p.status === 'cancelled' || p.status === 'draft';
-  const lines = p.lines.map((l) => ({ ...l, received: sumQty(daNhan(p).filter((r) => r.lineKey === l.line_key).map((r) => r.qty)), pending: closed ? '0' : pending.get(l.line_key)! }));
+  const nhan = thucNhan(p), bb = dongLan(p.receipts.filter((r) => r.cause)), tra = p.returns.filter(conTra).flatMap((r) => r.lines);
+  const lines = p.lines.map((l) => ({ ...l, received: cua(nhan, l.line_key), settled: cua(bb, l.line_key), returned: cua(tra, l.line_key), pending: closed ? '0' : pending.get(l.line_key)! }));
   const ns = [...new Set(p.receipts.map((r) => r.n))];
-  const { id: _i, receipts: _r, lines: _l, ...head } = p;
+  const { id: _i, receipts: _r, lines: _l, returns, ...head } = p;
   return {
     ...head, direction: side, status_label: transferLabel(p.status, side).label, tone: transferLabel(p.status, side).tone, lines,
     total_qty: sumQty(p.lines.map((l) => l.qty_base)), total_received: sumQty(lines.map((l) => l.received)), total_pending: sumQty(lines.map((l) => l.pending)),
-    receipts: ns.map((n) => { const rs = p.receipts.filter((r) => r.n === n), a = rs[0]!; return { n, note: a.note, received_by: a.received_by, received_at: a.received_at.toISOString(),
-      cancelled: !!a.cancelled_at, lines: rs.map((r) => ({ line_key: r.line_key, qty: r.qty_base })) }; }),
+    returns: returns.map((r) => ({ transfer_ref: r.transfer_ref, transfer_no: r.transfer_no, status: r.status, total_qty: sumQty(r.lines.map((l) => l.qty)) })),
+    receipts: ns.map((n) => { const rs = p.receipts.filter((r) => r.n === n), a = rs[0]!; return { n, kind: a.cause ? 'settlement' as const : 'receipt' as const, note: a.note, received_by: a.received_by, received_at: a.received_at.toISOString(),
+      cancelled: !!a.cancelled_at, lines: rs.map((r) => ({ line_key: r.line_key, qty: r.qty_base, cause: r.cause })) }; }),
   };
 }

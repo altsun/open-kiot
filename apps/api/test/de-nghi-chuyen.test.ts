@@ -116,6 +116,7 @@ describe('L4-DE-NGHI đề nghị điều chuyển', () => {
     expect((await ds('ql', `chi_nhanh=CN1&to=${day(-1)}`)).items[0].editable).toBe(true);
     expect(new Set((await ds('tn1', 'status=converted')).items.map((x: O) => x.status))).toEqual(new Set(['converted']));
     expect((await ds('tn1', `q=${all.items[0].request_no}`)).items.length).toBe(1); expect((await ds('tn2', 'to_branch=CN3')).items).toEqual([]);
+    expect((await ds('tn2', 'from_branch=CN1')).total).toBe((await ds('tn2')).total); expect((await ds('tn2', 'from_branch=CN2')).items).toEqual([]);
     const cho = (x: O) => x.status === 'pending' && x.to_branch === 'CN2';
     expect((await ds('ql2')).items.filter(cho).map((x: O) => [x.can_decide, x.editable])).toEqual([[true, false]]); expect((await ds('tn2')).items.some((x: O) => x.can_decide)).toBe(false);
     expect((await ds('ql1')).items.some((x: O) => x.can_decide)).toBe(false); expect((await k.goi('tn3', 'GET', `${P}?chi_nhanh=CN1`)).statusCode).toBe(403);
