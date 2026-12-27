@@ -11,6 +11,7 @@ import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign } from '../../model/sale/money';
 import { isWaiting } from '../../model/sale/qr';
 import { balanceOf } from '../../model/sale/split';
+import { PrintNotice } from '../print/PrintNotice';
 import { QrSheet } from '../orders/QrSheet';
 import { AfterSale } from './AfterSale';
 import type { KeyedCall } from '../../model/http';
@@ -34,6 +35,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
     <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} call={call} onSignedOut={onSignedOut} t={t} f={f}>
       {(quay) => (
         <>
+          <PrintNotice t={t} />
           <Body call={call} s={s} t={t} f={f} />
           {s.shiftOpen ? <ShiftSheet key={quay} call={call} quay={quay} who={s.who} counter={s.counterName ?? quay} onChange={s.refreshShift} onClose={s.closeShift} t={t} f={f} /> : null}
         </>
