@@ -1,0 +1,15 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "P5-HDDT-CT",
+  "id": "retail.e-invoice",
+  "tool": "silk.evolve",
+  "base_sha": "658369674cd81b6c2c1dd2646d7f9145c7473ad7",
+  "before_version": "0.6.0",
+  "after_version": "0.7.0",
+  "rules_added": [
+    "R22",
+    "R23"
+  ],
+  "origin": "native",
+  "digest": "sha256:eb43a6ca2f442ae650e2dc8909c934ad629af7eebe1b7f78b1d29794524400df"
+}
