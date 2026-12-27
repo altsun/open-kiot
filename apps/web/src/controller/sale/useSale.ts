@@ -13,6 +13,7 @@ import { activeTab, addItem, cartScope, choosePay, isLocked, tabById, tabOfLine,
 import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { commandOf } from '../../model/sale/shortcut';
 import type { PayChoice } from '../../model/sale/split';
+import { errorCode } from '../../model/sale/attempt';
 import { addBlock, type AddBlock } from '../../model/sale/stock-guard';
 import { useCart } from './useCart';
 import { useCheckout } from './useCheckout';
@@ -37,6 +38,8 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const counter = useCounter(api, known);
   const { who, quay } = counter;
   const [shift, setShift] = useState<Shift | undefined>(undefined);
+  const [shiftOpen, setShiftOpen] = useState(false);
+  const [shiftTurn, setShiftTurn] = useState(0);
   const [dialogOf, setDialogOf] = useState<{ tabId: string; choice: PayChoice } | null>(null);
   const [payNext, setPayNext] = useState<{ tabId: string; choice: PayChoice } | null>(null);
   const [payMissing, setPayMissing] = useState(0);
@@ -54,10 +57,10 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => {
     if (!quay) return;
     let off = false;
-    setShift(undefined);
     api.shift(quay).then((v) => { if (!off) setShift(v); }, () => undefined);
     return () => { off = true; };
-  }, [api, quay]);
+  }, [api, quay, shiftTurn]);
+  useEffect(() => { setShift(undefined); }, [quay]);
 
   const scope = who && quay ? cartScope({ ...who, quay }) : null;
   const cart = useCart(scope);
@@ -84,7 +87,9 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     return () => { off = true; };
   }, [nextFor, cart.phase, orders, current, apply, targetNow]);
   const canManual = Boolean(rule?.manual_promo_all || who?.permissions?.includes('kiot:chiet-khau-sua'));
-  const { clearFailure } = checkout;
+  const { clearFailure, failure } = checkout;
+  // Cửa hàng bắt buộc mở ca mà quầy chưa mở ⇒ bật luôn hộp Mở ca; đơn vẫn giữ trong giỏ
+  useEffect(() => { if (failure && errorCode(failure.error) === 'SHIFT_REQUIRED') setShiftOpen(true); }, [failure]);
   const onPick = useCallback((list: FoundItem[], to: Target) => {
     for (const it of list) {
       const s = current();
@@ -139,7 +144,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     const c = commandOf(e);
     if (!c || cart.phase !== 'ready') return;
     e.preventDefault();
-    if (checkout.receipt || manual) return;
+    if (checkout.receipt || manual || shiftOpen) return;
     if (c.do === 'pay') payWith(c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
@@ -150,11 +155,14 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     addEventListener('keydown', on);
     return () => removeEventListener('keydown', on);
   }, []);
-  useEffect(() => { if (cart.phase === 'ready' && !dialog && !manual && !checkout.receipt) focusSearch(); }, [cart.phase, tab.id, tab.customer, dialog, manual, checkout.receipt, focusSearch]);
+  useEffect(() => { if (cart.phase === 'ready' && !dialog && !manual && !shiftOpen && !checkout.receipt) focusSearch(); }, [cart.phase, tab.id, tab.customer, dialog, manual, shiftOpen, checkout.receipt, focusSearch]);
 
   return {
     ...counter, orders, shift, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
-    customer, canManual, manual,
+    customer, canManual, manual, shiftOpen,
+    openShift: () => setShiftOpen(true),
+    closeShift: useCallback(() => setShiftOpen(false), []),
+    refreshShift: useCallback(() => setShiftTurn((n) => n + 1), []),
     sellOnCredit: rule?.sell_on_credit === true,
     /** Số vừa gõ chỉ vào giỏ sau khi có lý do; bỏ giảm thì không cần. */
     discount: (key: string, d: ManualDiscount | null) => { if (d) setManual({ kind: 'discount', key, d }); else apply((c, e) => setDiscount(c, key, null, undefined, e)); },

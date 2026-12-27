@@ -10,14 +10,14 @@ import { showMoney, showQty, sign, sum, sumQty } from '../sale/money';
 
 export interface BillRow { label: string; value: string; strong?: boolean }
 export interface BillItem { name: string; sku: string; unit: string; qty: string; price: string; discount: string; total: string }
-export interface BillModel { store: string; title: string; meta: BillRow[]; items: BillItem[]; summary: BillRow[]; payment: BillRow[]; footer: string[][] }
+export interface BillModel { store: string; title: string; meta: BillRow[]; items: BillItem[]; summary: BillRow[]; payment: BillRow[]; footer: string[][]; /** Phiếu chốt ca: khối dòng thêm sau tiền và chỗ ký. */ extra?: BillRow[]; sign?: string[] }
 /** Đơn vừa chốt chưa đọc lại được thì thiếu giờ lập và khách; phần còn lại vẫn đủ để in. */
 export type BillSource = Receipt & Partial<Pick<OrderDetail, 'created_at' | 'partner_phone'>>;
 export interface BillContext { store: string; counter?: string; cashier?: string }
 
 const VI = { locale: 'vi' };
 const vnd = (v: string) => showMoney(v, VI);
-const METHOD: Record<string, string> = { TM: 'Tiền mặt', CK: 'Chuyển khoản', QR: 'Chuyển khoản QR', POS: 'Quẹt thẻ', VOUCHER: 'Voucher' };
+export const METHOD_VI: Record<string, string> = { TM: 'Tiền mặt', CK: 'Chuyển khoản', QR: 'Chuyển khoản QR', POS: 'Quẹt thẻ', VOUCHER: 'Voucher' };
 
 /** Che số điện thoại khách: chỉ hiện 4 số cuối. */
 export const maskPhone = (phone: string): string => {
@@ -39,7 +39,7 @@ function paymentRows(o: BillSource): BillRow[] {
   const offset = sign(o.offset) > 0 ? [{ label: 'Đối trừ hàng trả', value: vnd(o.offset) }] : [];
   const waiting = o.sale_status === 'awaiting_payment' && o.qr ? [{ label: 'Chờ chuyển khoản QR', value: vnd(o.qr.amount) }] : [];
   if (o.payments.length === 0 && offset.length === 0 && waiting.length === 0) return [{ label: 'Chưa thanh toán', value: vnd(o.totals.total) }];
-  const rows = [...offset, ...o.payments.map((p) => ({ label: METHOD[p.method] ?? p.method, value: vnd(p.amount) }))];
+  const rows = [...offset, ...o.payments.map((p) => ({ label: METHOD_VI[p.method] ?? p.method, value: vnd(p.amount) }))];
   if (cash || o.payments.length > 1) rows.push({ label: 'Khách thanh toán', value: vnd(sum(o.payments.map((p) => p.tendered ?? p.amount))) });
   rows.push(...waiting);
   if (owed) rows.push({ label: 'Còn nợ', value: vnd(o.debt) });

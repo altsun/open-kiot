@@ -1,21 +1,10 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 12:43 PM Johnny Chu - Chu Hoàng Anh] L1-QR — E2E màn Đơn hàng với đủ loại đơn (thu đủ, ghi nợ, chờ QR, đã huỷ): cột đã thu và nợ, lọc trạng thái, lọc cột, dòng cộng, để trống ngày, làm mới, chi tiết, bán tiếp. Đơn lập qua API thật.
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
-import { HANG, KHACH, MAT_KHAU, dialog, open } from './mau';
+import { HANG, KHACH, client, dialog, itemId, open } from './mau';
 
-let n = 0;
-async function client(request: APIRequestContext) {
-  const login = await request.post('/api/v1/auth/login', { data: { email: 'quan-ly@vi-du.test', password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
-  const token = (await login.json()).data.accessToken as string;
-  return async (path: string, data: object) => {
-    const r = await request.post(path, { data, headers: { authorization: `Bearer ${token}`, 'idempotency-key': `e2e-ds-${++n}` } });
-    if (!r.ok()) throw new Error(`${path}: ${r.status()} ${await r.text()}`);
-    return (await r.json()).data as Record<string, string>;
-  };
-}
-const itemId = async (sku: string) => String((await query('SELECT id FROM cc_items WHERE code = $1', [sku]))[0]!.id);
 const line = (p: Page, no: string) => p.locator('.ks-orders tbody tr').filter({ hasText: no });
 const cell = (p: Page, no: string, header: string) => line(p, no).locator(`td[data-l="${header}"]`);
 

@@ -10,22 +10,23 @@ import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import type { CounterState } from '../../controller/sale/useCounter';
 import type { KeyedCall } from '../../model/http';
-import { ORDERS_HASH, SALE_HASH } from '../../model/route';
+import { ORDERS_HASH, SALE_HASH, SHIFT_HASH } from '../../model/route';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import './sale.css';
 
 export interface CounterPageProps { call: KeyedCall; onSignedOut?: () => void }
-interface Props extends CounterPageProps { c: CounterState; here: 'sale' | 'orders'; lockCounter?: boolean; t: ShellT; f: Fmt; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
+type Screen = 'sale' | 'orders' | 'shift';
+interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
 export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, children }: Props) {
-  const link = (key: 'sale' | 'orders', href: string, label: string) => <a href={href} aria-current={here === key ? 'page' : undefined}>{label}</a>;
+  const link = (key: Screen, href: string, label: string) => <a href={href} aria-current={here === key ? 'page' : undefined}>{label}</a>;
   return (
     <div className="ks">
       <style>{TOKENS_CSS}{UI_KIT_CSS}</style>
       <header className="ks-top">
         <b>Open-Kiot</b>
-        <nav aria-label={t('screens')}>{link('sale', SALE_HASH, t('title'))}{link('orders', ORDERS_HASH, t('orders'))}</nav>
+        <nav aria-label={t('screens')}>{link('sale', SALE_HASH, t('title'))}{link('orders', ORDERS_HASH, t('orders'))}{link('shift', SHIFT_HASH, t('shift_screen'))}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
             <select value={c.quay ?? ''} disabled={lockCounter} onChange={(e) => c.chooseCounter(e.target.value)}>
