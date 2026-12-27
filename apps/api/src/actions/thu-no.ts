@@ -15,6 +15,7 @@ import { debtOrders, type DebtOrderRow } from '../ban-hang/cong-no.js';
 import { money } from '../ban-hang/doc.js';
 import { findCustomers } from '../ban-hang/khach.js';
 import { assertCounterStaff, loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
+import { assertBookOpen } from '../khoa-so/chan.js';
 import { CODE } from './khach.js';
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
@@ -63,6 +64,7 @@ export const debtCollectAction = defineAction({
       if (e instanceof SaleRuleError) throw Errors.validation(e.message, { code: e.code });
       throw e;
     }
+    await assertBookOpen(tx, t, { sales: plan.flatMap((p) => p.allocations.map((a) => byRef.get(a.ref)!.id)) }); // P5-KSO
     const date = today(), cutover = (await cutoverAt(tx as never, t, quay.id)).state, receipts = [];
     for (const [n, p] of plan.entries()) {
       const key = ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10))), docRef = debtReceiptDocRef(key), collectionId = `kiot:${key}:1`, { reference } = i.payments[n]!;

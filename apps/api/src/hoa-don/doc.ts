@@ -10,6 +10,7 @@ import { EINVOICE_ISSUER_KEY } from '../ban-hang/cai-dat.js';
 import { hasZ } from '../ban-hang/bill-z.js';
 import { money, saleBranch } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { booksOf } from '../khoa-so/actions.js';
 import { STATES } from './actions.js';
 import { issuerOf } from './xem-truoc.js';
 
@@ -57,7 +58,7 @@ export const einvoiceListAction = defineAction({
   id: 'kiot.einvoice.list', title: 'Danh sách gửi hoá đơn điện tử',
   permission: 'kiot:hoa-don-xem', effect: 'read', idempotency: 'natural',
   input: z.object({ from: DAY, to: DAY, group: z.enum(GROUPS).optional(), q: z.string().trim().max(100).default('') }),
-  output: z.object({ issuer: z.enum(['none', 'kiot', 'accounting']), counts: z.object({ sent: z.number(), pending: z.number(), failed: z.number(), skipped: z.number() }),
+  output: z.object({ issuer: z.enum(['none', 'kiot', 'accounting']), /** Chi nhánh đang khoá sổ. */ books: z.array(z.object({ branch: z.string(), label: z.string() })), counts: z.object({ sent: z.number(), pending: z.number(), failed: z.number(), skipped: z.number() }),
     items: z.array(z.object({ kind: z.enum(['sale', 'adjustment']), /** Phiếu trả của hoá đơn điều chỉnh. */ return_no: z.string(), sale_id: z.string(), sale_no: z.string(), created_at: z.string(), total: z.string(), quay: z.string(), partner_name: z.string(), partner_phone: z.string(), buyer_name: z.string(), buyer_tax_code: z.string(),
       state: z.enum(LIST_STATES), group: z.enum(GROUPS), invoice_no: z.string(), invoice_date: z.string().nullable(), code: z.string(), message: z.string(), has_z: z.boolean(), all_z: z.boolean(), /** Có hàng bán dưới 24 tháng; null = hoá đơn điều chỉnh. */ under24: z.boolean().nullable() })) }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/hoa-don' }, mcp: true, ai: 'read' },
@@ -67,7 +68,7 @@ export const einvoiceListAction = defineAction({
     const counts = { sent: 0, pending: 0, failed: 0, skipped: 0 };
     for (const c of (await sql<{ g: keyof typeof counts; n: number }>`SELECT ${GROUP} AS g, count(*)::int AS n FROM (${base}) x GROUP BY 1`.execute(tx)).rows) counts[c.g] = c.n;
     const rows = (await sql<Row>`SELECT x.*, ${GROUP} AS "group" FROM (${base}) x WHERE (${i.group ?? null}::text IS NULL OR ${GROUP} = ${i.group ?? null}) ORDER BY x.created_at DESC, x.kind, x.id DESC LIMIT 2000`.execute(tx)).rows;
-    return { issuer: await issuerOf(tx, ctx.tenant.id), counts, items: rows.map((r) => ({ kind: r.kind, return_no: r.return_no, sale_id: r.sale_id, sale_no: r.sale_no, created_at: r.created_at.toISOString(), total: money(r.total), quay: r.quay, partner_name: r.partner_name, partner_phone: r.partner_phone,
+    return { issuer: await issuerOf(tx, ctx.tenant.id), books: (await booksOf(ctx)).filter((b) => b.at).map(({ branch, label }) => ({ branch, label })), counts, items: rows.map((r) => ({ kind: r.kind, return_no: r.return_no, sale_id: r.sale_id, sale_no: r.sale_no, created_at: r.created_at.toISOString(), total: money(r.total), quay: r.quay, partner_name: r.partner_name, partner_phone: r.partner_phone,
       buyer_name: r.buyer.name ?? '', buyer_tax_code: r.buyer.tax_code ?? '', state: r.state, group: r.group, invoice_no: r.invoice_no, invoice_date: r.invoice_date, code: r.code, message: r.message, has_z: r.has_z, all_z: r.all_z, under24: r.under24 })) };
   },
 });

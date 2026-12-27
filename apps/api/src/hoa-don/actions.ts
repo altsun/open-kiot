@@ -9,6 +9,7 @@ import { invoiceBuyerName, taxDigits } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { saleBranch } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { assertBookOpen, bookClosed } from '../khoa-so/chan.js';
 import { mayPost } from '../ke-toan/duoc-ghi.js';
 import { lastMail, requeue, saveDraft, writeLog } from './ghi.js';
 import { defaultProvider } from './nha-cung-cap.js';
@@ -25,7 +26,7 @@ const line = z.object({ line_key: z.string(), sku: z.string(), name: z.string(),
 export const einvoiceOut = z.object({
   sale_id: z.string(), sale_no: z.string(), z_code: z.string(), issuer: z.enum(['none', 'kiot', 'accounting']), state: z.enum(STATES),
   /** Nhà cung cấp giả lập: số hoá đơn không có giá trị thật. */
-  simulated: z.boolean(), can_issue: z.boolean(), can_retry: z.boolean(),
+  simulated: z.boolean(), /** Câu báo khi đơn đã khoá sổ; trống = còn mở. */ book_closed: z.string(), can_issue: z.boolean(), can_retry: z.boolean(),
   /** Tra theo mã giao dịch; gắn số đã lập bên nhà cung cấp; tự ghi số hoặc ngày (cần quyền riêng). */
   can_lookup: z.boolean(), can_attach: z.boolean(), can_amend: z.boolean(), all_z: z.boolean(),
   buyer: buyerOut, buyer_problem: z.object({ field: z.enum(['taxCode', 'name', 'address', 'email']), message: z.string() }).nullable(), lines: z.array(line), totals: z.object({ net: z.string(), tax: z.string(), gross: z.string() }),
@@ -38,10 +39,11 @@ const LIVE = ['done', 'issue_error', 'cqt_error'];
 export const ended = (s: string) => s !== 'awaiting_payment' && s !== 'voided';
 export const show = async (ctx: ActionContext, r: Review) => {
   const { sale, row, lines, buyer } = r, issuer = await issuerOf(ctx.data.tx as unknown as Tx, ctx.tenant.id), sent = lines.filter((l) => l.send);
+  const tx = ctx.data.tx as unknown as Tx, id = (await saleRow(tx, ctx.tenant.id, sale.sale_id))!.id, closed = await bookClosed(tx, ctx.tenant.id, { sales: [id] }), open = closed === null; // P5-KSO
   const frozen = isFrozen(row); // đã gửi thì xem đúng bản đã gửi
   return { sale_id: sale.sale_id, sale_no: sale.sale_no, z_code: sale.z_code, issuer, state: row?.state ?? ('none' as const), simulated: (row?.provider || defaultProvider(ctx.tenant.id)?.name) === 'gia_lap',
-    can_issue: issuer !== 'none' && ended(sale.sale_status) && (!row || (OPEN.includes(row.state) && !row.uncertain)), can_retry: row?.state === 'issue_error' || row?.state === 'cqt_error',
-    can_lookup: issuer === 'kiot' && row?.state === 'issue_error', can_attach: issuer === 'kiot' && ended(sale.sale_status) && !allZ(lines) && (!row || row.state === 'issue_error'), can_amend: issuer === 'kiot' && ctx.can('kiot:hoa-don-sua') && LIVE.includes(row?.state ?? ''), all_z: allZ(lines),
+    book_closed: closed ?? '', can_issue: open && issuer !== 'none' && ended(sale.sale_status) && (!row || (OPEN.includes(row.state) && !row.uncertain)), can_retry: open && (row?.state === 'issue_error' || row?.state === 'cqt_error'),
+    can_lookup: open && issuer === 'kiot' && row?.state === 'issue_error', can_attach: open && issuer === 'kiot' && ended(sale.sale_status) && !allZ(lines) && (!row || row.state === 'issue_error'), can_amend: open && issuer === 'kiot' && ctx.can('kiot:hoa-don-sua') && LIVE.includes(row?.state ?? ''), all_z: allZ(lines),
     buyer, buyer_problem: problemOf(buyer), lines, totals: frozen ? { net: row!.net, tax: row!.tax, gross: row!.gross } : totalsOf(sent),
     invoice_no: row?.invoice_no ?? '', invoice_date: row?.invoice_date ?? null, code: row?.code ?? '', message: row?.message ?? '', mail: row ? await lastMail(ctx.data.tx as unknown as Tx, row.id) : null };
 };
@@ -55,6 +57,7 @@ export const einvoiceGetAction = defineAction({
   handler: async (ctx, i) => show(ctx, await review(ctx.data.tx as unknown as Tx, ctx.tenant.id, i.sale_id, ctx.actor.id)),
 });
 
+const saleRow = async (tx: Tx, t: string, ref: string) => (await sql<{ id: string }>`SELECT id::text FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${ref}`.execute(tx)).rows[0];
 /** Khoá đơn bán: hai người cùng bấm thì người sau thấy bản người trước vừa lập. */
 export const lockSale = async (tx: Tx, t: string, ref: string) => (await sql<{ id: string; quay_id: string }>`SELECT id::text, quay_id::text FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${ref} FOR UPDATE`.execute(tx)).rows[0];
 
@@ -70,6 +73,7 @@ export const einvoiceIssueAction = defineAction({
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, s = await lockSale(tx, t, i.sale_id);
     const r = await review(tx, t, i.sale_id, ctx.actor.id, i.skip), { sale, row } = r;
     const no = (code: string, m: string) => Errors.conflict(m, { code });
+    await assertBookOpen(tx, t, { sales: [s!.id] });
     if (!ended(sale.sale_status)) throw no('SALE_NOT_COMPLETED', `Đơn ${sale.sale_no} ${sale.sale_status === 'voided' ? 'đã huỷ' : 'đang chờ tiền'}: chưa xuất hoá đơn được`);
     const issuer = await issuerOf(tx, t);
     if (issuer === 'none') throw no('EINVOICE_OFF', 'Cửa hàng chưa bật hoá đơn điện tử');
@@ -101,7 +105,7 @@ export const einvoiceRetryAction = defineAction({
   evidence: { objectType: SALE_DOC_TYPE, objectId: (i) => i.sale_id },
   async handler(ctx, i) {
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id;
-    await lockSale(tx, t, i.sale_id);
+    await assertBookOpen(tx, t, { sales: [(await lockSale(tx, t, i.sale_id))?.id ?? '0'] });
     const { row } = await review(tx, t, i.sale_id, ctx.actor.id);
     if (row?.state !== 'issue_error' && row?.state !== 'cqt_error') throw Errors.conflict('Hoá đơn không ở trạng thái lỗi', { code: 'NOTHING_TO_RETRY', state: row?.state ?? 'none' });
     await requeue(tx, row.id, row.state === 'issue_error' ? 'queued' : 'issued');

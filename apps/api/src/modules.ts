@@ -91,6 +91,7 @@ import { einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction } from './ho
 import { einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction } from './hoa-don/doc.js';
 import { einvoiceEmailAction, einvoicePdfAction } from './hoa-don/giay.js'; // P5-HDDT-GK
 import { taxpayerLookupAction } from './hoa-don/tra-mst.js';
+import { bookCloseListAction, bookCloseSetAction } from './khoa-so/actions.js'; // P5-KSO
 import { under24ListAction, under24SetAction } from './hoa-don/duoi-24.js'; // P5-HDDT-24
 import { einvoiceAmendAction, einvoiceAttachAction, einvoiceLookupAction } from './hoa-don/sua-so.js';
 
@@ -136,7 +137,7 @@ export const KiotModule = {
       baoCaoDongAction, baoCaoPhieuAction, baoCaoThuAction, baoCaoDanhMucAction, baoCaoNgayAction, soCskhAction, chinhSachAction, tongQuanAction, // báo cáo bán hàng
       daoTaoListAction, daoTaoSaveAction, // đào tạo nhân viên
       tonLoAction, sapHetHanAction, // lô và hạn dùng
-      einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, under24ListAction, under24SetAction, // bản PDF, email, tra mã số thuế
+      einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, under24ListAction, under24SetAction, bookCloseListAction, bookCloseSetAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
       tonCungVungAction, // tồn chi nhánh cùng vùng
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị

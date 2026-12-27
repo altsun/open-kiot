@@ -9,6 +9,7 @@ import { invoiceBuyerName } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { saleBranch } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { assertBookOpen } from '../khoa-so/chan.js';
 import { einvoiceOut, ended, lockSale, SALE, show } from './actions.js';
 import { amend, numberHolder, queueSearch, saveDraft, writeLog } from './ghi.js';
 import { defaultProvider } from './nha-cung-cap.js';
@@ -20,6 +21,7 @@ const common = { output: einvoiceOut, effect: 'write', idempotency: 'required', 
   branchOf: (ctx: ActionContext, i: { sale_id: string }) => saleBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, i.sale_id), evidence: { objectType: SALE_DOC_TYPE, objectId: (i: { sale_id: string }) => i.sale_id } } as const;
 const open = async (ctx: ActionContext, ref: string) => {
   const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, s = await lockSale(tx, t, ref), r = await review(tx, t, ref, ctx.actor.id);
+  await assertBookOpen(tx, t, { sales: [s!.id] });
   if ((await issuerOf(tx, t)) !== 'kiot') throw no('EINVOICE_OFF', 'Kiot không phải nơi phát hành hoá đơn của cửa hàng');
   return { tx, t, s: s!, ...r, end: async () => show(ctx, await review(tx, t, ref, ctx.actor.id)) };
 };

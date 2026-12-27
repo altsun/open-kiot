@@ -8,6 +8,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { invoiceReductions, rateOfTaxCode } from '@open-kiot/retail-kernel';
 import { money, qty } from '../ban-hang/doc.js';
 import { assertCounterStaff, type Tx } from '../ban-hang/nap.js';
+import { assertBookOpen, bookClosed } from '../khoa-so/chan.js';
 import { mayPost } from '../ke-toan/duoc-ghi.js';
 import { requeue, saveDraft, writeLog } from './ghi.js';
 import { defaultProvider, type Buyer, type InvoiceItem } from './nha-cung-cap.js';
@@ -49,13 +50,13 @@ export async function loadAdjustment(tx: Tx, t: string, actor: string, no: strin
 }
 
 const lineOut = z.object({ line_key: z.string(), name: z.string(), unit: z.string(), qty: z.string(), unit_price: z.string(), tax_code: z.string(), net: z.string(), tax: z.string(), gross: z.string() });
-const adjustOut = z.object({ return_no: z.string(), sale_id: z.string(), sale_no: z.string(), state: z.enum(ADJUST_STATES), enabled: z.boolean(), simulated: z.boolean(), can_send: z.boolean(),
+const adjustOut = z.object({ return_no: z.string(), sale_id: z.string(), sale_no: z.string(), state: z.enum(ADJUST_STATES), enabled: z.boolean(), simulated: z.boolean(), can_send: z.boolean(), book_closed: z.string(),
   original: z.object({ invoice_no: z.string(), invoice_date: z.string().nullable() }), buyer: z.object({ tax_code: z.string(), name: z.string(), company: z.string(), address: z.string(), phone: z.string(), email: z.string() }),
   reason: z.string(), /** Số giảm, ghi dương. */ lines: z.array(lineOut), totals: z.object({ net: z.string(), tax: z.string(), gross: z.string() }), invoice_no: z.string(), invoice_date: z.string().nullable(), code: z.string(), message: z.string() });
 const SENDABLE: readonly AdjustState[] = ['none', 'issue_error', 'cqt_error'];
 async function show(ctx: ActionContext, a: Adjustment) {
-  const buyer: Buyer = a.original?.buyer ?? EMPTY_BUYER, on = (await issuerOf(ctx.data.tx as unknown as Tx, ctx.tenant.id)) === 'kiot';
-  return { return_no: a.h.return_no, sale_id: a.h.sale_ref, sale_no: a.h.sale_no, state: a.state, enabled: on, simulated: (a.original?.provider ?? '') === 'gia_lap', can_send: on && SENDABLE.includes(a.state),
+  const buyer: Buyer = a.original?.buyer ?? EMPTY_BUYER, on = (await issuerOf(ctx.data.tx as unknown as Tx, ctx.tenant.id)) === 'kiot', closed = await bookClosed(ctx.data.tx as unknown as Tx, ctx.tenant.id, { returnId: a.h.id });
+  return { return_no: a.h.return_no, sale_id: a.h.sale_ref, sale_no: a.h.sale_no, state: a.state, enabled: on, simulated: (a.original?.provider ?? '') === 'gia_lap', can_send: on && closed === null && SENDABLE.includes(a.state), book_closed: closed ?? '',
     original: { invoice_no: a.original?.invoice_no ?? '', invoice_date: a.original?.invoice_date ?? null }, buyer: { ...EMPTY_BUYER, ...buyer }, reason: a.h.reason, lines: a.lines, totals: totalsOf(a.lines),
     invoice_no: a.row?.invoice_no ?? '', invoice_date: a.row?.invoice_date ?? null, code: a.row?.code ?? '', message: a.row?.message ?? '' };
 }
@@ -77,6 +78,7 @@ export const einvoiceAdjustmentIssueAction = defineAction({
     // khoá đơn gốc: hai người cùng bấm, hoặc hoá đơn gốc đang đổi trạng thái, thì xếp hàng
     if (h) await sql`SELECT id FROM kiot_sale WHERE tenant_id = ${t}::bigint AND id = ${h.sale_id}::bigint FOR UPDATE`.execute(tx);
     const a = await loadAdjustment(tx, t, ctx.actor.id, i.return_no);
+    await assertBookOpen(tx, t, { returnId: a.h.id });
     if (!SENDABLE.includes(a.state)) throw Errors.conflict(MESSAGE[a.state] ?? 'Phiếu này không gửi điều chỉnh được', { code: 'ADJUSTMENT_NOT_SENDABLE', state: a.state });
     if ((await issuerOf(tx, t)) !== 'kiot') throw Errors.conflict('Kiot không phải nơi phát hành hoá đơn của cửa hàng', { code: 'EINVOICE_OFF' });
     if (!(await mayPost(tx, t, { quayId: a.h.quay_id }))) throw Errors.conflict('Quầy này chưa ghi sổ ở Kiot', { code: 'CUTOVER_NO_POST' });

@@ -61,7 +61,7 @@ function List({ v, t, f }: { v: Einvoices; t: ShellT; f: Fmt }) {
     const e = cashierError(got.error, [], t, f);
     return <State kind="error" error={{ message: t('ei_failed'), hint: e.title, code: e.code }} action={<Btn tone="primary" onClick={v.refresh}>{t('retry')}</Btn>} />;
   }
-  const { issuer, counts, items } = got.data, rows = v.group ? items.filter((x) => x.group === v.group) : items;
+  const { issuer, books, counts, items } = got.data, rows = v.group ? items.filter((x) => x.group === v.group) : items;
   const issuerBar = <IssuerBar key={issuer} v={v} issuer={issuer} t={t} f={f} />;
   if (issuer === 'accounting') return <>{issuerBar}<State kind="empty" title={t('ei_accounting')} desc={t('ei_accounting_hint')} /></>;
   const buyer = (x: EinvoiceRow) => x.buyer_name || x.partner_name || t('walk_in');
@@ -84,6 +84,7 @@ function List({ v, t, f }: { v: Einvoices; t: ShellT; f: Fmt }) {
   return (
     <>
       {issuerBar}
+      {books.length ? <p className="ks-warn" role="alert">{t('ks_banner', { list: books.map((b) => (b.branch ? `${b.branch}: ${b.label}` : b.label)).join('; ') })}</p> : null}
       <div className="ks-chips" role="group" aria-label={t('ei_status')}>
         {GROUPS.map((g) => <Chip key={g} on={v.group === g} aria-pressed={v.group === g} onClick={() => v.setGroup(v.group === g ? null : g)}>{t(`ei_group.${g}`, { n: counts[g] })}</Chip>)}
         <Btn size="sm" disabled={rows.length === 0} onClick={excel}>{t('ei_excel')}</Btn>

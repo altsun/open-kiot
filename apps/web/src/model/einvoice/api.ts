@@ -17,17 +17,17 @@ export interface EinvoiceRow {
 }
 export interface Mail { ok: boolean; message: string }
 export interface Taxpayer { code: string; found: boolean; name: string; address: string; /** Câu nhắc hoặc lý do không tra được. */ message: string }
-export interface EinvoiceList { issuer: Issuer; counts: Record<Group, number>; items: EinvoiceRow[] }
+export interface EinvoiceList { issuer: Issuer; /** Chi nhánh đang khoá sổ. */ books: { branch: string; label: string }[]; counts: Record<Group, number>; items: EinvoiceRow[] }
 export const BUYER_FIELDS = ['tax_code', 'name', 'company', 'address', 'phone', 'email'] as const;
 export type Buyer = Record<(typeof BUYER_FIELDS)[number], string>;
 export interface EinvoiceLine { line_key: string; sku: string; name: string; unit: string; qty: string; unit_price: string; tax_code: string; net: string; tax: string; gross: string; is_gift: boolean; /** Hàng bán dưới 24 tháng. */ under24: boolean; send: boolean; lock: 'z' | 'under24' | 'under24_order' | 'paid' | null }
 export interface Einvoice {
-  sale_id: string; sale_no: string; z_code: string; issuer: Issuer; state: EinvoiceState; simulated: boolean; can_issue: boolean; can_retry: boolean; can_lookup: boolean; can_attach: boolean; can_amend: boolean; all_z: boolean;
+  sale_id: string; sale_no: string; z_code: string; issuer: Issuer; state: EinvoiceState; simulated: boolean; /** Câu báo khi đơn đã khoá sổ; trống = còn mở. */ book_closed: string; can_issue: boolean; can_retry: boolean; can_lookup: boolean; can_attach: boolean; can_amend: boolean; all_z: boolean;
   buyer: Buyer; lines: EinvoiceLine[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string; /** Lần gửi thư gần nhất cho khách. */ mail: Mail | null;
 }
 /** Hoá đơn điều chỉnh giảm của một phiếu trả; mọi số tiền là số giảm, ghi dương. */
 export interface Adjustment {
-  return_no: string; sale_id: string; sale_no: string; state: AdjustmentState; /** Kiot đang phát hành hoá đơn cho cửa hàng. */ enabled: boolean; simulated: boolean; can_send: boolean; original: { invoice_no: string; invoice_date: string | null };
+  return_no: string; sale_id: string; sale_no: string; state: AdjustmentState; /** Kiot đang phát hành hoá đơn cho cửa hàng. */ enabled: boolean; simulated: boolean; can_send: boolean; book_closed: string; original: { invoice_no: string; invoice_date: string | null };
   buyer: Buyer; reason: string; lines: Omit<EinvoiceLine, 'sku' | 'is_gift' | 'under24' | 'send' | 'lock'>[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string;
 }
 export type AdjustmentState = 'none' | 'waiting' | 'no_original' | 'not_required' | 'queued' | 'issued' | 'done' | 'issue_error' | 'cqt_error';
