@@ -2,8 +2,8 @@
 // @bizcity-layer web
 // [2026-12-27 05:31 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — nhãn trạng thái, câu lỗi dễ hiểu, địa chỉ màn Gửi thuế.
 import { describe, expect, it } from 'vitest';
-import { buyerFault, friendlyKey, stateKey } from '../src/model/einvoice/api';
-import { einvoiceHash, einvoiceOf, isEinvoicesHash } from '../src/model/route';
+import { adjustmentAction, buyerFault, friendlyKey, stateKey } from '../src/model/einvoice/api';
+import { adjustmentHash, adjustmentOf, einvoiceHash, einvoiceOf, isEinvoicesHash } from '../src/model/route';
 import { saleT } from '../src/i18n/sale';
 
 describe('P5-HDDT-MAN mô hình', () => {
@@ -16,6 +16,12 @@ describe('P5-HDDT-MAN mô hình', () => {
     expect([friendlyKey('UNAVAILABLE', 'fetch failed'), friendlyKey('X', 'Không tìm thấy hoá đơn'), friendlyKey('', 'Thuế suất sai'), friendlyKey('BUYER_TAX_CODE', ''), friendlyKey('', 'Cơ quan thuế chưa chấp nhận hoá đơn gốc'), friendlyKey('E9', 'lạ')])
       .toEqual(['ei_err_network', 'ei_err_not_found', 'ei_err_rate', 'ei_err_buyer', 'ei_err_original', null]);
     expect([buyerFault({ state: 'issue_error', code: 'BUYER_TAX_CODE', message: 'x' }), buyerFault({ state: 'cqt_error', code: 'BUYER_TAX_CODE', message: 'x' })]).toEqual([true, false]);
+  });
+  it('hoá đơn điều chỉnh: nhãn nút theo việc còn phải làm; mỗi phiếu trả một địa chỉ, không lẫn với đơn gốc', () => {
+    const vi = saleT('vi');
+    expect((['none', 'waiting', 'issue_error', 'cqt_error', 'queued', 'done'] as const).map((s) => vi(adjustmentAction(s)))).toEqual(['Xem trước', 'Kiểm tra hoá đơn gốc', 'Kiểm tra và gửi lại', 'Kiểm tra và gửi lại', 'Xem chi tiết', 'Xem chi tiết']);
+    const h = adjustmentHash('TH-2026-0001');
+    expect([isEinvoicesHash(h), adjustmentOf(h), einvoiceOf(h), adjustmentOf(einvoiceHash('kiot.sale:01ABC'))]).toEqual([true, 'TH-2026-0001', null, null]);
   });
   it('địa chỉ mở thẳng hoá đơn của một đơn; tải lại trang vẫn đúng', () => {
     const id = 'kiot.sale:01ABC', h = einvoiceHash(id);

@@ -10,13 +10,14 @@ import { billItems, type BillItem } from './bill-items';
 import { saleT } from '../../i18n/sale';
 import { voucherDay, voucherValue, withoutBrand } from '../sale/vouchers';
 import { showMoney, showQty, sign, sum, sumQty } from '../sale/money';
+import type { BillShop } from './shop'; // P5-TC
 
 export interface BillRow { label: string; value: string; strong?: boolean }
 export type { BillItem } from './bill-items';
-export interface BillModel { store: string; title: string; meta: BillRow[]; items: BillItem[]; summary: BillRow[]; payment: BillRow[]; footer: string[][]; /** Khối dòng thêm sau tiền (voucher của khách, số chốt ca) và chỗ ký. */ extra?: BillRow[]; sign?: string[] }
+export interface BillModel { store: string; shop?: BillShop; title: string; meta: BillRow[]; items: BillItem[]; summary: BillRow[]; payment: BillRow[]; footer: string[][]; /** Khối dòng thêm sau tiền (voucher của khách, số chốt ca) và chỗ ký. */ extra?: BillRow[]; sign?: string[] }
 /** Đơn vừa chốt chưa đọc lại được thì thiếu giờ lập và khách; phần còn lại vẫn đủ để in. */
 export type BillSource = Receipt & Partial<Pick<OrderDetail, 'created_at' | 'partner_phone'>>;
-export interface BillContext { store: string; counter?: string; cashier?: string }
+export interface BillContext { store: string; counter?: string; cashier?: string; shop?: BillShop }
 
 const VI = { locale: 'vi' };
 const vnd = (v: string) => showMoney(v, VI);
@@ -65,7 +66,7 @@ export function buildBill(o: BillSource, ctx: BillContext): BillModel {
   const discount = sum(lines.map((l) => l.discount_gross));
   const date = o.created_at ? dateTime(o.created_at, VI) : o.business_date.split('-').reverse().join('/');
   return {
-    store: ctx.store,
+    store: ctx.store, shop: ctx.shop,
     title: o.sale_status === 'voided' ? 'PHIẾU BÁN HÀNG (ĐÃ HUỶ)' : 'PHIẾU BÁN HÀNG',
     meta: [
       { label: 'Số HĐ', value: o.sale_no }, { label: 'Ngày', value: date },
@@ -88,6 +89,7 @@ export function buildBill(o: BillSource, ctx: BillContext): BillModel {
     footer: [
       ['Giá trên đã bao gồm thuế GTGT', 'Phiếu bán hàng có giá trị xuất hóa đơn trong ngày.'],
       ['Quý khách vui lòng không đổi / trả.', 'Cảm ơn Quý khách và Hẹn gặp lại!'],
+      ...(ctx.shop?.foot.length ? [ctx.shop.foot] : []),
     ],
   };
 }

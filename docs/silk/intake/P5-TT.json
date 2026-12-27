@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-TT",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "8d2dcd15676e0e04ecb824faabdb72eaa5459d24",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tổng đơn tối thiểu, chặn đơn 0 đồng chỉ có hàng tặng",
+      "status": "OK",
+      "ids": [
+        "retail.bill-z"
+      ],
+      "result_digest": "sha256:7ebf53536aa5a406d1f268fb26c3108d523305f1d31ac551bc64272ce7872a09",
+      "at": "2026-12-27T11:53:35.971Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tổng đơn tối thiểu, chặn đơn 0 đồng chỉ có hàng tặng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:53:35.971Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tổng đơn tối thiểu, chặn đơn 0 đồng chỉ có hàng tặng",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price"
+      ],
+      "result_digest": "sha256:9fd080fbca0da1f95fc21a2fe583f95ed73d7befe69c2acd5aa865dd564a7867",
+      "at": "2026-12-27T11:53:35.971Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}
