@@ -7,7 +7,7 @@ keywords: [trả hàng, hoàn tiền, hạn đổi trả, quà tặng, return, r
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 22db655deef1ad964bb9e3674bb949cbbd582151
+commit: b9c9f19178d1919982626b7a5f6236d3b30991a4
 updated: 2026-12-28
 origin: native
 spec: proposed
@@ -55,7 +55,7 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 ## Lịch sử
 
 <!-- [2026-12-28 Johnny Chu - Chu Hoàng Anh] L3-TRA-QL -->
-- 2026-12-28: 0.5.0, thêm R12–R14 và sửa R04 theo luật duyệt bằng yêu cầu — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 và hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `22db655de`.
+- 2026-12-28: 0.5.0, thêm R12–R14 và sửa R04 theo luật duyệt bằng yêu cầu — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 và hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `b9c9f1917`.
 - 2026-12-27: 0.4.0, thêm R11 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `355acc76b`.
 - 2026-12-27: 0.3.0, thêm R09–R10 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `bc5d6c568`.
 - 2026-12-27: đọc lại ở 0.2.0 sau khi nguồn đổi (`shift.ts` bỏ đơn chờ tiền khỏi doanh thu, tiền hoàn trong ca không đổi); luật không đổi. Ghim lại `3eaf2afb7`.
