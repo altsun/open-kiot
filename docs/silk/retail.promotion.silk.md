@@ -24,6 +24,8 @@ contributors: [gh:H-Joyy]
 
 <!-- [2026-12-27 05:06 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim e043d189c: gắn ca bill gom theo bộ cho R14. -->
 
+<!-- [2026-12-27 09:35 PM Johnny Chu - Chu Hoàng Anh] L1-KM-KHACH — đọc lại và ghim 87594a8ab: mã máy chủ không đổi, thêm ba ca màn bán -->
+
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
 ## Ý định
@@ -168,6 +170,9 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R25 | positive | `apps/api/test/doi-hang-khuyen-mai.test.ts` | hạn mức số lượng giảm giá: suất của đơn cũ chưa về lúc tính, đơn mới giảm đúng như đã báo và không vượt hạn mức |
 | R25 | negative | `apps/api/test/doi-hang-khuyen-mai.test.ts` | đổi điểm bằng điểm của chính đơn đang trả: từ chối, không ghi gì; bớt phần đổi điểm thì đổi được |
 | R25 | negative | `apps/api/test/doi-hang-khuyen-mai.test.ts` | voucher do đơn đang trả phát ra: phiếu trả thu hồi nên không dùng được cho đơn mới, cả giao dịch lùi |
+| R23 | detects | `apps/web/e2e/km-khach.e2e.ts` | chương trình cho kênh online: đổi nguồn bán thì báo giá lại, đơn chốt đúng giá của nguồn đang chọn |
+| R24 | positive | `apps/web/e2e/km-khach.e2e.ts` | chương trình bắt buộc thông tin khách: chưa đủ thì không mở thanh toán và đưa con trỏ về ô khách; bấm bổ sung là tới đúng ô thiếu, lưu xong tính lại và bán được |
+| R24 | negative | `apps/web/e2e/km-khach.e2e.ts` | cửa hàng không cho sửa khách ở quầy: chỉ còn chọn khách khác hoặc bỏ chương trình; bỏ thì bán giá thường |
 | R26 | positive | `packages/retail-kernel/test/promo-hang.test.ts` | giảm phần trăm của tổng đơn cho đúng hạng, có trần, chia vào dòng theo thành tiền |
 | R26 | positive | `packages/retail-kernel/test/promo-hang.test.ts` | không khai phần trăm: điểm = phần nghìn trọn của tổng đơn × hệ số, bỏ phần lẻ; tiền không đổi |
 | R26 | negative | `packages/retail-kernel/test/promo-hang.test.ts` | không tự áp khi chưa nhập mã, dù chương trình bật tự áp |

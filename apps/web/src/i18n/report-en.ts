@@ -81,6 +81,7 @@ export const reportEn: Record<keyof typeof reportVi, string> = {
   rp_customer_name: 'Customer name',
   rp_branch: 'Branch',
   rp_method: 'Method',
+  rp_collect_total: 'Total', rp_bank: 'Bank account',
   rp_sale_branch: 'Sale branch',
   rp_collect_reason: 'Receipt reason',
   rp_collect_note: 'Receipt note',

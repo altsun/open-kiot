@@ -7,7 +7,7 @@ keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: b6e91603dfbfc048a2e5ceb51a223f14035b5e98
+commit: 4695c43ea86022257996a8ca140f831334b90eba
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -36,6 +36,8 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R03 | Đơn vị bán được gồm đơn vị gốc và các đơn vị đang dùng; chưa khai đơn vị nào thì chỉ có đơn vị gốc theo giá niêm yết | `apps/api/src/ban-hang/nap.ts#loadItemHeads` |
 | R04 | Hàng nội bộ bán 0đ ở mọi đơn vị, bỏ qua giá đã khai | `apps/api/src/ban-hang/nap.ts#loadItemHeads` · `db/migrations/0262_kiot_hang_noi_bo.sql` |
 | R05 | Dòng lên hoá đơn chỉ khi mặt hàng vừa gửi lên thuế vừa khai thuế; hàng nội bộ thì không | `apps/api/src/ban-hang/nap.ts#loadItemHeads` |
+| R06 | Đơn vị bán xếp theo tỉ lệ tăng dần, đơn vị đánh dấu bán chính đứng đầu và được chọn sẵn; chưa đánh dấu hoặc đơn vị chính chưa có giá thì chọn đơn vị nhỏ nhất có giá; đơn vị chưa có giá vẫn có trong danh sách | `apps/api/src/ban-hang/nap.ts#loadItemHeads` · `apps/api/src/actions/ban-hang-doc.ts#saleSearchItemsAction` |
+| R07 | Đơn vị nhận ra bằng tên, không bằng tỉ lệ: hai đơn vị cùng tỉ lệ giữ giá riêng, tên lạ thì từ chối | `apps/api/src/ban-hang/nap.ts#loadItemHeads` |
 | R08 | Mặt hàng đánh dấu không được bán (vật tư, tài sản): tìm vẫn thấy kèm dấu; báo giá và chốt đơn chặn, kể cả khi là quà; luôn được xuất điều chỉnh dù ô cho xuất đang tắt | `packages/retail-kernel/src/quote.ts#quoteSale` · `apps/api/src/ban-hang/nap.ts#loadItemHeads` · `db/migrations/0247_kiot_hang_khong_ban.sql` |
 | R09 | Tên đơn vị gửi lên so đúng từng chữ trước, rồi không phân biệt hoa thường và khoảng trắng hai đầu; đơn lưu tên của danh mục; tên lạ thì từ chối | `packages/retail-kernel/src/price-list.ts#findUnit` |
 
@@ -45,8 +47,9 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 
 ## Lịch sử
 
+- 2026-12-28: thêm R08, R09 (L3-QUET-MAY-CHU).
+- 2026-12-27: 0.2.0, thêm R06, R07 (L4-DVT) từ hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/units.ts.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
-- 2026-12-28: thêm R08, R09 (L3-QUET-MAY-CHU). R06, R07 là của bản 0.2.0 ở nhánh lane4/dvt-chinh, chưa vào main.
 
 ## Kiểm chứng
 
@@ -59,6 +62,9 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R04 | positive | `apps/api/test/hang-o-quay.test.ts` | hàng nội bộ bán 0đ ở mọi ĐVT dù đã khai giá hay chưa, dòng không lên hoá đơn; bán chung với hàng thường được |
 | R05 | negative | `apps/api/test/hang-o-quay.test.ts` | dòng lên hoá đơn chỉ khi vừa Gửi lên thuế vừa Khai thuế; bỏ một trong hai thì vẫn thu tiền nhưng không lên hoá đơn |
 | R01 | positive | `apps/web/e2e/tim-hang.e2e.ts` | tìm bỏ dấu, theo từng từ, đúng thứ tự; mã vạch nào của mặt hàng cũng quét được; nội bộ 0đ ở mọi ĐVT; bỏ khai thuế thì không lên hoá đơn |
+| R06 | positive | `apps/api/test/hang-o-quay.test.ts` | ĐVT xếp theo tỉ lệ tăng dần, ĐVT bán chính đứng đầu; ĐVT chưa có giá vẫn có trong danh sách; thêm lại cùng tên là sửa, không thành hai dòng |
+| R06 | positive | `apps/web/e2e/tim-hang.e2e.ts` | ĐVT bán chính được chọn sẵn khi quét; đổi sang ĐVT khác thì giá theo ĐVT đó; chưa đánh dấu thì chọn ĐVT nhỏ nhất có giá |
+| R07 | negative | `apps/api/test/hang-o-quay.test.ts` | hai ĐVT cùng tỉ lệ có giá riêng: bán theo tên nào lấy đúng giá tên đó; tên lạ thì từ chối chứ không đoán theo tỉ lệ |
 | R08 | negative | `apps/api/test/hang-o-quay.test.ts` | mã không được bán: vẫn tìm thấy kèm dấu; báo giá và chốt đơn đều chặn, kể cả là quà; tồn không đổi; vẫn xuất điều chỉnh được dù đã tắt ô cho xuất |
 | R09 | positive | `apps/api/test/hang-o-quay.test.ts` | tên ĐVT gửi lên khác hoa thường hoặc thừa khoảng trắng vẫn ra đúng ĐVT, đơn lưu tên của danh mục; tên lạ thì báo |
 
@@ -67,6 +73,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 - `apps/api/src/ban-hang/doc.ts`
 - `apps/api/src/ban-hang/nap.ts`
 - `db/migrations/0262_kiot_hang_noi_bo.sql`
+- `apps/api/src/actions/ban-hang-doc.ts`
 - `packages/retail-kernel/src/price-list.ts`
 - `db/migrations/0247_kiot_hang_khong_ban.sql`
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-material-policy.php`, `hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/units.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/catalog/searchCatalog.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/catalog/productUnits.ts`
@@ -76,4 +83,6 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 - OpenPOS tìm trên danh mục tải về máy; Kiot tìm ở máy chủ (ADR-0007: chưa bán khi mất kết nối máy chủ), nên giá và tồn trong gợi ý luôn là số hiện tại.
 - Kiot còn tìm được khi chuỗi gõ nằm giữa mã hàng hoặc giữa mã vạch; các dòng đó đứng sau cùng.
 - Quà của chương trình dùng mặt hàng không khai thuế: OpenPOS không xét ô Khai thuế khi cảnh báo quà còn gửi thuế; Kiot chỉ có một cờ cho dòng nên không cảnh báo.
+- OpenPOS đổi dòng quy đổi có tỉ lệ nhỏ hơn 1 thành nghịch đảo và xét tỉ lệ khi không tên nào khớp; Kiot giữ đúng tỉ lệ của danh mục và chỉ nhận theo tên.
+- OpenPOS chọn đơn vị bán chính cả khi chưa có giá rồi chặn; Kiot chuyển sang đơn vị nhỏ nhất có giá.
 - OpenPOS lấy dấu cấm bán từ HTsoft (loại hàng 5), cửa hàng con kế thừa cài đặt của cửa hàng mẹ; Kiot đánh dấu trên từng mặt hàng ở màn Thuế suất mặt hàng, dùng chung cho mọi chi nhánh.

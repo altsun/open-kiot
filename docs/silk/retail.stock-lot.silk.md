@@ -4,7 +4,7 @@ id: retail.stock-lot
 title: Lô và hạn dùng của hàng tồn trong Kiot
 intent: Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn ra trước, hàng quay lại về đúng lô đã đi, và cửa hàng không quản lô thì không thấy gì khác.
 keywords: [lo-hang, han-dung, fefo, ton-theo-lo, dem-theo-lo, sap-het-han, stock-lot]
-version: 0.6.0
+version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 21a70251f9e847389bda276e71f0dac7eb7cae31
@@ -43,7 +43,8 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 | R09 | Người lập chọn được lô cho dòng chuyển kho: chỉ lô có số, còn tồn ở kho xuất; hạn lấy theo lô; các dòng cùng lô cộng lại không quá tồn lô; lúc xuất chỉ lấy lô đã chọn, thiếu thì phần thiếu là phần không lô, không tự lấy lô khác | `packages/retail-kernel/src/chon-lo.ts#chooseLots` · `apps/api/src/ton-kho/lo-chon.ts#ganLo` · `db/migrations/0261_kiot_lo_chon.sql` |
 | R10 | Màn Hàng sắp hết hạn: đỏ khi quá hạn hoặc còn tới 7 ngày, vàng khi còn tới 15 ngày; lọc theo đúng chữ hiện trên màn; tệp Excel mỗi lô một dòng của phần đang hiện | `apps/web/src/model/stock/expiry.ts` · `apps/web/src/view/stock/ExpiryTab.tsx` |
 | R11 | Đơn bán có khuyến mại theo lô chỉ định lô đã tính cho từng dòng: các dòng đó được phân lô trước, lô hết hạn trước ngày bán bị bỏ qua, thiếu thì lấy theo hạn như thường; phiếu khác không dùng được | `apps/api/src/ton-kho/lo.ts#phanLo` |
-| R12 | Quét mã vạch dán theo lô ở quầy ra đúng mặt hàng kèm số lô, hạn, số ngày còn lại và tồn của lô ở kho của quầy; một lô có nhiều mã, một mã chỉ thuộc một lô và không trùng mã hàng; chỉ khớp trọn mã | `apps/api/src/ban-hang/doc.ts#findItems` · `apps/api/src/ban-hang/kiem-gia.ts#registerPriceValidators` · `modules/ban-hang/ma-vach-lo.ts#MaVachLo` |
+| R12 | Hàng sắp hết hạn: mặt hàng thuộc nhóm chiến lược đang dùng đứng trước, theo đường dẫn của nhóm rồi theo tên; nhãn nhóm là mã và tên; trên màn chọn nhiều nhóm là lấy hàng của một trong các nhóm đó | `apps/api/src/ton-kho/nhom-chien-luoc.ts#nhomChienLuoc` · `apps/web/src/model/stock/expiry.ts#inGroups` · `db/migrations/0266_kiot_nhom_chien_luoc.sql` |
+| R13 | Quét mã vạch dán theo lô ở quầy ra đúng mặt hàng kèm số lô, hạn, số ngày còn lại và tồn của lô ở kho của quầy; một lô có nhiều mã, một mã chỉ thuộc một lô và không trùng mã hàng; chỉ khớp trọn mã | `apps/api/src/ban-hang/doc.ts#findItems` · `apps/api/src/ban-hang/kiem-gia.ts#registerPriceValidators` · `modules/ban-hang/ma-vach-lo.ts#MaVachLo` |
 
 ## Ghi công
 
@@ -51,7 +52,8 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 
 ## Lịch sử
 
-- 2026-12-28: 0.6.0, thêm R12 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586:functions/ajax/class-tgs-pos-ajax-product.php:28-139; không tính là bằng chứng native (UIU-05b). Ghim lại `21a70251f`.
+- 2026-12-28: 0.7.0, thêm R13 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586:functions/ajax/class-tgs-pos-ajax-product.php:28-139; không tính là bằng chứng native (UIU-05b). Ghim lại `21a70251f`.
+- 2026-12-27: 0.6.0, thêm R12 (L4-HCL, nhóm hàng chiến lược) từ hoanganh8389/open-pos@104b3075:include/class-tgs-pos-expiring-products.php.
 - 2026-12-27: L4-MAN-HAN thêm R10 cùng màn Hàng sắp hết hạn.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0, thêm R08 (hàng sắp hết hạn) từ hoanganh8389/open-pos@104b3075.
@@ -97,10 +99,13 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 | R11 | positive | `apps/api/test/khuyen-mai-lo-chot.test.ts` | dòng có lô ưu tiên lấy trước dòng ghi trước nó; dòng thường nhận phần còn lại |
 | R11 | negative | `apps/api/test/khuyen-mai-lo-chot.test.ts` | lô ưu tiên đã hết hạn trước ngày bán thì không xuất, lấy lô còn hạn |
 | R11 | negative | `apps/api/test/khuyen-mai-lo-chot.test.ts` | không phải phiếu bán thì bỏ qua lô ưu tiên |
-| R12 | positive | `apps/api/test/ma-vach-lo.test.ts` | quét mã lô: ra đúng mặt hàng, đánh dấu khớp mã, kèm số lô, hạn, số ngày còn lại và tồn của lô ở kho của quầy; nhiều mã cùng một lô |
-| R12 | positive | `apps/api/test/ma-vach-lo.test.ts` | lô đã quá hạn hoặc chưa có ở kho vẫn ra mặt hàng, nói rõ số ngày âm hoặc tồn lô bằng 0 |
-| R12 | negative | `apps/api/test/ma-vach-lo.test.ts` | mã lạ, mã gõ dở, mã đã ngừng dùng và cửa hàng khác: không ra; tìm theo mã hàng hay tên thì không kèm lô |
-| R12 | negative | `apps/api/test/ma-vach-lo.test.ts` | khai sai: trùng mã lô, trùng mã hàng, mặt hàng lạ, không số lô không hạn, mã có khoảng trắng; thu ngân không khai được |
+| R12 | positive | `apps/api/test/sap-het-han.test.ts` | hàng thuộc nhóm chiến lược đứng trước, theo đường dẫn nhóm rồi theo tên; nhóm ngừng dùng coi như không có; nhãn gồm mã và tên |
+| R12 | positive | `apps/web/test/expiry.test.ts` | nhóm chiến lược: đếm theo nhóm, giữ thứ tự máy chủ; chọn nhiều nhóm là một trong các nhóm; nhóm đã chọn không còn thì lấy hết |
+| R12 | positive | `apps/web/e2e/kho-han.e2e.ts` | hàng nhóm chiến lược đứng trước theo thứ tự nhóm; bấm nhóm để lọc, bấm nhiều nhóm; xoá bộ lọc thì hiện lại hết |
+| R13 | positive | `apps/api/test/ma-vach-lo.test.ts` | quét mã lô: ra đúng mặt hàng, đánh dấu khớp mã, kèm số lô, hạn, số ngày còn lại và tồn của lô ở kho của quầy; nhiều mã cùng một lô |
+| R13 | positive | `apps/api/test/ma-vach-lo.test.ts` | lô đã quá hạn hoặc chưa có ở kho vẫn ra mặt hàng, nói rõ số ngày âm hoặc tồn lô bằng 0 |
+| R13 | negative | `apps/api/test/ma-vach-lo.test.ts` | mã lạ, mã gõ dở, mã đã ngừng dùng và cửa hàng khác: không ra; tìm theo mã hàng hay tên thì không kèm lô |
+| R13 | negative | `apps/api/test/ma-vach-lo.test.ts` | khai sai: trùng mã lô, trùng mã hàng, mặt hàng lạ, không số lô không hạn, mã có khoảng trắng; thu ngân không khai được |
 
 ## Nguồn
 
@@ -119,6 +124,8 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 - Nguồn luật: `hoanganh8389/open-ketoan@e387cf7f4:packages/kernel/src/modules/inventory/lot.service.ts`
 - Nguồn luật chọn lô trên phiếu: `hoanganh8389/open-ketoan@e387cf7f4:modules/de-nghi-dieu-chuyen/api/service.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/khoChuyen/ChonLo.tsx`
 - Quyết định: `docs/adr/ADR-0012-lo-va-han-dung.md`
+- `apps/api/src/ton-kho/nhom-chien-luoc.ts`
+- `modules/ban-hang/nhom-chien-luoc.ts`
 
 ## Dùng lại
 
@@ -130,6 +137,7 @@ Thứ tự chọn lô lấy từ `hoanganh8389/open-ketoan:inventory.fefo-pickin
 - Kế toán giữ sổ lô chính thức; Kiot chỉ giữ phân lô vận hành, chưa gửi lô sang Kế toán.
 - Kế toán xếp lô có số không hạn chung với phần không lô theo ngày nhập; Kiot lấy lô có số trước.
 - Khi hàng đã nhận bị bán mất rồi mới bỏ nhận, Kiot lấy lô khác đang có thay vì chặn; tổng tồn vẫn do chính sách tồn âm quyết định.
-- Danh sách hàng sắp hết hạn của OpenPOS xếp theo nhóm chiến lược, có ảnh, mã vạch, nhãn hàng; Kiot chưa có các dữ liệu đó nên xếp theo tên.
+- Danh sách hàng sắp hết hạn của OpenPOS có ảnh, mã vạch, nhãn hàng; Kiot chưa có các dữ liệu đó.
+- OpenPOS lấy nhóm chiến lược từ bảng dùng chung của mạng website; Kiot khai ở màn Nhóm hàng chiến lược và gắn mã nhóm ở màn Thuế suất mặt hàng.
 - Hai lô cùng số khác hạn: Kế toán nhận lô hạn gần nhất; Kiot nhận thêm hạn dùng để chọn đúng lô.
 - Chưa có: nhập ảnh tồn lô lúc cắt chuyển, chọn lô trên phiếu xuất điều chỉnh.
