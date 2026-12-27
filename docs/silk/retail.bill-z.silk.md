@@ -42,7 +42,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 
 <!-- [2026-12-27 01:57 PM Johnny Chu - Chu Hoàng Anh] L2-Z -->
 - Module `pos` có chế độ `any` cho dòng thu tiền vào bill Z. Kiot không có: dòng đã thu tiền luôn ở bill chính.
-- Module `pos` gửi Kế toán bản mới của chứng từ khi chuyển dòng sang bill Z (`extra.zLines`). Kiot mới lưu cờ `send_tax`, `bill_z` ở dòng đơn; bên gửi Kế toán chưa đọc.
+- Module `pos` gửi Kế toán bản mới của chứng từ khi chuyển dòng sang bill Z (`extra.zLines`). Kiot mới lưu cờ `send_tax`, `bill_z` ở dòng đơn; Kiot phát `kiot.sale.line-moved-to-z` khi chuyển dòng, bên gửi Kế toán chưa đọc cờ và chưa nghe sự kiện.
 - Chưa có: chương trình khuyến mại tự đánh dấu quà đi bill Z (Xuất VAT của chương trình); quà của hàng dưới 24 tháng tuổi; hoá đơn điện tử.
 - Tài liệu cũ của POS đọc đuôi Z của mã hàng; mã nguồn POS đang chạy chỉ đọc cờ. Kiot theo mã nguồn.
 
@@ -71,6 +71,9 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R05 | negative | `apps/api/test/bill-z.test.ts` | tặng mã còn gửi thuế: mặc định báo và vẫn bán; cửa hàng bật chặn thì không chốt được, báo giá vẫn xem được |
 | R06 | positive | `apps/api/test/bill-z.test.ts` | dòng quà 0đ chuyển được, gọi lại không đổi gì; tiền và tồn giữ nguyên; danh sách hiện mã bill Z |
 | R06 | negative | `apps/api/test/bill-z.test.ts` | từ chối: dòng đã thu tiền, dòng không có, đơn đang chờ tiền, đơn đã huỷ, chi nhánh khác, cửa hàng khác |
+| R07 | positive | `apps/api/test/bill-z-su-kien.test.ts` | mỗi dòng chuyển thật phát đúng một sự kiện, gọi lại không phát; phiên bản đơn không đổi |
+| R07 | negative | `apps/api/test/bill-z-su-kien.test.ts` | máy khác vừa chuyển xong cùng dòng: chờ, rồi thấy dòng đã chuyển, không lỗi và không phát lại |
+| R07 | negative | `apps/api/test/bill-z-su-kien.test.ts` | hai máy cùng chuyển một dòng: một sự kiện; bị từ chối hoặc dòng đã ở bill Z từ lúc bán: không phát |
 
 ## Nguồn
 
