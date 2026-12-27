@@ -39,9 +39,10 @@ export function whole(text: string, f: Fmt, max = 100_000_000, blank: number | n
 const money = (text: string, f: Fmt, blank: string | null = '0') => (text.trim() === '' ? blank : readMoney(text, f));
 const many = (n: number, f: Fmt) => (n ? showMoney(String(n), f) : ''), blank0 = (v: string, f: Fmt) => (Number(v) === 0 ? '' : showMoney(v, f));
 
-const VN = 7 * 3_600_000, dayOf = (at: string | null) => (at ? new Date(Date.parse(at) + VN).toISOString().slice(0, 10) : '');
+const VN = 7 * 3_600_000;
+export const dayOf = (at: string | null) => (at ? new Date(Date.parse(at) + VN).toISOString().slice(0, 10) : '');
 /** Ngày trên lịch của cửa hàng ⇒ thời điểm; ngày không đổi thì giữ đúng giờ đã lưu. */
-const instant = (day: string, was: string | null, end: boolean) => (!day ? null : day === dayOf(was) ? was : `${day}T${end ? '23:59:59' : '00:00:00'}+07:00`);
+export const instant = (day: string, was: string | null, end: boolean) => (!day ? null : day === dayOf(was) ? was : `${day}T${end ? '23:59:59' : '00:00:00'}+07:00`);
 
 /** Số để nguyên chữ người dùng gõ tới lúc lưu. */
 export interface RewardForm {

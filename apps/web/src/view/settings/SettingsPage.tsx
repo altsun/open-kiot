@@ -21,6 +21,7 @@ import { GiftTaxSection } from './GiftTaxSection';
 import { MinTotalSection } from './MinTotalSection';
 import { VoucherSection } from '../voucher/VoucherSection';
 import { LoyaltySection } from '../loyalty/LoyaltySection';
+import { PromoSection } from '../promo-admin/PromoSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
 import { ThemeSection } from './ThemeSection';
@@ -32,6 +33,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['cua-hang', 'si_title', ShopInfoSection],
   ['hoa-don', 'ei_issuer_label', EinvoiceSection],
   ['qua-tang', 'gt_title', GiftTaxSection],
+  ['khuyen-mai', 'pa_title', PromoSection],
   ['voucher', 'va_title', VoucherSection],
   ['tich-diem', 'la_title', LoyaltySection],
   ['khung-gio', 'sw_title', SaleWindowSection],
