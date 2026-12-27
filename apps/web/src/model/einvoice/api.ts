@@ -44,7 +44,6 @@ export const LIST_MAX = 2000;
 export const einvoiceApi = (call: KeyedCall) => ({
   list: (from: string, to: string): Promise<EinvoiceList> => call('kiot.einvoice.list', { from, to }, READ),
   get: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.get', { sale_id }, READ),
-  issuer: async (): Promise<Issuer> => ((await call('kiot.einvoice-rule.get', {}, READ)) as { issuer: Issuer }).issuer,
   log: async (sale_id: string, return_no?: string): Promise<EinvoiceLog[]> => ((await call('kiot.einvoice.log', { sale_id, ...(return_no ? { return_no } : {}) }, READ)) as { items: EinvoiceLog[] }).items,
   issue: (sale_id: string, buyer: Buyer, skip: string[], confirm_under24: boolean): Promise<Einvoice> => call('kiot.einvoice.issue', { sale_id, buyer, skip, confirm_under24 }, { key: newId(), ...WRITE }),
   retry: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.retry', { sale_id }, { key: newId(), ...WRITE }),
