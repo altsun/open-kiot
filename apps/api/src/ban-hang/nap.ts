@@ -41,11 +41,18 @@ export async function assertCounterStaff(tx: Tx, tenantId: string, code: string,
 
 /** Mặt hàng bán được tại kho: còn dùng, có mã thuế. Thiếu thì không có trong Map (báo đúng dòng ở quoteSale). */
 export async function loadItems(tx: Tx, tenantId: string, ids: readonly string[], kho: string): Promise<Map<string, SaleItem>> {
+  const all = await loadItemHeads(tx, tenantId, ids, kho);
+  return new Map([...all].filter((e): e is [string, SaleItem] => e[1].taxCode !== null));
+}
+
+// [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — tách phần nạp để màn tìm hàng thấy cả mặt hàng chưa khai thuế (taxCode null: chưa bán được)
+export type ItemHead = Omit<SaleItem, 'taxCode'> & { taxCode: string | null };
+export async function loadItemHeads(tx: Tx, tenantId: string, ids: readonly string[], kho: string): Promise<Map<string, ItemHead>> {
   const uniq = [...new Set(ids)];
   if (uniq.length === 0) return new Map();
-  const { rows: heads } = await sql<{ id: string; code: string; name: string; uom: string; tax_code: string; la_hang_chinh: boolean }>`
-    SELECT i.id, i.code, i.name, i.uom, h.tax_code, h.la_hang_chinh
-      FROM cc_items i JOIN kiot_hang_ban h ON h.tenant_id = i.tenant_id AND h.item_id = i.id
+  const { rows: heads } = await sql<{ id: string; code: string; name: string; uom: string; tax_code: string | null; la_hang_chinh: boolean }>`
+    SELECT i.id, i.code, i.name, i.uom, h.tax_code, coalesce(h.la_hang_chinh, false) AS la_hang_chinh
+      FROM cc_items i LEFT JOIN kiot_hang_ban h ON h.tenant_id = i.tenant_id AND h.item_id = i.id
      WHERE i.tenant_id = ${tenantId}::bigint AND i.id = ANY(${uniq}::text[]) AND i.status <> 'retired'`.execute(tx);
   const { rows: units } = await sql<{ item_id: string; unit: string; ratio: string }>`
     SELECT item_id, unit, ratio::text FROM cc_item_units
@@ -54,7 +61,7 @@ export async function loadItems(tx: Tx, tenantId: string, ids: readonly string[]
     SELECT item_id, unit, kho, gia::text FROM kiot_gia
      WHERE tenant_id = ${tenantId}::bigint AND item_id = ANY(${uniq}::text[]) AND kho IN ('', ${kho})`.execute(tx);
 
-  const out = new Map<string, SaleItem>();
+  const out = new Map<string, ItemHead>();
   for (const h of heads) {
     const shopPrices: Record<string, string> = {};
     const companyPrices: Record<string, string> = {};

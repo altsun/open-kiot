@@ -5,6 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { createServer as tcp } from 'node:net';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
@@ -17,6 +18,7 @@ process.env.JWT_SECRET ??= 'kiot-test-secret-khong-dung-o-ban-that';
 
 const API = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let migrateInstance: typeof import('../src/migrate.js').migrateInstance;
+const MODULE_VERSION = JSON.parse(readFileSync(path.join(API, '../../modules/bizcity.module.json'), 'utf8')).version as string;
 let port = 0;
 const running = new Set<ChildProcess>();
 
@@ -62,7 +64,7 @@ afterAll(async () => {
 describe('P1-10 Kiot trên Universal App Runner', () => {
   it('job migrate ghi module kiot vào sổ của lõi: đang dùng, có băm mã', async () => {
     const [row] = await sql("SELECT version, status, build_hash FROM module_registry WHERE key = 'kiot'");
-    expect(row).toMatchObject({ version: '0.1.5', status: 'active' }); // [2026-12-15 02:33 PM Johnny Chu - Chu Hoàng Anh] P3-1b — module 0.1.5: chính sách tồn
+    expect(row).toMatchObject({ version: MODULE_VERSION, status: 'active' }); // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — so với phiên bản trong modules/bizcity.module.json, không chép số
     expect(row.build_hash).toMatch(/^sha256:[0-9a-f]{64}$/);
   });
 

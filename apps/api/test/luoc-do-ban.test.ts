@@ -53,7 +53,7 @@ describe('P2-5 lược đồ bán — ràng buộc ở CSDL', () => {
   it('đơn hợp lệ (ví dụ vàng 430.000 = 398.148 + 31.852): đầu + dòng + thanh toán + chuyển động', async () => {
     sale = await newSale(1);
     await sql(LINE, [A, sale, '1', ITEM, '1', '1', '1', 430000, 398148, 31852, false]);
-    await sql(`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, tendered) VALUES ($1, $2, 'TM', 230000, 250000), ($1, $2, 'QR', 200000, NULL)`, [A, sale]);
+    await sql(`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, tendered, collection_id) VALUES ($1, $2, 'TM', 230000, 250000, $3 || ':1'), ($1, $2, 'QR', 200000, NULL, $3 || ':2')`, [A, sale, `kiot:${ulid(1)}`]);
     await sql(`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by) VALUES ($1, $2, 'KHO1', -1, 'sale', $3, '1', 'test')`, [A, ITEM, `kiot.sale:${ulid(1)}`]);
   });
 
@@ -71,8 +71,14 @@ describe('P2-5 lược đồ bán — ràng buộc ở CSDL', () => {
       VALUES ($1, $2, 'HD-SAI', $3, '2026-12-02', 'paid', 100, 8, 109, 'test')`, [A, `kiot.sale:${ulid(9)}`, quay], /kiot_sale_totals/));
 
   it('thanh toán phải > 0; mã phương thức theo danh mục', async () => {
-    await expectSqlError(`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount) VALUES ($1, $2, 'TM', 0)`, [A, sale], /check/i);
-    await expectSqlError(`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount) VALUES ($1, $2, 'tiền mặt', 1)`, [A, sale], /check/i);
+    await expectSqlError(`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, collection_id) VALUES ($1, $2, 'TM', 0, 'x1')`, [A, sale], /check/i);
+    await expectSqlError(`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, collection_id) VALUES ($1, $2, 'tiền mặt', 1, 'x2')`, [A, sale], /check/i);
+  });
+
+  // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — một mã khoản thu chỉ dùng một lần trong cửa hàng, và bắt buộc có
+  it('mã khoản thu: thiếu ⇒ từ chối; trùng trong cùng cửa hàng ⇒ từ chối', async () => {
+    await expectSqlError(`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount) VALUES ($1, $2, 'TM', 1)`, [A, sale], /collection_id/);
+    await expectSqlError(`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, collection_id) VALUES ($1, $2, 'TM', 1, $3)`, [A, sale, `kiot:${ulid(1)}:1`], /kiot_sale_payment_collection_key/);
   });
 
   it('dòng / thanh toán / chuyển động kho CHỈ THÊM: sửa hay xoá đều bị chặn', async () => {

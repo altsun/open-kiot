@@ -110,6 +110,13 @@ describe('P3-1 xác nhận đơn (một giao dịch)', () => {
     expect(r.statusCode, r.body).toBe(201);
     expect(r.json().data).toMatchObject({ totals: { before_tax: '398148', tax: '31852', total: '430000' }, paid_total: '430000', change: '20000' });
     expect(await balance(QUA)).toBe('4.0000');
+    // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — mỗi khoản thu một mã ổn định; bản chứng từ lưu mang đúng mã của bảng thanh toán
+    const id = r.json().data.sale_id as string;
+    const want = [1, 2].map((n) => `kiot:${id.split(':')[1]}:${n}`);
+    const rows = await superSql('SELECT p.collection_id FROM kiot_sale_payment p JOIN kiot_sale s ON s.id = p.sale_id WHERE s.tenant_id = $1 AND s.doc_ref = $2 ORDER BY p.id', [A, id]);
+    expect(rows.map((x) => x.collection_id)).toEqual(want);
+    const [v] = await superSql('SELECT to_jsonb(d)::text AS t FROM document_versions d WHERE tenant_id = $1 AND doc_ref = $2', [A, id]);
+    for (const c of want) expect(v.t).toContain(c);
   });
 
   it('G08 gửi lại cùng khoá (bấm đôi / mạng chập): cùng biên nhận, chỉ một đơn', async () => {
