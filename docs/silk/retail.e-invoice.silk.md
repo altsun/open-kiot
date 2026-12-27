@@ -7,7 +7,7 @@ keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số 
 version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c32064621748bd2a247bfb0c08a9141fff44548e
+commit: f54644d483fad159de8c8787e402143379788f8b
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -20,6 +20,16 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- [2026-12-27 05:09 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT; trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 07:10 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim da519e29b: màn bán dùng R07, R08; luật không đổi -->
+
+<!-- [2026-12-27 10:05 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 4fb8cbcc9: gộp bản 0.4.1 của main, mã máy chủ không đổi thêm; thêm ba ca sau thu tiền ở màn bán -->
+
+<!-- [2026-12-27 11:33 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 30e1d61c1: gộp main (PDF, email, tra MST của #189); nhánh này chỉ gắn hộp vào màn bán, câu luật giữ nguyên. -->
+
+<!-- [2026-12-27 11:37 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 23960fa5a: gộp main bản 0.6.0 (hàng dưới 24 tháng); hộp sau thu tiền dùng chung bước xác nhận mới, câu luật giữ nguyên. -->
+
+<!-- [2026-12-28 12:50 AM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim f54644d48: gộp main bản 0.7.0; hộp sau thu tiền không đổi luật. -->
 
 # Silk — Hoá đơn điện tử của đơn bán tại cửa hàng
 
@@ -120,6 +130,9 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | nhà cung cấp cấp đúng số đã ghi nhầm ở đơn khác: dừng ở lỗi nói rõ số và đơn đang giữ, đơn sau vẫn chạy, gửi lại không phát hành thêm; sửa đơn kia xong thì lấy được số |
 | R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | tự ghi số và nhà cung cấp trả số cùng lúc: chỉ một đơn giữ số, không lượt nào hỏng |
 | R14 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | hoá đơn thay thế, sửa ngày: quản lý, có lý do, không ngày tương lai, không trùng số; nhật ký ghi số cũ và số mới |
+| R08 | positive | `apps/web/e2e/hoa-don-sau-ban.e2e.ts` | Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì in bill ngay và chạy ngầm; người mua sai thì tự mở lại để sửa; chi tiết đơn ghi đã lên thuế |
+| R07 | positive | `apps/web/e2e/hoa-don-sau-ban.e2e.ts` | Kế toán phát hành thì vẫn hỏi người mua nhưng màn kết quả không có nút; chưa bật hoặc chưa đọc được nơi phát hành thì không hỏi gì, in bill bình thường |
+| R05 | detects | `apps/web/e2e/hoa-don-sau-ban.e2e.ts` | máy chủ đã nhận lệnh gửi mà mất trả lời: bấm lại thì in bill và đóng, không gửi hai lần, không nhắc gửi lại |
 
 ## Nguồn
 

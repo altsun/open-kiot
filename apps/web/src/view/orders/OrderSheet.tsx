@@ -16,6 +16,7 @@ import { CollectSheet } from '../debt/DebtSheets';
 import { MoneyRows } from '../debt/MoneyRows';
 import { isWaiting } from '../../model/sale/qr';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
+import { OrderTax } from './OrderTax';
 import { MoveToZ, OrderLines, OrderPromos } from './OrderLines';
 
 interface Props { o: Orders; onClose: () => void; t: ShellT; f: Fmt }
@@ -27,7 +28,7 @@ export function OrderSheet({ o, onClose, t, f }: Props) {
   if (!o.openId) return null;
   const d = o.detail && 'data' in o.detail ? o.detail.data : null;
   if (d && o.collecting && o.canSell && sign(d.debt_remaining) > 0) return <CollectSheet call={o.call} scope={o.scope} order={d} onDone={o.reread} onClose={() => o.setCollecting(false)} t={t} f={f} />;
-  const footer = <>{d && o.canSell && sign(d.debt_remaining) > 0 && !isWaiting(d) ? <Btn onClick={() => o.setCollecting(true)}>{t('dt_open')}</Btn> : null}{d && isWaiting(d) ? <Btn onClick={o.openQr}>{t('qr_open')}</Btn> : null}{d && !cannotReturn(d.sale_status) ? <Btn onClick={() => { location.hash = returnHash(d.sale_no, d.sale_id); }}>{t('returns')}</Btn> : null}<Btn disabled={!o.bill} onClick={o.reprint}>{t('reprint')}</Btn><Btn tone="primary" onClick={onClose}>{t('o_close')}</Btn></>;
+  const footer = <>{d && stateOf(d) === 'completed' && o.who?.permissions?.includes('kiot:hoa-don-xem') ? <OrderTax key={d.sale_id} call={o.call} saleId={d.sale_id} t={t} f={f} /> : null}{d && o.canSell && sign(d.debt_remaining) > 0 && !isWaiting(d) ? <Btn onClick={() => o.setCollecting(true)}>{t('dt_open')}</Btn> : null}{d && isWaiting(d) ? <Btn onClick={o.openQr}>{t('qr_open')}</Btn> : null}{d && !cannotReturn(d.sale_status) ? <Btn onClick={() => { location.hash = returnHash(d.sale_no, d.sale_id); }}>{t('returns')}</Btn> : null}<Btn disabled={!o.bill} onClick={o.reprint}>{t('reprint')}</Btn><Btn tone="primary" onClick={onClose}>{t('o_close')}</Btn></>;
   const endMove = (text?: string) => { setMoved(text && d ? { sale: d.sale_id, text } : null); setMoving(null); o.reread(); };
   return (
     <>
