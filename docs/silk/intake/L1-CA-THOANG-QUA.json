@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-CA-THOANG-QUA",
+  "ref": "L1-CA-THOANG-QUA",
+  "target_branch": "main",
+  "base_sha": "3e1e48c78766c94ab8c529f619c70bcbe8cd069e",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "ca E2E giữ trả lời máy chủ khi kiểm trạng thái thoáng qua",
+      "status": "OK",
+      "ids": [
+        "retail.checkout-attempt"
+      ],
+      "result_digest": "sha256:ae377dfb384f4085264d46c775d0c8b8a1e82d90662bfe0f68097192d868bb42",
+      "at": "2026-12-27T19:48:05.126Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "ca E2E giữ trả lời máy chủ khi kiểm trạng thái thoáng qua",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:48:05.126Z"
+    },
+    {
+      "op": "library.search",
+      "query": "ca E2E giữ trả lời máy chủ khi kiểm trạng thái thoáng qua",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:48:05.126Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}

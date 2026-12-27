@@ -111,3 +111,4 @@ export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, Lin
 export { ACTIVITY, activityBand, activityBoard, type HourBucket, dayGoal, daysBetween, hourBuckets, placeActivity, rankBranches, sessionMinutes, summarizeActivity, summarizeBuckets, vnDate, type ActivityBand, type ActivityEvent, type BranchActivity, type DayActivity, type Device } from './activity.js';
 export { autoCampaigns, keepsVoucher, planShopVouchers, qualifyingQty, shopVoucherBlock, voucherExpiry } from './shop-voucher.js';
 export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode, VoucherOrder, VoucherPlan, VoucherUse } from './shop-voucher.js';
+export { QTY_DECIMALS, floorQty, isWholeQty, qtyDecimalsOf, qtyFits, qtyForUnit } from './so-le.js'; // L1-SO-LE
