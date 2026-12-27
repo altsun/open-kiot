@@ -31,3 +31,6 @@ export type { TransferStatus, TransferStep, QtyLine } from './chuyen-kho.js';
 // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR, huỷ đơn chờ
 export { QR_HOLD_MS, QR_METHOD, splitWaiting, refuseReceived, refuseRenew, refuseCancel } from './awaiting.js';
 export type { WaitingSplit, AwaitingRefusal } from './awaiting.js';
+// [2026-12-27 12:31 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuyến mại tự động, mã giảm giá, quà (thuần)
+export { computePromotions } from './promo/compute.js';
+export type { PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
