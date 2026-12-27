@@ -53,6 +53,7 @@ export const saleEn: Record<keyof typeof saleVi, string> = {
   'err.ITEM_NOT_SELLABLE': '{line} cannot be sold yet', 'err.ITEM_NOT_SELLABLE.hint': 'No tax code, or discontinued; remove this line.',
   'err.UNIT_INVALID': '{line}: this unit is no longer used', 'err.UNIT_INVALID.hint': 'Remove the line and add it again.',
   'err.QTY_INVALID': '{line}: quantity must be more than 0',
+  'err.QTY_WHOLE': '{line}: this unit is sold in whole numbers only', 'err.QTY_WHOLE.hint': 'Type a whole quantity, or pick a unit that allows decimals.', 'err.QTY_DECIMALS': '{line}: at most 3 decimal places',
   'err.PAYMENT_MISMATCH': 'The payment does not match the total', 'err.PAYMENT_MISMATCH.hint': 'Open the payment again and re-enter it.',
   'err.TENDERED_TOO_LOW': 'Cash received is less than the cash part',
   'err.NETWORK_ERROR': 'Lost connection to the server', 'err.NETWORK_ERROR.hint': 'The cart is kept. Check the network and try again.',

@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-TRA-DUYET",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "f45992b398e34a56fc8f5dfb549dbea0e4828cf7",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "duyệt trả hàng quá hạn, trả khác cửa hàng cùng mã số thuế, hàng lỗi về kho hàng trả lại",
+      "status": "OK",
+      "ids": [
+        "retail.sale-return"
+      ],
+      "result_digest": "sha256:03c7bee3fbbd17efc27d1d991d59997233c82ae1e4301cb267823777518d1e3e",
+      "at": "2026-12-27T17:08:56.403Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "duyệt trả hàng quá hạn, trả khác cửa hàng cùng mã số thuế, hàng lỗi về kho hàng trả lại",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:08:56.403Z"
+    },
+    {
+      "op": "library.search",
+      "query": "duyệt trả hàng quá hạn, trả khác cửa hàng cùng mã số thuế, hàng lỗi về kho hàng trả lại",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:08:56.403Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.return-approval"
+    ]
+  }
+}

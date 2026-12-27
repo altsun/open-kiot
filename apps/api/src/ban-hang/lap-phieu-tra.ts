@@ -8,7 +8,7 @@ import { ulidFrom } from '@bizcity/contracts';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { documentSpine } from '@bizcity/platform/core/document-spine';
-import { capabilitiesOf, computeReturn, returnDeadline, returnableLines, daysSince, ReturnRuleError } from '@open-kiot/retail-kernel';
+import { capabilitiesOf, returnDeadline, returnableLines, daysSince } from '@open-kiot/retail-kernel';
 import { RETURN_DOC_TYPE, SALE_DOC_TYPE, returnDocRef } from '@open-kiot/module-ban-hang';
 import { openCaOf, requireShift } from '../actions/ca.js';
 import type { createIn } from '../actions/tra-hang.js';
@@ -18,15 +18,11 @@ import { phanLo } from '../ton-kho/lo.js';
 import { lockStock } from './ghi.js';
 import { assertCounterStaff, loadQuay, type Tx } from './nap.js';
 import { revokeForReturn } from '../voucher/tren-don.js';
-import { loadLines, loadSale, returnDays, type SaleRow } from './tra-hang-nap.js';
+import { loadLines, loadSale } from './tra-hang-nap.js';
 import { nextReturnNo } from '../ma-phieu/cap-so.js';
-
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-const notReturnable = (s: SaleRow) => {
-  // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR chưa hoàn tất: không trả hàng (open-ketoan return-service.ts:159 NOT_COMPLETED)
-  if (s.sale_status === 'voided' || s.sale_status === 'awaiting_payment') throw Errors.conflict(`Đơn ${s.sale_no} ${s.sale_status === 'voided' ? 'đã huỷ' : 'còn chờ trả tiền'}, không trả hàng được`, { code: 'SALE_NOT_RETURNABLE', status: s.sale_status });
-};
-
+import { assertReturnHere, PERM_TAX_RETURN, ruleOf } from '../tra-hang/luat.js';
+import { assertReturnable, conditionLines, today, weighReturn } from '../tra-hang/tinh.js';
+import { markUsed, requestForReturn } from '../tra-hang/yeu-cau.js';
 
 type ReturnIn = Omit<z.infer<typeof createIn>, 'refund_method'> & { refund_method: 'TM' | 'CK' | 'DOI_TRU' };
 /** Phiếu trả của đổi hàng: chứng từ đơn mới nhận đối trừ + các mặt hàng đơn mới sẽ trừ kho (khoá cùng lúc, cùng thứ tự). */
@@ -45,24 +41,19 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
     throw Errors.conflict(`Quầy ${quay.code} chưa mở ca — mở ca rồi mới trả hàng`, { code: 'SHIFT_REQUIRED', quay: quay.code });
   }
   const s = await loadSale(tx, t, input.sale_no, true); // khoá đơn gốc: hai phiếu trả cùng đơn ghi lần lượt, không trả vượt
-  notReturnable(s);
-  const { rows, sold, done } = await loadLines(tx, t, s.id);
-  const days = await returnDays(tx as never, t);
+  assertReturnable(s);
+  // [2026-12-28 12:11 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET — chi nhánh nhận trả: hạn riêng, đơn cửa hàng khác, đơn có hoá đơn mã số thuế, yêu cầu đã duyệt, hàng lỗi về kho hàng trả lại
+  const rule = await ruleOf(tx, t, quay.chiNhanh), days = rule.days;
+  const asked = input.approval_id ? await requestForReturn(tx, t, input.approval_id, { saleId: s.id, branch: quay.chiNhanh, lines: conditionLines(input.lines) }) : null;
+  await assertReturnHere(tx, t, { sale: s, branch: quay.chiNhanh, rule, crossApproved: asked?.crossShop === true, mayTaxReturn: ctx.can(PERM_TAX_RETURN) });
   const late = daysSince(s.business_date, today()) > days;
-  const approvalNote = input.approval_note?.trim() ?? '';
-  if (late && !ctx.can('kiot:tra-hang-duyet')) {
-    throw Errors.validation(`Quá hạn trả (hạn cuối ${returnDeadline(s.business_date, days)}): cần người có quyền duyệt trả quá hạn`,
-      { code: 'RETURN_EXPIRED', deadline: returnDeadline(s.business_date, days), hint: 'Nhờ quản lý (quyền kiot:tra-hang-duyet) lập phiếu kèm lý do duyệt' });
+  const approvalNote = asked?.note ?? input.approval_note?.trim() ?? '';
+  if (late && !asked && !ctx.can('kiot:tra-hang-duyet')) {
+    throw Errors.validation(`Quá hạn trả (hạn cuối ${returnDeadline(s.business_date, days)}): gửi yêu cầu duyệt trả quá hạn, được duyệt rồi mới lập phiếu`,
+      { code: 'RETURN_EXPIRED', deadline: returnDeadline(s.business_date, days), hint: 'Người có quyền kiot:tra-hang-duyet duyệt yêu cầu này' });
   }
   if (late && approvalNote.length < 3) throw Errors.validation('Trả quá hạn: ghi lý do duyệt (approval_note)', { code: 'RETURN_APPROVAL_NOTE' });
-  let r;
-  try {
-    r = computeReturn({ lines: sold, done, request: input.lines.map((l) => ({ lineKey: l.line_key, qty: l.qty })), reason: input.reason,
-      businessDate: s.business_date, today: today(), days, approved: late });
-  } catch (e) {
-    if (e instanceof ReturnRuleError) throw Errors.validation(e.message, { code: e.code, ...e.details });
-    throw e;
-  }
+  const { r, rows, conditions, badKho } = await weighReturn(tx, t, { sale: s, branch: quay.chiNhanh, rule, lines: input.lines, reason: input.reason, approved: late });
   const businessDate = today();
   const key = ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)));
   const docRef = returnDocRef(key);
@@ -72,31 +63,34 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
                              approved_by, approval_note, created_by, created_by_name)
     VALUES (${t}::bigint, ${docRef}, ${returnNo}, ${s.id}::bigint, ${quay.id}::bigint, ${businessDate}::date, ${input.reason.trim()}, ${input.note ?? ''},
             ${input.refund_method}, ${r.net}::numeric, ${r.tax}::numeric, ${r.refund}::numeric, ${late},
-            ${late ? ctx.actor.id : null}, ${late ? approvalNote : null}, ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)})
+            ${late ? asked?.approvedBy ?? ctx.actor.id : null}, ${late ? approvalNote : null}, ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)})
     RETURNING id::text, collection_id`.execute(tx);
   const returnId = ins.rows[0]!.id;
   const byKey = new Map(rows.map((l) => [l.line_key, l]));
-  const moves: [string, string][] = [];
+  if (asked) await markUsed(tx, ctx, asked.id, returnId, returnNo);
+  const moves: { kho: string; itemId: string; q: string }[] = [];
   for (const l of r.lines) {
     const src = byKey.get(l.lineKey)!;
     const qb = await sql<{ q: string }>`SELECT round(${l.qty}::numeric * ${src.unit_ratio}::numeric, 4)::text AS q`.execute(tx);
-    const qtyBase = qb.rows[0]!.q;
-    await sql`INSERT INTO kiot_return_line (tenant_id, return_id, line_key, item_id, unit_qty, qty_base, gross, net, tax, is_gift)
+    const qtyBase = qb.rows[0]!.q, condition = conditions.get(l.lineKey)!, kho = condition === 'bad' ? badKho : quay.kho;
+    await sql`INSERT INTO kiot_return_line (tenant_id, return_id, line_key, item_id, unit_qty, qty_base, gross, net, tax, is_gift, condition, kho)
       VALUES (${t}::bigint, ${returnId}::bigint, ${l.lineKey}, ${l.itemId}, ${l.qty}::numeric, ${qtyBase}::numeric, ${l.refund}::numeric,
-              ${l.net}::numeric, ${l.tax}::numeric, ${l.isGift})`.execute(tx);
+              ${l.net}::numeric, ${l.tax}::numeric, ${l.isGift}, ${condition}, ${kho})`.execute(tx);
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
-      VALUES (${t}::bigint, ${l.itemId}, ${quay.kho}, ${qtyBase}::numeric, 'sale_return', ${docRef}, ${l.lineKey}, ${ctx.actor.id})`.execute(tx);
-    moves.push([l.itemId, qtyBase]);
+      VALUES (${t}::bigint, ${l.itemId}, ${kho}, ${qtyBase}::numeric, 'sale_return', ${docRef}, ${l.lineKey}, ${ctx.actor.id})`.execute(tx);
+    moves.push({ kho, itemId: l.itemId, q: qtyBase });
   }
   // đơn gốc: trả hết mọi dòng ⇒ returned, không thì partially_returned
   const after = await loadLines(tx, t, s.id);
   const all = returnableLines(after.sold, after.done).every((l) => /^0(\.0+)?$/.test(l.returnableQty));
   await revokeForReturn(tx, t, { saleId: s.id, saleNo: s.sale_no, returnNo, all, by: ctx.actor.id }); // L2-VOUCHER — thu hồi voucher lần mua sau; trước khi khoá kho
   // đổi hàng: khoá luôn số dư các mặt hàng của đơn mới, để hai lần đổi chéo nhau không khoá chéo
-  await lockStock(tx, t, quay.kho, [...moves.map(([i]) => i), ...(ex?.itemIds ?? [])]);
-  // số dư kho: cộng lại theo thứ tự item_id (cùng thứ tự khoá với bán, tránh khoá chéo)
-  for (const [itemId, q] of moves.sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0))) {
-    await sql`INSERT INTO kiot_stock_balance (tenant_id, item_id, kho, qty_base) VALUES (${t}::bigint, ${itemId}, ${quay.kho}, ${q}::numeric)
+  //   kho theo mã, mặt hàng theo mã: cùng thứ tự khoá với bán, huỷ đơn và chuyển kho
+  for (const kho of [...new Set([...moves.map((m) => m.kho), ...(ex?.itemIds.length ? [quay.kho] : [])])].sort()) {
+    await lockStock(tx, t, kho, [...moves.filter((m) => m.kho === kho).map((m) => m.itemId), ...(kho === quay.kho ? ex?.itemIds ?? [] : [])]);
+  }
+  for (const { kho, itemId, q } of moves) {
+    await sql`INSERT INTO kiot_stock_balance (tenant_id, item_id, kho, qty_base) VALUES (${t}::bigint, ${itemId}, ${kho}, ${q}::numeric)
       ON CONFLICT (tenant_id, item_id, kho) DO UPDATE SET qty_base = kiot_stock_balance.qty_base + EXCLUDED.qty_base, updated_at = now()`.execute(tx);
   }
   await phanLo(tx, t, { ref: docRef, reason: 'sale_return' }); // [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — ADR-0012: hàng về đúng lô đã bán
@@ -110,7 +104,7 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
   const out = {
     return_id: docRef, return_no: returnNo, sale_no: s.sale_no, business_date: businessDate, quay: quay.code, refund_method: input.refund_method,
     before_tax: r.net, tax: r.tax, total: r.refund, late, deadline: r.deadline, sale_status: saleStatus,
-    lines: r.lines.map((l) => ({ line_key: l.lineKey, item_id: l.itemId, qty: l.qty, refund: l.refund, net: l.net, tax: l.tax, is_gift: l.isGift })),
+    lines: r.lines.map((l) => ({ line_key: l.lineKey, item_id: l.itemId, qty: l.qty, refund: l.refund, net: l.net, tax: l.tax, is_gift: l.isGift, condition: conditions.get(l.lineKey)!, kho: conditions.get(l.lineKey) === 'bad' ? badKho : quay.kho })),
   };
   // khoản tiền trả khách thật, mang mã khoản hoàn (cột sinh kiot_return.collection_id); đối trừ thì không có
   const collectionId = ins.rows[0]!.collection_id;

@@ -66,6 +66,8 @@ export function errorCode(e: unknown): string {
   if (typeof d === 'string') return d;
   return /\(([A-Z][A-Z0-9_]{3,})\)\s*$/.exec(x.message ?? '')?.[1] ?? x.code ?? 'NETWORK_ERROR';
 }
+/** Dòng hàng máy chủ nêu trong lỗi. */
+export const errorLine = (e: unknown): unknown => ((e ?? {}) as ServerError).details?.line_key;
 
 /** Lỗi do chính handler bán trả (đã qua lớp chống trùng) ⇒ chắc chắn khoá này chưa có đơn. */
 function fromHandler(e: ServerError): boolean {

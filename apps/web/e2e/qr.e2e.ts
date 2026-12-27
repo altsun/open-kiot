@@ -25,7 +25,7 @@ test('QR: lập đơn chờ, hết hạn, gia hạn, xác nhận đã nhận ti�
   expect(cho).toMatchObject({ status: 'awaiting_payment', paid: '0.00', qr: '430000.00', qr_status: 'waiting' });
   expect(await paymentsOf('QR')).toEqual([]);
   await expect(page.getByTestId('qr-amount')).toHaveText(/430\.000/);
-  await expect(page.getByTestId('qr-content')).toHaveText(String(cho!.sale_no));
+  await expect(page.getByTestId('qr-content')).toContainText(String(cho!.sale_no).replace(/[^A-Z0-9]/gi, ''));
   await expect(page.getByTestId('qr-status')).toHaveText(/còn [45]:\d\d/);
   await expire('QR');
   await expect(page.getByTestId('qr-status')).toContainText('Mã đã hết hạn');
@@ -46,8 +46,7 @@ test('chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại
   await expect(page.getByTestId('total')).toContainText('430.000');
   await page.keyboard.press('F9');
   await dialog(page).getByLabel('Số tiền Tiền mặt').fill('130000');
-  await dialog(page).getByRole('checkbox', { name: 'Chuyển khoản', exact: true }).uncheck();
-  await dialog(page).getByLabel('Số tiền Chuyển khoản QR').fill('300000');
+  await expect(dialog(page).getByLabel('Số tiền Chuyển khoản QR')).toHaveValue('300.000'); // phần chênh tự dồn vào QR
   await confirm(page).click();
   await expect(qr(page)).toContainText('Phần chuyển khoản 300.000 / tổng đơn 430.000');
   await button(page, 'Đóng').last().click();
@@ -89,8 +88,7 @@ test('huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau k
   await expect(boss.getByTestId('total')).toContainText('430.000');
   await boss.keyboard.press('F9');
   await dialog(boss).getByLabel('Số tiền Tiền mặt').fill('30000');
-  await dialog(boss).getByRole('checkbox', { name: 'Chuyển khoản', exact: true }).uncheck();
-  await dialog(boss).getByLabel('Số tiền Chuyển khoản QR').fill('400000');
+  await expect(dialog(boss).getByLabel('Số tiền Chuyển khoản QR')).toHaveValue('400.000');
   await confirm(boss).click();
   await button(boss, 'Huỷ đơn').click();
   await expect(boss.getByText('Phải trả lại khách 30.000 đã thu.')).toBeVisible();
