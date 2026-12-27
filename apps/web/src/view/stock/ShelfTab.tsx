@@ -4,8 +4,9 @@
 import { useRef, useState } from 'react';
 import { dateTime } from '@bizcity/web-shell/format';
 import { Btn, Confirm, Sheet } from '@bizcity/web-shell/ui-kit';
-import { useLeaveGuard, useShelf } from '../../controller/stock/useShelf';
+import { useShelf } from '../../controller/stock/useShelf';
 import { useSettled } from '../../controller/stock/useStock';
+import { useLeaveGuard } from '../../controller/stock/useUnsaved';
 import { cashierError } from '../../model/sale/errors';
 import { fromGroups, MAX_NAME, moveSku, parseShelves, shelf, splitShelf, templateSheet, type EditShelf } from '../../model/stock/shelf';
 import { sheetFile } from '../../model/stock/sheet';

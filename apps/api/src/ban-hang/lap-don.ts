@@ -21,6 +21,9 @@ import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js
 import { assertVouchers, brandPayments, ledgerMethodOf, phoneOf, planVouchers, recordVouchers, saleVouchers, VOUCHER_METHOD, withDiscounts, type ShopPlan } from '../voucher/tren-don.js';
 import { sourceOfSale } from './nguon-ban.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
+import { nextSaleNo } from '../ma-phieu/cap-so.js';
+import { assertSaleWindow } from '../khung-gio/luat.js';
+import { assertMinTotal } from '../khung-gio/tong-toi-thieu.js';
 
 type In = z.infer<typeof quoteIn>;
 type Ctx = ActionContext;
@@ -73,6 +76,8 @@ export interface ExchangeCredit { key: string; credit: string; returnId: string;
 export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit, priced?: Priced) {
   const tx = ctx.data.tx as unknown as Tx;
   const { quay, quote, promo, redeem, vouchers } = priced ?? await price(ctx, input, true);
+  await assertSaleWindow(ctx, quay); // P5-KG — ngoài khung giờ thì không ra đơn
+  await assertMinTotal(ctx, quote.totals.total); // P5-TT — đơn 0đ hoặc dưới mức tối thiểu thì không ra
   assertManualReasons(input.lines);
   // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z chỉ nhận quà 0đ và phải đi kèm hàng mua; quà mã còn gửi thuế thì chặn nếu cửa hàng bật
   try { await checkBillZ(tx, ctx.tenant.id, quote, new Set(input.lines.filter((l) => l.bill_z).map((l) => l.line_key))); } catch (e) { throw saleRuleError(e); }
@@ -113,7 +118,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   const businessDate = today();
   const key = ex?.key ?? newSaleKey();
   const docRef = saleDocRef(key);
-  const saleNo = await ctx.documents.nextNumber('HD', { date: businessDate });
+  const saleNo = await nextSaleNo(ctx, quay, businessDate); // P5-MP — kiểu mã theo chi nhánh
   await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id, actorName: ctx.actor.name, note, source,
     reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])), ...(promo?.lots.size ? { lots: lotsToTake(promo.lots) } : {}) },
     quote, pay, payments, ex?.returnId, qr);

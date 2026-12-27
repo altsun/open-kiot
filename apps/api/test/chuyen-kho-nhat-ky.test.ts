@@ -9,7 +9,7 @@ let k: Awaited<ReturnType<typeof khung>>, X: string, Y: string, K1: string, K2: 
 type O = Record<string, unknown>;
 const buoc = (ten: string, v: string, ref: string, them: O = {}) => k.goi(ten, 'POST', `${P}/${v}`, { transfer_ref: ref, ...them });
 const lap = async (ten: string, them: O = {}) => k.ok(k.goi(ten, 'POST', P, { from_kho: K1, to_kho: K2, mode: 'draft', lines: [{ line_key: 'a', item_id: X, qty: '5' }, { line_key: 'b', item_id: Y, qty: '2' }], ...them }));
-const nk = async (ten: string, q = '') => (await k.ok(k.goi(ten, 'GET', `${P}/nhat-ky?chi_nhanh=${ten.startsWith('tn') ? `CN${ten[2]}` : 'CN1'}&${q}`))) as { rows: { transfer_ref: string; title: string; event: string; tone: string; by: string; detail: string; diff: O[]; direction: string }[]; count: number; retention_days: number };
+const nk = async (ten: string, q = '') => (await k.ok(k.goi(ten, 'GET', `${P}/nhat-ky?chi_nhanh=${ten.startsWith('tn') ? `CN${ten[2]}` : 'CN1'}&${q}`))) as { rows: { transfer_ref: string; title: string; event: string; tone: string; by: string; by_name: string; reason: string; lines: { qty_base: string }[]; detail: string; diff: O[]; direction: string }[]; count: number; retention_days: number };
 const cua = async (ten: string, ref: string) => (await nk(ten)).rows.filter((r) => r.transfer_ref === ref);
 const ma = async (r: ReturnType<typeof buoc>) => { const x = await r; return `${x.statusCode} ${x.json().error?.details?.code ?? ''}`.trim(); };
 
@@ -54,6 +54,11 @@ describe('L4-NHAT-KY ghi chú, nhật ký chuyển kho, xuất sổ quỹ', () =
       ['Duyệt xuất kho', 'user:ql1b', 'green'], ['Sửa phiếu nháp', 'user:ql1', 'amber'], ['Lập phiếu nháp', 'user:ql1', 'blue']]);
     expect([g[0]!.detail, g[2]!.detail, g[5]!.detail]).toEqual(['1 dòng hàng · Lý do: lập nhầm', '1 dòng hàng · Lý do: rơi trên đường', 'Đổi ghi chú phiếu · Đổi SL 1 dòng · Bỏ 1 dòng · 1 dòng hàng']);
     expect(g[5]!.diff).toEqual([{ k: 'note', sku: '', from: '', to: 'gấp' }, { k: 'qty', sku: `X${k.RUN}`, from: '5', to: '7' }, { k: 'remove', sku: `Y${k.RUN}`, from: '2', to: '' }]);
+    expect(g.map((x) => x.reason)).toEqual(['lập nhầm', '', 'rơi trên đường', '', '', '', '']); expect(g[0]!.lines).toEqual([{ sku: `X${k.RUN}`, name: `Hàng X${k.RUN}`, unit: 'Chai', qty_base: '7' }]); expect(g[6]!.lines.map((l) => l.qty_base)).toEqual(['5', '2']);
+    expect(g[0]!.by_name).toBe('user:ql'); // tài khoản thử không có trong bảng người dùng thì giữ mã
+    const [u] = await pgq("INSERT INTO users (tenant_id, email, full_name, password_hash, role) VALUES ($1, $2, 'Chị Ngọc', 'x', 'kiot_quan_ly') RETURNING id::text AS id", [A, `ngoc${k.RUN}@vi-du.test`]);
+    await pgq('UPDATE document_versions SET created_by = $3 WHERE tenant_id = $1 AND doc_ref = $2 AND version = 1', [A, r, `user:${u!.id}`], true);
+    expect((await cua('ql1', r)).at(-1)).toMatchObject({ by_name: 'Chị Ngọc', title: 'Lập phiếu nháp' });
     const n = await cua('tn2', r); expect(n.map((x) => x.event)).toEqual(['cancelled', 'unsettled', 'settled', 'received_short', 'shipped']); expect(new Set(n.map((x) => x.direction))).toEqual(new Set(['in']));
     const h = (await lap('ql1')).transfer_ref as string; await k.ok(buoc('ql1', 'huy', h)); expect(await cua('tn2', h)).toEqual([]); expect((await cua('ql1', h)).length).toBe(2);
     expect((await nk('tn3')).rows).toEqual([]); expect((await k.goi('tn3', 'GET', `${P}/nhat-ky?chi_nhanh=CN1`)).statusCode).toBe(403);

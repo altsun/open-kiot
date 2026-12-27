@@ -14,7 +14,7 @@ import { requeue, saveDraft, writeLog } from './ghi.js';
 import { defaultProvider } from './nha-cung-cap.js';
 import { allZ, issuerOf, problemOf, review, totalsOf, type Review } from './xem-truoc.js';
 
-const SALE = z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/), PATH = '/api/v1/kiot/hoa-don/don/:sale_id';
+export const SALE = z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/), PATH = '/api/v1/kiot/hoa-don/don/:sale_id';
 const text = (n: number) => z.string().trim().max(n).default('');
 const buyerIn = z.object({ tax_code: text(20), name: text(200), company: text(300), address: text(400), phone: text(20), email: text(200) });
 const buyerOut = z.object({ tax_code: z.string(), name: z.string(), company: z.string(), address: z.string(), phone: z.string(), email: z.string() });
@@ -25,18 +25,22 @@ const line = z.object({ line_key: z.string(), sku: z.string(), name: z.string(),
 export const einvoiceOut = z.object({
   sale_id: z.string(), sale_no: z.string(), z_code: z.string(), issuer: z.enum(['none', 'kiot', 'accounting']), state: z.enum(STATES),
   /** Nhà cung cấp giả lập: số hoá đơn không có giá trị thật. */
-  simulated: z.boolean(), can_issue: z.boolean(), can_retry: z.boolean(), all_z: z.boolean(),
+  simulated: z.boolean(), can_issue: z.boolean(), can_retry: z.boolean(),
+  /** Tra theo mã giao dịch; gắn số đã lập bên nhà cung cấp; tự ghi số hoặc ngày (cần quyền riêng). */
+  can_lookup: z.boolean(), can_attach: z.boolean(), can_amend: z.boolean(), all_z: z.boolean(),
   buyer: buyerOut, buyer_problem: z.object({ field: z.enum(['taxCode', 'name', 'address', 'email']), message: z.string() }).nullable(), lines: z.array(line), totals: z.object({ net: z.string(), tax: z.string(), gross: z.string() }),
   invoice_no: z.string(), invoice_date: z.string().nullable(), code: z.string(), message: z.string(),
 });
 
+const LIVE = ['done', 'issue_error', 'cqt_error'];
 const OPEN = ['skipped', 'accounting', 'issue_error'];
-const ended = (s: string) => s !== 'awaiting_payment' && s !== 'voided';
-const show = async (ctx: ActionContext, r: Review) => {
+export const ended = (s: string) => s !== 'awaiting_payment' && s !== 'voided';
+export const show = async (ctx: ActionContext, r: Review) => {
   const { sale, row, lines, buyer } = r, issuer = await issuerOf(ctx.data.tx as unknown as Tx, ctx.tenant.id), sent = lines.filter((l) => l.send);
   const frozen = row && !OPEN.includes(row.state); // đã gửi thì xem đúng bản đã gửi
   return { sale_id: sale.sale_id, sale_no: sale.sale_no, z_code: sale.z_code, issuer, state: row?.state ?? ('none' as const), simulated: (row?.provider || defaultProvider(ctx.tenant.id)?.name) === 'gia_lap',
-    can_issue: issuer !== 'none' && ended(sale.sale_status) && (!row || (OPEN.includes(row.state) && !row.uncertain)), can_retry: row?.state === 'issue_error' || row?.state === 'cqt_error', all_z: allZ(lines),
+    can_issue: issuer !== 'none' && ended(sale.sale_status) && (!row || (OPEN.includes(row.state) && !row.uncertain)), can_retry: row?.state === 'issue_error' || row?.state === 'cqt_error',
+    can_lookup: issuer === 'kiot' && row?.state === 'issue_error', can_attach: issuer === 'kiot' && ended(sale.sale_status) && !allZ(lines) && (!row || row.state === 'issue_error'), can_amend: issuer === 'kiot' && ctx.can('kiot:hoa-don-sua') && LIVE.includes(row?.state ?? ''), all_z: allZ(lines),
     buyer, buyer_problem: problemOf(buyer), lines, totals: frozen ? { net: row.net, tax: row.tax, gross: row.gross } : totalsOf(sent),
     invoice_no: row?.invoice_no ?? '', invoice_date: row?.invoice_date ?? null, code: row?.code ?? '', message: row?.message ?? '' };
 };
@@ -51,7 +55,7 @@ export const einvoiceGetAction = defineAction({
 });
 
 /** Khoá đơn bán: hai người cùng bấm thì người sau thấy bản người trước vừa lập. */
-const lockSale = async (tx: Tx, t: string, ref: string) => (await sql<{ id: string; quay_id: string }>`SELECT id::text, quay_id::text FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${ref} FOR UPDATE`.execute(tx)).rows[0];
+export const lockSale = async (tx: Tx, t: string, ref: string) => (await sql<{ id: string; quay_id: string }>`SELECT id::text, quay_id::text FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${ref} FOR UPDATE`.execute(tx)).rows[0];
 
 export const einvoiceIssueAction = defineAction({
   id: 'kiot.einvoice.issue', title: 'Phát hành hoá đơn điện tử của đơn bán',

@@ -8,13 +8,17 @@ import { LocaleSwitch } from '@bizcity/web-shell/i18n';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
+import { useShopInfo } from '../../controller/print/shop-info'; // P5-GD
 import type { CounterState } from '../../controller/sale/useCounter';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { QR_SETUP_HASH } from '../../model/qr-config/api';
+import { SETTINGS_HASH } from '../../model/settings/doc-code';
+import { themeAt, themeCss } from '../../model/settings/theme';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
+import { CounterBell } from '../CounterBell'; // P5-NHAC
 import './sale.css';
 
 export interface CounterPageProps { call: KeyedCall; onSignedOut?: () => void }
@@ -31,14 +35,16 @@ const MENU = [
   ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
   ['einvoices', EINVOICES_HASH, 'einvoices'],
   ['qr-config', QR_SETUP_HASH, 'qc_title'],
+  ['settings', SETTINGS_HASH, 'settings'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
-interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
+interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
-export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, children }: Props) {
+export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
+  const theme = themeAt(useShopInfo(), c.quay);
   return (
-    <div className="ks">
-      <style>{TOKENS_CSS}{UI_KIT_CSS}</style>
+    <div className="ks" data-giao-dien={theme}>
+      <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}</style>
       <header className="ks-top">
         <b>Open-Kiot</b>
         <nav aria-label={t('screens')}>{MENU.map(([key, href, label]) => <a key={key} href={href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
@@ -52,22 +58,24 @@ export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, ov
         ) : null}
         <span className="ks-gap" />
         <a href="#/">{t('admin')}</a>
+        {c.who ? <CounterBell call={call} /> : null}
         {c.who ? <span className="ks-who">{t('cashier')}: <b>{c.who.userName}</b></span> : null}
         <LocaleSwitch className="ks-locale" />
         {onSignedOut ? <SignOutButton call={call} onSignedOut={onSignedOut} /> : null}
       </header>
-      <Gate c={c} t={t} f={f}>{children}</Gate>
+      <Gate c={c} anyCounter={anyCounter} t={t} f={f}>{children}</Gate>
       {overlay}
     </div>
   );
 }
 
-function Gate({ c, t, f, children }: Pick<Props, 'c' | 't' | 'f' | 'children'>) {
+function Gate({ c, anyCounter, t, f, children }: Pick<Props, 'c' | 'anyCounter' | 't' | 'f' | 'children'>) {
   if (c.bootError) {
     const e = cashierError(c.bootError, [], t, f);
     return <State kind="error" error={{ message: e.title, hint: e.hint, code: e.code }} action={<Btn tone="primary" onClick={c.reload}>{t('retry')}</Btn>} />;
   }
   if (!c.counters) return <State kind="loading" />;
+  if (anyCounter && !c.quay) return <>{children('')}</>;
   if (c.counters.length === 0) return <State kind="empty" title={t('no_counter')} desc={t('no_counter_hint')} action={<Btn onClick={c.reload}>{t('retry')}</Btn>} />;
   if (!c.quay) {
     return <State kind="empty" title={t('pick_counter')} action={<span className="ks-pick">{c.counters.map((x) => <Btn key={x.code} tone="primary" onClick={() => c.chooseCounter(x.code)}>{x.name}</Btn>)}</span>} />;
