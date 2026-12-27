@@ -6,7 +6,7 @@ import { HANG, client, dialog, itemId, open, search } from './mau';
 import { kho } from './kho-mau';
 
 const thanh = (p: Page) => p.getByRole('tablist', { name: 'Trang đang mở' });
-const tab = (p: Page, ten: string) => thanh(p).getByRole('tab', { name: ten });
+const tab = (p: Page, ten: string) => thanh(p).getByRole('tab', { name: new RegExp(`^${ten}( |$)`) }); // tab ghim có số việc chờ thì tên dài thêm
 const nut = (p: Page, ten: string) => p.getByRole('button', { name: ten, exact: true });
 const menu = (p: Page, ten: string) => p.getByRole('navigation').getByRole('link', { name: ten, exact: true });
 const o = (p: Page, ten: string) => p.getByRole('navigation').locator('a[aria-current="page"]').filter({ hasText: ten });
@@ -60,7 +60,9 @@ test('mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn ngu
   expect(quy()).toBe(0); // chưa mở thì không dựng
 });
 
-test('trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn nguyên; lần lưu chưa rõ kết quả cũng hỏi; lưu xong thì thôi', async ({ page }) => {
+test('trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn nguyên; lần lưu chưa rõ kết quả cũng hỏi; lưu xong thì thôi', async ({ page, request }) => {
+  const post = await client(request), m = await post('/api/v1/catalog/item', { code: '0TAB1', name: 'Món 0TAB1', uom: 'Cái' });
+  await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KT', lines: [{ item_id: String(m.item_id ?? m.id), counted: '5' }] });
   await kho(page, 'Kệ kiểm kho', 'KEB', 'CNT');
   const ke = dem(page, '/api/v1/kiot/ton-kho/ke'), tt = page.getByTestId('ke-state');
   await expect(tt).toBeVisible();
@@ -70,6 +72,8 @@ test('trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn ngu
   await expect(tt).toContainText('Có thay đổi CHƯA LƯU');
   await tab(page, 'Bán hàng').click();
   await expect(search(page)).toBeFocused();
+  await menu(page, 'Khách hàng').click(); // trang ẩn chưa lưu không chặn việc ở trang khác
+  await expect(o(page, 'Khách hàng')).toBeVisible();
   const truoc = ke();
   await tab(page, 'Kho').click();
   await expect(tt).toContainText('Có thay đổi CHƯA LƯU');
@@ -83,6 +87,10 @@ test('trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn ngu
   await nut(page, 'Đóng tất cả').click();
   await expect(hoi(page)).toContainText('1 trang đang có thay đổi chưa lưu.');
   await page.keyboard.press('Escape');
+  await tab(page, 'Kho').click();
+  await nut(page, 'Bắt đầu từ thứ tự hiện tại').click();
+  await nut(page, 'Thay').click();
+  await tab(page, 'Bán hàng').click();
   // máy chủ đã lưu nhưng trả lời không về: vẫn coi là chưa lưu
   await tab(page, 'Kho').click();
   let mat = true;
@@ -100,9 +108,9 @@ test('trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn ngu
   await page.getByRole('button', { name: /Gửi lại|Lưu cấu hình/ }).first().click();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(tt).not.toContainText('CHƯA LƯU');
-  await nut(page, 'Đóng trang Kho').click(); // đã lưu: đóng luôn
+  await nut(page, 'Đóng trang Kho').click(); // đã lưu: đóng luôn, về trang đứng trước nó
   await expect(hoi(page)).toHaveCount(0);
-  await expect(search(page)).toBeFocused();
+  await expect(tab(page, 'Phiếu chuyển kho')).toHaveAttribute('aria-selected', 'true');
   // bỏ thay đổi thật sự
   await menu(page, 'Kho').click();
   await page.getByRole('link', { name: 'Kệ kiểm kho' }).click();
@@ -111,7 +119,7 @@ test('trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn ngu
   await nut(page, 'Đồng ý').click();
   await nut(page, 'Đóng trang Kho').click();
   await nut(page, 'Đóng, bỏ thay đổi').click();
-  await expect(search(page)).toBeFocused();
+  await expect(tab(page, 'Khách hàng')).toHaveAttribute('aria-selected', 'true'); // mở lại thì đứng cuối, sau Khách hàng
   await menu(page, 'Kho').click();
   await page.getByRole('link', { name: 'Kệ kiểm kho' }).click();
   await expect(tt).toBeVisible();

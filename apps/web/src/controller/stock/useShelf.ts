@@ -6,7 +6,7 @@ import { shelf, stockOfShop, unplaced, type EditShelf, type Shelf } from '../../
 import { shelfApi, type Layout } from '../../model/stock/shelf-api';
 import { useFresh } from '../useFresh';
 import { useSend } from '../useSend';
-import { useTabDirty } from '../shell/usePageTabs';
+import { useTabDirty, useTabShown } from '../shell/usePageTabs';
 import type { StockView } from './useStock';
 
 const plain = (l: readonly Shelf[]): Shelf[] => l.map(({ name, skus }) => ({ name, skus }));
@@ -55,8 +55,9 @@ export type ShelfView = ReturnType<typeof useShelf>;
 
 /** Đang có thay đổi chưa lưu mà bấm sang màn khác trong ứng dụng thì giữ lại để hỏi. */
 export function useLeaveGuard(on: boolean, ask: (go: () => void) => void) {
+  const shown = useTabShown(); // tab ẩn không chặn bấm ở trang khác
   useEffect(() => {
-    if (!on) return;
+    if (!on || !shown) return;
     const stop = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href^="#"]');
       if (!a) return;
