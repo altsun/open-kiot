@@ -4,7 +4,7 @@ id: retail.counter-item
 title: Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 intent: Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầu, thấy đúng đơn vị và giá bán được, và dòng hàng tự biết có lên hoá đơn hay không.
 keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
-version: 0.4.0
+version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 327325dc9a8a36e8ebb050c767f8501f1ae3dc8f
@@ -40,9 +40,9 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R07 | Đơn vị nhận ra bằng tên, không bằng tỉ lệ: hai đơn vị cùng tỉ lệ giữ giá riêng, tên lạ thì từ chối | `apps/api/src/ban-hang/nap.ts#loadItemHeads` |
 | R08 | Mặt hàng đánh dấu không được bán (vật tư, tài sản): tìm vẫn thấy kèm dấu; báo giá và chốt đơn chặn, kể cả khi là quà; luôn được xuất điều chỉnh dù ô cho xuất đang tắt | `packages/retail-kernel/src/quote.ts#quoteSale` · `apps/api/src/ban-hang/nap.ts#loadItemHeads` · `db/migrations/0247_kiot_hang_khong_ban.sql` |
 | R09 | Tên đơn vị gửi lên so đúng từng chữ trước, rồi không phân biệt hoa thường và khoảng trắng hai đầu; đơn lưu tên của danh mục; tên lạ thì từ chối | `packages/retail-kernel/src/price-list.ts#findUnit` |
-| R10 | Cây nhóm hàng ở quầy chỉ gồm nhóm có hàng, nhóm cha đếm cả nhóm con; chi nhánh chọn được nhóm nào hiện, không chọn thì hiện mọi nhóm; nhóm lạ thì từ chối cả lần lưu | `packages/retail-kernel/src/browse.ts#browseTree` · `apps/api/src/duyet-nhom/actions.ts#shownGroupsSetAction` · `db/migrations/0303_kiot_nhom_hien_o_quay.sql` |
-| R11 | Duyệt theo nhóm gồm nhóm con: hàng chiến lược (mặc định), dưới 24 tháng, tất cả; tồn nhiều đứng trước rồi theo tên; hàng không được bán không có trong danh sách | `apps/api/src/duyet-nhom/nap.ts#browse` |
-| R12 | Bán chạy xếp theo số lượng đơn vị gốc bán ở chi nhánh từ 0 giờ của mốc, không đếm quà, đơn huỷ, đơn chờ tiền. Tồn lâu là hàng còn tồn quá 3 hoặc 7 ngày chưa bán, đọng vốn nhiều đứng trước; quá 180 ngày coi như chưa bán lần nào | `apps/api/src/duyet-nhom/nap.ts#browse` · `packages/retail-kernel/src/browse.ts#idleItems` |
+| R13 | Cây nhóm hàng ở quầy chỉ gồm nhóm có hàng, nhóm cha đếm cả nhóm con; chi nhánh chọn được nhóm nào hiện, không chọn thì hiện mọi nhóm; nhóm lạ thì từ chối cả lần lưu | `packages/retail-kernel/src/browse.ts#browseTree` · `apps/api/src/duyet-nhom/actions.ts#shownGroupsSetAction` · `db/migrations/0303_kiot_nhom_hien_o_quay.sql` |
+| R14 | Duyệt theo nhóm gồm nhóm con: hàng chiến lược (mặc định), dưới 24 tháng, tất cả; tồn nhiều đứng trước rồi theo tên; hàng không được bán không có trong danh sách | `apps/api/src/duyet-nhom/nap.ts#browse` |
+| R15 | Bán chạy xếp theo số lượng đơn vị gốc bán ở chi nhánh từ 0 giờ của mốc, không đếm quà, đơn huỷ, đơn chờ tiền. Tồn lâu là hàng còn tồn quá 3 hoặc 7 ngày chưa bán, đọng vốn nhiều đứng trước; quá 180 ngày coi như chưa bán lần nào | `apps/api/src/duyet-nhom/nap.ts#browse` · `packages/retail-kernel/src/browse.ts#idleItems` |
 
 ## Ghi công
 
@@ -50,7 +50,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 
 ## Lịch sử
 
-- 2026-12-28: 0.4.0, thêm R10–R12 (L3-DANH-MUC-BAN) từ hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-product.php:266-1290; hồi cứu, không tính là bằng chứng native (UIU-05b).
+- 2026-12-28: 0.6.0, thêm R13–R15 (L3-DANH-MUC-BAN) từ hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-product.php:266-1290; hồi cứu, không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: thêm R08, R09 (L3-QUET-MAY-CHU).
 - 2026-12-27: 0.2.0, thêm R06, R07 (L4-DVT) từ hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/units.ts.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
@@ -71,14 +71,14 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R07 | negative | `apps/api/test/hang-o-quay.test.ts` | hai ĐVT cùng tỉ lệ có giá riêng: bán theo tên nào lấy đúng giá tên đó; tên lạ thì từ chối chứ không đoán theo tỉ lệ |
 | R08 | negative | `apps/api/test/hang-o-quay.test.ts` | mã không được bán: vẫn tìm thấy kèm dấu; báo giá và chốt đơn đều chặn, kể cả là quà; tồn không đổi; vẫn xuất điều chỉnh được dù đã tắt ô cho xuất |
 | R09 | positive | `apps/api/test/hang-o-quay.test.ts` | tên ĐVT gửi lên khác hoa thường hoặc thừa khoảng trắng vẫn ra đúng ĐVT, đơn lưu tên của danh mục; tên lạ thì báo |
-| R10 | positive | `apps/api/test/duyet-nhom.test.ts` | cây nhóm: nhóm cha đếm cả hàng của nhóm con, nhóm chưa có hàng không hiện; chủ chọn nhóm nào thì quầy chi nhánh đó chỉ thấy nhóm ấy, bỏ chọn hết thì thấy lại cả |
-| R10 | negative | `apps/api/test/duyet-nhom.test.ts` | chọn nhóm hiện: mã lạ, chi nhánh lạ, thu ngân đều bị từ chối, lựa chọn cũ giữ nguyên |
-| R10 | positive | `packages/retail-kernel/test/browse.test.ts` | đã chọn nhóm hiện: chỉ còn nhóm đó và nhóm con; chọn riêng nhóm con thì nó đứng ở gốc; mã không còn thì bỏ qua |
-| R11 | positive | `apps/api/test/duyet-nhom.test.ts` | hàng của nhóm: tồn nhiều đứng trước, gồm nhóm con, chia trang; hàng không được bán không có; cùng tồn, ĐVT, giá với tìm hàng |
-| R11 | positive | `apps/api/test/duyet-nhom.test.ts` | mặc định là hàng chiến lược: chỉ mặt hàng thuộc nhóm chiến lược đang dùng; dưới 24 tháng theo danh sách đã khai |
-| R11 | negative | `apps/api/test/duyet-nhom.test.ts` | chi nhánh khác, cửa hàng khác không xem được hàng của quầy này; bộ lọc lạ bị từ chối |
-| R12 | positive | `apps/api/test/duyet-nhom.test.ts` | bán chạy và tồn lâu: đếm theo chi nhánh của quầy, không đếm quà và đơn huỷ; mốc ngày tính từ 0 giờ; hàng vừa bán không nằm trong tồn lâu |
-| R12 | negative | `packages/retail-kernel/test/browse.test.ts` | tồn lâu: đủ đúng số ngày chưa tính, quá một ngày mới tính; đọng vốn nhiều đứng trước, bằng nhau thì chưa bán lần nào đứng trước; chưa có giá thì xuống cuối; hết tồn thì bỏ |
+| R13 | positive | `apps/api/test/duyet-nhom.test.ts` | cây nhóm: nhóm cha đếm cả hàng của nhóm con, nhóm chưa có hàng không hiện; chủ chọn nhóm nào thì quầy chi nhánh đó chỉ thấy nhóm ấy, bỏ chọn hết thì thấy lại cả |
+| R13 | negative | `apps/api/test/duyet-nhom.test.ts` | chọn nhóm hiện: mã lạ, chi nhánh lạ, thu ngân đều bị từ chối, lựa chọn cũ giữ nguyên |
+| R13 | positive | `packages/retail-kernel/test/browse.test.ts` | đã chọn nhóm hiện: chỉ còn nhóm đó và nhóm con; chọn riêng nhóm con thì nó đứng ở gốc; mã không còn thì bỏ qua |
+| R14 | positive | `apps/api/test/duyet-nhom.test.ts` | hàng của nhóm: tồn nhiều đứng trước, gồm nhóm con, chia trang; hàng không được bán không có; cùng tồn, ĐVT, giá với tìm hàng |
+| R14 | positive | `apps/api/test/duyet-nhom.test.ts` | mặc định là hàng chiến lược: chỉ mặt hàng thuộc nhóm chiến lược đang dùng; dưới 24 tháng theo danh sách đã khai |
+| R14 | negative | `apps/api/test/duyet-nhom.test.ts` | chi nhánh khác, cửa hàng khác không xem được hàng của quầy này; bộ lọc lạ bị từ chối |
+| R15 | positive | `apps/api/test/duyet-nhom.test.ts` | bán chạy và tồn lâu: đếm theo chi nhánh của quầy, không đếm quà và đơn huỷ; mốc ngày tính từ 0 giờ; hàng vừa bán không nằm trong tồn lâu |
+| R15 | negative | `packages/retail-kernel/test/browse.test.ts` | tồn lâu: đủ đúng số ngày chưa tính, quá một ngày mới tính; đọng vốn nhiều đứng trước, bằng nhau thì chưa bán lần nào đứng trước; chưa có giá thì xuống cuối; hết tồn thì bỏ |
 
 ## Nguồn
 
