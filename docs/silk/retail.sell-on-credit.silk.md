@@ -16,7 +16,7 @@ verification: none
 acceptance: not-recorded
 sharing: repo
 related: [retail.shift-cash, retail.line-money, retail.awaiting-transfer]
-contributors: [gh:H-Joyy]
+contributors: [gh:H-Joyy, gh:Thuy2k]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-NO); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
@@ -68,6 +68,7 @@ Số dư và đối trừ công nợ của khách: `accounting.debt-reconciliati
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81
 - gh:H-Joyy — làm ra R05–R06 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
+- gh:Thuy2k — làm ra R07 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 
 ## Lịch sử
 
@@ -119,3 +120,6 @@ Số dư và đối trừ công nợ của khách: `accounting.debt-reconciliati
 - `packages/retail-kernel/src/collect-debt.ts`
 - `apps/api/src/actions/thu-no.ts`
 - `apps/api/src/ban-hang/cong-no.ts`
+- `packages/retail-kernel/src/payment-fix.ts`
+- `apps/api/src/actions/sua-hinh-thuc.ts`
+- `db/migrations/0222_kiot_sua_hinh_thuc.sql`
