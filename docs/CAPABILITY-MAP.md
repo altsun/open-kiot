@@ -35,6 +35,9 @@ Chỉ mục thư viện hiện có tới 0.8.0-beta.22, chưa có bản 0.8.1: c
 | Phiếu chuyển tiền (cash-transfer) | ADR-0002 | xem intake L4-CHUYEN-TIEN | 0.9.15 | xem intake | `apps/api/src/quy/chuyen-tien*.ts`; `documents.saveVersion`, outbox của lõi | CREATE nghiệp vụ, REUSE lõi | bút toán thuộc Kế toán | #77 | `20261227T045548972Z-584d1f7962f98802` |
 | Kho khoá–giá trị trên trình duyệt (local-store) | FR05 | "indexeddb" | 0.9.15 | 0 kết quả | `apps/web/src/core-candidate/local-store.ts` | CREATE, ứng viên lõi | lõi chưa có | #79 | `20261227T045546162Z-60e635f19d6171c4` |
 | Gọi action với khoá chống trùng do màn giữ | FR05 | "createHttpCall" | 0.9.15 | có | `apps/web/src/model/http.ts` bọc `createHttpCall` của web-shell | ADAPT | lõi sinh khoá mới mỗi lần gọi; màn bán phải gửi lại đúng khoá cũ | #79 | `20261227T045546162Z-60e635f19d6171c4` |
+| Bill 80 mm và in lại (sale-receipt) <!-- [2026-12-27 12:35 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-3 --> | §bán | xem intake L1-BILL | 0.9.15 | 0 kết quả | `apps/web/src/model/print/` | CREATE | nội dung và khổ bill là nghiệp vụ bán lẻ | #82 | `20261227T053025973Z-774efbbe5cb743f7` |
+| Phiếu chuyển kho (stock-transfer) | ADR-0010 | xem intake L4-CHUYEN-KHO | 0.9.15 | xem intake | `apps/api/src/chuyen-kho/`; Silk `open-ketoan:inventory.stock-transfer@0.2.0` R02, R03; documents, outbox của lõi | CREATE nghiệp vụ, REUSE luật chuyển kho | luật bảo toàn hàng đi đường thuộc Open Kế toán | #83 | `20261227T053251190Z-0d6228a607164100` |
+| Đơn chờ tiền và huỷ (awaiting-transfer) | CAU-HOI-P0 câu 5 | "huỷ đơn", "awaiting payment", "cancel order" | 0.9.15 | xem intake L2-HUY | `packages/retail-kernel/src/awaiting.ts`; documentSpine, outbox, saveVersion của lõi | CREATE nghiệp vụ, REUSE lõi | open-ketoan chưa có Silk | #84 | `20261227T053251190Z-0d6228a607164100` |
 
 ## Thêm bằng chứng
 

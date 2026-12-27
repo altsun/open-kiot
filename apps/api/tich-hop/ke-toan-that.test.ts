@@ -129,6 +129,38 @@ describe('Kiot ⇄ Open Kế toán thật', () => {
     expect([await sum('111'), await sum('131')]).toEqual([324000, 0]);
   });
 
+  it('đơn chờ tiền QR: 131 mở phần QR, tiền về thì phiếu thu đối trừ đúng đơn, 131 về 0', async () => {
+    const s = await shop.sellQr('8000');
+    await round();
+    const d = (await docsOf(s.ref))[0]!;
+    await approve(d); await round();
+    expect([await balance(d, '111'), await balance(d, '131')]).toEqual([8000, 100000]);
+    await shop.qrPaid(s.ref, s.waiting, 'bank', { payment_ref: `FT${Date.now()}` });
+    await round(2);
+    const ref = s.ref.replace('kiot.sale:', 'kiot.qr_receipt:'), rc = (await docsOf(ref))[0]!;
+    expect(rc).toMatchObject({ docType: 'customer_payment', total: 100000, version: 1 });
+    await approve(rc); await round();
+    expect(await deliveryOf(shop.tenant, ref)).toMatchObject({ status: 'posted' });
+    expect((await docsOf(s.ref))[0]).toMatchObject({ version: 1, status: 'posted' });
+    expect([await balance(rc, '11'), await balance(d, '131') + await balance(rc, '131')]).toEqual([100000, 0]);
+  });
+
+  it('huỷ đơn chờ tiền đã gửi: thành đề xuất huỷ, người ở Kế toán duyệt thì đảo hết bút toán; huỷ lặp và mất trả lời không huỷ hai lần', async () => {
+    const s = await shop.sellQr();
+    await round();
+    const d = (await docsOf(s.ref))[0]!;
+    await approve(d); await round();
+    expect(await balance(d, '131')).toBe(108000);
+    await shop.voidSale(s.ref, 'Khách không chuyển tiền');
+    cut = 1;
+    await round(3);
+    expect(await deliveryOf(shop.tenant, s.ref)).toMatchObject({ status: 'pending', next_step: 'lookup', code: 'CANCEL_PENDING' });
+    await approve(d); await round();
+    expect(await deliveryOf(shop.tenant, s.ref)).toMatchObject({ status: 'cancelled', next_step: 'none', sent_count: 1 });
+    expect((await docsOf(s.ref)).map((x) => x.status)).toEqual(['cancelled']);
+    expect([await balance(d, '131'), await balance(d, '511')]).toEqual([0, 0]);
+  });
+
   it('nối qua API, tự kiểm đạt, đối soát ngày khớp từng chứng từ', async () => {
     const api = async (method: 'GET' | 'POST' | 'PUT', path: string, body?: object) => (await env.req(method, '/api/v1/kiot/ke-toan' + path, shop.key, body)).json();
     const joined = await api('PUT', '/ket-noi', { base_url: bridgeUrl, remote_tenant: (await ask('/tenant') as { code: string }).code, api_key: KEY });
@@ -139,7 +171,7 @@ describe('Kiot ⇄ Open Kế toán thật', () => {
     const r = (await api('GET', `/doi-soat?date=${date}`)).data;
     // bản Kế toán này còn chứng từ của các lượt chạy trước: chỉ loại 'chỉ có ở Kế toán' được phép lệch
     expect(r.differences.filter((x: { result: string }) => x.result !== 'only_in_ledger')).toEqual([]);
-    expect(r.counts).toMatchObject({ posted: 8, waiting_approval: 0, not_sent: 0, amount_differs: 0 });
-    expect(r.posted_sale_total).toBe(r.sale_total);
+    expect(r.counts).toMatchObject({ posted: 10, voided: 1, cancel_waiting: 0, waiting_approval: 0, not_sent: 0, amount_differs: 0 });
+    expect([r.posted_sale_total, r.posted_receipt_total]).toEqual([r.sale_total, '100000']);
   });
 });

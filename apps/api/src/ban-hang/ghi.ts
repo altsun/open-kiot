@@ -40,9 +40,20 @@ export async function takeStock(tx: Tx, tenantId: string, kho: string, needs: Re
   }
 }
 
+/** Trả hàng của một đơn huỷ về đúng kho đã xuất: mỗi dòng xuất một chuyển động ngược, khoá số dư cùng thứ tự với bán. */
+export async function putBackSale(tx: Tx, tenantId: string, docRef: string, actor: string): Promise<void> {
+  const { rows } = await sql<{ item_id: string; kho: string }>`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
+    SELECT tenant_id, item_id, kho, -qty_base, 'sale_void', source_doc_ref, source_line_key, ${actor} FROM kiot_stock_move
+     WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} AND reason = 'sale' ORDER BY kiot_stock_move.id RETURNING item_id, kho`.execute(tx);
+  for (const kho of [...new Set(rows.map((r) => r.kho))].sort()) await lockStock(tx, tenantId, kho, rows.filter((r) => r.kho === kho).map((r) => r.item_id));
+  await sql`UPDATE kiot_stock_balance b SET qty_base = b.qty_base + m.q, updated_at = now()
+    FROM (SELECT item_id, kho, sum(qty_base) AS q FROM kiot_stock_move WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} AND reason = 'sale_void' GROUP BY 1, 2) m
+   WHERE b.tenant_id = ${tenantId}::bigint AND b.item_id = m.item_id AND b.kho = m.kho`.execute(tx);
+}
+
 export interface SaleHeader {
   tenantId: string; docRef: string; saleNo: string; quay: QuayBan; businessDate: string;
-  buyer: Buyer; actor: string;
+  buyer: Buyer; actor: string; actorName: string;
   /** line_key ⇒ lý do giảm tay / quà tay */
   reasons: ReadonlyMap<string, string>;
 }
@@ -50,14 +61,19 @@ export interface SaleHeader {
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — mã khoản thu: suy từ ULID của đơn + thứ tự khoản thu, không đổi khi chứng từ lên phiên bản (migration 0209 điền dòng cũ cùng công thức)
 export const collectionIds = (docRef: string, count: number): string[] => Array.from({ length: count }, (_, i) => `kiot:${docRef.split(':')[1]}:${i + 1}`);
 
+// [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — phần QR chưa về: ghi ở đầu đơn, tiền về mới thành dòng thu (cùng mã khoản thu đã cấp lúc bán)
+export interface QrWait { index: number; amount: string; expiresAt: Date }
+
 /** Ghi đầu đơn + dòng + thanh toán + chuyển động kho. Trả id đơn trong CSDL. */
-export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlement & { offset: string }, payments: readonly PaymentInput[], returnId?: string): Promise<string> {
-  const t = h.tenantId;
+export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlement & { offset: string }, payments: readonly PaymentInput[], returnId?: string, qr?: QrWait): Promise<string> {
+  const t = h.tenantId, ids = collectionIds(h.docRef, payments.length);
   const { rows } = await sql<{ id: string }>`
     INSERT INTO kiot_sale (tenant_id, doc_ref, sale_no, quay_id, business_date, partner_code, partner_name, partner_phone, payment_status,
-                           before_tax, tax, total, paid_total, debt_total, offset_total, exchange_return_id, created_by)
+                           before_tax, tax, total, paid_total, debt_total, offset_total, exchange_return_id, created_by, created_by_name,
+                           sale_status, qr_status, qr_total, qr_collection_id, qr_expires_at)
     VALUES (${t}::bigint, ${h.docRef}, ${h.saleNo}, ${h.quay.id}::bigint, ${h.businessDate}::date, ${h.buyer.code}, ${h.buyer.name}, ${h.buyer.phone}, ${pay.paymentStatus},
-            ${q.totals.beforeTax}::numeric, ${q.totals.tax}::numeric, ${q.totals.total}::numeric, ${pay.paidTotal}::numeric, ${pay.debt}::numeric, ${pay.offset}::numeric, ${returnId ?? null}::bigint, ${h.actor})
+            ${q.totals.beforeTax}::numeric, ${q.totals.tax}::numeric, ${q.totals.total}::numeric, ${pay.paidTotal}::numeric, ${pay.debt}::numeric, ${pay.offset}::numeric, ${returnId ?? null}::bigint, ${h.actor}, ${h.actorName.slice(0, 200)},
+            ${qr ? 'awaiting_payment' : 'confirmed'}, ${qr ? 'waiting' : ''}, ${qr?.amount ?? '0'}::numeric, ${qr ? ids[qr.index]! : null}, ${qr?.expiresAt ?? null})
     RETURNING id::text`.execute(tx);
   const saleId = rows[0]!.id;
   for (const l of q.lines) {
@@ -69,8 +85,8 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
       VALUES (${t}::bigint, ${l.itemId}, ${h.quay.kho}, -(${l.qtyBase}::numeric), 'sale', ${h.docRef}, ${l.lineKey}, ${h.actor})`.execute(tx);
   }
-  const ids = collectionIds(h.docRef, payments.length);
   for (const [i, p] of payments.entries()) {
+    if (i === qr?.index) continue;
     await sql`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, tendered, reference, collection_id)
       VALUES (${t}::bigint, ${saleId}::bigint, ${p.method}, ${p.amount}::numeric, ${p.tendered ?? null}::numeric, ${p.reference ?? ''}, ${ids[i]})`.execute(tx);
   }

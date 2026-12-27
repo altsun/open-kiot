@@ -7,7 +7,7 @@ import { FakeKetoan } from './gia-lap/ke-toan-gia.js';
 import { deliveries, deliveryOf, openShops, pump, q, skipWait, type Shop } from './gia-lap/cua-hang.js';
 
 const KEY = `kt_khoa_api_${randomBytes(12).toString('hex')}`;
-const BASE = 1_600_000 + (Date.now() % 9000) * 3;
+const BASE = 1_700_000 + (Date.now() % 9000) * 3;
 const P = '/api/v1/kiot/ke-toan';
 let env: Awaited<ReturnType<typeof openShops>>;
 let fake: FakeKetoan, other: FakeKetoan;
@@ -16,7 +16,7 @@ let deliver: typeof import('../src/ke-toan/gui.js').deliverShop;
 
 beforeAll(async () => {
   (await import('@bizcity/platform/core/secrets')).useSecretsMasterKey(randomBytes(32).toString('hex'));
-  env = await openShops('kiotq', [BASE, BASE + 1, BASE + 2]);
+  env = await openShops('kiota', [BASE, BASE + 1, BASE + 2]);
   [A, B, C] = env.shops as [Shop, Shop, Shop];
   deliver = (await import('../src/ke-toan/gui.js')).deliverShop;
   [fake, other] = [await new FakeKetoan().start(), await new FakeKetoan().start()];
@@ -95,6 +95,22 @@ describe('hàng đợi và gửi lại', () => {
     await q(`UPDATE kiot_accounting_delivery SET ledger = 'hold', status = 'not_configured', next_step = 'none' WHERE doc_ref = $1`, [s.ref]);
     expect(await resend(A, s.ref)).toMatchObject({ result: 'refused', code: 'ON_HOLD' });
   });
+  it('đơn đã huỷ: gửi lại chỉ báo huỷ lại, không gửi đơn; bản cũ từng gửi, bản mới chưa gửi vẫn phải báo huỷ', async () => {
+    const s = await A.sellQr(); await sync(A);
+    await A.voidSale(s.ref); fake.cancelFaults = ['409']; await sync(A);
+    expect(await deliveryOf(A.tenant, s.ref)).toMatchObject({ status: 'rejected_blocked', code: 'CANCEL_PERIOD_LOCKED' });
+    const n = fake.posts;
+    expect(await resend(A, s.ref)).toMatchObject({ result: 'queued', version: 1 });
+    await sync(A);
+    expect(await deliveryOf(A.tenant, s.ref)).toMatchObject({ status: 'cancelled', next_step: 'none' });
+    const u = await A.sellQr(); await sync(A); // Kế toán giữ bản 1
+    await q(`UPDATE kiot_accounting_delivery SET status = 'accepted_error', next_step = 'none' WHERE doc_ref = $1`, [u.ref]);
+    await q('UPDATE kiot_quay SET chi_nhanh = $2 WHERE tenant_id = $1', [A.tenant, 'CN03']);
+    expect(await resend(A, u.ref)).toMatchObject({ result: 'new_version', version: 2 });
+    await A.voidSale(u.ref); await sync(A, 2);
+    expect((await deliveries(A.tenant)).filter((d) => d.doc_ref === u.ref).map((d) => [d.version, d.status, d.sent_count])).toEqual([[1, 'cancelled', 1], [2, 'cancelled', 0]]);
+    expect([fake.docs.get(s.ref)?.status, fake.docs.get(u.ref)?.status, fake.posts]).toEqual(['cancelled', 'cancelled', n + 1]);
+  });
   it('tạm dừng: đơn vẫn bán, việc chờ; tiếp tục thì gửi', async () => {
     expect((await call(A, 'POST', '/tam-dung', { reason: 'Kế toán khoá sổ' })).data).toMatchObject({ sending: false, pause_reason: 'Kế toán khoá sổ' });
     const s = await A.sell();
@@ -126,14 +142,16 @@ describe('tự kiểm và đối soát', () => {
   it('đối soát ngày thật: khớp; mất một chứng từ ở Kế toán, một đơn không vào hàng đợi ⇒ nêu đúng tên', async () => {
     const s = await B.sell('2'); const back = await B.giveBack(s.no, '1');
     await sync(B, 3);
+    const paid = await B.sellQr('8000'), gone = await B.sellQr();
+    await B.qrPaid(paid.ref, paid.waiting); await sync(B, 2); await B.voidSale(gone.ref); await sync(B);
     const day = await today(), get = async () => (await call(B, 'GET', `/doi-soat?date=${day}`)).data;
-    expect(await get()).toMatchObject({ ok: true, sale_total: '324000', return_total: '108000', posted_sale_total: '324000', posted_return_total: '108000', differences: [] });
-    const gone = other.docs.get(s.ref)!; other.docs.delete(s.ref);
+    expect(await get()).toMatchObject({ ok: true, sale_total: '432000', return_total: '108000', posted_sale_total: '432000', posted_return_total: '108000', receipt_total: '100000', posted_receipt_total: '100000', counts: { posted: 5, voided: 1 }, differences: [] });
+    const kept = other.docs.get(s.ref)!; other.docs.delete(s.ref);
     const lost = await B.sell(); await q('DELETE FROM event_outbox WHERE subject = $1', [lost.ref]);
     const r = await get();
     expect(r.ok).toBe(false);
     expect(r.differences.map((d: { doc_ref: string; result: string }) => [d.doc_ref, d.result]).sort()).toEqual([[s.ref, 'missing_in_ledger'], [lost.ref, 'not_queued']].sort());
-    other.docs.set(s.ref, gone);
+    other.docs.set(s.ref, kept);
     expect(other.docs.has(back)).toBe(true);
   });
 });

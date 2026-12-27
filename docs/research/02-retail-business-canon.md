@@ -18,7 +18,7 @@ Mỗi luật có mã `KB-<nhóm>-<số>`. Cột **Gốc** trỏ về mã luật 
 | KB-SALE-06 | Hàng bị thiếu trong danh mục → chặn đơn | A BR-09 | giữ |
 | KB-SALE-07 | Giờ bán mặc định 06:30–22:15, có cờ cho phép bán trên điện thoại | A BR-44 | giữ dạng cấu hình |
 | KB-SALE-08 | Cảnh báo bán trùng: có đơn gần đây cùng tổng thì hỏi lại (nhớ 120 giây) | A BR-45 | giữ (chỉ cảnh báo, không chặn) |
-| KB-SALE-09 | Huỷ / void đơn bán: **không có ở PHP**. React có huỷ đơn chờ QR (`/pos/orders/:id/cancel`) | A BR-41; B §4.3 | **mở** — cần đặc tả mới, Q-02 |
+| KB-SALE-09 | Huỷ / void đơn bán: **không có ở PHP**. React có huỷ đơn chờ QR (`/pos/orders/:id/cancel`) | A BR-41; B §4.3 | **theo React + module `pos`** <!-- [2026-12-27 12:06 PM Johnny Chu - Chu Hoàng Anh] L2-HUY -->: chỉ huỷ đơn đang chờ tiền QR (`order-cancel.ts:30-34`), đơn đã thu xong phải lập phiếu trả |
 | KB-SALE-10 | Giữ đơn / nhiều tab hoá đơn: chỉ ở trình duyệt (PHP: localStorage; React: IndexedDB ≤10 tab, hạn 8 giờ) | A BR-42; B §2 | giữ ở trình duyệt; không có đơn giữ phía máy chủ trong MVP |
 
 ## 2. Tiền, thuế, làm tròn
@@ -94,7 +94,7 @@ Mỗi luật có mã `KB-<nhóm>-<số>`. Cột **Gốc** trỏ về mã luật 
 | Mã | Câu hỏi | Vì sao cần |
 |---|---|---|
 | Q-01 | Có giữ **dạng docKey cũ** (`btsoft:{blog}:…`) cho đơn mới không, hay Open-Kiot dùng không gian khoá riêng? | Liên tục sổ Kế toán vs tách bạch người ghi; [ADR-0008](../adr/ADR-0008-cong-ke-toan.md) đề xuất khoá riêng |
-| Q-02 | Chính sách huỷ / void đơn bán đã xác nhận (ai được huỷ, trong bao lâu, sau khi đã gửi kế toán thì làm gì)? | Không có nguồn (KB-SALE-09) |
+| Q-02 | Chính sách huỷ / void đơn bán đã xác nhận (ai được huỷ, trong bao lâu, sau khi đã gửi kế toán thì làm gì)? | Đã chốt 27/12/2026 theo POS: đơn đã xác nhận xong không huỷ (409 `CANCEL_COMPLETED`), chỉ huỷ đơn chờ tiền QR, quyền quản lý <!-- [2026-12-27 12:06 PM Johnny Chu - Chu Hoàng Anh] L2-HUY -->. Thay phương án A ở CAU-HOI-P0 câu 5 |
 | Q-03 | QR: ghi đơn khi khách đã trả (PHP) hay tạo đơn chờ trả (React)? | Hai đường khác nhau (KB-TT-04) |
 | Q-04 | Bill Z: giữ chứng từ con riêng hay chỉ đánh dấu dòng `internalOnly` trên một đơn? | Ảnh hưởng mã phiếu, hoá đơn điện tử |
 | Q-05 | Luật khuyến mại: lấy từ đâu cho Open-Kiot (Ketoan `/policies/evaluate` hay engine riêng)? | KB-KM-01 TBD—SOURCE |

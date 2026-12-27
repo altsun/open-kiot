@@ -5,6 +5,7 @@ import { sql } from 'kysely';
 import type { Tx } from '../ban-hang/nap.js';
 import { toSaleDocument, toSaleReturnDocument, type LedgerPartner, type MappedDocument } from './chung-tu.js';
 import { LedgerBlockedError } from './loi.js';
+import { toCustomerPaymentDocument } from './thu-tien.js';
 
 export interface DocumentRequest { docRef: string; docType: string; version: number; sourceVersion: number }
 export interface LoadedDocument extends MappedDocument { quayId: string }
@@ -17,9 +18,9 @@ const head = (r: DocumentRequest, h: Head) => ({ docRef: r.docRef, docNo: h.doc_
   branchCode: h.branch, partner: partner(h), beforeTax: h.before_tax, tax: h.tax, total: h.total });
 
 async function sale(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedDocument> {
-  const h = (await sql<Head & { debt: string; offset: string; return_ref: string | null }>`SELECT s.id::text, s.sale_no AS doc_no, s.quay_id::text, q.chi_nhanh AS branch, to_char(s.business_date, 'YYYY-MM-DD') AS business_date,
+  const h = (await sql<Head & { debt: string; offset: string; return_ref: string | null; qr_total: string; qr_collection_id: string }>`SELECT s.id::text, s.sale_no AS doc_no, s.quay_id::text, q.chi_nhanh AS branch, to_char(s.business_date, 'YYYY-MM-DD') AS business_date,
       s.partner_code, s.partner_name, s.partner_phone, s.debt_total::text AS debt, s.offset_total::text AS offset,
-      (SELECT r.doc_ref FROM kiot_return r WHERE r.id = s.exchange_return_id AND r.tenant_id = s.tenant_id) AS return_ref, s.before_tax::text, s.tax::text, s.total::text
+      (SELECT r.doc_ref FROM kiot_return r WHERE r.id = s.exchange_return_id AND r.tenant_id = s.tenant_id) AS return_ref, s.qr_total::text, s.qr_collection_id, s.before_tax::text, s.tax::text, s.total::text
     FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id WHERE s.tenant_id = ${t}::bigint AND s.doc_ref = ${r.docRef}`.execute(tx)).rows[0];
   if (!h) throw new LedgerBlockedError('MAP_SCHEMA', `Không có đơn ${r.docRef}`, 'docKey');
   const lines = (await sql<{ lineKey: string; sku: string; name: string; unit: string; unitQty: string; unitRatio: string; qtyBase: string; unitPriceGross: string; taxCode: string; net: string; tax: string; isGift: boolean }>`
@@ -29,7 +30,10 @@ async function sale(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedDocume
   const payments = (await sql<{ method: string; amount: string; reference: string; collectionId: string; paid_at: Date }>`
     SELECT method_code AS method, amount::text, reference, collection_id AS "collectionId", created_at AS paid_at
       FROM kiot_sale_payment WHERE tenant_id = ${t}::bigint AND sale_id = ${h.id}::bigint ORDER BY kiot_sale_payment.id`.execute(tx)).rows;
-  return { quayId: h.quay_id, ...toSaleDocument({ ...head(r, h), lines, debt: h.debt, offsets: h.return_ref && /[1-9]/.test(h.offset) ? [{ docRef: h.return_ref, amount: h.offset }] : [], payments: payments.map(({ paid_at, ...p }) => ({ ...p, paidAt: paid_at.toISOString() })) }) };
+  // [2026-12-27 12:32 PM Johnny Chu - Chu Hoàng Anh] P4-2 — phần QR chờ lúc bán luôn là công nợ mở trên phiếu bán, kể cả khi tiền đã về (qr-receipt.ts:3): nội dung phiếu bán không phụ thuộc lúc gửi. Tiền về là phiếu thu riêng.
+  const received = payments.filter((p) => p.collectionId !== h.qr_collection_id || !h.qr_collection_id).map(({ paid_at, ...p }) => ({ ...p, paidAt: paid_at.toISOString() }));
+  const awaiting = /[1-9]/.test(h.qr_total) ? [{ method: 'QR', amount: h.qr_total, collectionId: h.qr_collection_id, awaiting: true }] : [];
+  return { quayId: h.quay_id, ...toSaleDocument({ ...head(r, h), lines, debt: h.debt, offsets: h.return_ref && /[1-9]/.test(h.offset) ? [{ docRef: h.return_ref, amount: h.offset }] : [], payments: [...received, ...awaiting] }) };
 }
 
 async function saleReturn(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedDocument> {
@@ -47,8 +51,24 @@ async function saleReturn(tx: Tx, t: string, r: DocumentRequest): Promise<Loaded
   return { quayId: h.quay_id, ...toSaleReturnDocument({ ...head(r, h), originalDocRef: h.sale_ref, lines, payments }) };
 }
 
+export const RECEIPT_PREFIX = 'kiot.qr_receipt:';
+/** Phiếu thu của phần QR trên đơn (mã cố định theo đơn): ngày tiền về giờ VN, số = mã giao dịch ngân hàng, không có thì số đơn (qr-receipt.ts:29-44). */
+async function qrReceipt(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedDocument> {
+  const saleRef = `kiot.sale:${r.docRef.slice(RECEIPT_PREFIX.length)}`;
+  const h = (await sql<{ sale_no: string; quay_id: string; branch: string; paid_date: string | null; code: string; name: string; phone: string; amount: string; collection_id: string; reference: string | null }>`
+    SELECT s.sale_no, s.quay_id::text, q.chi_nhanh AS branch, to_char(s.qr_paid_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS paid_date, s.partner_code AS code, s.partner_name AS name, s.partner_phone AS phone,
+           s.qr_total::text AS amount, s.qr_collection_id AS collection_id, p.reference
+      FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
+      LEFT JOIN kiot_sale_payment p ON p.sale_id = s.id AND p.tenant_id = s.tenant_id AND p.collection_id = s.qr_collection_id
+     WHERE s.tenant_id = ${t}::bigint AND s.doc_ref = ${saleRef} AND s.qr_status = 'paid'`.execute(tx)).rows[0];
+  if (!h?.paid_date) throw new LedgerBlockedError('MAP_SCHEMA', `Đơn ${saleRef} chưa có tiền QR về`, 'docKey');
+  return { quayId: h.quay_id, ...toCustomerPaymentDocument({ kind: 'qr', docRef: r.docRef, docNo: (h.reference?.trim() || h.sale_no).slice(0, 64), businessDate: h.paid_date, version: r.version, sourceVersion: r.sourceVersion,
+    branchCode: h.branch, partner: { code: h.code, name: h.name, ...(h.phone ? { phone: h.phone } : {}) }, method: 'QR', amount: h.amount, collectionId: h.collection_id, allocations: [{ saleDocRef: saleRef, amount: h.amount }] }) };
+}
+
 export function loadDocument(tx: Tx, tenantId: string, r: DocumentRequest): Promise<LoadedDocument> {
   if (r.docType === 'sale') return sale(tx, tenantId, r);
   if (r.docType === 'sale_return') return saleReturn(tx, tenantId, r);
+  if (r.docType === 'customer_payment' && r.docRef.startsWith(RECEIPT_PREFIX)) return qrReceipt(tx, tenantId, r);
   throw new LedgerBlockedError('MAP_SCHEMA', `Loại chứng từ ${r.docType} chưa có nguồn`, 'docType');
 }

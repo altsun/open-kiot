@@ -5,12 +5,18 @@
 //   Lõi (@bizcity/platform core/actions runAction) tra khoá SAU bước vé + quyền + khuôn đầu vào: 401 / thiếu quyền / sai khuôn ở lần gửi lại KHÔNG chứng minh
 //   lần gửi trước chưa tạo đơn. Lõi giữ khoá 7 ngày; quá hạn thì cùng khoá sẽ tạo đơn MỚI ⇒ không gửi lại nữa, phải tra đơn.
 import type { CartTab } from './cart';
+import { partnerFields, type CartCustomer, type PartnerFields } from './customer';
+import { discountOf } from './manual';
 
 export interface PaymentPart { method: string; amount: string; tendered?: string }
-export interface ConfirmBody {
+export interface ConfirmBody extends PartnerFields {
   quay: string;
-  lines: { line_key: string; item_id: string; unit: string; qty: string }[];
+  lines: { line_key: string; item_id: string; unit: string; qty: string; discount_gross?: string; is_gift?: true; manual_reason?: string }[];
   payments: PaymentPart[];
+  /** Phần ghi nợ; Σ payments + debt = tổng. */
+  debt?: string;
+  /** Phần QR chưa thấy tiền ⇒ máy chủ lập đơn chờ (retail.awaiting-transfer R01). */
+  qr_wait?: true;
   expected_total: string;
 }
 export interface Attempt { key: string; body: ConfirmBody; startedAt: number; /** Số lần đã rời máy (ghi xuống trước khi gửi). */ sends: number }
@@ -21,10 +27,14 @@ export const KEY_SAFE_MS = 6 * 24 * 3600_000;
 export const RETRY_WAITS_MS = [500, 1000, 2000] as const;
 
 export const saleLines = (t: Pick<CartTab, 'lines'>): ConfirmBody['lines'] =>
-  t.lines.map((l) => ({ line_key: l.key, item_id: l.itemId, unit: l.unit, qty: l.qty }));
+  t.lines.map((l) => ({ line_key: l.key, item_id: l.itemId, unit: l.unit, qty: l.qty,
+    ...(l.gift ? { is_gift: true as const } : l.discount ? { discount_gross: discountOf(l) } : {}), ...(l.reason ? { manual_reason: l.reason } : {}) }));
 
-export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], expectedTotal: string, env: { now: number; id: () => string }): Attempt {
-  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, expected_total: expectedTotal }, startedAt: env.now, sends: 0 };
+/** Ghi nợ: số nợ và người nợ (khách lẻ nhập ngay trong hộp tiền mặt). */
+export interface Owe { amount: string; customer: CartCustomer }
+
+export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], expectedTotal: string, env: { now: number; id: () => string }, owe?: Owe): Attempt {
+  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), expected_total: expectedTotal }, startedAt: env.now, sends: 0 };
 }
 
 export const markSent = (a: Attempt): Attempt => ({ ...a, sends: a.sends + 1 });

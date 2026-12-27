@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Thêm (bill, đơn hàng, chuyển kho, đơn chờ QR)
+- 2026-12-27 — <!-- [2026-12-27 12:35 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-3 --> **In bill 80 mm và màn Đơn hàng** (#82) ở `#/don-hang`: in ngay sau khi bán bằng phím P, in lại đúng số tiền đã lưu dù giá đã đổi. Chưa có bill Z, xuất Excel, logo và địa chỉ cửa hàng; chưa thử trên máy in nhiệt thật. Sợi `retail.sale-receipt`.
+- **Phiếu chuyển kho** (#83) giữa kho và chi nhánh: lập, nhận theo số thực nhận, bỏ nhận, từ chối, huỷ; hàng chưa nhận thấy được là đang trên đường. Mới có API, chưa nối Kế toán. Migration 0252. Sợi `retail.stock-transfer`.
+- **Đơn chờ tiền QR và huỷ đơn** (#84): đơn chờ giữ hàng, tiền về mới ghi thu. Chỉ huỷ được đơn còn chờ; đơn đã thu xong phải lập phiếu trả. Còn đơn chờ thì chốt ca phải ghi lý do. Mới có API. Migration 0212. Sợi `retail.awaiting-transfer`.
+- **Danh sách đơn** (#85) có thêm số điện thoại, hình thức thu, đã thu, còn nợ, số món, giờ lập và người lập. Mới có API. Migration 0213.
+
+### Sửa
+- **CSDL cài mới không huỷ được đơn** (#84): migration 0252 chạy sau 0212 và làm mất lý do xuất nhập kho `sale_void`. Migration 0270 chốt lại đủ danh sách. Lý do mới từ nay phải thêm bằng migration có số lớn hơn 0270.
+
 ### Thêm (màn bán, đổi hàng, phiếu chuyển tiền)
 - 2026-12-27 — <!-- [2026-12-27 11:59 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-2 --> **Màn bán hàng React** (#79) ở `#/ban-hang`, chạy trên API thật: tìm và quét hàng, nhiều hoá đơn, giỏ còn nguyên khi tải lại trang, thu tiền mặt hoặc nhiều hình thức. Mất mạng lúc thu tiền thì gửi lại không tạo đơn trùng. Chưa có khách, ghi nợ, giảm tay, in bill. Sợi `retail.checkout-attempt`.
 - **Đổi hàng** (#78): phiếu trả và đơn mới ghi trong một lần; tiền hàng trả trừ vào đơn mới, khách trả phần chênh, có thể ghi nợ. Phần đối trừ không vào két. Mới có API. Migration 0211.

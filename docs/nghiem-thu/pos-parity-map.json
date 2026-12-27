@@ -827,6 +827,132 @@
       ],
       "silk": [],
       "decision": "PORT"
+    },
+    "POS-SRV-060": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::danh sách: phiếu đi và về đếm theo chi nhánh đang xem, lọc hướng, trạng thái, chữ"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-171": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::danh sách: phiếu đi và về đếm theo chi nhánh đang xem, lọc hướng, trạng thái, chữ"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-063": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::sai chi nhánh: bên gửi không nhận thay, bên nhận không huỷ, lập từ kho chi nhánh khác ⇒ 403; cửa hàng khác không thấy phiếu",
+        "apps/api/test/chuyen-kho.test.ts::kho tổng (không quầy nào): người giới hạn chi nhánh không lập từ đó, chi nhánh nhận vẫn nhận được"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-173": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::sai chi nhánh: bên gửi không nhận thay, bên nhận không huỷ, lập từ kho chi nhánh khác ⇒ 403; cửa hàng khác không thấy phiếu",
+        "apps/api/test/chuyen-kho.test.ts::kho tổng (không quầy nào): người giới hạn chi nhánh không lập từ đó, chi nhánh nhận vẫn nhận được"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-064": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::nhận thiếu ⇒ phiếu còn \"đang nhận\", phần thiếu vẫn trên đường; nhận thừa ⇒ OVER_RECEIPT, tồn không đổi; nhận nốt ⇒ đủ",
+        "apps/api/test/chuyen-kho.test.ts::nhận hai lần không cộng hai: gửi lại cùng khoá trả kết quả cũ; khoá mới ⇒ 409; năm lệnh cùng lúc ⇒ đúng một lệnh được"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-174": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::nhận thiếu ⇒ phiếu còn \"đang nhận\", phần thiếu vẫn trên đường; nhận thừa ⇒ OVER_RECEIPT, tồn không đổi; nhận nốt ⇒ đủ",
+        "apps/api/test/chuyen-kho.test.ts::nhận hai lần không cộng hai: gửi lại cùng khoá trả kết quả cũ; khoá mới ⇒ 409; năm lệnh cùng lúc ⇒ đúng một lệnh được"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-065": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::từ chối ⇒ hàng về lại kho gửi; huỷ phiếu đã nhận ⇒ đảo cả hai đầu; phiếu đã đóng không làm gì được nữa"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT",
+      "note": "Bản PHP cũ hỏi mật khẩu; Kiot kiểm quyền ở máy chủ như bản React đang chạy."
+    },
+    "POS-SRV-175": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::từ chối ⇒ hàng về lại kho gửi; huỷ phiếu đã nhận ⇒ đảo cả hai đầu; phiếu đã đóng không làm gì được nữa"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT",
+      "note": "Bản PHP cũ hỏi mật khẩu; Kiot kiểm quyền ở máy chủ như bản React đang chạy."
+    },
+    "POS-SRV-067": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::bỏ nhận chỉ gỡ lần cuối, nhận lại mang số thứ tự mới"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT",
+      "note": "Bản PHP cũ hỏi mật khẩu; Kiot kiểm quyền ở máy chủ như bản React đang chạy."
+    },
+    "POS-SRV-177": {
+      "tests": [
+        "apps/api/test/chuyen-kho.test.ts::bỏ nhận chỉ gỡ lần cuối, nhận lại mang số thứ tự mới"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT",
+      "note": "Bản PHP cũ hỏi mật khẩu; Kiot kiểm quyền ở máy chủ như bản React đang chạy."
+    },
+    "POS-UIA-301": {
+      "tests": [
+        "apps/web/e2e/don-hang.e2e.ts::in bill: phím P in đúng đơn vừa chốt, khổ 80 mm, xem trước giống bản in, khung in được dọn",
+        "apps/web/test/bill.test.ts::khổ giấy 80 mm theo chiều cao bill, không dưới 40 mm"
+      ],
+      "silk": [
+        "retail.sale-receipt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-001": {
+      "tests": [
+        "apps/web/e2e/don-hang.e2e.ts::đơn hàng: danh sách đúng quầy có dòng cộng, mở đơn, tải lại vẫn đúng đơn, in lại đúng số đã lưu dù giá đã đổi"
+      ],
+      "silk": [
+        "retail.sale-receipt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-014": {
+      "tests": [
+        "apps/web/e2e/don-hang.e2e.ts::đơn hàng: danh sách đúng quầy có dòng cộng, mở đơn, tải lại vẫn đúng đơn, in lại đúng số đã lưu dù giá đã đổi"
+      ],
+      "silk": [
+        "retail.sale-receipt"
+      ],
+      "decision": "PORT"
     }
   }
 }

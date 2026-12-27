@@ -1,0 +1,55 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-HUY",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "fc926ddac93ce9ef15294716baee76303623f75f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đơn chờ tiền chuyển khoản QR: chưa về thì chưa ghi thu, huỷ đơn chờ thì nhả tồn, đơn đã thu tiền không huỷ",
+      "status": "OK",
+      "ids": [
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:6082fb7ac437a352a82bda60280b822cce14efe9ab4a5a7a3c32c95422e9883e",
+      "at": "2026-12-27T05:00:42.021Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đơn chờ tiền chuyển khoản QR: chưa về thì chưa ghi thu, huỷ đơn chờ thì nhả tồn, đơn đã thu tiền không huỷ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:00:42.021Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đơn chờ tiền chuyển khoản QR: chưa về thì chưa ghi thu, huỷ đơn chờ thì nhả tồn, đơn đã thu tiền không huỷ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:00:42.021Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.awaiting-transfer"
+    ]
+  },
+  "asset_decisions": [
+    {
+      "id": "retail.awaiting-transfer",
+      "decision": "CREATE"
+    },
+    {
+      "id": "retail.shift-cash",
+      "decision": "EVOLVE"
+    },
+    {
+      "id": "retail.sell-on-credit",
+      "decision": "EVOLVE"
+    }
+  ]
+}

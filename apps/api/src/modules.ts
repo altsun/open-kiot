@@ -20,6 +20,7 @@ import { systemInfoAction } from './actions/system-info.js';
 import { saleRuleGetAction, saleRuleSetAction } from './actions/cai-dat-ban.js';
 import { counterMineAction, saleGetAction, saleListAction, saleSearchItemsAction } from './actions/ban-hang-doc.js';
 import { saleConfirmAction, saleQuoteAction } from './actions/ban-hang.js';
+import { qrConfirmAction, qrReceivedAction, qrRenewAction, saleCancelAction } from './actions/cho-tien.js'; // L2-HUY
 // [2026-12-15 02:13 PM Johnny Chu - Chu Hoàng Anh] P3-1c — nhập tồn đầu kỳ / kiểm kê
 import { stockCountAction } from './actions/ton-kho.js';
 import { KIOT_SETTINGS, registerKiotSettings } from './ban-hang/cai-dat.js';
@@ -33,6 +34,8 @@ import { caCloseAction, caCurrentAction, caOpenAction, caRuleGetAction, caRuleSe
 import { returnCreateAction, returnListAction, returnPrepareAction } from './actions/tra-hang.js';
 // [2026-12-27 11:41 AM Johnny Chu - Chu Hoàng Anh] L2-DH — đổi hàng
 import { exchangeCreateAction } from './actions/doi-hang.js';
+// [2026-12-27 12:51 PM Johnny Chu - Chu Hoàng Anh] L2-KH — khách tại quầy
+import { customerCheckAction, customerOrdersAction, customerSearchAction } from './actions/khach.js';
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
 import { ledgerCheckAction, ledgerConnectAction, ledgerPauseAction, ledgerQueueAction, ledgerReconcileAction, ledgerResendAction, ledgerResumeAction, ledgerStateAction } from './actions/ke-toan.js'; // [2026-12-27 12:23 PM Johnny Chu - Chu Hoàng Anh] P4-3, P4-4
@@ -41,6 +44,10 @@ import { chuyenTienFormAction, chuyenTienLapAction, chuyenTienListAction, chuyen
 import { chuyenTienXacNhanAction, danhMucAction } from './quy/chuyen-tien-ke-toan.js';
 import { chuyenKhoBoNhanAction, chuyenKhoHuyAction, chuyenKhoLapAction, chuyenKhoNhanAction, chuyenKhoSuaAction, chuyenKhoTuChoiAction, chuyenKhoXuatAction } from './chuyen-kho/actions.js';
 import { chuyenKhoListAction, chuyenKhoXemAction } from './chuyen-kho/hinh.js';
+import { baoCaoTonAction, phatSinhAction, soKhoAction, theKhoAction } from './ton-kho/bao-cao.js';
+import { chungTuAction, timMaAction } from './ton-kho/chung-tu.js';
+import { dinhMucBanNgayAction, dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucListAction, dinhMucXemAction } from './dinh-muc/doc.js';
+import { dinhMucDuyetAction, dinhMucGanMaAction, dinhMucHuyAction, dinhMucLapAction, dinhMucSuaAction } from './dinh-muc/actions.js';
 
 export const MODULES_DIR = process.env.KIOT_MODULES_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../modules');
 const manifest = JSON.parse(readFileSync(path.join(MODULES_DIR, 'bizcity.module.json'), 'utf8')) as ModuleManifestLike & { version: string };
@@ -58,15 +65,18 @@ export const KiotModule = {
     permissions: KIOT_PERMISSIONS.map((p) => p.key),
     actions: [ // mỗi nhóm một dòng: nhiều nhánh cùng thêm action mà không đụng nhau
       systemInfoAction, // nền
-      saleQuoteAction, saleConfirmAction, saleSearchItemsAction, saleListAction, saleGetAction, counterMineAction, saleRuleGetAction, saleRuleSetAction, // bán hàng
+      saleQuoteAction, saleConfirmAction, saleSearchItemsAction, saleListAction, saleGetAction, counterMineAction, saleRuleGetAction, saleRuleSetAction, saleCancelAction, qrConfirmAction, qrReceivedAction, qrRenewAction, // bán hàng
       stockCountAction, stockPolicyGetAction, stockPolicySetAction, // tồn kho
       cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, // chuyển đổi, liên thông
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, // ca
       returnPrepareAction, returnCreateAction, returnListAction, exchangeCreateAction, // trả hàng, đổi hàng
+      customerSearchAction, customerCheckAction, customerOrdersAction, // khách tại quầy
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho
       ledgerStateAction, ledgerConnectAction, ledgerQueueAction, ledgerResendAction, ledgerPauseAction, ledgerResumeAction, ledgerCheckAction, ledgerReconcileAction, // gửi Kế toán
+      baoCaoTonAction, soKhoAction, phatSinhAction, theKhoAction, chungTuAction, timMaAction, // báo cáo tồn, thẻ kho
+      dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucBanNgayAction, dinhMucListAction, dinhMucXemAction, dinhMucLapAction, dinhMucSuaAction, dinhMucDuyetAction, dinhMucHuyAction, dinhMucGanMaAction, // định mức tồn
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),

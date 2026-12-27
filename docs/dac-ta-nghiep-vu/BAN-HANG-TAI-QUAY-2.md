@@ -53,7 +53,7 @@ Mã quyền có trong KI:`bizcity.authz.json:32-110`; vai ở `:114-161`.
 | Xem / in lại đơn, tra mã | `kiot:ban-hang-xem` | ✔ | ✔ |
 | Giảm giá, quà | `kiot:chiet-khau-sua` | ✔ | ✘ (403) |
 | Sửa giá | `kiot:gia-sua` | ✔ | ✘ |
-| Huỷ đơn | `kiot:don-huy` | ✔ | ✘ (luồng huỷ chưa đặc tả, Q-02 canon) |
+| Huỷ đơn | `kiot:don-huy` | ✔ (chỉ đơn đang chờ tiền QR, theo module `pos` <!-- [2026-12-27 12:06 PM Johnny Chu - Chu Hoàng Anh] L2-HUY -->) | ✘ (403) |
 | Xem trạng thái kế toán | `kiot:ke-toan-xem` | ✔ | ✘ |
 | Gửi lại / tạm dừng gửi kế toán | `kiot:ke-toan-gui` | **✘ — chưa gán cho vai nào** | ✘ |
 

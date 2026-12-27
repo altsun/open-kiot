@@ -7,7 +7,7 @@ keywords: [cutover, pos, open-pos, single-writer, chuyen-doi]
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: d0a7a53b06dac39c6ec3f8e0ea15b5ff4ab5f574
+commit: 25043c3b5b9a9b5c3007e6d097d03b4b7f2ad74e
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -40,7 +40,7 @@ Khi Open Kiot thay Open POS, mỗi cửa hàng ở đúng một trạng thái ch
 ## Lịch sử
 
 <!-- [2026-12-27 11:52 AM Johnny Chu - Chu Hoàng Anh] P4-2 -->
-- 2026-12-27: 0.3.0, thêm R07 (xét lúc gửi). Đọc lại R04 (mã đã dời sang `lap-don.ts`) và R06: không đổi nghĩa. Ghim lại `d0a7a53b0`.
+- 2026-12-27: 0.3.0, thêm R07 (xét lúc gửi). Đọc lại R04 (mã đã dời sang `lap-don.ts`) và R06: không đổi nghĩa. Ghim lại `25043c3b5` sau khi thêm việc báo huỷ đơn chờ tiền: R04, R07 đọc lại, không đổi nghĩa (báo huỷ chỉ rút chứng từ của chính Kiot nên không xét quyền gửi sổ).
 - 2026-12-26: 0.2.0, thêm R06. Ghim lại `e94acf420`.
 
 ## Kiểm chứng

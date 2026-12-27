@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS kiot_accounting_delivery (
   -- post: được gửi; hold: đơn thuộc giai đoạn hệ khác ghi sổ (shadow / rollback…) ⇒ không gửi, không tự gửi bù
   ledger          text NOT NULL CHECK (ledger IN ('post', 'hold')),
   status          text NOT NULL DEFAULT 'queued' CHECK (status IN ('not_configured','queued','sending','pending','posted','accepted_error','rejected_retryable','rejected_blocked','unknown_timeout','cancelled')),
-  next_step       text NOT NULL DEFAULT 'send' CHECK (next_step IN ('send', 'lookup', 'none')),
+  next_step       text NOT NULL DEFAULT 'send' CHECK (next_step IN ('send', 'lookup', 'cancel', 'none')),
   next_at         timestamptz NOT NULL DEFAULT now(),
   -- chứng từ phải tới Kế toán trước (đơn gốc của phiếu trả, phiếu trả được đối trừ)
   depends_on      text[] NOT NULL DEFAULT '{}',
@@ -43,10 +43,14 @@ CREATE TABLE IF NOT EXISTS kiot_accounting_delivery (
   intake_id       text,
   first_sent_at   timestamptz,
   settled_at      timestamptz,
+  -- đơn bị huỷ sau khi đã gửi: báo Kế toán huỷ chứng từ, không bao giờ gửi lại
+  cancel_requested_at timestamptz,
+  cancel_reason   text NOT NULL DEFAULT '' CHECK (length(cancel_reason) <= 500),
   created_at      timestamptz NOT NULL DEFAULT now(),
   updated_at      timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT kiot_accounting_delivery_payload CHECK ((payload IS NULL) = (payload_hash IS NULL)),
   CONSTRAINT kiot_accounting_delivery_hold CHECK (ledger = 'post' OR next_step <> 'send'),
+  CONSTRAINT kiot_accounting_delivery_cancel CHECK (CASE WHEN cancel_requested_at IS NULL THEN next_step <> 'cancel' ELSE next_step <> 'send' END),
   UNIQUE (tenant_id, doc_ref, version, destination)
 );
 CREATE INDEX IF NOT EXISTS kiot_accounting_delivery_due ON kiot_accounting_delivery (tenant_id, next_at) WHERE next_step <> 'none';

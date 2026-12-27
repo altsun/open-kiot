@@ -6,11 +6,15 @@ import { useFormat, useT } from '@bizcity/web-shell/i18n';
 import { makeT, type ShellLocale, type ShellT } from '@bizcity/web-shell/i18n-core';
 import { saleVi } from './sale-vi';
 import { saleEn } from './sale-en';
+import { manualVi } from './manual-vi';
+import { manualEn } from './manual-en';
 import { ordersVi } from './orders-vi';
 import { ordersEn } from './orders-en';
+import { qrVi } from './qr-vi';
+import { qrEn } from './qr-en';
 
 export const SALE_NS = 'kiot-sale';
-const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn } } };
+const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn } } };
 
 /** Bộ dịch vùng kiot-sale; khoá không có ⇒ trả lại chính khoá (không kèm tên vùng). */
 export function saleT(locale: ShellLocale): ShellT {

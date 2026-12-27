@@ -108,7 +108,7 @@
     },
     {
       "key": "kiot:don-huy",
-      "label": "Huỷ đơn đã xác nhận (trong ca, trước khi gửi kế toán)",
+      "label": "Huỷ đơn đang chờ tiền chuyển khoản",
       "risk": "high",
       "module": "kiot"
     },
@@ -137,6 +137,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:qr-bao-co",
+      "label": "Báo tiền chuyển khoản đã về (khoá máy của cổng thanh toán)",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:quy-ghi",
       "label": "Ghi / xoá khoản tay, cài đặt sổ quỹ két",
       "risk": "low",
@@ -158,6 +164,30 @@
       "key": "kiot:ton-kho-sua",
       "label": "Nhập tồn đầu kỳ, điều chỉnh tồn sau kiểm kê",
       "risk": "high",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:ton-kho-xem",
+      "label": "Xem báo cáo tồn, sổ kho, thẻ kho",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:ton-max-duyet",
+      "label": "Duyệt, huỷ phiếu đăng ký và ghi định mức tồn",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:ton-max-lap",
+      "label": "Lập, sửa, gửi, huỷ nháp phiếu đăng ký định mức tồn",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:ton-max-xem",
+      "label": "Xem định mức tồn, phiếu đăng ký định mức",
+      "risk": "low",
       "module": "kiot"
     },
     {
@@ -199,6 +229,10 @@
         "kiot:quy-ghi",
         "kiot:quy-xem",
         "kiot:ton-kho-sua",
+        "kiot:ton-kho-xem",
+        "kiot:ton-max-duyet",
+        "kiot:ton-max-lap",
+        "kiot:ton-max-xem",
         "kiot:tra-hang-duyet",
         "kiot:tra-hang-lap"
       ]
@@ -217,7 +251,10 @@
         "kiot:chuyen-kho-nhan",
         "kiot:chuyen-kho-xem",
         "kiot:quy-ghi",
-        "kiot:quy-xem"
+        "kiot:quy-xem",
+        "kiot:ton-kho-xem",
+        "kiot:ton-max-lap",
+        "kiot:ton-max-xem"
       ]
     }
   ],

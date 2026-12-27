@@ -32,6 +32,8 @@ export interface AccountingPort {
   submit(docs: readonly LedgerDocument[]): Promise<SubmitResult>;
   /** Tra trạng thái thật theo docKey; dùng sau `unchanged`, hết giờ và cho chứng từ `pending`. */
   status(keys: readonly DocumentKey[]): Promise<SubmitResult>;
+  /** Báo huỷ chứng từ đã gửi. Kế toán tự động thì huỷ luôn, chờ duyệt thì thành đề xuất huỷ; gọi lặp không huỷ hai lần. */
+  cancel(items: readonly { docKey: string; reason: string }[]): Promise<SubmitResult>;
   /** Tenant ở đầu kia, để so với cấu hình trước khi bật gửi. */
   tenantInfo(): Promise<TenantInfo>;
   /** Mọi chứng từ nguồn Kiot có ngày chứng từ này; ném khi không đọc đủ (đối soát thiếu trang là đối soát sai). */

@@ -46,7 +46,7 @@ export async function selfCheck(tx: Tx, tenantId: string, shop: ShopConnection, 
   add('BRANCH', noBranch.length ? 'fail' : 'ok', noBranch.length ? `Quầy chưa khai chi nhánh Kế toán: ${noBranch.map((r) => r.code).join(', ')}` : 'Mọi quầy đã khai chi nhánh');
 
   if (reachable) {
-    const sample = (await sql<{ doc_ref: string }>`SELECT doc_ref FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint ORDER BY kiot_sale.id DESC LIMIT ${SAMPLE}`.execute(tx)).rows;
+    const sample = (await sql<{ doc_ref: string }>`SELECT doc_ref FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND sale_status <> 'voided' ORDER BY kiot_sale.id DESC LIMIT ${SAMPLE}`.execute(tx)).rows;
     const bad: string[] = [];
     for (const s of sample) {
       try {

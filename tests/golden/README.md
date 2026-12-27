@@ -5,6 +5,7 @@
 - `ketoan/` — ví dụ vàng của open-ketoan **chép nguyên văn** (`docs/api/vi-du/`, commit `bc8fa950`). Không được sửa số để test qua.
 - `legacy/G-L*.json` — số liệu trích từ test / chú thích có số của hệ cũ; mỗi tệp ghi `source.repo/commit/file/lines`.
 - `rule/G-R*.json` — vector tính tay từ luật của module `pos` open-ketoan (ADR-0011 Bổ sung 26/12): G-R01 / G-R02 hoàn từng phần luật A, G-R03 tách thuế từ số chưa làm tròn. <!-- [2026-12-26 10:50 PM Johnny Chu - Chu Hoàng Anh] R0-MONEY -->
+- `promo/G-L06` — giỏ và chương trình bịa, số lấy bằng cách **chạy** `computePromotions` của open-pos@104b3075b rồi đổi khoá sang khoá của Kiot. Không sửa số để test qua. Khác biệt đã biết: khoản giảm đúng nửa đồng thì Kiot tính bằng bigint nên luôn tròn lên; POS tính số thực nên có lúc thiếu 1 đồng (14/100.000 giỏ khi dò), các giỏ đó không nằm trong tệp. <!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 -->
 - Bộ chạy: `node tests/conformance/selfcheck.mjs` (P0: kiểm thuật toán ADR-0011 bằng bigint). Từ P2, cùng vector chạy với `packages/retail-kernel` qua Vitest.
 
 ## Fixture đã có (P0)
@@ -16,6 +17,7 @@
 | G-L03 | Hoàn từng phần 443.333 / 443.333 / 443.334 (luật A); hệ cũ luỹ kế 443.333 / 443.334 / 443.333 — `legacy_differs` <!-- [2026-12-26 10:50 PM Johnny Chu - Chu Hoàng Anh] R0-MONEY --> | open-pos `return-service.php` | selfcheck ✔ |
 | G-L04 | Làm tròn từng dòng 182.000 (không ra 182.001) | open-pos `class-tgs-pos-money.php` | selfcheck ✔ |
 | G-L05 | 10 ca giá DM14 | open-pos `tests/test-price-rules.php` | hình dạng ✔; chạy ở P2 |
+| G-L06 | 106 giỏ khuyến mại sinh ngẫu nhiên, số do engine POS tính; tệp ở `promo/` <!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 --> | open-pos `react/packages/pos-core/src/promo` | Vitest `promo-golden.test.ts` |
 | KT ban-hang | 430.000 = 398.148 + 31.852; TM 230.000 + QR 200.000; dòng quà 0đ | open-ketoan `docs/api/vi-du/ban-hang.json` | selfcheck ✔ |
 | KT tra-hang-ban | Trả 1 lon, hoàn TM 430.000, `originalDocKey` | open-ketoan `docs/api/vi-du/tra-hang-ban.json` | selfcheck ✔ |
 

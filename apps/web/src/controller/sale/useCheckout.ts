@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { newId } from '../../model/http';
 import type { Receipt, SaleApi } from '../../model/sale/api';
-import { RETRY_WAITS_MS, classify, isExpired, markSent, newAttempt, type PaymentPart } from '../../model/sale/attempt';
+import { RETRY_WAITS_MS, classify, isExpired, markSent, newAttempt, type Owe, type PaymentPart } from '../../model/sale/attempt';
 import { activeTab, isLocked, putAttempt, resetTab } from '../../model/sale/cart';
 import type { CartHandle } from './useCart';
 
@@ -59,10 +59,10 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
   }, [api, apply, current, flush, onRejected]);
 
   /** Một lần bấm = một ý định. Đọc giỏ từ ref: bấm đôi thì lần hai thấy tab đã khoá và không làm gì. */
-  const pay = useCallback((parts: PaymentPart[], total: string) => {
+  const pay = useCallback((parts: PaymentPart[], total: string, owe?: Owe) => {
     const tab = activeTab(current());
     if (!quay || isLocked(tab) || tab.lines.length === 0) return;
-    const a = newAttempt(quay, tab, parts, total, { now: Date.now(), id: newId });
+    const a = newAttempt(quay, tab, parts, total, { now: Date.now(), id: newId }, owe);
     apply((s) => putAttempt(s, tab.id, a));
     void send(tab.id);
   }, [quay, current, apply, send]);
@@ -70,6 +70,8 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
   return {
     pay, resend: send, sending, failure, receipt: receipts[0] ?? null,
     nextReceipt: useCallback(() => setReceipts((x) => x.slice(1)), []),
+    /** Đơn chờ chuyển khoản đã nhận tiền ⇒ hiện kết quả với số mới. */
+    settled: useCallback((r: Receipt) => setReceipts((x) => x.map((e) => (e.receipt.sale_id === r.sale_id ? { ...e, receipt: r } : e))), []),
     clearFailure: useCallback(() => setFailure(null), []),
     /** Bỏ một ý định đã quá hạn khoá, sau khi người đã tra đơn. */
     drop: useCallback((tabId: string) => apply((s) => putAttempt(s, tabId, undefined)), [apply]),

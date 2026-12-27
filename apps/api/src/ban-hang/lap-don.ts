@@ -6,7 +6,7 @@ import { ulidFrom } from '@bizcity/contracts';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { documentSpine } from '@bizcity/platform/core/document-spine';
-import { capabilitiesOf, quoteSale, settleExchange, settlePayments, stockNeeds, type Buyer, type Quote, type QuoteLineInput } from '@open-kiot/retail-kernel';
+import { capabilitiesOf, QR_HOLD_MS, quoteSale, settleExchange, settlePayments, splitWaiting, stockNeeds, type Buyer, type Quote, type QuoteLineInput } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE, saleDocRef } from '@open-kiot/module-ban-hang';
 import type { confirmIn, quoteIn } from '../actions/ban-hang.js';
 import { openCaOf, requireShift } from '../actions/ca.js';
@@ -63,6 +63,12 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   }
   let pay;
   try { pay = ex ? settleExchange(quote.totals.total, ex.credit, input.payments, input.debt) : { ...settlePayments(quote.totals.total, input.payments, input.debt), offset: '0' }; } catch (e) { throw saleRuleError(e); }
+  // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR: phần QR chưa tính là đã thu. Đổi hàng thì không: huỷ đơn chờ sẽ bỏ mất tiền hàng trả đã đối trừ
+  if (input.qr_wait && ex) throw Errors.validation('Đổi hàng: phần QR phải thu xong mới lập đơn, không để đơn chờ chuyển khoản', { code: 'EXCHANGE_NO_QR_WAIT' });
+  let wait;
+  try { wait = input.qr_wait ? splitWaiting(input.payments, pay.paidTotal) : undefined; } catch (e) { throw saleRuleError(e); }
+  if (wait) pay = { ...pay, paidTotal: wait.paidTotal, paymentStatus: wait.paymentStatus };
+  const qr = wait && { index: wait.index, amount: wait.waiting, expiresAt: new Date(Date.now() + QR_HOLD_MS) };
   const buyer = await buyerOf(ctx, input, ex?.buyer);
   // [2026-12-15 02:31 PM Johnny Chu - Chu Hoàng Anh] P3-1b — chính sách tồn theo cài đặt của cửa hàng (mặc định block)
   const policy = asStockPolicy(await ctx.settings.get(STOCK_POLICY_KEY));
@@ -71,23 +77,25 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   const key = ex?.key ?? newSaleKey();
   const docRef = saleDocRef(key);
   const saleNo = await ctx.documents.nextNumber('HD', { date: businessDate });
-  await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id,
+  await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id, actorName: ctx.actor.name,
     reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])) },
-    quote, pay, input.payments, ex?.returnId);
+    quote, pay, input.payments, ex?.returnId, qr);
   await documentSpine.mirror(ctx.data.tx, ctx.tenant.id, SALE_DOC_TYPE,
-    { key, status: 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
+    { key, status: qr ? 'awaiting_payment' : 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
   const out = {
     sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines: viewLines(quote), totals: viewTotals(quote),
-    paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: pay.change, payment_status: pay.paymentStatus, accounting_status: 'not_configured',
+    paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
+    qr: qr ? { amount: qr.amount, status: 'waiting', expires_at: qr.expiresAt.toISOString(), paid_at: null, source: '', payment_ref: '' } : null, accounting_status: 'not_configured',
     payments: input.payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null })),
   };
   // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — bản chứng từ lưu mang mã khoản thu (collection_id) cho bên gửi Kế toán
   const ids = collectionIds(docRef, out.payments.length);
-  const version = await ctx.documents.saveVersion(docRef as never, { ...out, partner_code: buyer.code, partner_name: buyer.name, partner_phone: buyer.phone, payments: out.payments.map((p, i) => ({ ...p, collection_id: ids[i] })),
+  const received = out.payments.filter((_p, i) => i !== qr?.index);
+  const version = await ctx.documents.saveVersion(docRef as never, { ...out, partner_code: buyer.code, partner_name: buyer.name, partner_phone: buyer.phone, payments: out.payments.map((p, i) => ({ ...p, collection_id: ids[i], ...(i === qr?.index ? { awaiting: true } : {}) })),
     offsets: ex && pay.offset !== '0' ? [{ doc_ref: ex.returnDocRef, amount: pay.offset }] : [] });
   // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — ledger: quyết định lúc xác nhận; bên gửi Kế toán chỉ gửi khi ledger = post VÀ trạng thái lúc gửi còn cho gửi sổ
   await ctx.events.emit('kiot.sale.confirmed', { doc_ref: docRef, sale_no: saleNo, version, total: quote.totals.total, business_date: businessDate,
-    ledger: cap.post ? 'post' : 'hold', cutover },
+    ledger: cap.post ? 'post' : 'hold', cutover, ...(qr ? { awaiting: { method: 'QR', amount: qr.amount, collection_id: ids[qr.index] } } : {}) },
     { subject: docRef, version, dedupeKey: `${docRef}@${version}` });
-  return { ...out, version };
+  return { ...out, payments: received, version };
 }

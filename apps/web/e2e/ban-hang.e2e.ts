@@ -105,7 +105,16 @@ test('đa hình thức: tiền mặt 230.000 (đưa 250.000) + chuyển khoản 
   await expect(page.getByTestId('total')).toContainText('430.000');
   await page.keyboard.press('F9');
   await dialog(page).getByLabel('Số tiền Tiền mặt').fill('230000');
-  await expect(dialog(page).getByLabel('Số tiền Chuyển khoản')).toHaveValue(/200\.000/);
+  await expect(dialog(page).getByLabel('Số tiền Chuyển khoản', { exact: true })).toHaveValue(/200\.000/);
+  await expect(dialog(page).getByText('Đã khớp')).toBeVisible();
+  // lệch thì không cho xác nhận: thừa, rồi thiếu, rồi khớp lại
+  await dialog(page).getByLabel('Số tiền Chuyển khoản', { exact: true }).fill('300000');
+  await expect(dialog(page).locator('.ks-left-over')).toHaveText(/Thừa 100\.000/);
+  await expect(confirm(page)).toBeDisabled();
+  await dialog(page).getByLabel('Số tiền Chuyển khoản', { exact: true }).fill('150000');
+  await expect(dialog(page).locator('.ks-left-over')).toHaveText(/thiếu 50\.000/i);
+  await expect(confirm(page)).toBeDisabled();
+  await dialog(page).getByLabel('Số tiền Chuyển khoản', { exact: true }).fill('200000');
   await expect(dialog(page).getByText('Đã khớp')).toBeVisible();
   await dialog(page).getByLabel('Khách đưa').fill('250000');
   await confirm(page).click();

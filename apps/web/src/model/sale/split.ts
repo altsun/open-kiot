@@ -5,8 +5,8 @@
 import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
 import type { PaymentPart } from './attempt';
 
-/** Hình thức thu tại quầy. QR động, voucher, bán nợ chưa mở (việc riêng); chưa có QR thì giữ dòng Chuyển khoản (OpenPOS payMethod.ts salePayMethods). */
-export const PAY_METHODS = ['TM', 'CK', 'POS'] as const;
+/** Hình thức thu tại quầy. CK = thu ngân đã thấy tiền; QR = đơn chờ tiền về. OpenPOS có cổng QR thì ẩn Chuyển khoản; Kiot chưa nối cổng nên giữ cả hai. */
+export const PAY_METHODS = ['TM', 'CK', 'POS', 'QR'] as const;
 export type PayMethod = (typeof PAY_METHODS)[number];
 /** Giá trị ô "Hình thức TT": một hình thức hoặc SPLIT = Đa hình thức. */
 export type PayChoice = PayMethod | 'SPLIT';
@@ -62,5 +62,8 @@ export function splitIssue(rows: readonly SplitRow[], total: string, tendered: s
 /** Các phần gửi máy chủ; tiền khách đưa chỉ gắn vào phần tiền mặt. */
 export const splitParts = (rows: readonly SplitRow[], tendered: string | null): PaymentPart[] =>
   rows.filter((r) => r.active).map((r) => ({ method: r.method, amount: r.amount, ...(r.method === 'TM' && tendered !== null ? { tendered } : {}) }));
+
+/** Ghi nợ phần còn thiếu: chỉ thu số khách đưa; đưa 0 đồng thì không có dòng thu. */
+export const owedCashParts = (given: string): PaymentPart[] => (M(given) > 0n ? [{ method: 'TM', amount: given, tendered: given }] : []);
 
 export const cashParts = (total: string, tendered: string | null): PaymentPart[] => [{ method: 'TM', amount: total, tendered: tendered ?? total }];

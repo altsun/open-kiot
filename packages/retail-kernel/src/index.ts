@@ -28,3 +28,15 @@ export type { ExchangeSettlement } from './exchange.js';
 // [2026-12-27 11:48 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — phiếu chuyển kho (Lane 4)
 export { TransferRuleError, canStep, assertStep, shipBlockedFor, pendingQty, statusOf, planReceipt, transferLabel } from './chuyen-kho.js';
 export type { TransferStatus, TransferStep, QtyLine } from './chuyen-kho.js';
+// [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR, huỷ đơn chờ
+export { QR_HOLD_MS, QR_METHOD, splitWaiting, refuseReceived, refuseRenew, refuseCancel } from './awaiting.js';
+export type { WaitingSplit, AwaitingRefusal } from './awaiting.js';
+// [2026-12-27 12:28 PM Johnny Chu - Chu Hoàng Anh] L4-TON — sổ kho, thẻ kho, tồn theo ĐVT bán (Lane 4)
+export { ledgerLine, moveLabel, movedSummary, viNumber, stockUnitOf, wholeDong, saleQty, runningStock } from './bao-cao-ton.js';
+export type { MoveReason, MoveSum, LedgerColumn, LedgerLine, SaleQty } from './bao-cao-ton.js';
+// [2026-12-27 12:44 PM Johnny Chu - Chu Hoàng Anh] L4-DINH-MUC — định mức tồn (Lane 4)
+export { DEFAULT_WINDOW_DAYS, DEFAULT_COVER_DAYS, avgPerDay, suggestMax, needQty, sameQty, MAX_STATUS_LABEL, maxStepBlocked } from './dinh-muc-ton.js';
+export type { MaxStatus, MaxStep } from './dinh-muc-ton.js';
+// [2026-12-27 12:31 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuyến mại tự động, mã giảm giá, quà (thuần)
+export { computePromotions } from './promo/compute.js';
+export type { PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';

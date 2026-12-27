@@ -4,12 +4,13 @@
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Confirm } from '@bizcity/web-shell/ui-kit';
-import type { CartHandle } from '../../controller/sale/useCart';
+import type { Sale } from '../../controller/sale/useSale';
 import { MAX_TABS, activeTab, addTab, closeTab, isLocked, resetTab, selectTab, type CartTab } from '../../model/sale/cart';
 
 type Asking = { kind: 'close' | 'clear'; tab: CartTab };
 
-export function SaleTabs({ cart, t }: { cart: CartHandle; t: ShellT }) {
+export function SaleTabs({ s, t }: { s: Sale; t: ShellT }) {
+  const { cart } = s;
   const [asking, setAsking] = useState<Asking | null>(null);
   const { tabs, activeId } = cart.state;
   const active = activeTab(cart.state);
@@ -28,6 +29,7 @@ export function SaleTabs({ cart, t }: { cart: CartHandle; t: ShellT }) {
       ))}
       <button type="button" className="ks-add" title={full ? t('tab_max', { n: MAX_TABS }) : t('tab_new')} aria-label={t('tab_new')} disabled={full} onClick={() => cart.apply((s, e) => addTab(s, e))}>+</button>
       <span className="ks-gap" />
+      <Btn size="sm" disabled={!s.canManual || isLocked(active)} title={s.canManual ? undefined : t('manual_denied')} onClick={s.openGift}>{t('gift_title')}</Btn>
       <Btn size="sm" disabled={active.lines.length === 0 || isLocked(active)} onClick={() => setAsking({ kind: 'clear', tab: active })}>{t('clear')}</Btn>
       <Confirm open={asking !== null} title={asking?.kind === 'clear' ? t('clear_title') : t('close_title', { no: asking?.tab.no ?? '' })}
         consequence={t('close_text', { no: asking?.tab.no ?? '', count: asking?.tab.lines.length ?? 0 })}

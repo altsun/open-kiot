@@ -12,6 +12,7 @@ export interface CashierError { code: string; title: string; hint?: string; line
 export const KNOWN = [
   'PRICE_CHANGED', 'STOCK_INSUFFICIENT', 'SHIFT_REQUIRED', 'CUTOVER_NO_SELL', 'QUAY_NOT_ASSIGNED', 'QUAY_OFF', 'QUAY_NO_KHO', 'BRANCH_OUT_OF_SCOPE',
   'PRICE_MISSING', 'ITEM_NOT_SELLABLE', 'UNIT_INVALID', 'QTY_INVALID', 'PAYMENT_MISMATCH', 'TENDERED_TOO_LOW', 'NETWORK_ERROR', 'INTERNAL_ERROR',
+  'BAD_PHONE', 'MISSING_NAME', 'UNKNOWN_CUSTOMER', 'DEBT_OFF', 'DEBT_NEED_CUSTOMER', 'MANUAL_REASON_REQUIRED', 'LINE_AMOUNT_INVALID', 'QR_EXPIRED', 'SALE_VOIDED', 'CANCEL_COMPLETED',
   'UNAUTHORIZED', 'FORBIDDEN', 'IDEMPOTENCY_CONFLICT', 'SHIFT_ALREADY_OPEN', 'SHIFT_CLOSED', 'CASH_COUNT_MISMATCH', 'RATE_LIMITED',
 ] as const;
 
@@ -22,7 +23,7 @@ export function cashierError(err: unknown, lines: readonly CartLine[], t: ShellT
   if (!(KNOWN as readonly string[]).includes(code)) return { code, title: e.message || t('err.OTHER'), lineKeys: [] };
   const items = Array.isArray(d.items) ? (d.items as { item_id: string; available?: string; need?: string }[]) : [];
   const ids = new Set(items.map((i) => i.item_id));
-  const lineKeys = typeof d.line_key === 'string' ? [d.line_key] : lines.filter((l) => ids.has(l.itemId)).map((l) => l.key);
+  const lineKeys = Array.isArray(d.line_keys) ? d.line_keys.map(String) : typeof d.line_key === 'string' ? [d.line_key] : lines.filter((l) => ids.has(l.itemId)).map((l) => l.key);
   const named = items.map((i) => {
     const name = lines.find((l) => l.itemId === i.item_id)?.name ?? i.item_id;
     return i.available === undefined ? name : t('err.stock_item', { name, available: showQty(i.available, f), need: showQty(i.need ?? '0', f) });

@@ -64,6 +64,21 @@ export class KetoanApiAdapter implements AccountingPort {
     return out;
   }
 
+  // [2026-12-27 12:32 PM Johnny Chu - Chu Hoàng Anh] P4-2 — báo huỷ đơn chờ tiền đã gửi (document.routes.ts:245)
+  async cancel(items: readonly { docKey: string; reason: string }[]): Promise<Map<string, DeliveryOutcome>> {
+    const end = Date.now() + (this.cfg.budgetMs ?? 240_000);
+    const out = new Map<string, DeliveryOutcome>();
+    for (const { docKey, reason } of items) {
+      if (Date.now() > end) { out.set(docKey, { kind: 'network', sent: false, call: 'cancel', message: 'Hết giờ của lượt huỷ' }); continue; }
+      const r = await this.call('POST', '/api/v1/documents/cancel', { docKey, reason }, 'cancel');
+      if (r.ok) { out.set(docKey, { kind: 'cancel', status: (r.data as { cancelled?: unknown } | null)?.cancelled === true ? 'cancelled' : 'requested' }); continue; }
+      // 404 có thể là sai địa chỉ: chỉ tin "không có chứng từ" khi tra danh sách cũng không thấy
+      const seen = r.failure.kind === 'http' && r.failure.status === 404 ? (await this.status([{ docKey, version: 1 }])).get(docKey) : undefined;
+      out.set(docKey, seen?.kind === 'lookup' && seen.status === 'missing' ? { kind: 'cancel', status: 'missing' } : r.failure);
+    }
+    return out;
+  }
+
   async preflight(doc: LedgerDocument): Promise<PreflightResult> {
     const d = (await this.ask('POST', '/api/v1/intake/preflight', { document: doc, save: false })) as { findings?: Record<string, unknown>[] };
     const findings = (d.findings ?? []).map((f) => ({ code: String(f.code ?? ''), path: String(f.path ?? ''), message: this.clean(String(f.title ?? '')), blocking: f.severity === 'block' }));
@@ -99,7 +114,7 @@ export class KetoanApiAdapter implements AccountingPort {
     throw new KetoanApiError(f.kind === 'http' ? `HTTP_${f.status}` : 'NETWORK', f.message ?? 'Không gọi được Open Kế toán');
   }
 
-  private async call(method: 'GET' | 'POST', path: string, body: unknown, call: 'submit' | 'lookup'): Promise<Reply> {
+  private async call(method: 'GET' | 'POST', path: string, body: unknown, call: 'submit' | 'lookup' | 'cancel'): Promise<Reply> {
     try {
       const res = await egressFetch('peer', this.cfg.baseUrl + path, { method, redirect: 'manual', signal: AbortSignal.timeout(this.cfg.timeoutMs ?? 60_000),
         headers: { 'x-api-key': this.cfg.apiKey, accept: 'application/json', ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
