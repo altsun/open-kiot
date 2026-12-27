@@ -4579,6 +4579,398 @@
         "retail.shelf-layout"
       ],
       "decision": "PORT"
+    },
+    "POS-UIA-444": {
+      "tests": [
+        "packages/retail-kernel/test/promo-lo.test.ts",
+        "apps/api/test/khuyen-mai-lo.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-067": {
+      "tests": [
+        "packages/retail-kernel/test/promo-lo.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-072": {
+      "tests": [
+        "packages/retail-kernel/test/promo-lo.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-075": {
+      "tests": [
+        "packages/retail-kernel/test/promo-lo.test.ts",
+        "apps/api/test/khuyen-mai-lo.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-076": {
+      "tests": [
+        "packages/retail-kernel/test/promo-lo.test.ts",
+        "apps/api/test/khuyen-mai-lo.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-066": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts",
+        "packages/retail-kernel/test/promo-lo.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-087": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-088": {
+      "tests": [
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-097": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-015": {
+      "tests": [
+        "apps/web/e2e/chi-tiet-don.e2e.ts::khuyến mại của đơn: tiền giảm từng dòng theo chương trình, danh sách có mã giảm giá và số quà; trả một phần thì hiện Đã hoàn; màn hẹp vẫn thấy tên hàng",
+        "apps/web/test/order-promos.test.ts::cả đơn: mỗi chương trình một dòng, cộng tiền giảm, đánh dấu mã giảm giá, một dòng quà chỉ đếm một lần",
+        "apps/web/test/order-promos.test.ts::từng dòng: chỉ khoản giảm của dòng đó; dòng quà không hiện giảm 0đ"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-016": {
+      "tests": [
+        "apps/web/e2e/chi-tiet-don.e2e.ts::dòng 0đ sang bill Z: hỏi lại trước, chỉ dòng 0đ có nút, mất trả lời thì gửi lại đúng một lần, bill in thành hai phiếu"
+      ],
+      "silk": [
+        "retail.bill-z"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-017": {
+      "tests": [
+        "apps/web/e2e/chi-tiet-don.e2e.ts::dòng 0đ sang bill Z: hỏi lại trước, chỉ dòng 0đ có nút, mất trả lời thì gửi lại đúng một lần, bill in thành hai phiếu"
+      ],
+      "silk": [
+        "retail.bill-z"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-018": {
+      "tests": [
+        "apps/web/e2e/chi-tiet-don.e2e.ts::khuyến mại của đơn: tiền giảm từng dòng theo chương trình, danh sách có mã giảm giá và số quà; trả một phần thì hiện Đã hoàn; màn hẹp vẫn thấy tên hàng",
+        "apps/web/test/order-promos.test.ts::cả đơn: mỗi chương trình một dòng, cộng tiền giảm, đánh dấu mã giảm giá, một dòng quà chỉ đếm một lần",
+        "apps/web/test/order-promos.test.ts::từng dòng: chỉ khoản giảm của dòng đó; dòng quà không hiện giảm 0đ"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-021": {
+      "tests": [
+        "apps/web/e2e/chi-tiet-don.e2e.ts::khuyến mại của đơn: tiền giảm từng dòng theo chương trình, danh sách có mã giảm giá và số quà; trả một phần thì hiện Đã hoàn; màn hẹp vẫn thấy tên hàng"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-024": {
+      "tests": [
+        "apps/web/e2e/chi-tiet-don.e2e.ts::dòng 0đ sang bill Z: hỏi lại trước, chỉ dòng 0đ có nút, mất trả lời thì gửi lại đúng một lần, bill in thành hai phiếu"
+      ],
+      "silk": [
+        "retail.bill-z"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-116": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::khách đang nợ: chip ghi số còn nợ, bấm mở lịch sử khách rồi thu nợ từng đơn; thu hết thì chip mất; khách không nợ không có chip"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-118": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::khách đang nợ: chip ghi số còn nợ, bấm mở lịch sử khách rồi thu nợ từng đơn; thu hết thì chip mất; khách không nợ không có chip"
+      ],
+      "silk": [
+        "retail.customer",
+        "retail.sell-on-credit"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-120": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::thêm khách khi chưa có đơn: điền sẵn chữ đang gõ, sai ô nào báo ô đó, mất trả lời bấm lại vẫn một khách; bán ngay cho khách vừa thêm"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-121": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::cửa hàng bật sửa khách: sửa ngay ở khối khách và ở màn Khách hàng, ô trống giữ giá trị cũ, SĐT không đổi"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-209": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::thêm khách khi chưa có đơn: điền sẵn chữ đang gõ, sai ô nào báo ô đó, mất trả lời bấm lại vẫn một khách; bán ngay cho khách vừa thêm"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-372": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::thêm khách khi chưa có đơn: điền sẵn chữ đang gõ, sai ô nào báo ô đó, mất trả lời bấm lại vẫn một khách; bán ngay cho khách vừa thêm",
+        "apps/web/test/customer-form.test.ts::chữ đang gõ: giống SĐT thì vào ô SĐT, không thì vào ô tên",
+        "apps/web/test/customer-form.test.ts::kiểm: SĐT 10 số (nhận +84), tên bắt buộc tới 200, địa chỉ tới 500, MST 10 / 12 / 13 số, email đúng dạng",
+        "apps/web/test/customer-form.test.ts::lỗi máy chủ chỉ đúng ô: theo tên ô, SĐT của nhà cung cấp vào ô SĐT, lỗi khác không tô ô nào",
+        "apps/web/test/customer-form.test.ts::khách vào hoá đơn mang địa chỉ, MST, email để xem; gửi kèm đơn vẫn chỉ mã, tên, SĐT; khách mới chưa có hồ sơ thì chưa sửa được"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-373": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::gõ SĐT đã có khách: hộp chuyển sang khách đó; chưa bật sửa thì chỉ xem và chọn, đổi sang số khác thì về thêm khách mới"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-374": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::gõ SĐT đã có khách: hộp chuyển sang khách đó; chưa bật sửa thì chỉ xem và chọn, đổi sang số khác thì về thêm khách mới"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-375": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::thêm khách khi chưa có đơn: điền sẵn chữ đang gõ, sai ô nào báo ô đó, mất trả lời bấm lại vẫn một khách; bán ngay cho khách vừa thêm"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-376": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::thêm khách khi chưa có đơn: điền sẵn chữ đang gõ, sai ô nào báo ô đó, mất trả lời bấm lại vẫn một khách; bán ngay cho khách vừa thêm",
+        "apps/web/test/customer-form.test.ts::chữ đang gõ: giống SĐT thì vào ô SĐT, không thì vào ô tên",
+        "apps/web/test/customer-form.test.ts::kiểm: SĐT 10 số (nhận +84), tên bắt buộc tới 200, địa chỉ tới 500, MST 10 / 12 / 13 số, email đúng dạng",
+        "apps/web/test/customer-form.test.ts::lỗi máy chủ chỉ đúng ô: theo tên ô, SĐT của nhà cung cấp vào ô SĐT, lỗi khác không tô ô nào",
+        "apps/web/test/customer-form.test.ts::khách vào hoá đơn mang địa chỉ, MST, email để xem; gửi kèm đơn vẫn chỉ mã, tên, SĐT; khách mới chưa có hồ sơ thì chưa sửa được"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-377": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::cửa hàng bật sửa khách: sửa ngay ở khối khách và ở màn Khách hàng, ô trống giữ giá trị cũ, SĐT không đổi"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-378": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::cửa hàng bật sửa khách: sửa ngay ở khối khách và ở màn Khách hàng, ô trống giữ giá trị cũ, SĐT không đổi"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-379": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::cửa hàng bật sửa khách: sửa ngay ở khối khách và ở màn Khách hàng, ô trống giữ giá trị cũ, SĐT không đổi",
+        "apps/web/test/customer-form.test.ts::chữ đang gõ: giống SĐT thì vào ô SĐT, không thì vào ô tên",
+        "apps/web/test/customer-form.test.ts::kiểm: SĐT 10 số (nhận +84), tên bắt buộc tới 200, địa chỉ tới 500, MST 10 / 12 / 13 số, email đúng dạng",
+        "apps/web/test/customer-form.test.ts::lỗi máy chủ chỉ đúng ô: theo tên ô, SĐT của nhà cung cấp vào ô SĐT, lỗi khác không tô ô nào",
+        "apps/web/test/customer-form.test.ts::khách vào hoá đơn mang địa chỉ, MST, email để xem; gửi kèm đơn vẫn chỉ mã, tên, SĐT; khách mới chưa có hồ sơ thì chưa sửa được"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-380": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::thêm khách khi chưa có đơn: điền sẵn chữ đang gõ, sai ô nào báo ô đó, mất trả lời bấm lại vẫn một khách; bán ngay cho khách vừa thêm"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-388": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::cửa hàng bật sửa khách: sửa ngay ở khối khách và ở màn Khách hàng, ô trống giữ giá trị cũ, SĐT không đổi"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-119": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn"
+      ],
+      "silk": [
+        "retail.loyalty-points"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-400": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn"
+      ],
+      "silk": [
+        "retail.loyalty-points"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-401": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn"
+      ],
+      "silk": [
+        "retail.loyalty-points"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-402": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn"
+      ],
+      "silk": [
+        "retail.loyalty-points"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-403": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn"
+      ],
+      "silk": [
+        "retail.loyalty-points"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-404": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn"
+      ],
+      "silk": [
+        "retail.loyalty-points"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-405": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn",
+        "apps/web/e2e/doi-diem.e2e.ts::đổi voucher rồi dùng ở đơn sau như mã giảm giá: chưa đủ đơn tối thiểu thì báo lý do; quà đã chọn mà khách hết điểm thì không cho thanh toán; đổi khách thì bỏ"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-406": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn",
+        "apps/web/test/points.test.ts::điểm còn lại trừ đúng phần lẻ và không xuống dưới 0; đủ điểm tính tới 2 số lẻ"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-407": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-408": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::đổi voucher rồi dùng ở đơn sau như mã giảm giá: chưa đủ đơn tối thiểu thì báo lý do; quà đã chọn mà khách hết điểm thì không cho thanh toán; đổi khách thì bỏ"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-409": {
+      "tests": [
+        "apps/web/e2e/doi-diem.e2e.ts::đổi voucher rồi dùng ở đơn sau như mã giảm giá: chưa đủ đơn tối thiểu thì báo lý do; quà đã chọn mà khách hết điểm thì không cho thanh toán; đổi khách thì bỏ"
+      ],
+      "silk": [
+        "retail.point-redemption"
+      ],
+      "decision": "PORT"
     }
   }
 }

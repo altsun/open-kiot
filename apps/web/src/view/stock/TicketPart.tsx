@@ -42,12 +42,12 @@ export function TicketPart({ v, p, onAsk, t, f }: { v: StockTransfers; p: Ticket
         ...(p.close_reason ? [[t('ck_close_reason'), p.close_reason]] as [string, string][] : [])]} />
       <p><b data-tone={tone} data-testid="ck-status">{label}</b> <small>{t(`ck_hint_${p.status}_${side}`)}</small></p>
       <div className="ks-lines"><table>
-        <thead><tr><th>{t('ck_stt')}</th><th>{t('ck_sku')}</th><th>{t('item')}</th><th>{t('unit')}</th><th className="ks-num">{t('ck_qty')}</th><th className="ks-num">{t('ck_got')}</th><th>{t('ck_line_note')}</th></tr></thead>
+        <thead><tr><th>{t('ck_stt')}</th><th>{t('ck_sku')}</th><th>{t('item')}</th><th>{t('unit')}</th><th className="ks-num">{t('ck_qty')}</th><th className="ks-num">{t('ck_got')}</th><th>{t('dn_lot')}</th><th>{t('ck_line_note')}</th></tr></thead>
         <tbody>{p.lines.map((l, i) => (
-          <tr key={l.line_key}><td>{i + 1}</td><td>{l.sku}</td><td>{l.name}</td><td>{l.unit}</td><td className="ks-num">{showQty(l.qty_base, f)}</td><td className="ks-num">{received(l)}</td>
+          <tr key={l.line_key}><td>{i + 1}</td><td>{l.sku}</td><td>{l.name}</td><td>{l.unit}</td><td className="ks-num">{showQty(l.qty_base, f)}</td><td className="ks-num">{received(l)}</td><td>{l.lot_no ? [l.lot_no, l.exp_date ? date(l.exp_date, f) : t('dn_lot_no_exp')].join(' · ') : ''}</td>
             <td>{canNote ? <input aria-label={t('ck_line_note_of', { sku: l.sku })} maxLength={500} disabled={kept !== null} value={lineNotes[l.line_key]} onChange={(e) => setLineNotes({ ...lineNotes, [l.line_key]: e.target.value })} /> : l.note}</td></tr>
         ))}</tbody>
-        <tfoot><tr><td>{p.lines.length}</td><td colSpan={3} /><td className="ks-num">{showQty(p.total_qty, f)}</td><td className="ks-num">{showQty(p.total_received, f)}</td><td /></tr></tfoot>
+        <tfoot><tr><td>{p.lines.length}</td><td colSpan={3} /><td className="ks-num">{showQty(p.total_qty, f)}</td><td className="ks-num">{showQty(p.total_received, f)}</td><td colSpan={2} /></tr></tfoot>
       </table></div>
       {canNote ? <label className="bz-field">{t('ck_note')}<input value={note} disabled={kept !== null} maxLength={1000} placeholder={t('ck_note_ph')} onChange={(e) => setNote(e.target.value)} /></label> : p.note ? <p>{t('ck_note')}: {p.note}</p> : null}
       {receiving && c.issue ? <p className="ks-warn" role="alert">{t(`ck_issue_${c.issue}`)}</p> : null}

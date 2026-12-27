@@ -6,7 +6,8 @@ import { shelf, stockOfShop, unplaced, type EditShelf, type Shelf } from '../../
 import { shelfApi, type Layout } from '../../model/stock/shelf-api';
 import { useFresh } from '../useFresh';
 import { useSend } from '../useSend';
-import { useTabDirty, useTabShown } from '../shell/usePageTabs';
+import { useTabDirty } from '../shell/usePageTabs';
+import { useUnsaved } from './useUnsaved';
 import type { StockView } from './useStock';
 
 const plain = (l: readonly Shelf[]): Shelf[] => l.map(({ name, skus }) => ({ name, skus }));
@@ -35,13 +36,8 @@ export function useShelf(v: StockView, onSaved: (cleared: boolean) => void) {
   // lần lưu chưa rõ kết quả: hiện đúng danh sách đã gửi, khoá sửa cho tới khi gửi lại xong
   useEffect(() => { if (held) setDraft((d) => (d && JSON.stringify(plain(d)) === JSON.stringify(held.body.shelves) ? d : held.body.shelves.map((x) => shelf(x.name, [...x.skus])))); }, [held]);
   const dirty = draft !== null && held === null;
-  useTabDirty(draft !== null || held !== null); // bản nháp hoặc lần lưu chưa rõ kết quả: đóng tab thì hỏi lại
-  useEffect(() => {
-    if (!dirty) return;
-    const stop = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
-    addEventListener('beforeunload', stop);
-    return () => removeEventListener('beforeunload', stop);
-  }, [dirty]);
+  useTabDirty(held !== null); // lần lưu chưa rõ kết quả: đóng tab thì hỏi lại; bản nháp do useUnsaved lo
+  useUnsaved(dirty);
   return {
     api, load: r, shelves, dirty, held: held !== null, send: s, saving: s.busy, stock: r.data?.stock, sources: r.data?.sources ?? [], savedAt: layout?.updated_at ?? null,
     un: r.data ? unplaced(r.data.stock.order, shelves) : [],
@@ -52,19 +48,3 @@ export function useShelf(v: StockView, onSaved: (cleared: boolean) => void) {
   };
 }
 export type ShelfView = ReturnType<typeof useShelf>;
-
-/** Đang có thay đổi chưa lưu mà bấm sang màn khác trong ứng dụng thì giữ lại để hỏi. */
-export function useLeaveGuard(on: boolean, ask: (go: () => void) => void) {
-  const shown = useTabShown(); // tab ẩn không chặn bấm ở trang khác
-  useEffect(() => {
-    if (!on || !shown) return;
-    const stop = (e: MouseEvent) => {
-      const a = (e.target as Element | null)?.closest?.('a[href^="#"]');
-      if (!a) return;
-      e.preventDefault(); e.stopPropagation();
-      ask(() => { location.hash = a.getAttribute('href')!; });
-    };
-    document.addEventListener('click', stop, true);
-    return () => document.removeEventListener('click', stop, true);
-  });
-}
