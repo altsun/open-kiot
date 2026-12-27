@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-KM2",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "fff4222072e0ff395b5bb6c971c62470fbe5f431",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "áp khuyến mại khi chốt đơn; lượt dùng mã giảm giá; quà khuyến mại trừ tồn kho; chương trình khuyến mại lưu theo đơn",
+      "status": "OK",
+      "ids": [
+        "retail.promotion"
+      ],
+      "result_digest": "sha256:3cf1732465b3a5aac6dda90e68fa5a37fe30faeda3f7555204a469542764b1ff",
+      "at": "2026-12-27T06:07:51.621Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "áp khuyến mại khi chốt đơn; lượt dùng mã giảm giá; quà khuyến mại trừ tồn kho; chương trình khuyến mại lưu theo đơn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T06:07:51.621Z"
+    },
+    {
+      "op": "library.search",
+      "query": "áp khuyến mại khi chốt đơn; lượt dùng mã giảm giá; quà khuyến mại trừ tồn kho; chương trình khuyến mại lưu theo đơn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T06:07:51.621Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.promotion"
+    ]
+  }
+}
