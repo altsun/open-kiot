@@ -7,6 +7,7 @@ import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { readSale, saleBranch } from '../ban-hang/doc.js';
 import { saveSource, saleSources, setSaleNote, usedSources } from '../ban-hang/nguon-ban.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { assertBookOpen } from '../khoa-so/chan.js';
 
 const PATH = '/api/v1/kiot/nguon-ban';
 const CODE = z.string().trim().regex(/^[A-Z0-9_]{1,32}$/, 'Mã nguồn bán: chữ in hoa không dấu, số, gạch dưới, tối đa 32 ký tự');
@@ -51,6 +52,7 @@ export const saleNoteSetAction = defineAction({
   evidence: { objectType: SALE_DOC_TYPE, objectId: (_i, o) => o.sale_id },
   async handler(ctx, i) {
     await readSale(txOf(ctx), ctx.tenant.id, i.sale_id, ctx.actor.id); // có đơn, người gọi được đứng quầy đó
+    await assertBookOpen(txOf(ctx), ctx.tenant.id, { sale: i.sale_id }); // P5-KSO
     return { sale_id: i.sale_id, note: i.note, changed: await setSaleNote(txOf(ctx), ctx.tenant.id, i.sale_id, i.note, ctx.actor) };
   },
 });

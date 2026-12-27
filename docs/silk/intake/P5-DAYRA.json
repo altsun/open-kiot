@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-DAYRA",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "2193fb498223203e7d77e5e398c516847eac02fe",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "ghi lý do máy bán bị đẩy ra khỏi phiên đăng nhập",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:08:51.890Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "ghi lý do máy bán bị đẩy ra khỏi phiên đăng nhập",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:08:51.890Z"
+    },
+    {
+      "op": "library.search",
+      "query": "ghi lý do máy bán bị đẩy ra khỏi phiên đăng nhập",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:08:51.890Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.activity-log"
+    ]
+  }
+}

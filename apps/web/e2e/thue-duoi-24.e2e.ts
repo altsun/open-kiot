@@ -33,7 +33,7 @@ test('chủ dán mã: mã lạ thì báo và không thêm gì, đúng thì có t
 
   const lap = await client(request);
   const sale = await lap('/api/v1/kiot/ban-hang', { quay: 'THUE', lines: [{ line_key: '1', item_id: await itemId(SUA.sku), qty: '1' }, { line_key: '2', item_id: await itemId(HANG.ao.sku), qty: '1', is_gift: true, manual_reason: 'Khách quen' }], payments: [{ method: 'TM', amount: SUA.price }] });
-  await page.getByRole('link', { name: 'Gửi thuế' }).click();
+  await page.getByRole('link', { name: 'Gửi thuế', exact: true }).click();
   await expect(page.getByRole('row').filter({ hasText: sale.sale_no! })).toContainText('Có SP dưới 24 tháng');
   await page.getByText(sale.sale_no!, { exact: true }).click();
   const qua = box(page).getByRole('checkbox', { name: `Gửi thuế ${HANG.ao.name}` });

@@ -7,17 +7,19 @@ import { shopInfo } from '../../controller/print/shop-info';
 import { useLoaded } from '../../controller/useLoaded';
 import { shopInfoApi, type ShopInfo } from '../../model/print/shop';
 import { cashierError } from '../../model/sale/errors';
-import { DEFAULT_THEME, saveTheme, stripOf, themeAt, THEMES, THEME_KEYS, type ThemeKey } from '../../model/settings/theme';
+import { accentAt, DEFAULT_THEME, saveAccent, saveTheme, stripOf, themeAt, THEMES, THEME_KEYS, type ThemeKey } from '../../model/settings/theme';
 import { AskSheet } from '../stock/AskSheet';
+import { AccentPanel, ThemeReportPanel } from './AccentPanel';
 import type { SectionProps } from './SettingsPage';
 
-export function ThemeSection({ call, scope, quay, t, f }: SectionProps) {
+export function ThemeSection({ call, scope, quay, canEdit, canRead, t, f }: SectionProps) {
   const api = useMemo(() => shopInfoApi(call), [call]), [turn, setTurn] = useState(0), [ask, setAsk] = useState<ThemeKey | null>(null);
   const { got } = useLoaded<ShopInfo>(`giao-dien:${turn}`, api.get);
   if (!got) return <State kind="loading" />;
   if ('error' in got) { const e = cashierError(got.error, [], t, f); return <State kind="error" error={{ message: e.title, hint: e.hint, code: e.code }} action={<Btn tone="primary" onClick={() => setTurn((n) => n + 1)}>{t('retry')}</Btn>} />; }
   const now = themeAt(got.data, quay), branch = got.data.counters.find((c) => c.code === quay)?.branch ?? '', name = (k: ThemeKey) => t(`th_n.${k}`);
   const change = async (key: ThemeKey) => { await saveTheme(call, branch, key); shopInfo.set(await api.get()); };
+  const accent = accentAt(got.data, quay), recolor = async (color: string) => { await saveAccent(call, branch, color); shopInfo.set(await api.get()); setTurn((n) => n + 1); };
   return (
     <section aria-label={t('th_title')}>
       <p>{t('th_intro', { branch: branch || t('dc_no_branch') })}</p>
@@ -42,6 +44,8 @@ export function ThemeSection({ call, scope, quay, t, f }: SectionProps) {
           );
         })}
       </ul>
+      <AccentPanel key={branch} now={accent} save={recolor} canEdit={canEdit} t={t} f={f} />
+      {canRead ? <ThemeReportPanel call={call} turn={String(turn)} t={t} f={f} /> : null}
       {ask ? <AskSheet scope={scope} ask={{ slot: `giao-dien:${branch}:${ask}`, title: t('th_ask'), text: t('th_ask_text', { name: name(ask) }), yes: t('th_yes'), run: () => change(ask) }} onDone={() => { setAsk(null); setTurn((n) => n + 1); }} onClose={() => setAsk(null)} t={t} f={f} /> : null}
     </section>
   );

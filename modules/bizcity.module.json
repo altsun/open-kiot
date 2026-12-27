@@ -107,6 +107,8 @@
     "kiot.shop-info.get",
     "kiot.shop-info.set",
     "kiot.shop-theme.set",
+    "kiot.shop-accent.set",
+    "kiot.shop-theme.report",
     "kiot.counter-user.list",
     "kiot.counter-user.set",
     "kiot.counter-user.limit",
