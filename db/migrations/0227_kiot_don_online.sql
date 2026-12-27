@@ -124,13 +124,27 @@ CREATE TABLE IF NOT EXISTS kiot_online_tu_chia (
 );
 CREATE INDEX IF NOT EXISTS kiot_online_tu_chia_moi ON kiot_online_tu_chia (tenant_id, id);
 
-DO $$
-DECLARE t text;
-BEGIN
-  FOREACH t IN ARRAY ARRAY['kiot_online_order', 'kiot_online_event', 'kiot_online_message', 'kiot_online_complaint', 'kiot_online_request', 'kiot_online_tu_chia'] LOOP
-    EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
-    EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);
-    EXECUTE format('DROP POLICY IF EXISTS tenant_isolation ON %I', t);
-    EXECUTE format('CREATE POLICY tenant_isolation ON %I USING (bizcity_tenant_visible(tenant_id)) WITH CHECK (bizcity_tenant_visible(tenant_id))', t);
-  END LOOP;
-END $$;
+ALTER TABLE kiot_online_order ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kiot_online_order FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON kiot_online_order;
+CREATE POLICY tenant_isolation ON kiot_online_order USING (bizcity_tenant_visible(tenant_id)) WITH CHECK (bizcity_tenant_visible(tenant_id));
+ALTER TABLE kiot_online_event ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kiot_online_event FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON kiot_online_event;
+CREATE POLICY tenant_isolation ON kiot_online_event USING (bizcity_tenant_visible(tenant_id)) WITH CHECK (bizcity_tenant_visible(tenant_id));
+ALTER TABLE kiot_online_message ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kiot_online_message FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON kiot_online_message;
+CREATE POLICY tenant_isolation ON kiot_online_message USING (bizcity_tenant_visible(tenant_id)) WITH CHECK (bizcity_tenant_visible(tenant_id));
+ALTER TABLE kiot_online_complaint ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kiot_online_complaint FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON kiot_online_complaint;
+CREATE POLICY tenant_isolation ON kiot_online_complaint USING (bizcity_tenant_visible(tenant_id)) WITH CHECK (bizcity_tenant_visible(tenant_id));
+ALTER TABLE kiot_online_request ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kiot_online_request FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON kiot_online_request;
+CREATE POLICY tenant_isolation ON kiot_online_request USING (bizcity_tenant_visible(tenant_id)) WITH CHECK (bizcity_tenant_visible(tenant_id));
+ALTER TABLE kiot_online_tu_chia ENABLE ROW LEVEL SECURITY;
+ALTER TABLE kiot_online_tu_chia FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON kiot_online_tu_chia;
+CREATE POLICY tenant_isolation ON kiot_online_tu_chia USING (bizcity_tenant_visible(tenant_id)) WITH CHECK (bizcity_tenant_visible(tenant_id));
