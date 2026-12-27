@@ -197,3 +197,23 @@ test('quà của chương trình: trả một phần hàng mua thì số quà ph
     expect(await returnsOf(sale.sale_no!)).toMatchObject([{ total: 200000, lines: [[2, 200000, false], [1, 0, true]] }]);
   } finally { await post(`/api/v1/kiot/khuyen-mai/${km.id}/luu-tru`, {}); }
 });
+
+test('gõ mã đơn rồi bấm "Hoàn / đổi" thì mở hộp hoàn của đúng đơn đó; mã không có thì báo, không mở nhầm', async ({ page, request }) => {
+  const post = await client(request);
+  const sale = await post('/api/v1/kiot/ban-hang', { quay: 'TRADS', lines: [{ line_key: 'a', item_id: await itemId(HANG.khan.sku), unit: 'Gói', qty: '1' }], payments: [{ method: 'TM', amount: '35000' }] });
+  await open(page, 'TRADS', QL);
+  await page.getByRole('link', { name: 'Hoàn hàng' }).click();
+  const code = page.getByLabel('Mã đơn', { exact: true }), go = page.getByRole('button', { name: 'Hoàn / đổi' });
+  await expect(go).toBeDisabled();
+  await code.fill('HD-KHONG-CO');
+  await go.click();
+  await expect(dialog(page)).toContainText('HD-KHONG-CO');
+  await expect(dialog(page).getByRole('alert')).toBeVisible();
+  await expect(submit(page)).toHaveCount(0);
+  await close(page);
+  await code.fill(` ${sale.sale_no!.toLowerCase()} `);
+  await go.click();
+  await expect(dialog(page)).toContainText(`Hoàn hàng đơn ${sale.sale_no}`);
+  await expect(line(page, HANG.khan.name)).toBeVisible();
+  await expect(dialog(page).getByRole('button', { name: 'Đổi hàng' })).toBeVisible();
+});

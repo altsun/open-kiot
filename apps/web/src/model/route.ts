@@ -48,6 +48,11 @@ export const returnOf = (hash: string): { no: string; id: string | null } | null
 /** Màn Quản lý quỹ két. */
 export const FUND_HASH = '#/quy';
 export const isFundHash = (hash: string): boolean => /^#\/?quy(\/|\?|$)/.test(hash);
+/** Màn Phiếu chuyển tiền: #/chuyen-tien; ?tao=1 mở form lập, ?sua=<phiếu> mở form sửa. */
+export const TRANSFER_HASH = '#/chuyen-tien', NEW_TRANSFER_HASH = `${TRANSFER_HASH}?tao=1`;
+export const isTransferHash = (hash: string): boolean => /^#\/?chuyen-tien(\/|\?|$)/.test(hash);
+export const editTransferHash = (ref: string): string => `${TRANSFER_HASH}?${new URLSearchParams({ sua: ref })}`;
+export const transferOf = (hash: string): { form: boolean; edit: string | null } => { const p = new URLSearchParams(hash.split('?')[1] ?? ''), edit = p.get('sua'); return { form: p.has('tao') || edit !== null, edit }; };
 export const orderHash = (saleId: string): string => `${ORDERS_HASH}/${encodeURIComponent(saleId)}`;
 export const orderOf = (hash: string): string | null => { const m = /^#\/?don-hang\/([^?/]+)/.exec(hash); return m ? decodeURIComponent(m[1]!) : null; };
 export const isSaleHash = (hash: string): boolean => /^#\/?ban-hang(\/|\?|$)/.test(hash);

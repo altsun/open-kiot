@@ -10,6 +10,7 @@ import { useFund, useSend, type FundView } from '../../controller/fund/useFund';
 import { useSaleT } from '../../i18n/sale';
 import type { Fund, FundEntry } from '../../model/fund/api';
 import { QUICK, quickRange } from '../../model/fund/rules';
+import { NEW_TRANSFER_HASH, TRANSFER_HASH } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
@@ -63,7 +64,7 @@ function Page({ v, t, f }: Omit<P, 's'>) {
         {canWrite ? <><Btn onClick={() => setOpen('settings')}>{t('fund_settings')}</Btn><Btn tone="primary" onClick={() => setOpen('entry')}>{t('fund_add')}</Btn></> : null}
       </div>
       {stale ? <p className="ks-warn" role="alert">{t(v.error ? 'fund_stale' : 'fund_excel_failed')} {cashierError(stale, [], t, f).title}</p> : null}
-      <Hero s={s} t={t} f={f} />
+      <Hero s={s} canWrite={canWrite} t={t} f={f} />
       <div className="ks-stats">
         <Stat label={t('fund_float')} value={s.summary.company_float} hint={t('fund_float_hint')} f={f} />
         <Stat label={t('fund_sold')} value={s.summary.cash_sale} hint={t('fund_sold_hint')} f={f} />
@@ -78,11 +79,11 @@ function Page({ v, t, f }: Omit<P, 's'>) {
   );
 }
 
-function Hero({ s, t, f }: Omit<P, 'v'>) {
+function Hero({ s, canWrite, t, f }: Omit<P, 'v'> & { canWrite: boolean }) {
   return (
     <section className="ks-hero" aria-label={t('fund_balance')}>
       <div><p>{t('fund_balance')}</p><b data-testid="fund-balance">{showMoney(s.balance, f)}đ</b><p><em data-tone={s.status.tone} data-testid="fund-status">{s.status.label}</em></p>{s.status.note ? <small>{s.status.note}</small> : null}</div>
-      <div><p>{t('fund_today')}</p><b data-testid="fund-today">{showMoney(s.summary.cash_sale_today, f)}đ</b><small>{t('fund_today_hint')}</small></div>
+      <div><p>{t('fund_today')}</p><b data-testid="fund-today">{showMoney(s.summary.cash_sale_today, f)}đ</b><small>{t('fund_today_hint')}</small>{canWrite ? <Btn onClick={() => { location.hash = NEW_TRANSFER_HASH; }}>{t('ct_deposit')}</Btn> : null}</div>
     </section>
   );
 }
@@ -138,6 +139,7 @@ function Vouchers({ s, t, f }: Omit<P, 'v'>) {
       {s.vouchers.length === 0 ? <p className="ks-none">{t('fund_vouchers_none')}</p> : (
         <ul className="ks-list">{s.vouchers.map((x) => <li key={x.transfer_ref}><div><b>{x.code}</b><small>{date(x.date, f)} · {t('fund_voucher_auto')}</small>{x.note ? <span>{x.note}</span> : null}</div><b>−{showMoney(x.amount, f)}đ</b></li>)}</ul>
       )}
+      <Btn onClick={() => { location.hash = TRANSFER_HASH; }}>{t('ct_all')}</Btn>
     </Section>
   );
 }
