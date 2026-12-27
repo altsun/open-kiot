@@ -7,7 +7,7 @@ keywords: [ca-ban, shift, dem-ket, cash-count, pos]
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3eaf2afb7c58f194ea6eea4d1905206808e13beb
+commit: 10d5b1774920e20d26b759c6823653c42469bc38
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -21,6 +21,8 @@ contributors: [gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc POS-CA); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 01:08 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đọc lại và ghim f5ecd0495: R05 confirmSale chỉ thêm tên người lập đơn, chặn SHIFT_REQUIRED không đổi; R01–R07 giữ nguyên, thêm ca kiểm ở màn -->
+
+<!-- [2026-12-27 01:36 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đọc lại và ghim 10d5b1774: luật và mã máy chủ không đổi từ lần ghim ở main; thêm ca kiểm ở màn cho R01, R02, R03, R05, R06, R07 -->
 
 # Silk — Ca bán theo quầy và đếm két
 
