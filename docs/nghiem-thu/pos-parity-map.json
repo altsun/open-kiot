@@ -334,6 +334,111 @@
         "retail.sale-return"
       ],
       "decision": "PORT"
+    },
+    "POS-SRV-215": {
+      "tests": [
+        "apps/api/test/ban-hang-doc.test.ts::quét mã vạch: đúng mặt hàng đứng đầu, có cờ exact, dù mặt hàng khác chứa chuỗi đó trong tên và xếp trước theo tên",
+        "apps/api/test/ban-hang-doc.test.ts::SKU tuyệt đối đứng trước SKU chỉ bắt đầu giống; mã vạch thiếu một số không được coi là khớp",
+        "apps/api/test/ban-hang-doc.test.ts::giá ĐVT quy đổi ở ô tìm = giá báo giá của máy chủ; hàng chưa khai thuế / giá vẫn hiện với null"
+      ],
+      "silk": [
+        "retail.counter-scope"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-043": {
+      "tests": [
+        "apps/api/test/ban-no.test.ts::giảm tay / quà tay: thu ngân 403; quản lý phải ghi lý do, lý do lưu ở dòng"
+      ],
+      "silk": [
+        "retail.counter-scope"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-167": {
+      "tests": [
+        "packages/retail-kernel/test/debt.test.ts::SĐT về dạng 0…: +84, dấu cách, dấu chấm",
+        "packages/retail-kernel/test/debt.test.ts::nợ mà thiếu người nợ ⇒ từ chối: khách lẻ vô danh, thiếu tên, SĐT sai, mã không có trong danh mục, khách danh mục thiếu SĐT"
+      ],
+      "silk": [
+        "retail.sell-on-credit"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-053": {
+      "tests": [
+        "apps/api/test/quy.test.ts::ghi tay: sai bước 1.000 / tương lai / ngày không có / loại lạ ⇒ 400; thu ngân ghi công ty cấp quỹ ngày trước; gửi lại cùng khoá ⇒ cùng khoản",
+        "packages/retail-kernel/test/quy.test.ts::năm loại khoản đúng chiều của open-pos"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-163": {
+      "tests": [
+        "apps/api/test/quy.test.ts::ghi tay: sai bước 1.000 / tương lai / ngày không có / loại lạ ⇒ 400; thu ngân ghi công ty cấp quỹ ngày trước; gửi lại cùng khoá ⇒ cùng khoản"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-054": {
+      "tests": [
+        "apps/api/test/quy.test.ts::xoá mềm không cần lý do; số dư tính lại, quỹ âm báo; xoá lần hai ⇒ 404; CSDL chặn sửa khoản đã ghi"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-164": {
+      "tests": [
+        "apps/api/test/quy.test.ts::xoá mềm không cần lý do; số dư tính lại, quỹ âm báo; xoá lần hai ⇒ 404; CSDL chặn sửa khoản đã ghi"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-055": {
+      "tests": [
+        "apps/api/test/quy.test.ts::cài đặt: ngày mở sổ tương lai ⇒ 400, không lưu gì; 0 bỏ qua; quá 60 ngày lấy 60; vượt mốc tiền ⇒ too_much; nộp ngân hàng ghi tay vào cột nộp"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-165": {
+      "tests": [
+        "apps/api/test/quy.test.ts::cài đặt: ngày mở sổ tương lai ⇒ 400, không lưu gì; 0 bỏ qua; quá 60 ngày lấy 60; vượt mốc tiền ⇒ too_much; nộp ngân hàng ghi tay vào cột nộp"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-374": {
+      "tests": [
+        "apps/api/test/quy.test.ts::ghi tay: sai bước 1.000 / tương lai / ngày không có / loại lạ ⇒ 400; thu ngân ghi công ty cấp quỹ ngày trước; gửi lại cùng khoá ⇒ cùng khoản",
+        "apps/api/test/quy.test.ts::xoá mềm không cần lý do; số dư tính lại, quỹ âm báo; xoá lần hai ⇒ 404; CSDL chặn sửa khoản đã ghi"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-151": {
+      "tests": [
+        "packages/retail-kernel/test/quy.test.ts::số tiền > 0, chia hết 1.000, không ngày tương lai, loại phải có trong danh mục",
+        "apps/api/test/quy.test.ts::ghi tay: sai bước 1.000 / tương lai / ngày không có / loại lạ ⇒ 400; thu ngân ghi công ty cấp quỹ ngày trước; gửi lại cùng khoá ⇒ cùng khoản"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
     }
   }
 }

@@ -41,6 +41,46 @@
       }
     },
     {
+      "id": "retail.cash-book",
+      "title": "Sổ quỹ két của cửa hàng",
+      "intent": "Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.",
+      "keywords": [
+        "so-quy",
+        "quy-ket",
+        "cash-fund",
+        "ghi-tay",
+        "nop-ngan-hang",
+        "ngay-mo-so"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "47264853bae0463c2b104874efb3410e2b98880f",
+      "path": "docs/silk/retail.cash-book.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.shift-cash"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.counter-scope",
       "title": "Quầy bán theo chi nhánh và người đứng quầy",
       "intent": "Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc và ở quầy mình được gán; phạm vi lấy từ lớp phân quyền ở máy chủ, không tin chi nhánh hay quầy do máy khách tự khai.",
@@ -51,14 +91,14 @@
         "chi-nhanh",
         "scope"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "4ca8b3d78ccb9e3f44343cab064d3001b7c031ec",
+      "commit": "449e96c317b9c11e5fee880a2ed02c31ef91ea81",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -113,7 +153,9 @@
       "inbound": {
         "required_by": [],
         "extended_by": [],
-        "related_by": [],
+        "related_by": [
+          "retail.sell-on-credit"
+        ],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -158,6 +200,50 @@
       }
     },
     {
+      "id": "retail.sell-on-credit",
+      "title": "Thu tiền và bán ghi nợ tại quầy",
+      "intent": "Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ ghi nợ khi cửa hàng cho phép và biết ai nợ; mỗi khoản thu có một mã cố định để Kế toán không ghi tiền hai lần. Số dư và thu nợ thuộc Kế toán.",
+      "keywords": [
+        "ghi nợ",
+        "bán nợ",
+        "công nợ",
+        "đã thu",
+        "còn nợ",
+        "mã khoản thu",
+        "collectionId",
+        "sell on credit",
+        "POS"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "449e96c317b9c11e5fee880a2ed02c31ef91ea81",
+      "path": "docs/silk/retail.sell-on-credit.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.shift-cash",
+          "retail.line-money"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.shift-cash",
       "title": "Ca bán theo quầy và đếm két",
       "intent": "Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phải có tính từ đơn trong ca, chênh lệch ghi vào biên bản; cửa hàng có thể bắt buộc mở ca trước khi bán.",
@@ -168,14 +254,14 @@
         "cash-count",
         "pos"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "160078058a842311a6240eb6639d5beb026c5074",
+      "commit": "449e96c317b9c11e5fee880a2ed02c31ef91ea81",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -188,7 +274,10 @@
       "inbound": {
         "required_by": [],
         "extended_by": [],
-        "related_by": [],
+        "related_by": [
+          "retail.cash-book",
+          "retail.sell-on-credit"
+        ],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []

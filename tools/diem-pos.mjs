@@ -42,7 +42,9 @@ if (existsSync(RUNS)) {
     const m = JSON.parse(readFileSync(join(RUNS, r, 'manifest.json'), 'utf8'));
     if (m.status !== 'PASS') continue;
     const planF = join(RUNS, r, 'artifacts/plan.json');
-    const files = existsSync(planF) ? JSON.parse(readFileSync(planF, 'utf8')).batches.flatMap((b) => b.files) : [];
+    // [2026-12-27 11:51 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-1 — lượt không có kế hoạch tệp (báo cáo intake, lượt so chuẩn) không cho biết tệp nào đã chạy: bỏ qua, nếu không cột "đã chạy" tụt về 0
+    if (!existsSync(planF)) continue;
+    const files = JSON.parse(readFileSync(planF, 'utf8')).batches.flatMap((b) => b.files);
     lastRun = { run_id: r, commit: m.source?.commit ?? null, files: new Set(files) };
     break;
   }

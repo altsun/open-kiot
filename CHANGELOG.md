@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Thêm (bán ghi nợ, sổ quỹ két, đọc đơn, cổng kế toán)
+- 2026-12-27 — <!-- [2026-12-27 11:51 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-1 --> **Đọc cho màn bán** (#71): tìm hàng theo mã vạch / SKU / tên kèm giá đúng như báo giá, danh sách đơn của quầy, xem một đơn, quầy của tôi. Mỗi khoản thu có mã cố định `collection_id` để Kế toán không ghi tiền hai lần. Migration 0209.
+- **Bán ghi nợ** (#74): đơn ghi rõ đã thu và còn nợ; khách nợ phải có tên và số điện thoại; cửa hàng tự bật, mặc định tắt. Giảm tay và quà tay kiểm quyền ở máy chủ, bắt buộc ghi lý do. Ca bán hiện riêng phần ghi nợ, không tính vào két. Migration 0210. Sợi `retail.sell-on-credit`.
+- **Sổ quỹ két** (#75): số dư, sổ theo ngày, khoản ghi tay năm loại, xoá mềm, ngày mở sổ và mốc nhắc; phát sự kiện cho Kế toán. Mới có API, chưa có màn. Migration 0250. Sợi `retail.cash-book`.
+- **Cổng kế toán** (#72): ánh xạ đơn bán, phiếu trả, phiếu thu sang chứng từ Open Kế toán (đối chứng với chính module pos), kiểm trước khi gửi, máy trạng thái giao. Chưa gửi thật.
+
+### Sửa
+- **Danh sách đơn sót đơn khi số thứ tự sang thêm một chữ số** (#73): sắp theo chữ thay vì theo số; bài học L-85 của open-silk.
+- **Bảng điểm OpenPOS**: lượt PASS không có danh sách tệp test không còn làm cột "đã chạy" tụt về 0.
+
 ### Thêm (trả hàng tại quầy)
 - 2026-12-27 — <!-- [2026-12-27 10:44 AM Johnny Chu - Chu Hoàng Anh] POS-TR --> Phiếu trả hàng: `GET /api/v1/kiot/tra-hang/chuan-bi?sale_no=` (dòng còn trả được, hạn trả), `POST /api/v1/kiot/tra-hang` (lập phiếu), `GET /api/v1/kiot/tra-hang?from=&to=` (danh sách). Tiền hoàn luật A (lần trả nốt nhận phần còn lại) và tách chưa thuế / thuế như module pos của open-ketoan; trả vượt ⇒ 400 RETURN_QTY, thiếu lý do ⇒ RETURN_REASON; trả hết hàng mua mà giữ quà ⇒ RETURN_GIFT_REQUIRED. Hạn trả theo ngày lịch, cài đặt `bizcity.kiot.return_days` (mặc định 3); quá hạn ⇒ RETURN_EXPIRED, trừ người có quyền mới `kiot:tra-hang-duyet` ghi lý do duyệt. Hàng về kho của quầy nhận trả; đơn gốc thành trả một phần / đã trả; đơn huỷ ⇒ 409. Tiền mặt hoàn trừ vào két phải có của ca. Migration 0208 (`kiot_return`, `kiot_return_line`, chỉ thêm). Sợi Silk `retail.sale-return` 0.1.0.
 
