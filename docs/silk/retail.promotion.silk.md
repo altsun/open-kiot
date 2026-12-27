@@ -4,10 +4,10 @@ id: retail.promotion
 title: Khuyến mại, combo và mã giảm giá tại quầy
 intent: Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.
 keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặng, mua X tặng Y]
-version: 0.7.0
+version: 0.8.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: b93d414ad782ddf2c81483b093a69f51c6dd46ed
+commit: 084ea8c670256461d912a84d6d3149b50bf34a72
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -61,6 +61,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R25 | Đổi hàng tính khuyến mại, voucher và tổng tiền một lần, trước phiếu trả, đúng như lúc báo giá; điểm hoặc voucher mà phiếu trả lấy lại thì không dùng được cho đơn mới, cả giao dịch lùi | `apps/api/src/actions/doi-hang.ts` · `apps/api/src/ban-hang/lap-don.ts#confirmSale` · `apps/api/src/voucher/tren-don.ts#recordVouchers` |
 | R26 | Ưu đãi theo hạng thành viên chỉ áp khi nhập mã và khách đúng hạng: giảm phần trăm của tổng đơn, có trần, chia vào dòng theo thành tiền; không khai phần trăm thì ra số điểm = phần nghìn trọn của tổng đơn nhân hệ số, bỏ phần lẻ | `packages/retail-kernel/src/promo/member-tier.ts#memberTier` · `packages/retail-kernel/src/promo/evaluate.ts#evaluateProgram` · `packages/retail-kernel/src/promo/gate.ts#runningPrograms` |
 | R27 | Hạng của khách do máy chủ tính từ tổng điểm đã tích, máy khách không gửi; chương trình nào cũng khai được điều kiện hạng, khách ngoài hạng hoặc khách lẻ thì không áp | `apps/api/src/diem/so-diem.ts#memberTierOf` · `packages/retail-kernel/src/promo/gate.ts#headerMatches` · `apps/api/src/ban-hang/khuyen-mai.ts#promote` |
+| R28 | Đơn ghi mã, số bản và mã băm của từng chương trình đã áp, mỗi chương trình một lần, không sửa được; chương trình đổi sau báo giá thì từ chối chốt đơn; đổi tên không đổi mã băm | `apps/api/src/khuyen-mai/nap.ts#programHash` · `apps/api/src/ban-hang/khuyen-mai.ts#insertPromoUses` |
 
 ## Khác biệt đã biết
 
@@ -77,6 +78,8 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - Một mặt hàng trong một chương trình chỉ có một điều kiện lô; combo theo bộ, combo nhóm, món rẻ nhất và mã giảm giá chưa nhận điều kiện lô.
 <!-- [2026-12-28 Johnny Chu - Chu Hoàng Anh] L3-VIP-HANG -->
 - Ưu đãi theo hạng: POS cộng các dòng khai trùng một hạng, Kiot không cho khai trùng. Số điểm chỉ để hiện, không vào sổ điểm; ở POS số này cũng không được ghi vào đâu.
+<!-- [2026-12-28 01:58 AM Johnny Chu - Chu Hoàng Anh] L3-BAN-CHUONG-TRINH -->
+- Bản chương trình: POS gửi tham chiếu sang Kế toán và chỉ cảnh báo khi lệch; Kiot tính lại ở máy chủ, lệch thì từ chối và báo giá lại, bản đã áp ghi trên đơn. Không gửi sang Kế toán vì chương trình của Kiot chưa có trong sổ chính sách bên đó: mọi đơn sẽ bị IN-POL-001, bật kiểm chặt thì bị giữ chờ duyệt (open-ketoan@e387cf7f4:packages/kernel/src/modules/intake/policy-check.ts).
 
 ## Ghi công
 
@@ -87,9 +90,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - gh:H-Joyy — làm ra R20 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R21–R24 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
 - gh:H-Joyy — làm ra R26–R27 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+- gh:H-Joyy — làm ra R28 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 
 ## Lịch sử
 
+- 2026-12-28: 0.8.0, thêm R28 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586:react/packages/pos-core/src/promo/policyRefs.ts:21-60; không tính là bằng chứng native (UIU-05b). Ghim lại `084ea8c67`.
 - 2026-12-28: 0.7.0, thêm R26–R27 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586:react/packages/pos-core/src/promo/engine.ts:999-1025; không tính là bằng chứng native (UIU-05b). Ghim lại `b93d414ad`.
 - 2026-12-27: 0.6.0, thêm R21–R25 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `098c0df18`.
 - 2026-12-27: 0.5.0, thêm R20 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `d8b6d6807`.
@@ -169,6 +174,9 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R27 | positive | `apps/api/test/khuyen-mai-hang.test.ts` | khách mới nhập mã: không giảm, báo số điểm của chương trình; mua đủ lên hạng thì được giảm có trần, đơn ghi khoản giảm |
 | R27 | negative | `apps/api/test/khuyen-mai-hang.test.ts` | khách lẻ nhập mã thì báo chưa đủ điều kiện; không nhập mã thì không áp; máy khách không tự khai hạng để được giảm |
 | R27 | positive | `apps/api/test/khuyen-mai-hang.test.ts` | chương trình giảm giá thường khai điều kiện hạng: chỉ tự áp cho khách hạng đó |
+| R28 | positive | `apps/api/test/khuyen-mai-ban.test.ts` | đơn ghi mã, số bản, mã băm của từng chương trình đã áp, mỗi chương trình một lần; sửa chương trình thì đơn mới mang bản mới, đơn cũ giữ bản cũ; chỉ đổi tên thì băm không đổi |
+| R28 | negative | `apps/api/test/khuyen-mai-ban.test.ts` | CSDL: số bản và mã băm đi cùng nhau; dòng đã ghi không sửa được |
+| R28 | negative | `apps/api/test/khuyen-mai.test.ts` | chương trình vừa đổi hoặc tắt sau báo giá: từ chối, không bán theo số cũ; tiền giảm máy khách không tự khai được |
 
 ## Nguồn
 
