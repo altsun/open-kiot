@@ -7,7 +7,7 @@ keywords: [quay, counter, branch, chi-nhanh, scope]
 version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f4e441030314dffe8f6b209401c084bf5b2a8b9c
+commit: 108ae6471eeb0582c03820e381a9a6cb37ef7899
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -22,6 +22,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 12:26 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại e3ecaae18: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
 <!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L1-QR — đọc lại và ghim 0500c9a41: R05 không đổi, lap-don.ts chỉ thêm tên người lập đơn -->
 <!-- [2026-12-27 01:33 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại 9b4192aec: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
+
+<!-- [2026-12-27 05:29 PM Johnny Chu - Chu Hoàng Anh] L1-KIEM-GIO — đọc lại và ghim 999767c53: tìm hàng và số mới của giỏ dùng chung một cửa atCounter, R01, R02, R04 giữ nguyên. -->
 
 # Silk — Quầy bán theo chi nhánh và người đứng quầy
 
@@ -63,6 +65,7 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 | R06 | negative | `apps/api/test/kiem-ke-pham-vi.test.ts` | người chi nhánh A đếm được kho A, không đếm được kho chi nhánh B; số tồn kho B giữ nguyên |
 | R06 | limit | `apps/api/test/kiem-ke-pham-vi.test.ts` | kho dùng chung: thuộc một chi nhánh trong đó là đếm được, chi nhánh khác thì không |
 | R06 | limit | `apps/api/test/kiem-ke-pham-vi.test.ts` | kho không quầy nào dùng chỉ người toàn cửa hàng đếm được; kho của quầy chưa khai chi nhánh thì ai có quyền cũng đếm được |
+| R04 | negative | `apps/api/test/hang-moi.test.ts` | chi nhánh khác, thiếu quyền, cửa hàng khác: không xem được |
 
 ## Nguồn
 

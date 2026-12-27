@@ -5,6 +5,7 @@
 import { sql } from 'kysely';
 import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
+import { COUNT_PREFIX, ISSUE_PREFIX } from './dieu-chinh-kho.js';
 import { DEBT_RECEIPT_PREFIX, RECEIPT_PREFIX } from './nap-chung-tu.js';
 import type { AccountingPort, LedgerDayRow } from './port.js';
 
@@ -17,7 +18,7 @@ export interface KiotDoc { doc_ref: string; doc_no: string; total: string; ledge
 export interface DayLine { doc_ref: string; doc_no: string; result: DayResult; kiot_total: string | null; ledger_total: string | null }
 export interface DayReport { date: string; ok: boolean; counts: Record<DayResult, number>; sale_total: string; return_total: string; posted_sale_total: string; posted_return_total: string; /** Phiếu thu: tiền QR về sau lúc bán (theo ngày tiền về) và thu nợ khách. */ receipt_total: string; posted_receipt_total: string; /** Phiếu chuyển tiền lập trong ngày (phiếu kho không có tiền). */ transfer_total: string; posted_transfer_total: string; differences: DayLine[] }
 
-const kindOf = (ref: string) => (ref.startsWith('kiot.return:') ? 'ret' : ref.startsWith(RECEIPT_PREFIX) || ref.startsWith(DEBT_RECEIPT_PREFIX) ? 'receipt' : ref.startsWith('kiot.cash-transfer:') || ref.startsWith('kiot.transfer:') ? 'transfer' : 'sale');
+const kindOf = (ref: string) => (ref.startsWith('kiot.return:') ? 'ret' : ref.startsWith(RECEIPT_PREFIX) || ref.startsWith(DEBT_RECEIPT_PREFIX) ? 'receipt' : ref.startsWith('kiot.cash-transfer:') || ref.startsWith('kiot.transfer:') || ref.startsWith(ISSUE_PREFIX) || ref.startsWith(COUNT_PREFIX) ? 'transfer' : 'sale');
 
 /** Thuần: ghép hai danh sách của cùng một ngày. */
 export function compareDay(date: string, kiot: readonly KiotDoc[], ledger: readonly LedgerDayRow[]): DayReport {
@@ -54,6 +55,9 @@ export async function kiotDay(tx: Tx, tenantId: string, date: string): Promise<K
              WHERE tenant_id = ${tenantId}::bigint AND doc_type = 'customer_payment' AND doc_ref ~ ':s[0-9]+$' ORDER BY doc_ref, version DESC) x
             WHERE x.business_date = ${date}::date AND (x.cancel_requested_at IS NOT NULL OR x.code = 'VOIDED_BEFORE_SEND')
           UNION ALL SELECT transfer_ref, transfer_no, amount, false FROM kiot_quy_chuyen WHERE tenant_id = ${tenantId}::bigint AND transfer_date = ${date}::date
+          UNION ALL SELECT issue_ref, issue_no, 0, status = 'cancelled' FROM kiot_xuat_dc WHERE tenant_id = ${tenantId}::bigint AND doc_date = ${date}::date
+          UNION ALL SELECT DISTINCT source_doc_ref, 'KK-' || right(source_doc_ref, 10), 0, false FROM kiot_stock_move WHERE tenant_id = ${tenantId}::bigint AND reason = 'adjust' AND starts_with(source_doc_ref, ${COUNT_PREFIX})
+            AND created_at >= ${date}::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND created_at < (${date}::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'
           UNION ALL SELECT transfer_ref, transfer_no, 0, status IN ('rejected', 'cancelled') FROM kiot_chuyen_kho WHERE tenant_id = ${tenantId}::bigint AND status <> 'draft' AND doc_date = ${date}::date
           UNION ALL SELECT c.transfer_ref || CASE WHEN n.cause = '' THEN ':nhan:' ELSE ':bb:' END || n.n, c.transfer_no, 0, bool_and(n.cancelled_at IS NOT NULL)
             FROM kiot_chuyen_kho_nhan n JOIN kiot_chuyen_kho c ON c.tenant_id = n.tenant_id AND c.id = n.transfer_id
