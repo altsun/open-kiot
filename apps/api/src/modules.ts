@@ -32,6 +32,7 @@ import { cutoverGetAction, cutoverSetAction } from './actions/cat-chuyen.js';
 import { caCloseAction, caCurrentAction, caOpenAction, caRuleGetAction, caRuleSetAction } from './actions/ca.js';
 import { docCodeListAction, docCodeSetAction } from './ma-phieu/actions.js';
 import { saleWindowListAction, saleWindowSetAction } from './khung-gio/actions.js';
+import { minTotalGetAction, minTotalSetAction } from './khung-gio/tong-toi-thieu.js';
 // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — trả hàng
 import { returnCreateAction, returnPrepareAction } from './actions/tra-hang.js';
 import { returnGetAction, returnListAction } from './actions/phieu-tra-doc.js';
@@ -94,7 +95,7 @@ export const KiotModule = {
       promoListAction, promoSaveAction, promoArchiveAction, // khuyến mại
       pointProgramGetAction, pointProgramSaveAction, customerPointsAction, // điểm thành viên
       saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
-      caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, // ca, mã phiếu, khung giờ
+      caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, // ca, mã phiếu, khung giờ, đơn tối thiểu
       returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, paymentFixAction, // khách tại quầy
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ

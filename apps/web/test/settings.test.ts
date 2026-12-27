@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { cashierError } from '../src/model/sale/errors';
 import { docCodeApi, isSettingsHash, problemOf, type DocCodeForm } from '../src/model/settings/doc-code';
 import { windowProblem } from '../src/model/settings/sale-window';
+import { readMin } from '../src/model/settings/min-total';
 
 const f = (x: Partial<DocCodeForm>): DocCodeForm => ({ style: 'bt', shop_code: '26001', last_sale: '', last_return: '', ...x });
 describe('P5-MP mục Mã phiếu', () => {
@@ -27,5 +28,11 @@ describe('P5-KG mục Khung giờ bán', () => {
     const t = ((k: string, p?: object) => `${k}${JSON.stringify(p ?? {})}`) as never;
     const e = cashierError(Object.assign(new Error('x'), { code: 'FORBIDDEN', status: 403, details: { code: 'SALE_WINDOW_CLOSED', open: '06:30', close: '22:15', now: '23:01' } }), [], t, {} as never);
     expect(`${e.title}${e.hint}`).toMatch(/SALE_WINDOW_CLOSED.*06:30.*22:15/);
+  });
+});
+
+describe('P5-TT mục Đơn tối thiểu', () => {
+  it('đọc ô nhập: có hay không có dấu chấm nghìn đều được; âm, lẻ, quá 1 triệu thì không nhận', () => {
+    expect(['1000', '1.000', ' 0 ', '1.000.000', '', '-1', '1,5', '1.00', '1000001', 'abc'].map(readMin)).toEqual([1000, 1000, 0, 1_000_000, null, null, null, null, null, null]);
   });
 });
