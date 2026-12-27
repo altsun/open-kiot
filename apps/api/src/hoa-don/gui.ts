@@ -6,19 +6,13 @@ import { currentRequest, withRequestContext } from '@bizcity/platform/core/reque
 import { mayPost } from '../ke-toan/duoc-ghi.js';
 import { claim, dueTenants, markIssuing, nextOf, numberTaken, settle, writeLog, type Claimed, type Result } from './ghi.js';
 import { inTx } from './ngu-canh.js';
-import { defaultProvider, InvoiceRejected, type InvoiceProvider, type ProviderFactory } from './nha-cung-cap.js';
+import { validEmail } from '@open-kiot/retail-kernel';
+import { CALL_TIMEOUT_MS, defaultProvider, InvoiceRejected, within, type InvoiceProvider, type ProviderFactory } from './nha-cung-cap.js';
 import { issuerOf } from './xem-truoc.js';
 
+export { CALL_TIMEOUT_MS };
 const BATCH = 20;
-// [2026-12-27 05:58 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MC — hạn chờ mỗi lời gọi nhà cung cấp: một lượt gọi nhiều nhất hai lần, vẫn ngắn hơn hẳn hạn giữ việc 90 giây (ghi.ts › LEASE_MS)
-export const CALL_TIMEOUT_MS = 15_000;
-/** Quá hạn là CHƯA RÕ kết quả, không phải thất bại: lời gọi có thể vẫn tới nơi, nên lượt sau tra trước. */
-function within<T>(ms: number, call: Promise<T>): Promise<T> {
-  let timer: NodeJS.Timeout | undefined;
-  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`Nhà cung cấp không trả lời sau ${ms / 1000} giây`)), ms); });
-  return Promise.race([call, late]).finally(() => clearTimeout(timer));
-}
-const bounded = (p: InvoiceProvider, ms: number): InvoiceProvider => ({ name: p.name, simulated: p.simulated, find: (x) => within(ms, p.find(x)), findByNo: (x) => within(ms, p.findByNo(x)), issue: (x) => within(ms, p.issue(x)), sendTax: (x) => within(ms, p.sendTax(x)) });
+const bounded = (p: InvoiceProvider, ms: number): InvoiceProvider => ({ name: p.name, simulated: p.simulated, find: (x) => within(ms, p.find(x)), findByNo: (x) => within(ms, p.findByNo(x)), issue: (x) => within(ms, p.issue(x)), sendTax: (x) => within(ms, p.sendTax(x)), pdf: (x) => within(ms, p.pdf(x)), email: (x, to) => within(ms, p.email(x, to)) });
 const say = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const failure = (e: unknown): Result => (e instanceof InvoiceRejected ? { kind: 'rejected', code: e.code, message: e.message } : { kind: 'unknown', message: say(e) });
 
@@ -62,6 +56,15 @@ async function searchStep(tenantId: string, c: Claimed, p: InvoiceProvider): Pro
   } catch (e) { return { step: 'lookup', r: { kind: 'unknown', message: say(e) } }; }
 }
 
+// [2026-12-27 08:47 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-GK
+/** Hoá đơn bán vừa xong thì tự gửi cho khách, email trống thì thôi. Thư hỏng không đổi trạng thái hoá đơn; tiến trình chết đúng lúc này thì thư không đi, người bán gửi tay ở hộp hoá đơn. */
+async function mailBuyer(tenantId: string, c: Claimed, invoiceNo: string, p: InvoiceProvider): Promise<void> {
+  const to = (c.buyer.email ?? '').trim();
+  if (c.task !== 'issue' || c.adjusts || !validEmail(to)) return;
+  const failed = await p.email(invoiceNo, [to]).then(() => null, (e: unknown) => ({ code: e instanceof InvoiceRejected ? e.code : 'UNAVAILABLE', message: `${to}: ${say(e)}` }));
+  await inTx((tx) => writeLog(tx, tenantId, c.id, { step: 'email', outcome: failed ? 'failed' : 'sent', message: to, ...failed }));
+}
+
 /** 'stop': nhà cung cấp không trả lời, việc còn lại để lượt sau, không giữ vòng nền của cửa hàng khác. */
 async function runOne(tenantId: string, p: InvoiceProvider): Promise<'next' | 'stop' | 'empty'> {
   const c = await inTx((tx) => claim(tx, tenantId));
@@ -71,9 +74,12 @@ async function runOne(tenantId: string, p: InvoiceProvider): Promise<'next' | 's
     : c.task === 'issue' ? await issueStep(tenantId, c, p) : await searchStep(tenantId, c, p);
   if (!done) return 'next';
   const n = nextOf(c, done.r);
-  await inTx(async (tx) => {
-    if (await settle(tx, c, n)) await writeLog(tx, tenantId, c.id, { step: done.step, outcome: done.r.kind, code: n.code ?? '', message: n.message || (n.inv?.invoiceNo ?? '') });
+  const kept = await inTx(async (tx) => {
+    const ok = await settle(tx, c, n);
+    if (ok) await writeLog(tx, tenantId, c.id, { step: done.step, outcome: done.r.kind, code: n.code ?? '', message: n.message || (n.inv?.invoiceNo ?? '') });
+    return ok;
   });
+  if (kept && n.state === 'done') await mailBuyer(tenantId, c, n.inv?.invoiceNo ?? c.invoice_no, p);
   return done.r.kind === 'unknown' ? 'stop' : 'next';
 }
 
