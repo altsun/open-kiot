@@ -24,7 +24,7 @@ export function LinesTable({ s, bad, t, f }: Props) {
   const byKey = new Map(q?.lines.map((l) => [l.line_key, l]));
   const locked = isLocked(tab), gifts = (s.promo.got?.gifts ?? []).filter((g) => sign(g.entitled) > 0 && !g.key.startsWith('cheapest:')); // quà lấy từ hàng trong giỏ đã đếm ở dòng của nó
   return (
-    <div className="ks-lines">
+    <div className="ks-lines" data-cart>
       <table>
         <thead><tr>
           <th>{t('stt')}</th><th>{t('sku')}</th><th>{t('item')}</th><th>{t('qty')}</th><th>{t('unit')}</th><th className="ks-num">{t('price')}</th><th className="ks-num">{t('stock')}</th>
