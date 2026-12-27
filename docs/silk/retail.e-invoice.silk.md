@@ -4,7 +4,7 @@ id: retail.e-invoice
 title: Hoá đơn điện tử của đơn bán tại cửa hàng
 intent: Hoá đơn khai đúng số khách đã trả, đúng người mua, và không khai hàng không gửi thuế; thiếu thông tin thì báo đúng ô phải sửa trước khi phát hành.
 keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số khai, e-invoice, bill Z]
-version: 0.4.0
+version: 0.4.1
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 69a3ea7f5df07946ba65594462e1a341ab115c71
@@ -43,7 +43,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R10 | Khách trả hàng thì hoá đơn điều chỉnh giảm đúng tiền hoàn của phiếu đó; phiếu làm khách nhận lại đủ số đã trả thì nhận hết phần còn lại của dòng, nên trả hết hàng là hoá đơn về 0 cả tiền hàng lẫn thuế. Phiếu nào gửi trước cũng ra cùng số | `packages/retail-kernel/src/hoa-don-dieu-chinh.ts#invoiceReductions` |
 | R11 | Trả hàng không chờ và không tự gửi hoá đơn: người dùng xem trước rồi bấm. Mỗi phiếu trả một hoá đơn điều chỉnh; hoá đơn gốc được cơ quan thuế nhận rồi mới gửi được; đơn gốc chưa xuất hoá đơn hoặc hàng trả không có trên hoá đơn thì không điều chỉnh | `apps/api/src/hoa-don/dieu-chinh.ts#einvoiceAdjustmentIssueAction` |
 | R12 | Hoá đơn đã lập tay bên nhà cung cấp: tra số đó có thật mới gắn vào đơn, không gửi lại; khác tổng tiền thì gắn và nhắc. Tra theo mã giao dịch chỉ đọc, không bao giờ phát hành | `apps/api/src/hoa-don/gui.ts#searchStep` |
-| R13 | Một số hoá đơn chỉ thuộc một chứng từ của cửa hàng | `apps/api/src/hoa-don/ghi.ts#numberTaken` |
+| R13 | Một số hoá đơn chỉ thuộc một chứng từ của cửa hàng. Nhà cung cấp trả đúng số đã ghi ở chứng từ khác thì dừng ở lỗi, nói rõ số và chứng từ đang giữ; hoá đơn đó có thật nên gửi lại chỉ tra, không phát hành thêm | `apps/api/src/hoa-don/ghi.ts#numberHolder` |
 | R14 | Tự ghi số thay thế hoặc sửa ngày cần quyền riêng và lý do; nhật ký giữ số cũ, số mới; ngày bán của đơn không đổi | `apps/api/src/hoa-don/sua-so.ts#einvoiceAmendAction` |
 
 ## Khác biệt đã biết
@@ -61,6 +61,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 ## Lịch sử
 
+- 0.4.1 (2026-12-27): R13 thêm cách dừng khi số nhà cung cấp trả đã có ở chứng từ khác.
 - 0.4.0 (2026-12-27): thêm R12–R14, tra số, gắn số, sửa số và ngày.
 - 0.3.0 (2026-12-27): thêm R10, R11, hoá đơn điều chỉnh của phiếu trả.
 - 0.2.1 (2026-12-27): R08 thêm hạn chờ lời gọi nhà cung cấp.
@@ -101,6 +102,8 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R12 | positive | `apps/api/test/hoa-don-sua-so.test.ts` | gắn số đã lập bên nhà cung cấp: tra có thật mới gắn, không gửi lại; đơn chưa từng gửi cũng gắn được; khác tổng tiền thì nhắc |
 | R12 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | chưa liên lạc được khi gắn số: lần trước chưa rõ kết quả thì vẫn giữ là chưa rõ, không cho sửa nội dung rồi phát hành |
 | R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | gắn số đã lập bên nhà cung cấp: tra có thật mới gắn, không gửi lại; đơn chưa từng gửi cũng gắn được; khác tổng tiền thì nhắc |
+| R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | nhà cung cấp cấp đúng số đã ghi nhầm ở đơn khác: dừng ở lỗi nói rõ số và đơn đang giữ, đơn sau vẫn chạy, gửi lại không phát hành thêm; sửa đơn kia xong thì lấy được số |
+| R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | tự ghi số và nhà cung cấp trả số cùng lúc: chỉ một đơn giữ số, không lượt nào hỏng |
 | R14 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | hoá đơn thay thế, sửa ngày: quản lý, có lý do, không ngày tương lai, không trùng số; nhật ký ghi số cũ và số mới |
 
 ## Nguồn
