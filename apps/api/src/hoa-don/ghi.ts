@@ -8,7 +8,7 @@ import { retryDelayMs } from '../ke-toan/trang-thai.js';
 import type { Buyer, InvoiceItem, IssuedInvoice } from './nha-cung-cap.js';
 import { E_COLS, type EinvoiceRow, type EinvoiceState } from './xem-truoc.js';
 
-const LEASE_MS = 90_000;
+export const LEASE_MS = 90_000;
 /** Chưa rõ kết quả quá số lần này thì dừng, báo người xử lý. */
 export const MAX_ATTEMPTS = 6;
 

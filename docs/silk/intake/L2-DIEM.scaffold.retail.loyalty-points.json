@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L2-DIEM",
+  "id": "retail.loyalty-points",
+  "tool": "silk.new",
+  "base_sha": "e3a5db7fd2934144e0f8e77d8597b40aa6dc92ee",
+  "rules": 5,
+  "digest": "sha256:79a80ee7b53bfaa8e697cacbfea05e9de96a7c3287287d0a50fc16fcfc06cc2d"
+}

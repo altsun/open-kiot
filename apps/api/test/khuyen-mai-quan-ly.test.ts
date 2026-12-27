@@ -2,8 +2,8 @@
 // @bizcity-layer app
 // [2026-12-27 01:31 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — quản lý chương trình khuyến mại và phạm vi áp dụng (chi nhánh, lịch, thời gian). API thật trên PostgreSQL thử.
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { khung, pgq } from './quy-khung.js'; // khung TRƯỚC mã nguồn: khung đặt DATABASE_URL, lõi chụp cấu hình lúc nạp
 import { shopNow } from '../src/ban-hang/khuyen-mai.js';
-import { khung, pgq } from './quy-khung.js';
 
 const A = 970000 + (Date.now() % 9000), B = A + 10000;
 let k: Awaited<ReturnType<typeof khung>>;
