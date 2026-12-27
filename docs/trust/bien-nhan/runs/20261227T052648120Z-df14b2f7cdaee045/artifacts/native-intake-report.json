@@ -1,0 +1,123 @@
+{
+  "schema_version": "bizcity_native_intake_report@1",
+  "task": {
+    "task_id": "L4-CHUYEN-KHO",
+    "repo": "hoanganh8389/open-kiot",
+    "ref": "L4-CHUYEN-KHO",
+    "pr": 83,
+    "target_branch": "main",
+    "base_sha": "244193f0a6b9855bea78e97b224b9ea328aa6298",
+    "reviewed_head_sha": "c29d8fd5bdffa2700045f11f6d27399b76c625c0",
+    "contributor": "hoanganh8389",
+    "attribution": "pr-author",
+    "mode": "native-contributor"
+  },
+  "environment": {
+    "platform_commit": "a29963f94e48b7bd960b13e81ca1068e59fe0e9d",
+    "profile_digest": "unknown",
+    "instructions_digest": "sha256:2066fd2555cfeae2a876dff1db2f195b3f717832abafe4facd9fa3ce9fc00d1e",
+    "agent": "unknown"
+  },
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "chuyển kho giữa hai kho hoặc hai chi nhánh, đầu nhận xác nhận số thực nhận",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:11:47+07:00"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "chuyển kho giữa hai kho hoặc hai chi nhánh, đầu nhận xác nhận số thực nhận",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:11:47+07:00"
+    },
+    {
+      "op": "library.search",
+      "query": "chuyển kho giữa hai kho hoặc hai chi nhánh, đầu nhận xác nhận số thực nhận",
+      "status": "LIBRARY_ONLY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.stock-transfer"
+      ],
+      "result_digest": "sha256:3a6a2a3c20289d197142c643efe7aaaa9341c673c0a35c8b7242df3cb6a779af",
+      "at": "2026-12-27T12:11:47+07:00"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "hoanganh8389/open-ketoan:inventory.stock-transfer"
+    ],
+    "at": "2026-12-27T12:11:47+07:00",
+    "recorded_in": "eb05cbd6f7329f0b2d6bb1aa57c398cc5d0433a0",
+    "ancestor_of_code": true
+  },
+  "first_code": {
+    "commit": "584fb466daa5f127aa55dec14655e93d75fa566a",
+    "at": "2026-12-27T12:11:47+07:00"
+  },
+  "final_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.stock-transfer"
+    ],
+    "reason": "CREATE retail.stock-transfer"
+  },
+  "knowledge": {
+    "silks": [
+      {
+        "ref": "hoanganh8389/open-kiot:retail.stock-transfer",
+        "version": "0.1.0",
+        "before_version": null,
+        "rules_changed": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07"
+        ],
+        "rules_used": []
+      },
+      {
+        "ref": "hoanganh8389/open-ketoan:inventory.stock-transfer",
+        "version": "0.2.0",
+        "before_version": null,
+        "rules_changed": [],
+        "rules_used": [
+          "R02",
+          "R03"
+        ]
+      }
+    ],
+    "gate": {
+      "state": "INVALID",
+      "rules_touched": []
+    },
+    "check_findings": 0,
+    "reconcile": "FRESH",
+    "duplicates": "NONE",
+    "unresolved_required": 0
+  },
+  "tests": {
+    "runs": [
+      "20261227T052231925Z-8a507c9836671474"
+    ],
+    "compare": "CLEAR",
+    "required_skipped": []
+  },
+  "review": [],
+  "manual": {
+    "routine_silk_authoring": 0,
+    "approvals": 0,
+    "clarifications": 0
+  },
+  "safety": {
+    "published": false,
+    "production_write": false
+  }
+}
