@@ -36,6 +36,10 @@ describe('P5-NK từng việc có dòng nhật ký', () => {
     await k.ok(k.goi('ql', 'POST', `${D}/sua`, { request_ref: p.request_ref, version: p.version, to_chi_nhanh: 'CN2', lines: lines('5') }));
     expect([(await log('kiot.transfer-request.create')).length, (await log('kiot.transfer-request.update')).length]).toEqual([1, 1]);
   });
+  it('đổi giao diện màn bán: có dòng nhật ký của đúng chi nhánh', async () => {
+    await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/giao-dien', { branch: 'CN1', theme: 'noel' }));
+    expect(await log('kiot.shop-theme.set')).toEqual([expect.objectContaining({ user: expect.any(String), label: 'Đổi giao diện máy bán' })]);
+  });
   it('việc do máy bán báo: in đơn, xem báo cáo, xuất báo cáo, tìm khách, mở lại đơn', async () => {
     const types = { order_print: 'In hóa đơn', report_view: 'Xem báo cáo', report_export: 'Xuất báo cáo', customer_search: 'Tìm kiếm khách hàng', order_reopen: 'Mở lại đơn cũ' };
     await k.ok(k.goi('ql', 'POST', '/kiot/nhat-ky', { quay: Q, device: 'mobile', events: Object.keys(types).map((type) => ({ type, ago: 1 })) }));

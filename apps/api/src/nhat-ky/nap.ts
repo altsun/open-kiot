@@ -18,7 +18,7 @@ const ORDER = new Set(['kiot.sale.confirm', 'kiot.exchange.create']);
 export const DEVICES: Record<Device, string> = { pc: 'Máy tính', tablet: 'Máy tính bảng', mobile: 'Điện thoại' };
 
 export interface LoggedEvent extends ActivityEvent { id: string; action: string; ref: string }
-interface Raw { id: string; at: number; actor: string; action: string; ok: boolean; quay: string | null; kho: string | null; object_id: string | null; track: TrackInput | null }
+interface Raw { id: string; at: number; actor: string; action: string; ok: boolean; quay: string | null; kho: string | null; branch: string | null; object_id: string | null; track: TrackInput | null }
 
 export interface Counters { branches: Map<string, string>; stores: Map<string, string>; only: string | null; /** Đổi thì mọi số đã nhớ phải tính lại. */ sign: string }
 export async function loadCounters(ctx: Pick<ActionContext, 'data' | 'tenant'>): Promise<Counters> {
@@ -29,12 +29,13 @@ export async function loadCounters(ctx: Pick<ActionContext, 'data' | 'tenant'>):
 
 /** Thao tác của người dùng được ghi trong một ngày theo giờ Việt Nam; chi nhánh, loại máy chưa biết thì null. Lô của máy bán gửi muộn nên thao tác trong đó có thể xảy ra từ hôm trước. */
 export async function loadDay(ctx: Pick<ActionContext, 'data' | 'tenant'>, c: Counters, date: string): Promise<LoggedEvent[]> {
-  const { rows } = await sql<Raw>`SELECT id::text, extract(epoch FROM created_at)::float8 AS at, actor, action, result_ok AS ok, after_data->'input'->>'quay' AS quay, coalesce(after_data->'input'->>'kho', after_data->'input'->>'from_kho') AS kho, object_id,
+  const { rows } = await sql<Raw>`SELECT id::text, extract(epoch FROM created_at)::float8 AS at, actor, action, result_ok AS ok, after_data->'input'->>'quay' AS quay, coalesce(after_data->'input'->>'kho', after_data->'input'->>'from_kho') AS kho, after_data->'input'->>'branch' AS branch, object_id,
       CASE WHEN action = ${TRACK_ID} THEN after_data->'input' END AS track
     FROM audit_logs WHERE tenant_id = ${ctx.tenant.id}::bigint AND actor_kind = 'user' AND NOT dry_run
       AND created_at >= (${date}::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') AND created_at < ((${date}::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') ORDER BY audit_logs.id`.execute(ctx.data.tx as unknown as Tx);
+  const known = new Set(c.branches.values());
   return rows.flatMap((r): LoggedEvent[] => {
-    const base = { id: r.id, actor: r.actor, branch: c.branches.get((r.track?.quay ?? r.quay) || '') ?? c.stores.get(r.kho ?? '') ?? null };
+    const base = { id: r.id, actor: r.actor, branch: c.branches.get((r.track?.quay ?? r.quay) || '') ?? c.stores.get(r.kho ?? '') ?? (r.branch !== null && known.has(r.branch) ? r.branch : null) };
     if (r.track) return r.track.events.map((e) => ({ ...base, at: Math.round(r.at - e.ago), action: e.type, ref: e.ref ?? '', device: r.track!.device, order: false }));
     return r.action === TRACK_ID ? [] : [{ ...base, at: Math.round(r.at), action: r.action, ref: r.object_id ?? '', device: null, order: r.ok && ORDER.has(r.action) }];
   });

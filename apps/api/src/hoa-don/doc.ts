@@ -57,14 +57,14 @@ export const unfinishedOf = async (tx: Tx, tenantId: string, day: string, before
 export const einvoiceListAction = defineAction({
   id: 'kiot.einvoice.list', title: 'Danh sách gửi hoá đơn điện tử',
   permission: 'kiot:hoa-don-xem', effect: 'read', idempotency: 'natural',
-  input: z.object({ from: DAY, to: DAY, group: z.enum(GROUPS).optional(), q: z.string().trim().max(100).default('') }),
+  input: z.object({ from: DAY, to: DAY, group: z.enum(GROUPS).optional(), kind: z.enum(['sale', 'adjustment']).optional(), /** Theo hàng bán dưới 24 tháng; hoá đơn điều chỉnh không có nhóm tuổi. */ age: z.enum(['under24', 'over24']).optional(), q: z.string().trim().max(100).default('') }),
   output: z.object({ issuer: z.enum(['none', 'kiot', 'accounting']), /** Chi nhánh đang khoá sổ. */ books: z.array(z.object({ branch: z.string(), label: z.string() })), counts: z.object({ sent: z.number(), pending: z.number(), failed: z.number(), skipped: z.number() }),
     items: z.array(z.object({ kind: z.enum(['sale', 'adjustment']), /** Phiếu trả của hoá đơn điều chỉnh. */ return_no: z.string(), sale_id: z.string(), sale_no: z.string(), created_at: z.string(), total: z.string(), quay: z.string(), partner_name: z.string(), partner_phone: z.string(), buyer_name: z.string(), buyer_tax_code: z.string(),
       state: z.enum(LIST_STATES), group: z.enum(GROUPS), invoice_no: z.string(), invoice_date: z.string().nullable(), code: z.string(), message: z.string(), has_z: z.boolean(), /** Mã bill tách hàng không gửi thuế. */ z_code: z.string(), all_z: z.boolean(), /** Có hàng bán dưới 24 tháng; null = hoá đơn điều chỉnh. */ under24: z.boolean().nullable() })) }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/hoa-don' }, mcp: true, ai: 'read' },
   async handler(ctx, i) {
     if (i.from > i.to) throw Errors.validation('Ngày bắt đầu sau ngày kết thúc', { code: 'RANGE_INVALID' });
-    const tx = ctx.data.tx as unknown as Tx, base = rowsOf(ctx, i);
+    const tx = ctx.data.tx as unknown as Tx, base = sql`SELECT * FROM (${rowsOf(ctx, i)}) y WHERE (${i.kind ?? null}::text IS NULL OR y.kind = ${i.kind ?? null}) AND (${i.age ?? null}::text IS NULL OR y.under24 = ${i.age === 'under24'})`;
     const counts = { sent: 0, pending: 0, failed: 0, skipped: 0 };
     for (const c of (await sql<{ g: keyof typeof counts; n: number }>`SELECT ${GROUP} AS g, count(*)::int AS n FROM (${base}) x GROUP BY 1`.execute(tx)).rows) counts[c.g] = c.n;
     const rows = (await sql<Row>`SELECT x.*, ${GROUP} AS "group" FROM (${base}) x WHERE (${i.group ?? null}::text IS NULL OR ${GROUP} = ${i.group ?? null}) ORDER BY x.created_at DESC, x.kind, x.id DESC LIMIT 2000`.execute(tx)).rows;
