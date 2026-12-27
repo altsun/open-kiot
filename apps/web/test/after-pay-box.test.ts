@@ -24,4 +24,7 @@ describe('P5-HDDT-STT lối ra của hộp', () => {
     const e = nem('VALIDATION_ERROR', { code: 'BUYER_INVALID', field: 'address' });
     expect([isBuyerProblem(e), at({ error: e }), at({ error: nem('CONFLICT', { code: 'EINVOICE_BUSY' }) }), at({ error: nem('CONFLICT', { code: 'EINVOICE_ISSUED' }) })]).toEqual([true, ['send'], ['print'], ['print']]);
   });
+  it('đơn có hàng dưới 24 tháng: máy chủ đòi xác nhận thì ở lại hộp để bấm lần nữa, không coi là lỗi kỹ thuật', () => {
+    expect(at({ error: nem('CONFLICT', { code: 'UNDER24_CONFIRM' }) })).toEqual(['send']);
+  });
 });
