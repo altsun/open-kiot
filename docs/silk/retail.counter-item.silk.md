@@ -81,6 +81,9 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R11 | positive | `apps/web/test/verify.test.ts` | kẹp theo tồn tới 3 chữ số lẻ, không hạ ĐVT; dòng số nguyên vẫn hạ ĐVT như cũ |
 | R11 | positive | `apps/web/e2e/so-le.e2e.ts` | tồn không đủ thì kẹp số lẻ mà không hạ ĐVT; tắt công tắc lúc giỏ đang lẻ thì phải gõ lại số nguyên mới bán được |
 | R12 | detects | `apps/web/e2e/dong-gio.e2e.ts` | hai mã trong giỏ vừa mất thuế suất: đếm đúng hai mã, cột thuế ghi chưa khai ở đúng dòng; khai lại thì bán được; ĐVT mất giá thì ghi chưa khai giá |
+| R13 | positive | `packages/retail-kernel/test/quote.test.ts` | mã không gửi thuế chưa khai giá thì bán 0đ, đã khai thì theo giá khai; hàng gửi thuế khai giá 0 ở quầy là chưa có giá |
+| R13 | negative | `apps/api/test/hang-o-quay.test.ts` | mã không gửi thuế chưa khai giá: hiện 0đ và bán kèm được; hàng gửi thuế chưa khai giá hoặc khai giá 0 thì hiện chưa có giá, chưa khai giá thì máy chủ từ chối |
+| R13 | positive | `apps/web/e2e/tim-hang.e2e.ts` | mã không gửi thuế chưa khai giá vẫn vào giỏ 0đ và bán được; hàng gửi thuế khai giá 0 thì không vào giỏ; mã đó vừa phải gửi thuế thì không thanh toán được |
 
 ## Nguồn
 
