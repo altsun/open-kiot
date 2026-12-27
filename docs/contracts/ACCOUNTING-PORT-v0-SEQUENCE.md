@@ -1,6 +1,7 @@
 # AccountingPort v0 — sơ đồ tuần tự (bản nháp)
 
 <!-- [2026-12-26 09:39 PM Johnny Chu - Chu Hoàng Anh] R0-OPEN-POS — sơ đồ luồng bán → kế toán → trạng thái, đi kèm ACCOUNTING-PORT-v0-DRAFT; PROPOSED -->
+<!-- [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P4-1 — sửa theo mã thật (kiot.return:, đối chứng module pos, đường tra theo docKey) -->
 
 Trạng thái: **PROPOSED**. Bước có mã thật đánh dấu `CODE`; phần còn lại là thiết kế theo ADR-0001, ADR-0008, ADR-0010. Nguồn và viết tắt như [ACCOUNTING-PORT-v0-DRAFT.md](ACCOUNTING-PORT-v0-DRAFT.md).
 
@@ -37,7 +38,7 @@ sequenceDiagram
         SD->>SD: đối soát → đóng ngày → lần chuyển → ghi sổ
     end
     loop kéo định kỳ chứng từ pending / unknown_timeout
-        W->>KT: tra trạng thái (route theo docKey chưa có — Q-R0-7)
+        W->>KT: GET /api/v1/documents?search=docKey (cần documents:read)
         KT-->>W: posted | pending | error | cancelled
         W->>DB: cập nhật accounting_status
     end
@@ -56,12 +57,15 @@ stateDiagram-v2
     sending --> posted
     sending --> pending
     sending --> accepted_error
-    sending --> rejected_blocked: 400 / 409 / cổng có intakeId
+    sending --> rejected_blocked: 400 / 409 / CONFLICT / cổng có intakeId
     sending --> rejected_retryable: 5xx / mạng
     sending --> unknown_timeout: hết giờ sau khi gửi
     sending --> queued: 401 / 403 ⇒ shop paused (bổ sung)
     rejected_retryable --> sending: lùi 2/4/8/15 phút
     unknown_timeout --> sending: cùng docKey + version
+    unknown_timeout --> posted: tra lại
+    unknown_timeout --> pending: tra lại
+    accepted_error --> rejected_retryable: tra lại, Kế toán không có
     pending --> posted
     pending --> accepted_error
     pending --> cancelled
