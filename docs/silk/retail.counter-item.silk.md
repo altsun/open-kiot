@@ -45,8 +45,27 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/hang-o-quay.test.ts` | trùng mã, rồi mã bắt đầu bằng chuỗi gõ, rồi tên đủ mọi từ và tên bắt đầu bằng từ đầu đứng trước; không phân biệt hoa thường, dấu, thứ tự từ |
+| R01 | positive | `apps/api/test/hang-o-quay.test.ts` | mặc định tối đa 20 dòng |
+| R02 | positive | `apps/api/test/hang-o-quay.test.ts` | mặt hàng có nhiều mã vạch: quét mã nào cũng ra đúng hàng, kể cả khi một ô ghi hai mã cách nhau "/"; gõ thiếu số không phải là khớp |
+| R03 | positive | `apps/api/test/hang-o-quay.test.ts` | ĐVT bán được gồm ĐVT gốc và các ĐVT đã khai kèm giá riêng; chưa khai ĐVT nào thì chỉ có ĐVT gốc theo giá niêm yết |
+| R04 | positive | `apps/api/test/hang-o-quay.test.ts` | hàng nội bộ bán 0đ ở mọi ĐVT dù đã khai giá hay chưa, dòng không lên hoá đơn; bán chung với hàng thường được |
+| R05 | negative | `apps/api/test/hang-o-quay.test.ts` | dòng lên hoá đơn chỉ khi vừa Gửi lên thuế vừa Khai thuế; bỏ một trong hai thì vẫn thu tiền nhưng không lên hoá đơn |
+| R01 | positive | `apps/web/e2e/tim-hang.e2e.ts` | tìm bỏ dấu, theo từng từ, đúng thứ tự; mã vạch nào của mặt hàng cũng quét được; nội bộ 0đ ở mọi ĐVT; bỏ khai thuế thì không lên hoá đơn |
+
 ## Nguồn
 
 - `apps/api/src/ban-hang/doc.ts`
 - `apps/api/src/ban-hang/nap.ts`
 - `db/migrations/0262_kiot_hang_noi_bo.sql`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:react/src/features/catalog/searchCatalog.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/catalog/productUnits.ts`
+
+## Khác hệ cũ
+
+- OpenPOS tìm trên danh mục tải về máy; Kiot tìm ở máy chủ (ADR-0007: chưa bán khi mất kết nối máy chủ), nên giá và tồn trong gợi ý luôn là số hiện tại.
+- Kiot còn tìm được khi chuỗi gõ nằm giữa mã hàng hoặc giữa mã vạch; các dòng đó đứng sau cùng.
+- Quà của chương trình dùng mặt hàng không khai thuế: OpenPOS không xét ô Khai thuế khi cảnh báo quà còn gửi thuế; Kiot chỉ có một cờ cho dòng nên không cảnh báo.
