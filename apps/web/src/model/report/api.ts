@@ -4,7 +4,9 @@
 import type { ItemGroup } from '@open-kiot/retail-kernel';
 import type { KeyedCall } from '../http';
 import { at } from '../stock/api';
+import type { Overview } from './overview';
 import type { Running } from './policy';
+import type { ReportRange } from './range';
 import type { ReportQuery } from './route';
 
 interface Who { created_by: string; created_by_name: string; partner_code: string; partner_name: string; partner_phone: string; methods: string[]; source_name: string; note: string; sale_branch: string }
@@ -34,6 +36,7 @@ export const reportApi = (call: KeyedCall) => {
     nhom: (b: string | null, x: ReportQuery) => ask<Raw<GroupRow> & { groups: ItemGroup[] }>('kiot.report.by-category', b, x, groups(x)).then(whole),
     ngay: (b: string | null, x: ReportQuery) => ask<Raw<DayRow> & { groups: ItemGroup[] }>('kiot.report.daily', b, x, groups(x)).then(whole),
     cskh: (b: string | null, x: ReportQuery) => ask<Paged<CareRow> & { customers: number }>('kiot.report.care-log', b, x, { page: x.page }).then(paged),
+    overview: (b: string | null, x: ReportRange): Promise<Overview> => call('kiot.report.overview', { ...at(b), from: x.from, to: x.to }, READ),
     policies: (b: string | null): Promise<Running> => call('kiot.promo.running', at(b), READ),
   };
 };

@@ -16,3 +16,29 @@
 .bc-body li { padding: var(--space-1) var(--space-2); border-radius: var(--radius-sm); background: var(--muted); }
 .bc-body table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .bc-body td { padding: var(--space-1) 0; border-bottom: 1px solid var(--border); }
+/* Tổng quan */
+main.bc-overview { overflow: auto; }
+.bc-overview > * { flex: none; }
+.bc-stats { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-3); }
+.bc-stats dt { color: var(--muted-foreground); font-size: var(--fs-sm); }
+.bc-stats dd { margin: 0; font-size: var(--fs-xl); font-weight: 700; }
+.bc-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: var(--space-3); align-items: start; }
+.bc-overview .ks-card > h2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.bc-overview .ks-card > h2 :is(small, label) { font-weight: 400; }
+.bc-money { width: 100%; border-collapse: collapse; }
+.bc-money :is(th, td) { padding: var(--space-1) 0; border-bottom: 1px solid var(--border); }
+.bc-money th { font-weight: 400; text-align: left; }
+.bc-money th.ks-num { text-align: right; }
+.bc-money tr[data-tone='minus'] td { color: var(--destructive); }
+.bc-money tr[data-tone='muted'] { color: var(--muted-foreground); }
+.bc-money tr[data-tone='total'] :is(th, td) { font-weight: 700; }
+.bc-hour-says { margin: 0; color: var(--muted-foreground); font-size: var(--fs-sm); }
+.bc-hours { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(24, minmax(24px, 1fr)); gap: 2px; overflow-x: auto; }
+.bc-hours li { height: 168px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: var(--fs-xs); color: var(--muted-foreground); }
+.bc-hours i { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--primary); }
+.bc-hours li[data-dim] i { opacity: .5; }
+.bc-channels { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-3); }
+.bc-channels p { margin: 0; display: flex; justify-content: space-between; gap: var(--space-2); }
+.bc-channels i { display: block; height: 8px; margin: var(--space-1) 0; border-radius: 0 4px 4px 0; background: var(--primary); }
+.bc-channels [data-up] { color: var(--success); }
+.bc-channels [data-down] { color: var(--destructive); }

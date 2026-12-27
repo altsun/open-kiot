@@ -109,6 +109,7 @@
     "kiot.report.by-category",
     "kiot.report.daily",
     "kiot.report.care-log",
+    "kiot.report.overview",
     "kiot.promo.running",
     "kiot.stock-max.context",
     "kiot.stock-max.suggest",
