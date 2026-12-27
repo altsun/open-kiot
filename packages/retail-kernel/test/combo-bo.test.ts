@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer kernel
-// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — combo giá cố định theo bộ: ca và số lấy nguyên từ comboV2Vectors của open-ketoan (rule-contracts/sale-promo-v2.ts, NT-BH-144 V1–V7, B2–B5).
+// [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — combo giá cố định theo bộ: ca và số lấy nguyên từ comboV2Vectors của open-ketoan (rule-contracts/sale-promo-v2.ts, NT-BH-144 V1–V7, B2–B5).
 import { describe, expect, it } from 'vitest';
 import { bundleGroups, computePromotions, promoOrderLines, type BundleRule, type PromoInput, type PromoLine, type PromoProgram } from '../src/index.js';
 

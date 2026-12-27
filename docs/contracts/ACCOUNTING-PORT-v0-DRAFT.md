@@ -46,6 +46,8 @@ Khuôn đích: OS:`packages/contracts/src/documents.ts:214-226` (sale), `:170-20
 | `lines[].sku` / `itemId` | sku ≤ 64; itemId ULID tuỳ chọn | `sku` từ danh mục | PROPOSED: chế độ `local` chỉ gửi `sku` (ULID của Kiot vô nghĩa với Kế toán); chế độ `ketoan` gửi `itemId` của Kế toán qua bản sao |
 | `lines[].qty` / `unitQty` / `unitRatio` | number hữu hạn (`:102-105`) | `qty_base` / `unit_qty` / `unit_ratio` | `unitQty` + `unitRatio` chỉ gửi khi tỉ lệ ≠ 1 (như ví dụ vàng). Mất số khi đổi ⇒ PV4 |
 | `lines[].amountBeforeTax` | money (number) | `kiot_sale_line.net` | Đã làm tròn theo dòng (ADR-0011) |
+| `lines[]` không lên hoá đơn (`send_tax = false`, bill Z) | `extra.zLines` = mã dòng | dòng có thu tiền: `amountBeforeTax` = `net + tax`, `taxAmount` = 0, tổng thanh toán không đổi (KT:`modules/pos/api/domain/order.ts:515-526,579-612`); phiếu trả cùng cách |
+| dòng chuyển sang bill Z sau khi đã gửi | cùng `docKey`, `version` + 1, `extra.zLines` thêm mã dòng | bản cũ ở hàng đợi thành `cancelled` / `SUPERSEDED` (KT:`modules/pos/api/actions/order-move-to-z.ts:41-46`) |
 | `lines[].taxAmount` | mặc định 0 | `kiot_sale_line.tax` | Có trong ví dụ vàng KI:`tests/golden/ketoan/ban-hang.json:35` |
 | `lines[].taxCode` | 1–16 | `tax_code` ∈ KCT, R00, R05, R08, R10 | CODE |
 | `lines[].discount` | thông tin, đã trừ | thành tiền trước giảm − `net` | **Trước thuế** (KT2:`modules/pos/api/domain/order.ts`, `discountNet`) |

@@ -18,13 +18,15 @@ export function toKernel(r: ProgramRow, skuOf: (itemId: string) => string): Prom
     id: r.id, code: r.code, name: r.name, kind: r.kind, active: r.active, autoApply: r.auto_apply, priority: r.priority, startAt: r.start_at?.getTime() ?? null, endAt: r.end_at?.getTime() ?? null,
     branches: r.chi_nhanh, allowStack: r.allow_stack,
     schedule: { weekdays: o.weekdays ?? [], timeStart: o.time_start ?? '', timeEnd: o.time_end ?? '' },
-    ...(o.min_order_total === undefined ? {} : { conditions: { minOrderTotal: o.min_order_total } }),
+    conditions: { minOrderTotal: o.min_order_total ?? '0', orderTypes: o.order_types ?? [], ...(o.birthday ? { birthday: o.birthday } : {}) },
     scopeSkus: (o.scope_items ?? []).map(skuOf), ...(o.gift_pool ? { giftPool: o.gift_pool } : {}), ...(o.legal_cap_pct === undefined ? {} : { legalCapPct: o.legal_cap_pct }),
     rules: r.rules.map((x) => toKernelRule(x, skuOf)),
   };
 }
 
 export interface LoadedPrograms {
+  /** Có chương trình theo ngày sinh: cần đọc hồ sơ khách. */
+  needsBirthday: boolean;
   /** Phần còn lại của hạn mức số lượng, chỉ có chương trình khai hạn mức. */
   remaining: Map<string, Remaining>;
   programs: (skuOf: (itemId: string) => string) => PromoProgram[];
@@ -66,6 +68,7 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: s
      WHERE k.tenant_id = ${tenantId}::bigint AND k.program_id = ANY(${limited}::text[]) AND ${COUNTED} GROUP BY k.program_id`.execute(tx)).rows;
   const byId = new Map(rows.map((r) => [r.id, r]));
   return {
+    needsBirthday: rows.some((r) => r.options.birthday !== undefined),
     remaining: await remainingAt(tx, tenantId, branch, rows),
     programs: (skuOf) => rows.map((r) => toKernel(r, skuOf)),
     extraItems: [...new Set(rows.flatMap((r) => { const i = itemsOf(r.rules); return [...i.gifts, ...i.bundles]; }))],

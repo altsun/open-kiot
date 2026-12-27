@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
 // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — hai cửa của một lần bán kiểm ở máy chủ: ai được giảm tay / tặng quà (kèm lý do) và ai được nợ.
-import { sql } from 'kysely';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { DecimalError, resolveBuyer, SaleRuleError, toScaled, WALK_IN, type Buyer } from '@open-kiot/retail-kernel';
 import { MANUAL_PROMO_ALL_KEY, SELL_ON_CREDIT_KEY, switchOn } from './cai-dat.js';
+import { buyerByCode } from './ho-so-khach.js';
 import type { Tx } from './nap.js';
 
 type Db = Parameters<typeof switchOn>[0];
@@ -41,8 +41,8 @@ export async function buyerOf(ctx: ActionContext, input: { partner_code?: string
     }
     let known: Buyer | null = original ?? null; // đổi hàng: khách của đơn gốc, kể cả khách lẻ có SĐT chưa vào danh mục
     if (input.partner_code !== undefined && input.partner_code !== WALK_IN) {
-      known = (await sql<Buyer>`SELECT code, name, phone FROM cc_partners WHERE tenant_id = ${ctx.tenant.id}::bigint AND code = ${input.partner_code}
-        AND kind IN ('customer', 'both') AND archived_at IS NULL`.execute(tx)).rows[0] ?? known;
+      const c = await buyerByCode(tx, ctx.tenant.id, input.partner_code);
+      known = c ? { code: c.code, name: c.name, phone: c.phone } : known;
     }
     return resolveBuyer({ code: input.partner_code, name: input.partner_name, phone: input.partner_phone, debt }, known);
   } catch (e) { throw saleRuleError(e); }
