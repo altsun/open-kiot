@@ -9,14 +9,15 @@ import { DateRange, FilterKitStyles } from '@bizcity/web-shell/filter-kit';
 import { Badge, Btn, Chip, State } from '@bizcity/web-shell/ui-kit';
 import { useEinvoices, type Einvoices } from '../../controller/einvoice/useEinvoices';
 import { useSaleT } from '../../i18n/sale';
-import { failed, friendlyKey, GROUPS, LIST_MAX, stateKey, type EinvoiceRow, type Issuer } from '../../model/einvoice/api';
-import { EINVOICES_HASH, einvoiceHash } from '../../model/route';
+import { adjustmentAction, failed, friendlyKey, GROUPS, LIST_MAX, stateKey, type EinvoiceRow, type Issuer } from '../../model/einvoice/api';
+import { adjustmentHash, EINVOICES_HASH, einvoiceHash } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, type Fmt } from '../../model/sale/money';
 import { saveFile } from '../save-file';
 import { sheet } from '../sheet';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { AdjustmentSheet } from './AdjustmentSheet';
 import { EinvoiceSheet } from './EinvoiceSheet';
 
 /** Cột Lỗi / ghi chú: câu dễ hiểu, dấu mã Z. */
@@ -24,14 +25,20 @@ const noteOf = (x: EinvoiceRow, t: ShellT): string => {
   const key = x.message ? friendlyKey(x.code, x.message) : null;
   return [x.message ? (key ? t(key) : x.message) : '', x.all_z ? t('ei_all_z') : x.has_z ? t('ei_has_z') : ''].filter(Boolean).join(' · ');
 };
-export const toneOf = (s: EinvoiceRow['state']) => (s === 'done' ? 'success' : failed(s) ? 'danger' : s === 'queued' || s === 'issued' ? 'info' : 'warning');
+const isAdjust = (x: EinvoiceRow) => x.kind === 'adjustment';
+const docNo = (x: EinvoiceRow) => (isAdjust(x) ? x.return_no : x.sale_no), kindKey = (x: EinvoiceRow) => (isAdjust(x) ? 'ei_kind_adjust' : 'ei_kind_sale');
+/** Hoá đơn điều chỉnh ghi giảm: tiền hiện số âm. */
+const amount = (x: EinvoiceRow, f: Fmt) => (isAdjust(x) ? `−${showMoney(x.total, f)}` : showMoney(x.total, f));
+const openRow = (x: EinvoiceRow) => { location.hash = isAdjust(x) ? adjustmentHash(x.return_no) : einvoiceHash(x.sale_id); };
+export const toneOf = (s: Parameters<typeof failed>[0]) => (s === 'done' ? 'success' : failed(s) ? 'danger' : s === 'queued' || s === 'issued' ? 'info' : 'warning');
 
 export function EinvoicesPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const v = useEinvoices(call, hash, identity);
   const { t, f } = useSaleT();
   return (
     <CounterFrame c={v} here="einvoices" call={call} onSignedOut={onSignedOut} t={t} f={f}
-      overlay={v.openId ? <EinvoiceSheet key={v.openId} api={v.api} saleId={v.openId} onChanged={v.refresh} onClose={() => { location.hash = EINVOICES_HASH; }} t={t} f={f} /> : null}>
+      overlay={v.openReturn ? <AdjustmentSheet key={v.openReturn} api={v.api} returnNo={v.openReturn} onChanged={v.refresh} onClose={() => { location.hash = EINVOICES_HASH; }} t={t} f={f} />
+        : v.openId ? <EinvoiceSheet key={v.openId} api={v.api} saleId={v.openId} onChanged={v.refresh} onClose={() => { location.hash = EINVOICES_HASH; }} t={t} f={f} /> : null}>
       {() => (
         <main className="ks-orders">
           <DataGridStyles /><FilterKitStyles />
@@ -60,18 +67,19 @@ function List({ v, t, f }: { v: Einvoices; t: ShellT; f: Fmt }) {
   const buyer = (x: EinvoiceRow) => x.buyer_name || x.partner_name || t('walk_in');
   const columns: Column<EinvoiceRow>[] = [
     { key: 'stt', header: t('stt'), width: 45, value: (x) => rows.indexOf(x) + 1 },
-    { key: 'kind', header: t('ei_kind'), width: 120, value: () => t('ei_kind_sale') },
-    { key: 'sale_no', header: t('ei_doc'), type: 'code', width: 180, footer: (x) => t('o_count', { n: x.length }) },
+    { key: 'kind', header: t('ei_kind'), width: 120, value: (x) => t(kindKey(x)) },
+    { key: 'doc', header: t('ei_doc'), type: 'code', width: 180, value: docNo, footer: (x) => t('o_count', { n: x.length }) },
     { key: 'created_at', header: t('ei_time'), width: 130, value: (x) => dateTime(x.created_at, f) },
     { key: 'state', header: t('ei_status'), width: 130, value: (x) => t(stateKey(x)), render: (x) => <Badge tone={toneOf(x.state)}>{t(stateKey(x))}</Badge> },
     { key: 'invoice_no', header: t('ei_no'), type: 'code', width: 130 },
     { key: 'buyer_name', header: t('ei_buyer'), width: 170, value: buyer },
     { key: 'buyer_tax_code', header: t('ei_tax_code'), width: 120 },
-    { key: 'total', header: t('o_total'), type: 'money', width: 100, value: (x) => Number(x.total), render: (x) => showMoney(x.total, f) },
+    { key: 'total', header: t('o_total'), type: 'money', width: 100, value: (x) => (isAdjust(x) ? -Number(x.total) : Number(x.total)), render: (x) => amount(x, f) },
     { key: 'note', header: t('ei_note'), width: 260, value: (x) => noteOf(x, t) },
+    { key: 'open', header: '', width: 170, value: () => '', render: (x) => (isAdjust(x) ? <Btn size="sm" onClick={(e) => { e.stopPropagation(); openRow(x); }}>{t(adjustmentAction(x.state))}</Btn> : null) },
   ];
   const excel = () => saveFile(sheet('gui-thue', t('einvoices'), ['stt', 'ei_kind', 'ei_doc', 'ei_time', 'ei_status', 'ei_no', 'ei_buyer', 'ei_tax_code', 'o_total', 'ei_note'].map((k) => t(k)),
-    rows.map((x, i) => [String(i + 1), t('ei_kind_sale'), x.sale_no, dateTime(x.created_at, f), t(stateKey(x)), x.invoice_no, buyer(x), x.buyer_tax_code, showMoney(x.total, f), noteOf(x, t)])));
+    rows.map((x, i) => [String(i + 1), t(kindKey(x)), docNo(x), dateTime(x.created_at, f), t(stateKey(x)), x.invoice_no, buyer(x), x.buyer_tax_code, amount(x, f), noteOf(x, t)])));
   return (
     <>
       {issuerBar}
@@ -81,7 +89,7 @@ function List({ v, t, f }: { v: Einvoices; t: ShellT; f: Fmt }) {
       </div>
       {items.length >= LIST_MAX ? <p className="ks-warn" role="alert">{t('o_cut', { n: items.length })}</p> : null}
       {rows.length === 0 ? <State kind="empty" title={t('ei_none')} />
-        : <DataGrid rows={rows} columns={columns} rowKey={(x) => x.sale_id} storageKey="kiot.gui-thue" format={f} onRowClick={(x) => { location.hash = einvoiceHash(x.sale_id); }} />}
+        : <DataGrid rows={rows} columns={columns} rowKey={(x) => `${x.sale_id}${x.return_no}`} storageKey="kiot.gui-thue" format={f} onRowClick={openRow} />}
     </>
   );
 }

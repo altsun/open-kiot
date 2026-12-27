@@ -8,6 +8,7 @@ import type { Identity } from '../model/sale/api';
 import { isAdminHash, isCustomersHash, isEinvoicesHash, isFundHash, isHomeHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
 import { SalePage } from './sale/SalePage';
 import { isStockHash } from '../model/stock/route';
+import { isSettingsHash } from '../model/settings/doc-code';
 import { NotFound, ScreenGuard } from './shell/ScreenGuard';
 import { TabPane } from './shell/TabPane';
 import { PageTabsContext, usePageTabs } from '../controller/shell/usePageTabs';
@@ -25,6 +26,7 @@ const ReturnsPage = lazy(() => import('./returns/ReturnsPage').then((m) => ({ de
 const ShiftPage = lazy(() => import('./shift/ShiftPage').then((m) => ({ default: m.ShiftPage })));
 const StockPage = lazy(() => import('./stock/StockPage').then((m) => ({ default: m.StockPage })));
 const StockTransferPage = lazy(() => import('./stock/StockTransferPage').then((m) => ({ default: m.StockTransferPage })));
+const SettingsPage = lazy(() => import('./settings/SettingsPage').then((m) => ({ default: m.SettingsPage })));
 
 export interface ScreenProps { call: KeyedCall; identity?: Identity; hash: string; onSignedOut?: () => void }
 /** Mỗi màn quầy một dòng; thêm màn thì thêm dòng ở đây, ở route.ts và ở MENU của CounterFrame. */
@@ -39,6 +41,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isStockMoveHash, StockTransferPage],
   [isShiftHash, ShiftPage],
   [isEinvoicesHash, EinvoicesPage],
+  [isSettingsHash, SettingsPage],
 ];
 
 const screenOf = (hash: string) => SCREENS.find(([is]) => is(hash))?.[1];

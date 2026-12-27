@@ -7,17 +7,21 @@ import { LocaleSwitch } from '@bizcity/web-shell/i18n';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
+import { useShopInfo } from '../../controller/print/shop-info'; // P5-GD
 import type { CounterState } from '../../controller/sale/useCounter';
-import { PageTabsContext } from '../../controller/shell/usePageTabs';
+import { PageTabsContext, useTabShown } from '../../controller/shell/usePageTabs';
 import { tabKey } from '../../model/page-tabs';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
 import { STOCK_HASH } from '../../model/stock/route';
+import { SETTINGS_HASH } from '../../model/settings/doc-code';
+import { themeAt, themeCss } from '../../model/settings/theme';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import { AccountCard, type ShiftButton } from '../shell/AccountCard';
 import { TabStrip } from '../shell/TabStrip';
 import { AdminMenu } from '../shell/AdminMenu';
+import { CounterBell } from '../CounterBell'; // P5-NHAC
 import './sale.css';
 
 export interface CounterPageProps { call: KeyedCall; onSignedOut?: () => void }
@@ -33,15 +37,17 @@ const MENU = [
   ['stock', STOCK_HASH, 'stock_screen'],
   ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
   ['einvoices', EINVOICES_HASH, 'einvoices'],
+  ['settings', SETTINGS_HASH, 'settings'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
-interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; /** Nút Mở ca / Chốt ca (chỉ màn bán). */ shift?: ShiftButton; t: ShellT; f: Fmt; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
+interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; /** Nút Mở ca / Chốt ca (chỉ màn bán). */ shift?: ShiftButton; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
-export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, children }: Props) {
-  const tabs = useContext(PageTabsContext);
+export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
+  const theme = themeAt(useShopInfo(), c.quay);
+  const tabs = useContext(PageTabsContext), shown = useTabShown();
   return (
-    <div className="ks">
-      <style>{TOKENS_CSS}{UI_KIT_CSS}</style>
+    <div className="ks" data-giao-dien={theme}>
+      <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}</style>
       <header className="ks-top">
         <b>{c.who?.tenantName ?? 'Open-Kiot'}</b>
         <nav aria-label={t('screens')}>{MENU.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
@@ -54,23 +60,25 @@ export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t
           </label>
         ) : null}
         <span className="ks-gap" />
+        {c.who && shown ? <CounterBell call={call} /> : null}{/* tab ẩn không hỏi máy chủ */}
         <LocaleSwitch className="ks-locale" />
         <AdminMenu call={call} t={t} />
         {c.who ? <AccountCard who={c.who} call={call} shift={shift} onSignedOut={onSignedOut} t={t} /> : null}
       </header>
       <TabStrip t={t} labelOf={(key) => t(MENU.find(([, href]) => tabKey(href) === key)?.[2] ?? key)} />
-      <Gate c={c} t={t} f={f}>{children}</Gate>
+      <Gate c={c} anyCounter={anyCounter} t={t} f={f}>{children}</Gate>
       {overlay}
     </div>
   );
 }
 
-function Gate({ c, t, f, children }: Pick<Props, 'c' | 't' | 'f' | 'children'>) {
+function Gate({ c, anyCounter, t, f, children }: Pick<Props, 'c' | 'anyCounter' | 't' | 'f' | 'children'>) {
   if (c.bootError) {
     const e = cashierError(c.bootError, [], t, f);
     return <State kind="error" error={{ message: e.title, hint: e.hint, code: e.code }} action={<Btn tone="primary" onClick={c.reload}>{t('retry')}</Btn>} />;
   }
   if (!c.counters) return <State kind="loading" />;
+  if (anyCounter && !c.quay) return <>{children('')}</>;
   if (c.counters.length === 0) return <State kind="empty" title={t('no_counter')} desc={t('no_counter_hint')} action={<Btn onClick={c.reload}>{t('retry')}</Btn>} />;
   if (!c.quay) {
     return <State kind="empty" title={t('pick_counter')} action={<span className="ks-pick">{c.counters.map((x) => <Btn key={x.code} tone="primary" onClick={() => c.chooseCounter(x.code)}>{x.name}</Btn>)}</span>} />;

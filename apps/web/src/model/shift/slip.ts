@@ -3,17 +3,18 @@
 // [2026-12-27 12:58 PM Johnny Chu - Chu Hoàng Anh] L1-CA — MODEL thuần: phiếu chốt ca 80 mm, in bằng cùng khung với bill. ADAPT open-pos@104b3075:react/src/features/shift/shiftReceipt.ts. Phiếu luôn là tiếng Việt.
 import { dateTime } from '@bizcity/web-shell/format';
 import { METHOD_VI, type BillModel } from '../print/bill';
+import type { BillShop } from '../print/shop'; // P5-TC
 import { showMoney, sign } from '../sale/money';
 import type { ShiftReport } from './api';
 
 const VI = { locale: 'vi' };
 const vnd = (v: string) => showMoney(v, VI);
-export interface SlipContext { store: string; counter: string; cashier?: string; warnings: string[] }
+export interface SlipContext { store: string; shop?: BillShop; counter: string; cashier?: string; warnings: string[] }
 
 export function buildSlip(r: ShiftReport, ctx: SlipContext): BillModel {
   const count = r.cash_count ?? [];
   return {
-    store: ctx.store,
+    store: ctx.store, shop: ctx.shop,
     title: 'PHIẾU CHỐT CA',
     meta: [
       { label: 'Quầy', value: ctx.counter }, ...(ctx.cashier ? [{ label: 'Thu ngân', value: ctx.cashier }] : []),
