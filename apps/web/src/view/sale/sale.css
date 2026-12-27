@@ -229,3 +229,9 @@
 .ks-wide > .bz-field { display: grid; gap: var(--space-1); }
 .ks-wide > .bz-field input { width: 100%; }
 .ks-wide .ks-lines td:nth-child(3) { min-width: 140px; }
+/* [2026-12-27 05:29 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — hộp hoá đơn điện tử */
+.ks-ei-buyer { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
+.ks-ei-buyer label { display: grid; gap: var(--space-1); font-weight: 600; }
+.ks .ks-ei-buyer input { width: 100%; height: 44px; }
+.ks .ks-ei-buyer input[aria-invalid] { border-color: var(--destructive); }
+.ks-ei-log { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
