@@ -43,7 +43,24 @@ Nhân viên mở ngay trên máy bán bài học cửa hàng giao, xem video, c�
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/dao-tao.test.ts` | chưa có bài thì danh sách rỗng; bài đang bật xếp theo thứ tự rồi mã, bài tắt không hiện; ghi lại cùng mã là sửa |
+| R01 | negative | `apps/api/test/dao-tao.test.ts` | thu ngân đọc được nhưng không ghi được; thiếu quyền xem thì 403; cửa hàng khác không thấy |
+| R02 | positive | `apps/api/test/dao-tao.test.ts` | mã video lấy được từ cả hai dạng liên kết YouTube; bài học trả đủ mô tả, câu hỏi, tài liệu |
+| R03 | negative | `apps/api/test/dao-tao.test.ts` | liên kết không phải http(s), video không nhận ra, bài không có chủ đề đều bị từ chối và bài cũ giữ nguyên |
+| R01 | positive | `apps/web/e2e/dao-tao.e2e.ts` | chưa có bài thì nhắc liên hệ quản lý; có bài thì chọn bên trái, xem bên phải: video nhúng, mô tả, câu hỏi bấm mới mở, tài liệu mở tab mới |
+
 ## Nguồn
 
 - `apps/api/src/dao-tao/actions.ts`
 - `db/migrations/0263_kiot_dao_tao.sql`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-backoffice-rest.php`, `hoanganh8389/open-pos@104b3075:react/src/features/backoffice/TrainingPage.tsx`
+
+## Khác hệ cũ
+
+- OpenPOS đọc một bảng đào tạo chung cho cả mạng website; Kiot mỗi cửa hàng một bộ bài.
+- OpenPOS lưu liên kết sai rồi bỏ lúc hiện; Kiot từ chối ngay lúc ghi.
+- Kiot chưa có màn soạn bài: quản lý ghi qua action `kiot.training.save`.
