@@ -1,0 +1,14 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "L2-ZSK",
+  "id": "retail.bill-z",
+  "tool": "silk.evolve",
+  "base_sha": "f5c0aecf2f1a86741445559fdaab292697edfcb5",
+  "before_version": "0.1.0",
+  "after_version": "0.2.0",
+  "rules_added": [
+    "R07"
+  ],
+  "origin": "retrospective",
+  "digest": "sha256:5d025dd04f567e29da998d4b479df2c1c484246b5098b70b816c68b542554ea1"
+}
