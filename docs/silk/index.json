@@ -120,6 +120,43 @@
       }
     },
     {
+      "id": "retail.shift-cash",
+      "title": "Ca bán theo quầy và đếm két",
+      "intent": "Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phải có tính từ đơn trong ca, chênh lệch ghi vào biên bản; cửa hàng có thể bắt buộc mở ca trước khi bán.",
+      "keywords": [
+        "ca-ban",
+        "shift",
+        "dem-ket",
+        "cash-count",
+        "pos"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "160078058a842311a6240eb6639d5beb026c5074",
+      "path": "docs/silk/retail.shift-cash.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.store-cutover",
       "title": "Một người ghi theo cửa hàng khi chuyển từ Open POS",
       "intent": "Khi Open Kiot thay Open POS, mỗi cửa hàng ở đúng một trạng thái chuyển đổi; trạng thái quyết định Kiot được bán thật và được gửi sổ Kế toán hay không, để hai app không bao giờ cùng ghi doanh thu, tồn, công nợ của một cửa hàng.",
