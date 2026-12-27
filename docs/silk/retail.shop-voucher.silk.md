@@ -56,7 +56,7 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 
 ## Lịch sử
 
-- 2026-12-28: 0.2.0, thêm R08, R09 (voucher giấy có mệnh giá) — hồi cứu từ hoanganh8389/open-pos@104b3075 (`react/packages/pos-core/src/split.ts`); không tính là bằng chứng native (UIU-05b).
+- 2026-12-28: 0.2.0, thêm R08, R09 (voucher giấy có mệnh giá) — hồi cứu từ hoanganh8389/open-pos@104b3075 (react/packages/pos-core/src/split.ts); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
