@@ -11,7 +11,7 @@ import { DEFAULT_THEME, saveTheme, stripOf, themeAt, THEMES, THEME_KEYS, type Th
 import { AskSheet } from '../stock/AskSheet';
 import type { SectionProps } from './SettingsPage';
 
-export function ThemeSection({ call, quay, t, f }: SectionProps) {
+export function ThemeSection({ call, scope, quay, t, f }: SectionProps) {
   const api = useMemo(() => shopInfoApi(call), [call]), [turn, setTurn] = useState(0), [ask, setAsk] = useState<ThemeKey | null>(null);
   const { got } = useLoaded<ShopInfo>(`giao-dien:${turn}`, api.get);
   if (!got) return <State kind="loading" />;
@@ -42,7 +42,7 @@ export function ThemeSection({ call, quay, t, f }: SectionProps) {
           );
         })}
       </ul>
-      {ask ? <AskSheet ask={{ title: t('th_ask'), text: t('th_ask_text', { name: name(ask) }), yes: t('th_yes'), run: () => change(ask) }} onDone={() => { setAsk(null); setTurn((n) => n + 1); }} onClose={() => setAsk(null)} t={t} f={f} /> : null}
+      {ask ? <AskSheet scope={scope} ask={{ slot: `giao-dien:${branch}:${ask}`, title: t('th_ask'), text: t('th_ask_text', { name: name(ask) }), yes: t('th_yes'), run: () => change(ask) }} onDone={() => { setAsk(null); setTurn((n) => n + 1); }} onClose={() => setAsk(null)} t={t} f={f} /> : null}
     </section>
   );
 }

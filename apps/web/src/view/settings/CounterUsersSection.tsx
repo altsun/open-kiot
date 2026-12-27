@@ -30,7 +30,7 @@ export function CounterUsersSection(p: SectionProps) {
   );
 }
 
-function Users({ call, quay, canEdit, t, f }: SectionProps) {
+function Users({ call, scope, quay, canEdit, t, f }: SectionProps) {
   const api = useMemo(() => counterUsersApi(call), [call]), [text, setText] = useState(''), [find, setFind] = useState({ q: '', page: 1 }), [turn, setTurn] = useState(0);
   const [busy, setBusy] = useState(''), [error, setError] = useState(''), [ask, setAsk] = useState(false), [last, setLast] = useState<CounterUsers | null>(null);
   const { got } = useLoaded<CounterUsers>(JSON.stringify([quay, find, turn]), async (stopped) => { const d = await api.list(quay, find.q, find.page); if (!stopped()) setLast(d); return d; });
@@ -57,7 +57,7 @@ function Users({ call, quay, canEdit, t, f }: SectionProps) {
             <td><input type="checkbox" role="switch" aria-label={t('nq_allow', { name: u.name || u.email })} checked={u.allowed} disabled={!canEdit || busy !== '' || !got} onChange={() => void change(u)} /></td></tr>
         )) : <tr><td colSpan={3}>{t('nq_none')}</td></tr>}</tbody></table></div>
       {pages > 1 ? <nav aria-label={t('nq_pages')}>{([['nq_first', 1, d.page <= 1], ['nq_prev', d.page - 1, d.page <= 1], ['nq_next', d.page + 1, d.page >= pages], ['nq_final', pages, d.page >= pages]] as const).map(([k, page, off]) => <Btn key={k} size="sm" disabled={off} onClick={() => setFind({ ...find, page })}>{t(k)}</Btn>)} <span>{t('nq_page', { page: d.page, pages, total: d.total })}</span></nav> : null}
-      {ask ? <AskSheet ask={{ title: t(d.limited ? 'nq_turn_off' : 'nq_turn_on'), text: t(d.limited ? 'nq_ask_off' : 'nq_ask_on', { quay, n: d.allowed }), yes: t(d.limited ? 'nq_turn_off' : 'nq_turn_on'), run: (key) => api.limit(quay, !d.limited, key) }} onDone={() => { setAsk(false); setTurn((n) => n + 1); }} onClose={() => setAsk(false)} t={t} f={f} /> : null}
+      {ask ? <AskSheet scope={scope} ask={{ slot: `gioi-han-quay:${quay}:${!d.limited}`, title: t(d.limited ? 'nq_turn_off' : 'nq_turn_on'), text: t(d.limited ? 'nq_ask_off' : 'nq_ask_on', { quay, n: d.allowed }), yes: t(d.limited ? 'nq_turn_off' : 'nq_turn_on'), run: (key) => api.limit(quay, !d.limited, key) }} onDone={() => { setAsk(false); setTurn((n) => n + 1); }} onClose={() => setAsk(false)} t={t} f={f} /> : null}
     </>
   );
 }
