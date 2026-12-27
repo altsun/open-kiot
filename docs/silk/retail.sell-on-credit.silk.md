@@ -98,6 +98,10 @@ Số dư và đối trừ công nợ của khách: `accounting.debt-reconciliati
 | R06 | positive | `apps/api/test/thu-no.test.ts` | khách trả hai hình thức: trừ đơn cũ trước, mỗi hình thức một phiếu; đơn ghi đã thu, còn nợ và lịch sử thu |
 | R06 | detects | `apps/api/test/thu-no.test.ts` | đơn đang bị lần thu khác giữ thì chờ, thấy phần vừa thu rồi mới tính |
 | R06 | negative | `apps/api/test/thu-no.test.ts` | đơn nợ kèm QR chưa về thì chưa thu nợ được; huỷ đơn thì hết nợ; phiếu thu đã ghi không sửa xoá được |
+| R07 | positive | `apps/api/test/sua-hinh-thuc.test.ts` | chia thành nhiều hình thức, chia lại lần nữa; mỗi phần một mã khoản thu; gửi bộ y như cũ thì không ghi thêm |
+| R07 | positive | `apps/api/test/sua-hinh-thuc.test.ts` | phiếu thu nợ: đổi và chia được, phần trừ vào từng đơn giữ nguyên số; ca và đơn theo hình thức mới |
+| R07 | negative | `apps/api/test/sua-hinh-thuc.test.ts` | QR thu ngân tự xác nhận thì sửa được; ngân hàng báo có hoặc đơn đã huỷ thì không |
+| R07 | negative | `packages/retail-kernel/test/payment-fix.test.ts` | lệch tổng, trùng, số 0, hình thức lạ, thu nợ bằng QR ⇒ từ chối |
 
 ## Nguồn
 
