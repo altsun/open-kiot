@@ -36,11 +36,11 @@ export async function enqueueVersion(tx: Tx, tenantId: string, d: Omit<NewDelive
 
 export type ChangeResult = 'new_version' | 'reads_at_send' | 'unchanged' | 'not_in_ledger' | 'needs_person';
 
-/** Đơn vừa đổi nội dung gửi sổ. Gọi lặp không tạo bản thừa: so với đúng nội dung đã gửi. */
-export async function saleChanged(tx: Tx, tenantId: string, docRef: string): Promise<ChangeResult> {
-  const d = (await sql<{ id: string; version: number; source_version: number; sale_version: number; status: DeliveryStatus; ledger: string; sent_count: number; payload_hash: string | null; cancelling: boolean }>`
-    SELECT d.id::text, d.version, d.source_version, s.version AS sale_version, d.status, d.ledger, d.sent_count, d.payload_hash, d.cancel_requested_at IS NOT NULL AS cancelling
-      FROM kiot_accounting_delivery d JOIN kiot_sale s ON s.tenant_id = d.tenant_id AND s.doc_ref = d.doc_ref
+/** Chứng từ (đơn, phiếu thu) vừa đổi nội dung gửi sổ. Gọi lặp không tạo bản thừa: so với đúng nội dung đã gửi. */
+export async function contentChanged(tx: Tx, tenantId: string, docRef: string): Promise<ChangeResult> {
+  const d = (await sql<{ id: string; version: number; source_version: number; doc_type: string; kiot_version: number; status: DeliveryStatus; ledger: string; sent_count: number; payload_hash: string | null; cancelling: boolean }>`
+    SELECT d.id::text, d.doc_type, d.version, d.source_version, coalesce(s.version, d.source_version) AS kiot_version, d.status, d.ledger, d.sent_count, d.payload_hash, d.cancel_requested_at IS NOT NULL AS cancelling
+      FROM kiot_accounting_delivery d LEFT JOIN kiot_sale s ON s.tenant_id = d.tenant_id AND s.doc_ref = d.doc_ref
      WHERE d.tenant_id = ${tenantId}::bigint AND d.doc_ref = ${docRef} ORDER BY d.version DESC LIMIT 1 FOR UPDATE OF d`.execute(tx)).rows[0];
   // chưa xếp hàng: nội dung đọc lúc gửi nên đã có thay đổi này
   if (!d) return 'reads_at_send';
@@ -51,14 +51,14 @@ export async function saleChanged(tx: Tx, tenantId: string, docRef: string): Pro
   }
   if (NEEDS_PERSON.includes(d.status)) return 'needs_person'; // người bấm Gửi lại thì nội dung được dựng lại (gui-lai.ts)
   try {
-    const m = await loadDocument(tx, tenantId, { docRef, docType: 'sale', version: d.version, sourceVersion: d.source_version });
+    const m = await loadDocument(tx, tenantId, { docRef, docType: d.doc_type, version: d.version, sourceVersion: d.source_version });
     if (documentHash(m.doc) === d.payload_hash) return 'unchanged';
     // cửa hàng không còn để Kiot ghi sổ: bản ở Kế toán giữ nguyên, không xếp bản sẽ bị giữ lại
     if (!(await mayPost(tx, tenantId, m.scope))) return 'not_in_ledger';
   } catch (e) {
     if (!(e instanceof LedgerBlockedError)) throw e; // chặn ở ánh xạ: vẫn xếp bản mới, bước gửi chặn kèm lý do cho người sửa
   }
-  await supersede(tx, d.id, d.version + 1, d.sale_version);
+  await supersede(tx, d.id, d.version + 1, d.kiot_version);
   await mirrorSaleStatus(tx, tenantId, docRef, 'queued');
   return 'new_version';
 }

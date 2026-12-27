@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-3HT",
+  "ref": "origin/main",
+  "target_branch": "main",
+  "base_sha": "b181c8459984686cbe14b234548a88ec05ebfd22",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đổi chia hình thức khoản đã thu, gửi Kế toán, mã khoản thu, một lần thu một bút toán",
+      "status": "OK",
+      "ids": [
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:6082fb7ac437a352a82bda60280b822cce14efe9ab4a5a7a3c32c95422e9883e",
+      "at": "2026-12-27T09:26:39.713Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đổi chia hình thức khoản đã thu, gửi Kế toán, mã khoản thu, một lần thu một bút toán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:26:39.713Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đổi chia hình thức khoản đã thu, gửi Kế toán, mã khoản thu, một lần thu một bút toán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:26:39.713Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sell-on-credit"
+    ]
+  }
+}

@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] P3-2 — máy chủ E2E: dựng lại CSDL kiot_test_e2e, migrate, gieo cửa hàng mẫu (dữ liệu giả) qua API thật, rồi mở cổng.
+import { randomBytes } from 'node:crypto';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { E2E_URL, query, recreate } from './csdl';
 
-Object.assign(process.env, { DATABASE_URL: E2E_URL, KIOT_APP_ROLE: 'kiot_app', DB_SET_ROLE: 'kiot_app', BIZCITY_INSTANCE: 'kiot-e2e', JWT_SECRET: 'kiot-e2e-secret-khong-dung-o-ban-that' });
+Object.assign(process.env, { DATABASE_URL: E2E_URL, KIOT_APP_ROLE: 'kiot_app', DB_SET_ROLE: 'kiot_app', BIZCITY_INSTANCE: 'kiot-e2e', JWT_SECRET: 'kiot-e2e-secret-khong-dung-o-ban-that', BIZCITY_SECRETS_KEY: randomBytes(32).toString('hex') });
 export const TENANT = 9001;
 
 async function main() {

@@ -12,7 +12,7 @@ const OK = { unsure: 0, unsureTotal: '0' };
 const report: ShiftReport = {
   ca_id: '7', quay: 'Q1', opened_at: '2026-12-27T01:00:00.000Z', opened_by: 'user:1', opening_cash: '500000', order_count: 3, total: '1300000',
   by_payment: [{ method: 'CK', amount: '200000' }, { method: 'TM', amount: '800000' }], cash_sales: '800000', return_count: 1, cash_refunds: '35000', expected_cash: '1265000',
-  debt_sales: '300000', debt_order_count: 1, blockers: [], closed_at: '2026-12-27T10:00:00.000Z', closed_by: 'user:1', counted_cash: '1255500', difference: '-9500', note: '', forced: false,
+  debt_sales: '300000', debt_order_count: 1, debt_collected: [], cash_debt_collected: '0', blockers: [], closed_at: '2026-12-27T10:00:00.000Z', closed_by: 'user:1', counted_cash: '1255500', difference: '-9500', note: '', forced: false,
   cash_count: [{ denom: 500000, qty: 2 }, { denom: 50000, qty: 5 }], cash_other: '5500',
 };
 
@@ -54,6 +54,8 @@ describe('L1-CA phiếu chốt ca', () => {
     for (const s of ['PHIẾU CHỐT CA', 'Lan', 'Số đơn||3', 'Doanh thu||1.300.000', 'Tiền mặt||800.000', 'Hoàn hàng (1 phiếu, tiền mặt)||-35.000', 'Ghi nợ (1 đơn)||300.000', 'Tiền đầu ca||500.000',
       'Két phải có||1.265.000', 'Đếm được||1.255.500', 'Chênh lệch||-9.500', '500.000 × 2||1.000.000', '50.000 × 5||250.000', 'Tiền lẻ khác||5.500', 'Thu ngân ký', 'Quản lý ký']) expect(text).toContain(s);
     expect(html).not.toContain('<table');
+    expect(text).not.toContain('Thu nợ tiền mặt');
+    expect(renderBill(buildSlip({ ...report, cash_debt_collected: '20000' }, ctx)).replace(/<[^>]+>/g, '|')).toContain('Thu nợ tiền mặt||20.000');
   });
   it('lý do chốt khi còn việc dở và việc chuyển ca sau nằm trên phiếu', () => {
     const text = renderBill(buildSlip({ ...report, forced: true, note: 'chờ <QR>' }, { ...ctx, warnings: ['Còn 1 hoá đơn'] }));

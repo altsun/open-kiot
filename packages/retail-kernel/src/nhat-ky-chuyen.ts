@@ -6,10 +6,10 @@
 import type { TransferStatus } from './chuyen-kho.js';
 
 export interface TransferShot {
-  status: TransferStatus; note: string; close_reason?: string; lines: readonly { line_key: string; sku: string; qty_base: string; note: string }[];
+  status: TransferStatus; note: string; close_reason?: string; lines: readonly { line_key: string; sku: string; qty_base: string; note: string; lot_no?: string; exp_date?: string | null }[];
   receipts: readonly { n: number; kind?: 'receipt' | 'settlement'; cancelled: boolean; note: string }[]; from_kho: string; to_kho: string;
 }
-export type TransferChangeKind = 'qty' | 'add' | 'remove' | 'line_note' | 'note' | 'kho';
+export type TransferChangeKind = 'qty' | 'add' | 'remove' | 'line_note' | 'lot' | 'note' | 'kho';
 export interface TransferChange { k: TransferChangeKind; sku: string; from: string; to: string }
 export type TransferLogTone = 'green' | 'red' | 'amber' | 'blue';
 const TITLE = {
@@ -19,6 +19,8 @@ const TITLE = {
 } as const satisfies Record<string, readonly [TransferLogTone, string]>;
 export type TransferLogEvent = keyof typeof TITLE;
 
+/** Lô đã chọn của dòng; trống = tự động. [2026-12-27 03:37 PM Johnny Chu - Chu Hoàng Anh] L4-LO-CHON */
+const lo = (l: { lot_no?: string; exp_date?: string | null }) => (l.lot_no ? `${l.lot_no}${l.exp_date ? ` · ${l.exp_date}` : ''}` : '');
 /** Thay đổi trước → sau giữa hai bản: dòng thêm, bỏ, đổi số, đổi ghi chú; ghi chú phiếu; kho gửi, kho nhận. */
 export function transferDiff(a: TransferShot | null, b: TransferShot): TransferChange[] {
   if (!a) return [];
@@ -29,6 +31,7 @@ export function transferDiff(a: TransferShot | null, b: TransferShot): TransferC
     const o = cu.get(l.line_key);
     if (o && o.sku === l.sku) {
       if (o.qty_base !== l.qty_base) out.push({ k: 'qty', sku: l.sku, from: o.qty_base, to: l.qty_base });
+      if (lo(o) !== lo(l)) out.push({ k: 'lot', sku: l.sku, from: lo(o), to: lo(l) });
       if (o.note !== l.note) out.push({ k: 'line_note', sku: l.sku, from: o.note, to: l.note });
     } else {
       if (o) out.push({ k: 'remove', sku: o.sku, from: o.qty_base, to: '' });
@@ -50,7 +53,7 @@ export function transferEvent(a: TransferShot | null, b: TransferShot): { event:
   if (y.length < x.length) return ra(cuoi(x).kind === 'settlement' ? 'unsettled' : 'unreceived');
   return ra('noted');
 }
-const SUM: Record<TransferChangeKind, string> = { kho: 'Đổi kho', note: 'Đổi ghi chú phiếu', qty: 'Đổi SL # dòng', add: 'Thêm # dòng', remove: 'Bỏ # dòng', line_note: 'Đổi ghi chú # dòng' };
+const SUM: Record<TransferChangeKind, string> = { kho: 'Đổi kho', note: 'Đổi ghi chú phiếu', qty: 'Đổi SL # dòng', lot: 'Đổi lô # dòng', add: 'Thêm # dòng', remove: 'Bỏ # dòng', line_note: 'Đổi ghi chú # dòng' };
 /** Tóm tắt theo loại thay đổi, như trang cũ. */
 export const diffSummary = (ds: readonly TransferChange[]): string =>
   (Object.keys(SUM) as TransferChangeKind[]).map((k) => [k, ds.filter((d) => d.k === k).length] as const).filter(([, n]) => n).map(([k, n]) => SUM[k].replace('#', String(n))).join(' · ');

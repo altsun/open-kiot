@@ -3,9 +3,9 @@
 // [2026-12-01 10:05 PM Johnny Chu - Chu Hoàng Anh] P1-2 — khung API trên PostgreSQL thật (kiot_test): cổng lược đồ 503 → migrate → 200, vai ứng dụng không vượt RLS, action lõi qua HTTP.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
+import { testDbUrl } from '../../../tests/csdl-test.js';
 
-const url = process.env.TEST_DATABASE_URL ?? 'postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test';
-if (!/test/.test(new URL(url).pathname)) throw new Error(`Từ chối chạy test trên CSDL không phải test: ${url}`);
+const url = testDbUrl();
 process.env.DATABASE_URL = url; // lõi đọc DATABASE_URL lúc nạp ⇒ đặt TRƯỚC khi import
 process.env.KIOT_APP_ROLE ??= 'kiot_app';
 process.env.JWT_SECRET ??= 'kiot-test-secret-khong-dung-o-ban-that';

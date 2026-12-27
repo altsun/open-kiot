@@ -4,7 +4,7 @@
 import type { stockVi } from './stock-vi';
 
 export const stockEn: Record<keyof typeof stockVi, string> = {
-  stock: 'Stock',
+  stock_screen: 'Stock',
   st_tab_ton: 'Stock report',
   st_tab_so: 'Stock ledger by item',
   st_tab_the: 'Stock card',
@@ -120,6 +120,9 @@ export const stockEn: Record<keyof typeof stockVi, string> = {
   st_issue_add: 'New document',
   st_issue_new: 'New stock issue',
   st_issue_save: 'Create and deduct stock',
+  st_unsure: 'No answer from the server yet. Press Send again: the document is not recorded twice.',
+  st_expired: 'An earlier attempt has no known result and is too old to send again. Check the list before creating another.',
+  st_again: 'Send again',
   st_issue_saving: 'Creating…',
   st_issue_done: 'Created {code}.',
   st_issue_title: 'Document {code}',

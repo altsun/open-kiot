@@ -5,9 +5,9 @@
 //   và cửa quyền: thiếu quyền, cửa hàng khác, chi nhánh khác, không đứng quầy.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
+import { testDbUrl } from '../../../tests/csdl-test.js';
 
-const url = process.env.TEST_DATABASE_URL ?? 'postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test';
-if (!/test/.test(new URL(url).pathname)) throw new Error(`Từ chối chạy test trên CSDL không phải test: ${url}`);
+const url = testDbUrl();
 Object.assign(process.env, { DATABASE_URL: url, KIOT_APP_ROLE: 'kiot_app', DB_SET_ROLE: 'kiot_app', BIZCITY_INSTANCE: 'kiot-test' });
 process.env.JWT_SECRET ??= 'kiot-test-secret-khong-dung-o-ban-that';
 
@@ -145,7 +145,7 @@ describe('kiot.sale.list / kiot.sale.get', () => {
     const r = await get(`${BAN}/${s.sale_id}`, K.tn1);
     expect(r.statusCode, r.body).toBe(200);
     const { partner_code, partner_name, partner_phone, exchange_return_no, created_by, created_by_name, created_at, moves, ...receipt } = r.json().data;
-    expect({ ...receipt, exchange_return_no }).toEqual({ ...s, exchange_return_no: null, void_reason: '' });
+    expect({ ...receipt, exchange_return_no }).toEqual({ ...s, exchange_return_no: null, void_reason: '', debt_collected: '0', debt_remaining: '0', collections: [], payment_edits: [], payments: s.payments.map((p: object) => ({ ...p, collection_id: expect.any(String), origin_id: expect.any(String) })) });
     expect({ partner_code, partner_name, partner_phone, created_by, created_by_name }).toEqual({ partner_code: 'KH02', partner_name: 'Anh Ba', partner_phone: '', created_by: `user:${K.tn1}`, created_by_name: K.tn1 });
     expect(Number.isNaN(Date.parse(created_at))).toBe(false);
     expect(moves).toEqual([{ line_key: '1', item_id: SUA, kho: KHO, qty_base: '-1' }]);

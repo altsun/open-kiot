@@ -47,7 +47,7 @@ export const saleEn: Record<keyof typeof saleVi, string> = {
   'err.QUAY_OFF': 'Selling is off at this counter', 'err.QUAY_OFF.hint': 'Ask a manager to turn it on.',
   'err.QUAY_NO_KHO': 'This counter has no warehouse', 'err.QUAY_NO_KHO.hint': 'Ask a manager to set one.',
   'err.BRANCH_OUT_OF_SCOPE': 'This counter belongs to a branch outside your scope', 'err.BRANCH_OUT_OF_SCOPE.hint': 'Choose another counter.',
-  'err.PRICE_MISSING': '{line} has no price at this shop', 'err.PRICE_MISSING.hint': 'Ask accounting to set a price, then sell again.',
+  'err.PRICE_MISSING': '{line} ({unit}) has no price at this shop', 'err.PRICE_MISSING.hint': 'Ask accounting to set a price, then sell again.',
   'err.ITEM_NOT_SELLABLE': '{line} cannot be sold yet', 'err.ITEM_NOT_SELLABLE.hint': 'No tax code, or discontinued; remove this line.',
   'err.UNIT_INVALID': '{line}: this unit is no longer used', 'err.UNIT_INVALID.hint': 'Remove the line and add it again.',
   'err.QTY_INVALID': '{line}: quantity must be more than 0',

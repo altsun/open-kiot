@@ -80,9 +80,41 @@ test('mất trả lời lúc lưu rồi bấm lại vẫn một phiếu, trừ t
   const luu = dialog(page).getByRole('button', { name: 'Tạo phiếu, trừ tồn ngay' });
   await luu.click();
   await expect(dialog(page).getByRole('alert')).toBeVisible();
-  await luu.click();
+  await dialog(page).getByRole('button', { name: 'Gửi lại' }).click();
   await expect(dialog(page)).toHaveCount(0);
   expect([lan, await so(), await ton('0XDC2')]).toEqual([2, 2, 499]);
+});
+
+test('máy chủ đã lưu nhưng mất trả lời, đóng hộp, tải lại trang, mở lại rồi gửi: vẫn một phiếu, trừ tồn một lần', async ({ page }) => {
+  const truoc = [await so(), await ton('0XDC2')] as [number, number];
+  await vao(page);
+  await btn(page, 'Tạo phiếu mới').click();
+  await them(page, '0XDC2');
+  await dialog(page).getByLabel('Số lượng 0XDC2').fill('4');
+  await dialog(page).getByLabel('Lý do xuất').selectOption('XDT_641');
+  await dialog(page).getByLabel('Ghi chú').fill('Quà khai trương');
+  await page.route('**/api/v1/kiot/xuat-dieu-chinh', async (r) => { if (r.request().method() !== 'POST') return r.continue(); await r.fetch(); await r.abort('connectionreset'); });
+  await dialog(page).getByRole('button', { name: 'Tạo phiếu, trừ tồn ngay' }).click();
+  await expect(dialog(page).getByRole('alert')).toBeVisible();
+  await dialog(page).getByRole('button', { name: 'Huỷ (Esc)' }).click();
+  await page.unroute('**/api/v1/kiot/xuat-dieu-chinh');
+  expect([await so(), await ton('0XDC2')]).toEqual([truoc[0] + 1, truoc[1] - 4]);
+  await page.reload();
+  await btn(page, 'Tạo phiếu mới').click();
+  const h = dialog(page), sl = h.getByLabel('Số lượng 0XDC2');
+  await expect(h.getByRole('alert')).toContainText('Bấm Gửi lại: phiếu không ghi hai lần.');
+  await expect(sl).toHaveValue('4');
+  await expect(sl).toBeDisabled();
+  await expect(h.getByLabel('Lý do xuất')).toHaveValue('XDT_641');
+  await expect(h.getByLabel('Ghi chú')).toHaveValue('Quà khai trương');
+  await expect(h.getByRole('button', { name: 'Tạo phiếu, trừ tồn ngay' })).toHaveCount(0);
+  await h.getByRole('button', { name: 'Gửi lại' }).click();
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText(/^Đã tạo phiếu XDC\S+\.$/);
+  expect([await so(), await ton('0XDC2')]).toEqual([truoc[0] + 1, truoc[1] - 4]);
+  await btn(page, 'Tạo phiếu mới').click(); // xong rồi thì hộp mới trống
+  await expect(sl).toHaveCount(0);
+  await expect(h.getByRole('button', { name: 'Tạo phiếu, trừ tồn ngay' })).toBeEnabled();
 });
 
 test('chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; quản lý huỷ phải có lý do, tồn cộng lại', async ({ page, browser }) => {
@@ -104,7 +136,15 @@ test('chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; q
   const yes = dialog(ql).getByRole('button', { name: 'Huỷ và cộng lại tồn' });
   await expect(yes).toBeDisabled();
   await dialog(ql).getByLabel('Lý do huỷ').fill('Lập nhầm');
-  await yes.click();
+  await ql.route('**/xuat-dieu-chinh/huy', async (r) => { await r.fetch(); await r.abort('connectionreset'); }, { times: 1 });
+  await yes.click(); // huỷ xong ở máy chủ, mất trả lời, đóng hộp, mở lại: chỉ gửi lại đúng lần huỷ đó
+  await expect(dialog(ql).getByRole('alert')).toContainText('Bấm Gửi lại');
+  await dialog(ql).getByRole('button', { name: 'Đóng', exact: true }).last().click();
+  await expect(line(ql, 'Huỷ hàng hỏng')).toContainText('Đã huỷ');
+  await line(ql, 'Huỷ hàng hỏng').click();
+  await expect(dialog(ql).getByLabel('Lý do huỷ')).toHaveValue('Lập nhầm');
+  await expect(dialog(ql).getByLabel('Lý do huỷ')).toBeDisabled();
+  await dialog(ql).getByRole('button', { name: 'Gửi lại' }).click();
   await expect(ql.getByRole('status')).toContainText('tồn đã cộng lại');
   await expect(line(ql, 'Huỷ hàng hỏng')).toContainText('Đã huỷ');
   expect(await ton('0XDC1')).toBe(100);
@@ -120,24 +160,24 @@ test('danh sách: đủ cột, lọc từng cột ở máy chủ, chia trang 50,
   await vao(page);
   await expect(page.locator('.st-table thead tr').first().locator('th')).toHaveText(['Mã phiếu', 'Lý do xuất', 'Trạng thái', 'SL dòng', 'Tổng SL', 'Ngày tạo']);
   const trang = page.getByRole('navigation', { name: 'Phân trang' });
-  await expect(trang).toContainText('53 phiếu · Trang 1 / 2');
+  await expect(trang).toContainText('54 phiếu · Trang 1 / 2');
   await expect(line(page)).toHaveCount(50);
   await trang.getByRole('button', { name: 'Trang sau' }).click();
-  await expect(line(page)).toHaveCount(3);
+  await expect(line(page)).toHaveCount(4);
   await expect(trang.getByRole('button', { name: 'Trang sau' })).toBeDisabled();
   const day = await file(page, 'Xuất Excel');
   expect(day.name).toMatch(/^danh-sach-xuat-dieu-chinh-\d{12}\.xls$/);
-  expect(day.rows).toHaveLength(54);
+  expect(day.rows).toHaveLength(55);
 
   const loc = async (cot: string, chu: string, n: number) => { await page.getByLabel(`Lọc ${cot}`).fill(chu); await expect(trang).toContainText(`${n} phiếu · Trang 1 /`); };
   await loc('Mã phiếu', c.issue_no!.toLowerCase(), 1); // đang ở trang 2: đổi bộ lọc phải về trang 1
   await expect(line(page)).toContainText(c.issue_no!);
-  await loc('Mã phiếu', '', 53);
-  await loc('Lý do xuất', 'huy hang', 1); await loc('Lý do xuất', '', 53);
-  await loc('Trạng thái', 'da huy', 1); await loc('Trạng thái', '', 53);
-  await loc('SL dòng', '2', 0); await expect(page.locator('.st-table tbody')).toContainText('Không có dòng khớp bộ lọc cột.'); await loc('SL dòng', '', 53);
-  await loc('Ngày tạo', VN, 53);
-  await loc('Ngày tạo', `01/01/${Number(TODAY.slice(0, 4)) - 1}`, 0); await loc('Ngày tạo', '', 53);
+  await loc('Mã phiếu', '', 54);
+  await loc('Lý do xuất', 'huy hang', 1); await loc('Lý do xuất', '', 54);
+  await loc('Trạng thái', 'da huy', 1); await loc('Trạng thái', '', 54);
+  await loc('SL dòng', '2', 0); await expect(page.locator('.st-table tbody')).toContainText('Không có dòng khớp bộ lọc cột.'); await loc('SL dòng', '', 54);
+  await loc('Ngày tạo', VN, 54);
+  await loc('Ngày tạo', `01/01/${Number(TODAY.slice(0, 4)) - 1}`, 0); await loc('Ngày tạo', '', 54);
   await loc('Tổng SL', '7', 1);
   expect((await file(page, 'Xuất Excel')).rows.slice(1).map((r) => [r[1], r[5]])).toEqual([[c.issue_no, '7']]);
 });
