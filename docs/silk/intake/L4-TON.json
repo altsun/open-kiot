@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-TON",
+  "ref": "L4-TON",
+  "target_branch": "main",
+  "base_sha": "08645ec7bcb43a4c80a9ffed224554b8e1f8a7af",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "báo cáo tồn kho theo kho, sổ kho tồn đầu nhập xuất tồn cuối và thẻ kho một mặt hàng",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:47784946c51931fbf6ea353f5be09a6e861c3d19f4b658251321a508830e02c7",
+      "at": "2026-12-27T05:28:38.403Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "báo cáo tồn kho theo kho, sổ kho tồn đầu nhập xuất tồn cuối và thẻ kho một mặt hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:28:38.403Z"
+    },
+    {
+      "op": "library.search",
+      "query": "báo cáo tồn kho theo kho, sổ kho tồn đầu nhập xuất tồn cuối và thẻ kho một mặt hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:28:38.403Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  },
+  "asset_decisions": [
+    {
+      "id": "retail.stock-report",
+      "decision": "CREATE"
+    }
+  ]
+}

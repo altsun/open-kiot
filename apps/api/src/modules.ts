@@ -41,6 +41,8 @@ import { chuyenTienFormAction, chuyenTienLapAction, chuyenTienListAction, chuyen
 import { chuyenTienXacNhanAction, danhMucAction } from './quy/chuyen-tien-ke-toan.js';
 import { chuyenKhoBoNhanAction, chuyenKhoHuyAction, chuyenKhoLapAction, chuyenKhoNhanAction, chuyenKhoSuaAction, chuyenKhoTuChoiAction, chuyenKhoXuatAction } from './chuyen-kho/actions.js';
 import { chuyenKhoListAction, chuyenKhoXemAction } from './chuyen-kho/hinh.js';
+import { baoCaoTonAction, phatSinhAction, soKhoAction, theKhoAction } from './ton-kho/bao-cao.js';
+import { chungTuAction, timMaAction } from './ton-kho/chung-tu.js';
 
 export const MODULES_DIR = process.env.KIOT_MODULES_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../modules');
 const manifest = JSON.parse(readFileSync(path.join(MODULES_DIR, 'bizcity.module.json'), 'utf8')) as ModuleManifestLike & { version: string };
@@ -66,6 +68,7 @@ export const KiotModule = {
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho
+      baoCaoTonAction, soKhoAction, phatSinhAction, theKhoAction, chungTuAction, timMaAction, // báo cáo tồn, thẻ kho
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),

@@ -167,6 +167,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:ton-kho-xem",
+      "label": "Xem báo cáo tồn, sổ kho, thẻ kho",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:tra-hang-duyet",
       "label": "Duyệt trả hàng quá hạn",
       "risk": "high",
@@ -205,6 +211,7 @@
         "kiot:quy-ghi",
         "kiot:quy-xem",
         "kiot:ton-kho-sua",
+        "kiot:ton-kho-xem",
         "kiot:tra-hang-duyet",
         "kiot:tra-hang-lap"
       ]
@@ -223,7 +230,8 @@
         "kiot:chuyen-kho-nhan",
         "kiot:chuyen-kho-xem",
         "kiot:quy-ghi",
-        "kiot:quy-xem"
+        "kiot:quy-xem",
+        "kiot:ton-kho-xem"
       ]
     }
   ],

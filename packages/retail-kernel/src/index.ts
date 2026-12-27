@@ -31,3 +31,6 @@ export type { TransferStatus, TransferStep, QtyLine } from './chuyen-kho.js';
 // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR, huỷ đơn chờ
 export { QR_HOLD_MS, QR_METHOD, splitWaiting, refuseReceived, refuseRenew, refuseCancel } from './awaiting.js';
 export type { WaitingSplit, AwaitingRefusal } from './awaiting.js';
+// [2026-12-27 12:28 PM Johnny Chu - Chu Hoàng Anh] L4-TON — sổ kho, thẻ kho, tồn theo ĐVT bán (Lane 4)
+export { ledgerLine, moveLabel, movedSummary, viNumber, stockUnitOf, wholeDong, saleQty, runningStock } from './bao-cao-ton.js';
+export type { MoveReason, MoveSum, LedgerColumn, LedgerLine, SaleQty } from './bao-cao-ton.js';
