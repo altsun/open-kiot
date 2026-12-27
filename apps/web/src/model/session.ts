@@ -39,23 +39,29 @@ export interface SessionCallOptions {
   onExpired: () => void;
 }
 
-/** Hàm gọi cho cả app: gắn vé hiện hành; 401 ⇒ làm mới một lần rồi gọi lại. */
+/** Mỗi cửa sổ làm mới là vé của cửa sổ kia mất hiệu lực ngay, nên gọi lại một lần có thể vẫn trúng vé vừa chết. Quá số lần này thì trả lỗi, không quay vòng mãi. */
+export const MAX_RETRIES = 4;
+
+/** Hàm gọi cho cả app: gắn vé hiện hành; 401 ⇒ lấy vé mới rồi gọi lại, nhiều nhất MAX_RETRIES lần. */
 // [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — chuyển tiếp khoá chống trùng + hạn chờ: gọi lại sau khi làm mới vé vẫn là ĐÚNG khoá cũ (trước đây mỗi lần gọi một khoá mới)
 // [2026-12-27 05:36 PM Johnny Chu - Chu Hoàng Anh] L1-PHIEN — vé làm mới chỉ dùng được một lần, dùng lại là lõi thu hồi cả phiên. Nhiều lần gọi cùng hết vé phải chờ chung MỘT lần làm mới.
+// [2026-12-27 10:33 PM Johnny Chu - Chu Hoàng Anh] L1-PHIEN-2 — hai cửa sổ cùng hết vé: vé vừa nhận có thể bị cửa sổ kia thay trước khi kịp gọi lại, nên gọi lại có giới hạn thay vì đúng một lần.
 export function createSessionCall(o: SessionCallOptions): KeyedCall {
   let renewing: Promise<LoginResult | null> | null = null;
   const renew = () => (renewing ??= o.refresh().then((r) => { if (r) o.onToken(r); return r; }).finally(() => { renewing = null; }));
   return async (id, input, opts) => {
-    const used = o.getToken();
-    try {
-      return await o.makeCall(used)(id, input, opts);
-    } catch (e) {
-      if (!isExpired(id, e)) throw e;
-      const now = o.getToken();
-      if (now && now !== used) return o.makeCall(now)(id, input, opts); // lần gọi khác vừa làm mới xong
-      const r = await renew().catch(() => null);
-      if (!r) { o.onExpired(); throw e; }
-      return o.makeCall(r.accessToken)(id, input, opts);
+    let used = o.getToken();
+    for (let retries = 0; ; retries++) {
+      try {
+        return await o.makeCall(used)(id, input, opts);
+      } catch (e) {
+        if (!isExpired(id, e) || retries === MAX_RETRIES) throw e;
+        const now = o.getToken();
+        if (now && now !== used) { used = now; continue; } // lần gọi khác vừa làm mới xong
+        const r = await renew().catch(() => null);
+        if (!r) { o.onExpired(); throw e; }
+        used = r.accessToken;
+      }
     }
   };
 }
