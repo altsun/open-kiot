@@ -55,6 +55,7 @@ import { dinhMucDuyetAction, dinhMucGanMaAction, dinhMucHuyAction, dinhMucLapAct
 import { chuyenKhoGhiChuAction, chuyenKhoNhatKyAction } from './chuyen-kho/ghi-chu.js';
 import { quyXuatAction } from './quy/xuat-excel.js';
 import { chuyenKhoBienBanAction, chuyenKhoTraAction } from './chuyen-kho/tra-thieu.js';
+import { keLayAction, keLuuAction, keNguonAction, keXemAction } from './ton-kho/ke-kiem.js';
 import { xuatDcHuyAction, xuatDcLapAction } from './xuat-dieu-chinh/actions.js';
 import { xuatDcBoiCanhAction, xuatDcHangAction, xuatDcListAction, xuatDcXemAction } from './xuat-dieu-chinh/doc.js';
 import { deNghiDanhMucAction, deNghiHangAction, deNghiListAction, deNghiXemAction } from './de-nghi-chuyen/doc.js';
@@ -93,6 +94,7 @@ export const KiotModule = {
       chuyenKhoGhiChuAction, chuyenKhoNhatKyAction, quyXuatAction, // ghi chú, nhật ký chuyển kho, xuất sổ quỹ
       deNghiDanhMucAction, deNghiHangAction, deNghiListAction, deNghiXemAction, deNghiLapAction, deNghiSuaAction, deNghiHuyAction, deNghiDuyetAction, deNghiTuChoiAction, // đề nghị điều chuyển
       xuatDcBoiCanhAction, xuatDcHangAction, xuatDcListAction, xuatDcXemAction, xuatDcLapAction, xuatDcHuyAction, // phiếu xuất điều chỉnh
+      keXemAction, keLuuAction, keNguonAction, keLayAction, // cấu hình kệ kiểm kho
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),
