@@ -7,7 +7,7 @@ keywords: [đơn online, bot bán hàng, khách bom hàng, chia đơn, yêu cầ
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 31db90ac4f98acc32dc1a3a903e660ac35743328
+commit: a5f08425cadb650f7fec3b237e1042ece503b835
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -39,6 +39,13 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 | R07 | Khách báo đã chuyển khoản chỉ để đối chiếu, không ghi là đã thu; tệp nhận theo nội dung, chỉ đọc được qua đúng đơn của nó | `apps/api/src/don-online/ghi.ts#paymentOnline` · `apps/api/src/don-online/tep.ts#readFile` |
 | R08 | Khiếu nại chỉ nhận khi hàng đã đi; đóng phải ghi kết quả | `apps/api/src/don-online/tep.ts#complain` · `apps/api/src/don-online/tep.ts#handleComplaint` |
 
+## Khác biệt đã biết
+
+<!-- [2026-12-27 11:40 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE -->
+- Bot chỉ là phần giả lập trong test; chưa nối bot thật nào.
+- Kế toán để đơn online nằm ở Hoàn tất khi hoá đơn chờ tiền bị huỷ; Kiot mở lại.
+- Kế toán tải ảnh theo đường dẫn bot gửi; Kiot bắt bot gửi nội dung tệp để máy chủ không phải mở đường dẫn lạ.
+
 ## Ghi công
 
 - gh:Thuy2k, gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
@@ -46,6 +53,22 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 ## Lịch sử
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/don-online.test.ts` | thu tiền thì đơn online hoàn tất, đúng một hoá đơn dù hai máy cùng thu; sai cửa hàng thì từ chối |
+| R01 | negative | `packages/retail-kernel/test/online.test.ts` | bước đi tới: đơn mới được đi tắt, không lùi, đơn đã đóng đứng yên |
+| R02 | positive | `apps/api/test/don-online.test.ts` | khách bom đếm theo số điện thoại ở mọi cửa hàng, không đếm chính đơn đó; khách huỷ thì không đếm |
+| R02 | negative | `packages/retail-kernel/test/online.test.ts` | loại huỷ: chưa xác nhận thì chưa có bom, đang giao thì không còn là khách huỷ |
+| R03 | positive | `apps/api/test/don-online.test.ts` | đang giao: sửa, huỷ thành yêu cầu; cửa hàng nhận sửa thì đơn đổi, nhận huỷ thì là khách bom; gửi lại cùng sự kiện không làm lại |
+| R04 | positive | `apps/api/test/don-online.test.ts` | gửi lại cùng mã đơn: một đơn, chỉ thêm tin nhắn mới; tám lần cùng lúc cũng một đơn |
+| R04 | negative | `apps/api/test/don-online.test.ts` | chưa giao thì bot sửa, huỷ được ngay; báo chuyển khoản có ảnh; mã sự kiện của đơn khác thì từ chối |
+| R05 | positive | `apps/api/test/don-online.test.ts` | chờ chia: cửa hàng chưa thấy, chưa làm gì được; quản lý chia, chuyển; bật tự chia thì vào thẳng |
+| R06 | positive | `apps/api/test/don-online.test.ts` | huỷ hoá đơn còn chờ chuyển khoản: đơn online về đúng bước trước, thu lại được |
+| R07 | negative | `apps/api/test/don-online.test.ts` | chưa giao thì bot sửa, huỷ được ngay; báo chuyển khoản có ảnh; mã sự kiện của đơn khác thì từ chối |
+| R08 | negative | `apps/api/test/don-online.test.ts` | khiếu nại chỉ nhận khi hàng đã đi; đóng phải ghi kết quả; bot hỏi "có gì mới" chỉ thấy việc của cửa hàng |
 
 ## Nguồn
 
