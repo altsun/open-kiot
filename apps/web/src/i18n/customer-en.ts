@@ -11,4 +11,5 @@ export const customerEn = {
   cb_add: '+ Add customer', cb_add_hint: 'Add a new customer now, without an order', cb_today: 'Customers today', cb_shop: 'Customer history', cb_shop_of: 'Purchase history of the chosen customer', cb_shop_all: 'Open the customer list',
   cb_owes: 'Owes {amount} · Collect', cb_owes_hint: 'This customer owes money: open their history and collect per order', cb_tax: 'Tax code', cb_edit: 'Edit', cb_edit_name: 'Edit name', cb_edit_address: 'Edit address', cb_edit_tax: 'Edit tax code', cb_edit_email: 'Edit email', cb_edit_hint: 'Edit customer details (the phone stays)',
   cb_edit_off: 'The store has not enabled editing customers at the counter', cb_edit_new: 'New customer: saved with this order, editable afterwards', cb_added: 'Added customer {name} ({phone})', cb_existed: 'Existing customer: {name} ({phone})', cb_edited: 'Saved customer {name} ({phone})',
+  cf_birthday: 'Birthday', cf_need: 'needed for the promotion',
 };

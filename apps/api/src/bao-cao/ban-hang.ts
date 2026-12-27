@@ -11,6 +11,7 @@ import { assertSide } from '../chuyen-kho/nap.js';
 import { fundBranch, today } from '../quy/nap.js';
 import { dongBan, loCuaDong, nhomHang, phieu, theoMa, theoNgay, type Loc } from './nap.js';
 import { khoanThu } from './thu-tien.js';
+import { taiKhoanThu } from './tai-khoan-thu.js';
 
 export const REPORT_PAGE = 500;
 const doc = { permission: 'kiot:ban-hang-xem' as const, effect: 'read' as const, idempotency: 'natural' as const };
@@ -61,11 +62,11 @@ export const baoCaoPhieuAction = defineAction({
 });
 export const baoCaoThuAction = defineAction({
   id: 'kiot.report.collections', title: 'Báo cáo thu tiền bán hàng, một dòng một lần thu', ...doc, expose: get('thu-tien'), input: z.object({ ...ky, method: z.string().regex(/^[A-Z0-9_]{0,20}$/).default(''), ...trang }),
-  output: z.object({ ...trangRa, sum: s, by_method: z.array(z.object({ method: s, amount: s })), items: z.array(z.object({ key: s, kind: z.enum(['sale', 'debt']), receipt_no: s, received_at: s, sale_id: s, sale_no: s, sale_at: n, amount: s, method: s, partner_code: s, partner_name: s, sale_branch: s, note: s, created_by_name: s })) }),
+  output: z.object({ ...trangRa, sum: s, by_method: z.array(z.object({ method: s, amount: s })), items: z.array(z.object({ key: s, kind: z.enum(['sale', 'debt']), receipt_no: s, received_at: s, sale_id: s, sale_no: s, sale_at: n, amount: s, method: s, bank: s, partner_code: s, partner_name: s, sale_branch: s, note: s, created_by_name: s })) }),
   async handler(ctx, i) {
-    const { tx, l, ra } = await mo(ctx, i), { theo, rows } = await khoanThu(tx, l, { method: i.method, page: i.page, size: i.page_size }), xem = theo.filter((x) => !i.method || x.method === i.method);
+    const { tx, l, ra } = await mo(ctx, i), { theo, rows } = await khoanThu(tx, l, { method: i.method, page: i.page, size: i.page_size }), xem = theo.filter((x) => !i.method || x.method === i.method), nganHang = await taiKhoanThu(tx, l.t, l.cn);
     return { ...ra, total: xem.reduce((a, x) => a + x.n, 0), page: i.page, page_size: i.page_size, sum: cong(xem.map((x) => money(x.amount))), by_method: theo.map((x) => ({ method: x.method, amount: money(x.amount) })),
-      items: rows.map((r) => ({ ...r, amount: money(r.amount), received_at: r.received_at.toISOString(), sale_at: r.sale_at?.toISOString() ?? null })) };
+      items: rows.map((r) => ({ ...r, amount: money(r.amount), bank: nganHang.get(r.method) ?? '', received_at: r.received_at.toISOString(), sale_at: r.sale_at?.toISOString() ?? null })) };
   },
 });
 const NHOM = z.string().max(4000).default('').describe('Mã nhóm hàng cách nhau dấu phẩy; chọn nhóm cha lấy cả nhóm con'), nhomRa = z.array(z.object({ code: s, name: s, parent: n }));

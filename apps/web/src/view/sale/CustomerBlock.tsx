@@ -8,7 +8,7 @@ import type { Sale } from '../../controller/sale/useSale';
 import { isLocked } from '../../model/sale/cart';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, type Fmt } from '../../model/sale/money';
-import { CUSTOMERS_HASH, customersHash, ORDERS_HASH } from '../../model/route';
+import { CUSTOMERS_HASH, customersHash, LOOKUP_HASH, ORDERS_HASH } from '../../model/route';
 import { PointsLine } from './PointsPanel';
 import { CustomerSheet } from '../customers/CustomerSheet';
 
@@ -22,6 +22,7 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
       {edit && c ? <Btn size="sm" disabled={!canEdit} aria-label={t(edit)} title={t(canEdit ? 'cb_edit_hint' : care.isNew ? 'cb_edit_new' : 'cb_edit_off')} onClick={() => void care.openEdit()}>{t('cb_edit')}</Btn> : null}</div>
   );
   const history = () => { location.hash = c ? customersHash(c.phone, care.code ?? '') : CUSTOMERS_HASH; };
+  const lookup = () => { location.hash = LOOKUP_HASH; };
   return (
     <div className="ks-customer">
       <div className="ks-search">
@@ -37,6 +38,7 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
             }} />
         </label>
         {(c || box.q) && !locked ? <button type="button" className="ks-x ks-customer-x" aria-label={t(c ? 'customer_drop' : 'customer_wipe')} title={t(c ? 'customer_drop' : 'customer_wipe')} onClick={c ? box.clear : box.reset}>×</button> : null}
+        <button type="button" className="ks-x ks-customer-globe" aria-label={t('cb_globe')} title={t('cb_globe')} onClick={lookup}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg></button>
         {!c && !locked ? <button type="button" className="ks-link ks-customer-add" title={t('cb_add_hint')} onClick={() => care.openAdd(box.q)}>{t('cb_add')}</button> : null}
         {box.error ? <p className="ks-warn" role="alert">{cashierError(box.error, [], t, f).title}</p> : null}
         {c && box.existed ? <p className="ks-warn" role="status">{t('customer_existed', { phone: box.existed.phone, name: box.existed.name, code: box.existed.code })}</p> : null}
@@ -59,6 +61,7 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
         <div className="ks-customer-links">
           <Btn size="sm" onClick={() => { location.hash = ORDERS_HASH; }}>{t('cb_today')}</Btn>
           <Btn size="sm" title={t(c ? 'cb_shop_of' : 'cb_shop_all')} onClick={history}>{t('cb_shop')}</Btn>
+          <Btn size="sm" title={t('cb_all_hint')} onClick={lookup}>{t('cb_all')}</Btn>
           {care.owed ? <Btn size="sm" tone="danger" title={t('cb_owes_hint')} onClick={history}>{t('cb_owes', { amount: showMoney(care.owed, f) })}</Btn> : null}
         </div>
         <PointsLine s={s} t={t} f={f} />

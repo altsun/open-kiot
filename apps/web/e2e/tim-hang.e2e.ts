@@ -49,3 +49,23 @@ test('tìm bỏ dấu, theo từng từ, đúng thứ tự; mã vạch nào củ
   expect(await query('SELECT l.name, l.unit, l.gross::int AS gross, l.send_tax AS thue FROM kiot_sale_line l JOIN kiot_sale s ON s.id = l.sale_id WHERE s.sale_no = $1 ORDER BY l.id', [sale.sale_no])).toEqual([
     { name: 'Cháo yến mạch gà', unit: 'Hộp', gross: 60000, thue: true }, { name: 'Yến mạch cán', unit: 'Hộp', gross: 30000, thue: false }, { name: 'Quà nội bộ yến', unit: 'Thùng', gross: 0, thue: false }]);
 });
+
+// L4-DVT
+test('ĐVT bán chính được chọn sẵn khi quét; đổi sang ĐVT khác thì giá theo ĐVT đó; chưa đánh dấu thì chọn ĐVT nhỏ nhất có giá', async ({ page, request }) => {
+  const post = await client(request);
+  for (const [code, name, chinh] of [['DVT1', 'Sữa hộp bán theo lốc', true], ['DVT2', 'Sữa hộp bán lẻ', false]] as const) {
+    const d = await post('/api/v1/catalog/item', { code, name, uom: 'Hộp' }), id = String(d.item_id ?? d.id);
+    await post('/api/v1/kiot/hang-ban', { item_id: id, tax_code: 'R08' });
+    await post(`/api/v1/catalog/item/${id}/units`, { item_id: id, unit: 'Lốc', ratio: 4, isDefault: chinh });
+    await post('/api/v1/kiot/gia', { item_id: id, unit: 'Hộp', kho: '', gia: '10000' }); await post('/api/v1/kiot/gia', { item_id: id, unit: 'Lốc', kho: '', gia: '38000' });
+    await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KE2E', lines: [{ item_id: id, counted: '100' }] });
+  }
+  await open(page, 'TIMHANG');
+  await scan(page, 'DVT1', 'DVT2');
+  const loc = row(page, 'Sữa hộp bán theo lốc').getByLabel(/^Đơn vị tính/);
+  await expect(loc).toHaveValue('Lốc');
+  await expect(row(page, 'Sữa hộp bán lẻ').getByLabel(/^Đơn vị tính/)).toHaveValue('Hộp');
+  await expect(page.getByTestId('total')).toContainText('48.000');
+  await loc.selectOption('Hộp');
+  await expect(page.getByTestId('total')).toContainText('20.000');
+});

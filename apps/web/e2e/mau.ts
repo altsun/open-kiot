@@ -5,7 +5,7 @@ import { expect, type APIRequestContext, type Locator, type Page, type Request }
 import { query } from './csdl';
 
 export const MAT_KHAU = 'Mat-khau-e2e-123!';
-export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN', 'KMGIAM', 'KMQUA', 'KMMA', 'KMDOI', 'KMENTER', 'TRAHANG', 'TRAMAT', 'TRACHAM', 'TRADS', 'TRAKH', 'TRAQUA', 'DOICAO', 'DOITHAP', 'DOINO', 'QUYA', 'QUYB', 'CTA', 'CKA', 'CKB', 'KHOA', 'KHOB', 'KETOAN', 'GHICHU', 'NGUON', 'DONGHO', 'TONGHOP', 'CAPGIA', 'NHACTT', 'DONGHD', 'MATGIA', 'GUILAI', 'KHACHDUA', 'CHIALAI', 'QRNGOAI', 'TOANCANH', 'BILLZ', 'QUATHUE', 'BILLBO', 'THUNO', 'SUAHT', 'KIEMTON', 'KIEMGIA', 'KIEMHET', 'KIEMMANG', 'KIEMTHEM', 'XDCA', 'THUE', 'KEA', 'KEB', 'MATQUY', 'MATNHAN', 'MATTRA', 'MATDOI', 'HANA', 'INBILL', 'CTZ', 'CTKM', 'KQTHEM', 'KQSUA', 'KQNO', 'DDQUA', 'DDVOU', 'DNA', 'NKA', 'NKB', 'DMA', 'CHQR', 'BCA', 'CTC', 'CTD', 'TIMHANG', 'GDTIEN', 'GDXEM', 'TRAQA', 'TRAQB'] as const;
+export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN', 'KMGIAM', 'KMQUA', 'KMMA', 'KMDOI', 'KMENTER', 'TRAHANG', 'TRAMAT', 'TRACHAM', 'TRADS', 'TRAKH', 'TRAQUA', 'DOICAO', 'DOITHAP', 'DOINO', 'QUYA', 'QUYB', 'CTA', 'CKA', 'CKB', 'KHOA', 'KHOB', 'KETOAN', 'GHICHU', 'NGUON', 'DONGHO', 'TONGHOP', 'CAPGIA', 'NHACTT', 'DONGHD', 'MATGIA', 'GUILAI', 'KHACHDUA', 'CHIALAI', 'QRNGOAI', 'TOANCANH', 'BILLZ', 'QUATHUE', 'BILLBO', 'THUNO', 'SUAHT', 'KIEMTON', 'KIEMGIA', 'KIEMHET', 'KIEMMANG', 'KIEMTHEM', 'XDCA', 'MATQUY', 'MATNHAN', 'MATTRA', 'MATDOI', 'CTZ', 'CTKM', 'KQTHEM', 'KQSUA', 'KQNO', 'DDQUA', 'DDVOU', 'VATTU', 'VATMO', 'VCHANG', 'VCMA', 'THUE', 'KEA', 'KEB', 'KHUNG', 'KHUNGCA', 'TRACUU', 'TRACUUB', 'HANA', 'INBILL', 'VATLOI', 'VATNHAN', 'KMKENH', 'KMKHACH', 'KMKHOA', 'DNA', 'NKA', 'NKB', 'DMA', 'CHQR', 'BCA', 'CTC', 'CTD', 'TIMHANG', 'GDTIEN', 'GDXEM', 'TRAQA', 'TRAQB'] as const;
 /** Tệp giao dịch của ngân hàng giả lập (may-chu.ts đọc, ca giao-dich ghi). */
 export const NGAN_HANG_GIA = 'output/e2e-ngan-hang.json';
 export const KHACH = { code: 'KH-HOA', name: 'Chị Hoa', phone: '0900000111' } as const;
@@ -35,6 +35,7 @@ export const HANG_RIENG = {
   KIEMHET: { sku: 'THUNHUN', name: 'Thú nhún', unit: 'Con', barcode: '8930000000185', tax: 'R08', price: '60000', stock: '3' },
   MATGIA_THUE: { sku: 'GHEAN', name: 'Ghế ăn dặm', unit: 'Cái', barcode: '8930000000192', tax: 'R08', price: '60000', stock: '3' },
   MATGIA_GIA: { sku: 'CHAOTUOI', name: 'Cháo tươi', unit: 'Hộp', barcode: '8930000000208', tax: 'R08', price: '8000', stock: '10', loc: { unit: 'Lốc', ratio: 4, price: '30000' } },
+  VCMA: { sku: 'KHANSUA', name: 'Khăn sữa', unit: 'Gói', barcode: '8930000000222', tax: 'R08', price: '30000', stock: '500' },
   BILLZ: { sku: 'TATLEN', name: 'Tất len', unit: 'Đôi', barcode: '8930000000215', tax: 'R08', price: '40000', stock: '500' },
   // ca có chương trình khuyến mại: chương trình còn sót lại chỉ chạm mặt hàng của chính ca đó
   KMGIAM: { sku: 'DAMXOE', name: 'Đầm xoè', unit: 'Cái', barcode: '8931000000016', tax: 'R08', price: '100000', stock: '500' },
@@ -50,6 +51,9 @@ export const HANG_RIENG = {
   TRAQUA_2: { sku: 'QUATNAN', name: 'Quạt nan', unit: 'Cái', barcode: '8931000000115', tax: 'R08', price: '40000', stock: '500' },
   CTKM_1: { sku: 'BONTAM', name: 'Bồn tắm', unit: 'Cái', barcode: '8931000000122', tax: 'R08', price: '100000', stock: '500' },
   CTKM_2: { sku: 'VITNHUA', name: 'Vịt nhựa', unit: 'Cái', barcode: '8931000000139', tax: 'R08', price: '40000', stock: '500' },
+  KMKENH: { sku: 'BANGDO', name: 'Bảng đồ chơi', unit: 'Cái', barcode: '8931000000146', tax: 'R08', price: '100000', stock: '500' },
+  KMKHACH: { sku: 'NONVANH', name: 'Nón vành', unit: 'Cái', barcode: '8931000000153', tax: 'R08', price: '100000', stock: '500' },
+  KMKHOA: { sku: 'MUBAOHIEM', name: 'Mũ bảo hiểm bé', unit: 'Cái', barcode: '8931000000160', tax: 'R08', price: '100000', stock: '500' },
   THUECT: { sku: 'CHUONGGO', name: 'Chuông gỗ', unit: 'Cái', barcode: '8932000000022', tax: 'R08', price: '40000', stock: '500' },
   DUOI24: { sku: 'SUASO1', name: 'Sữa số 1', unit: 'Lon', barcode: '8932000000015', tax: 'R08', price: '400000', stock: '500' },
 } as const;
