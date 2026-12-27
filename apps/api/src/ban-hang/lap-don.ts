@@ -18,6 +18,7 @@ import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type Pr
 import { earnForSale } from '../diem/so-diem.js';
 import { sourceOfSale } from './nguon-ban.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
+import { nextSaleNo } from '../ma-phieu/cap-so.js';
 
 type In = z.infer<typeof quoteIn>;
 type Ctx = ActionContext;
@@ -90,7 +91,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   const businessDate = today();
   const key = ex?.key ?? newSaleKey();
   const docRef = saleDocRef(key);
-  const saleNo = await ctx.documents.nextNumber('HD', { date: businessDate });
+  const saleNo = await nextSaleNo(ctx, quay, businessDate); // P5-MP — kiểu mã theo chi nhánh
   await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id, actorName: ctx.actor.name, note, source,
     reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])) },
     quote, pay, input.payments, ex?.returnId, qr);

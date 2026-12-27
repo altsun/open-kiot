@@ -82,3 +82,4 @@ export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.
 // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z, quà mã không gửi thuế
 export { assertBillZ, billZCode, giftTaxMessage, giftTaxOffenders, splitBillZ } from './bill-z.js';
 export type { BillZLine, GiftTaxItem } from './bill-z.js';
+export { CODE_START, CodeRangeError, returnCode, returnSeqOf, saleCode, saleSeqMax, saleSeqOf, SHOP_CODE_FALLBACK, shopCode, type CodeStyle } from './ma-phieu.js'; // P5-MP

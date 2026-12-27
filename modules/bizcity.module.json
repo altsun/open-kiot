@@ -65,6 +65,8 @@
     "kiot.ca.close",
     "kiot.ca.rule.get",
     "kiot.ca.rule.set",
+    "kiot.doc-code.list",
+    "kiot.doc-code.set",
     "kiot.return.prepare",
     "kiot.return.create",
     "kiot.return.list",
