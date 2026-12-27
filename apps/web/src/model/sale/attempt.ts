@@ -1,0 +1,65 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:10 AM Johnny Chu - Chu Hoàng Anh] P3-2 — MODEL thuần: ý định trả tiền (CheckoutAttempt). MỘT Idempotency-Key + MỘT nội dung cho một ý định; gửi lại (hết giờ, tải lại trang) dùng nguyên cả hai.
+//   Ý định chỉ kết thúc khi có biên nhận, hoặc khi máy chủ trả lời dứt khoát là KHÔNG tạo đơn. Còn lại là "chưa rõ" ⇒ giữ khoá, khoá giỏ.
+//   Lõi (@bizcity/platform core/actions runAction) tra khoá SAU bước vé + quyền + khuôn đầu vào: 401 / thiếu quyền / sai khuôn ở lần gửi lại KHÔNG chứng minh
+//   lần gửi trước chưa tạo đơn. Lõi giữ khoá 7 ngày; quá hạn thì cùng khoá sẽ tạo đơn MỚI ⇒ không gửi lại nữa, phải tra đơn.
+import type { CartTab } from './cart';
+
+export interface PaymentPart { method: string; amount: string; tendered?: string }
+export interface ConfirmBody {
+  quay: string;
+  lines: { line_key: string; item_id: string; unit: string; qty: string }[];
+  payments: PaymentPart[];
+  expected_total: string;
+}
+export interface Attempt { key: string; body: ConfirmBody; startedAt: number; /** Số lần đã rời máy (ghi xuống trước khi gửi). */ sends: number }
+
+/** Ngắn hơn hạn giữ khoá 7 ngày của lõi một ngày. */
+export const KEY_SAFE_MS = 6 * 24 * 3600_000;
+/** Tự gửi lại cùng khoá khi lỗi mạng: open-pos@104b3075:react/src/api/orders.ts:8. */
+export const RETRY_WAITS_MS = [500, 1000, 2000] as const;
+
+export const saleLines = (t: Pick<CartTab, 'lines'>): ConfirmBody['lines'] =>
+  t.lines.map((l) => ({ line_key: l.key, item_id: l.itemId, unit: l.unit, qty: l.qty }));
+
+export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], expectedTotal: string, env: { now: number; id: () => string }): Attempt {
+  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, expected_total: expectedTotal }, startedAt: env.now, sends: 0 };
+}
+
+export const markSent = (a: Attempt): Attempt => ({ ...a, sends: a.sends + 1 });
+
+/** Mở lại máy bán mà còn ý định dở: chờ người bấm Gửi lại (như OpenPOS); quá hạn giữ khoá ⇒ cấm gửi. */
+export const isExpired = (a: Attempt, now: number): boolean => now - a.startedAt >= KEY_SAFE_MS;
+
+export interface ServerError { status?: number; code?: string; message?: string; details?: Record<string, unknown> }
+
+/** Mã nghiệp vụ: details.code; không có thì mã trong ngoặc cuối câu (Errors.forbidden của lõi chưa nhận details); cuối cùng là mã phong bì. */
+export function errorCode(e: unknown): string {
+  const x = (e ?? {}) as ServerError;
+  const d = x.details?.code;
+  if (typeof d === 'string') return d;
+  return /\(([A-Z][A-Z0-9_]{3,})\)\s*$/.exec(x.message ?? '')?.[1] ?? x.code ?? 'NETWORK_ERROR';
+}
+
+/** Lỗi do chính handler bán trả (đã qua lớp chống trùng) ⇒ chắc chắn khoá này chưa có đơn. */
+function fromHandler(e: ServerError): boolean {
+  if (e.code === 'CONFLICT' || e.code === 'NOT_FOUND') return true;
+  if (e.code === 'VALIDATION_ERROR') return typeof e.details?.code === 'string';
+  if (e.code === 'FORBIDDEN') return e.details?.permission === undefined;
+  return false;
+}
+
+/**
+ * rejected: chắc chắn không có đơn ⇒ mở giỏ, lần bấm sau là ý định mới.
+ * uncertain: không biết ⇒ giữ ý định, gửi lại cùng khoá.
+ */
+export function classify(err: unknown, sends: number): 'rejected' | 'uncertain' {
+  const e = (err ?? {}) as ServerError;
+  const s = e.status ?? 0;
+  if (s < 400 || s >= 500 || s === 408 || s === 425 || s === 429) return 'uncertain';
+  if (!e.code || e.code === 'NETWORK_ERROR') return 'uncertain';
+  if (e.code === 'IDEMPOTENCY_CONFLICT') return 'uncertain';
+  if (sends <= 1) return 'rejected';
+  return fromHandler(e) ? 'rejected' : 'uncertain';
+}

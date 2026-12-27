@@ -1,0 +1,74 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:13 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW chia tiền. ADAPT open-pos@104b3075:react/src/features/checkout/SplitDialog.tsx: bày sẵn mọi hình thức, phần chênh dồn về dòng cân bằng; thêm tiền khách đưa cho phần tiền mặt.
+import { useEffect, useState } from 'react';
+import type { ShellT } from '@bizcity/web-shell/i18n-core';
+import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
+import type { Sale } from '../../controller/sale/useSale';
+import { abs, minus, readMoney, showMoney, sign, type Fmt } from '../../model/sale/money';
+import { initialSplit, remaining, setAmount, splitIssue, splitParts, toggleRow, type PayMethod, type SplitRow } from '../../model/sale/split';
+
+export function SplitSheet({ s, balance, t, f }: { s: Sale; balance: PayMethod; t: ShellT; f: Fmt }) {
+  const total = s.quote.status === 'ok' ? s.quote.quote.totals.total : null;
+  return (
+    total === null
+      ? <Sheet open title={t('split_title')} onClose={s.closePay}><p role="status">{t('quoting')}</p></Sheet>
+      : <SplitForm key={total} total={total} s={s} balance={balance} t={t} f={f} />
+  );
+}
+
+function SplitForm({ total, s, balance, t, f }: { total: string; s: Sale; balance: PayMethod; t: ShellT; f: Fmt }) {
+  const [rows, setRows] = useState<SplitRow[]>(() => initialSplit(total, balance));
+  const [cashText, setCashText] = useState('');
+  const cash = rows.find((r) => r.method === 'TM' && r.active);
+  const given = cash && cashText.trim() ? readMoney(cashText, f) : null;
+  const badCash = Boolean(cash && cashText.trim() && given === null);
+  const issue = splitIssue(rows, total, given);
+  const left = remaining(rows, total);
+  const method = (m: PayMethod) => t(`method.${m}`);
+  const why = badCash ? t('bad_amount') : !issue ? null
+    : issue.code === 'none' ? t('issue_none') : issue.code === 'zero' ? t('issue_zero', { method: method(issue.method) })
+    : issue.code === 'tendered' ? t('issue_tendered') : t(issue.code === 'short' ? 'short_by' : 'over', { amount: showMoney(issue.amount, f) });
+  const submit = () => {
+    if (issue || badCash || sign(total) <= 0) return;
+    s.closePay();
+    s.checkout.pay(splitParts(rows, given), total);
+  };
+  return (
+    <Sheet open title={t('split_title')} onClose={s.closePay} error={why}
+      footer={<><Btn onClick={s.closePay}>{t('cancel')}</Btn><Btn type="submit" form="ks-split" tone="primary" disabled={why !== null}>{t('confirm')}</Btn></>}>
+      <form id="ks-split" className="ks-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
+        <small>{t('split_hint')}</small>
+        <p className="ks-due"><span>{t('due')}</span><b>{showMoney(total, f)}</b></p>
+        <ul className="ks-split">
+          {rows.map((r, i) => (
+            <li key={r.method} data-on={r.active || undefined}>
+              <label><input type="checkbox" checked={r.active} onChange={() => setRows((x) => toggleRow(x, i, total, balance))} /> {method(r.method)}</label>
+              <AmountInput label={t('amount_of', { method: method(r.method) })} row={r} f={f} onValue={(v) => setRows((x) => setAmount(x, i, v, total, balance))} />
+            </li>
+          ))}
+        </ul>
+        {cash ? (
+          <label>{t('tendered')}
+            <input inputMode="numeric" autoComplete="off" value={cashText} placeholder={showMoney(cash.amount, f)} onChange={(e) => setCashText(e.target.value)} />
+          </label>
+        ) : null}
+        {cash && given !== null && sign(minus(given, cash.amount)) >= 0 ? <p className="ks-change"><span>{t('change')}</span><b data-testid="change">{showMoney(minus(given, cash.amount), f)}</b></p> : null}
+        <p className="ks-due"><span>{t('entered')}</span><b data-testid="entered">{showMoney(minus(total, left), f)}</b></p>
+        <p className="ks-left-over" data-ok={sign(left) === 0 || undefined}>{sign(left) === 0 ? t('matched') : t(sign(left) > 0 ? 'short_by' : 'over', { amount: showMoney(abs(left), f) })}</p>
+        {rows.some((r) => r.active && r.method !== 'TM') ? <small>{t('received_note')}</small> : null}
+      </form>
+    </Sheet>
+  );
+}
+
+function AmountInput({ row, label, f, onValue }: { row: SplitRow; label: string; f: Fmt; onValue: (v: string) => void }) {
+  const shown = row.active ? showMoney(row.amount, f) : '';
+  const [text, setText] = useState(shown);
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { if (!editing) setText(shown); }, [shown, editing]);
+  return (
+    <input inputMode="numeric" autoComplete="off" aria-label={label} placeholder="0" value={text} onFocus={(e) => { setEditing(true); e.target.select(); }} onBlur={() => setEditing(false)}
+      onChange={(e) => { setText(e.target.value); onValue(readMoney(e.target.value, f) ?? '0'); }} />
+  );
+}

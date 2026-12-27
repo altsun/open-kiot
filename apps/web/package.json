@@ -10,6 +10,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@open-kiot/retail-kernel": "workspace:*",
     "@bizcity/web-shell": "https://github.com/hoanganh8389/open-silk/releases/download/v0.9.15/bizcity-web-shell-0.9.15.tgz",
     "react": "18.3.1",
     "react-dom": "18.3.1"

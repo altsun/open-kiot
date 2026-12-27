@@ -1,0 +1,132 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:10 AM Johnny Chu - Chu Hoàng Anh] P3-2 — MODEL thuần: giỏ nhiều tab. Không React, không fetch, không tính tiền (tiền do kiot.sale.quote trả).
+//   Theo open-pos@104b3075:react/src/features/cart/cartLogic.ts (tab, hạn 8 giờ, tối đa 10 tab); viết lại vì giỏ Kiot không giữ giá, thuế, khuyến mại.
+//   Tab đang có ý định trả tiền (`attempt`) bị khoá: sửa giỏ lúc chưa rõ kết quả là mất đường gửi lại đúng nội dung.
+import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
+import type { Attempt } from './attempt';
+import type { PayChoice } from './split';
+
+export const MAX_TABS = 10;
+export const TAB_TTL_MS = 8 * 3600_000;
+
+export interface SaleUnit { unit: string; ratio: string; price_gross: string | null }
+/** Một mặt hàng tìm được (hợp đồng v0 `kiot.sale.search-items`). */
+export interface FoundItem {
+  item_id: string; sku: string; barcodes: string[]; name: string; tax_code: string | null; qty_available: string; units: SaleUnit[]; exact?: boolean;
+}
+export interface CartLine { key: string; itemId: string; sku: string; name: string; unit: string; units: SaleUnit[]; qty: string; available: string }
+/** `payMethod`: ô "Hình thức TT" của hoá đơn; không có = chưa chọn (hoá đơn mới luôn trống, không mặc định Tiền mặt — cartLogic.ts:104). */
+export interface CartTab { id: string; no: number; lines: CartLine[]; touchedAt: number; payMethod?: PayChoice; attempt?: Attempt }
+export interface CartState { v: 1; tabs: CartTab[]; activeId: string }
+
+export interface Env { now: number; id: () => string }
+
+const blank = (no: number, env: Env): CartTab => ({ id: env.id(), no, lines: [], touchedAt: env.now });
+
+export function emptyCart(env: Env): CartState {
+  const t = blank(1, env);
+  return { v: 1, tabs: [t], activeId: t.id };
+}
+
+export const activeTab = (s: CartState): CartTab => s.tabs.find((t) => t.id === s.activeId) ?? s.tabs[0]!;
+export const isLocked = (t: CartTab): boolean => t.attempt !== undefined;
+
+/** Hoá đơn mới lấy số nhỏ nhất còn trống: đóng "Hóa đơn 2" rồi mở mới thì lại là 2 (cartLogic.ts newTab). */
+export function addTab(s: CartState, env: Env): CartState {
+  if (s.tabs.length >= MAX_TABS) return s;
+  const used = new Set(s.tabs.map((t) => t.no));
+  let no = 1;
+  while (used.has(no)) no++;
+  const t = blank(no, env);
+  return { ...s, tabs: [...s.tabs, t].sort((a, b) => a.no - b.no), activeId: t.id };
+}
+
+export const selectTab = (s: CartState, id: string): CartState => (s.tabs.some((t) => t.id === id) ? { ...s, activeId: id } : s);
+
+/** Đóng tab; tab cuối cùng thì thay bằng tab trống. Tab đang khoá không đóng được. */
+export function closeTab(s: CartState, id: string, env: Env): CartState {
+  const i = s.tabs.findIndex((t) => t.id === id);
+  if (i < 0 || isLocked(s.tabs[i]!)) return s;
+  const rest = s.tabs.filter((t) => t.id !== id);
+  if (rest.length === 0) return emptyCart(env);
+  return { ...s, tabs: rest, activeId: s.activeId === id ? rest[Math.min(i, rest.length - 1)]!.id : s.activeId };
+}
+
+const mapTab = (s: CartState, id: string, f: (t: CartTab) => CartTab): CartState => ({ ...s, tabs: s.tabs.map((t) => (t.id === id ? f(t) : t)) });
+
+/** Sửa dòng của tab đang mở; tab khoá ⇒ giữ nguyên. */
+function editLines(s: CartState, env: Env, f: (lines: CartLine[]) => CartLine[]): CartState {
+  const t = activeTab(s);
+  return isLocked(t) ? s : mapTab(s, t.id, (x) => ({ ...x, lines: f(x.lines), touchedAt: env.now }));
+}
+
+const plus = (a: string, b: string) => fromScaled(toScaled(a, SCALE.qty) + toScaled(b, SCALE.qty), SCALE.qty);
+/** Số lượng hợp lệ: chuỗi thập phân > 0, tối đa 4 số lẻ. */
+export function validQty(q: string): boolean {
+  try { return toScaled(q, SCALE.qty) > 0n; } catch { return false; }
+}
+
+/** ĐVT chọn sẵn: ĐVT đầu có giá, không thì ĐVT gốc. */
+export const defaultUnit = (units: readonly SaleUnit[]): string => (units.find((u) => u.price_gross !== null) ?? units[0])?.unit ?? '';
+
+/** Thêm hàng: cùng mặt hàng cùng ĐVT thì cộng 1, không thì thêm dòng cuối. */
+export function addItem(s: CartState, it: FoundItem, env: Env): CartState {
+  const unit = defaultUnit(it.units);
+  return editLines(s, env, (lines) => {
+    if (lines.some((l) => l.itemId === it.item_id && l.unit === unit)) {
+      return lines.map((l) => (l.itemId === it.item_id && l.unit === unit ? { ...l, qty: plus(l.qty, '1'), available: it.qty_available } : l));
+    }
+    return [...lines, { key: env.id(), itemId: it.item_id, sku: it.sku, name: it.name, unit, units: it.units, qty: '1', available: it.qty_available }];
+  });
+}
+
+export const setQty = (s: CartState, key: string, qty: string, env: Env): CartState =>
+  (validQty(qty) ? editLines(s, env, (ls) => ls.map((l) => (l.key === key ? { ...l, qty: fromScaled(toScaled(qty, SCALE.qty), SCALE.qty) } : l))) : s);
+
+/** Bấm + / −: không xuống dưới 1; muốn bỏ dòng thì bấm × (LegacyCartTable.tsx nút "Bớt 1"). */
+export function stepQty(s: CartState, key: string, delta: '1' | '-1', env: Env): CartState {
+  const l = activeTab(s).lines.find((x) => x.key === key);
+  if (!l) return s;
+  const q = plus(l.qty, delta);
+  return delta === '-1' && (!validQty(q) || toScaled(q, SCALE.qty) < toScaled('1', SCALE.qty)) ? s : setQty(s, key, q, env);
+}
+
+/** Đổi ĐVT của dòng, giữ số lượng đã gõ (cartLogic.ts setUnit). */
+export function setUnit(s: CartState, key: string, unit: string, env: Env): CartState {
+  const cur = activeTab(s).lines.find((l) => l.key === key);
+  if (!cur || cur.unit === unit || !cur.units.some((u) => u.unit === unit)) return s;
+  return editLines(s, env, (ls) => ls.map((l) => (l.key === key ? { ...l, unit } : l)));
+}
+
+export const removeLine = (s: CartState, key: string, env: Env): CartState => editLines(s, env, (ls) => ls.filter((l) => l.key !== key));
+
+/** Chọn ô "Hình thức TT" cho hoá đơn đang mở. */
+export function choosePay(s: CartState, payMethod: PayChoice): CartState {
+  const t = activeTab(s);
+  return isLocked(t) || t.payMethod === payMethod ? s : mapTab(s, t.id, (x) => ({ ...x, payMethod }));
+}
+
+/** Gắn / bỏ ý định trả tiền của một tab. */
+export const putAttempt = (s: CartState, tabId: string, attempt: Attempt | undefined): CartState =>
+  mapTab(s, tabId, ({ attempt: _old, ...t }) => (attempt ? { ...t, attempt } : t));
+
+/** Bán xong / xoá giỏ: hoá đơn trống mới (mã mới), giữ số hiển thị. */
+export function resetTab(s: CartState, tabId: string, env: Env): CartState {
+  const old = s.tabs.find((x) => x.id === tabId);
+  if (!old) return s;
+  const t = blank(old.no, env);
+  return { ...s, tabs: s.tabs.map((x) => (x.id === tabId ? t : x)), activeId: s.activeId === tabId ? t.id : s.activeId };
+}
+
+/** Đọc giỏ đã lưu: sai khuôn ⇒ giỏ mới; tab bỏ quên quá 8 giờ ⇒ bỏ, TRỪ tab còn ý định trả tiền chưa rõ kết quả. */
+export function reviveCart(raw: unknown, env: Env): CartState {
+  const s = raw as CartState | null | undefined;
+  if (!s || s.v !== 1 || !Array.isArray(s.tabs) || !s.tabs.every((t) => t && typeof t.id === 'string' && Array.isArray(t.lines))) return emptyCart(env);
+  const tabs = s.tabs.filter((t) => t.attempt || env.now - t.touchedAt < TAB_TTL_MS);
+  if (tabs.length === 0) return emptyCart(env);
+  return { v: 1, tabs, activeId: tabs.some((t) => t.id === s.activeId) ? s.activeId : tabs[0]!.id };
+}
+
+/** Khoá lưu theo đơn vị + quầy + người dùng: hai người trên cùng máy không thấy giỏ của nhau. */
+export const cartScope = (p: { tenantId: string; userId: string; quay: string }): string => JSON.stringify([p.tenantId, p.quay, p.userId]);

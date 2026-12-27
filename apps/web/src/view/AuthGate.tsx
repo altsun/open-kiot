@@ -6,12 +6,12 @@ import { AuthStyles, ChangePasswordScreen, SignInScreen } from '@bizcity/web-she
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import { useSession } from '../controller/useSession';
-import { App } from './App';
+import { Root } from './Root';
 import { vi } from '../i18n/vi';
 
 export function AuthGate({ routes, tenantCode }: { routes: ActionRoutes; tenantCode?: string }) {
   const { stage, call, signedIn, signedOut } = useSession(routes);
-  if (stage.kind === 'app') return <App call={call} onSignedOut={signedOut} />;
+  if (stage.kind === 'app') return <Root call={call} onSignedOut={signedOut} />;
   return (
     <>
       <style>{TOKENS_CSS}{UI_KIT_CSS}</style>

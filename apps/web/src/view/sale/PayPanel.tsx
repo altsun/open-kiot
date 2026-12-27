@@ -1,0 +1,66 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:17 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW khung thanh toán: tổng của máy chủ, một nút Thanh toán, dải "chưa rõ đơn đã tạo hay chưa" + Gửi lại, lỗi cho thu ngân. ADAPT open-pos@104b3075:react/src/features/sale/parts/{SalePaymentSummary,SaleBanners}.tsx.
+import { useState, type ReactNode } from 'react';
+import type { ShellT } from '@bizcity/web-shell/i18n-core';
+import { date } from '@bizcity/web-shell/format';
+import { Btn, Confirm } from '@bizcity/web-shell/ui-kit';
+import type { Sale } from '../../controller/sale/useSale';
+import { isExpired } from '../../model/sale/attempt';
+import { addTab } from '../../model/sale/cart';
+import type { CashierError } from '../../model/sale/errors';
+import { showMoney, type Fmt } from '../../model/sale/money';
+
+interface Props { s: Sale; failure: CashierError | null; quoteError: CashierError | null; t: ShellT; f: Fmt }
+
+export function PayPanel({ s, failure, quoteError, t, f }: Props) {
+  const { quote, tab, checkout } = s;
+  const empty = quote.status === 'empty';
+  const totals = quote.status === 'ok' ? quote.quote.totals : quote.status === 'loading' ? quote.last?.totals : undefined;
+  const show = (v: string | undefined) => showMoney(empty ? '0' : v ?? null, f) || (quote.status === 'error' ? '—' : '…');
+  const why = s.payBlocked ? t(`blocked_${s.payBlocked}`) : undefined;
+  return (
+    <aside className="ks-pay" aria-label={t('pay')}>
+      {tab.attempt ? <Pending s={s} t={t} f={f} /> : null}
+      {failure && !(tab.attempt && failure.code === 'NETWORK_ERROR') ? <Problem e={failure} /> : quoteError ? <Problem e={quoteError} action={<Btn size="sm" onClick={s.requote}>{t('retry')}</Btn>} /> : null}
+      <OtherTab s={s} t={t} />
+      <dl data-stale={quote.status === 'loading' || undefined}>
+        <div><dt>{t('before_tax')}</dt><dd>{show(totals?.before_tax)}</dd></div>
+        <div><dt>{t('tax')}</dt><dd>{show(totals?.tax)}</dd></div>
+        <div className="ks-total"><dt>{t('total')}</dt><dd data-testid="total">{tab.attempt ? showMoney(tab.attempt.body.expected_total, f) : show(totals?.total)}</dd></div>
+      </dl>
+      <Btn tone="primary" className="ks-submit" disabled={s.payBlocked !== null} title={why} onClick={s.pay}>{t('pay')}</Btn>
+      <small className="ks-why" role="status">{checkout.sending[tab.id] ? '' : why ?? ''}</small>
+    </aside>
+  );
+}
+
+function Problem({ e, action }: { e: CashierError; action?: ReactNode }) {
+  return <div className="ks-problem" role="alert"><b>{e.title}</b>{e.hint ? <p>{e.hint}</p> : null}<code>{e.code}</code>{action}</div>;
+}
+
+/** Đơn đã gửi mà chưa có trả lời dứt khoát. */
+function Pending({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
+  const [asking, setAsking] = useState(false);
+  const a = s.tab.attempt!;
+  const turn = s.checkout.sending[s.tab.id];
+  if (turn) return <div className="ks-pending" role="status"><b>{turn > 1 ? t('sending_try', { n: turn }) : t('sending')}</b></div>;
+  const expired = isExpired(a, Date.now());
+  return (
+    <div className="ks-pending" data-unsure role="alert">
+      <b>{t(expired ? 'expired' : 'unsure')}</b>
+      <p>{expired ? t('expired_hint', { total: showMoney(a.body.expected_total, f), date: date(new Date(a.startedAt), f) }) : t('unsure_hint')}</p>
+      <span>
+        {expired ? <Btn tone="danger" onClick={() => setAsking(true)}>{t('drop')}</Btn> : <Btn tone="primary" onClick={() => void s.checkout.resend(s.tab.id)}>{t('resend')}</Btn>}
+        <Btn onClick={() => s.cart.apply((c, e) => addTab(c, e))}>{t('open_other')}</Btn>
+      </span>
+      <Confirm open={asking} title={t('drop')} consequence={t('drop_text')} confirmLabel={t('drop')} onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); s.checkout.drop(s.tab.id); }} />
+    </div>
+  );
+}
+
+/** Hoá đơn khác có đơn chưa rõ hoặc bị từ chối: nhắc để không quên. */
+function OtherTab({ s, t }: { s: Sale; t: ShellT }) {
+  const other = s.cart.state.tabs.filter((x) => x.id !== s.tab.id && (x.id === s.checkout.failure?.tabId || (x.attempt && !s.checkout.sending[x.id])));
+  return <>{other.map((x) => <p key={x.id} className="ks-warn">{t('tab', { no: x.no })}: {t(x.attempt ? 'unsure' : 'err.OTHER')}</p>)}</>;
+}

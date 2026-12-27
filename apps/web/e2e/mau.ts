@@ -1,0 +1,60 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] P3-2 — dữ liệu mẫu và thao tác chung của E2E màn bán. Mỗi bài dùng một quầy riêng để đếm đơn độc lập.
+import { expect, type Page, type Request } from '@playwright/test';
+
+export const MAT_KHAU = 'Mat-khau-e2e-123!';
+export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN'] as const;
+export const HANG = {
+  sua: { sku: 'SUA900', name: 'Sữa bột 900g', unit: 'Lon', barcode: '8930000000017', tax: 'R08', price: '430000', stock: '500' },
+  ta: { sku: 'TAM40', name: 'Tã dán M40', unit: 'Gói', barcode: '8930000000024', tax: 'R10', price: '215000', stock: '500' },
+  khan: { sku: 'KHAN100', name: 'Khăn ướt 100 tờ', unit: 'Gói', barcode: '8930000000031', tax: 'R08', price: '35000', stock: '500' },
+  binh: { sku: 'BINH240', name: 'Bình sữa 240ml', unit: 'Cái', barcode: '8930000000048', tax: 'R10', price: '189000', stock: '500' },
+  cuoi: { sku: 'XEDAY', name: 'Xe đẩy', unit: 'Cái', barcode: '8930000000055', tax: 'R10', price: '1850000', stock: '2' },
+  chuaThue: { sku: 'MOI01', name: 'Hàng mới chưa khai thuế', unit: 'Cái', barcode: '8930000000062', tax: '', price: '10000', stock: '5' },
+  chuaGia: { sku: 'MOI02', name: 'Hàng mới chưa có giá', unit: 'Cái', barcode: '8930000000079', tax: 'R08', price: '', stock: '5' },
+} as const;
+
+export const search = (p: Page) => p.getByRole('combobox', { name: 'Tìm sản phẩm' });
+export const dialog = (p: Page) => p.getByRole('dialog');
+export const confirm = (p: Page) => dialog(p).getByRole('button', { name: 'Xác nhận (Enter)' });
+export const receipt = (p: Page) => p.getByTestId('receipt');
+
+export async function signIn(p: Page, email = 'lan@vi-du.test') {
+  await p.goto('/#/ban-hang');
+  await p.locator('input[type="email"], input[name="email"]').first().fill(email);
+  await p.locator('input[type="password"]').first().fill(MAT_KHAU);
+  await p.keyboard.press('Enter');
+}
+export async function open(p: Page, quay: (typeof QUAY)[number], email?: string) {
+  await signIn(p, email);
+  await p.getByRole('combobox', { name: 'Quầy', exact: true }).selectOption(quay);
+  await expect(search(p)).toBeFocused();
+}
+/** Máy quét: gõ mã rồi Enter ngay, không chờ gợi ý. */
+export async function scan(p: Page, ...codes: string[]) {
+  for (const c of codes) { await search(p).fill(c); await p.keyboard.press('Enter'); }
+}
+export const row = (p: Page, name: string) => p.locator('.ks-lines tbody tr').filter({ hasText: name });
+
+const isConfirm = (r: Request) => r.method() === 'POST' && new URL(r.url()).pathname === '/api/v1/kiot/ban-hang';
+export interface Sent { key: string; body: string }
+/** Ghi khoá + nội dung mọi lần gửi đơn. */
+export function spy(p: Page): Sent[] {
+  const sent: Sent[] = [];
+  p.on('request', (r) => { if (isConfirm(r)) sent.push({ key: r.headers()['idempotency-key'] ?? '', body: r.postData() ?? '' }); });
+  return sent;
+}
+/** Máy chủ NHẬN và xử lý đơn nhưng trả lời không về tới máy bán, `times` lần đầu. `hang`: treo thay vì báo đứt. */
+export async function loseReplies(p: Page, times: number, hang = false) {
+  let n = 0;
+  const state = { processed: 0 };
+  await p.route('**/api/v1/kiot/ban-hang', async (route) => {
+    if (!isConfirm(route.request()) || n >= times) return route.continue();
+    n++;
+    const r = await route.fetch();
+    if (r.status() < 300) state.processed++;
+    if (!hang) await route.abort('connectionreset');
+  });
+  return state;
+}

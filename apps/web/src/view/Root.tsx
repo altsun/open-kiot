@@ -1,0 +1,24 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW gốc sau đăng nhập: #/ban-hang ⇒ màn bán, còn lại ⇒ khung quản trị. Bọc I18nProvider của lõi một lần cho cả hai.
+import { useEffect, useState } from 'react';
+import { I18nProvider } from '@bizcity/web-shell/i18n';
+import type { KeyedCall } from '../model/http';
+import type { Identity } from '../model/sale/api';
+import { isSaleHash } from '../model/route';
+import { App } from './App';
+import { SalePage } from './sale/SalePage';
+
+export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identity?: Identity; onSignedOut?: () => void }) {
+  const [sale, setSale] = useState(() => isSaleHash(location.hash));
+  useEffect(() => {
+    const on = () => setSale(isSaleHash(location.hash));
+    addEventListener('hashchange', on);
+    return () => removeEventListener('hashchange', on);
+  }, []);
+  return (
+    <I18nProvider call={call}>
+      {sale ? <SalePage call={call} identity={identity} onSignedOut={onSignedOut} /> : <App call={call} onSignedOut={onSignedOut} />}
+    </I18nProvider>
+  );
+}

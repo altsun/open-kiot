@@ -3,8 +3,8 @@
 // [2026-12-01 11:35 PM Johnny Chu - Chu Hoàng Anh] P1-4 — điểm vào web: lấy bảng tuyến từ API (/api/v1/system/core-routes), dựng action-client của web-shell.
 //   Máy dev: khoá kiotdev_ qua VITE_KIOT_DEV_KEY (API phải bật KIOT_DEV_AUTH=1). Đăng nhập thật thay thế ở việc P1-9 — không đưa khoá vào bản build thật.
 import { createRoot } from 'react-dom/client';
-import { createHttpCall } from '@bizcity/web-shell/action-client';
-import { App } from './view/App';
+import { httpCall } from './model/http';
+import { Root } from './view/Root';
 import { AuthGate } from './view/AuthGate';
 import './app.css';
 
@@ -16,8 +16,9 @@ const devKey = import.meta.env.VITE_KIOT_DEV_KEY as string | undefined;
 async function start() {
   const routes = await fetch('/api/v1/system/core-routes').then((r) => r.json());
   if (devKey) {
-    const call = createHttpCall(routes, { headers: () => ({ 'x-api-key': devKey }) });
-    createRoot(el).render(<App call={call} />);
+    // [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — khoá dev không có dòng người dùng ở lõi nên core.auth.me không trả được: dùng danh tính cố định cho giỏ của máy dev
+    const call = httpCall(routes, () => ({ 'x-api-key': devKey }));
+    createRoot(el).render(<Root call={call} identity={{ tenantId: 'dev', tenantName: 'dev', userId: 'dev', userName: 'dev' }} />);
   } else {
     createRoot(el).render(<AuthGate routes={routes} tenantCode={import.meta.env.VITE_KIOT_TENANT as string | undefined} />);
   }

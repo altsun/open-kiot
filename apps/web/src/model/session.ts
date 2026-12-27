@@ -4,6 +4,7 @@
 //   Kiot chỉ quyết khung nào hiện và gắn vé vào mỗi lần gọi. Vé truy cập chỉ ở bộ nhớ; vé làm mới ở cookie HttpOnly do máy chủ đặt.
 //   Gọi bị 401 (vé hết hạn) ⇒ làm mới MỘT lần rồi gọi lại; làm mới hỏng ⇒ về màn đăng nhập. Gọi core.auth.* không tự làm mới (tránh vòng lặp).
 import type { Call } from '@bizcity/web-shell/components';
+import type { KeyedCall } from './http';
 import { nextAfterSignIn, type LoginResult } from '@bizcity/web-shell/auth-model';
 
 export type Stage =
@@ -24,7 +25,7 @@ const isUnauthorized = (e: unknown) => {
 
 export interface SessionCallOptions {
   /** Dựng hàm gọi có vé (null = chưa đăng nhập). */
-  makeCall: (token: string | null) => Call;
+  makeCall: (token: string | null) => KeyedCall;
   getToken: () => string | null;
   /** Làm mới bằng cookie; trả null khi không làm mới được. */
   refresh: () => Promise<LoginResult | null>;
@@ -33,16 +34,17 @@ export interface SessionCallOptions {
 }
 
 /** Hàm gọi cho cả app: gắn vé hiện hành; 401 ⇒ làm mới một lần rồi gọi lại. */
-export function createSessionCall(o: SessionCallOptions): Call {
-  return async (id, input) => {
+// [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — chuyển tiếp khoá chống trùng + hạn chờ: gọi lại sau khi làm mới vé vẫn là ĐÚNG khoá cũ (trước đây mỗi lần gọi một khoá mới)
+export function createSessionCall(o: SessionCallOptions): KeyedCall {
+  return async (id, input, opts) => {
     try {
-      return await o.makeCall(o.getToken())(id, input);
+      return await o.makeCall(o.getToken())(id, input, opts);
     } catch (e) {
       if (!isUnauthorized(e) || id.startsWith('core.auth.')) throw e;
       const r = await o.refresh().catch(() => null);
       if (!r) { o.onExpired(); throw e; }
       o.onToken(r);
-      return o.makeCall(r.accessToken)(id, input);
+      return o.makeCall(r.accessToken)(id, input, opts);
     }
   };
 }

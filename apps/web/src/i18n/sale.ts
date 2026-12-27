@@ -1,0 +1,26 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:06 AM Johnny Chu - Chu Hoàng Anh] P3-2 — bộ dịch màn bán: dùng makeT + ngôn ngữ của I18nProvider (lõi), chữ nằm sẵn trong gói web nên mất mạng vẫn đủ chữ.
+import { useMemo } from 'react';
+import { useFormat, useT } from '@bizcity/web-shell/i18n';
+import { makeT, type ShellLocale, type ShellT } from '@bizcity/web-shell/i18n-core';
+import { saleVi } from './sale-vi';
+import { saleEn } from './sale-en';
+
+export const SALE_NS = 'kiot-sale';
+const CATALOGS = { vi: { [SALE_NS]: saleVi }, en: { [SALE_NS]: saleEn } };
+
+/** Bộ dịch vùng kiot-sale; khoá không có ⇒ trả lại chính khoá (không kèm tên vùng). */
+export function saleT(locale: ShellLocale): ShellT {
+  const t = makeT(locale, CATALOGS);
+  return (key, p) => {
+    const s = t(`${SALE_NS}:${key}`, p);
+    return s === `${SALE_NS}:${key}` ? key : s;
+  };
+}
+
+export function useSaleT() {
+  const { locale } = useT();
+  const f = useFormat();
+  return { t: useMemo(() => saleT(locale), [locale]), f, locale };
+}

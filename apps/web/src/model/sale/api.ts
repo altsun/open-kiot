@@ -1,0 +1,43 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:08 AM Johnny Chu - Chu Hoàng Anh] P3-2 — hợp đồng máy chủ màn bán dùng (mã action + hình trả về). Tiền, số lượng là chuỗi thập phân.
+import type { KeyedCall } from '../http';
+import type { ConfirmBody } from './attempt';
+import type { FoundItem } from './cart';
+
+export interface Identity { tenantId: string; tenantName: string; userId: string; userName: string }
+export interface Counter { code: string; name: string; kho: string }
+export interface QuotedLine {
+  line_key: string; item_id: string; sku: string; name: string; unit: string; qty: string; unit_price_gross: string; discount_gross: string;
+  tax_code: string; gross: string; net: string; tax: string; is_gift: boolean;
+}
+export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string } }
+export interface Receipt extends Quote {
+  sale_id: string; sale_no: string; business_date: string; paid_total: string; change: string; partner_name?: string; payment_status: string; accounting_status: string;
+  payments: { method: string; amount: string; tendered: string | null }[];
+}
+
+export type Shift = { opened_at: string } | null;
+
+const READ = { timeoutMs: 10_000 };
+export const CONFIRM_TIMEOUT_MS = 20_000;
+
+export const saleApi = (call: KeyedCall) => ({
+  async me(): Promise<Identity> {
+    const m = (await call('core.auth.me', {}, READ)) as { user: { id: string; email: string; fullName?: string }; tenant: { id: string; name: string } };
+    return { tenantId: m.tenant.id, tenantName: m.tenant.name, userId: m.user.id, userName: m.user.fullName || m.user.email };
+  },
+  counters: async (): Promise<Counter[]> => ((await call('kiot.counter.mine', {}, READ)) as { items: Counter[] }).items,
+  search: async (quay: string, q: string, limit: number): Promise<FoundItem[]> => ((await call('kiot.sale.search-items', { quay, q, limit }, READ)) as { items: FoundItem[] }).items,
+  /** Ca đang mở của quầy; máy chủ trả 404 khi chưa có ca. */
+  async shift(quay: string): Promise<Shift> {
+    try { return (await call('kiot.ca.current', { quay }, READ)) as { opened_at: string }; } catch (e) {
+      if ((e as { status?: number }).status === 404) return null;
+      throw e;
+    }
+  },
+  blocksStock: async (): Promise<boolean> => ((await call('kiot.stock-policy.get', {}, READ)) as { value: string }).value === 'block',
+  quote: (quay: string, lines: ConfirmBody['lines']): Promise<Quote> => call('kiot.sale.quote', { quay, lines }, READ),
+  confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),
+});
+export type SaleApi = ReturnType<typeof saleApi>;
