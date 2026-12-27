@@ -301,8 +301,6 @@
 .ks-customer-globe:hover:not(:disabled) { background: var(--primary-soft); color: var(--primary); }
 .ks-customer-x ~ .ks-customer-globe { right: 38px; }
 .ks-customer .ks-search > .ks-field input { padding-right: 76px; }
-/* ô nhập khoá lại khi còn lần gửi chưa rõ kết quả */
-.ks-held { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }
 /* L1-IN-BILL: bill chưa in được, nổi trên mọi hộp để bấm in lại ngay */
 .ks-unprinted { position: fixed; left: 50%; bottom: var(--space-4); z-index: 1000; translate: -50% 0; max-width: calc(100vw - 16px); padding: var(--space-2) var(--space-3); border: 1px solid var(--destructive); border-radius: var(--radius-sm); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); }
 .ks-unprinted p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-1) 0; }
