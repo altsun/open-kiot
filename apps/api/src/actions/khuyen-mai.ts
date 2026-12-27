@@ -6,9 +6,11 @@ import { z } from 'zod';
 import { ulidFrom } from '@bizcity/contracts';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
+import { budgetLevel } from '@open-kiot/retail-kernel';
+import { money, qty } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
 import { ITEM, itemsOf, KINDS, optionsIn, ruleIn, ruleMismatch } from '../khuyen-mai/luat.js';
-import { PROGRAM_COLS, type ProgramRow } from '../khuyen-mai/nap.js';
+import { COUNTED, PROGRAM_COLS, type ProgramRow } from '../khuyen-mai/nap.js';
 
 const PATH = '/api/v1/kiot/khuyen-mai';
 const AT = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})$/, 'Thời điểm ISO 8601 kèm múi giờ').nullable().default(null);
@@ -19,16 +21,20 @@ const body = {
   options: optionsIn.default({}), rules: z.array(ruleIn).min(1).max(500),
 };
 const program = z.object({ id: z.string(), code: z.string(), name: z.string(), kind: z.enum(KINDS), active: z.boolean(), auto_apply: z.boolean(), priority: z.number(), start_at: z.string().nullable(), end_at: z.string().nullable(),
-  branches: z.array(z.string()), allow_stack: z.boolean(), options: optionsIn, rules: z.array(ruleIn), version: z.number(), archived: z.boolean(), updated_by: z.string(), updated_at: z.string(), used_total: z.number() });
+  branches: z.array(z.string()), allow_stack: z.boolean(), options: optionsIn, rules: z.array(ruleIn), version: z.number(), archived: z.boolean(), updated_by: z.string(), updated_at: z.string(), used_total: z.number(),
+  // [2026-12-27 02:49 PM Johnny Chu - Chu Hoàng Anh] L2-KM4 — đã dùng theo ĐVT gốc và tiền giảm, để so với hạn mức; mức ngân sách: '' còn, near từ 80%, over quá 100%
+  used_gift_qty: z.string(), used_discount_qty: z.string(), used_discount: z.string(), budget_level: z.enum(['', 'near', 'over']) });
 type Out = z.infer<typeof program>;
-const view = (r: ProgramRow & { used: number }): Out => ({ id: r.id, code: r.code, name: r.name, kind: r.kind, active: r.active, auto_apply: r.auto_apply, priority: r.priority, start_at: r.start_at?.toISOString() ?? null, end_at: r.end_at?.toISOString() ?? null,
-  branches: r.chi_nhanh, allow_stack: r.allow_stack, options: r.options, rules: r.rules, version: r.version, archived: r.archived_at !== null, updated_by: r.updated_by, updated_at: r.updated_at.toISOString(), used_total: r.used });
+interface Used { used: { orders: number; gift: string; dq: string; discount: string } }
+const view = (r: ProgramRow & Used): Out => ({ id: r.id, code: r.code, name: r.name, kind: r.kind, active: r.active, auto_apply: r.auto_apply, priority: r.priority, start_at: r.start_at?.toISOString() ?? null, end_at: r.end_at?.toISOString() ?? null,
+  branches: r.chi_nhanh, allow_stack: r.allow_stack, options: r.options, rules: r.rules, version: r.version, archived: r.archived_at !== null, updated_by: r.updated_by, updated_at: r.updated_at.toISOString(), used_total: r.used.orders, used_gift_qty: qty(r.used.gift), used_discount_qty: qty(r.used.dq), used_discount: money(r.used.discount), budget_level: budgetLevel(r.used.discount, r.options.limits?.budget) });
 const txOf = (ctx: ActionContext) => ctx.data.tx as unknown as Tx;
-/** `used` = số đơn chưa huỷ đã dùng chương trình. */
-const USED = sql`(SELECT count(DISTINCT u.sale_id)::int FROM kiot_sale_khuyen_mai u JOIN kiot_sale s ON s.id = u.sale_id AND s.tenant_id = u.tenant_id WHERE u.tenant_id = kiot_khuyen_mai.tenant_id AND u.program_id = kiot_khuyen_mai.id AND s.sale_status <> 'voided') AS used`;
+/** Phần đã dùng, tính trên đơn chưa huỷ và chưa trả hết. */
+const USED = sql`(SELECT json_build_object('orders', count(DISTINCT u.sale_id)::int, 'gift', coalesce(sum(u.qty_base) FILTER (WHERE u.gift_key <> '' AND u.gift_key NOT LIKE 'cheapest:%'), 0)::text,
+  'dq', coalesce(sum(u.qty_base) FILTER (WHERE u.gift_key = ''), 0)::text, 'discount', coalesce(sum(u.discount), 0)::text) FROM kiot_sale_khuyen_mai u JOIN kiot_sale s ON s.id = u.sale_id AND s.tenant_id = u.tenant_id WHERE u.tenant_id = kiot_khuyen_mai.tenant_id AND u.program_id = kiot_khuyen_mai.id AND ${COUNTED}) AS used`;
 
 async function load(ctx: ActionContext, id: string): Promise<Out> {
-  const { rows } = await sql<ProgramRow & { used: number }>`SELECT ${PROGRAM_COLS}, ${USED} FROM kiot_khuyen_mai WHERE tenant_id = ${ctx.tenant.id}::bigint AND id = ${id}`.execute(txOf(ctx));
+  const { rows } = await sql<ProgramRow & Used>`SELECT ${PROGRAM_COLS}, ${USED} FROM kiot_khuyen_mai WHERE tenant_id = ${ctx.tenant.id}::bigint AND id = ${id}`.execute(txOf(ctx));
   if (!rows[0]) throw Errors.notFound(`chương trình ${id}`);
   return view(rows[0]);
 }
@@ -41,7 +47,7 @@ export const promoListAction = defineAction({
   expose: { http: { method: 'GET', path: PATH }, mcp: false, ai: 'read' },
   async handler(ctx, i) {
     const p = `%${i.q.replace(/[\\%_]/g, '\\$&')}%`;
-    const { rows } = await sql<ProgramRow & { used: number }>`SELECT ${PROGRAM_COLS}, ${USED} FROM kiot_khuyen_mai
+    const { rows } = await sql<ProgramRow & Used>`SELECT ${PROGRAM_COLS}, ${USED} FROM kiot_khuyen_mai
       WHERE tenant_id = ${ctx.tenant.id}::bigint AND (archived_at IS NOT NULL) = ${i.status === 'archived'} AND (${!['active', 'inactive'].includes(i.status)} OR active = ${i.status === 'active'})
         AND (${i.q} = '' OR code ILIKE ${p} OR name ILIKE ${p}) AND (${i.after ?? null}::text IS NULL OR id < ${i.after ?? null}) ORDER BY kiot_khuyen_mai.id DESC LIMIT ${i.limit + 1}`.execute(txOf(ctx));
     const page = rows.slice(0, i.limit);
