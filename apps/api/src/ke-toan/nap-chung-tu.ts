@@ -73,10 +73,25 @@ async function qrReceipt(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedD
     branchCode: h.branch, partner: { code: h.code, name: h.name, ...(h.phone ? { phone: h.phone } : {}) }, method: 'QR', amount: h.amount, collectionId: h.collection_id, allocations: [{ saleDocRef: saleRef, amount: h.amount }] }) };
 }
 
+export const DEBT_RECEIPT_PREFIX = 'kiot.debt_receipt:';
+// [2026-12-27 04:07 PM Johnny Chu - Chu Hoàng Anh] P4-3TN — phiếu thu nợ tại quầy (0221); chỉ thêm nên nội dung không đổi giữa các lần gửi
+async function debtReceipt(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedDocument> {
+  const h = (await sql<{ id: string; receipt_no: string; quay_id: string; branch: string; date: string; code: string; name: string; phone: string; method: string; amount: string; collection_id: string }>`
+    SELECT d.id::text, d.receipt_no, d.quay_id::text, q.chi_nhanh AS branch, to_char(d.business_date, 'YYYY-MM-DD') AS date, d.partner_code AS code, d.partner_name AS name, d.partner_phone AS phone,
+           d.method_code AS method, d.amount::text, d.collection_id
+      FROM kiot_debt_receipt d JOIN kiot_quay q ON q.id = d.quay_id AND q.tenant_id = d.tenant_id WHERE d.tenant_id = ${t}::bigint AND d.doc_ref = ${r.docRef}`.execute(tx)).rows[0];
+  if (!h) throw new LedgerBlockedError('MAP_SCHEMA', `Không có phiếu thu nợ ${r.docRef}`, 'docKey');
+  const allocations = (await sql<{ saleDocRef: string; amount: string }>`SELECT s.doc_ref AS "saleDocRef", a.amount::text FROM kiot_debt_allocation a JOIN kiot_sale s ON s.id = a.sale_id AND s.tenant_id = a.tenant_id
+    WHERE a.tenant_id = ${t}::bigint AND a.receipt_id = ${h.id}::bigint ORDER BY a.id`.execute(tx)).rows;
+  return { scope: { quayId: h.quay_id }, ...toCustomerPaymentDocument({ kind: 'debt', docRef: r.docRef, docNo: h.receipt_no, businessDate: h.date, version: r.version, sourceVersion: r.sourceVersion, branchCode: h.branch,
+    partner: { code: h.code, name: h.name, ...(h.phone ? { phone: h.phone } : {}) }, method: h.method, amount: h.amount, collectionId: h.collection_id, allocations }) };
+}
+
 export async function loadDocument(tx: Tx, tenantId: string, r: DocumentRequest): Promise<LoadedDocument> {
   if (r.docType === 'sale') return sale(tx, tenantId, r);
   if (r.docType === 'sale_return') return saleReturn(tx, tenantId, r);
   if (r.docType === 'customer_payment' && r.docRef.startsWith(RECEIPT_PREFIX)) return qrReceipt(tx, tenantId, r);
+  if (r.docType === 'customer_payment' && r.docRef.startsWith(DEBT_RECEIPT_PREFIX)) return debtReceipt(tx, tenantId, r);
   if (r.docType === 'cash_transfer') { const p = await loadCashTransfer(tx, tenantId, r.docRef, r.sourceVersion); return { scope: { branch: p.from_code }, ...toCashTransferDocument(p, r.version) }; }
   if (r.docType === 'transfer') return loadStockTransfer(tx, tenantId, r);
   throw new LedgerBlockedError('MAP_SCHEMA', `Loại chứng từ ${r.docType} chưa có nguồn`, 'docType');
