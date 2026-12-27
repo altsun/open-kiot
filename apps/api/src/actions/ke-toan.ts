@@ -84,7 +84,7 @@ export const ledgerQueueAction = defineAction({
 export const ledgerResendAction = defineAction({
   id: 'kiot.ke-toan.gui-lai', title: 'Gửi lại chứng từ sang Open Kế toán',
   permission: 'kiot:ke-toan-gui', effect: 'write', idempotency: 'required', sideEffects: ['documents'],
-  input: z.object({ doc_refs: z.array(z.string().regex(/^kiot\.[a-z_]+:\S{1,120}$/)).min(1).max(100) }),
+  input: z.object({ doc_refs: z.array(z.string().regex(/^kiot\.[a-z_-]+:\S{1,120}$/)).min(1).max(100) }),
   output: z.object({ results: z.array(z.object({ doc_ref: z.string(), result: z.enum(['queued', 'new_version', 'checking', 'refused']), version: z.number(), code: z.string(), message: z.string() })) }),
   expose: { http: { method: 'POST', path: `${BASE}/gui-lai` }, mcp: false, ai: 'deny' },
   async handler(ctx, input) {
@@ -123,7 +123,7 @@ export const ledgerCheckAction = defineAction({
 export const ledgerReconcileAction = defineAction({
   id: 'kiot.ke-toan.doi-soat', title: 'Đối soát một ngày bán với Open Kế toán',
   permission: 'kiot:ke-toan-xem', effect: 'read', idempotency: 'none', input: z.object({ date: day }),
-  output: z.object({ date: z.string(), ok: z.boolean(), counts: z.record(z.enum(DAY_RESULTS), z.number()), sale_total: z.string(), return_total: z.string(), posted_sale_total: z.string(), posted_return_total: z.string(), receipt_total: z.string(), posted_receipt_total: z.string(),
+  output: z.object({ date: z.string(), ok: z.boolean(), counts: z.record(z.enum(DAY_RESULTS), z.number()), sale_total: z.string(), return_total: z.string(), posted_sale_total: z.string(), posted_return_total: z.string(), receipt_total: z.string(), posted_receipt_total: z.string(), transfer_total: z.string(), posted_transfer_total: z.string(),
     differences: z.array(z.object({ doc_ref: z.string(), doc_no: z.string(), result: z.enum(DAY_RESULTS), kiot_total: z.string().nullable(), ledger_total: z.string().nullable() })) }),
   expose: { http: { method: 'GET', path: `${BASE}/doi-soat` }, mcp: false, ai: 'read' },
   async handler(ctx, input) {

@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] P3-2 — dữ liệu mẫu và thao tác chung của E2E màn bán. Mỗi bài dùng một quầy riêng để đếm đơn độc lập.
-import { expect, type APIRequestContext, type Page, type Request } from '@playwright/test';
+import { expect, type APIRequestContext, type Locator, type Page, type Request } from '@playwright/test';
 import { query } from './csdl';
 
 export const MAT_KHAU = 'Mat-khau-e2e-123!';
-export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN', 'KMGIAM', 'KMQUA', 'KMMA', 'KMDOI', 'KMENTER', 'TRAHANG', 'TRAMAT', 'TRACHAM', 'TRADS', 'TRAKH', 'TRAQUA', 'DOICAO', 'DOITHAP', 'DOINO', 'QUYA', 'QUYB', 'KETOAN'] as const;
+export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN', 'KMGIAM', 'KMQUA', 'KMMA', 'KMDOI', 'KMENTER', 'TRAHANG', 'TRAMAT', 'TRACHAM', 'TRADS', 'TRAKH', 'TRAQUA', 'DOICAO', 'DOITHAP', 'DOINO', 'QUYA', 'QUYB', 'CTA', 'KETOAN'] as const;
 export const KHACH = { code: 'KH-HOA', name: 'Chị Hoa', phone: '0900000111' } as const;
 export const HANG = {
   sua: { sku: 'SUA900', name: 'Sữa bột 900g', unit: 'Lon', barcode: '8930000000017', tax: 'R08', price: '430000', stock: '500' },
@@ -40,6 +40,13 @@ export async function open(p: Page, quay: (typeof QUAY)[number], email?: string)
   await signIn(p, email);
   await p.getByRole('combobox', { name: 'Quầy', exact: true }).selectOption(quay);
   await expect(search(p)).toBeFocused();
+}
+/** Màn theo chi nhánh: máy chưa nhớ thì chọn một lần. */
+export async function vaoChiNhanh(p: Page, chiNhanh: string, xong: Locator) {
+  const pick = p.getByRole('button', { name: chiNhanh, exact: true });
+  await expect(pick.or(xong)).toBeVisible();
+  if (await pick.isVisible()) await pick.click();
+  await expect(xong).toBeVisible();
 }
 /** Máy quét: gõ mã rồi Enter ngay, không chờ gợi ý. */
 export async function scan(p: Page, ...codes: string[]) {

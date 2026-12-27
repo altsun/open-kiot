@@ -1,0 +1,14 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "L2-DEM",
+  "id": "retail.counter-scope",
+  "tool": "silk.evolve",
+  "base_sha": "50312fe3bbf106c52899cf613eff6959c83cb18f",
+  "before_version": "0.3.1",
+  "after_version": "0.4.0",
+  "rules_added": [
+    "R06"
+  ],
+  "origin": "native",
+  "digest": "sha256:a0058cbb336931c1af73b32bd70c9eb8413e04d089a98001c0c988f6264229d5"
+}

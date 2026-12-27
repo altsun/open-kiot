@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-HAN-DUNG",
+  "ref": "L4-HAN-DUNG",
+  "target_branch": "main",
+  "base_sha": "dbe606ad51f1aeac51478631d11a15472ab18aad",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hàng sắp hết hạn",
+      "status": "OK",
+      "ids": [
+        "retail.stock-lot",
+        "retail.sale-return"
+      ],
+      "result_digest": "sha256:93c776502af8396c62176b3851bbf8dd5e3777097e1cec33d73ab1a3acecaa2c",
+      "at": "2026-12-27T08:35:02.559Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hàng sắp hết hạn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:35:02.559Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hàng sắp hết hạn",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.fefo-picking"
+      ],
+      "result_digest": "sha256:82e8fdc97a9443bb544edff380a0e642cb732d5236e289bd3b8d0747f96b781f",
+      "at": "2026-12-27T08:35:02.559Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-lot"
+    ]
+  }
+}

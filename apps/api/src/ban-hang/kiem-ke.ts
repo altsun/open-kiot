@@ -6,12 +6,20 @@ import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
 import type { CountedLot } from '@open-kiot/retail-kernel';
+import { assertSide } from '../chuyen-kho/nap.js';
 import { demLo, kiemGhiLo, phanLo } from '../ton-kho/lo.js';
 import type { Tx } from './nap.js';
 
 /** [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — `lots` có mặt: đếm theo lô, phần không khai là không lô; vắng: chỉ đếm tổng, hụt thì tự lấy lô hạn gần trước. */
 export interface CountLine { itemId: string; counted: string; lots?: readonly CountedLot[] | undefined }
 export interface CountResult { itemId: string; before: string; counted: string; delta: string; reason: 'opening' | 'adjust' | 'none' }
+
+// [2026-12-27 03:42 PM Johnny Chu - Chu Hoàng Anh] L2-DEM — người bị giới hạn chi nhánh chỉ đếm được kho của quầy thuộc chi nhánh mình, như chuyển kho và xuất điều chỉnh. Kho nhiều chi nhánh dùng chung: thuộc một chi nhánh trong đó là được. Kho tổng (không quầy nào) chỉ người không bị giới hạn.
+export async function assertCountScope(tx: Tx, tenantId: string, kho: string, scope: readonly string[] | null): Promise<void> {
+  if (!scope) return;
+  const { rows } = await sql<{ cn: string }>`SELECT DISTINCT chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = ${tenantId}::bigint AND kho = ${kho} ORDER BY 1`.execute(tx);
+  if (!rows.some((r) => scope.includes(r.cn))) assertSide(scope, { branch: rows[0]?.cn ?? null, kho });
+}
 
 export async function recordCount(tx: Tx, tenantId: string, kho: string, docRef: string, actor: string, lines: readonly CountLine[]): Promise<CountResult[]> {
   const ids = lines.map((l) => l.itemId);
