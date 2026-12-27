@@ -56,7 +56,7 @@ describe('P5-HDDT-24 khai mã', () => {
 describe('P5-HDDT-24 hoá đơn', () => {
   it('quà của hàng dưới 24 tháng bị bỏ và khoá; quà của hàng thường trong cùng đơn vẫn bật tắt được', async () => {
     await k.ok(khai([sSUA]));
-    expect(khoa(await xem((await banKemQua(SUA)).sale_id))).toEqual([[sSUA, true, 'paid', true], [sQUA, false, 'under24', false]]);
+    expect(khoa(await xem((await banKemQua(SUA)).sale_id))).toEqual([[sSUA, true, 'paid', true], [sQUA, false, 'z', false]]); // L2-Z24: đã sang bill Z lúc chốt
     expect(khoa(await xem((await banKemQua(AO, [dong(SUA, '2')], '200000')).sale_id))).toEqual([[sAO, true, 'paid', false], [sSUA, true, 'paid', true], [sQUA, true, null, false]]);
   });
   it('quà không gắn mặt hàng nào: bỏ và khoá khi đơn có hàng dưới 24 tháng; mã quà nằm trong danh sách mà hàng bán thì không thì vẫn bật tắt được', async () => {
@@ -65,6 +65,11 @@ describe('P5-HDDT-24 hoá đơn', () => {
     expect(khoa(await xem((await ban([dong(SUA, '1'), tay], '100000')).sale_id))[1]).toEqual([sQUA, false, 'under24_order', false]);
     await k.ok(khai([sQUA], [sSUA]));
     expect(khoa(await xem((await ban([dong(SUA, '1'), tay], '100000')).sale_id))).toEqual([[sSUA, true, 'paid', false], [sQUA, true, null, false]]);
+  });
+  it('đơn chốt trước khi khai mã: quà chưa sang bill Z, vẫn bị bỏ và khoá trên hộp gửi thuế', async () => {
+    const s = await banKemQua(SUA);
+    await k.ok(khai([sSUA]));
+    expect(khoa(await xem(s.sale_id))).toEqual([[sSUA, true, 'paid', true], [sQUA, false, 'under24', false]]);
   });
   it('gửi thuế lần đầu bị hỏi lại kèm mã hàng, chưa ghi gì; xác nhận rồi mới vào hàng chờ và quà không có trên hoá đơn', async () => {
     await k.ok(khai([sSUA]));
@@ -91,5 +96,24 @@ describe('P5-HDDT-24 hoá đơn', () => {
     const { items } = await k.ok(k.goi('tn', 'GET', `/kiot/hoa-don?from=${day(0)}&to=${day(0)}`));
     const tuoi = (id: string) => items.find((x: Row) => x.sale_id === id).under24;
     expect([tuoi(co.sale_id), tuoi(khong.sale_id)]).toEqual([true, false]);
+  });
+  it('danh sách lọc theo ngày, nhóm trạng thái, nhóm tuổi và loại chứng từ; số đếm theo đúng bộ lọc', async () => {
+    const co = await ban([dong(SUA, '1')], '100000'), khong = await ban([dong(AO, '1')], '100000');
+    await k.ok(khai([sSUA]));
+    const HD = await import('../src/hoa-don/gui.js'), NCC = await import('../src/hoa-don/nha-cung-cap.js');
+    await k.ok(gui(co.sale_id, { confirm_under24: true })); await HD.issueDue(String(A), () => NCC.simulatedProvider(String(A)));
+    const tra = await k.ok(k.goi('ql', 'POST', '/kiot/tra-hang', { quay: Q, sale_no: co.sale_no, lines: [{ line_key: '1', qty: '1' }], reason: 'đổi ý', refund_method: 'TM' }));
+    const ds = async (loc: string, from = day(0), to = from) => { const r = await k.ok(k.goi('tn', 'GET', `/kiot/hoa-don?from=${from}&to=${to}${loc}`)); expect((Object.values(r.counts) as number[]).reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(r.items.length); return r.items.map((x: Row) => x.return_no || x.sale_id) as string[]; };
+    const trong = (xs: string[]) => [co.sale_id, khong.sale_id, tra.return_no].map((x) => xs.includes(x));
+    expect(trong(await ds(''))).toEqual([true, true, true]);
+    expect(trong(await ds('&age=under24'))).toEqual([true, false, false]);
+    expect(trong(await ds('&age=over24'))).toEqual([false, true, false]);
+    expect(trong(await ds('&kind=sale'))).toEqual([true, true, false]);
+    expect(await ds('&kind=adjustment')).toEqual([tra.return_no]);
+    expect(trong(await ds('&group=sent'))).toEqual([true, false, false]);
+    expect(trong(await ds('&group=pending&kind=sale'))).toEqual([false, true, false]);
+    expect(await ds('', '2020-01-01', '2020-01-02')).toEqual([]);
+    const r = await k.ok(k.goi('tn', 'GET', `/kiot/hoa-don?from=${day(0)}&to=${day(0)}&kind=adjustment`));
+    expect(r.counts).toEqual({ sent: 0, pending: 1, failed: 0, skipped: 0 });
   });
 });
