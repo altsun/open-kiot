@@ -53,3 +53,28 @@ Chủ và nhân viên cùng thấy phần mềm được dùng thế nào: ai l�
 - `apps/web/src/model/activity/tracker.ts`
 - `apps/api/src/nhat-ky/actions.ts`
 - `packages/retail-kernel/src/activity.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-activity-stats.php:35` (phiên 30 phút, đệm 5 phút), `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-activity-hook.php:24` (việc được ghi), `hoanganh8389/open-pos@104b3075:assets/js/pos-activity-beacon.js:1` (gửi theo lô)
+
+## Khác hệ cũ
+
+- OpenPOS ghi tệp nhật ký riêng, xoá được sau 90 ngày. Kiot đọc từ bằng chứng thao tác của lõi: không sửa, không xoá được, và không có bản ghi thứ hai để lệch.
+- OpenPOS ghi cả từ khoá tìm, tên và số điện thoại khách. Kiot không đưa các thứ đó vào nhật ký vì bằng chứng không xoá được.
+- OpenPOS so các shop trong mạng. Kiot so các chi nhánh trong cùng cửa hàng.
+- Khoảng ngày dài quá 31 ngày: OpenPOS giữ 31 ngày đầu, Kiot giữ 31 ngày gần nhất.
+- Chưa có: ghi việc đổi màu, sửa phiếu trả, đổi thông tin in trên phiếu, vì Kiot chưa có các việc đó.
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/nhat-ky.test.ts` | đơn bán, phiếu trả, đơn hỏng: có sẵn trong nhật ký, đúng số phiếu và quầy; đơn hỏng là một thao tác chứ không phải một đơn |
+| R01 | positive | `apps/api/test/nhat-ky-viec.test.ts` | lập và sửa phiếu chuyển kho: về đúng chi nhánh của kho xuất, kèm số dòng hàng |
+| R02 | positive | `apps/web/test/activity.test.ts` | một mạch gõ là một lần tìm; gửi một lô lúc rảnh, kèm quầy và số giây đã qua |
+| R02 | negative | `apps/web/test/activity.test.ts` | lệnh ghi và lời gọi hỏng không ghi thêm; gửi nhật ký hỏng thì việc của quầy vẫn chạy |
+| R02 | positive | `apps/web/e2e/thiet-lap-nhat-ky.e2e.ts` | thu ngân bán, in, mở lại đơn, tìm khách: nhật ký của chi nhánh có đủ, đúng số đơn, đúng người, lọc được |
+| R03 | limit | `packages/retail-kernel/test/activity.test.ts` | phiên: nghỉ đúng 30 phút vẫn cùng phiên, quá 30 phút là phiên mới; phiên một thao tác tính 5 phút |
+| R04 | positive | `packages/retail-kernel/test/activity.test.ts` | mức tương tác theo vị trí giờ dùng trong nhóm đang hoạt động; chưa có thao tác thì chưa dùng |
+| R04 | negative | `apps/api/test/nhat-ky.test.ts` | nhiều chi nhánh: mỗi chi nhánh số riêng, bảng chung có cả hai và đánh dấu chi nhánh mình; cửa hàng khác không thấy |
+| R05 | positive | `packages/retail-kernel/test/activity.test.ts` | mục tiêu hôm nay bằng số đơn hôm qua |
+| R06 | negative | `apps/api/test/nhat-ky-viec.test.ts` | lưu khách: có dòng, không lộ tên và số điện thoại khách |
+| R07 | positive | `packages/retail-kernel/test/activity.test.ts` | thao tác thiếu chi nhánh hoặc loại máy lấy theo thao tác gần nhất của cùng người trong 12 giờ |
