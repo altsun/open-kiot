@@ -1,4 +1,4 @@
-// [Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
 // [2026-12-01 10:40 PM Johnny Chu - Chu Hoàng Anh] P1-3 — quyền + vai của Kiot khai qua sổ của lõi (registerModulePermissions / registerRoles), không tự dựng bảng quyền.
 //   Khuôn quyền `kiot:<chức-năng>-<động-từ>` (BIZCITY-USERS-ROLES). Quyền rủi ro cao (sửa giá, huỷ đơn, trả hàng, gửi lại kế toán…) không cấp cho khoá API (lõi chặn).
