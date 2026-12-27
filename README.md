@@ -5,6 +5,78 @@
 
 **Tiếng Việt** · [English](README.en.md)
 
+<!-- [2026-12-27 07:49 PM Johnny Chu - Chu Hoàng Anh] OWNER-LETTER — lời của chủ dự án đặt đầu README (chủ 2026-12-27): tự chủ mã nguồn, dữ liệu, công nghệ; cam kết hỗ trợ miễn phí 100% -->
+> Mình phát triển bộ mã nguồn open-ketoan, open-cake, open-kiot và hàng chục ứng dụng khác với mong muốn doanh nghiệp có thể **hoàn toàn tự chủ mã nguồn, dữ liệu, công nghệ và sử dụng AI để tùy chỉnh phần mềm theo nhu cầu của mình.**
+>
+> Từ bán hàng, CRM, kho, hóa đơn điện tử đến kế toán, tất cả hướng tới vận hành tự động, liền mạch và xuyên suốt trên một lõi kế toán thống nhất.
+>
+> Nếu cửa hàng hoặc chuỗi bán lẻ nào muốn áp dụng, mình **CAM KẾT hỗ trợ miễn phí 100%** — từ tư vấn, cài đặt đến cập nhật, chỉnh sửa — cho tới khi hệ thống chạy ổn định và sử dụng được trong thực tế thì thôi.
+>
+> — **Johnny Chu (Chu Hoàng Anh)** · 📞 0931576886 · ✉️ [hoanganh.itm@gmail.com](mailto:hoanganh.itm@gmail.com)
+
+<!-- [2026-12-27 07:39 PM Johnny Chu - Chu Hoàng Anh] README-ERP — định vị hệ sinh thái một sổ, cập nhật trạng thái theo CHANGELOG và POS-PARITY. -->
+
+<!-- [2026-12-27 07:49 PM Johnny Chu - Chu Hoàng Anh] README-ERP — chủ 2026-12-27: viết lại phần đầu cho chủ doanh nghiệp dễ hiểu, anh em dev dễ làm; nhấn lợi thế nằm trong hệ sinh thái ERP mã nguồn mở xuyên suốt (bảng so sánh, được gì cho chủ cửa hàng và cho dev) -->
+**Phần mềm bán hàng mã nguồn mở cho cửa hàng và chuỗi bán lẻ Việt Nam, và là một mảnh của bộ ERP mã nguồn mở xuyên suốt: khách hàng, bán hàng, kho, hóa đơn và kế toán chạy trên cùng một lõi, ghi về cùng một sổ.**
+
+**Một lần cấu hình. Nhiều ứng dụng độc lập. Một bộ số liệu nhất quán.**
+
+### Khác gì một phần mềm bán hàng thông thường?
+
+Nhiều cửa hàng đang dùng mỗi việc một phần mềm: một cái để bán, một cái quản lý khách, một file Excel theo dõi kho, rồi cuối tháng kế toán nhập lại tất cả vào phần mềm kế toán. Số liệu lệch nhau, nhập đi nhập lại, và dữ liệu nằm trên máy chủ của người khác.
+
+Open-Kiot không đứng một mình. Nó được thiết kế để chạy cùng các ứng dụng mã nguồn mở khác như **một hệ thống ERP thống nhất**, với **một sổ kế toán duy nhất cho mỗi pháp nhân** là [Open Kế toán](https://github.com/hoanganh8389/open-ketoan). Open-Kiot là đầu quầy của luồng **từ đơn hàng đến sổ cái** (order-to-ledger), Open Kế toán là phần **kế toán bán lẻ mã nguồn mở** (open source retail accounting); ghép lại thành phần mềm nghiệp vụ liên thông kế toán (accounting-connected business software).
+
+| | Phần mềm bán hàng rời | Open-Kiot trong hệ sinh thái Open |
+|---|---|---|
+| Dữ liệu và mã nguồn | Nằm ở nhà cung cấp | Nằm trên máy chủ của bạn, bạn giữ cả mã nguồn |
+| Kế toán | Xuất file, kế toán nhập lại | Chứng từ bán gửi sang Open Kế toán, ghi vào một sổ cái |
+| Khách hàng, kho, hóa đơn | Mỗi thứ một phần mềm, khớp số bằng tay | Cùng chuẩn dữ liệu và chứng từ, liên thông qua API |
+| Người dùng và phân quyền | Khai lại ở từng phần mềm | Hướng tới khai một lần; Kiot đã giao được người dùng và vai cho Open Kế toán |
+| Sửa theo cách bán của cửa hàng | Phụ thuộc lộ trình của nhà cung cấp | Tự sửa, hoặc nhờ AI sửa trên nền có sẵn |
+| Chi phí | Thuê bao theo tháng, theo cửa hàng | Mã nguồn mở GPL-2.0-or-later; tự chịu chi phí máy chủ và vận hành |
+
+### Chủ cửa hàng được gì
+
+- **Quầy bán không phải chờ kế toán.** Giao dịch ghi ở quầy trước, chứng từ gửi sang kế toán sau; kết nối kế toán gián đoạn thì quầy vẫn bán, chứng từ gửi bù khi có kết nối.
+- **Số liệu khớp nhau.** Doanh thu, tồn kho, công nợ và giá vốn đi từ cùng chứng từ gốc về cùng một sổ kế toán, không ai phải nhập lại.
+- **Dữ liệu là của mình.** Tự cài, tự sao lưu, muốn đổi đơn vị vận hành cũng không mất dữ liệu.
+- **Lớn lên không phải đổi phần mềm.** Thêm CRM, kho, hóa đơn điện tử, kế toán khi cần; mỗi ứng dụng chạy độc lập và nối vào cùng hệ.
+
+### Anh em dev được gì
+
+- **Không xây lại phần nền.** Đăng nhập, phân quyền, tách dữ liệu theo đơn vị, chứng từ, danh mục lấy từ lõi [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Luật nghiệp vụ có sẵn, có test.** Tiền từng dòng, trả và đổi hàng, ca bán và két được ghi thành Silk Thread, kiểm bằng bộ test chạy trên PostgreSQL thật.
+- **Nối kế toán theo hợp đồng.** Không phải tự viết sổ cái: Open Kế toán là nơi duy nhất ghi sổ, Kiot gửi chứng từ qua hàng đợi có gửi lại và đối soát.
+- **Dùng AI có nền móng.** Claude Code, Cursor, Codex đọc AGENTS.md và Silk trước khi viết mã, nên ít đoán, ít sửa đi sửa lại, đỡ tốn token.
+
+
+### Hệ sinh thái một sổ — từ khách hàng đến báo cáo tài chính
+
+```mermaid
+flowchart TD
+    CRM["Open Cake / CRM · Khách hàng và đơn"]
+    KIOT["Open-Kiot / Open POS · Bán hàng"]
+    INV["Open Invoice · Hóa đơn (định hướng)"]
+    STOCK["Kho / Mua hàng · Chứng từ nhập xuất"]
+    AUDIT["Store Day · Đối soát và chốt ngày (định hướng)"]
+    GL["Open Kế toán · Một sổ cái theo pháp nhân"]
+    REPORT["Công nợ · Giá vốn · Lãi lỗ · Báo cáo"]
+    CRM --> KIOT
+    KIOT --> AUDIT
+    STOCK --> AUDIT
+    KIOT --> INV
+    INV --> AUDIT
+    AUDIT --> GL
+    GL --> REPORT
+```
+
+*Kiến trúc đích của hệ sinh thái:* ứng dụng ghi nghiệp vụ tại nguồn; mỗi chứng từ có định danh và trạng thái rõ ràng; Store Day kiểm soát và đối soát trước khi Accounting Kernel ghi sổ. Không app nào tự tạo một sổ kế toán thứ hai. Hóa đơn, danh mục và quyền liên thông theo hợp đồng, không phải nhập đi nhập lại ở từng phần mềm.
+
+**Ví dụ một chuỗi 10 cửa hàng:** khách đặt hàng qua CRM → cửa hàng bán và thu tiền tại Kiot → đối chiếu hàng, tiền, công nợ và chứng từ hóa đơn → chốt ngày → Open Kế toán ghi sổ → chủ doanh nghiệp xem doanh thu, giá vốn và hiệu quả theo chi nhánh từ cùng nguồn số liệu. Đây là luồng mục tiêu, từng tích hợp được nghiệm thu theo [ROADMAP](docs/phases/ROADMAP.md) và [bảng điểm OpenPOS](docs/nghiem-thu/POS-PARITY.md).
+
+> **Tình trạng dự án (27/12/2026):** Open-Kiot 2.0 hiện đang phát triển trên OpenSilk 0.9.17. Theo [CHANGELOG](CHANGELOG.md), đã có màn bán, trả/đổi hàng, quản lý kho, quỹ, thu nợ và chuyển kho; có hàng đợi chứng từ gửi Open Kế toán và cơ chế cấp quyền theo trục. Một số tính năng mới có API; tích hợp hóa đơn, CRM và Store Day xuyên suốt vẫn cần nghiệm thu. Xem [bằng chứng tiến độ](docs/nghiem-thu/POS-PARITY.md) trước khi triển khai thực tế.
+
 <!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — trợ lý AI chỉ nhận link gốc vẫn thấy trang dẫn -->
 **Mở gì trước theo việc cần làm:**
 
@@ -14,20 +86,6 @@
 | Sửa mã, viết module | [AGENTS.md](AGENTS.md) |
 
 Không cần biết code. Dán vào ChatGPT hoặc Claude: *"https://github.com/hoanganh8389/open-kiot — Research repo này để tạo tài liệu nghiệp vụ đối chiếu tiền két cuối ca, theo khuôn 20 mục của repo. Thể hiện flow và mockup, bôi đỏ phần cần bổ sung."*
-
-<!-- [2026-12-08 12:04 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 1: mở đầu nói với anh em dev -->
-**Phần mềm bán hàng (POS) mã nguồn mở cho chuỗi cửa hàng, viết trên Open Silk: kế toán tắt, quầy vẫn bán.**
-
-Anh em dev làm POS cho cửa hàng đều biết: viết màn bán thì nhanh, cái khó là tiền lẻ làm tròn, bấm hai lần ra hai hoá đơn, mất mạng thì quầy đứng, cuối ngày tiền két không khớp sổ. Open-Kiot giải mấy chuyện đó một lần trong lõi chung, để anh em chỉ viết phần riêng của cửa hàng mình. Mã và dữ liệu nằm trên máy của anh em, AI không phải tốn token dựng lại quyền, danh mục, chứng từ, và một shop cài lên là bán được, không cần chờ nối kế toán.
-
-> Phần mềm bán lẻ (POS) độc lập viết bằng TypeScript trên lõi **OpenSilk** (`@bizcity/*`), PostgreSQL + Kysely, Fastify, React. Open-Kiot làm chủ giao dịch bán, thanh toán, trả hàng và sổ vận hành của cửa hàng. Chứng từ `sale` / `sale_return` gửi sang **Open-Ketoan** sau khi đã lưu; Open-Ketoan là nơi duy nhất định khoản và ghi sổ.
-
-<!-- [2026-12-08 12:23 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — bỏ ghi chú nội bộ khỏi README (chủ 2026-12-08) -->
-<!-- [2026-12-26 10:44 PM Johnny Chu - Chu Hoàng Anh] P1-R — lõi 0.9.15 -->
-**Đã chạy hôm nay:** khung API trên lõi Open Silk 0.9.15, quyền, động cơ tiền, danh mục cục bộ và lược đồ bán, đều kiểm trên PostgreSQL thật. Tiếp theo trên [ROADMAP](docs/phases/ROADMAP.md): màn thanh toán và gửi chứng từ bán sang Open-Ketoan.
-
-<!-- [2026-12-10 12:45 AM Johnny Chu - Chu Hoàng Anh] RETAIL-KEYWORDS — opensilk-growth registry/keywords.json: retail clusters for this repo (owner retail leadership positioning 2026-12-09) -->
-**Trong chuỗi bán lẻ:** Open-Kiot là đầu quầy của luồng **từ đơn hàng đến sổ cái** (order-to-ledger): bán ở cửa hàng, rồi ghi sổ vào [open-ketoan](https://github.com/hoanganh8389/open-ketoan), phần **kế toán bán lẻ mã nguồn mở** (open source retail accounting) của hệ sinh thái. Màn thanh toán và việc ghi sổ sang open-ketoan đang trên ROADMAP, chưa chạy.
 
 <!-- opensilk:campaign:start -->
 <p align="center"><a href="https://github.com/hoanganh8389/awesome-kill-saas"><img src="https://raw.githubusercontent.com/hoanganh8389/opensilk-growth/main/brand/kill-saas-now.svg" alt="KILL SAAS NOW. 10 minutes. 90% done. If you want." width="720"></a></p>
@@ -104,7 +162,7 @@ Không gồm: đào tạo nhân viên, nhập dữ liệu ban đầu, tích hợ
 
 Mục tiêu cho bản chạy được đầu tiên của luồng chính, kể cả con số "90%" của Open Silk. Phương pháp và các lượt chạy: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
-Số đo thật của repo này (nguồn: [CHANGELOG](CHANGELOG.md), 2026-12-07): **64 / 64 test** đạt trên PostgreSQL thật, `selfcheck` PASS, `kiem-loi` PASS (sha256 của lõi khớp bản phát hành).
+Số đo repo ngày 27/12/2026: **437/1.351 chức năng OpenPOS có test và nằm trong lượt PASS mới nhất (32,3%)**, 360 chức năng gắn Silk (26,6%). Đây là độ phủ theo mốc kiểm kê, không phải tỷ lệ sẵn sàng vận hành. Nguồn: [POS-PARITY](docs/nghiem-thu/POS-PARITY.md).
 
 <!-- opensilk:scoreboard:start -->
 ## Vision and scoreboard for AI-built business applications
@@ -133,7 +191,7 @@ Số đo thật của repo này (nguồn: [CHANGELOG](CHANGELOG.md), 2026-12-07)
 ## Chạy thử nhanh
 <!-- [2026-12-08 12:04 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 4: ba lệnh có thật trong package.json / docker-compose.yml; chạy bộ test trên PostgreSQL thật -->
 
-Chạy bộ test (động cơ tiền, quyền, danh mục, lược đồ bán) trên PostgreSQL thật bằng ba lệnh. Cần Node.js 22.12+ và Docker.
+Chạy bộ test trên PostgreSQL thật bằng ba lệnh. Cần Node.js 22.12+ và Docker.
 
 ```bash
 corepack enable pnpm && pnpm install
@@ -142,23 +200,23 @@ export TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test   # 
 pnpm test                    # test chạy trên kiot_test
 ```
 
-Muốn mở API và màn cấu hình quầy trên trình duyệt: xem [Chạy API và web](#chạy-api-và-web) bên dưới.
+Muốn mở API và màn bán hàng trên trình duyệt: xem [Chạy API và web](#chạy-api-và-web) bên dưới.
 
 ## Trụ cột đã có
-<!-- [2026-12-08 12:04 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 5: trạng thái theo CHANGELOG.md và docs/phases/ROADMAP.md; ghi rõ cái dùng lại từ Open Silk / open-ketoan -->
 
-| Trụ cột | Lấy từ | Trạng thái | Ở đâu |
-| --- | --- | --- | --- |
-| Khung API: lỗi chuẩn, đăng nhập, `/health`, `/health/ready`, migrate với vai `kiot_app` không vượt RLS | lõi Open Silk | có | [apps/api](apps/api) |
-| Ghim bản lõi bằng sha256, `pnpm kiem-loi` | Kiot + bản phát hành open-silk | có | [opensilk.lock.json](opensilk.lock.json) · [tools](tools) |
-| 13 quyền `kiot:*`, vai thu ngân / quản lý, `bizcity.authz.json` | lõi Open Silk (`authzManifest`) | có | [bizcity.authz.json](bizcity.authz.json) |
-| Động cơ tiền: bigint, làm tròn từng dòng, hoàn từng phần (luật Kế toán); giá DM14 | Kiot (`retail-kernel`), test theo ví dụ vàng của open-ketoan và hệ cũ | có | [packages/retail-kernel](packages/retail-kernel) · [ADR-0011](docs/adr/ADR-0011-dong-co-tien.md) · [tests/golden](tests/golden) |
-| Danh mục cục bộ: hàng, ĐVT, kho, đối tác | lõi Open Silk (`@bizcity/catalog`) | có | [apps/api/src/catalog.ts](apps/api/src/catalog.ts) |
-| Lược đồ bán: đơn, dòng, thanh toán, chuyển động kho chỉ thêm, RLS | Kiot, chứng từ theo chuẩn lõi | một phần: đã có lược đồ, action bán dự kiến | [modules/ban-hang](modules/ban-hang) |
-| Màn cấu hình quầy `kiot.quay` | lõi Open Silk (`defineEntity`, `@bizcity/web-shell`) | có | [modules/quay](modules/quay) · [apps/web](apps/web) |
-| Thanh toán một cửa hàng (P3), cổng kế toán gửi chứng từ sang Open-Kế Toán (P4) | Kiot + hợp đồng open-ketoan | dự kiến | [ROADMAP](docs/phases/ROADMAP.md) |
-| Trả hàng, ca, két (P5) · đơn từ Open-Cake (P6) · nhiều shop (P7) · chuyển đổi từ hệ cũ (P8) | | dự kiến | [ROADMAP](docs/phases/ROADMAP.md) |
-| Nghiên cứu nguồn, 11 ADR, kịch bản vàng | | có | [docs/research](docs/research/00-SOURCE-INDEX.md) · [docs/adr](docs/adr) |
+| Nhóm chức năng | Tiến độ ghi trong repo ngày 27/12/2026 |
+|---|---|
+| Bán tại quầy | Có màn React: tìm/quét hàng, nhiều hóa đơn, nhiều hình thức thanh toán, biên nhận, ghi nợ, QR |
+| Khách hàng và công nợ | Tra khách, lịch sử mua, thu nợ; thêm/sửa khách và một số nghiệp vụ ở API |
+| Khuyến mại và thành viên | Chương trình giảm giá, quà, combo, mua X tặng Y; điểm thành viên mới có API |
+| Trả/đổi hàng | Có màn và luật hoàn tiền, trả quà, chênh lệch thanh toán |
+| Kho | Có màn tồn, sổ kho, kiểm kho, phiếu chuyển kho; lô/hạn dùng và FEFO có API, gửi lô sang kế toán chưa xong |
+| Ca bán, quỹ tiền | Mở/chốt ca, đếm két, sổ quỹ, phiếu nộp ngân hàng, theo dõi chênh lệch |
+| Liên thông kế toán | Có ánh xạ và hàng đợi chứng từ, gửi lại, đối soát ngày; chưa đồng nghĩa nghiệm thu ghi sổ Store Day qua toàn hệ |
+| Quản trị và phân quyền | Khung OpenSilk, dữ liệu theo tenant, giao trục users/roles cho ERP; workspace scope xuyên ứng dụng là mục tiêu tiếp theo |
+| CRM, hóa đơn điện tử, báo cáo tài chính | Lộ trình liên thông; sổ cái và báo cáo tài chính thuộc Open Kế toán |
+
+Nguồn: [CHANGELOG](CHANGELOG.md) · [Scoreboard OpenPOS](docs/nghiem-thu/POS-PARITY.md) · [Roadmap](docs/phases/ROADMAP.md) · [Silk quản trị liên thông](docs/silk/identity.erp-authority-axis.silk.md).
 
 ## Skill đi kèm và cách dùng
 <!-- [2026-12-08 12:04 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 6: skill công khai, lệnh cài lấy từ README của từng repo -->
@@ -174,16 +232,21 @@ Anh em muốn *build a POS system with Claude Code* (hay Cursor, Codex, Gemini C
 | [Clone Everything](https://github.com/hoanganh8389/clone-everything) | anh em có một trang mô tả quy trình bán của cửa hàng | `npx skills add hoanganh8389/clone-everything` rồi: "Dựng ứng dụng từ tài liệu nghiệp vụ docs/ban-hang.md" |
 
 ## Các repo liên quan
-<!-- [2026-12-08 12:04 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — mục 7: profile core không có khối ecosystem, bảng tay, chỉ repo công khai -->
 
-| Repo | Vai |
-| --- | --- |
-| [open-silk](https://github.com/hoanganh8389/open-silk) | lõi kỹ thuật `@bizcity/*` mà Open-Kiot chạy trên |
-| [open-ketoan](https://github.com/hoanganh8389/open-ketoan) | sổ kế toán, nơi duy nhất ghi sổ chứng từ bán / trả |
-| [open-cake](https://github.com/hoanganh8389/open-cake) | CRM web, gửi yêu cầu đặt hàng sang quầy (P6) |
-| [opensilk-erp-kit](https://github.com/hoanganh8389/opensilk-erp-kit) | bộ skill để agent dùng lại phần bán hàng, kho, kế toán |
-| [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | bằng chứng đo thời gian và token |
-| [opensilk-growth](https://github.com/hoanganh8389/opensilk-growth) | chuẩn README, thông điệp, từ khoá |
+| Ứng dụng / nền tảng | Vai trò trong hệ sinh thái |
+|---|---|
+| [Open-Kiot](https://github.com/hoanganh8389/open-kiot) / [Open POS](https://github.com/hoanganh8389/open-pos) | Vận hành bán lẻ, quầy, kho, ca bán, thanh toán |
+| [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) | Lõi quản trị kế toán, chứng từ, công nợ, giá vốn, sổ cái duy nhất và báo cáo |
+| [Open Cake](https://github.com/hoanganh8389/open-cake) / [Open CRM](https://github.com/hoanganh8389/open-crm) | CRM, chăm sóc khách hàng, hội thoại, đơn hàng; Open Cake là hướng web, Open CRM là plugin WordPress có điều kiện cấp phép riêng |
+| Open Invoice (định hướng) | Liên thông phát hành, điều chỉnh và theo dõi hóa đơn điện tử theo chứng từ gốc |
+| [OpenSilk](https://github.com/hoanganh8389/open-silk) | Lõi kỹ thuật dùng chung, phân quyền, chứng từ, đồng bộ, kiểm thử và workspace |
+| [Open BA](https://github.com/hoanganh8389/open-ba) | Thư viện nghiệp vụ, Silk và kinh nghiệm triển khai có thể tái sử dụng |
+| [Open Setup](https://github.com/hoanganh8389/bizcity-open-setup) | Cấp phát, thiết lập và vận hành hệ thống tự chủ |
+| [OpenSilk ERP Kit](https://github.com/hoanganh8389/opensilk-erp-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | Skill phát triển bằng AI và bằng chứng đo hiệu quả |
+
+**Không chỉ sở hữu một POS. Sở hữu cả hệ thống phần mềm, dữ liệu và số liệu quản trị của doanh nghiệp mình.**
+
+Anh em muốn dùng thử, góp nghiệp vụ hoặc phát triển tính năng: [mở issue](https://github.com/hoanganh8389/open-kiot/issues) hoặc xem [hướng dẫn dành cho dev](docs/HUONG-DAN-DEV.md).
 
 ---
 
@@ -227,7 +290,7 @@ set -a; . ./.env; set +a
 env -u DB_SET_ROLE pnpm api:migrate     # migrate + seed chạy bằng chủ CSDL, không SET ROLE
 env -u DB_SET_ROLE pnpm api:seed        # đơn vị giả lập "cua-hang-mau"
 pnpm api:dev                            # API http://127.0.0.1:8130 (vai kiot_app, RLS bật)
-pnpm web:dev                            # web http://127.0.0.1:5180 — màn "Quầy bán" (cấu hình quầy)
+pnpm web:dev                            # web http://127.0.0.1:5180 — màn bán hàng #/ban-hang và quản trị
 TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test pnpm test   # test trên kiot_test (PostgreSQL thật)
 ```
 
