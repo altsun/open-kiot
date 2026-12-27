@@ -13,6 +13,7 @@ import { checkBillZ, giftTaxWarnings, splitYoungGifts, zCodeOf, zKeys } from './
 import { openCaOf, requireShift } from '../actions/ca.js';
 import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
 import { collectionIds, insertSale } from './ghi.js';
+import { chanLechTon } from '../doi-chieu-ton/luat.js';
 import { khoQua } from '../kho-qua/kho.js';
 import { truDon } from '../kho-qua/tru.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
@@ -97,6 +98,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   if (await requireShift(tx as never, ctx.tenant.id) && !(await openCaOf(tx, ctx.tenant.id, quay.id))) {
     throw Errors.conflict(`Quầy ${quay.code} chưa mở ca — mở ca rồi mới bán`, { code: 'SHIFT_REQUIRED', quay: quay.code, hint: 'Mở ca ở màn Ca bán, hoặc quản lý tắt "Bắt buộc mở ca" ở Cài đặt' });
   }
+  await chanLechTon(ctx, quay); // L4-LECH-TON — mặc định tắt
   if (input.expected_total !== undefined && input.expected_total !== quote.totals.total) {
     throw Errors.conflict('Giá đã đổi so với màn hình — báo giá lại', { code: 'PRICE_CHANGED', expected: input.expected_total, total: quote.totals.total });
   }

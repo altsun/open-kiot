@@ -75,6 +75,7 @@ import { baoCaoDanhMucAction, baoCaoDongAction, baoCaoNgayAction, baoCaoPhieuAct
 import { chinhSachAction } from './bao-cao/chinh-sach.js';
 import { soCskhAction } from './bao-cao/cskh.js';
 import { tongQuanAction } from './bao-cao/tong-quan.js';
+import { stockDiffStateAction, stockDiffNoteAction, stockDiffSettleAction, stockDiffUploadAction, stockDiffRuleGetAction, stockDiffRuleSetAction } from './doi-chieu-ton/actions.js';
 import { giftStockAction, giftTransferAction } from './kho-qua/actions.js';
 import { tonCungVungAction } from './ton-kho/cung-vung.js';
 import { daoTaoListAction, daoTaoSaveAction } from './dao-tao/actions.js';
@@ -147,6 +148,7 @@ export const KiotModule = {
       tonLoAction, sapHetHanAction, // lô và hạn dùng
       einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, under24ListAction, under24SetAction, bookCloseListAction, bookCloseSetAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
+      stockDiffStateAction, stockDiffNoteAction, stockDiffSettleAction, stockDiffUploadAction, stockDiffRuleGetAction, stockDiffRuleSetAction, // lệch tồn
       giftStockAction, giftTransferAction, // kho quà
       tonCungVungAction, // tồn chi nhánh cùng vùng
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(KhoQua.actions), ...Object.values(TaiKhoanThu.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), ...Object.values(NhomChienLuoc.actions), // màn quản trị
