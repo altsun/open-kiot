@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P3-2",
+  "ref": "P3-2",
+  "target_branch": "main",
+  "base_sha": "db4ff666eb369b3348d3cc6eba28e435ed983a9b",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Màn bán giữ một khoá chống trùng cho một ý định trả tiền, gửi lại sau mất mạng hoặc tải lại trang, giỏ đổi thì ý định mới",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:04:48.841Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Màn bán giữ một khoá chống trùng cho một ý định trả tiền, gửi lại sau mất mạng hoặc tải lại trang, giỏ đổi thì ý định mới",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:04:48.841Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Màn bán giữ một khoá chống trùng cho một ý định trả tiền, gửi lại sau mất mạng hoặc tải lại trang, giỏ đổi thì ý định mới",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:04:48.841Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.checkout-attempt"
+    ]
+  }
+}
