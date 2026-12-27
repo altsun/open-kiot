@@ -16,3 +16,6 @@ export type { CutoverState, CutoverCapabilities, CutoverFacts, CutoverDecision, 
 // [2026-12-27 10:00 AM Johnny Chu - Chu Hoàng Anh] POS-CA — ca bán, đếm két
 export { DENOMS, cashCountTotal, shiftNumbers, cashDifference, ShiftRuleError } from './shift.js';
 export type { CashCountLine, ShiftSale, ShiftNumbers, MethodAmount } from './shift.js';
+// [2026-12-27 10:34 AM Johnny Chu - Chu Hoàng Anh] POS-TR — phiếu trả hàng
+export { computeReturn, returnableLines, refundFor, splitRefund, daysSince, returnDeadline, requiredGiftReturns, ReturnRuleError } from './returns.js';
+export type { SoldLine, ReturnedSoFar, ReturnableLine, ReturnRequestLine, ReturnLineResult, ReturnResult, ReturnInput } from './returns.js';

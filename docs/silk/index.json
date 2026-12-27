@@ -120,6 +120,44 @@
       }
     },
     {
+      "id": "retail.sale-return",
+      "title": "Phiếu trả hàng tại quầy",
+      "intent": "Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng trả, tách chưa thuế / thuế, lần trả nốt khớp đúng tiền dòng, hàng về kho, quá hạn phải có người duyệt — cùng số với module pos của open-ketoan và luật hoàn hàng của open-pos.",
+      "keywords": [
+        "trả hàng",
+        "hoàn tiền",
+        "hạn đổi trả",
+        "quà tặng",
+        "return",
+        "refund"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "09c5d0f037b6a7735b89664728d0248762fbb3b9",
+      "path": "docs/silk/retail.sale-return.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.shift-cash",
       "title": "Ca bán theo quầy và đếm két",
       "intent": "Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phải có tính từ đơn trong ca, chênh lệch ghi vào biên bản; cửa hàng có thể bắt buộc mở ca trước khi bán.",

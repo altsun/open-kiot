@@ -16,6 +16,8 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   { key: 'kiot:chiet-khau-sua', label: 'Sửa chiết khấu (giảm giá tay) trên đơn', risk: 'high' },
   { key: 'kiot:don-huy', label: 'Huỷ đơn đã xác nhận (trong ca, trước khi gửi kế toán)', risk: 'high' },
   { key: 'kiot:tra-hang-lap', label: 'Nhận trả / đổi hàng, hoàn tiền', risk: 'high' },
+  // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — duyệt trả quá hạn (OpenPOS: kế toán trưởng / bộ phận kinh doanh duyệt, POS-RULE-116)
+  { key: 'kiot:tra-hang-duyet', label: 'Duyệt trả hàng quá hạn', risk: 'high' },
   { key: 'kiot:ca-mo', label: 'Mở ca, khai tiền đầu ca', risk: 'low' },
   { key: 'kiot:ca-khoa', label: 'Đóng ca, đếm tiền', risk: 'low' },
   { key: 'kiot:danh-muc-sua', label: 'Sửa danh mục hàng, bảng giá của cửa hàng', risk: 'high' },
@@ -37,7 +39,7 @@ export const KIOT_ROLES = [
   {
     key: 'kiot_quan_ly',
     label: 'Quản lý cửa hàng',
-    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:tra-hang-lap', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua',
+    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:tra-hang-lap', 'kiot:tra-hang-duyet', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua',
       'kiot:cau-hinh-xem', 'kiot:ke-toan-xem', 'catalog:write'],
   },
 ] as const;

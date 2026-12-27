@@ -2,7 +2,7 @@
 
 <!-- tệp sinh bằng node tools/diem-pos.mjs --write — không sửa tay -->
 
-Mốc 100%: kiểm kê OpenPOS `hoanganh8389/open-pos@104b3075` — 1351 chức năng nhỏ nhất (A: giao diện bán hàng, B: giao diện quản lý, C: máy chủ (REST, AJAX, hook, bảng), D: luật nghiệp vụ). Lượt máy mới nhất: `20261227T031239667Z-2cd3ffdf816d2c15`.
+Mốc 100%: kiểm kê OpenPOS `hoanganh8389/open-pos@104b3075` — 1351 chức năng nhỏ nhất (A: giao diện bán hàng, B: giao diện quản lý, C: máy chủ (REST, AJAX, hook, bảng), D: luật nghiệp vụ). Lượt máy mới nhất: `20261227T034424970Z-a167101dde2a155f`.
 
 Cột: **Có test** = test Kiot ghi trong ánh xạ có thật · **Đã chạy** = test đó nằm trong lượt PASS mới nhất · **Có Silk** = chức năng đã gắn sợi Silk. DROP chỉ rời mẫu số khi chủ duyệt.
 
@@ -45,7 +45,7 @@ Cột: **Có test** = test Kiot ghi trong ánh xạ có thật · **Đã chạy*
 | Tiền & thuế | 12 | 5 | 41.7 | 5 | 41.7 | 5 | 41.7 |
 | Tồn kho | 19 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Tổng quan | 13 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Trả hàng | 53 | 1 | 1.9 | 1 | 1.9 | 1 | 1.9 |
+| Trả hàng | 53 | 14 | 26.4 | 14 | 26.4 | 14 | 26.4 |
 | Voucher | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Xuất điều chỉnh | 8 | 0 | 0 | 0 | 0 | 0 | 0 |
-| **Tổng** | **1351** | **25** | **1.9** | **25** | **1.9** | **14** | **1** |
+| **Tổng** | **1351** | **38** | **2.8** | **38** | **2.8** | **27** | **2** |

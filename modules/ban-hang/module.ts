@@ -40,6 +40,15 @@ export function saleDocRef(ulid: string): string {
   return `${SALE_DOC_TYPE}:${ulid}`;
 }
 
+// [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — phiếu trả hàng: chứng từ riêng kiot.return (phản chiếu), trả là xong ngay khi lập.
+export const RETURN_DOC_TYPE = 'kiot.return';
+export const ReturnDocument = defineDocumentType({ type: RETURN_DOC_TYPE, label: 'Phiếu trả hàng bán lẻ', mirror: { statuses: { confirmed: 'done' } } });
+registerDocumentType(RETURN_DOC_TYPE, { read: 'kiot:ban-hang-xem', create: 'kiot:tra-hang-lap', cancel: 'kiot:don-huy', export: 'kiot:ban-hang-xem' });
+export function returnDocRef(ulid: string): string {
+  if (!/^[0-9A-HJKMNP-TV-Z]{26}$/.test(ulid)) throw new Error(`ULID không hợp lệ: ${ulid}`);
+  return `${RETURN_DOC_TYPE}:${ulid}`;
+}
+
 // [2026-12-15 02:21 PM Johnny Chu - Chu Hoàng Anh] P2-6 — màn khai thuế + giá bán (bảng kiot_hang_ban / kiot_gia, migration 0203 + 0204), làm như modules/quay:
 //   lõi sinh thêm / sửa / đọc / danh sách / xuất có quyền, bằng chứng, chống gửi lặp. Thu ngân xem; quản lý (kiot:danh-muc-sua) sửa.
 //   Kiểm mặt hàng có thật + ĐVT thuộc mặt hàng nằm ở tầng app (apps/api/src/ban-hang/kiem-gia.ts) vì phải đọc danh mục cc_items của lõi.
