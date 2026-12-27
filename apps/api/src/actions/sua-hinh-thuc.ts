@@ -9,6 +9,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { checkPaymentFix, collectDebt, SaleRuleError } from '@open-kiot/retail-kernel';
 import { money } from '../ban-hang/doc.js';
 import { assertCounterStaff, type Tx } from '../ban-hang/nap.js';
+import { assertBookOpen } from '../khoa-so/chan.js';
 
 const line = z.object({ method: z.string().max(32), amount: z.string().regex(/^\d{1,15}$/, 'Số tiền là số đồng nguyên') });
 interface Target { kind: 'sale' | 'debt'; id: string; doc_ref: string; no: string; amount: string; quay: string; chi_nhanh: string; status: string; bank: boolean; voucher: boolean }
@@ -57,6 +58,7 @@ export const paymentFixAction = defineAction({
     await sql`SELECT id FROM ${sql.table(seen.kind === 'sale' ? 'kiot_sale' : 'kiot_debt_receipt')} WHERE tenant_id = ${t}::bigint AND id = ${seen.id}::bigint FOR UPDATE`.execute(tx);
     const x = (await target(tx, t, cid))!;
     await assertCounterStaff(tx, t, x.quay, ctx.actor.id);
+    await assertBookOpen(tx, t, x.kind === 'sale' ? { sales: [x.id] } : { receipt: x.id }); // P5-KSO
     if (x.status === 'voided') throw Errors.conflict(`Đơn ${x.no} đã huỷ`, { code: 'SALE_VOIDED' });
     if (x.bank) throw Errors.conflict('Ngân hàng đã báo có khoản này: không sửa hình thức', { code: 'PAYMENT_BANK_CONFIRMED' });
     if (x.voucher) throw Errors.conflict('Khoản này do voucher hãng trả: không sửa hình thức', { code: 'PAYMENT_VOUCHER' });

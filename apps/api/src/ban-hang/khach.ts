@@ -5,6 +5,7 @@
 //   Nợ ở đây là tổng ghi nợ trên các đơn của Kiot; phần đã thu tại quầy ở cong-no.ts, số dư công nợ thuộc Kế toán.
 import { sql } from 'kysely';
 import { normalizePhone, WALK_IN } from '@open-kiot/retail-kernel';
+import { fold, folded } from './bo-dau.js';
 import { collectedOf } from './cong-no.js';
 import { money } from './doc.js';
 import { profiles } from './ho-so-khach.js';
@@ -13,11 +14,6 @@ import type { Tx } from './nap.js';
 export interface Customer { code: string; name: string; phone: string; address: string; tax_code: string; email: string; birthday: string | null; in_catalog: boolean; order_count: number; total_spent: string; credit_sold: string; last_order_at: string | null }
 type Row = Omit<Customer, 'last_order_at'> & { last_order_at: Date | null };
 
-/** Bỏ dấu tiếng Việt, chữ thường (customers.ts:19). */
-export const fold = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
-// Bảng cho translate(): CSDL không cần extension unaccent (customers.ts:80-82)
-const VN_FROM = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
-const VN_TO = [...VN_FROM].map(fold).join('');
 const esc = (s: string) => s.replace(/[\\%_]/g, '\\$&');
 /** Đơn hoàn tất: không tính đơn chờ tiền và đơn đã huỷ (customers.ts:25). */
 const DONE = sql`sale_status NOT IN ('awaiting_payment', 'voided')`;
@@ -38,7 +34,7 @@ export async function findCustomers(tx: Tx, tenantId: string, f: Find): Promise<
       where = sql`(${DIGITS} LIKE ${`%${digits}%`} OR c.code ILIKE ${`%${esc(f.q.trim())}%`})`; order = sql`(${DIGITS} = ${digits}) DESC, c.name, c.code`;
     } else if (f.q.trim()) {
       const words = fold(f.q).split(/\s+/).filter(Boolean).map((w) => `%${esc(w)}%`);
-      where = sql`(c.code ILIKE ${`%${esc(f.q.trim())}%`} OR translate(lower(normalize(c.name, NFC)), ${VN_FROM}, ${VN_TO}) LIKE ALL (${words}::text[]))`; order = sql`c.name, c.code`;
+      where = sql`(c.code ILIKE ${`%${esc(f.q.trim())}%`} OR ${folded(sql`c.name`)} LIKE ALL (${words}::text[]))`; order = sql`c.name, c.code`;
     }
     if (day) where = sql`${where} AND s.partner_code IS NOT NULL`;
   }

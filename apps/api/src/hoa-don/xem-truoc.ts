@@ -9,6 +9,7 @@ import { EINVOICE_ISSUER_KEY } from '../ban-hang/cai-dat.js';
 import { money, readSale } from '../ban-hang/doc.js';
 import { profiles } from '../ban-hang/ho-so-khach.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { ageView } from './duoi-24.js';
 import type { Buyer, InvoiceItem } from './nha-cung-cap.js';
 
 export type Issuer = 'none' | 'kiot' | 'accounting';
@@ -30,17 +31,23 @@ export const readEinvoice = async (tx: Tx, tenantId: string, docRef: string): Pr
 export const EMPTY_BUYER: Buyer = { tax_code: '', name: '', company: '', address: '', phone: '', email: '' };
 export const problemOf = (b: Buyer): BuyerProblem | null => buyerProblem({ taxCode: b.tax_code, name: b.name, address: b.address, email: b.email });
 
-export interface ReviewItem extends InvoiceItem { sku: string; is_gift: boolean; send: boolean; lock: LineLock | null }
+export interface ReviewItem extends InvoiceItem { sku: string; is_gift: boolean; /** Hàng bán dưới 24 tháng. */ under24: boolean; send: boolean; lock: LineLock | null }
 export interface Review { sale: Awaited<ReturnType<typeof readSale>>; row: EinvoiceRow | null; lines: ReviewItem[]; buyer: Buyer }
 
-/** `skip`: dòng người lập bỏ; không đưa thì lấy lựa chọn đã lưu. Mặt hàng chưa có nhóm tuổi nên chưa tự biết hàng dưới 24 tháng. */
+/** Trạng thái mà nội dung hoá đơn còn sửa được. */
+export const OPEN: readonly EinvoiceState[] = ['skipped', 'accounting', 'issue_error'];
+/** Đã gửi, hoặc chưa rõ kết quả: nội dung là bản đã gửi. */
+export const isFrozen = (row: Pick<EinvoiceRow, 'state' | 'uncertain'> | null): boolean => row !== null && (!OPEN.includes(row.state) || row.uncertain);
+/** `skip`: dòng người lập bỏ; không đưa thì lấy lựa chọn đã lưu. */
 export async function review(tx: Tx, tenantId: string, docRef: string, actor: string | null, skip?: readonly string[]): Promise<Review> {
   const sale = await readSale(tx, tenantId, docRef, actor), row = await readEinvoice(tx, tenantId, docRef);
   const skipped = new Set(skip ?? row?.skip_lines ?? []);
+  // [2026-12-27 09:48 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-24 — quà của hàng dưới 24 tháng không lên hoá đơn; đã gửi rồi thì hiện đúng dòng đã gửi dù danh sách mã đổi sau đó
+  const age = await ageView(tx, tenantId, docRef, sale.lines), sent = isFrozen(row) ? new Set(row!.lines.map((l) => l.line_key)) : null;
   const lines = sale.lines.map((l): ReviewItem => {
     const m = invoiceLine({ unitPriceGross: l.unit_price_gross, unitQty: l.qty, discountGross: l.discount_gross, taxRate: rateOfTaxCode(l.tax_code) });
-    const r = reviewLine({ gross: l.gross, sendTax: l.send_tax, skipped: skipped.has(l.line_key), ...(l.is_gift ? { gift: { scope: 'order' as const } } : {}) }, false);
-    return { line_key: l.line_key, sku: l.sku, name: l.name, unit: l.unit, qty: l.qty, unit_price: m.unitPrice, tax_code: l.tax_code, net: m.net, tax: m.tax, gross: m.gross, is_gift: l.is_gift, ...r };
+    const gift = age.giftOf(l), r = reviewLine({ gross: l.gross, sendTax: l.send_tax, skipped: skipped.has(l.line_key), ...(gift ? { gift } : {}) }, age.main.size > 0);
+    return { line_key: l.line_key, sku: l.sku, name: l.name, unit: l.unit, qty: l.qty, unit_price: m.unitPrice, tax_code: l.tax_code, net: m.net, tax: m.tax, gross: m.gross, is_gift: l.is_gift, under24: !l.is_gift && age.main.has(l.sku), ...r, ...(sent ? { send: sent.has(l.line_key) } : {}) };
   });
   for (const k of skip ?? []) {
     const l = lines.find((x) => x.line_key === k);

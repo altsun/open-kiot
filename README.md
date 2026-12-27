@@ -45,7 +45,7 @@ Open-Kiot không đứng một mình. Nó được thiết kế để chạy cù
 
 ### Anh em dev được gì
 
-- **Không xây lại phần nền.** Đăng nhập, phân quyền, tách dữ liệu theo đơn vị, chứng từ, danh mục lấy từ lõi [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Không xây lại phần nền.** Đăng nhập, phân quyền, tách dữ liệu theo đơn vị, chứng từ, danh mục lấy từ lõi [Open Backend](https://github.com/hoanganh8389/open-silk).
 - **Luật nghiệp vụ có sẵn, có test.** Tiền từng dòng, trả và đổi hàng, ca bán và két được ghi thành Silk Thread, kiểm bằng bộ test chạy trên PostgreSQL thật.
 - **Nối kế toán theo hợp đồng.** Không phải tự viết sổ cái: Open Kế toán là nơi duy nhất ghi sổ, Kiot gửi chứng từ qua hàng đợi có gửi lại và đối soát.
 - **Dùng AI có nền móng.** Claude Code, Cursor, Codex đọc AGENTS.md và Silk trước khi viết mã, nên ít đoán, ít sửa đi sửa lại, đỡ tốn token.
@@ -75,7 +75,7 @@ flowchart TD
 
 **Ví dụ một chuỗi 10 cửa hàng:** khách đặt hàng qua CRM → cửa hàng bán và thu tiền tại Kiot → đối chiếu hàng, tiền, công nợ và chứng từ hóa đơn → chốt ngày → Open Kế toán ghi sổ → chủ doanh nghiệp xem doanh thu, giá vốn và hiệu quả theo chi nhánh từ cùng nguồn số liệu. Đây là luồng mục tiêu, từng tích hợp được nghiệm thu theo [ROADMAP](docs/phases/ROADMAP.md) và [bảng điểm OpenPOS](docs/nghiem-thu/POS-PARITY.md).
 
-> **Tình trạng dự án (27/12/2026):** Open-Kiot 2.0 hiện đang phát triển trên OpenSilk 0.9.17. Theo [CHANGELOG](CHANGELOG.md), đã có màn bán, trả/đổi hàng, quản lý kho, quỹ, thu nợ và chuyển kho; có hàng đợi chứng từ gửi Open Kế toán và cơ chế cấp quyền theo trục. Một số tính năng mới có API; tích hợp hóa đơn, CRM và Store Day xuyên suốt vẫn cần nghiệm thu. Xem [bằng chứng tiến độ](docs/nghiem-thu/POS-PARITY.md) trước khi triển khai thực tế.
+> **Tình trạng dự án (27/12/2026):** Open-Kiot 2.0 hiện đang phát triển trên Open Backend 0.9.17. Theo [CHANGELOG](CHANGELOG.md), đã có màn bán, trả/đổi hàng, quản lý kho, quỹ, thu nợ và chuyển kho; có hàng đợi chứng từ gửi Open Kế toán và cơ chế cấp quyền theo trục. Một số tính năng mới có API; tích hợp hóa đơn, CRM và Store Day xuyên suốt vẫn cần nghiệm thu. Xem [bằng chứng tiến độ](docs/nghiem-thu/POS-PARITY.md) trước khi triển khai thực tế.
 
 <!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — trợ lý AI chỉ nhận link gốc vẫn thấy trang dẫn -->
 **Mở gì trước theo việc cần làm:**
@@ -97,7 +97,7 @@ Không cần biết code. Dán vào ChatGPT hoặc Claude: *"https://github.com/
 - **Own your customers** — [Open Cake](https://github.com/hoanganh8389/open-cake).
 - **Own your sales** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
 - **Own your numbers** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
-- **Own your technology** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Own your technology** — [Open Backend](https://github.com/hoanganh8389/open-backend).
 
 **This repo: Kill Retail SaaS. Own Your Sales.**
 
@@ -109,15 +109,15 @@ Không cần biết code. Dán vào ChatGPT hoặc Claude: *"https://github.com/
 >
 > **Agent Less. Build More.** Why pay AI to solve the same problem twice?
 >
-> - **Less Rebuilding:** reuse the OpenSilk foundation.
+> - **Less Rebuilding:** reuse the Open Backend foundation.
 > - **Less Rewriting:** reuse capabilities from Open BA.
 > - **Less Rediscovery:** reuse business knowledge through Silk Threads.
 >
 > **This repo — Less Rediscovery:** retail pricing and store selling rules.
 >
-> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [OpenSilk](https://github.com/hoanganh8389/open-silk) · [Open BA](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
+> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [Open Backend](https://github.com/hoanganh8389/open-backend) · [Open BA](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
 >
-> **OpenSilk — The open-source Neuralese framework for accumulating real-world business expertise for AI-built, accounting-connected software.** Open Neuralese, our open semantic standard for helping AI agents find and reuse business knowledge and capabilities, is a draft today. Correct books. Your own data.
+> **Open Backend — An open-source, self-hostable, experience-driven backend for developers and AI agents.** Open Neuralese, our open semantic standard for helping AI agents find and reuse business knowledge and capabilities, is a draft today. Correct books. Your own data.
 <!-- opensilk:value:end -->
 
 ## Nỗi đau và vì sao Dual Trust
@@ -125,7 +125,7 @@ Không cần biết code. Dán vào ChatGPT hoặc Claude: *"https://github.com/
 
 AI hiện nay có thể tạo ra một ứng dụng bán hàng rất nhanh. Nhưng ứng dụng chạy được chưa chắc đã tính đúng tồn kho, công nợ, giá vốn và lợi nhuận.
 
-| Technical Trust · OpenSilk Core | Business Trust · Business Specs + Open-Kế Toán |
+| Technical Trust · Open Backend Core | Business Trust · Business Specs + Open-Kế Toán |
 | --- | --- |
 | Bảo mật | Chuẩn nghiệp vụ |
 | Toàn vẹn dữ liệu | Đúng số liệu tồn kho |
@@ -139,7 +139,7 @@ AI hiện nay có thể tạo ra một ứng dụng bán hàng rất nhanh. Như
 
 POS là chỗ tiền chạm phần mềm nhiều nhất trong ngày, nên Open-Kiot chia việc rõ:
 
-- **Trục kỹ thuật** lấy từ lõi Open Silk: quyền và vai, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp theo `Idempotency-Key`, danh mục, chứng từ, ghim bản lõi bằng sha256.
+- **Trục kỹ thuật** lấy từ lõi Open Backend: quyền và vai, tách dữ liệu theo đơn vị bằng RLS, chống gửi lặp theo `Idempotency-Key`, danh mục, chứng từ, ghim bản lõi bằng sha256.
 - **Trục nghiệp vụ:** Kiot giữ giao dịch bán của quầy; **Open-Kế Toán là nơi duy nhất ghi sổ**. Tiền không dùng số thực, làm tròn từng dòng, mã thuế và phương thức thanh toán đúng khuôn của Open-Kế Toán ngay từ đầu, nên nối kế toán sau không phải làm lại bảng.
 
 
@@ -148,7 +148,7 @@ POS là chỗ tiền chạm phần mềm nhiều nhất trong ngày, nên Open-K
 
 Thời gian tới bản chạy được đầu tiên của quy trình chính (lưu dữ liệu thật, test nghiệm thu qua):
 
-| Loại phần mềm | Từ đầu (ước tính) | OpenSilk, chưa dùng skill (mục tiêu) | OpenSilk + skill (mục tiêu) |
+| Loại phần mềm | Từ đầu (ước tính) | Open Backend, chưa dùng skill (mục tiêu) | Open Backend + skill (mục tiêu) |
 | --- | --- | --- | --- |
 | Kế toán doanh nghiệp | 4–8 tuần | 1–2 tuần | 1–3 ngày |
 | Quản lý kho | 2–4 tuần | 3–5 ngày | 4–8 giờ |
@@ -160,7 +160,7 @@ Thời gian tới bản chạy được đầu tiên của quy trình chính (l�
 
 Không gồm: đào tạo nhân viên, nhập dữ liệu ban đầu, tích hợp ngân hàng/thuế/vận chuyển, rà soát của kế toán viên, triển khai máy chủ, kiểm soát an toàn trước khi vận hành thật.
 
-Mục tiêu cho bản chạy được đầu tiên của luồng chính, kể cả con số "90%" của Open Silk. Phương pháp và các lượt chạy: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
+Mục tiêu cho bản chạy được đầu tiên của luồng chính, kể cả con số "90%" của Open Backend. Phương pháp và các lượt chạy: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
 Số đo repo ngày 27/12/2026: **437/1.351 chức năng OpenPOS có test và nằm trong lượt PASS mới nhất (32,3%)**, 360 chức năng gắn Silk (26,6%). Đây là độ phủ theo mốc kiểm kê, không phải tỷ lệ sẵn sàng vận hành. Nguồn: [POS-PARITY](docs/nghiem-thu/POS-PARITY.md).
 
@@ -185,7 +185,7 @@ Số đo repo ngày 27/12/2026: **437/1.351 chức năng OpenPOS có test và n�
 | AP01 · Repeat adoption | ≥ 35 % | ≥ 60 % |
 | AP03 · Verified cross-app agent task rate | ≥ 90 % | ≥ 98 % |
 
-<sub>D90 and D365 targets. Live status, evidence and all 59 metrics: [OpenSilk Agent Adoption Scoreboard](https://github.com/hoanganh8389/opensilk-growth/blob/main/reports/scoreboard.md) · strategy: [Bizcity Agent-Centric](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/strategy/BIZCITY-AGENT-CENTRIC-STRATEGY.md).</sub>
+<sub>D90 and D365 targets. Live status, evidence and all 59 metrics: [Open Backend Agent Adoption Scoreboard](https://github.com/hoanganh8389/opensilk-growth/blob/main/reports/scoreboard.md) · strategy: [Bizcity Agent-Centric](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/strategy/BIZCITY-AGENT-CENTRIC-STRATEGY.md).</sub>
 <!-- opensilk:scoreboard:end -->
 
 ## Chạy thử nhanh
@@ -213,7 +213,7 @@ Muốn mở API và màn bán hàng trên trình duyệt: xem [Chạy API và we
 | Kho | Có màn tồn, sổ kho, kiểm kho, phiếu chuyển kho; lô/hạn dùng và FEFO có API, gửi lô sang kế toán chưa xong |
 | Ca bán, quỹ tiền | Mở/chốt ca, đếm két, sổ quỹ, phiếu nộp ngân hàng, theo dõi chênh lệch |
 | Liên thông kế toán | Có ánh xạ và hàng đợi chứng từ, gửi lại, đối soát ngày; chưa đồng nghĩa nghiệm thu ghi sổ Store Day qua toàn hệ |
-| Quản trị và phân quyền | Khung OpenSilk, dữ liệu theo tenant, giao trục users/roles cho ERP; workspace scope xuyên ứng dụng là mục tiêu tiếp theo |
+| Quản trị và phân quyền | Khung Open Backend, dữ liệu theo tenant, giao trục users/roles cho ERP; workspace scope xuyên ứng dụng là mục tiêu tiếp theo |
 | CRM, hóa đơn điện tử, báo cáo tài chính | Lộ trình liên thông; sổ cái và báo cáo tài chính thuộc Open Kế toán |
 
 Nguồn: [CHANGELOG](CHANGELOG.md) · [Scoreboard OpenPOS](docs/nghiem-thu/POS-PARITY.md) · [Roadmap](docs/phases/ROADMAP.md) · [Silk quản trị liên thông](docs/silk/identity.erp-authority-axis.silk.md).
@@ -225,10 +225,10 @@ Anh em muốn *build a POS system with Claude Code* (hay Cursor, Codex, Gemini C
 
 | Skill | Dùng khi | Lệnh / prompt mẫu |
 | --- | --- | --- |
-| [opensilk-erp-kit](https://github.com/hoanganh8389/opensilk-erp-kit) | anh em làm bán hàng, kho, mua hàng nối kế toán và muốn AI dùng lại cái đã có | `node tools/opensilk.mjs install-skill --project ../my-pos` rồi hỏi agent: "Lập kế hoạch dùng lại danh mục, chứng từ, quyền của OpenSilk cho POS cửa hàng của tôi" |
-| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | anh em muốn agent biết Open Silk có gì trước khi viết mã | `npx skills add hoanganh8389/opensilk-skills --skill opensilk-start` |
+| [opensilk-erp-kit](https://github.com/hoanganh8389/opensilk-erp-kit) | anh em làm bán hàng, kho, mua hàng nối kế toán và muốn AI dùng lại cái đã có | `node tools/opensilk.mjs install-skill --project ../my-pos` rồi hỏi agent: "Lập kế hoạch dùng lại danh mục, chứng từ, quyền của Open Backend cho POS cửa hàng của tôi" |
+| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | anh em muốn agent biết Open Backend có gì trước khi viết mã | `npx skills add hoanganh8389/opensilk-skills --skill opensilk-start` |
 | [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) | bảng hàng hoá, giá, tồn kho đang nằm trong Excel | `npx -y github:hoanganh8389/excel-to-anything extract hang-hoa.xlsx --out .excel-to-anything` |
-| [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) | anh em có ảnh chụp phần mềm bán hàng đang dùng và muốn dựng lại màn | `npx skills add hoanganh8389/screenshot-to-anything` rồi: "Dựng lại màn bán hàng theo ảnh chụp này trên OpenSilk" |
+| [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) | anh em có ảnh chụp phần mềm bán hàng đang dùng và muốn dựng lại màn | `npx skills add hoanganh8389/screenshot-to-anything` rồi: "Dựng lại màn bán hàng theo ảnh chụp này trên Open Backend" |
 | [Clone Everything](https://github.com/hoanganh8389/clone-everything) | anh em có một trang mô tả quy trình bán của cửa hàng | `npx skills add hoanganh8389/clone-everything` rồi: "Dựng ứng dụng từ tài liệu nghiệp vụ docs/ban-hang.md" |
 
 ## Các repo liên quan
@@ -239,10 +239,10 @@ Anh em muốn *build a POS system with Claude Code* (hay Cursor, Codex, Gemini C
 | [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) | Lõi quản trị kế toán, chứng từ, công nợ, giá vốn, sổ cái duy nhất và báo cáo |
 | [Open Cake](https://github.com/hoanganh8389/open-cake) / [Open CRM](https://github.com/hoanganh8389/open-crm) | CRM, chăm sóc khách hàng, hội thoại, đơn hàng; Open Cake là hướng web, Open CRM là plugin WordPress có điều kiện cấp phép riêng |
 | Open Invoice (định hướng) | Liên thông phát hành, điều chỉnh và theo dõi hóa đơn điện tử theo chứng từ gốc |
-| [OpenSilk](https://github.com/hoanganh8389/open-silk) | Lõi kỹ thuật dùng chung, phân quyền, chứng từ, đồng bộ, kiểm thử và workspace |
+| [Open Backend](https://github.com/hoanganh8389/open-silk) | Lõi kỹ thuật dùng chung, phân quyền, chứng từ, đồng bộ, kiểm thử và workspace |
 | [Open BA](https://github.com/hoanganh8389/open-ba) | Thư viện nghiệp vụ, Silk và kinh nghiệm triển khai có thể tái sử dụng |
 | [Open Setup](https://github.com/hoanganh8389/bizcity-open-setup) | Cấp phát, thiết lập và vận hành hệ thống tự chủ |
-| [OpenSilk ERP Kit](https://github.com/hoanganh8389/opensilk-erp-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | Skill phát triển bằng AI và bằng chứng đo hiệu quả |
+| [Open Backend ERP Kit](https://github.com/hoanganh8389/opensilk-erp-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | Skill phát triển bằng AI và bằng chứng đo hiệu quả |
 
 **Không chỉ sở hữu một POS. Sở hữu cả hệ thống phần mềm, dữ liệu và số liệu quản trị của doanh nghiệp mình.**
 
@@ -258,7 +258,7 @@ Anh em muốn dùng thử, góp nghiệp vụ hoặc phát triển tính năng: 
 2. **Một giao dịch không mất, không nhân đôi.** Khoá chống trùng theo ý định người bấm; `docKey@version` ổn định; nhận chứng từ (`pending`) khác ghi sổ (`posted`).
 3. **Tiền không dùng float.** `numeric(18,2)` trong DB, bigint / chuỗi thập phân trong mã, làm tròn từng dòng ([ADR-0011](docs/adr/ADR-0011-dong-co-tien.md)).
 4. **Mỗi dữ liệu một chủ.** Không đọc DB chéo; danh mục `local` hoặc `ketoan` theo từng tenant.
-5. **Lõi trước.** Dùng năng lực có sẵn của OpenSilk; thiếu thì đóng góp lên lõi.
+5. **Lõi trước.** Dùng năng lực có sẵn của Open Backend; thiếu thì đóng góp lên lõi.
 
 ### Đọc gì trước
 
@@ -269,7 +269,7 @@ Anh em muốn dùng thử, góp nghiệp vụ hoặc phát triển tính năng: 
 | [docs/research/01-legacy-source-inventory.md](docs/research/01-legacy-source-inventory.md) | Hệ cũ đang chạy thế nào (khác brief ở điểm nào) |
 | [docs/research/02-retail-business-canon.md](docs/research/02-retail-business-canon.md) | Luật nghiệp vụ bán lẻ, có bằng chứng |
 | [docs/research/03-react-reuse-matrix.md](docs/research/03-react-reuse-matrix.md) | Tái dùng React POS |
-| [docs/research/04-gap-analysis.md](docs/research/04-gap-analysis.md) | OpenSilk / Ketoan / Cake / Setup đáp ứng gì |
+| [docs/research/04-gap-analysis.md](docs/research/04-gap-analysis.md) | Open Backend / Ketoan / Cake / Setup đáp ứng gì |
 | [docs/research/CONFLICTS.md](docs/research/CONFLICTS.md) | Mâu thuẫn và đề xuất xử lý |
 | [docs/adr/](docs/adr/) | ADR-0001…0011 (Chấp nhận 2026-12-01) |
 | [docs/phases/CAU-HOI-P0.md](docs/phases/CAU-HOI-P0.md) | **15 câu hỏi chốt P0**, mỗi câu có phương án và đề xuất |
@@ -352,15 +352,15 @@ Kill one SaaS. Own your business.
 - **Own your customers** — [Open Cake](https://github.com/hoanganh8389/open-cake).
 - **Own your sales** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
 - **Own your numbers** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
-- **Own your technology** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Own your technology** — [Open Backend](https://github.com/hoanganh8389/open-backend).
 
 Start with 90% done. Aim for up to 90% fewer AI tokens.
 
 Tools of the campaign: [Clone Everything](https://github.com/hoanganh8389/clone-everything) · [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) · [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) · [HTML to Anything](https://github.com/hoanganh8389/html-to-anything) · [AgentLess](https://github.com/hoanganh8389/agentless-skill).
 
-**[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
+**[Powered by Open Backend](https://github.com/hoanganh8389/open-backend).**
 
-⭐ [Star OpenSilk on GitHub](https://github.com/hoanganh8389/open-silk) · [Report an issue](https://github.com/hoanganh8389/open-kiot/issues) — Built in the open by the OpenSilk maintainers.
+⭐ [Star Open Backend on GitHub](https://github.com/hoanganh8389/open-backend) · [Report an issue](https://github.com/hoanganh8389/open-kiot/issues) — Built in the open by the Open Backend maintainers.
 
 ## [Bỏ SaaS chỉ trong 10 phút](https://github.com/hoanganh8389/awesome-kill-saas)
 
@@ -371,15 +371,15 @@ Bỏ một SaaS. Làm chủ doanh nghiệp của bạn.
 - **Sở hữu khách hàng** — [Open Cake](https://github.com/hoanganh8389/open-cake).
 - **Sở hữu bán hàng** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
 - **Sở hữu số liệu** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
-- **Sở hữu công nghệ** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+- **Sở hữu công nghệ** — [Open Backend](https://github.com/hoanganh8389/open-backend).
 
 Bắt đầu với 90% đã làm sẵn. Hướng tới giảm đến 90% token AI.
 
 Công cụ của chiến dịch: [Clone Everything](https://github.com/hoanganh8389/clone-everything) · [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) · [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) · [HTML to Anything](https://github.com/hoanganh8389/html-to-anything) · [AgentLess](https://github.com/hoanganh8389/agentless-skill).
 
-**[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
+**[Powered by Open Backend](https://github.com/hoanganh8389/open-backend).**
 
-⭐ [Star OpenSilk trên GitHub](https://github.com/hoanganh8389/open-silk) · [Báo lỗi](https://github.com/hoanganh8389/open-kiot/issues) — Được xây dựng công khai bởi nhóm OpenSilk.
+⭐ [Star Open Backend trên GitHub](https://github.com/hoanganh8389/open-backend) · [Báo lỗi](https://github.com/hoanganh8389/open-kiot/issues) — Được xây dựng công khai bởi nhóm Open Backend.
 <!-- opensilk:footer:end -->
 
 <!-- opensilk:contact:start -->

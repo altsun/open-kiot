@@ -21,7 +21,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "1feac161dc9a8c59036c04fee524173744c505b1",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/identity.erp-authority-axis.silk.md",
       "relations": {
         "requires": [],
@@ -99,7 +99,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c72a0d7b986e46c6343fefc197073fbe3edc4053",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -142,7 +142,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c72a0d7b986e46c6343fefc197073fbe3edc4053",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/retail.bill-z.silk.md",
       "relations": {
         "requires": [],
@@ -156,10 +156,52 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
+          "retail.counter-item",
           "retail.document-number",
           "retail.e-invoice",
           "retail.min-sale-total"
         ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.book-close",
+      "title": "Mốc khoá sổ của chi nhánh",
+      "intent": "Số liệu đã chốt thì không đổi nữa: phiếu lập trước mốc không thu thêm, không sửa hình thức thanh toán và không gửi thuế.",
+      "keywords": [
+        "khoá sổ",
+        "chốt sổ",
+        "mốc khoá",
+        "phiếu đóng băng",
+        "book-close"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
+      "path": "docs/silk/retail.book-close.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.e-invoice",
+          "retail.sell-on-credit",
+          "retail.sale-window"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -179,14 +221,14 @@
         "thu-no",
         "phieu-chuyen-tien"
       ],
-      "version": "0.6.0",
+      "version": "0.7.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c0a682dc66373dcdce2445ebdfc440571129858",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
       "path": "docs/silk/retail.cash-book.silk.md",
       "relations": {
         "requires": [],
@@ -266,13 +308,54 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c0a682dc66373dcdce2445ebdfc440571129858",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
       "path": "docs/silk/retail.counter-access.silk.md",
       "relations": {
         "requires": [],
         "extends": [],
         "related": [
           "retail.counter-scope"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.counter-item",
+      "title": "Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng",
+      "intent": "Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầu, thấy đúng đơn vị và giá bán được, và dòng hàng tự biết có lên hoá đơn hay không.",
+      "keywords": [
+        "tim-hang",
+        "ma-vach",
+        "don-vi-tinh",
+        "hang-noi-bo",
+        "khai-thue",
+        "counter-item"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
+      "path": "docs/silk/retail.counter-item.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.bill-z",
+          "retail.line-money"
         ],
         "supersedes": [],
         "derived_from": [],
@@ -305,7 +388,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c72a0d7b986e46c6343fefc197073fbe3edc4053",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -320,7 +403,9 @@
         "extended_by": [],
         "related_by": [
           "retail.counter-access",
+          "retail.sales-report",
           "retail.shelf-layout",
+          "retail.staff-training",
           "retail.stock-issue",
           "retail.stock-max",
           "retail.stock-report",
@@ -423,14 +508,14 @@
         "e-invoice",
         "bill Z"
       ],
-      "version": "0.4.1",
+      "version": "0.6.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c0a682dc66373dcdce2445ebdfc440571129858",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
       "path": "docs/silk/retail.e-invoice.silk.md",
       "relations": {
         "requires": [],
@@ -447,6 +532,7 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
+          "retail.book-close",
           "retail.unsent-invoice-reminder"
         ],
         "superseded_by": [],
@@ -491,6 +577,7 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
+          "retail.counter-item",
           "retail.e-invoice",
           "retail.sale-receipt",
           "retail.sell-on-credit"
@@ -637,8 +724,48 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c72a0d7b986e46c6343fefc197073fbe3edc4053",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/retail.promotion.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.qr-setup",
+      "title": "Cửa hàng khai cấu hình nhận tiền QR và được duyệt",
+      "intent": "Mỗi cửa hàng gửi ảnh mã QR đang dùng, ảnh phiếu bán, người liên hệ và tài khoản nhận; quản trị xem mọi cửa hàng, đồng ý hoặc yêu cầu gửi lại kèm lý do. Bản đã duyệt mà cửa hàng sửa thì phải duyệt lại.",
+      "keywords": [
+        "cấu hình QR",
+        "ảnh mã QR",
+        "ảnh bill",
+        "tài khoản ngân hàng",
+        "đấu nối VietQR",
+        "duyệt cấu hình",
+        "yêu cầu gửi lại",
+        "tổng hợp cửa hàng"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
+      "path": "docs/silk/retail.qr-setup.silk.md",
       "relations": {
         "requires": [],
         "extends": [],
@@ -679,7 +806,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/retail.sale-receipt.silk.md",
       "relations": {
         "requires": [],
@@ -818,8 +945,50 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
+          "retail.book-close",
           "retail.min-sale-total"
         ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.sales-report",
+      "title": "Báo cáo bán hàng của chi nhánh",
+      "intent": "Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên số khớp nhau: hàng trả trừ lại đúng dấu, đơn chưa thu tiền và đơn đã huỷ không lọt vào, người xem chỉ thấy chi nhánh của mình và không thấy giá vốn.",
+      "keywords": [
+        "bao-cao-ban-hang",
+        "doanh-thu",
+        "thu-tien",
+        "danh-muc",
+        "doanh-so-theo-ngay",
+        "sales-report"
+      ],
+      "version": "0.4.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
+      "path": "docs/silk/retail.sales-report.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.stock-report",
+          "retail.counter-scope"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -866,6 +1035,7 @@
         "extended_by": [],
         "related_by": [
           "retail.awaiting-transfer",
+          "retail.book-close",
           "retail.sale-receipt"
         ],
         "superseded_by": [],
@@ -931,7 +1101,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c72a0d7b986e46c6343fefc197073fbe3edc4053",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -1015,12 +1185,51 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/retail.shop-voucher.silk.md",
       "relations": {
         "requires": [],
         "extends": [],
         "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.staff-training",
+      "title": "Bài đào tạo nhân viên tại quầy",
+      "intent": "Nhân viên mở ngay trên máy bán bài học cửa hàng giao, xem video, câu hỏi thường gặp và tài liệu, không cần quyền quản trị.",
+      "keywords": [
+        "dao-tao",
+        "video",
+        "faq",
+        "tai-lieu",
+        "staff-training"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
+      "path": "docs/silk/retail.staff-training.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.counter-scope"
+        ],
         "supersedes": [],
         "derived_from": [],
         "composed_of": []
@@ -1046,14 +1255,14 @@
         "ly-do-xuat",
         "stock-issue"
       ],
-      "version": "0.3.0",
+      "version": "0.4.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "3a43685d16cf4f3fa15831b248123011912ea5ab",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
       "path": "docs/silk/retail.stock-issue.silk.md",
       "relations": {
         "requires": [],
@@ -1135,14 +1344,14 @@
         "goi-y-nhap",
         "stock-max"
       ],
-      "version": "0.3.0",
+      "version": "0.4.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
       "path": "docs/silk/retail.stock-max.silk.md",
       "relations": {
         "requires": [],
@@ -1177,14 +1386,14 @@
         "phat-sinh",
         "stock-ledger"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c0a682dc66373dcdce2445ebdfc440571129858",
+      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
       "path": "docs/silk/retail.stock-report.silk.md",
       "relations": {
         "requires": [],
@@ -1201,6 +1410,7 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
+          "retail.sales-report",
           "retail.shelf-layout",
           "retail.stock-issue",
           "retail.stock-max"
@@ -1280,7 +1490,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
+      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/retail.store-cutover.silk.md",
       "relations": {
         "requires": [],

@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-QUY-R",
+  "ref": "L4-QUY-R",
+  "target_branch": "main",
+  "base_sha": "1321b3663eaa3ca2ea971711c0e95b89e34ae073",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "xem quỹ và phiếu chuyển tiền của quầy chưa khai chi nhánh",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer",
+        "retail.cash-book",
+        "retail.sales-report",
+        "retail.sale-return"
+      ],
+      "result_digest": "sha256:0c89c6886a90b16ab88b8857bef17abfa7b20cc67c0351f5e413915d99759591",
+      "at": "2026-12-27T14:32:08.447Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "xem quỹ và phiếu chuyển tiền của quầy chưa khai chi nhánh",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T14:32:08.447Z"
+    },
+    {
+      "op": "library.search",
+      "query": "xem quỹ và phiếu chuyển tiền của quầy chưa khai chi nhánh",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T14:32:08.447Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.cash-book"
+    ]
+  }
+}
