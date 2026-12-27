@@ -42,6 +42,7 @@ test('cửa hàng gửi cấu hình QR, quản trị yêu cầu gửi lại rồ
   await page.getByRole('checkbox').check();
   await gui(page, 'Gửi thông tin');
   await expect(page.getByTestId('qc-state')).toContainText('đang chờ duyệt');
+  await expect(page.getByTestId('qc-state')).toContainText('Chưa có tài khoản nhận tiền được duyệt');
   expect(await dong()).toEqual([{ status: 'pending', submit_count: 1, submitter_name: 'Lan Thử', shop_note: 'dòng 1\ndòng 2 <b>đậm</b>', admin_note: '', bank_bin: '970415', account_number: '001234567890', qr: true, bill: true }]);
   await page.reload();
   await expect(page.getByRole('img', { name: 'Ảnh phiếu bán hàng' })).toBeVisible();

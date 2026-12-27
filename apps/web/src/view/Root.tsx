@@ -12,6 +12,8 @@ import { EinvoicesPage } from './einvoice/EinvoicesPage';
 import { FundPage } from './fund/FundPage';
 import { TransferPage } from './fund/TransferPage';
 import { OrdersPage } from './orders/OrdersPage';
+import { BankTxnPage } from './bank-txn/BankTxnPage';
+import { isBankTxnHash } from '../model/bank-txn/api';
 import { QrConfigPage } from './qr-config/QrConfigPage';
 import { isQrSetupHash } from '../model/qr-config/api';
 import { ReturnsPage } from './returns/ReturnsPage';
@@ -36,6 +38,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isStockMoveHash, StockTransferPage],
   [isShiftHash, ShiftPage],
   [isQrSetupHash, QrConfigPage],
+  [isBankTxnHash, BankTxnPage],
   [isEinvoicesHash, EinvoicesPage],
   [isSettingsHash, SettingsPage],
 ];

@@ -4,7 +4,7 @@
 export const qrVi = {
   qr_title: 'Chuyển khoản đơn {no}', qr_part: 'Phần chuyển khoản {amount} / tổng đơn {total}.', qr_hint: 'Khách giữ nguyên nội dung chuyển khoản. Tiền về thì đơn tự chốt.',
   qr_amount: 'Số tiền', qr_content: 'Nội dung chuyển khoản', qr_waiting: 'Đang chờ tiền về… còn {time}', qr_expired: 'Mã đã hết hạn. Gia hạn, hoặc bấm Đã thanh toán nếu tiền đã về.',
-  qr_no_image: 'Chưa nối cổng tạo mã QR: khách chuyển vào tài khoản của cửa hàng.', qr_paid: 'Đã thanh toán', qr_paid_hint: 'Chỉ bấm khi đã thấy tiền về tài khoản. Hệ thống ghi lại người bấm và thời điểm.',
+ qr_paid: 'Đã thanh toán', qr_paid_hint: 'Chỉ bấm khi đã thấy tiền về tài khoản. Hệ thống ghi lại người bấm và thời điểm.',
   qr_note: 'Ghi chú xác nhận', qr_note_ph: 'Ví dụ: thấy giao dịch lúc 14:05', qr_not_yet: 'Thôi', qr_confirm: 'Xác nhận đã nhận tiền', qr_confirming: 'Đang xác nhận…', qr_renew: 'Gia hạn mã', qr_cancel: 'Huỷ đơn',
   qr_cancel_denied: 'Chỉ quản lý huỷ được đơn', qr_cancel_title: 'Huỷ đơn {no}?', qr_cancel_text: 'Hàng đang giữ cho đơn được trả về kho.', qr_cancel_refund: 'Hàng được trả về kho. Phải trả lại khách {amount} đã thu.',
   qr_left_open: 'Đơn {no} vẫn chờ chuyển khoản, mở lại ở màn Đơn hàng.', qr_cancelled: 'Đã huỷ đơn {no}, hàng đã về kho.', qr_cancelled_refund: 'Đã huỷ đơn {no}, hàng đã về kho. Trả lại khách {amount}.', qr_open: 'Mở lại QR',
