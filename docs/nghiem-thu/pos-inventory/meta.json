@@ -1,0 +1,6 @@
+{
+  "repo": "hoanganh8389/open-pos",
+  "sha": "104b3075",
+  "parts": ["A: giao diện bán hàng", "B: giao diện quản lý", "C: máy chủ (REST, AJAX, hook, bảng)", "D: luật nghiệp vụ"],
+  "note": "Kiểm kê 2026-12-27. Ghi chú về quyền và điểm yếu bảo mật đã lược khỏi bản công khai."
+}
