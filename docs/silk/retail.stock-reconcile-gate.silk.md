@@ -58,7 +58,7 @@ Kho lệch với bản đối chiếu thì cửa hàng phải nhìn nhận và g
 | R06 | positive | `apps/api/test/lech-ton.test.ts` | cân hàng: tồn về đúng bản đối chiếu bằng một phiếu kiểm kê, giữ lời giải trình, mở bán; hai người bấm cùng lúc chỉ cân một lần |
 | R06 | negative | `apps/api/test/lech-ton.test.ts` | tồn kho còn do Open POS ghi thì không cân được: không có phiếu kiểm kê, kho vẫn chờ giải trình |
 | R07 | positive | `apps/api/test/lech-ton.test.ts` | bản đối chiếu mới hỏi lại; vốn đã khớp thì ghi dấu ở đơn đầu và bán luôn; tắt công tắc hoặc miễn chi nhánh thì bán được |
-| R08 | positive | `apps/api/test/lech-ton.test.ts` | mặc định tắt: có bản đối chiếu lệch vẫn bán; chỉ người có quyền cấu hình, không bị giới hạn chi nhánh, được bật và nạp bản đối chiếu |
+| R08 | positive | `apps/api/test/lech-ton.test.ts` | nạp bản đối chiếu: mã không có ở Kiot thì bỏ qua và báo lại; khai trùng hoặc không mã nào khớp thì từ chối |
 | R08 | negative | `apps/web/test/stock-diff.test.ts` | dòng tiêu đề, dòng trống bỏ qua; thiếu cột, sai số, khai trùng thì báo đúng số dòng |
 
 ## Nguồn
