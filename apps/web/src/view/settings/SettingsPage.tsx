@@ -16,6 +16,7 @@ import { DocCodeSection } from './DocCodeSection';
 import { MinTotalSection } from './MinTotalSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
+import { ThemeSection } from './ThemeSection';
 
 export interface SectionProps { call: KeyedCall; quay: string; canEdit: boolean; t: ShellT; f: Fmt }
 const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>, open?: boolean])[] = [
@@ -23,6 +24,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['cua-hang', 'si_title', ShopInfoSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
+  ['giao-dien', 'th_title', ThemeSection, true], // ai bán hàng cũng chọn được, như OpenPOS
   ['nhat-ky', 'ac_title', ActivitySection, true], // ai đứng quầy cũng xem được số của chi nhánh mình
 ];
 

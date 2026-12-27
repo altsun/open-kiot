@@ -18,7 +18,7 @@ afterAll(() => env?.server.close());
 
 describe('P5-TC thông tin cửa hàng in trên phiếu', () => {
   it('chưa khai thì mọi ô trống, không có số mẫu; thu ngân đọc được để in', async () => {
-    expect(await get(A.cashier)).toEqual({ shop: TRONG, branches: [{ branch: 'CN01', ...TRONG }], counters: [{ code: A.quay, branch: 'CN01' }] });
+    expect(await get(A.cashier)).toEqual({ shop: TRONG, branches: [{ branch: 'CN01', ...TRONG, theme: '' }], counters: [{ code: A.quay, branch: 'CN01' }] });
   });
   it('lưu chung và lưu riêng chi nhánh: làm sạch chữ, ô không gửi thì giữ nguyên, cửa hàng khác không đổi, có dòng nhật ký', async () => {
     expect((await put({ branch: '*', name: '  Sữa <b>Mẫu</b>\n ', phone: '19001234', hours: '7h - 21h30', logo: 'https://anh.mau/l.png' })).statusCode).toBe(200);
@@ -35,5 +35,17 @@ describe('P5-TC thông tin cửa hàng in trên phiếu', () => {
     expect(codes).toEqual([400, 400, 400, 404, 403]);
     expect(await get(A.key)).toEqual(before);
     expect(await q('SELECT 1 FROM kiot_thong_tin_in WHERE tenant_id = $1', [A.tenant])).toHaveLength(2);
+  });
+  it('giao diện: người bán hàng ở chi nhánh đổi được, không đụng thông tin in; khoá lạ, bản tự bật theo khổ màn và chi nhánh lạ bị từ chối', async () => {
+    const theme = (branch: string, v: string, key = A.cashier) => env.req('PUT', '/api/v1/kiot/cai-dat/giao-dien', key, { branch, theme: v }), of = async (s: Shop) => (await get(s.key)).branches[0];
+    const before = await of(A);
+    expect((await theme('CN01', 'noel')).json().data).toEqual({ branch: 'CN01', theme: 'noel' });
+    expect(await of(A)).toEqual({ ...before, theme: 'noel' });
+    expect((await of(B)).theme).toBe('');
+    expect((await put({ branch: 'CN01', phone: '19005678' })).statusCode).toBe(200);
+    expect(await of(A)).toMatchObject({ theme: 'noel', phone: '19005678' }); // lưu thông tin in không làm mất giao diện
+    expect([await theme('CN01', 'la'), await theme('CN01', 'dien_thoai'), await theme('LA', 'noel')].map((r) => r.statusCode)).toEqual([400, 400, 404]);
+    expect((await theme('CN01', 'mac_dinh')).statusCode).toBe(200);
+    expect((await of(A)).theme).toBe('');
   });
 });

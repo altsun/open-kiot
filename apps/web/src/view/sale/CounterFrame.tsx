@@ -8,11 +8,13 @@ import { LocaleSwitch } from '@bizcity/web-shell/i18n';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
+import { useShopInfo } from '../../controller/print/shop-info'; // P5-GD
 import type { CounterState } from '../../controller/sale/useCounter';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { SETTINGS_HASH } from '../../model/settings/doc-code';
+import { themeAt, themeCss } from '../../model/settings/theme';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import './sale.css';
@@ -36,9 +38,10 @@ type Screen = (typeof MENU)[number][0];
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
 export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, children }: Props) {
+  const theme = themeAt(useShopInfo(), c.quay);
   return (
-    <div className="ks">
-      <style>{TOKENS_CSS}{UI_KIT_CSS}</style>
+    <div className="ks" data-giao-dien={theme}>
+      <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}</style>
       <header className="ks-top">
         <b>Open-Kiot</b>
         <nav aria-label={t('screens')}>{MENU.map(([key, href, label]) => <a key={key} href={href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>

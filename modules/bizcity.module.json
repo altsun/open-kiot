@@ -83,6 +83,7 @@
     "kiot.activity.track",
     "kiot.shop-info.get",
     "kiot.shop-info.set",
+    "kiot.shop-theme.set",
     "kiot.return.prepare",
     "kiot.return.create",
     "kiot.return.list",

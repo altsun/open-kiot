@@ -14,7 +14,7 @@ const text = (max: number) => z.string().max(max).optional();
 const LOGO = /^https:\/\/[^\s"'<>]+$/;
 const info = z.object({ name: z.string(), phone: z.string(), address: z.string(), hours: z.string(), website: z.string(), logo: z.string() });
 const out = z.object({
-  shop: info.describe('Dòng chung; tên trống = tên cửa hàng đã đăng ký'), branches: z.array(info.extend({ branch: z.string() })).describe('Ô trống = theo dòng chung'),
+  shop: info.describe('Dòng chung; tên trống = tên cửa hàng đã đăng ký'), branches: z.array(info.extend({ branch: z.string(), theme: z.string().describe('Trống = giao diện mặc định') })).describe('Ô trống = theo dòng chung'),
   counters: z.array(z.object({ code: z.string(), branch: z.string() })),
 });
 type Info = z.infer<typeof info>;
@@ -22,11 +22,11 @@ const EMPTY: Info = { name: '', phone: '', address: '', hours: '', website: '', 
 
 async function read(ctx: ActionContext): Promise<z.infer<typeof out>> {
   const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id;
-  const { rows } = await sql<Info & { branch: string }>`SELECT chi_nhanh AS branch, name, phone, address, hours, website, logo FROM kiot_thong_tin_in WHERE tenant_id = ${t}::bigint`.execute(tx);
+  const { rows } = await sql<Info & { branch: string; theme: string }>`SELECT chi_nhanh AS branch, name, phone, address, hours, website, logo, theme FROM kiot_thong_tin_in WHERE tenant_id = ${t}::bigint`.execute(tx);
   const { rows: counters } = await sql<{ code: string; branch: string }>`SELECT code, chi_nhanh AS branch FROM kiot_quay WHERE tenant_id = ${t}::bigint AND archived_at IS NULL ORDER BY code`.execute(tx);
   const seen = counters.filter((c) => !ctx.branchScope || ctx.branchScope.includes(c.branch)), by = new Map(rows.map((r) => [r.branch, r]));
   const pick = (b: string): Info => { const r = by.get(b); return r ? { name: r.name, phone: r.phone, address: r.address, hours: r.hours, website: r.website, logo: r.logo } : EMPTY; };
-  return { shop: pick(SHOP), branches: [...new Set(seen.map((c) => c.branch))].sort().map((branch) => ({ branch, ...pick(branch) })), counters: seen };
+  return { shop: pick(SHOP), branches: [...new Set(seen.map((c) => c.branch))].sort().map((branch) => ({ branch, ...pick(branch), theme: by.get(branch)?.theme ?? '' })), counters: seen };
 }
 
 export const shopInfoGetAction = defineAction({
@@ -48,7 +48,7 @@ export const shopInfoSetAction = defineAction({
     const given = Object.fromEntries(Object.entries(raw).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x as string)])) as Partial<Info>;
     if (given.logo && !LOGO.test(given.logo)) throw Errors.validation('Địa chỉ logo phải bắt đầu bằng https://', { code: 'LOGO_INVALID', field: 'logo' });
     // Ô không gửi thì giữ giá trị đang có
-    const v: Info = { ...cur, ...given };
+    const v: Info = { ...EMPTY, ...cur, ...given };
     await sql`INSERT INTO kiot_thong_tin_in (tenant_id, chi_nhanh, name, phone, address, hours, website, logo, updated_by)
       VALUES (${t}::bigint, ${branch}, ${v.name}, ${v.phone}, ${v.address}, ${v.hours}, ${v.website}, ${v.logo}, ${ctx.actor.id})
       ON CONFLICT (tenant_id, chi_nhanh) DO UPDATE SET name = excluded.name, phone = excluded.phone, address = excluded.address, hours = excluded.hours, website = excluded.website, logo = excluded.logo, updated_by = excluded.updated_by, updated_at = now()`.execute(tx);
