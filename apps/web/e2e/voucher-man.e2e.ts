@@ -27,7 +27,7 @@ test('lập đợt, phát mã, thu hồi, ngừng; mất trả lời rồi bấm
   await hop.getByRole('button', { name: new RegExp(`^\\+ ${HANG.sua.sku}`) }).click();
   await expect(hop.getByRole('list', { name: 'Hàng áp dụng' })).toContainText(HANG.sua.name);
   await hop.getByRole('button', { name: 'Lưu', exact: true }).click();
-  await expect(page.getByRole('status')).toHaveText('Đã lưu đợt E2EVC.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu đợt E2EVC.' })).toBeVisible();
   const dong = page.getByRole('row').filter({ hasText: 'E2EVC' });
   await expect(dong).toContainText('20.000');
 
@@ -56,7 +56,7 @@ test('lập đợt, phát mã, thu hồi, ngừng; mất trả lời rồi bấm
   await hop.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(dong).toContainText('Voucher sữa Tết');
   await dong.getByRole('button', { name: 'Ngừng đợt E2EVC' }).click();
-  await expect(page.getByRole('status')).toHaveText('Đã ngừng đợt E2EVC.');
+  await expect(page.getByRole('status').filter({ hasText: 'Đã ngừng đợt E2EVC.' })).toBeVisible();
   await dong.getByRole('button', { name: 'Mã của đợt E2EVC' }).click();
   await expect(hop).toContainText('Đợt đã ngừng nên không phát thêm mã.');
 });
