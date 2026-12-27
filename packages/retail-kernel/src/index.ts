@@ -13,3 +13,6 @@ export type { SaleItem, QuoteLineInput, QuotedLine, Quote, PaymentInput, Settlem
 // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — một người ghi theo cửa hàng (máy trạng thái cắt chuyển)
 export { CUTOVER_STATES, capabilitiesOf, checkTransition, allowedNext, isCutoverState } from './cutover.js';
 export type { CutoverState, CutoverCapabilities, CutoverFacts, CutoverDecision, CutoverRefusal } from './cutover.js';
+// [2026-12-27 10:00 AM Johnny Chu - Chu Hoàng Anh] POS-CA — ca bán, đếm két
+export { DENOMS, cashCountTotal, shiftNumbers, cashDifference, ShiftRuleError } from './shift.js';
+export type { CashCountLine, ShiftSale, ShiftNumbers, MethodAmount } from './shift.js';

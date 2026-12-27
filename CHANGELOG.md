@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Thêm (ca bán và két)
+- 2026-12-27 — <!-- [2026-12-27 10:12 AM Johnny Chu - Chu Hoàng Anh] POS-CA --> Mở ca (`POST /api/v1/kiot/ca/mo`, tiền đầu ca), xem ca đang mở (`GET /api/v1/kiot/ca?quay=`), chốt ca (`POST /api/v1/kiot/ca/chot`) với đếm két theo mệnh giá 500.000…1.000 đ: tiền dự kiến = đầu ca + bán tiền mặt − hoàn tiền mặt; chênh lệch và báo cáo ca được lưu; đếm theo mệnh giá không khớp tổng ⇒ 400 CASH_COUNT_MISMATCH. Mỗi quầy chỉ một ca mở (chỉ mục duy nhất). Cài đặt `bizcity.kiot.require_shift` (mặc định off): bật thì xác nhận đơn khi quầy chưa mở ca ⇒ 409 SHIFT_REQUIRED. Quyền `kiot:ca-mo`, `kiot:ca-khoa`. Migration 0207 (`kiot_ca`). Sợi Silk `retail.shift-cash` 0.1.0.
+
 ### Thêm (liên thông quyền với Open Kế toán)
 - 2026-12-27 — <!-- [2026-12-27 09:47 AM Johnny Chu - Chu Hoàng Anh] SR-K2A --> Kiot chạy được hai cách theo bizcity-platform ADR-0009 (chủ duyệt 2026-12-27). **Cài một mình** (mặc định): quản trị Kiot tự tạo người dùng, gán vai bằng action của lõi. **Nối WordPress + Open Kế toán**: quản trị bật từng trục (`PUT /api/v1/kiot/lien-thong`, trục `users` / `roles`); Kế toán gửi lệnh cấp quyền tới `POST /api/v1/kiot/lien-thong/cap-quyen` bằng khoá máy có `kiot:lien-thong-nhan`. Lệnh áp theo phiên bản (trùng ⇒ duplicate, cũ ⇒ stale, cùng phiên bản khác nội dung ⇒ VERSION_CONFLICT, vai không phải của Kiot ⇒ 400); khoá ⇒ tắt tài khoản cục bộ và thu hồi phiên ngay. Trục đã giao thì `core.users.create/update/lock/unlock/invite.resend`, `core.roles.assign/revoke` ở Kiot trả 409 AXIS_MANAGED_BY_ERP. Migration 0206 (`kiot_erp_grant`), quyền mới `kiot:lien-thong-nhan`.
 - 2026-12-27 — <!-- [2026-12-27 09:47 AM Johnny Chu - Chu Hoàng Anh] SR-K2A --> Biên nhận lượt chạy chuyển sang sổ bằng chứng chung `docs/trust/bien-nhan/runs/<run_id>/manifest.json` (khuôn open-silk, Platform đọc bằng `silk.mjs maturity --evidence`). Ghim `@bizcity/testing` 0.9.15 vào `opensilk.lock.json` (thiếu từ PR #63, `kiem-loi` báo TRƯỢT).

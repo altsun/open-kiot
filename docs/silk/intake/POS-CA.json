@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "POS-CA",
+  "ref": "POS-PARITY",
+  "target_branch": "main",
+  "base_sha": "31a6d75e15c42d97b35db8047923259e9df7561b",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Mở ca, chốt ca bán lẻ: đếm két theo mệnh giá, tiền mặt phải có, chênh lệch, bắt buộc mở ca trước khi bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T03:00:21.086Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Mở ca, chốt ca bán lẻ: đếm két theo mệnh giá, tiền mặt phải có, chênh lệch, bắt buộc mở ca trước khi bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T03:00:21.086Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Mở ca, chốt ca bán lẻ: đếm két theo mệnh giá, tiền mặt phải có, chênh lệch, bắt buộc mở ca trước khi bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T03:00:21.086Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.shift-cash"
+    ]
+  }
+}

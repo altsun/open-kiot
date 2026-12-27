@@ -1,0 +1,40 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// [2026-12-27 10:00 AM Johnny Chu - Chu Hoàng Anh] POS-CA — vector số liệu ca, đếm két (cùng open-ketoan shiftNumbers, open-pos cashCount).
+import { describe, expect, it } from 'vitest';
+import { DENOMS, cashCountTotal, cashDifference, shiftNumbers, ShiftRuleError } from '../src/index.js';
+
+describe('POS-CA đếm két theo mệnh giá', () => {
+  it('mệnh giá đúng bảng của open-pos (500k…1k)', () => {
+    expect(DENOMS).toEqual([500000, 200000, 100000, 50000, 20000, 10000, 5000, 2000, 1000]);
+  });
+  it('Σ mệnh giá × số tờ + tiền lẻ khác', () => {
+    expect(cashCountTotal([{ denom: 500000, qty: 2 }, { denom: 10000, qty: 3 }], '500')).toBe('1030500');
+    expect(cashCountTotal([], '0')).toBe('0');
+  });
+  it('mệnh giá lạ, ghi trùng, số tờ âm / lẻ ⇒ CASH_COUNT_INVALID', () => {
+    expect(() => cashCountTotal([{ denom: 300000, qty: 1 }])).toThrow(ShiftRuleError);
+    expect(() => cashCountTotal([{ denom: 1000, qty: 1 }, { denom: 1000, qty: 2 }])).toThrow(/hai lần/);
+    expect(() => cashCountTotal([{ denom: 1000, qty: -1 }])).toThrow(/không âm/);
+    expect(() => cashCountTotal([{ denom: 1000, qty: 1.5 }])).toThrow(/không âm/);
+  });
+});
+
+describe('POS-CA số liệu ca', () => {
+  const sales = [
+    { status: 'confirmed', total: '430000.00', payments: [{ method: 'TM', amount: '230000.00' }, { method: 'QR', amount: '200000.00' }] },
+    { status: 'confirmed', total: '50000', payments: [{ method: 'TM', amount: '50000' }] },
+    { status: 'voided', total: '99000', payments: [{ method: 'TM', amount: '99000' }] },
+  ];
+  it('két phải có = đầu ca + tiền mặt bán − tiền mặt hoàn; đơn huỷ không tính', () => {
+    const n = shiftNumbers({ openingCash: '1000000', sales, refunds: [{ method: 'TM', amount: '20000' }, { method: 'QR', amount: '5000' }] });
+    expect(n).toMatchObject({ orderCount: 2, total: '480000', cashSales: '280000', returnCount: 2, cashRefunds: '20000', expectedCash: '1260000' });
+    expect(n.byPayment).toEqual([{ method: 'TM', amount: '280000' }, { method: 'QR', amount: '200000' }]);
+  });
+  it('ca chưa bán gì: phải có = đầu ca', () => {
+    expect(shiftNumbers({ openingCash: '500000', sales: [] })).toMatchObject({ orderCount: 0, total: '0', expectedCash: '500000' });
+  });
+  it('chênh lệch = đếm được − phải có (âm = thiếu)', () => {
+    expect(cashDifference('1250000', '1260000.00')).toBe('-10000');
+    expect(cashDifference('1260000', '1260000')).toBe('0');
+  });
+});

@@ -253,9 +253,9 @@ Tri thức nghiệp vụ của repo được lập chỉ mục theo Silk ID: quy
 
 | Chỉ số | Số |
 |---|---:|
-| Silk ID đã lập chỉ mục | 4 |
+| Silk ID đã lập chỉ mục | 5 |
 | Đã hiện thực (khai theo nguồn) | 1 |
-| Hiện thực một phần | 3 |
+| Hiện thực một phần | 4 |
 | Mới có đặc tả | 0 |
 | Có báo cáo kiểm thử (tài liệu ghi) | 1 |
 | Kiểm chứng bằng run_id | 0 |
@@ -267,6 +267,7 @@ Tri thức nghiệp vụ của repo được lập chỉ mục theo Silk ID: quy
 | [identity.erp-authority-axis](docs/silk/identity.erp-authority-axis.silk.md) | Kiot cài một mình hoặc nối Open Kế toán theo trục quản trị | partial | none | not-recorded |
 | [retail.counter-scope](docs/silk/retail.counter-scope.silk.md) | Quầy bán theo chi nhánh và người đứng quầy | partial | none | not-recorded |
 | [retail.line-money](docs/silk/retail.line-money.silk.md) | Tiền dòng bán lẻ và hoàn tiền từng phần | implemented | reported | not-recorded |
+| [retail.shift-cash](docs/silk/retail.shift-cash.silk.md) | Ca bán theo quầy và đếm két | partial | none | not-recorded |
 | [retail.store-cutover](docs/silk/retail.store-cutover.silk.md) | Một người ghi theo cửa hàng khi chuyển từ Open POS | partial | none | not-recorded |
 
 [Danh mục đầy đủ](docs/silk/README.md) · [Index cho máy](docs/silk/index.json)
