@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-PHIEN",
+  "ref": "L1-PHIEN",
+  "target_branch": "main",
+  "base_sha": "1c3b2caa066eb9b2d04e8e8ec122dfc08711cf06",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "làm mới vé đăng nhập khi nhiều lần gọi cùng hết hạn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:31:42.649Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "làm mới vé đăng nhập khi nhiều lần gọi cùng hết hạn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:31:42.649Z"
+    },
+    {
+      "op": "library.search",
+      "query": "làm mới vé đăng nhập khi nhiều lần gọi cùng hết hạn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:31:42.649Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}
