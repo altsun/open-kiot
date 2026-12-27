@@ -7,7 +7,7 @@ keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thie
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 50f0cb675acc578bd63abe7c319069dc81b9e2aa
+commit: 8815cb0ddc99190d12b841028ff6198154d0f199
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -88,6 +88,10 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R11 | negative | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | ghi chú: chi nhánh khác 403, bên nhận chưa thấy phiếu nháp, dòng lạ 400, phiếu đã đóng 409; CSDL vẫn không cho đổi số lượng sau khi xuất |
 | R12 | positive | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | nhật ký: mới nhất trước, đủ mọi việc kèm người làm, trước → sau, lý do; bên nhận không thấy việc trên phiếu nháp |
 | R12 | negative | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | nhật ký chỉ giữ 10 ngày và theo số dòng xin |
+| R13 | positive | `apps/api/test/ke-toan-chuyen-kho.test.ts` | xuất một chứng từ, mỗi lần nhận một chứng từ theo số thực nhận; đúng khuôn từng đầu của KHO01, giá trị 0 |
+| R13 | positive | `apps/api/test/ke-toan-chuyen-kho.test.ts` | bỏ nhận rồi nhận lại: huỷ đúng lần nhận đó, lần sau mã mới, đầu xuất không đụng |
+| R13 | negative | `apps/api/test/ke-toan-chuyen-kho.test.ts` | biên bản mất hàng: không tự đặt mục đích xuất, chặn và nói rõ việc phải làm; bỏ biên bản thì rút |
+| R13 | negative | `apps/api/test/ke-toan-chuyen-kho.test.ts` | một kho chưa được Kiot ghi sổ thì cả phiếu giữ lại, kể cả phiếu xếp lúc còn được ghi |
 
 ## Nguồn
 

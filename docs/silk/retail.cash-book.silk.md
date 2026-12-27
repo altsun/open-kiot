@@ -7,7 +7,7 @@ keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, phieu
 version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 50f0cb675acc578bd63abe7c319069dc81b9e2aa
+commit: 8815cb0ddc99190d12b841028ff6198154d0f199
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -85,6 +85,9 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R12 | positive | `apps/api/test/quy-chuyen-tien.test.ts` | Kế toán xác nhận ⇒ két bên nhận tiền mặt cộng, phiếu khoá; nhận hai lần không cộng hai; bỏ xác nhận ⇒ trừ lại, sửa được |
 | R12 | negative | `packages/retail-kernel/test/quy.test.ts` | tiền mặt nhận từ chi nhánh khác vào cột thu tay, chỉ từ ngày mở sổ |
 | R13 | positive | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | xuất sổ quỹ ra Excel: ba bảng khớp số trên màn, chữ người dùng gõ không thành thẻ HTML hay công thức |
+| R14 | positive | `apps/api/test/ke-toan-chuyen-tien.test.ts` | sửa sau khi đã gửi: bản 2 cùng mã thay bản 1; sự kiện giao lặp không sinh việc nữa |
+| R14 | positive | `apps/api/test/ke-toan-chuyen-tien.test.ts` | nộp ngân hàng: đúng nội dung máy bán OpenPOS gửi, bên nhận chờ xác nhận; màn hàng đợi hiện số phiếu |
+| R14 | negative | `apps/api/test/ke-toan-chuyen-tien.test.ts` | cửa hàng chưa được Kiot ghi sổ: phiếu giữ lại; bản sửa của nó cũng không gửi bù khi chuyển sang Kiot |
 
 ## Nguồn
 
