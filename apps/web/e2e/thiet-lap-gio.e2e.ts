@@ -16,7 +16,7 @@ const later = (h: number) => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/
 test('khung giờ bán: ngoài giờ thì báo giờ bán, giỏ còn nguyên, không có đơn; về mặc định rồi thu lại được', async ({ page, browser }) => {
   await open(page, 'QUYA', CHU);
   await page.goto('/#/thiet-lap/khung-gio');
-  const line = page.getByRole('row').filter({ hasText: 'CNQ' }), box = dialog(page), save = box.getByRole('button', { name: 'Lưu' });
+  const line = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'CNQ', exact: true }) }), box = dialog(page), save = box.getByRole('button', { name: 'Lưu' });
   const mo = later(2), dong = later(3), dat = async (a: string, b: string) => {
     await line.getByRole('button', { name: 'Đổi' }).click();
     await box.getByLabel('Giờ mở').fill(a); await box.getByLabel('Giờ đóng').fill(b);

@@ -5,10 +5,11 @@ import { sql, type RawBuilder } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import type { Tx } from '../ban-hang/nap.js';
 
-/** Phiếu cần xét: đơn bán, các đơn của một phiếu thu nợ, phiếu trả, hoặc chứng từ của một bản ghi hoá đơn. */
-export type Subject = { sales: readonly string[] } | { receipt: string } | { returnId: string } | { einvoice: string };
+/** Phiếu cần xét: đơn bán (id, hoặc mã chứng từ kiot.sale:…), các đơn của một phiếu thu nợ, phiếu trả, hoặc chứng từ của một bản ghi hoá đơn. */
+export type Subject = { sales: readonly string[] } | { sale: string } | { receipt: string } | { returnId: string } | { einvoice: string };
 const docsOf = (t: string, s: Subject): RawBuilder<unknown> => {
   if ('sales' in s) return sql`SELECT sale_no AS no, created_at, quay_id FROM kiot_sale WHERE tenant_id = ${t}::bigint AND id = ANY(${[...s.sales]}::bigint[])`;
+  if ('sale' in s) return sql`SELECT sale_no AS no, created_at, quay_id FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${s.sale}`;
   if ('receipt' in s) return sql`SELECT s.sale_no AS no, s.created_at, s.quay_id FROM kiot_debt_allocation a JOIN kiot_sale s ON s.id = a.sale_id AND s.tenant_id = a.tenant_id WHERE a.tenant_id = ${t}::bigint AND a.receipt_id = ${s.receipt}::bigint`;
   if ('returnId' in s) return sql`SELECT return_no AS no, created_at, quay_id FROM kiot_return WHERE tenant_id = ${t}::bigint AND id = ${s.returnId}::bigint`;
   return sql`SELECT coalesce(r.return_no, s.sale_no) AS no, coalesce(r.created_at, s.created_at) AS created_at, coalesce(r.quay_id, s.quay_id) AS quay_id FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id AND s.tenant_id = e.tenant_id
