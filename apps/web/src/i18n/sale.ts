@@ -50,11 +50,15 @@ import { pointsVi } from './points-vi';
 import { pointsEn } from './points-en';
 import { debtVi } from './debt-vi';
 import { debtEn } from './debt-en';
+import { settingsVi } from './settings-vi';
+import { settingsEn } from './settings-en';
+import { activityVi } from './activity-vi';
+import { activityEn } from './activity-en';
 import { einvoiceVi } from './einvoice-vi';
 import { einvoiceEn } from './einvoice-en';
 
 export const SALE_NS = 'kiot-sale';
-const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...debtVi, ...customerVi, ...verifyVi, ...pointsVi, ...einvoiceVi, ...shelfVi, ...expiryVi, ...requestVi, ...stockLogVi, ...maxVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn, ...customerEn, ...verifyEn, ...pointsEn, ...einvoiceEn, ...shelfEn, ...expiryEn, ...requestEn, ...stockLogEn, ...maxEn } } };
+const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...debtVi, ...customerVi, ...verifyVi, ...pointsVi, ...einvoiceVi, ...shelfVi, ...expiryVi, ...requestVi, ...stockLogVi, ...maxVi, ...settingsVi, ...activityVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn, ...customerEn, ...verifyEn, ...pointsEn, ...einvoiceEn, ...shelfEn, ...expiryEn, ...requestEn, ...stockLogEn, ...maxEn, ...settingsEn, ...activityEn } } };
 
 /** Bộ dịch vùng kiot-sale; khoá không có ⇒ trả lại chính khoá (không kèm tên vùng). */
 export function saleT(locale: ShellLocale): ShellT {

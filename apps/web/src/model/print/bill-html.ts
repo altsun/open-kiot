@@ -13,6 +13,7 @@ export const BILL_CSS = `
 .bill { width: 72mm; margin: 0 auto; font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: black; line-height: 1.35; }
 .bill .b-center { text-align: center; }
 .bill .b-store { font-weight: 700; font-size: 13px; text-transform: uppercase; }
+.bill .b-logo { display: block; max-width: 48mm; max-height: 18mm; margin: 0 auto 3px; object-fit: contain; }
 .bill .b-title { font-weight: 700; font-size: 14px; margin: 6px 0 4px; }
 .bill .b-div { border-top: 1px dashed black; margin: 5px 0; }
 .bill .b-row { display: flex; justify-content: space-between; gap: 8px; }
@@ -44,7 +45,7 @@ function itemRow(i: BillItem): string {
 
 export function renderBill(m: BillModel): string {
   const items = m.items.map(itemRow).join('');
-  return `<div class="bill"><div class="b-center"><div class="b-store">${esc(m.store)}</div><div class="b-title">${esc(m.title)}</div></div>
+  return `<div class="bill"><div class="b-center">${m.shop?.logo ? `<img class="b-logo" src="${esc(m.shop.logo)}" alt="" referrerpolicy="no-referrer">` : ''}<div class="b-store">${esc(m.store)}</div>${(m.shop?.lines ?? []).map((l) => `<div>${esc(l)}</div>`).join('')}<div class="b-title">${esc(m.title)}</div></div>
 ${m.meta.map(row).join('')}<div class="b-div"></div>
 ${m.items.length === 0 ? '' : `<table><thead><tr><th>Tên hàng</th><th>SL</th><th>Đơn giá</th><th>CK</th><th>Thành tiền</th></tr></thead><tbody>${items}</tbody></table><div class="b-div"></div>`}
 ${m.summary.map(row).join('')}<div class="b-div"></div>
