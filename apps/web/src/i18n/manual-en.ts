@@ -17,4 +17,7 @@ export const manualEn: Record<keyof typeof manualVi, string> = {
   'err.BAD_PHONE': 'The phone number must have 10 digits and start with 0', 'err.MISSING_NAME': 'The customer name is missing', 'err.UNKNOWN_CUSTOMER': 'This customer is no longer in the catalog', 'err.UNKNOWN_CUSTOMER.hint': 'Remove the customer and choose again.',
   'err.DEBT_OFF': 'Selling on credit is off for this store', 'err.DEBT_OFF.hint': 'The customer must pay in full.', 'err.DEBT_NEED_CUSTOMER': 'Selling on credit needs the customer name and phone',
   'err.MANUAL_REASON_REQUIRED': 'A manual discount or gift line has no reason', 'err.LINE_AMOUNT_INVALID': '{line}: the discount is larger than the line',
+  customer_orders_n: '{n} orders', customer_existed: 'Phone {phone} already belongs to {name} ({code}): using that customer.', c_find: 'Find customer', c_find_ph: 'Phone or name (accents optional)', c_loading: 'Loading customers…', c_failed: 'Could not load customers',
+  c_name: 'Customer', c_last: 'Last purchase', c_email: 'Email', c_address: 'Address', c_cut: 'Only the first {n} customers are shown. Type a phone or name to narrow down.', c_history: 'Order history · {name}', c_history_failed: 'Could not load the order history',
+  c_spent: 'Total spent', c_no_order: 'No orders yet.', c_newer: 'Newer orders', c_older: 'Older orders', c_page: 'Page {n}/{of}', 'err.PARTNER_UNUSABLE': 'This phone belongs to an archived customer or a supplier', 'err.PARTNER_UNUSABLE.hint': 'Ask a manager to reopen it in the catalog.',
 };

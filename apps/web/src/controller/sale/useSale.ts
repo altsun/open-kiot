@@ -5,9 +5,10 @@
 //   Luồng theo open-pos@104b3075:react/src/features/sale/SaleScreen.tsx (openPayment, requirePayMethod, F2 / F7 / F8 / F9).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyedCall } from '../../model/http';
+import { customersApi } from '../../model/customers/api';
 import { ordersApi } from '../../model/orders/api';
 import { SALE_HASH } from '../../model/route';
-import { customerOf, setCustomer } from '../../model/sale/customer';
+import { cartCustomerOf, customerOf, setCustomer } from '../../model/sale/customer';
 import { saleApi, type Identity, type SaleRule, type Shift } from '../../model/sale/api';
 import { activeTab, addItem, cartScope, choosePay, isLocked, tabById, tabOfLine, type FoundItem } from '../../model/sale/cart';
 import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
@@ -32,9 +33,10 @@ export interface Lost { code: 'gone'; items: { name: string; no: number }[] }
 export type NotAdded = AddBlock | { code: 'locked' } | Lost;
 export type ManualAsk = { kind: 'gift'; to: Target } | { kind: 'discount'; key: string; d: ManualDiscount };
 
-export function useSale(call: KeyedCall, known?: Identity, nextFor: string | null = null) {
+export function useSale(call: KeyedCall, known?: Identity, nextFor: string | null = null, nextCode: string | null = null) {
   const api = useMemo(() => saleApi(call), [call]);
   const orders = useMemo(() => ordersApi(call), [call]);
+  const customers = useMemo(() => customersApi(call), [call]);
   const counter = useCounter(api, known);
   const { who, quay } = counter;
   const [shift, setShift] = useState<Shift | undefined>(undefined);
@@ -72,20 +74,21 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const { apply, current } = cart;
   const lost = useCallback((name: string, no: number) => setNotAdded((x) => ({ code: 'gone', items: [...(x?.code === 'gone' ? x.items : []), { name, no }] })), []);
   const targetNow = useCallback((): Target => { const { id, no } = activeTab(current()); return { id, no }; }, [current]);
-  const customer = useCustomer(api, cart, lost);
-  // Bán tiếp từ màn Đơn hàng: gắn khách của đơn đó; hoá đơn đang chờ xác nhận thì giữ khách cũ (OrdersPage.tsx sellNext của OpenPOS)
+  const customer = useCustomer(customers, cart, lost);
+  // Bán tiếp từ màn Đơn hàng (theo đơn) hoặc màn Khách hàng (theo mã khách): gắn khách đó; hoá đơn đang chờ xác nhận thì giữ khách cũ (OrdersPage.tsx sellNext của OpenPOS)
   useEffect(() => {
-    if (!nextFor || cart.phase !== 'ready') return;
+    if ((!nextFor && !nextCode) || cart.phase !== 'ready') return;
     let off = false;
     const to = targetNow().id;
-    orders.detail(nextFor).then((o) => {
+    const next = nextFor ? orders.detail(nextFor).then((o) => ({ no: o.sale_no, who: customerOf(o) })) : customers.orders(nextCode!, 1, 1).then((r) => ({ no: r.customer.name, who: cartCustomerOf(r.customer) }));
+    next.then((o) => {
       if (off) return;
       const at = tabById(current(), to);
-      if (!at || isLocked(at)) setNotice({ kind: 'busy', no: o.sale_no, refund: '0' });
-      else apply((s) => setCustomer(s, customerOf(o), to));
+      if (!at || isLocked(at)) setNotice({ kind: 'busy', no: o.no, refund: '0' });
+      else apply((s) => setCustomer(s, o.who, to));
     }, () => undefined).then(() => { if (!off) location.replace(SALE_HASH); });
     return () => { off = true; };
-  }, [nextFor, cart.phase, orders, current, apply, targetNow]);
+  }, [nextFor, nextCode, cart.phase, orders, customers, current, apply, targetNow]);
   const canManual = Boolean(rule?.manual_promo_all || who?.permissions?.includes('kiot:chiet-khau-sua'));
   const { clearFailure, failure } = checkout;
   // Cửa hàng bắt buộc mở ca mà quầy chưa mở ⇒ bật luôn hộp Mở ca; đơn vẫn giữ trong giỏ

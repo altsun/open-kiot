@@ -26,7 +26,7 @@ describe('L2-DS danh sách đơn cho màn Đơn hàng', () => {
     const [d] = (await ds()).items, g = await k.ok(k.goi('tn', 'GET', `/kiot/ban-hang/${s.sale_id}`));
     expect(d).toEqual({ sale_id: s.sale_id, sale_no: s.sale_no, business_date: s.business_date, quay: Q, partner_name: 'Chị Lan', partner_phone: '0909000001', total: '200000', sale_status: 'confirmed',
       payment_status: 'partially_paid', accounting_status: 'not_configured', payments: [{ method: 'TM', amount: '100000' }, { method: 'CK', amount: '50000' }], paid_total: '150000', debt: '50000', offset: '0', qr_waiting: '0',
-      items: '3', created_at: g.created_at, created_by_name: 'tn' });
+      items: '3', created_at: g.created_at, created_by_name: 'tn', note: '', source_code: 'GAN_SHOP', source_name: 'Gần shop', z_code: '' });
     expect(g).toMatchObject({ created_by_name: 'tn', created_by: 'user:tn' });
   });
 

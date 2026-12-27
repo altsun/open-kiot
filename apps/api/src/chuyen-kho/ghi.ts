@@ -5,14 +5,14 @@
 //   Trừ tồn dùng takeStock của bán hàng ⇒ cùng chính sách tồn âm của cửa hàng.
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import type { QtyLine } from '@open-kiot/retail-kernel';
+import { backToSender, pendingQty, type QtyLine, type SettleCause } from '@open-kiot/retail-kernel';
 import type { StockPolicy } from '../ban-hang/ghi.js';
 import { takeStock } from '../ban-hang/ghi.js';
 import type { Tx } from '../ban-hang/nap.js';
-import { daNhan, dongQty, sumQty, type Dau, type Dong, type Phieu } from './nap.js';
+import { daNhan, dongQty, sumQty, veKhoGui, type Dau, type Dong, type Phieu } from './nap.js';
 
 export interface Viec { tx: Tx; t: string; actor: string; policy: StockPolicy }
-type Reason = 'transfer_out' | 'transfer_in' | 'transfer_return' | 'transfer_unreceive';
+type Reason = 'transfer_out' | 'transfer_in' | 'transfer_return' | 'transfer_unreceive' | 'adjust';
 interface Dich { key: string; item: string; qty: string }
 
 const gop = (ds: readonly Dich[]) => {
@@ -31,6 +31,7 @@ async function khoa(v: Viec, kho: readonly string[], items: readonly string[]) {
   await sql`SELECT 1 FROM kiot_stock_balance WHERE tenant_id = ${v.t}::bigint AND kho = ANY(${ks}::text[]) AND item_id = ANY(${is}::text[]) ORDER BY kho, item_id FOR UPDATE`.execute(v.tx);
 }
 async function ghiMove(v: Viec, ref: string, kho: string, reason: Reason, ds: readonly Dich[], dau: '' | '-') {
+  if (!ds.length) return;
   await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
     SELECT ${v.t}::bigint, i, ${kho}, q, ${reason}, ${ref}, k, ${v.actor} FROM unnest(${ds.map((d) => d.item)}::text[], ${ds.map((d) => dau + d.qty)}::numeric[], ${ds.map((d) => d.key)}::text[]) AS u(i, q, k)`.execute(v.tx);
 }
@@ -49,9 +50,9 @@ async function cong(v: Viec, ref: string, kho: string, reason: Reason, ds: reado
   await ghiMove(v, ref, kho, reason, ds, '');
 }
 
-export async function chenPhieu(v: Viec, h: { ref: string; no: string; date: string; from: Dau; to: Dau; note: string }, lines: readonly Dong[]) {
-  const { rows } = await sql<{ id: string }>`INSERT INTO kiot_chuyen_kho (tenant_id, transfer_ref, transfer_no, doc_date, from_branch, from_kho, to_branch, to_kho, status, note, created_by, edited_by)
-    VALUES (${v.t}::bigint, ${h.ref}, ${h.no}, ${h.date}::date, ${h.from.branch}, ${h.from.kho}, ${h.to.branch}, ${h.to.kho}, 'draft', ${h.note}, ${v.actor}, ${v.actor}) RETURNING id::text`.execute(v.tx);
+export async function chenPhieu(v: Viec, h: { ref: string; no: string; date: string; from: Dau; to: Dau; note: string; returnOf?: string }, lines: readonly Dong[]) {
+  const { rows } = await sql<{ id: string }>`INSERT INTO kiot_chuyen_kho (tenant_id, transfer_ref, transfer_no, doc_date, from_branch, from_kho, to_branch, to_kho, status, note, return_of, created_by, edited_by)
+    VALUES (${v.t}::bigint, ${h.ref}, ${h.no}, ${h.date}::date, ${h.from.branch}, ${h.from.kho}, ${h.to.branch}, ${h.to.kho}, 'draft', ${h.note}, ${h.returnOf ?? null}, ${v.actor}, ${v.actor}) RETURNING id::text`.execute(v.tx);
   await chenDong(v, rows[0]!.id, lines);
 }
 async function chenDong(v: Viec, id: string, lines: readonly Dong[]) {
@@ -88,17 +89,41 @@ export async function nhan(v: Viec, p: Phieu, plan: readonly QtyLine[], status: 
   return n;
 }
 
+/** [2026-12-27 01:16 PM Johnny Chu - Chu Hoàng Anh] L4-TRA-THIEU — biên bản chênh lệch là một lần xử lý như lần nhận, có nguyên nhân từng dòng. Giao thiếu, quay về: cộng lại kho gửi.
+ *  Mất, quy trách nhiệm, hao hụt: kho nhận nhập rồi giảm ngay (hai dòng sổ, số dư không đổi), để hàng không treo trên đường và sổ kho thấy số mất. */
+export async function lapBienBan(v: Viec, p: Phieu, plan: readonly (QtyLine & { cause: SettleCause })[], status: string, note: string): Promise<number> {
+  const n = p.receipts.reduce((m, r) => Math.max(m, r.n), 0) + 1, key = (k: string) => `${n}:${k}`;
+  const ve = dich(p, plan.filter((l) => backToSender(l.cause)), key), mat = dich(p, plan.filter((l) => !backToSender(l.cause)), key);
+  await khoa(v, [p.from_kho, p.to_kho], items(p));
+  if (ve.length) await cong(v, p.transfer_ref, p.from_kho, 'transfer_return', ve);
+  await ghiMove(v, p.transfer_ref, p.to_kho, 'transfer_in', mat, '');
+  await ghiMove(v, p.transfer_ref, p.to_kho, 'adjust', mat, '-');
+  await sql`INSERT INTO kiot_chuyen_kho_nhan (tenant_id, transfer_id, n, line_key, qty_base, note, cause, received_by)
+    SELECT ${v.t}::bigint, ${p.id}::bigint, ${n}, k, q, ${note}, c, ${v.actor} FROM unnest(${plan.map((l) => l.lineKey)}::text[], ${plan.map((l) => l.qty)}::numeric[], ${plan.map((l) => l.cause)}::text[]) AS u(k, q, c)`.execute(v.tx);
+  await datTrangThai(v, p, status);
+  return n;
+}
+/** Bỏ biên bản: lấy lại hàng đã trả về kho gửi (`giuKhoGui` = huỷ cả phiếu, phần đó ở yên kho gửi), xoá cặp nhập, giảm của phần mất. */
+async function boBienBan(v: Viec, p: Phieu, n: number, giuKhoGui: boolean) {
+  const rs = p.receipts.filter((r) => r.n === n && !r.cancelled_at), key = (k: string) => `${n}:${k}`, ql = (ve: boolean) => rs.filter((r) => backToSender(r.cause as SettleCause) === ve).map((r) => ({ lineKey: r.line_key, qty: r.qty_base }));
+  const ve = dich(p, ql(true), key), mat = dich(p, ql(false), key);
+  if (ve.length && !giuKhoGui) await tru(v, p.transfer_ref, p.from_kho, 'transfer_out', ve);
+  await ghiMove(v, p.transfer_ref, p.to_kho, 'adjust', mat.map((d) => ({ ...d, key: `bo:${d.key}` })), '');
+  await ghiMove(v, p.transfer_ref, p.to_kho, 'transfer_unreceive', mat, '-');
+}
+
 /** Bỏ một lần nhận: trừ lại kho nhận đúng số của lần đó. */
-async function boLan(v: Viec, p: Phieu, n: number) {
+async function boLan(v: Viec, p: Phieu, n: number, giuKhoGui = false) {
   const rs = p.receipts.filter((r) => r.n === n && !r.cancelled_at);
-  await tru(v, p.transfer_ref, p.to_kho, 'transfer_unreceive', dich(p, rs.map((r) => ({ lineKey: r.line_key, qty: r.qty_base })), (k) => `${n}:${k}`));
+  if (rs[0]?.cause) await boBienBan(v, p, n, giuKhoGui);
+  else await tru(v, p.transfer_ref, p.to_kho, 'transfer_unreceive', dich(p, rs.map((r) => ({ lineKey: r.line_key, qty: r.qty_base })), (k) => `${n}:${k}`));
   await sql`UPDATE kiot_chuyen_kho_nhan SET cancelled_by = ${v.actor}, cancelled_at = now() WHERE tenant_id = ${v.t}::bigint AND transfer_id = ${p.id}::bigint AND n = ${n} AND cancelled_at IS NULL`.execute(v.tx);
 }
-const lanConHieuLuc = (p: Phieu) => [...new Set(p.receipts.filter((r) => !r.cancelled_at).map((r) => r.n))].sort((a, b) => b - a);
+export const lanConHieuLuc = (p: Phieu) => [...new Set(p.receipts.filter((r) => !r.cancelled_at).map((r) => r.n))].sort((a, b) => b - a);
 
 export async function boNhanCuoi(v: Viec, p: Phieu, statusAfter: (left: QtyLine[]) => string): Promise<number> {
   const n = lanConHieuLuc(p)[0]!;
-  await khoa(v, [p.to_kho], items(p));
+  await khoa(v, [p.from_kho, p.to_kho], items(p));
   await boLan(v, p, n);
   await datTrangThai(v, p, statusAfter(daNhan({ ...p, receipts: p.receipts.filter((r) => r.n !== n) })));
   return n;
@@ -108,8 +133,10 @@ export async function boNhanCuoi(v: Viec, p: Phieu, statusAfter: (left: QtyLine[
 export async function dong(v: Viec, p: Phieu, status: 'rejected' | 'cancelled', reason: string) {
   if (p.status !== 'draft') {
     await khoa(v, [p.from_kho, p.to_kho], items(p));
-    for (const n of lanConHieuLuc(p)) await boLan(v, p, n);
-    await cong(v, p.transfer_ref, p.from_kho, 'transfer_return', dich(p, dongQty(p), (k) => k));
+    for (const n of lanConHieuLuc(p)) await boLan(v, p, n, true);
+    // phần biên bản đã trả về kho gửi thì không trả lần nữa
+    const con = [...pendingQty(dongQty(p), veKhoGui(p))].map(([lineKey, qty]) => ({ lineKey, qty })).filter((l) => l.qty !== '0');
+    await cong(v, p.transfer_ref, p.from_kho, 'transfer_return', dich(p, con, (k) => k));
   }
   await datTrangThai(v, p, status, reason);
 }

@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 01:13 PM Johnny Chu - Chu Hoàng Anh] L1-QUET — E2E máy chủ trả lời tìm hàng chậm: món quét ở hoá đơn nào vào đúng hoá đơn đó; hoá đơn đã đóng hoặc đã đổi quầy thì báo, không thêm vào chỗ khác.
 import { expect, test, type Page } from '@playwright/test';
-import { HANG, KHACH, dialog, open, row, scan, search } from './mau';
+import { HANG, dialog, open, row, scan, search } from './mau';
 
 const FIND = '**/api/v1/kiot/ban-hang/hang?**';
 /** Giữ trả lời của các lượt hỏi đúng mã trong `codes` cho tới khi gọi hàm trả về. Máy chủ vẫn xử lý thật. */
@@ -96,15 +96,17 @@ test('đổi quầy lúc đang chờ: món không rơi vào giỏ của quầy m
 
   let free = () => {};
   const gate = new Promise<void>((r) => { free = r; });
-  await page.route('**/api/v1/catalog/partner/*', async (route) => { const r = await route.fetch(); await gate; await route.fulfill({ response: r }); });
+  await page.route('**/api/v1/kiot/khach/kiem**', async (route) => { const r = await route.fetch(); await gate; await route.fulfill({ response: r }); });
   const box = page.getByRole('combobox', { name: 'Khách hàng' });
-  await box.fill(KHACH.code);
-  await page.getByRole('option', { name: KHACH.name }).click();
+  await box.fill('0900000666');
+  await page.getByRole('button', { name: '+ Tạo khách' }).click();
+  await page.getByLabel('SĐT 0900000666 chưa có khách, tên khách mới').fill('Cô Sáu');
+  await page.keyboard.press('Enter');
   await add(page);
   free();
   await expect(tab(page, 2)).toHaveAttribute('aria-pressed', 'true');
   await tab(page, 1).click();
-  await expect(box).toHaveValue(KHACH.phone);
+  await expect(box).toHaveValue('0900000666');
   await tab(page, 2).click();
   await expect(box).toHaveValue('');
 });

@@ -12,8 +12,8 @@ import { assertStep, planReceipt, shipBlockedFor, statusOf, TransferRuleError, t
 import { asStockPolicy, STOCK_POLICY_KEY } from '../ban-hang/cai-dat.js';
 import { loadItemHeads, type Tx } from '../ban-hang/nap.js';
 import { today } from '../quy/nap.js';
-import { boNhanCuoi, chenPhieu, dong, nhan, suaNhap, xuat, type Viec } from './ghi.js';
-import { assertSide, cungChiNhanh, daNhan, dauGui, dauNhan, dongQty, khoLedger, loadDau, loadPhieu, qty, viewPhieu, type Dau, type Dong, type Phieu } from './nap.js';
+import { boNhanCuoi, chenPhieu, dong, lanConHieuLuc, nhan, suaNhap, xuat, type Viec } from './ghi.js';
+import { assertSide, conTra, cungChiNhanh, daNhan, dauGui, dauNhan, dongQty, khoLedger, loadDau, loadPhieu, qty, viewPhieu, type Dau, type Dong, type Phieu } from './nap.js';
 import { phieuOut } from './hinh.js';
 
 export const TransferRef = z.string().regex(/^kiot\.transfer:[0-9A-HJKMNP-TV-Z]{26}$/);
@@ -24,13 +24,13 @@ const body = z.object({ from_kho: Kho, from_branch: Cn, to_kho: Kho, to_branch: 
 const ref = z.object({ transfer_ref: TransferRef });
 const PERM_SHIP = 'kiot:chuyen-kho-duyet';
 
-const rule = <R>(f: () => R): R => {
+export const rule = <R>(f: () => R): R => {
   try { return f(); } catch (e) {
     if (e instanceof TransferRuleError) throw (e.kind === 'state' ? Errors.conflict : Errors.validation)(e.message, { code: e.code });
     throw e;
   }
 };
-const viec = async (ctx: ActionContext): Promise<Viec> =>
+export const viec = async (ctx: ActionContext): Promise<Viec> =>
   ({ tx: ctx.data.tx as unknown as Tx, t: ctx.tenant.id, actor: ctx.actor.id, policy: asStockPolicy(await ctx.settings.get(STOCK_POLICY_KEY)) });
 
 async function kiem(ctx: ActionContext, v: Viec, i: z.infer<typeof body>): Promise<{ from: Dau; to: Dau; lines: Dong[] }> {
@@ -50,30 +50,31 @@ async function kiem(ctx: ActionContext, v: Viec, i: z.infer<typeof body>): Promi
 }
 
 /** Lưu bản chứng từ; bước đổi tồn thì phát sự kiện cho Kế toán. */
-async function xong(ctx: ActionContext, v: Viec, transferRef: string, event: string | null, side: 'in' | 'out', extra: object = {}) {
+export async function xong(ctx: ActionContext, v: Viec, transferRef: string, event: string | null, side: 'in' | 'out', extra: object = {}) {
   const p = await loadPhieu(v.tx, v.t, transferRef), view = viewPhieu(p, 'out');
   const version = await ctx.documents.saveVersion(transferRef as never, view);
   if (version !== p.version) throw Errors.conflict('Phiên bản chứng từ lệch với phiếu', { code: 'VERSION_MISMATCH' });
   if (event) {
     const ledger = await khoLedger(v.tx, v.t, [dauGui(p), dauNhan(p)]);
-    await ctx.events.emit(`kiot.transfer.${event}`, { transfer_ref: transferRef, transfer_no: p.transfer_no, version, doc_date: p.doc_date, status: p.status, from_branch: p.from_branch, from_kho: p.from_kho,
-      to_branch: p.to_branch, to_kho: p.to_kho, lines: view.lines.map(({ line_key, item_id, sku, unit, qty_base, received, pending }) => ({ line_key, item_id, sku, unit, qty_base, received, pending })), ...extra, ledger },
+    await ctx.events.emit(`kiot.transfer.${event}`, { transfer_ref: transferRef, transfer_no: p.transfer_no, version, doc_date: p.doc_date, status: p.status, return_of: p.return_of, from_branch: p.from_branch, from_kho: p.from_kho,
+      to_branch: p.to_branch, to_kho: p.to_kho, lines: view.lines.map(({ line_key, item_id, sku, unit, qty_base, received, settled, pending }) => ({ line_key, item_id, sku, unit, qty_base, received, settled, pending })), ...extra, ledger },
     { subject: transferRef, version, dedupeKey: `${transferRef}@${version}` });
   }
   return viewPhieu(p, side);
 }
 /** Khoá phiếu, kiểm phía được làm, một người ghi, trạng thái. */
-async function mo(ctx: ActionContext, v: Viec, transferRef: string, step: TransferStep, side: (p: Phieu) => Dau) {
+export async function mo(ctx: ActionContext, v: Viec, transferRef: string, step: TransferStep, side: (p: Phieu) => Dau) {
   const p = await loadPhieu(v.tx, v.t, transferRef, true);
   assertSide(ctx.branchScope, side(p));
   rule(() => assertStep(p.status, step));
+  if (step === 'edit' && p.return_of) throw Errors.conflict('Phiếu trả gắn với phiếu gốc: huỷ rồi lập lại từ phiếu gốc', { code: 'RETURN_LOCKED' });
   if (step !== 'edit') await khoLedger(v.tx, v.t, [dauGui(p), dauNhan(p)]);
   return p;
 }
 const evidence = { objectType: 'kiot.transfer', objectId: (_i: unknown, o: { transfer_ref: string }) => o.transfer_ref };
 const sideEffects: ActionSideEffect[] = ['documents'];
-const ghi = { effect: 'write' as const, idempotency: 'required' as const, sideEffects, output: phieuOut, evidence };
-const post = (path: string, status?: 201) => ({ http: { method: 'POST' as const, path: `/api/v1/kiot/chuyen-kho${path}`, ...(status ? { status } : {}) }, mcp: false, ai: 'deny' as const });
+export const ghi = { effect: 'write' as const, idempotency: 'required' as const, sideEffects, output: phieuOut, evidence };
+export const post = (path: string, status?: 201) => ({ http: { method: 'POST' as const, path: `/api/v1/kiot/chuyen-kho${path}`, ...(status ? { status } : {}) }, mcp: false, ai: 'deny' as const });
 
 /** Xuất, và nhận luôn khi hai kho cùng chi nhánh. Mỗi bước một phiên bản chứng từ, một sự kiện. */
 async function xuatPhieu(ctx: ActionContext, v: Viec, transferRef: string, moi: boolean) {
@@ -87,9 +88,9 @@ async function xuatPhieu(ctx: ActionContext, v: Viec, transferRef: string, moi: 
 }
 
 /** [2026-12-27 01:00 PM Johnny Chu - Chu Hoàng Anh] L4-DE-NGHI — chèn phiếu nháp, chưa lưu bản chứng từ. `by`: phiếu đứng tên người khác (người đề nghị), để người duyệt đề nghị không thành người lập phiếu. */
-export async function lapPhieu(ctx: ActionContext, h: { from: Dau; to: Dau; note: string; by?: string }, lines: Dong[]): Promise<string> {
+export async function lapPhieu(ctx: ActionContext, h: { from: Dau; to: Dau; note: string; by?: string; returnOf?: string }, lines: Dong[]): Promise<string> {
   const v = await viec(ctx), date = today(), id = `kiot.transfer:${ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)))}`;
-  await chenPhieu({ ...v, actor: h.by ?? v.actor }, { ref: id, no: await ctx.documents.nextNumber('CK', { date }), date, from: h.from, to: h.to, note: h.note }, lines);
+  await chenPhieu({ ...v, actor: h.by ?? v.actor }, { ref: id, no: await ctx.documents.nextNumber('CK', { date }), date, from: h.from, to: h.to, note: h.note, ...(h.returnOf ? { returnOf: h.returnOf } : {}) }, lines);
   return id;
 }
 export const luuPhieu = async (ctx: ActionContext, transferRef: string) => xong(ctx, await viec(ctx), transferRef, null, 'out');
@@ -140,12 +141,20 @@ export const chuyenKhoNhanAction = defineAction({
   },
 });
 
+/** [2026-12-27 01:16 PM Johnny Chu - Chu Hoàng Anh] L4-TRA-THIEU — gỡ lần nhận hay huỷ phiếu gốc: phiếu trả đã xuất thì chặn, phiếu trả nháp huỷ theo. */
+async function donPhieuTra(ctx: ActionContext, v: Viec, p: Phieu, why: string) {
+  const con = p.returns.filter(conTra), xuat = con.filter((r) => r.status !== 'draft');
+  if (xuat.length) throw Errors.conflict(`Phiếu trả ${xuat.map((r) => r.transfer_no).join(', ')} đã duyệt xuất: huỷ phiếu trả trước rồi mới sửa phiếu ${p.transfer_no}`, { code: 'RETURN_SHIPPED' });
+  for (const r of con) { await dong(v, await loadPhieu(v.tx, v.t, r.transfer_ref, true), 'cancelled', why); await xong(ctx, v, r.transfer_ref, null, 'out'); }
+}
+
 export const chuyenKhoBoNhanAction = defineAction({
-  id: 'kiot.transfer.unreceive', title: 'Bỏ lần nhận cuối của phiếu chuyển kho', permission: 'kiot:chuyen-kho-nhan', ...ghi, input: ref, expose: post('/bo-nhan'),
+  id: 'kiot.transfer.unreceive', title: 'Bỏ lần nhận hoặc biên bản cuối của phiếu chuyển kho', permission: 'kiot:chuyen-kho-nhan', ...ghi, input: ref, expose: post('/bo-nhan'),
   async handler(ctx, i) {
-    const v = await viec(ctx), p = await mo(ctx, v, i.transfer_ref, 'unreceive', dauNhan);
+    const v = await viec(ctx), p = await mo(ctx, v, i.transfer_ref, 'unreceive', dauNhan), cuoi = lanConHieuLuc(p)[0]!, bienBan = !!p.receipts.find((r) => r.n === cuoi)!.cause;
+    if (!bienBan) await donPhieuTra(ctx, v, p, `Phiếu ${p.transfer_no} bỏ nhận`); // biên bản không đụng hàng đã nhận nên không đụng phiếu trả
     const n = await boNhanCuoi(v, p, (left) => statusOf(dongQty(p), left));
-    return xong(ctx, v, i.transfer_ref, 'unreceived', 'in', { receipt: n });
+    return xong(ctx, v, i.transfer_ref, 'unreceived', 'in', { receipt: n, kind: bienBan ? 'settlement' : 'receipt' });
   },
 });
 
@@ -163,6 +172,7 @@ export const chuyenKhoHuyAction = defineAction({
   id: 'kiot.transfer.cancel', title: 'Huỷ phiếu chuyển kho: đảo mọi lần nhận và đầu xuất', permission: 'kiot:chuyen-kho-huy', ...ghi, input: lyDo, expose: post('/huy'),
   async handler(ctx, i) {
     const v = await viec(ctx), p = await mo(ctx, v, i.transfer_ref, 'cancel', dauGui);
+    await donPhieuTra(ctx, v, p, `Phiếu ${p.transfer_no} đã huỷ`);
     await dong(v, p, 'cancelled', i.reason);
     return xong(ctx, v, i.transfer_ref, p.status === 'draft' ? null : 'cancelled', 'out', { reason: i.reason });
   },

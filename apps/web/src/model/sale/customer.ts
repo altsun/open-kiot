@@ -6,8 +6,6 @@ import { activeTab, isLocked, tabById, type CartState } from './cart';
 
 /** `code` có khi khách đã nằm trong danh mục. */
 export interface CartCustomer { code?: string; name: string; phone: string }
-/** Khách tìm được trong danh mục (danh sách của lõi không trả SĐT). */
-export interface FoundPartner { id: string; code: string; name: string }
 
 export const fullPhone = (raw: string): string | null => { const p = normalizePhone(raw); return /^0\d{9}$/.test(p) ? p : null; };
 /** Đủ để ghi nợ: có tên và SĐT. */
@@ -26,6 +24,9 @@ export function partnerFields(c: CartCustomer | undefined): PartnerFields {
   const phone = fullPhone(c.phone);
   return { ...(c.code ? { partner_code: c.code } : {}), ...(c.name.trim() ? { partner_name: c.name.trim() } : {}), ...(phone ? { partner_phone: phone } : {}) };
 }
+/** Khách tìm được ở máy chủ ⇒ khách của hoá đơn; chưa vào danh mục thì đi cùng đơn bằng tên + SĐT. */
+export const cartCustomerOf = (c: { code: string; name: string; phone: string; in_catalog: boolean }): CartCustomer =>
+  ({ ...(c.in_catalog ? { code: c.code } : {}), name: c.name, phone: c.phone || (fullPhone(c.code) ?? '') });
 /** Khách của một đơn đã lưu. Mã trùng SĐT thì chỉ mang tên + SĐT: khách đó có thể chưa vào danh mục. */
 export const customerOf = (o: { partner_code: string; partner_name: string; partner_phone: string }): CartCustomer | undefined =>
   (!o.partner_phone ? undefined : { ...(o.partner_code && o.partner_code !== o.partner_phone ? { code: o.partner_code } : {}), name: o.partner_name, phone: o.partner_phone });

@@ -15,4 +15,7 @@ export const manualVi = {
   'err.BAD_PHONE': 'SĐT khách phải có 10 số, bắt đầu bằng 0', 'err.MISSING_NAME': 'Thiếu tên khách', 'err.UNKNOWN_CUSTOMER': 'Khách này không còn trong danh mục', 'err.UNKNOWN_CUSTOMER.hint': 'Bỏ chọn khách rồi chọn lại.',
   'err.DEBT_OFF': 'Cửa hàng chưa bật bán ghi nợ', 'err.DEBT_OFF.hint': 'Khách phải trả đủ.', 'err.DEBT_NEED_CUSTOMER': 'Ghi nợ phải có tên và SĐT người nợ',
   'err.MANUAL_REASON_REQUIRED': 'Dòng giảm tay hoặc quà tay thiếu lý do', 'err.LINE_AMOUNT_INVALID': '{line}: giảm quá tiền của dòng',
+  customer_orders_n: '{n} đơn', customer_existed: 'SĐT {phone} đã thuộc khách {name} ({code}): dùng khách này.', c_find: 'Tìm khách', c_find_ph: 'SĐT hoặc tên (không dấu)', c_loading: 'Đang tải danh sách khách…', c_failed: 'Không tải được danh sách khách',
+  c_name: 'Khách hàng', c_last: 'Mua gần nhất', c_email: 'Email', c_address: 'Địa chỉ', c_cut: 'Chỉ hiện {n} khách đầu. Gõ SĐT hoặc tên để tìm đúng khách.', c_history: 'Lịch sử đơn hàng · {name}', c_history_failed: 'Không tải được lịch sử đơn',
+  c_spent: 'Tổng chi', c_no_order: 'Chưa có đơn hàng nào.', c_newer: 'Đơn mới hơn', c_older: 'Đơn cũ hơn', c_page: 'Trang {n}/{of}', 'err.PARTNER_UNUSABLE': 'SĐT này thuộc khách đã lưu trữ hoặc nhà cung cấp', 'err.PARTNER_UNUSABLE.hint': 'Nhờ quản lý mở lại ở danh mục.',
 } as const;

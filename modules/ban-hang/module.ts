@@ -68,6 +68,8 @@ export const HangBan = defineEntity({
     item_id: field.code('Mặt hàng (item_id)', { unique: true, pattern: ULID, patternMessage: 'item_id là ULID của danh mục' }),
     tax_code: field.enum('Mã thuế', TAX_CODES),
     la_hang_chinh: field.bool('Hàng chính (chỉ lấy giá công ty)', { default: false }),
+    // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — mã quà / nội bộ bỏ ô này: dòng 0đ đi bill Z, không lên hoá đơn
+    gui_thue: field.bool('Gửi lên thuế', { default: true }),
   },
 });
 
@@ -87,7 +89,7 @@ export const Gia = defineEntity({
 });
 
 export const ManHangBan = defineScreen({
-  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh'],
+  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh', 'gui_thue'],
   actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Thuế suất mặt hàng', order: 30 },
 });
 

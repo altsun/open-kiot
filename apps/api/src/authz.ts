@@ -34,6 +34,7 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   // [2026-12-27 12:44 PM Johnny Chu - Chu Hoàng Anh] L4-DINH-MUC — chi nhánh đăng ký, quản lý toàn cửa hàng duyệt
   { key: 'kiot:ton-max-xem', label: 'Xem định mức tồn, phiếu đăng ký định mức', risk: 'low' },
   { key: 'kiot:ton-max-lap', label: 'Lập, sửa, gửi, huỷ nháp phiếu đăng ký định mức tồn', risk: 'low' },
+  { key: 'kiot:chuyen-kho-chenh-lech', label: 'Lập biên bản chênh lệch cho phần chuyển kho chưa về', risk: 'high' },
   { key: 'kiot:de-nghi-chuyen-xem', label: 'Xem đề nghị điều chuyển', risk: 'low' },
   { key: 'kiot:de-nghi-chuyen-lap', label: 'Lập, sửa, huỷ đề nghị điều chuyển của chi nhánh', risk: 'low' },
   { key: 'kiot:de-nghi-chuyen-duyet', label: 'Duyệt, từ chối đề nghị điều chuyển và lập phiếu chuyển kho nháp', risk: 'high' },
@@ -61,7 +62,7 @@ export const KIOT_ROLES = [
   {
     key: 'kiot_quan_ly',
     label: 'Quản lý cửa hàng',
-    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:tra-hang-lap', 'kiot:tra-hang-duyet', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua', 'kiot:chuyen-kho-duyet', 'kiot:chuyen-kho-huy', 'kiot:ton-max-duyet', 'kiot:de-nghi-chuyen-duyet',
+    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:tra-hang-lap', 'kiot:tra-hang-duyet', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua', 'kiot:chuyen-kho-duyet', 'kiot:chuyen-kho-huy', 'kiot:chuyen-kho-chenh-lech', 'kiot:ton-max-duyet', 'kiot:de-nghi-chuyen-duyet',
       'kiot:cau-hinh-xem', 'kiot:ke-toan-xem', 'catalog:write'],
   },
 ] as const;

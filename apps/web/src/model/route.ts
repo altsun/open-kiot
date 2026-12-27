@@ -35,9 +35,16 @@ export const ORDERS_HASH = '#/don-hang';
 export const isOrdersHash = (hash: string): boolean => /^#\/?don-hang(\/|\?|$)/.test(hash);
 export const SHIFT_HASH = '#/ca';
 export const isShiftHash = (hash: string): boolean => /^#\/?ca(\/|\?|$)/.test(hash);
+/** Màn Khách hàng: #/khach?q=<chữ tìm>&ma=<khách đang xem>; F5 hoặc quay lại vẫn đúng khách. */
+export const CUSTOMERS_HASH = '#/khach';
+export const isCustomersHash = (hash: string): boolean => /^#\/?khach(\/|\?|$)/.test(hash);
+export const customersHash = (q: string, code: string): string => { const p = new URLSearchParams({ ...(q ? { q } : {}), ...(code ? { ma: code } : {}) }).toString(); return p ? `${CUSTOMERS_HASH}?${p}` : CUSTOMERS_HASH; };
+export const customersOf = (hash: string): { q: string; code: string } => { const p = new URLSearchParams(hash.split('?')[1] ?? ''); return { q: p.get('q') ?? '', code: p.get('ma') ?? '' }; };
 export const orderHash = (saleId: string): string => `${ORDERS_HASH}/${encodeURIComponent(saleId)}`;
 export const orderOf = (hash: string): string | null => { const m = /^#\/?don-hang\/([^?/]+)/.exec(hash); return m ? decodeURIComponent(m[1]!) : null; };
 export const isSaleHash = (hash: string): boolean => /^#\/?ban-hang(\/|\?|$)/.test(hash);
 /** Bán tiếp cho khách của một đơn: màn bán đọc đơn đó rồi gắn khách vào hoá đơn đang mở. */
 export const sellNextHash = (saleId: string): string => `${SALE_HASH}?khach=${encodeURIComponent(saleId)}`;
 export const sellNextOf = (hash: string): string | null => (isSaleHash(hash) ? new URLSearchParams(hash.split('?')[1] ?? '').get('khach') : null);
+export const sellToHash = (code: string): string => `${SALE_HASH}?ma-khach=${encodeURIComponent(code)}`;
+export const sellToOf = (hash: string): string | null => (isSaleHash(hash) ? new URLSearchParams(hash.split('?')[1] ?? '').get('ma-khach') : null);

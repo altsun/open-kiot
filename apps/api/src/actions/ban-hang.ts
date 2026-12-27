@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';
 import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { quayBranch, type Tx } from '../ban-hang/nap.js';
+import { giftTaxWarnings } from '../ban-hang/bill-z.js';
 import { confirmSale, price, viewLines, viewTotals } from '../ban-hang/lap-don.js';
 import { promoIn, promoOut, promoUses, viewPromo } from '../ban-hang/khuyen-mai.js';
 
@@ -21,6 +22,8 @@ const lineIn = z.object({
   is_gift: z.boolean().optional(),
   /** Lý do giảm tay / quà tay — bắt buộc khi xác nhận đơn (NT-BH-087). */
   manual_reason: z.string().trim().max(200).optional(),
+  /** Quà 0đ thu ngân đưa sang bill Z (không lên hoá đơn). Mã khai không gửi thuế thì tự vào bill Z. */
+  bill_z: z.boolean().optional(),
 });
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — `promo` = lựa chọn khuyến mại của thu ngân (gửi {} để máy tự chọn); khách cần cho mã giảm giá có hạn lượt mỗi khách
 export const quoteIn = z.object({ quay: z.string().regex(/^[A-Z0-9_.-]{1,20}$/), lines: z.array(lineIn).min(1).max(200), promo: promoIn.optional(),
@@ -33,6 +36,9 @@ export const confirmIn = quoteIn.extend({
   partner_name: z.string().max(200).optional(),
   /** true: phần QR chưa thấy tiền về ⇒ đơn chờ chuyển khoản (giữ hàng, chưa ghi thu phần QR). Không gửi: thu ngân đã thấy tiền mới bấm bán. */
   qr_wait: z.boolean().optional(),
+  // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — ghi chú hoá đơn (đầu cuối bỏ khoảng trắng); nguồn bán theo mã, không gửi ⇒ Gần shop
+  note: z.string().trim().max(1000).optional(),
+  source: z.string().max(100).optional(),
   /** Tổng màn hình đang hiện; lệch tổng máy chủ ⇒ PRICE_CHANGED, thu ngân báo giá lại. */
   expected_total: DEC.optional(),
 });
@@ -40,15 +46,22 @@ export const confirmIn = quoteIn.extend({
 const lineOut = z.object({
   line_key: z.string(), item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), qty_base: z.string(),
   unit_price_gross: z.string(), discount_gross: z.string(), tax_code: z.string(), gross: z.string(), net: z.string(), tax: z.string(), is_gift: z.boolean(),
+  // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — có lên hoá đơn thuế không; có in ở bill Z không
+  send_tax: z.boolean(), bill_z: z.boolean(),
 });
 const totalsOut = z.object({ before_tax: z.string(), tax: z.string(), total: z.string() });
-const billOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: totalsOut });
+const billOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: totalsOut,
+  /** Quà đang dùng mã còn gửi thuế: báo thu ngân; cửa hàng bật chặn thì không chốt được. */
+  gift_tax_warnings: z.array(z.object({ sku: z.string(), name: z.string(), qty: z.string() })) });
 const quoteOut = billOut.extend({ promo: promoOut.nullable() });
 /** Phần QR của đơn: chờ tiền / đã về / đơn đã huỷ. */
 const qrOut = z.object({ amount: z.string(), status: z.string(), expires_at: z.string(), paid_at: z.string().nullable(), source: z.string(), payment_ref: z.string() });
 export const confirmOut = billOut.extend({
   /** Chương trình đã dùng ở từng dòng: khoản giảm, hoặc dòng quà. */
   promotions: promoUses,
+  note: z.string(), source_code: z.string(), source_name: z.string(),
+  /** Mã bill Z (mã đơn + "Z"); rỗng = không có bill Z. */
+  z_code: z.string(),
   sale_id: z.string(), sale_no: z.string(), business_date: z.string(), version: z.number(),
   paid_total: z.string(), debt: z.string(), offset: z.string(), change: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(), qr: qrOut.nullable(),
   payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable() })),
@@ -67,7 +80,8 @@ export const saleQuoteAction = defineAction({
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
   async handler(ctx, input) {
     const { quay, quote, promo } = await price(ctx, input);
-    return { quay: quay.code, lines: viewLines(quote), totals: viewTotals(quote), promo: promo && viewPromo(promo) };
+    const lines = viewLines(quote);
+    return { quay: quay.code, lines, totals: viewTotals(quote), gift_tax_warnings: giftTaxWarnings(lines), promo: promo && viewPromo(promo) };
   },
 });
 
