@@ -178,8 +178,7 @@ describe('L2-TRA-DUYET hàng lỗi và hoá đơn mã số thuế', () => {
     expect(await ma(xin(s))).toEqual([409, 'RETURN_TAX_INVOICE', 'TAX_CODE']);
     await k.ok(tra(le, '1'));
     expect((await xem(s, Q1, 'kt')).blocks).toEqual([]);
-    const y: Row = await k.ok(xin(s, '1', {}, 'kt')); await k.ok(quyet(y.request_id, true)); // đơn này còn quá hạn: kế toán cũng qua yêu cầu do người khác duyệt
-    await k.ok(tra(s, '1', { approval_id: y.request_id }, 'kt'));
+    const y: Row = await k.ok(xin(s, '1', {}, 'kt')); await k.ok(quyet(y.request_id, true)); await k.ok(tra(s, '1', { approval_id: y.request_id }, 'kt')); // đơn còn quá hạn: kế toán cũng qua yêu cầu do người khác duyệt
     const doi = (state: string, uncertain: boolean) => pgq("UPDATE kiot_einvoice SET state = $3, uncertain = $4, next_step = 'none' WHERE tenant_id = $1 AND sale_id = (SELECT id FROM kiot_sale WHERE tenant_id = $1 AND doc_ref = $2)", [A, s.sale_id, state, uncertain], true);
     await doi('issue_error', true); // chưa rõ đã phát hành chưa: coi như đã có
     expect((await xem(s, Q1)).blocks).toHaveLength(1);
