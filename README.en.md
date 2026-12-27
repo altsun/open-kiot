@@ -4,6 +4,78 @@
 
 [Tiếng Việt](README.md) · **English**
 
+<!-- [2026-12-27 07:49 PM Johnny Chu - Chu Hoàng Anh] OWNER-LETTER — lời của chủ dự án đặt đầu README (chủ 2026-12-27): tự chủ mã nguồn, dữ liệu, công nghệ; cam kết hỗ trợ miễn phí 100% -->
+> I build open-ketoan, open-cake, open-kiot and dozens of other applications so that businesses can **fully own their source code, data and technology, and use AI to customize the software to their own needs.**
+>
+> From sales, CRM, inventory and e-invoicing to accounting, everything aims to run automatically, seamlessly and end to end on one unified accounting core.
+>
+> If any store or retail chain wants to adopt it, I **COMMIT to 100% free support** — from consulting and installation to updates and changes — until the system runs stably and is usable in real operations.
+>
+> — **Johnny Chu (Chu Hoàng Anh)** · 📞 0931576886 · ✉️ [hoanganh.itm@gmail.com](mailto:hoanganh.itm@gmail.com)
+
+<!-- [2026-12-27 07:39 PM Johnny Chu - Chu Hoàng Anh] README-ERP — định vị hệ sinh thái một sổ, cập nhật trạng thái theo CHANGELOG và POS-PARITY. -->
+
+<!-- [2026-12-27 07:49 PM Johnny Chu - Chu Hoàng Anh] README-ERP — owner 2026-12-27: opening rewritten for business owners and developers; leads with the end-to-end open-source ERP ecosystem (comparison table, what owners and developers get) -->
+**Open-source point-of-sale software for Vietnamese stores and store chains, and one piece of an end-to-end open-source ERP: customers, sales, inventory, invoicing and accounting run on one core and post to one ledger.**
+
+**Configure once. Independent applications. Consistent numbers.**
+
+### How is it different from a regular POS?
+
+Many stores run one tool per job: one to sell, one for customers, an Excel file for stock, and at month end the accountant types it all again into the accounting software. The numbers drift apart, data is entered twice, and it all lives on somebody else's servers.
+
+Open-Kiot does not stand alone. It is designed to run with the other open-source applications as **one unified ERP**, with **one authoritative accounting ledger per legal entity**: [Open Kế toán](https://github.com/hoanganh8389/open-ketoan). Open-Kiot is the till end of the **order-to-ledger** flow and Open Kế toán is the **open source retail accounting** end; together they make accounting-connected business software.
+
+| | Standalone POS software | Open-Kiot in the Open ecosystem |
+|---|---|---|
+| Data and source code | Held by the vendor | On your own server, and you keep the source code |
+| Accounting | Export a file, the accountant re-enters it | Sales documents go to Open Kế toán and post to one ledger |
+| Customers, stock, invoices | One tool each, reconciled by hand | Shared data and document standards, connected through APIs |
+| Users and permissions | Set up again in every tool | Aim: set up once; Kiot already delegates users and roles to Open Kế toán |
+| Changing it to fit how you sell | Depends on the vendor's roadmap | Change it yourself, or have AI change it on an existing foundation |
+| Cost | Monthly subscription per store | Open source, GPL-2.0-or-later; you pay for your own servers and operations |
+
+### What store owners get
+
+- **The till never waits for accounting.** A sale is recorded at the till first and the accounting document is sent after; if the accounting connection drops, the till keeps selling and the documents are delivered later.
+- **Numbers that agree.** Revenue, stock, receivables and cost of goods come from the same source documents into the same ledger, with no re-entry.
+- **Your data stays yours.** Install it yourself, back it up yourself, change who runs it without losing data.
+- **Grow without switching software.** Add CRM, inventory, e-invoicing and accounting when you need them; each application runs on its own and joins the same system.
+
+### What developers get
+
+- **No rebuilding the foundation.** Sign-in, permissions, per-tenant data isolation, documents and catalogs come from the [OpenSilk](https://github.com/hoanganh8389/open-silk) core.
+- **Business rules already written and tested.** Line money, returns and exchanges, shifts and the cash drawer are written as Silk Threads and checked by tests on real PostgreSQL.
+- **Accounting through a contract.** You do not write a ledger: Open Kế toán is the only place that posts, and Kiot sends documents through a queue with retries and reconciliation.
+- **AI development on a foundation.** Claude Code, Cursor and Codex read AGENTS.md and the Silks before writing code, so they guess less, rework less and spend fewer tokens.
+
+
+### One-ledger ecosystem — from customers to financial reports
+
+```mermaid
+flowchart TD
+    CRM["Open Cake / CRM · Customers and orders"]
+    KIOT["Open-Kiot / Open POS · Sales"]
+    INV["Open Invoice · Invoicing (planned)"]
+    STOCK["Inventory / Purchasing · Documents"]
+    AUDIT["Store Day · Day-end reconciliation (target)"]
+    GL["Open Kế toán · One ledger per legal entity"]
+    REPORT["Receivables · COGS · Profit · Reports"]
+    CRM --> KIOT
+    KIOT --> AUDIT
+    STOCK --> AUDIT
+    KIOT --> INV
+    INV --> AUDIT
+    AUDIT --> GL
+    GL --> REPORT
+```
+
+*Target ecosystem architecture:* applications record business transactions at source; every document has a stable identity and explicit status; Store Day reconciles and controls transactions before the Accounting Kernel posts them. No application creates a second accounting ledger. Invoices, catalogs and permissions are connected through contracts rather than repeatedly entered in separate systems.
+
+**Example: a ten-store chain:** CRM order → sell and collect payment in Kiot → reconcile stock, payments, receivables and invoice documents → close the store day → post in Open Kế toán → review revenue, cost of goods and branch performance from consistent numbers. This is the target workflow; each integration is accepted against the [roadmap](docs/phases/ROADMAP.md) and [OpenPOS parity scoreboard](docs/nghiem-thu/POS-PARITY.md).
+
+> **Project status (2026-12-27):** Open-Kiot 2.0 is under development on OpenSilk 0.9.17. The [CHANGELOG](CHANGELOG.md) records sales, returns/exchanges, inventory, cash-book, debt collection and stock-transfer screens, an accounting document delivery queue and authority-axis permissions. Some features are API-only; full invoicing, CRM and Store Day integration still needs acceptance. See the [progress evidence](docs/nghiem-thu/POS-PARITY.md) before operational deployment.
+
 <!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — entry for assistants that only get the repo link -->
 **Where to start:**
 
@@ -14,19 +86,38 @@
 
 No code needed. Paste into ChatGPT or Claude: *"https://github.com/hoanganh8389/open-kiot — research this repo and write a business specification to cash count at shift close, using the repo's 20-section template. Show the flow and mockups, and mark what is missing in red."*
 
-**An open-source point-of-sale (POS) for store chains, built on Open Silk: the till keeps selling when accounting is offline.**
+<!-- opensilk:campaign:start -->
+<p align="center"><a href="https://github.com/hoanganh8389/awesome-kill-saas"><img src="https://raw.githubusercontent.com/hoanganh8389/opensilk-growth/main/brand/kill-saas-now.svg" alt="KILL SAAS NOW. 10 minutes. 90% done. If you want." width="720"></a></p>
 
-If you have built a POS for a shop, you know the selling screen is the easy part. The hard part is rounding money, a double click that makes two receipts, a till that freezes when the network drops, and a cash drawer that does not match the books at the end of the day. Open-Kiot solves those once, in a shared core, so you write only what is specific to your store. The code and the data stay on your machines, your AI does not burn tokens rebuilding permissions, catalogs and documents, and a shop can install it and sell without waiting for accounting to be connected.
+**KILL SAAS NOW. 10 minutes. 90% done. If you want.**
 
-> A standalone retail POS written in TypeScript on the **OpenSilk** core (`@bizcity/*`), PostgreSQL + Kysely, Fastify, React. Open-Kiot owns the store's sales, payments, returns and operating log. `sale` / `sale_return` documents go to **Open-Ketoan** after they are saved; Open-Ketoan is the only place that assigns accounts and posts to the ledger.
+**Kill one SaaS. Own your business.**
 
-<!-- [2026-12-08 12:23 AM Johnny Chu - Chu Hoàng Anh] README-STANDARD — bỏ ghi chú nội bộ khỏi README (chủ 2026-12-08) -->
-<!-- [2026-12-26 10:44 PM Johnny Chu - Chu Hoàng Anh] P1-R — core 0.9.15 -->
-<!-- [2026-12-27 07:04 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.17 — core 0.9.17 -->
-**What runs today:** the API on the Open Silk core 0.9.17, permissions, the money engine, a local catalog and the sales schema, all tested on real PostgreSQL. Next on the [ROADMAP](docs/phases/ROADMAP.md) (Vietnamese): the checkout screen and sending sales documents to Open-Ketoan.
+- **Own your customers** — [Open Cake](https://github.com/hoanganh8389/open-cake).
+- **Own your sales** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
+- **Own your numbers** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
+- **Own your technology** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
 
-<!-- [2026-12-10 12:45 AM Johnny Chu - Chu Hoàng Anh] RETAIL-KEYWORDS — opensilk-growth registry/keywords.json: retail clusters for this repo (owner retail leadership positioning 2026-12-09) -->
-**In a retail chain:** Open-Kiot is the till end of **order-to-ledger**: sell in the store, then post to [open-ketoan](https://github.com/hoanganh8389/open-ketoan), the **open source retail accounting** part of the ecosystem. Checkout and posting to open-ketoan are on the ROADMAP, not running yet.
+**This repo: Kill Retail SaaS. Own Your Sales.**
+
+<sub>Kill means ending a subscription by choice, after you migrate, back up and accept the result. Keep your SaaS if it is the right choice.</sub>
+<!-- opensilk:campaign:end -->
+
+<!-- opensilk:value:start -->
+> **AI has intelligence. Silks give it experience.**
+>
+> **Agent Less. Build More.** Why pay AI to solve the same problem twice?
+>
+> - **Less Rebuilding:** reuse the OpenSilk foundation.
+> - **Less Rewriting:** reuse capabilities from Open BA.
+> - **Less Rediscovery:** reuse business knowledge through Silk Threads.
+>
+> **This repo — Less Rediscovery:** retail pricing and store selling rules.
+>
+> [Try AgentLess Skill](https://github.com/hoanganh8389/agentless-skill#quick-start) · [OpenSilk](https://github.com/hoanganh8389/open-silk) · [Open BA](https://bizcity.vn/open-library/) · [See the benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks/blob/main/BENCHMARKS.md)
+>
+> **OpenSilk — The open-source Neuralese framework for accumulating real-world business expertise for AI-built, accounting-connected software.** Open Neuralese, our open semantic standard for helping AI agents find and reuse business knowledge and capabilities, is a draft today. Correct books. Your own data.
+<!-- opensilk:value:end -->
 
 ## The pain, and why Dual Trust
 
@@ -68,7 +159,31 @@ Not included: staff training, initial data entry, bank/tax/shipping integrations
 
 Targets for the first working version of the main workflow, Open Silk's "90%" included. Method and runs: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
-Measured in this repo (source: [CHANGELOG](CHANGELOG.md), 2026-12-07): **64 / 64 tests** pass on real PostgreSQL, `selfcheck` PASS, `kiem-loi` PASS (the core's sha256 matches the release).
+Recorded on 2026-12-27: **437/1,351 OpenPOS capabilities have tests included in the latest passing runs (32.3%)**, with 360 mapped to Silk (26.6%). This is parity evidence, not production readiness. Source: [POS-PARITY](docs/nghiem-thu/POS-PARITY.md).
+
+<!-- opensilk:scoreboard:start -->
+## Vision and scoreboard for AI-built business applications
+
+**Vision:** Anyone can build and own trustworthy software with AI.
+
+**Mission:** Democratize ownership of technology, data and business operations, so people and AI can build, use, replace and upgrade applications independently as one continuous, trusted, self-owned system.
+
+**North Star:** Time and cost to turn a business intent into a correct, safe, verifiable and maintainable result, not lines of code generated.
+
+| North Star metric | D90 target | D365 target |
+| --- | ---: | ---: |
+| PE03 · Cost per accepted app reduction | ≥ 40 % | ≥ 60 % |
+| PE04 · Time to trusted app reduction | ≥ 50 % | ≥ 70 % |
+| AD11 · Organic agent selection rate | ≥ 15 % | ≥ 35 % |
+| BR03 · Business reuse rate | ≥ 40 % | ≥ 65 % |
+| FW01 · Verified learning conversion | ≥ 75 % | ≥ 95 % |
+| FW03 · Known error recurrence | ≤ 15 / 1000 runs | ≤ 4 / 1000 runs |
+| TR08 · Context continuity task success | ≥ 90 % | ≥ 98 % |
+| AP01 · Repeat adoption | ≥ 35 % | ≥ 60 % |
+| AP03 · Verified cross-app agent task rate | ≥ 90 % | ≥ 98 % |
+
+<sub>D90 and D365 targets. Live status, evidence and all 59 metrics: [OpenSilk Agent Adoption Scoreboard](https://github.com/hoanganh8389/opensilk-growth/blob/main/reports/scoreboard.md) · strategy: [Bizcity Agent-Centric](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/strategy/BIZCITY-AGENT-CENTRIC-STRATEGY.md).</sub>
+<!-- opensilk:scoreboard:end -->
 
 ## Quick start
 
@@ -81,22 +196,23 @@ export TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test   # 
 pnpm test                    # tests run on kiot_test
 ```
 
-To open the API and the till configuration screen in a browser, see [Run the API and web](#run-the-api-and-web) below.
+To open the API and the sales screen in a browser, see [Run the API and web](#run-the-api-and-web) below.
 
 ## Pillars already in place
 
-| Pillar | Comes from | Status | Where |
-| --- | --- | --- | --- |
-| API skeleton: standard errors, sign-in, `/health`, `/health/ready`, migrations with a `kiot_app` role that cannot bypass RLS | Open Silk core | shipped | [apps/api](apps/api) |
-| Core version pinned by sha256, `pnpm kiem-loi` | Kiot + open-silk releases | shipped | [opensilk.lock.json](opensilk.lock.json) · [tools](tools) |
-| 13 `kiot:*` permissions, cashier / manager roles, `bizcity.authz.json` | Open Silk core (`authzManifest`) | shipped | [bizcity.authz.json](bizcity.authz.json) |
-| Money engine: bigint, per-line rounding, partial refunds (accounting rule); DM14 pricing | Kiot (`retail-kernel`), tested against open-ketoan's golden examples and the legacy system | shipped | [packages/retail-kernel](packages/retail-kernel) · [ADR-0011](docs/adr/ADR-0011-dong-co-tien.md) · [tests/golden](tests/golden) |
-| Local catalog: items, units, warehouses, partners | Open Silk core (`@bizcity/catalog`) | shipped | [apps/api/src/catalog.ts](apps/api/src/catalog.ts) |
-| Sales schema: sale, lines, payments, append-only stock moves, RLS | Kiot, documents per the core standard | partial: schema shipped, sale action planned | [modules/ban-hang](modules/ban-hang) |
-| Till configuration screen `kiot.quay` | Open Silk core (`defineEntity`, `@bizcity/web-shell`) | shipped | [modules/quay](modules/quay) · [apps/web](apps/web) |
-| Single-store checkout (P3), accounting gate sending documents to Open-Kế Toán (P4) | Kiot + open-ketoan contracts | planned | [ROADMAP](docs/phases/ROADMAP.md) |
-| Returns, shifts, cash drawer (P5) · orders from Open-Cake (P6) · multi-store (P7) · migration from the legacy system (P8) | | planned | [ROADMAP](docs/phases/ROADMAP.md) |
-| Source research, 11 ADRs, golden scenarios | | shipped | [docs/research](docs/research/00-SOURCE-INDEX.md) · [docs/adr](docs/adr) |
+| Capability | Repository status on 2026-12-27 |
+|---|---|
+| Counter sales | React screen: search/scan, multiple carts, split payments, receipts, credit sales, QR |
+| Customers and receivables | Customer lookup, purchase history, debt collection; customer editing and some flows are API-only |
+| Promotions and loyalty | Discounts, gifts, bundles, buy X get Y; loyalty points are API-only |
+| Returns and exchanges | Screens and refund, gift-return and payment-difference rules |
+| Inventory | Stock views, stock ledger, stock counts, transfers; batches/expiry and FEFO are API-only, accounting batch sync incomplete |
+| Shifts and cash | Open/close shifts, cash counts, cash book, bank deposits, discrepancies |
+| Accounting integration | Document mapping and delivery queue, retries, daily reconciliation; this is not yet full Store Day posting acceptance |
+| Management and permissions | OpenSilk, tenant isolation, ERP user/role authority; cross-app workspace scope is a next target |
+| CRM, electronic invoices, financial reports | Integration roadmap; financial ledger and reports belong to Open Kế toán |
+
+Sources: [CHANGELOG](CHANGELOG.md) · [OpenPOS scoreboard](docs/nghiem-thu/POS-PARITY.md) · [Roadmap](docs/phases/ROADMAP.md) · [Authority-axis Silk](docs/silk/identity.erp-authority-axis.silk.md).
 
 ## Skills and how to use them
 
@@ -112,14 +228,20 @@ If you want to build a POS system with Claude Code (or Cursor, Codex, Gemini CLI
 
 ## Related repositories
 
-| Repository | Role |
-| --- | --- |
-| [open-silk](https://github.com/hoanganh8389/open-silk) | the `@bizcity/*` technical core Open-Kiot runs on |
-| [open-ketoan](https://github.com/hoanganh8389/open-ketoan) | the accounting ledger, the only place sales / returns are posted |
-| [open-cake](https://github.com/hoanganh8389/open-cake) | web CRM, sends order requests to the till (P6) |
-| [opensilk-erp-kit](https://github.com/hoanganh8389/opensilk-erp-kit) | skill kit so agents reuse sales, stock and accounting parts |
-| [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | evidence for time and token measurements |
-| [opensilk-growth](https://github.com/hoanganh8389/opensilk-growth) | README standard, messaging, keywords |
+| Application / foundation | Role in the ecosystem |
+|---|---|
+| [Open-Kiot](https://github.com/hoanganh8389/open-kiot) / [Open POS](https://github.com/hoanganh8389/open-pos) | Retail operations, tills, stock, shifts and payments |
+| [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) | Management accounting, documents, receivables, cost of goods, authoritative ledger and reporting |
+| [Open Cake](https://github.com/hoanganh8389/open-cake) / [Open CRM](https://github.com/hoanganh8389/open-crm) | CRM, customer care, conversations and orders; web and WordPress variants; the WordPress plugin has separate license terms |
+| Open Invoice (planned) | Issue, adjust and track electronic invoices against source documents |
+| [OpenSilk](https://github.com/hoanganh8389/open-silk) | Shared technical foundation, permissions, documents, synchronization, testing and workspaces |
+| [Open BA](https://github.com/hoanganh8389/open-ba) | Reusable business knowledge, Silk Threads and implementation experience |
+| [Open Setup](https://github.com/hoanganh8389/bizcity-open-setup) | Provision and operate self-owned systems |
+| [OpenSilk ERP Kit](https://github.com/hoanganh8389/opensilk-erp-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | AI development skills and efficiency evidence |
+
+**Own more than a POS. Own your entire business software, data and financial numbers.**
+
+To try the project, contribute business knowledge or develop a feature, [open an issue](https://github.com/hoanganh8389/open-kiot/issues) or see the [developer guide](docs/HUONG-DAN-DEV.md).
 
 ---
 
@@ -156,7 +278,7 @@ set -a; . ./.env; set +a
 env -u DB_SET_ROLE pnpm api:migrate     # migrate + seed run as the database owner, no SET ROLE
 env -u DB_SET_ROLE pnpm api:seed        # mock tenant "cua-hang-mau"
 pnpm api:dev                            # API http://127.0.0.1:8130 (role kiot_app, RLS on)
-pnpm web:dev                            # web http://127.0.0.1:5180 — "Quầy bán" (till configuration)
+pnpm web:dev                            # web http://127.0.0.1:5180 — sales at #/ban-hang and administration
 TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test pnpm test   # tests on kiot_test (real PostgreSQL)
 ```
 
@@ -176,35 +298,80 @@ node ../bizcity-platform/tools/users-check.mjs --repo .       # permissions / ro
 
 GPL-2.0-or-later, see [LICENSE](LICENSE).
 
+<!-- bizcity:silk-value:start -->
+## Nghiệp vụ và Silk Thread
+
+Tri thức nghiệp vụ của repo được lập chỉ mục theo Silk ID: quy tắc, mã, test, bằng chứng.
+
+| Chỉ số | Số |
+|---|---:|
+| Silk ID đã lập chỉ mục | 6 |
+| Đã hiện thực (khai theo nguồn) | 1 |
+| Hiện thực một phần | 5 |
+| Mới có đặc tả | 0 |
+| Có báo cáo kiểm thử (tài liệu ghi) | 1 |
+| Kiểm chứng bằng run_id | 0 |
+| Đã nghiệm thu | 0 |
+| Đã giải quyết (kiểm chứng + nghiệm thu) | 0 |
+
+| Silk ID | Nghiệp vụ | Mã | Kiểm | Nghiệm thu |
+|---|---|---|---|---|
+| [identity.erp-authority-axis](docs/silk/identity.erp-authority-axis.silk.md) | Kiot cài một mình hoặc nối Open Kế toán theo trục quản trị | partial | none | not-recorded |
+| [retail.counter-scope](docs/silk/retail.counter-scope.silk.md) | Quầy bán theo chi nhánh và người đứng quầy | partial | none | not-recorded |
+| [retail.line-money](docs/silk/retail.line-money.silk.md) | Tiền dòng bán lẻ và hoàn tiền từng phần | implemented | reported | not-recorded |
+| [retail.sale-return](docs/silk/retail.sale-return.silk.md) | Phiếu trả hàng tại quầy | partial | none | not-recorded |
+| [retail.shift-cash](docs/silk/retail.shift-cash.silk.md) | Ca bán theo quầy và đếm két | partial | none | not-recorded |
+| [retail.store-cutover](docs/silk/retail.store-cutover.silk.md) | Một người ghi theo cửa hàng khi chuyển từ Open POS | partial | none | not-recorded |
+
+[Danh mục đầy đủ](docs/silk/README.md) · [Index cho máy](docs/silk/index.json)
+
+**Hiệu quả:** chưa đo. Không suy ra tiết kiệm token hay chi phí từ số sợi.
+<!-- bizcity:silk-value:end -->
+
+<!-- opensilk:footer:start -->
 ---
 
-## [Clone Everything](https://github.com/hoanganh8389/clone-everything)
+## [KILL SAAS NOW](https://github.com/hoanganh8389/awesome-kill-saas)
 
-<!-- [2026-12-22 02:28 PM Johnny Chu - Chu Hoàng Anh] KSN — chủ 2026-12-22: "10 phút" / "90% đã xong" là tuyên bố, bỏ (target) / (mục tiêu) -->
-**Start with 90% done.**
+**10 minutes. 90% done. If you want.**
 
-One Business Document. One App. 10 Minutes.
+Kill one SaaS. Own your business.
 
-- 90% of the foundation ready (target).
-- Focus on your unique business logic.
-- Build with trust.
-- Connect applications by design.
-- Own your code. Own your data.
+- **Own your customers** — [Open Cake](https://github.com/hoanganh8389/open-cake).
+- **Own your sales** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
+- **Own your numbers** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
+- **Own your technology** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+
+Start with 90% done. Aim for up to 90% fewer AI tokens.
+
+Tools of the campaign: [Clone Everything](https://github.com/hoanganh8389/clone-everything) · [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) · [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) · [HTML to Anything](https://github.com/hoanganh8389/html-to-anything) · [AgentLess](https://github.com/hoanganh8389/agentless-skill).
 
 **[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
 
 ⭐ [Star OpenSilk on GitHub](https://github.com/hoanganh8389/open-silk) · [Report an issue](https://github.com/hoanganh8389/open-kiot/issues) — Built in the open by the OpenSilk maintainers.
 
-<sub>The 90% figure is a design target, not a measured result.</sub>
+## [Bỏ SaaS chỉ trong 10 phút](https://github.com/hoanganh8389/awesome-kill-saas)
 
+**90% đã xong, nếu bạn muốn.**
+
+Bỏ một SaaS. Làm chủ doanh nghiệp của bạn.
+
+- **Sở hữu khách hàng** — [Open Cake](https://github.com/hoanganh8389/open-cake).
+- **Sở hữu bán hàng** — [Open-Kiot](https://github.com/hoanganh8389/open-kiot) & [Open POS](https://github.com/hoanganh8389/open-pos).
+- **Sở hữu số liệu** — [Open-Kế toán](https://github.com/hoanganh8389/open-ketoan).
+- **Sở hữu công nghệ** — [OpenSilk](https://github.com/hoanganh8389/open-silk).
+
+Bắt đầu với 90% đã làm sẵn. Hướng tới giảm đến 90% token AI.
+
+Công cụ của chiến dịch: [Clone Everything](https://github.com/hoanganh8389/clone-everything) · [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) · [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) · [HTML to Anything](https://github.com/hoanganh8389/html-to-anything) · [AgentLess](https://github.com/hoanganh8389/agentless-skill).
+
+**[Powered by OpenSilk](https://github.com/hoanganh8389/open-silk).**
+
+⭐ [Star OpenSilk trên GitHub](https://github.com/hoanganh8389/open-silk) · [Báo lỗi](https://github.com/hoanganh8389/open-kiot/issues) — Được xây dựng công khai bởi nhóm OpenSilk.
+<!-- opensilk:footer:end -->
+
+<!-- opensilk:contact:start -->
 **Contact · Liên hệ:** Johnny Chu (Chu Hoàng Anh)
 
 📞 0931576886 · ✉️ [hoanganh.itm@gmail.com](mailto:hoanganh.itm@gmail.com) · [x.com/hlvchu](https://x.com/hlvchu) · [x.com/johnnychubiz](https://x.com/johnnychubiz) · [bizcity.vn](https://bizcity.vn)
-
-<!-- bizcity:silk-value:start -->
-## Business capabilities and Silk Threads
-
-No Silk Thread yet and no capability inventory: the number of capabilities is UNKNOWN, not zero.
-
-**Efficiency:** not measured. Thread counts say nothing about token or cost savings.
-<!-- bizcity:silk-value:end -->
+<!-- opensilk:contact:end -->

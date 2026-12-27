@@ -18,7 +18,8 @@ import { exactNumber } from './so.js';
 export const ISSUE_PREFIX = 'kiot.stock-issue:';
 export const COUNT_PREFIX = 'kiot.kiem-ke:';
 
-/** Lý do xuất của OpenPOS → mục đích xuất của Kế toán. Chép đúng bảng của Kế toán, không tự thêm: mục đích quyết tài khoản đối ứng. */
+/** Lý do xuất của OpenPOS → mục đích xuất của Kế toán. Chép đúng bảng của Kế toán, không tự thêm: mục đích quyết tài khoản đối ứng.
+ *  [2026-12-27 06:21 PM Johnny Chu - Chu Hoàng Anh] P4-3XKT — chủ dự án chốt 2026-12-27: CPMAR, XTA, XTA1.2, XTA_64113, XTA_642, XDT_642, XHH03, XDC không ánh xạ; chặn, nhập tay ở Kế toán. */
 export const PURPOSE_OF_REASON: Readonly<Record<string, string>> = Object.freeze({
   XHH01: 'HUY', XHH02: 'MAT', XMKT1: 'TANG-KH', 'XTA1.4': 'TANG-KH', XSD1: 'DUNG-BH', XSD2: 'DUNG-QL', XDT_641: 'DAO-TAO', XTA3: 'THUONG-NV', XTA_64118: 'THUONG-NV', XTA2: 'NGOAI-GIAO',
 });
@@ -28,7 +29,7 @@ const COUNT_REASON = 'XKK';
 export function toStockIssueDocument(p: PhieuX, version: number): LoadedDocument {
   const purposeCode = PURPOSE_OF_REASON[p.reason_code];
   if (!purposeCode && p.reason_code !== COUNT_REASON) {
-    throw new LedgerBlockedError('MAP_PURPOSE_UNKNOWN', `Lý do ${p.reason_code} (${p.reason_label}) chưa có mục đích xuất ở Kế toán: lập phiếu này ở Kế toán`, 'purposeCode');
+    throw new LedgerBlockedError('MAP_PURPOSE_UNKNOWN', `Lý do ${p.reason_code} (${p.reason_label}) chưa có mục đích xuất ở Kế toán: phải nhập tay phiếu này ở Kế toán, Kiot không gửi được`, 'purposeCode');
   }
   const doc = parse({ docType: 'stock_adjustment', direction: 'decrease', ...(purposeCode ? { purposeCode } : {}), reasonCode: p.reason_code,
     ...header({ docRef: p.issue_ref, docNo: p.issue_no, businessDate: p.doc_date, version, sourceVersion: 1, branchCode: p.chi_nhanh }, 'kiot.stock-issue'),

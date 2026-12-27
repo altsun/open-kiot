@@ -94,3 +94,5 @@ export { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuye
 export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, LineReview, ReviewLine } from './hoa-don.js';
 // [2026-12-27 07:02 PM Johnny Chu - Chu Hoàng Anh] P5-NK — số liệu nhật ký hoạt động
 export { ACTIVITY, activityBand, activityBoard, dayGoal, daysBetween, placeActivity, sessionMinutes, summarizeActivity, vnDate, type ActivityBand, type ActivityEvent, type BranchActivity, type DayActivity, type Device } from './activity.js';
+export { autoCampaigns, keepsVoucher, planShopVouchers, qualifyingQty, shopVoucherBlock, voucherExpiry } from './shop-voucher.js';
+export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode, VoucherOrder, VoucherPlan, VoucherUse } from './shop-voucher.js';
