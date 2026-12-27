@@ -34,6 +34,8 @@ import { voucherVi } from '../src/i18n/voucher-vi';
 import { voucherEn } from '../src/i18n/voucher-en';
 import { verifyVi } from '../src/i18n/verify-vi';
 import { verifyEn } from '../src/i18n/verify-en';
+import { decimalVi } from '../src/i18n/decimal-vi';
+import { decimalEn } from '../src/i18n/decimal-en';
 import { shellVi } from '../src/i18n/shell-vi';
 import { lookupVi } from '../src/i18n/lookup-vi';
 import { shellEn } from '../src/i18n/shell-en';
@@ -47,8 +49,8 @@ import { minus, quickCash, readMoney, readQty, showMoney, sum } from '../src/mod
 import { commandOf } from '../src/model/sale/shortcut';
 import { balanceOf, cashParts, chosenPay, initialSplit, payKeyOf, payLocked, payMethods, remaining, splitMethods, transferChoice, setAmount, splitIssue, splitParts, toggleRow, type SplitRow } from '../src/model/sale/split';
 
-const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...shellVi, ...lookupVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi };
-const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...shellEn, ...lookupEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn };
+const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...shellVi, ...lookupVi, ...decimalVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi };
+const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...shellEn, ...lookupEn, ...decimalEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn };
 const vi = { locale: 'vi' };
 const VND = '430000';
 
