@@ -28,7 +28,9 @@ export const dialog = (p: Page) => p.getByRole('dialog');
 export const confirm = (p: Page) => dialog(p).getByRole('button', { name: 'Xác nhận (Enter)' });
 export const receipt = (p: Page) => p.getByTestId('receipt');
 
+/** Lõi cho 50 lần đăng nhập / IP / 15 phút (R-USER-26). Cả bộ E2E chạy một IP trong vài phút nên vượt mức đó; xoá bộ đếm ở CSDL E2E, giới hạn của lõi giữ nguyên. */
 export async function signIn(p: Page, email = 'lan@vi-du.test') {
+  await query('DELETE FROM auth_throttle');
   await p.goto('/#/ban-hang');
   await p.locator('input[type="email"], input[name="email"]').first().fill(email);
   await p.locator('input[type="password"]').first().fill(MAT_KHAU);
