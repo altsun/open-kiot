@@ -1,0 +1,30 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer app
+// [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P4-1 — AccountingPort (ADR-0008 §1): nghiệp vụ và hàng đợi chỉ biết cổng này, không biết HTTP. Đặt ở apps/api thay vì packages/retail-kernel
+//   (chỗ ADR ghi) vì cổng nói bằng khuôn IngestDocument của @bizcity/contracts, còn retail-kernel là gói thuần không phụ thuộc lõi.
+import type { IngestDocument } from '@bizcity/contracts';
+import type { DeliveryOutcome } from './trang-thai.js';
+
+/** Chứng từ đã ánh xạ, sẵn sàng gửi. */
+export type LedgerDocument = Extract<IngestDocument, { docType: 'sale' | 'sale_return' | 'customer_payment' }>;
+
+/** Kết quả của một chứng từ trong lần gọi, khoá theo docKey. */
+export type SubmitResult = ReadonlyMap<string, DeliveryOutcome>;
+
+export interface PreflightResult {
+  ok: boolean;
+  findings: { code: string; path: string; message: string; blocking: boolean }[];
+}
+
+export interface TenantInfo { code: string; name: string }
+
+export interface AccountingPort {
+  /** Kiểm thử một chứng từ ở Kế toán, không lưu. */
+  preflight(doc: LedgerDocument): Promise<PreflightResult>;
+  /** Gửi một lô; mọi docKey trong lô đều có kết quả (không ném vì lỗi mạng / HTTP). */
+  submit(docs: readonly LedgerDocument[]): Promise<SubmitResult>;
+  /** Tra trạng thái thật theo docKey; dùng sau `unchanged`, hết giờ và cho chứng từ `pending`. */
+  status(docKeys: readonly string[]): Promise<SubmitResult>;
+  /** Tenant ở đầu kia, để so với cấu hình trước khi bật gửi. */
+  tenantInfo(): Promise<TenantInfo>;
+}

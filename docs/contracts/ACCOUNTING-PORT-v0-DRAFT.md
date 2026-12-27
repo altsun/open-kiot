@@ -1,12 +1,13 @@
 # AccountingPort v0 — hợp đồng Kiot ⇄ Open-Kế toán (bản nháp)
 
 <!-- [2026-12-26 09:39 PM Johnny Chu - Chu Hoàng Anh] R0-OPEN-POS — nháp hợp đồng cổng kế toán từ lượt nghiên cứu R0; PROPOSED, chưa có mã, chưa chạy test -->
+<!-- [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P4-1 — sửa theo mã thật (kiot.return:, đối chứng module pos, đường tra theo docKey) -->
 
 | | |
 |---|---|
-| Trạng thái | **PROPOSED** — không thay ADR-0008; chỗ lệch ADR ghi rõ "bổ sung" |
+| Trạng thái | Mục 3–6: đã có mã và test ở `apps/api/src/ke-toan/` (P4-1). Phần còn lại **PROPOSED**. Không thay ADR-0008; chỗ lệch ADR ghi rõ |
 | Dựa trên | ADR-0001, ADR-0002, ADR-0005, ADR-0007, ADR-0008, ADR-0009, ADR-0010, ADR-0011 (đều "Chấp nhận" 2026-12-01) |
-| Mốc nguồn | open-kiot `49cdb73` · open-ketoan `f17bb61` · open-silk `1fd75d9` (v0.9.15) · open-ketoan-bridge `6138e4b` · open-pos `4fe8adb` |
+| Mốc nguồn | Bản R0: open-kiot `49cdb73` · open-ketoan `f17bb61` · open-silk `1fd75d9` (v0.9.15) · open-ketoan-bridge `6138e4b` · open-pos `4fe8adb`. P4-1 đọc lại Kế toán ở `e387cf7f4` (viết tắt **KT2**) |
 | Sơ đồ tuần tự | [ACCOUNTING-PORT-v0-SEQUENCE.md](ACCOUNTING-PORT-v0-SEQUENCE.md) |
 | Việc mở | BACKLOG P4-1, P4-2, P4-3, P4-4; câu Q-R0-2, Q-R0-3, Q-R0-5, Q-R0-6, Q-R0-7, Q-R0-10 |
 
@@ -33,32 +34,40 @@ Khuôn đích: OS:`packages/contracts/src/documents.ts:214-226` (sale), `:170-20
 | Trường Kế toán | Ràng buộc Kế toán | Lấy từ Kiot | Ghi chú / trạng thái |
 |---|---|---|---|
 | `docType` | `'sale'` | hằng | CONTRACT |
-| `docKey` | 3–160 ký tự (`:171`) | `kiot_sale.doc_ref` = `kiot.sale:<ULID>`, 36 ký tự (KI:`db/migrations/0202_kiot_ban_hang.sql:16`) | Khớp ADR-0008 §3. **Khoá app** của lõi đòi `^([a-z][a-z0-9-]*):\S+$` (OS:`packages/platform/src/core/actions.ts:343`) ⇒ `kiot.sale:` bị loại (C-04). ADR-0008 dùng khoá tenant `kt_…`; đường khoá tenant có kiểm tiền tố không: UNKNOWN |
+| `docKey` | 3–160 ký tự (`:171`) | `kiot_sale.doc_ref` = `kiot.sale:<ULID>` | Gửi bằng khoá tenant `kt_…`: không kiểm tiền tố. **Khoá app** của lõi đòi `^([a-z][a-z0-9-]*):\S+$` nên không nhận `kiot.sale:` (C-04, OS:`packages/platform/src/core/actions.ts:343`) |
 | `version` | int ≥ 1 | `ctx.documents.saveVersion` (KI:`ban-hang.ts:130`) | Cùng version khác nội dung ⇒ 409 `IN-BIZ-005`; version thấp hơn ⇒ 409 (KT:`document.service.ts:503-516`) |
-| `branchCode` | 1–32 | mã chi nhánh Kế toán của quầy | PROPOSED: tra bằng `entity_links` (ADR-0004); bảng ánh xạ chưa có — UNKNOWN |
+| `branchCode` | 1–32 | `kiot_quay.chi_nhanh` | Trống ⇒ chặn `MAP_BRANCH_MISSING`. Cột này chỉ nhận chữ hoa, còn Kế toán có mã chữ thường (vd `00001Premium`) |
 | `docNo` | 1–64 | `kiot_sale.sale_no` (`HD…`, KI:`ban-hang.ts:119`) | CODE |
 | `docDate` | ISO | `business_date` giờ VN (KI:`ban-hang.ts:74,116`) | CODE |
 | `sourceSystem` | ≤ 32, mặc định `'external'` (`:195`) | **PROPOSED `'kiot'`** | Nếu sau này dùng khoá app thì lõi ép `sourceSystem` = chủ khoá (OS:`actions.ts:350-352`) |
 | `sourceRef` | `{type,id,label?,url?,version?}` (`:200-203`) | `{type:'kiot.sale', id:<ULID>, label:sale_no, version}` | PROPOSED; chỉ để tra ở ACC14 |
-| `partner` | tuỳ chọn | `partner_code` / `partner_name`, mặc định `KHACH-LE` (KI:`ban-hang.ts:120`) | Kế toán xử lý `KHACH-LE` thế nào: UNKNOWN |
+| `partner` | tuỳ chọn | khách có mã | `KHACH-LE` ⇒ bỏ trường, Kế toán tự gán khách lẻ (KT2:`packages/kernel/src/modules/documents/document.service.ts:85,198`) |
 | `lines[].lineKey` | 1–64 | `kiot_sale_line.line_key` (KI:`0202…sql:44`) | CODE |
 | `lines[].sku` / `itemId` | sku ≤ 64; itemId ULID tuỳ chọn | `sku` từ danh mục | PROPOSED: chế độ `local` chỉ gửi `sku` (ULID của Kiot vô nghĩa với Kế toán); chế độ `ketoan` gửi `itemId` của Kế toán qua bản sao |
-| `lines[].qty` / `unitQty` / `unitRatio` | number hữu hạn (`:102-105`) | `qty_base` / `unit_qty` / `unit_ratio` numeric(18,4) / (18,6) | Kiểm vòng tròn: `String(Number(s)) == chuẩn hoá(s)`, lệch ⇒ không gửi |
+| `lines[].qty` / `unitQty` / `unitRatio` | number hữu hạn (`:102-105`) | `qty_base` / `unit_qty` / `unit_ratio` | `unitQty` + `unitRatio` chỉ gửi khi tỉ lệ ≠ 1 (như ví dụ vàng). Mất số khi đổi ⇒ PV4 |
 | `lines[].amountBeforeTax` | money (number) | `kiot_sale_line.net` | Đã làm tròn theo dòng (ADR-0011) |
 | `lines[].taxAmount` | mặc định 0 | `kiot_sale_line.tax` | Có trong ví dụ vàng KI:`tests/golden/ketoan/ban-hang.json:35` |
 | `lines[].taxCode` | 1–16 | `tax_code` ∈ KCT, R00, R05, R08, R10 | CODE |
-| `lines[].discount` | thông tin, đã trừ | `discount_gross` | Kế toán hiểu `discount` trước hay gồm thuế: UNKNOWN; PROPOSED gửi phần trước thuế tách bằng `priceLine` |
-| `lines[].unitPrice` | thông tin | `net / unit_qty` | PROPOSED; ví dụ vàng dùng đơn giá trước thuế (`ban-hang.json:31`) |
+| `lines[].discount` | thông tin, đã trừ | thành tiền trước giảm − `net` | **Trước thuế** (KT2:`modules/pos/api/domain/order.ts`, `discountNet`) |
+| `lines[].unitPrice` | thông tin | thành tiền chưa thuế **trước giảm** ÷ `unit_qty`, tròn đồng | Đơn giá × SL − giảm ≈ `amountBeforeTax`. Dòng quà không gửi |
 | `lines[].isGift` | bool | `is_gift` (gross = 0) | CODE |
-| `payments[]` | `{methodCode, amount, reference?, paidAt?, collectionId?}` | `kiot_sale_payment` (KI:`0202…sql:67-76`) | `methodCode` qua bảng ánh xạ KB-TT-06; `paidAt` = `created_at`; **`collectionId` chưa có cột** ⇒ thêm cột ổn định qua các version (bổ sung, chờ Q-R0-6) |
-| `offsets[]` | `{docKey, amount>0}` | `[]` trong MVP | Đổi hàng ở P5 (ADR-0008 §4) |
+| `payments[]` | `{methodCode, amount, reference?, paidAt?, collectionId?}` | tiền **đã thu** lúc bán: TM, CK, QR đã có tiền, POS, VOUCHER | Không gửi: `CONGNO` (để công nợ mở), QR chờ tiền, `DOI_TRU`. Phương thức lạ ⇒ chặn. `collectionId` = `kiot_sale_payment.collection_id` (`kiot:<ULID đơn>:<thứ tự>`, migration 0209), thiếu ⇒ chặn |
+| `offsets[]` | `{docKey, amount>0}` | phiếu trả được đối trừ khi đổi hàng | Σ phải bằng khoản `DOI_TRU`; cùng chi nhánh với phiếu trả (KT2:`document.service.ts:587-591`) |
 | `totals` | `{beforeTax, tax, total}` | `kiot_sale.before_tax / tax / total` | Ràng buộc CSDL `before_tax + tax = total` (KI:`0202…sql:34`) |
 
-Chia tiền mặt và QR: Kiot gửi mọi khoản đã thu tại quầy trong `payments[]` (ADR-0008 §4). Module `pos` hiện để phần QR chờ xác nhận ra ngoài `payments` và gửi `customer_payment` riêng (KT:`modules/pos/api/domain/order.ts:133-137`). Kiot MVP chưa có trạng thái "QR chờ xác nhận" ⇒ QR đã xác nhận tại quầy mới vào `payments[]` (Q-R0-6).
+Đối chứng là module `pos` của Kế toán: cùng tình huống bán phải ra cùng chứng từ (test `apps/api/test/ke-toan-doi-chung-pos.test.ts`, vector sinh từ chính mã `pos` ở KT2). Từ đó:
 
-## 4. Ánh xạ `kiot.sale_return` → `sale_return` (PROPOSED, chưa có bảng ở Kiot)
+| Tình huống | Phiếu bán | Tiền về sau |
+|---|---|---|
+| QR chờ xác nhận | phần QR **không** ở `payments`, công nợ 131 còn mở (KT2:`modules/pos/api/domain/order.ts:133-140`) | `customer_payment` QR gắn đúng đơn khi tiền về (KT2:`modules/pos/api/domain/qr-receipt.ts:22-44`) |
+| Khách ghi nợ | Σ `payments` < tổng, phải có khách (KT2:`order.ts:142-143`) | `customer_payment` thu nợ, chia đơn cũ trước (KT2:`modules/pos/api/debt.ts:114-156`) |
+| QR đã có tiền ngay lúc bán | ở `payments` (đúng ví dụ vàng `ban-hang.json`) | không có phiếu riêng |
 
-Khuôn: OS:`documents.ts:232-241`. `docKey` = `kiot.sale_return:<ULID>` (ADR-0008 §3); `originalDocKey` = `doc_ref` của đơn gốc; `lines` ≥ 1, số dương; `payments` = tiền trả khách thật (KB-TRA-07); thuế trả = thuế đã lưu × tỉ lệ (ADR-0011 §5). Tiền hoàn từng phần chờ Q-R0-3 (xem `docs/dac-ta-nghiep-vu/BAN-HANG-TAI-QUAY.md` mục 10). Bảng `kiot_return*` chưa tồn tại (BACKLOG P5).
+QR đã xác nhận mà nằm ở cả hai nơi là ghi tiền hai lần: cờ "chờ tiền" cố định theo lúc bán, không đổi khi tiền về.
+
+## 4. Ánh xạ phiếu trả → `sale_return`
+
+Khuôn: OS:`documents.ts:232-241`. `docKey` = **`kiot.return:<ULID>`** (mã thật: `apps/api/src/actions/tra-hang.ts`, sự kiện `kiot.return.created`). ADR-0008 §3 ghi `kiot.sale_return:` — ADR lệch mã, cần sửa ADR; không đổi khoá đã phát hành. `originalDocKey` = `doc_ref` của đơn gốc; tiền chưa thuế / thuế lấy đúng số đã lưu ở phiếu trả. `payments` = tiền trả khách thật; hoàn bằng `DOI_TRU` ⇒ `payments` trống, số tiền nằm ở `offsets` của đơn mới. Khuôn `sale_return` không có `offsets`.
 
 ## 5. Kiểm trước khi gửi (ADR-0008 §5, mã PV)
 
@@ -66,10 +75,12 @@ Khuôn: OS:`documents.ts:232-241`. `docKey` = `kiot.sale_return:<ULID>` (ADR-000
 |---|---|---|
 | PV1 | Σ `lines[].amountBeforeTax + taxAmount` = `totals.total` | `rejected_blocked`, không gửi |
 | PV2 | `totals.beforeTax + totals.tax = totals.total` | như trên |
-| PV3 | Σ `payments.amount` + Σ `offsets.amount` = phần phải thu (bán nợ: theo chính sách) — Kế toán **không** kiểm (KB-TT-07) | như trên |
+| PV3 | Σ `payments` + Σ `offsets` + phần cố ý còn mở (nợ, QR chờ tiền, đối trừ của phiếu trả) = tổng — Kế toán **không** kiểm (KB-TT-07) | như trên |
 | PV4 | Mọi số tiền / SL đổi sang `number` không mất số (vòng tròn chuỗi ↔ số) | như trên |
-| PV5 (bổ sung) | `docKey` ≤ 160, `docNo` ≤ 64, `branchCode` ≤ 32, mỗi `lineKey` ≤ 64 | như trên |
-| PV6 (bổ sung) | Cùng `docKey@version` đã gửi thì nội dung băm không đổi; đổi nội dung ⇒ tăng version trước khi gửi | chặn, ghi lỗi mapper |
+| PV5 | `docKey` ≤ 160, `docNo` ≤ 64, `branchCode` ≤ 32, mỗi `lineKey` ≤ 64 | như trên |
+| PV6 | Cùng `docKey@version` đã gửi thì nội dung băm không đổi; đổi nội dung ⇒ tăng version trước khi gửi | chặn, ghi lỗi mapper |
+
+Thiếu dữ kiện để ánh xạ cũng chặn như PV: `MAP_BRANCH_MISSING`, `MAP_METHOD_UNKNOWN`, `MAP_OFFSET_INVALID`, `MAP_DEBT_NO_CUSTOMER`, `MAP_COLLECTION_MISSING`, `MAP_SCHEMA` (`apps/api/src/ke-toan/loi.ts`).
 
 ## 6. Bảng trạng thái: kết quả Kế toán → `accounting_status` của Kiot
 
@@ -79,20 +90,20 @@ Thang Kiot (KI:`0202…sql:24-25`): `not_configured, queued, sending, pending, p
 |---|---|---|
 | `posted` | `posted` | xong |
 | `pending` (chế độ duyệt mặc định) | `pending` | kéo định kỳ; cảnh báo > 24 h (ADR-0008:32) |
-| `pending` + `SD-HOLD` (KT:`document.service.ts:577-583`) | `pending`, cờ hiển thị "chờ Store Day" (bổ sung, không thêm trạng thái) | không gửi lại; không nhận "đã ghi" |
+| `pending` + `SD-HOLD` | `pending`, cờ hiển thị "chờ Store Day" | không gửi lại. Thân trả về của lô chỉ có `pending`, **không có mã** (KT2:`document.service.ts:577-583`); chỉ thấy `SD-HOLD` khi tra `GET /documents` |
 | `pending` + `IN-BIZ-008` / `IN-BIZ-009` / `IN-BIZ-010` (KT:`document.service.ts:573-575,600-608`) | `pending` + cảnh báo đối soát tiền | người kiểm; không tự gửi version mới |
 | `unchanged` | **giữ trạng thái đã biết**; nếu trạng thái đã biết là `sending`/`unknown_timeout` ⇒ phải tra lại | `unchanged` ≠ `posted`: chỉ nghĩa là cùng khoá, cùng version, cùng nội dung, bản đang có `posted` **hoặc** `pending` (KT:`document.service.ts:517-518`) |
-| `error` (lưu ở Kế toán) | `accepted_error` | sửa ánh xạ hoặc sửa ở Kế toán |
+| `error` không có `intakeId` | `accepted_error` rồi **tra lại** | lỗi định khoản đã lưu và lỗi bất ngờ chưa lưu trả về giống nhau (KT2:`document.service.ts:767-771`); tra không thấy ⇒ gửi lại |
 | Lô bị cổng từ chối, có `intakeId` (KT:`document.service.ts:755-766`) | `rejected_blocked`, lưu `intakeId` | xem `GET /api/v1/intake?docKey=` (KT:`intake.routes.ts:37-58`) |
 | HTTP 400 | `rejected_blocked` | sửa mapper; tăng version |
-| HTTP 401 / 403 | chứng từ về `queued`; shop `paused` | cảnh báo quản lý; không thử lại tới khi sửa khoá |
-| HTTP 409 `IN-BIZ-005` | `rejected_blocked` | lỗi Kiot (cùng version khác nội dung) ⇒ điều tra PV6 |
-| HTTP 409 phiên bản cũ hơn | `rejected_blocked` | điều tra; không hạ version |
+| HTTP 401 / 403 / 404 lúc gửi | chứng từ về `queued`; shop `paused` | cảnh báo quản lý; không thử lại tới khi sửa khoá / địa chỉ. Riêng lúc **tra**, 403 (khoá thiếu `documents:read`) chỉ giữ trạng thái |
+| `error` + `CONFLICT` trong lô (HTTP vẫn 200) | `rejected_blocked` | cùng version khác nội dung (`IN-BIZ-005`) hoặc version thấp hơn; HTTP 409 chỉ có ở đường gửi lẻ. Không hạ version |
 | HTTP 5xx / mạng trước khi gửi xong | `rejected_retryable` | lùi luỹ thừa (§7) |
 | Hết giờ sau khi đã gửi | `unknown_timeout` | gửi lại **cùng** `docKey` + `version` |
-| Danh sách trả `cancelled` | `cancelled` | — |
+| Tra: `cancelled` | `cancelled` | — |
+| Tra: không có | sau hết giờ / lỗi: `rejected_retryable`, gửi lại; đang `pending` mà mất: giữ, người kiểm | không tự tạo lại chứng từ người ta đã xoá |
 
-**Không có route tra trạng thái theo docKey** (KT:`document.routes.ts:113-130` không lọc `docKey`; bridge lọc phía máy khách BR:`includes/class-tgs-acc-reconcile.php:9-10`). ADR-0008 §2 ghi `GET /api/v1/documents?search=`: `search` có khớp `docKey` không — UNKNOWN. Hai lựa chọn (Q-R0-7): **A** Kế toán thêm `GET /api/v1/documents/status?docKeys=` (Đề xuất; bridge cũng hưởng); **B** Kiot đối soát theo ngày `GET /api/v1/documents?from&to&branchCode&sourceSystem=kiot` rồi lọc `docKey` ở Kiot.
+**Tra trạng thái theo docKey (trả lời Q-R0-7):** `GET /api/v1/documents?search=<docKey>` khớp đúng `doc_key` (KT2:`packages/kernel/src/modules/documents/document.repository.ts:97-100`), một khoá mỗi lần gọi, cần quyền `documents:read`. `search` cũng khớp số phiếu / tên khách nên Kiot lọc lại `docKey` bằng nhau tuyệt đối. Tra hàng loạt theo ngày: `from & to & sourceSystem=kiot`. Đề xuất Kế toán thêm đường tra nhiều khoá để giảm số lần gọi.
 
 ## 7. Thử lại, ngắt mạch, cách ly, tạm dừng
 
@@ -126,7 +137,7 @@ Một người ghi cho mỗi shop (ADR-0010 §1-5):
 | `kiot` | Kiot | Có | **Công tắc "shop đã chuyển sang Kiot"**: module `pos` từ chối đơn mới của tenant / chi nhánh đó — chưa có (Q-R0-10). Cờ đang có `bizcity.pos.posting_mode`, `bizcity.pos.posting_now_shops` (KT:`ghi-so.ts:21`) không phải công tắc người ghi |
 | `rollback` | quay về quầy cũ | Kiot giữ đơn đã gửi, không gửi lại từ hệ cũ | như trên, tắt ngược |
 
-Bảng `kiot_cutover` chưa có migration / mã / test (G28). Mâu thuẫn nội bộ: ADR-0010 §4 còn nhắc `kiot_external_ref`, ADR-0004 đã bỏ sang `entity_links`. Khoá cũ `btsoft:<blog>:…` (BR:`includes/class-tgs-acc-mapper.php:220-229`) và `pos:<chi nhánh>:sale:<id>` (KT:`modules/pos/api/domain/order.ts:476-478`) không bao giờ được Kiot gửi lại.
+Mâu thuẫn nội bộ: ADR-0010 §4 còn nhắc `kiot_external_ref`, ADR-0004 đã bỏ sang `entity_links`. Khoá cũ `btsoft:<blog>:…` (BR:`includes/class-tgs-acc-mapper.php:220-229`) và `pos:<chi nhánh>:sale:<id>` (KT:`modules/pos/api/domain/order.ts:476-478`) không bao giờ được Kiot gửi lại.
 
 ## 9. Tham gia Store Day
 
@@ -148,11 +159,8 @@ Kiot **không được**: dựng máy đóng ngày riêng (một cơ chế qua n
 
 ## 10. Khoảng trống bằng chứng
 
-- UNKNOWN: đường khoá tenant (`kt_…`) có kiểm tiền tố `docKey` / `sourceSystem` như khoá app không.
-- UNKNOWN: `GET /api/v1/documents?search=` có khớp `docKey` không (ADR-0008 §2 dựa vào nó).
 - UNKNOWN: lịch lùi và ngưỡng ngắt mạch thật của bridge; toàn bộ enum `store_day_transfers.trang_thai`.
-- UNKNOWN: Kế toán xử lý `partner.code = KHACH-LE`, `sku` chưa có, `discount` gồm thuế hay trước thuế.
 - UNKNOWN: `BIZCITY-LEDGER-INTAKE-v1.schema.json` (KT) có khớp lõi 0.9.15 không.
 - TBD—SOURCE: cách tắt module `pos` theo tenant / chi nhánh (ADR-0010 "Phải xác minh").
-- Chưa có ở Kiot: `AccountingPort`, mapper, adapter, worker, `kiot_accounting_delivery`, `kiot_cutover`, `kiot_return*`, cột `collection_id`, `content_hash` tường minh (KI:`apps/api/src/actions/ban-hang.ts:130-132` chỉ có `version` + `dedupeKey`).
+- Chưa có ở Kiot: adapter, worker, `kiot_accounting_delivery` (P4-2).
 - Không test nào ở tài liệu này được chạy; đối chiếu nghiệm thu ở `docs/research/07-golden-test-catalog.md`.

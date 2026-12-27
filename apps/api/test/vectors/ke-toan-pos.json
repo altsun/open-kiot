@@ -1,0 +1,545 @@
+{
+  "source": "hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/domain/{order,returns,qr-receipt}.ts",
+  "how": "Đầu ra của chính mã module pos (computeOrder → toSaleDocument, computeReturn → toSaleReturnDocument, qrReceiptDocs); không sửa số.",
+  "sales": [
+    {
+      "name": "tien-mat",
+      "doc": {
+        "docType": "sale",
+        "docKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001",
+        "version": 1,
+        "branchCode": "CN01",
+        "docNo": "HD2611000001",
+        "docDate": "2026-11-09",
+        "description": "Bán lẻ máy POS HD2611000001",
+        "sourceRef": {
+          "type": "pos.order",
+          "id": "0193a1b2-0000-7000-8000-000000000001",
+          "label": "HD2611000001",
+          "version": 1
+        },
+        "lines": [
+          {
+            "lineKey": "l1",
+            "sku": "SUA400",
+            "name": "Sữa bột 400g",
+            "unit": "Hộp",
+            "qty": 2,
+            "unitQty": 2,
+            "unitRatio": 1,
+            "unitPrice": 300000,
+            "amountBeforeTax": 540000,
+            "discount": 60000,
+            "taxCode": "R08",
+            "taxAmount": 43200
+          },
+          {
+            "lineKey": "l2",
+            "sku": "TA01",
+            "name": "Tã quần L",
+            "unit": "Gói",
+            "qty": 1,
+            "unitQty": 1,
+            "unitRatio": 1,
+            "unitPrice": 195455,
+            "amountBeforeTax": 195455,
+            "discount": 0,
+            "taxCode": "R10",
+            "taxAmount": 19545
+          }
+        ],
+        "payments": [
+          {
+            "methodCode": "TM",
+            "amount": 798200
+          }
+        ],
+        "totals": {
+          "beforeTax": 735455,
+          "tax": 62745,
+          "total": 798200
+        }
+      },
+      "receipts": []
+    },
+    {
+      "name": "chia-tm-ck",
+      "doc": {
+        "docType": "sale",
+        "docKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001",
+        "version": 1,
+        "branchCode": "CN01",
+        "docNo": "HD2611000001",
+        "docDate": "2026-11-09",
+        "description": "Bán lẻ máy POS HD2611000001",
+        "sourceRef": {
+          "type": "pos.order",
+          "id": "0193a1b2-0000-7000-8000-000000000001",
+          "label": "HD2611000001",
+          "version": 1
+        },
+        "partner": {
+          "code": "0911222333",
+          "name": "Khách thử",
+          "phone": "0911222333"
+        },
+        "lines": [
+          {
+            "lineKey": "l1",
+            "sku": "SUA400",
+            "name": "Sữa bột 400g",
+            "unit": "Hộp",
+            "qty": 2,
+            "unitQty": 2,
+            "unitRatio": 1,
+            "unitPrice": 300000,
+            "amountBeforeTax": 540000,
+            "discount": 60000,
+            "taxCode": "R08",
+            "taxAmount": 43200
+          },
+          {
+            "lineKey": "l2",
+            "sku": "TA01",
+            "name": "Tã quần L",
+            "unit": "Gói",
+            "qty": 1,
+            "unitQty": 1,
+            "unitRatio": 1,
+            "unitPrice": 195455,
+            "amountBeforeTax": 195455,
+            "discount": 0,
+            "taxCode": "R10",
+            "taxAmount": 19545
+          }
+        ],
+        "payments": [
+          {
+            "methodCode": "TM",
+            "amount": 300000
+          },
+          {
+            "methodCode": "CK",
+            "amount": 498200
+          }
+        ],
+        "totals": {
+          "beforeTax": 735455,
+          "tax": 62745,
+          "total": 798200
+        }
+      },
+      "receipts": []
+    },
+    {
+      "name": "chia-tm-qr",
+      "doc": {
+        "docType": "sale",
+        "docKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001",
+        "version": 1,
+        "branchCode": "CN01",
+        "docNo": "HD2611000001",
+        "docDate": "2026-11-09",
+        "description": "Bán lẻ máy POS HD2611000001",
+        "sourceRef": {
+          "type": "pos.order",
+          "id": "0193a1b2-0000-7000-8000-000000000001",
+          "label": "HD2611000001",
+          "version": 1
+        },
+        "partner": {
+          "code": "0911222333",
+          "name": "Khách thử",
+          "phone": "0911222333"
+        },
+        "lines": [
+          {
+            "lineKey": "l1",
+            "sku": "SUA400",
+            "name": "Sữa bột 400g",
+            "unit": "Hộp",
+            "qty": 2,
+            "unitQty": 2,
+            "unitRatio": 1,
+            "unitPrice": 300000,
+            "amountBeforeTax": 540000,
+            "discount": 60000,
+            "taxCode": "R08",
+            "taxAmount": 43200
+          },
+          {
+            "lineKey": "l2",
+            "sku": "TA01",
+            "name": "Tã quần L",
+            "unit": "Gói",
+            "qty": 1,
+            "unitQty": 1,
+            "unitRatio": 1,
+            "unitPrice": 195455,
+            "amountBeforeTax": 195455,
+            "discount": 0,
+            "taxCode": "R10",
+            "taxAmount": 19545
+          }
+        ],
+        "payments": [
+          {
+            "methodCode": "TM",
+            "amount": 300000
+          }
+        ],
+        "totals": {
+          "beforeTax": 735455,
+          "tax": 62745,
+          "total": 798200
+        }
+      },
+      "receipts": [
+        {
+          "docType": "customer_payment",
+          "docKey": "pos:CN01:qr-receipt:0193a1b2-0000-7000-8000-000000000001:QR",
+          "version": 1,
+          "branchCode": "CN01",
+          "docNo": "FT1",
+          "docDate": "2026-11-09",
+          "description": "Thu tiền QR đơn máy POS HD2611000001",
+          "sourceRef": {
+            "type": "pos.order",
+            "id": "0193a1b2-0000-7000-8000-000000000001",
+            "label": "HD2611000001"
+          },
+          "partner": {
+            "code": "0911222333",
+            "name": "Khách thử",
+            "phone": "0911222333"
+          },
+          "methodCode": "QR",
+          "direction": "in",
+          "lines": [
+            {
+              "lineKey": "1",
+              "amount": 498200,
+              "invoiceDocKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001"
+            }
+          ],
+          "totals": {
+            "total": 498200
+          }
+        }
+      ]
+    },
+    {
+      "name": "tron-qr",
+      "doc": {
+        "docType": "sale",
+        "docKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001",
+        "version": 1,
+        "branchCode": "CN01",
+        "docNo": "HD2611000001",
+        "docDate": "2026-11-09",
+        "description": "Bán lẻ máy POS HD2611000001",
+        "sourceRef": {
+          "type": "pos.order",
+          "id": "0193a1b2-0000-7000-8000-000000000001",
+          "label": "HD2611000001",
+          "version": 1
+        },
+        "partner": {
+          "code": "0911222333",
+          "name": "Khách thử",
+          "phone": "0911222333"
+        },
+        "lines": [
+          {
+            "lineKey": "l1",
+            "sku": "SUA400",
+            "name": "Sữa bột 400g",
+            "unit": "Hộp",
+            "qty": 2,
+            "unitQty": 2,
+            "unitRatio": 1,
+            "unitPrice": 300000,
+            "amountBeforeTax": 540000,
+            "discount": 60000,
+            "taxCode": "R08",
+            "taxAmount": 43200
+          },
+          {
+            "lineKey": "l2",
+            "sku": "TA01",
+            "name": "Tã quần L",
+            "unit": "Gói",
+            "qty": 1,
+            "unitQty": 1,
+            "unitRatio": 1,
+            "unitPrice": 195455,
+            "amountBeforeTax": 195455,
+            "discount": 0,
+            "taxCode": "R10",
+            "taxAmount": 19545
+          }
+        ],
+        "payments": [],
+        "totals": {
+          "beforeTax": 735455,
+          "tax": 62745,
+          "total": 798200
+        }
+      },
+      "receipts": [
+        {
+          "docType": "customer_payment",
+          "docKey": "pos:CN01:qr-receipt:0193a1b2-0000-7000-8000-000000000001:QR",
+          "version": 1,
+          "branchCode": "CN01",
+          "docNo": "FT1",
+          "docDate": "2026-11-09",
+          "description": "Thu tiền QR đơn máy POS HD2611000001",
+          "sourceRef": {
+            "type": "pos.order",
+            "id": "0193a1b2-0000-7000-8000-000000000001",
+            "label": "HD2611000001"
+          },
+          "partner": {
+            "code": "0911222333",
+            "name": "Khách thử",
+            "phone": "0911222333"
+          },
+          "methodCode": "QR",
+          "direction": "in",
+          "lines": [
+            {
+              "lineKey": "1",
+              "amount": 798200,
+              "invoiceDocKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001"
+            }
+          ],
+          "totals": {
+            "total": 798200
+          }
+        }
+      ]
+    },
+    {
+      "name": "ghi-no",
+      "doc": {
+        "docType": "sale",
+        "docKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001",
+        "version": 1,
+        "branchCode": "CN01",
+        "docNo": "HD2611000001",
+        "docDate": "2026-11-09",
+        "description": "Bán lẻ máy POS HD2611000001",
+        "sourceRef": {
+          "type": "pos.order",
+          "id": "0193a1b2-0000-7000-8000-000000000001",
+          "label": "HD2611000001",
+          "version": 1
+        },
+        "partner": {
+          "code": "0911222333",
+          "name": "Khách thử",
+          "phone": "0911222333"
+        },
+        "lines": [
+          {
+            "lineKey": "l1",
+            "sku": "SUA400",
+            "name": "Sữa bột 400g",
+            "unit": "Hộp",
+            "qty": 2,
+            "unitQty": 2,
+            "unitRatio": 1,
+            "unitPrice": 300000,
+            "amountBeforeTax": 540000,
+            "discount": 60000,
+            "taxCode": "R08",
+            "taxAmount": 43200
+          },
+          {
+            "lineKey": "l2",
+            "sku": "TA01",
+            "name": "Tã quần L",
+            "unit": "Gói",
+            "qty": 1,
+            "unitQty": 1,
+            "unitRatio": 1,
+            "unitPrice": 195455,
+            "amountBeforeTax": 195455,
+            "discount": 0,
+            "taxCode": "R10",
+            "taxAmount": 19545
+          }
+        ],
+        "payments": [
+          {
+            "methodCode": "TM",
+            "amount": 200000
+          }
+        ],
+        "totals": {
+          "beforeTax": 735455,
+          "tax": 62745,
+          "total": 798200
+        }
+      },
+      "receipts": []
+    },
+    {
+      "name": "doi-hang",
+      "doc": {
+        "docType": "sale",
+        "docKey": "pos:CN01:sale:0193a1b2-0000-7000-8000-000000000001",
+        "version": 1,
+        "branchCode": "CN01",
+        "docNo": "HD2611000001",
+        "docDate": "2026-11-09",
+        "description": "Bán lẻ máy POS HD2611000001",
+        "sourceRef": {
+          "type": "pos.order",
+          "id": "0193a1b2-0000-7000-8000-000000000001",
+          "label": "HD2611000001",
+          "version": 1
+        },
+        "partner": {
+          "code": "0911222333",
+          "name": "Khách thử",
+          "phone": "0911222333"
+        },
+        "lines": [
+          {
+            "lineKey": "l1",
+            "sku": "SUA400",
+            "name": "Sữa bột 400g",
+            "unit": "Hộp",
+            "qty": 2,
+            "unitQty": 2,
+            "unitRatio": 1,
+            "unitPrice": 300000,
+            "amountBeforeTax": 540000,
+            "discount": 60000,
+            "taxCode": "R08",
+            "taxAmount": 43200
+          },
+          {
+            "lineKey": "l2",
+            "sku": "TA01",
+            "name": "Tã quần L",
+            "unit": "Gói",
+            "qty": 1,
+            "unitQty": 1,
+            "unitRatio": 1,
+            "unitPrice": 195455,
+            "amountBeforeTax": 195455,
+            "discount": 0,
+            "taxCode": "R10",
+            "taxAmount": 19545
+          }
+        ],
+        "payments": [
+          {
+            "methodCode": "TM",
+            "amount": 506600
+          }
+        ],
+        "offsets": [
+          {
+            "docKey": "pos:CN01:sale_return:r1",
+            "amount": 291600
+          }
+        ],
+        "totals": {
+          "beforeTax": 735455,
+          "tax": 62745,
+          "total": 798200
+        }
+      },
+      "receipts": []
+    }
+  ],
+  "returns": [
+    {
+      "name": "tra-tien-mat",
+      "doc": {
+        "docType": "sale_return",
+        "docKey": "pos:CN01:sale_return:r1",
+        "version": 1,
+        "branchCode": "CN01",
+        "docNo": "TH2611000001",
+        "docDate": "2026-11-10",
+        "description": "Khách trả hàng máy POS TH2611000001: Khách đổi ý",
+        "sourceRef": {
+          "type": "pos.return",
+          "id": "r1",
+          "label": "TH2611000001"
+        },
+        "originalDocKey": "pos:CN01:sale:o1",
+        "lines": [
+          {
+            "lineKey": "l1",
+            "sku": "SUA400",
+            "name": "Sữa bột 400g",
+            "unit": "Hộp",
+            "qty": 1,
+            "unitQty": 1,
+            "unitRatio": 1,
+            "unitPrice": 270000,
+            "amountBeforeTax": 270000,
+            "taxCode": "R08",
+            "taxAmount": 21600
+          }
+        ],
+        "payments": [
+          {
+            "methodCode": "TM",
+            "amount": 291600
+          }
+        ],
+        "totals": {
+          "beforeTax": 270000,
+          "tax": 21600,
+          "total": 291600
+        }
+      }
+    },
+    {
+      "name": "tra-doi-hang",
+      "doc": {
+        "docType": "sale_return",
+        "docKey": "pos:CN01:sale_return:r1",
+        "version": 1,
+        "branchCode": "CN01",
+        "docNo": "TH2611000001",
+        "docDate": "2026-11-10",
+        "description": "Khách trả hàng máy POS TH2611000001: Khách đổi ý",
+        "sourceRef": {
+          "type": "pos.return",
+          "id": "r1",
+          "label": "TH2611000001"
+        },
+        "originalDocKey": "pos:CN01:sale:o1",
+        "lines": [
+          {
+            "lineKey": "l1",
+            "sku": "SUA400",
+            "name": "Sữa bột 400g",
+            "unit": "Hộp",
+            "qty": 1,
+            "unitQty": 1,
+            "unitRatio": 1,
+            "unitPrice": 270000,
+            "amountBeforeTax": 270000,
+            "taxCode": "R08",
+            "taxAmount": 21600
+          }
+        ],
+        "payments": [],
+        "totals": {
+          "beforeTax": 270000,
+          "tax": 21600,
+          "total": 291600
+        }
+      }
+    }
+  ]
+}
