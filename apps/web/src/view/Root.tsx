@@ -20,6 +20,8 @@ import { isReportHash } from '../model/report/route';
 import { ReportsPage } from './report/ReportsPage';
 import { StockPage } from './stock/StockPage';
 import { StockTransferPage } from './stock/StockTransferPage';
+import { isSettingsHash } from '../model/settings/doc-code';
+import { SettingsPage } from './settings/SettingsPage';
 
 export interface ScreenProps { call: KeyedCall; identity?: Identity; hash: string; onSignedOut?: () => void }
 /** Mỗi màn quầy một dòng; thêm màn thì thêm dòng ở đây, ở route.ts và ở MENU của CounterFrame. */
@@ -35,6 +37,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isStockMoveHash, StockTransferPage],
   [isShiftHash, ShiftPage],
   [isEinvoicesHash, EinvoicesPage],
+  [isSettingsHash, SettingsPage],
 ];
 
 export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identity?: Identity; onSignedOut?: () => void }) {

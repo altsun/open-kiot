@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-NK",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "c0df922cc4e182443ea0c09bd49a921823e2af58",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "nhật ký hoạt động của cửa hàng, giờ dùng phần mềm, mức tương tác",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:00:49.943Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "nhật ký hoạt động của cửa hàng, giờ dùng phần mềm, mức tương tác",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:00:49.943Z"
+    },
+    {
+      "op": "library.search",
+      "query": "nhật ký hoạt động của cửa hàng, giờ dùng phần mềm, mức tương tác",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:00:49.943Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}
