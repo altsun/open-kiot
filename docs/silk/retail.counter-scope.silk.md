@@ -7,7 +7,7 @@ keywords: [quay, counter, branch, chi-nhanh, scope]
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8e79ab6a6ee3d98cc53dfc6ff8dc78a902e6c8ed
+commit: 449e96c317b9c11e5fee880a2ed02c31ef91ea81
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -38,7 +38,7 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 
 ## Lịch sử
 
-- 2026-12-27: 0.3.0, thêm R05 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@721e9631a5c955a7b2b56de2747e8f1542f068d4; không tính là bằng chứng native (UIU-05b). Ghim lại `8e79ab6a6`.
+- 2026-12-27: 0.3.0, thêm R05 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@721e9631a5c955a7b2b56de2747e8f1542f068d4; không tính là bằng chứng native (UIU-05b). Ghim lại `449e96c31`.
 
 ## Ghi công
 
