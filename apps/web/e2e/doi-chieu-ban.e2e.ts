@@ -71,7 +71,7 @@ test('Bán tiếp từ màn Đơn hàng: tra lại hồ sơ mới nhất; không
   await expect(tenKH(page)).toHaveValue('Bán cho người tiêu dùng');
 });
 
-test('nhãn trước tên hàng: KM, GIẢM TAY kèm số tiền, TẶNG; quét lại mã đang giảm tay thì ra dòng mới, mã không giảm thì cộng dồn', async ({ page, request }) => {
+test('nhãn trước tên hàng: KM, GIẢM TAY kèm số tiền, TẶNG; tiền hàng, chiết khấu, tổng cộng đúng; quét lại mã đang giảm tay thì ra dòng mới, mã không giảm thì cộng dồn', async ({ page, request }) => {
   const post = await client(request), km = await post('/api/v1/kiot/khuyen-mai', { code: 'DCAO', name: 'Áo giảm 10%', kind: 'percent', active: true, rules: [{ type: 'percent', item_id: await itemId(AO.sku), pct: '10' }] });
   try {
     await open(page, 'DCGIO', 'quan-ly@vi-du.test');
@@ -84,6 +84,10 @@ test('nhãn trước tên hàng: KM, GIẢM TAY kèm số tiền, TẶNG; quét 
     await dialog(page).getByRole('textbox').fill('móp hộp');
     await dialog(page).getByRole('button', { name: 'Lưu' }).click();
     await expect(row(page, O.name)).toContainText('GIẢM TAY −5.000');
+    await expect(page.getByTestId('sum-goods')).toHaveText('180.000');
+    await expect(page.getByTestId('sum-discount')).toHaveText('−15.000');
+    await expect(page.getByTestId('total')).toHaveText('165.000');
+    await expect(page.locator('.ks-total dt')).toHaveText('Tổng thanh toán');
     await scan(page, O.barcode, O.barcode);
     const hai = row(page, O.name);
     await expect(hai).toHaveCount(2);
