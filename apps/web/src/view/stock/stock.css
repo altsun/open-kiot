@@ -49,3 +49,27 @@
 .st-plain { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }
 .st-table [data-hot='hot'] { color: var(--destructive); }
 .st-table [data-hot='warm'] { color: var(--warning); }
+.st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-3); align-items: start; }
+.st-two .st-find { width: 100%; }
+.st-find [data-bad], .st-find [data-neg], .st-table tr[data-bad] td { color: var(--destructive); }
+.st-find li[aria-selected='true'] { background: var(--selected); }
+.st-check { display: flex; align-items: center; gap: var(--space-2); }
+.st-lot { display: flex; align-items: center; gap: var(--space-2); min-width: 240px; }
+.st-lot > span { flex: 1; font-size: var(--fs-sm); }
+.ks .bz-panel:has(.st-two) { width: min(1280px, 100vw); max-width: none; }
+.st-form:has(.st-two) .st-table { overflow-x: auto; }
+.st-log { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); overflow: auto; }
+.st-log li { padding: var(--space-3); border-bottom: 1px solid var(--border); }
+.st-log h3, .st-log p { margin: 0 0 var(--space-1); }
+.st-log [data-tone='red'] h3 { color: var(--destructive); }
+.st-log [data-tone='amber'] h3 { color: var(--warning); }
+.st-pane:not([hidden]) { display: contents; }
+.st-pane h2 { margin: 0; font-size: var(--fs-lg); }
+.st-pane .ks-filters p { margin: 0; }
+.st-table td[data-hint='send'] { color: var(--success); }
+.st-table td[data-hint='bad'] { color: var(--destructive); }
+.st-max-find { width: 100%; }
+.st-max-pop { position: absolute; z-index: 20; top: 100%; left: 0; right: 0; background: var(--popover); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: 0 12px 28px var(--overlay); }
+.st-max-pop .st-table { max-height: 50vh; border: 0; }
+.st-max-pop p { margin: 0; padding: var(--space-2); }
+.st-raw { max-height: 220px; overflow: auto; padding: var(--space-2); background: var(--muted); font-size: var(--fs-sm); white-space: pre-wrap; overflow-wrap: anywhere; }

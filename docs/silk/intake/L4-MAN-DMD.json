@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-MAN-DMD",
+  "ref": "L4-MAN-DMD",
+  "target_branch": "main",
+  "base_sha": "f4bc11c91db26a12df573fb999cb1fd609448a93",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn duyệt phiếu đăng ký tồn max, chốt số, gắn mã hàng mới",
+      "status": "OK",
+      "ids": [
+        "retail.stock-max"
+      ],
+      "result_digest": "sha256:3409959d6be2f6066b26dedc23082415a7cf9150c125120d64a560ae35b8b387",
+      "at": "2026-12-27T12:52:52.527Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn duyệt phiếu đăng ký tồn max, chốt số, gắn mã hàng mới",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:52:52.527Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn duyệt phiếu đăng ký tồn max, chốt số, gắn mã hàng mới",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:52:52.527Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-max"
+    ]
+  }
+}
