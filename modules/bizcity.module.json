@@ -46,6 +46,15 @@
     "kiot.quy.chuyen-tien.lap",
     "kiot.quy.chuyen-tien.sua",
     "kiot.quy.chuyen-tien.xac-nhan",
-    "kiot.quy.danh-muc"
+    "kiot.quy.danh-muc",
+    "kiot.transfer.create",
+    "kiot.transfer.update",
+    "kiot.transfer.ship",
+    "kiot.transfer.receive",
+    "kiot.transfer.unreceive",
+    "kiot.transfer.reject",
+    "kiot.transfer.cancel",
+    "kiot.transfer.list",
+    "kiot.transfer.get"
   ]
 }

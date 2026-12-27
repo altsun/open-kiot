@@ -25,3 +25,6 @@ export type { FundDirection, FundEntryType, ManualEntry, CashBookInput, CashBook
 // [2026-12-27 11:39 AM Johnny Chu - Chu Hoàng Anh] L2-DH — đổi hàng: đối trừ tiền hàng trả vào đơn mới
 export { settleExchange } from './exchange.js';
 export type { ExchangeSettlement } from './exchange.js';
+// [2026-12-27 11:48 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — phiếu chuyển kho (Lane 4)
+export { TransferRuleError, canStep, assertStep, shipBlockedFor, pendingQty, statusOf, planReceipt, transferLabel } from './chuyen-kho.js';
+export type { TransferStatus, TransferStep, QtyLine } from './chuyen-kho.js';
