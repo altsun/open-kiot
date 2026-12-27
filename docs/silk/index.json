@@ -310,7 +310,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
+      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
       "path": "docs/silk/retail.checkout-attempt.silk.md",
       "relations": {
         "requires": [],
@@ -348,7 +348,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f100b49f11ebf7f60884837f5e8cd8755590983a",
+      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
       "path": "docs/silk/retail.counter-access.silk.md",
       "relations": {
         "requires": [],
@@ -381,14 +381,14 @@
         "khai-thue",
         "counter-item"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
+      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
       "path": "docs/silk/retail.counter-item.silk.md",
       "relations": {
         "requires": [],
@@ -846,7 +846,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
+      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
       "path": "docs/silk/retail.sale-receipt.silk.md",
       "relations": {
         "requires": [],
@@ -1005,14 +1005,14 @@
         "doanh-so-theo-ngay",
         "sales-report"
       ],
-      "version": "0.4.0",
+      "version": "0.5.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
+      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
       "path": "docs/silk/retail.sales-report.silk.md",
       "relations": {
         "requires": [],
@@ -1101,7 +1101,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c0a682dc66373dcdce2445ebdfc440571129858",
+      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
       "path": "docs/silk/retail.shelf-layout.silk.md",
       "relations": {
         "requires": [],
@@ -1141,7 +1141,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c32064621748bd2a247bfb0c08a9141fff44548e",
+      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -1339,14 +1339,14 @@
         "sap-het-han",
         "stock-lot"
       ],
-      "version": "0.5.0",
+      "version": "0.6.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c72a0d7b986e46c6343fefc197073fbe3edc4053",
+      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
       "path": "docs/silk/retail.stock-lot.silk.md",
       "relations": {
         "requires": [],
@@ -1434,7 +1434,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "69c00dda13811973e2296f74d1f74dcd5bf6c58c",
+      "commit": "5e013888f22080e36a166807c55e83610bf81c3b",
       "path": "docs/silk/retail.stock-report.silk.md",
       "relations": {
         "requires": [],
