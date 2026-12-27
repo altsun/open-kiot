@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-CHUYEN-TIEN",
+  "ref": "L4-CHUYEN-TIEN",
+  "target_branch": "main",
+  "base_sha": "5a162506b4b634b7b706bc0c1b99df55a1e3b05a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phiếu chuyển tiền nộp ngân hàng giữa hai chi nhánh, tiền rời két bên gửi",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:36:06.112Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phiếu chuyển tiền nộp ngân hàng giữa hai chi nhánh, tiền rời két bên gửi",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:36:06.112Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phiếu chuyển tiền nộp ngân hàng giữa hai chi nhánh, tiền rời két bên gửi",
+      "status": "LIBRARY_ONLY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "result_digest": "sha256:5ecc1e6ce64abf9cdf948df9dd9bbfad52c2614d9db14bf037ee3b4b27957d22",
+      "at": "2026-12-27T04:36:06.112Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.cash-book"
+    ]
+  }
+}
