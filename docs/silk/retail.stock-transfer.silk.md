@@ -4,10 +4,10 @@ id: retail.stock-transfer
 title: Chuyển kho giữa kho và chi nhánh của cửa hàng
 intent: Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho gửi giảm khi xuất, kho nhận chỉ tăng theo số thực nhận, phần chưa nhận nhìn thấy được là đang trên đường.
 keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thieu, de-nghi-dieu-chuyen, phieu-tra, bien-ban-chenh-lech, nhat-ky-chuyen-kho, stock-transfer]
-version: 0.4.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 50f0cb675acc578bd63abe7c319069dc81b9e2aa
+commit: 83ecbcab1876ba94bebfa451273aca6cb48f0a00
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -16,7 +16,7 @@ verification: none
 acceptance: not-recorded
 sharing: repo
 extends: [hoanganh8389/open-ketoan:inventory.stock-transfer]
-related: [retail.counter-scope, retail.store-cutover]
+related: [retail.counter-scope, retail.store-cutover, retail.stock-lot]
 contributors: [gh:Thuy2k, gh:H-Joyy]
 ---
 
@@ -44,6 +44,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R10 | Phần chưa về đóng bằng biên bản chênh lệch của quản lý bên nhận, không quá số còn chờ, có nguyên nhân và nội dung: giao thiếu hoặc quay về thì cộng lại kho gửi; mất, quy trách nhiệm, hao hụt thì không vào tồn kho nào; cả phiếu quay về thì phải từ chối phiếu | `packages/retail-kernel/src/chuyen-kho.ts#planSettle` · `apps/api/src/chuyen-kho/ghi.ts#lapBienBan` |
 | R11 | Ghi chú phiếu và ghi chú từng dòng sửa được ở cả hai phía cho tới khi phiếu đóng, kể cả sau khi xuất và nhận; không đổi mặt hàng, số lượng, tồn, không phát sự kiện, không tính là người sửa cuối khi duyệt xuất | `apps/api/src/chuyen-kho/ghi-chu.ts#chuyenKhoGhiChuAction` · `db/migrations/0257_kiot_chuyen_kho_ghi_chu.sql` |
 | R12 | Nhật ký thay đổi đọc từ các bản chứng từ đã lưu trong 10 ngày, mới nhất trước: việc gì, ai làm, trước và sau; bên nhận không thấy việc làm trên phiếu nháp | `packages/retail-kernel/src/nhat-ky-chuyen.ts#transferDiff` · `apps/api/src/chuyen-kho/ghi-chu.ts#chuyenKhoNhatKyAction` |
+| R13 | Phiếu chuyển mang lô: lô chốt lúc xuất, hạn gần trước, kể cả lô quá hạn; nhận, trả phần thiếu, bỏ nhận, phiếu trả đi theo đúng lô đã xuất; tổng từng lô ở kho gửi, trên đường và kho nhận không đổi, trừ phần đã lập biên bản mất | `apps/api/src/ton-kho/lo.ts#phanLo` · `apps/api/src/chuyen-kho/ghi.ts` |
 
 ## Ghi công
 
@@ -55,6 +56,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 - 2026-12-27: 0.2.0, thêm R08 (phiếu lập từ đề nghị điều chuyển) từ hoanganh8389/open-ketoan@e387cf7f4.
 - 2026-12-27: 0.3.0, thêm R09 (phiếu trả), R10 (biên bản chênh lệch), R01 tính cả phần mất, từ hoanganh8389/open-ketoan@e387cf7f4.
 - 2026-12-27: 0.4.0, thêm R11 (ghi chú sau khi xuất), R12 (nhật ký 10 ngày) từ hoanganh8389/open-pos@104b3075.
+- 2026-12-27: 0.5.0, thêm R13 (phiếu mang lô, ADR-0012) từ hoanganh8389/open-ketoan@e387cf7f4.
 
 ## Kiểm chứng
 
@@ -86,6 +88,12 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R11 | negative | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | ghi chú: chi nhánh khác 403, bên nhận chưa thấy phiếu nháp, dòng lạ 400, phiếu đã đóng 409; CSDL vẫn không cho đổi số lượng sau khi xuất |
 | R12 | positive | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | nhật ký: mới nhất trước, đủ mọi việc kèm người làm, trước → sau, lý do; bên nhận không thấy việc trên phiếu nháp |
 | R12 | negative | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | nhật ký chỉ giữ 10 ngày và theo số dòng xin |
+| R13 | positive | `apps/api/test/lo-chuyen-kho.test.ts` | xuất lấy hạn gần trước, kể cả lô quá hạn; nhận từng phần theo thứ tự lô đã xuất; bỏ nhận trả đúng lô của lần đó; huỷ thì kho gửi như cũ |
+| R13 | positive | `apps/api/test/lo-chuyen-kho.test.ts` | từ chối: về đủ lô. Biên bản: giao thiếu về đúng lô ở kho gửi, mất thì lô rời cả hai kho; bỏ biên bản rồi nhận thì lô vẫn đủ |
+| R13 | positive | `apps/api/test/lo-chuyen-kho.test.ts` | phiếu trả hàng đã nhận lấy đúng lô của phiếu gốc, không lấy lô hạn gần hơn có sẵn ở kho; hai phiếu trả nối tiếp nhau |
+| R13 | positive | `apps/api/test/lo-chuyen-kho.test.ts` | kho có thêm lô khác giữa chừng: bỏ biên bản lấy lại đúng lô đã quay về; phiếu trả sau trừ phần lô phiếu trả trước đã lấy |
+| R13 | negative | `apps/api/test/lo-chuyen-kho.test.ts` | lô đã nhận bị bán mất rồi mới bỏ nhận: lấy lô khác đang có, không lô nào âm |
+| R13 | positive | `apps/api/test/lo-chuyen-kho.test.ts` | 100 bước ngẫu nhiên có hạt giống trên ba phiếu: hàng nào cũng có lô ở kho và trên đường; huỷ hết thì kho gửi đúng từng lô như đầu |
 
 ## Nguồn
 
@@ -99,6 +107,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 - `db/migrations/0256_kiot_chuyen_kho_tra_thieu.sql`
 - `apps/api/src/chuyen-kho/ghi-chu.ts`
 - `packages/retail-kernel/src/nhat-ky-chuyen.ts`
+- `apps/api/src/ton-kho/lo.ts`
 - `db/migrations/0257_kiot_chuyen_kho_ghi_chu.sql`
 - Nguồn luật ghi chú và nhật ký: `hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-internal-transfer.php`
 - Nguồn luật: `hoanganh8389/open-ketoan@e387cf7f4:apps/api/src/phan-he/kho/phieu-chuyen-kho.ts` (nhận, bỏ nhận, từ chối, huỷ, chặn tự duyệt, phiếu trả, biên bản chênh lệch), `hoanganh8389/open-pos@104b3075:react/src/api/khoChuyenKetoan.ts`, `hoanganh8389/open-pos@104b3075:react/src/api/khoTransfer.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/de-nghi-dieu-chuyen/api/service.ts` (duyệt, từ chối), `hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-po-request.php`
@@ -117,4 +126,4 @@ Hai luật đó cũng giữ nguyên cho phiếu trả: phiếu trả là phiếu
 - Màn OpenPOS không có chữ cho phiếu nhận một phần và hiện "Đã huỷ"; Kiot hiện "Đang nhận".
 - OpenPOS bản PHP cũ đòi mật khẩu khi huỷ và cho khôi phục phiếu đã huỷ; đường React nối Kế toán đã bỏ cả hai, Kiot theo đường React và dùng quyền.
 - Kế toán bắt chọn Mục đích xuất cho phần mất vì cần tài khoản đối ứng; Kiot chỉ ghi nguyên nhân và phát sự kiện. OpenPOS không có màn cho phiếu trả và biên bản.
-- Chưa có: lô và hạn dùng (kể cả trên đề nghị), tách Z / hoá đơn.
+- Chưa có: chọn lô trên phiếu chuyển và đề nghị, tách Z / hoá đơn.
