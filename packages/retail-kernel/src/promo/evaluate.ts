@@ -5,6 +5,7 @@ import { divRound, toScaled } from '../decimal.js';
 import { AMT_ONE, QTY_ONE, allocate, amt, baseQty, cmp, min, pctOf, ratioQty, roundDong } from './calc.js';
 import { evaluateBundles, type BundleHit } from './bundle.js';
 import { headerMatches } from './gate.js';
+import { matchedQty, type LotFilter } from './lots.js';
 import type { BundleRule, BuyGetRule, FixedPriceRule, GiftRef, PercentRule, PoolComboRule, PromoInput, PromoLine, PromoLookups, PromoProgram, VoucherRule } from './types.js';
 
 export interface GiftOption { sku: string; unit: string; ratio: string; qty: bigint }
@@ -15,11 +16,14 @@ export interface Evaluated {
   program: PromoProgram;
   discount: bigint;
   bySku: Map<string, bigint>;
+  /** Mã giảm theo lô: phần tiền và số lượng thuộc lô khớp của từng dòng, để tiền giảm vào đúng dòng. */
+  lotShares?: Map<string, LotShare[]>;
   groups: GiftGroup[];
   cheapest?: FreeItem[];
   /** Combo theo bộ: tiền giảm đã chia tới từng dòng, không qua bySku. */
   bundles?: BundleHit[];
 }
+export interface LotShare { key: string; weight: bigint; base: bigint; filter: LotFilter }
 interface CartSku { base: bigint; saleQty: bigint; total: bigint }
 
 export const lineTotal = (l: Pick<PromoLine, 'unitPrice' | 'qty'>): bigint => toScaled(l.unitPrice, 2) * toScaled(l.qty, 4) * 10n ** 6n;
@@ -32,6 +36,19 @@ function cartBySku(lines: readonly PromoLine[]): Map<string, CartSku> {
     cart.set(l.sku, { base: c.base + baseQty(l.qty, l.unitRatio), saleQty: c.saleQty + toScaled(l.qty, 4), total: c.total + lineTotal(l) });
   }
   return cart;
+}
+
+/** Giỏ chỉ gồm phần hàng thuộc lô khớp. */
+function lotCart(lines: readonly PromoLine[], f: LotFilter, date: string): { cart: Map<string, CartSku>; shares: Map<string, LotShare[]> } {
+  const cart = new Map<string, CartSku>(), shares = new Map<string, LotShare[]>();
+  for (const l of lines) {
+    const all = baseQty(l.qty, l.unitRatio), base = min(matchedQty(l.lots, f, date) * 1_000_000n, all);
+    if (base <= 0n) continue;
+    const total = divRound(lineTotal(l) * base, all), c = cart.get(l.sku) ?? { base: 0n, saleQty: 0n, total: 0n };
+    cart.set(l.sku, { base: c.base + base, saleQty: c.saleQty + divRound(toScaled(l.qty, 4) * base, all), total: c.total + total });
+    shares.set(l.sku, [...(shares.get(l.sku) ?? []), { key: l.key, weight: total, base, filter: f }]);
+  }
+  return { cart, shares };
 }
 
 /** Số ĐVT của luật có trong giỏ (bỏ phần lẻ); ĐVT không giải được ⇒ 0. */
@@ -51,11 +68,12 @@ function fixedPrice(r: FixedPriceRule, cart: Map<string, CartSku>, lk: PromoLook
 }
 
 /** Nhiều bậc cùng mã: bậc số lượng cao nhất đủ điều kiện, bằng nhau thì giá trị lớn hơn. */
-function bestPercent(rules: readonly PercentRule[], c: CartSku, lk: PromoLookups): PercentRule | null {
+function bestPercent(rules: readonly PercentRule[], cartOf: (r: PercentRule) => CartSku | undefined, lk: PromoLookups): PercentRule | null {
   let best: PercentRule | null = null;
   const value = (r: PercentRule) => (toScaled(r.amount ?? '0', 4) > 0n ? toScaled(r.amount!, 4) : toScaled(r.pct ?? '0', 4));
   for (const r of rules) {
-    if (value(r) <= 0n || unitsIn(c, r, lk).units < times1(r.minQty)) continue;
+    const c = cartOf(r);
+    if (!c || value(r) <= 0n || unitsIn(c, r, lk).units < times1(r.minQty)) continue;
     if (!best || times1(r.minQty) > times1(best.minQty) || (times1(r.minQty) === times1(best.minQty) && value(r) > value(best))) best = r;
   }
   return best;
@@ -144,21 +162,23 @@ export function evaluateProgram(p: PromoProgram, input: PromoInput, lines: reado
   }
   const bySku = new Map<string, bigint>(), groups: GiftGroup[] = [];
   const add = (sku: string, v: bigint) => { if (v > 0n) bySku.set(sku, (bySku.get(sku) ?? 0n) + v); };
+  const lotShares = new Map<string, LotShare[]>(), lots = (r: { lots?: LotFilter }) => (r.lots ? lotCart(lines, r.lots, input.now.date) : null), cartOf = (r: { lots?: LotFilter }) => lots(r)?.cart ?? cart;
+  const addLots = (r: FixedPriceRule | PercentRule, v: bigint) => { const s = lots(r)?.shares.get(r.sku); if (s && v > 0n) lotShares.set(r.sku, s); add(r.sku, v); };
   const percents = new Map<string, PercentRule[]>();
   p.rules.forEach((r, i) => {
-    if (r.type === 'fixed_price') add(r.sku, fixedPrice(r, cart, lk));
+    if (r.type === 'fixed_price') addLots(r, fixedPrice(r, cartOf(r), lk));
     else if (r.type === 'percent') percents.set(r.sku, [...(percents.get(r.sku) ?? []), r]);
     else if (r.type === 'pool_combo') poolCombo(r, cart, add);
-    else if (r.type === 'buy_get') groups.push(...buyGet(p, r, i, cart, lk));
+    else if (r.type === 'buy_get') groups.push(...buyGet(p, r, i, cartOf(r), lk));
     else if (r.type === 'order_gift' && groups.length === 0) {
       const opts = options(r.gifts, lk), floor = amt(p.conditions?.minOrderTotal ?? '0');
-      const times = floor > 0n && cartTotal / floor > 1n ? cartTotal / floor : 1n;
-      if (opts.length > 0) groups.push({ id: `${p.id}.${i}`, times, buySku: '', required: 0n, options: opts });
+      const counted = r.lots ? [...cartOf(r).values()].reduce((t, c) => t + c.total, 0n) : cartTotal, times = floor > 0n && counted / floor > 1n ? counted / floor : 1n;
+      if (opts.length > 0 && (!r.lots || (counted > 0n && counted >= floor))) groups.push({ id: `${p.id}.${i}`, times, buySku: '', required: 0n, options: opts });
     }
   });
   for (const [sku, rules] of percents) {
-    const c = cart.get(sku), best = c && bestPercent(rules, c, lk);
-    if (c && best) add(sku, percent(best, c, lk));
+    const best = bestPercent(rules, (r) => cartOf(r).get(sku), lk);
+    if (best) addLots(best, percent(best, cartOf(best).get(sku)!, lk));
   }
   if (p.kind === 'voucher') {
     const discount = voucher(p.rules.filter((r): r is VoucherRule => r.type === 'voucher'), cartTotal);
@@ -166,5 +186,5 @@ export function evaluateProgram(p: PromoProgram, input: PromoInput, lines: reado
     return discount > 0n ? { program: p, discount, bySku: new Map([...parts].map(([k, v]) => [k, v * AMT_ONE])), groups } : null;
   }
   const discount = [...bySku.values()].reduce((t, v) => t + v, 0n), cheapest = cheapestFree(p, lines);
-  return discount > 0n || groups.length > 0 || cheapest ? { program: p, discount, bySku, groups, ...(cheapest ? { cheapest } : {}) } : null;
+  return discount > 0n || groups.length > 0 || cheapest ? { program: p, discount, bySku, groups, ...(lotShares.size ? { lotShares } : {}), ...(cheapest ? { cheapest } : {}) } : null;
 }

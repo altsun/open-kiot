@@ -8,7 +8,8 @@ import { checkLotCount, fillLots, lotCountDiff, pickLots, type ChosenLot, type C
 import type { Tx } from '../ban-hang/nap.js';
 import { khoLedger } from '../chuyen-kho/nap.js';
 
-export interface PhanLo { ref: string; reason: string; /** bỏ trống = mọi dòng của phiếu cùng lý do */ keys?: readonly string[]; /** ngày bán: bỏ lô hết hạn trước ngày này */ saleDate?: string }
+export interface PhanLo { ref: string; reason: string; /** bỏ trống = mọi dòng của phiếu cùng lý do */ keys?: readonly string[]; /** ngày bán: bỏ lô hết hạn trước ngày này */ saleDate?: string;
+  /** [2026-12-27 07:35 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — chỉ khi bán (reason 'sale'): khoá dòng ⇒ lô đã tính khuyến mại, lấy trước; thiếu thì tự chọn theo hạn như thường. */ uuTien?: ReadonlyMap<string, readonly LotQty[]> }
 interface Move { id: string; item_id: string; kho: string; qty: string; key: string }
 
 export async function phanLo(tx: Tx, t: string, p: PhanLo): Promise<void> {
@@ -16,12 +17,14 @@ export async function phanLo(tx: Tx, t: string, p: PhanLo): Promise<void> {
     WHERE m.tenant_id = ${t}::bigint AND m.source_doc_ref = ${p.ref} AND m.reason = ${p.reason} AND (${p.keys ? [...p.keys] : null}::text[] IS NULL OR m.source_line_key = ANY(${p.keys ? [...p.keys] : null}::text[]))
       AND EXISTS (SELECT 1 FROM kiot_lot l WHERE l.tenant_id = m.tenant_id AND l.item_id = m.item_id) ORDER BY m.id`.execute(tx);
   const chon = await loChon(tx, t, p); // dòng đã chọn lô lấy trước, để dòng tự động cùng mặt hàng không lấy mất lô đó
-  for (const m of [...rows.filter((r) => chon.has(r.key)), ...rows.filter((r) => !chon.has(r.key))]) {
-    const lo = chon.get(m.key), goc = lo ? [] : await loGoc(tx, t, p, m), ra = m.qty.startsWith('-');
-    const phan = ra ? pickLots(m.qty.slice(1), await tonLo(tx, t, m.kho, m.item_id), { origin: goc, ...(p.saleDate ? { saleDate: p.saleDate } : {}), ...(lo ? { chosen: lo } : {}) }) : fillLots(m.qty, goc);
+  const uu = p.reason === 'sale' ? p.uuTien : undefined, truoc = (r: Move) => chon.has(r.key) || uu?.has(r.key) === true;
+  for (const m of [...rows.filter(truoc), ...rows.filter((r) => !truoc(r))]) {
+    const lo = chon.get(m.key), ton = m.qty.startsWith('-') ? await tonLo(tx, t, m.kho, m.item_id) : [], uuDong = uu?.get(m.key)?.filter((u) => ton.some((x) => x.lotId === u.lotId && !(p.saleDate && x.expDate && x.expDate < p.saleDate)));
+    const goc = lo ? [] : uuDong ?? await loGoc(tx, t, p, m), ra = m.qty.startsWith('-');
+    const phan = ra ? pickLots(m.qty.slice(1), ton, { origin: goc, ...(p.saleDate ? { saleDate: p.saleDate } : {}), ...(lo ? { chosen: lo } : {}) }) : fillLots(m.qty, goc);
     for (const x of phan) {
       await sql`INSERT INTO kiot_lot_move (tenant_id, move_id, lot_id, item_id, kho, qty_base, how, doc_ref, created_by)
-        SELECT tenant_id, id, ${x.lotId}::bigint, item_id, kho, sign(qty_base) * ${x.qty}::numeric, ${x.how}, source_doc_ref, created_by FROM kiot_stock_move WHERE id = ${m.id}::bigint`.execute(tx);
+        SELECT tenant_id, id, ${x.lotId}::bigint, item_id, kho, sign(qty_base) * ${x.qty}::numeric, ${uuDong ? 'fefo' : x.how}, source_doc_ref, created_by FROM kiot_stock_move WHERE id = ${m.id}::bigint`.execute(tx);
     }
   }
 }
