@@ -130,7 +130,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R16 | positive | `apps/web/e2e/de-nghi-chuyen.e2e.ts` | lập đề nghị: gõ tìm chi nhánh, khách, hàng; số lượng không quá tồn, đổi ĐVT, chọn lô; chặn lưu đúng câu; xem lại có số lô và hạn dùng |
 | R16 | positive | `apps/web/test/request.test.ts` | tối đa của một dòng = tồn trừ các dòng khác cùng mã, theo ĐVT đang chọn; ĐVT lớn bỏ phần lẻ, ĐVT nhỏ nhất giữ |
 | R16 | negative | `apps/web/test/request.test.ts` | chặn lưu theo thứ tự: số sai, vượt tồn, chi nhánh không khớp, chưa chọn chi nhánh, không có dòng |
-| R17 | positive | `apps/web/e2e/de-nghi-chuyen.e2e.ts` | nhập Excel: tệp mẫu; xem trước, chặn dòng lỗi; mã lạ và vượt tồn thì không thêm gì; gộp dòng trùng hoặc giữ riêng |
+| R17 | positive | `apps/web/e2e/de-nghi-nhap.e2e.ts` | nhập Excel: tệp mẫu; xem trước, chặn dòng lỗi; mã lạ và vượt tồn thì không thêm gì; gộp dòng trùng hoặc giữ riêng |
 | R17 | positive | `apps/api/test/de-nghi-chuyen.test.ts` | tìm hàng theo danh sách mã: khớp đúng mã hoặc mã vạch, không phân biệt hoa thường, kèm giá từng ĐVT; mã gần giống không trả; thiếu cả chữ lẫn mã ⇒ 400 |
 | R17 | negative | `apps/web/test/request.test.ts` | mỗi mã đúng một mặt hàng (mã hoặc mã vạch, không phân biệt hoa thường); tổng cả lưới không quá tồn; tối đa 5 lỗi |
 | R18 | positive | `apps/web/e2e/de-nghi-chuyen.e2e.ts` | máy chủ đã ghi mà mất trả lời: khoá sửa, đóng hộp, tải lại trang rồi mở lại vẫn đúng đề nghị đó; gửi lại chỉ có một đề nghị |
