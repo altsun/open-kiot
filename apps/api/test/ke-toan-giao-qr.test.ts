@@ -8,9 +8,7 @@ import { FakeKetoan } from './gia-lap/ke-toan-gia.js';
 import { connect, deliveries, deliveryOf, openShops, pump, q, skipWait, type Shop } from './gia-lap/cua-hang.js';
 
 const BASE = 1_600_000 + (Date.now() % 9000) * 2;
-let env: Awaited<ReturnType<typeof openShops>>;
-let fake: FakeKetoan;
-let A: Shop, B: Shop;
+let env: Awaited<ReturnType<typeof openShops>>, fake: FakeKetoan, A: Shop, B: Shop;
 let deliver: typeof import('../src/ke-toan/gui.js').deliverShop;
 
 beforeAll(async () => {
@@ -151,8 +149,7 @@ describe('P4-2 đơn chờ tiền QR (đầu Kế toán giả)', () => {
     await round(1, B);
     expect(await deliveryOf(B.tenant, u.ref)).toMatchObject({ status: 'posted', next_step: 'cancel' });
     expect((await q<{ p: boolean }>('SELECT paused_at IS NOT NULL AS p FROM kiot_accounting_shop WHERE tenant_id = $1', [B.tenant]))[0]?.p).toBe(true);
-    await connect(B.tenant, fake.url, 'kt_qr_00000000');
-    await round(1, B);
+    await connect(B.tenant, fake.url, 'kt_qr_00000000'); await round(1, B);
     expect(fake.docs.get(u.ref)?.status).toBe('cancelled');
   });
 
@@ -163,7 +160,7 @@ describe('P4-2 đơn chờ tiền QR (đầu Kế toán giả)', () => {
     await A.voidSale(gone.ref);
     // lõi giữ thứ tự trong một đơn; chỉ khi sự kiện bán hỏng hẳn (dead) thì sự kiện sau mới tới trước
     const rowsOf = async (ref: string) => (await deliveries(A.tenant)).filter((d) => d.doc_ref.endsWith(ref.slice(10))).map((d) => [d.doc_type, d.status, d.sent_count]);
-    const all = (ref: string, type = '%') => q(`UPDATE event_deliveries SET next_at = now() - interval '1 second', status = 'pending', done_at = NULL, consumed_at = NULL WHERE consumer = 'kiot.accounting-queue' AND event_id IN (SELECT id FROM event_outbox WHERE subject = $1 AND type LIKE $2)`, [ref, type]);
+    const all = (ref: string) => q(`UPDATE event_deliveries SET next_at = now() - interval '1 second', status = 'pending', done_at = NULL, consumed_at = NULL WHERE consumer = 'kiot.accounting-queue' AND event_id IN (SELECT id FROM event_outbox WHERE subject = $1)`, [ref]);
     for (const x of [paid, gone]) await q(`UPDATE event_deliveries SET status = 'dead' WHERE consumer = 'kiot.accounting-queue' AND event_id IN (SELECT id FROM event_outbox WHERE subject = $1 AND type = 'kiot.sale.confirmed')`, [x.ref]);
     const early = await dispatchOnce({ consumers: ['kiot.accounting-queue'], tenantId: A.tenant, limit: 200 });
     expect(early).toMatchObject({ done: 0, failed: 2 });
