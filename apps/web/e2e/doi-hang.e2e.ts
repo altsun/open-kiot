@@ -49,7 +49,7 @@ test('đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả
   await expect(page.getByText('Đổi hàng: thanh toán phần chênh bằng tiền mặt hoặc nhiều hình thức.')).toBeVisible();
   await expect(dialog(page)).toHaveCount(0);
   await page.keyboard.press('F9');
-  await expect(dialog(page).getByLabel('Số tiền Chuyển khoản', { exact: true })).toHaveValue('180.000');
+  await expect(dialog(page).getByLabel('Số tiền Thẻ', { exact: true })).toHaveValue('180.000');
   await expect(dialog(page).getByRole('checkbox', { name: /QR/ })).toHaveCount(0);
   await dialog(page).getByRole('button', { name: 'Huỷ' }).click();
   await page.keyboard.press('F7');

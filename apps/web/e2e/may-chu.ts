@@ -43,6 +43,10 @@ async function main() {
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'NKA' THEN 'CNL' ELSE 'CNM' END, kho = CASE code WHEN 'NKA' THEN 'KL' ELSE 'KM' END WHERE tenant_id = $1 AND code IN ('NKA', 'NKB')`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNDM', kho = 'KDM' WHERE tenant_id = $1 AND code = 'DMA'`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CN' || code, kho = 'K' || code WHERE tenant_id = $1 AND code IN ('TONA', 'TONB', 'TONC')`, [TENANT]);
+  // chi nhánh đã khai tài khoản QR; chi nhánh mặc định của các quầy khác thì chưa
+  await query(`UPDATE kiot_quay SET chi_nhanh = 'CNCOQR' WHERE tenant_id = $1 AND code IN ('QR', 'QRCHIA', 'QRHUY', 'QRNGOAI', 'QRKHOA', 'DOICAO')`, [TENANT]);
+  await query(`INSERT INTO kiot_qr_config (tenant_id, chi_nhanh, submitter_name, submitter_role, contact_phone, bank_bin, account_number, account_holder, submitted_by, status, reviewed_by, reviewed_at)
+    VALUES ($1, 'CNCOQR', 'A', 'B', '0900000001', '970415', '1020304050', 'CUA HANG THU', 'e2e', 'approved', 'e2e', now())`, [TENANT]);
   // hai quầy hai kho của một chi nhánh riêng để xem các màn Kho
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNK', kho = CASE code WHEN 'KHOA' THEN 'KKA' ELSE 'KKB' END WHERE tenant_id = $1 AND code IN ('KHOA', 'KHOB')`, [TENANT]);
   // hai chi nhánh riêng cho các ca mất trả lời (quỹ, chuyển tiền, chuyển kho)
