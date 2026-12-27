@@ -4,10 +4,10 @@ id: retail.e-invoice
 title: Hoá đơn điện tử của đơn bán tại cửa hàng
 intent: Hoá đơn khai đúng số khách đã trả, đúng người mua, và không khai hàng không gửi thuế; thiếu thông tin thì báo đúng ô phải sửa trước khi phát hành.
 keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số khai, e-invoice, bill Z]
-version: 0.4.1
+version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 4fb8cbcc9ef24e63525ff65506030836203bfa66
+commit: 23960fa5ad6c7462c7de43b5ccc0c800be29ad09
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -24,6 +24,10 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 07:10 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim da519e29b: màn bán dùng R07, R08; luật không đổi -->
 
 <!-- [2026-12-27 10:05 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 4fb8cbcc9: gộp bản 0.4.1 của main, mã máy chủ không đổi thêm; thêm ba ca sau thu tiền ở màn bán -->
+
+<!-- [2026-12-27 11:33 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 30e1d61c1: gộp main (PDF, email, tra MST của #189); nhánh này chỉ gắn hộp vào màn bán, câu luật giữ nguyên. -->
+
+<!-- [2026-12-27 11:37 PM Johnny Chu - Chu Hoàng Anh] L1-HOA-DON — đọc lại và ghim 23960fa5a: gộp main bản 0.6.0 (hàng dưới 24 tháng); hộp sau thu tiền dùng chung bước xác nhận mới, câu luật giữ nguyên. -->
 
 # Silk — Hoá đơn điện tử của đơn bán tại cửa hàng
 
@@ -49,15 +53,23 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R12 | Hoá đơn đã lập tay bên nhà cung cấp: tra số đó có thật mới gắn vào đơn, không gửi lại; khác tổng tiền thì gắn và nhắc. Tra theo mã giao dịch chỉ đọc, không bao giờ phát hành | `apps/api/src/hoa-don/gui.ts#searchStep` |
 | R13 | Một số hoá đơn chỉ thuộc một chứng từ của cửa hàng. Nhà cung cấp trả đúng số đã ghi ở chứng từ khác thì dừng ở lỗi, nói rõ số và chứng từ đang giữ; hoá đơn đó có thật nên gửi lại chỉ tra, không phát hành thêm | `apps/api/src/hoa-don/ghi.ts#numberHolder` |
 | R14 | Tự ghi số thay thế hoặc sửa ngày cần quyền riêng và lý do; nhật ký giữ số cũ, số mới; ngày bán của đơn không đổi | `apps/api/src/hoa-don/sua-so.ts#einvoiceAmendAction` |
+| R15 | Hoá đơn bán vừa được cơ quan thuế nhận thì tự gửi cho khách một lần, email trống thì thôi, hoá đơn điều chỉnh thì không; thư hỏng không đổi trạng thái hoá đơn mà báo ở hộp để gửi tay | `apps/api/src/hoa-don/gui.ts#mailBuyer` |
+| R16 | Gửi tay cho nhiều địa chỉ: bỏ trùng, sai một địa chỉ thì không gửi cho ai; chỉ khi hoá đơn đã được cơ quan thuế nhận | `apps/api/src/hoa-don/giay.ts#einvoiceEmailAction` |
+| R17 | Bản PDF là của nhà cung cấp, Kiot không tự vẽ; phiếu trả chỉ xem được qua đúng đơn gốc của nó | `apps/api/src/hoa-don/giay.ts#einvoicePdfAction` |
+| R18 | Tra mã số thuế: mã chi nhánh tra theo 10 số đầu, căn cước không đem tra, chỉ nhớ kết quả tra ra trong 24 giờ; tra không được thì gõ tay, không bao giờ chặn gửi hoá đơn | `apps/api/src/hoa-don/tra-mst.ts#lookupTaxpayer` |
+| R19 | Hàng dưới 24 tháng khai theo mã, dùng chung mọi chi nhánh; một mã lạ thì không ghi mã nào. Quà của chương trình khai theo mặt hàng thì xét đúng mặt hàng làm phát sinh quà; quà cả đơn, quà tay, quà đổi điểm thì xét cả đơn; quà tự nó dưới 24 tháng không làm đơn thành đơn dưới 24 tháng | `apps/api/src/hoa-don/duoi-24.ts#ageView` |
+| R20 | Đơn có hàng bán dưới 24 tháng do Kiot phát hành thì phải xác nhận lần hai mới gửi; Kế toán phát hành thì không hỏi | `apps/api/src/hoa-don/actions.ts#einvoiceIssueAction` |
+| R21 | Hoá đơn đã gửi hoặc chưa rõ kết quả thì hiện đúng dòng đã gửi, dù danh sách mã đổi sau đó | `apps/api/src/hoa-don/xem-truoc.ts#isFrozen` |
 
 ## Khác biệt đã biết
 
 - POS cũ tính số thực rồi bù sai số; Kiot tính số nguyên. 3.000 dòng do mã PHP của hệ cũ tính ra cùng số.
 - Hàng không gửi thuế mà có thu tiền cũng không lên hoá đơn (như `hoanganh8389/open-ketoan:sales.no-invoice-lines`); POS cũ chỉ cho mã này đi với giá 0 đồng.
-- Mới có nhà cung cấp giả lập, chưa nối nhà cung cấp thật nào. Chưa có: PDF, email. Mặt hàng chưa có trường nhóm tuổi nên máy chủ chưa biết hàng dưới 24 tháng.
+- Mới có nhà cung cấp giả lập, chưa nối nhà cung cấp thật nào. PDF, email và tra mã số thuế cũng chỉ chạy với bản giả lập. Quà của hàng dưới 24 tháng chỉ bị bỏ khỏi hoá đơn; chưa tự tách sang bill Z lúc chốt đơn như hệ cũ. Quà do nhiều mặt hàng cùng làm phát sinh thì chỉ cần một mặt hàng dưới 24 tháng là bị bỏ; hệ cũ gắn mỗi quà với một dòng hàng.
 - Hệ cũ hỏi một mật khẩu chung khi nhập hoá đơn thay thế hoặc sửa ngày; Kiot dùng quyền `kiot:hoa-don-sua` và bắt ghi lý do.
 - Ở hệ cũ tra theo mã giao dịch là một nút riêng do người bấm; Kiot tự tra trước mỗi lần gửi lại.
 - Cửa hàng đổi nơi phát hành sang Kế toán sau khi Kiot đã phát hành thì Kế toán chưa được báo là đơn đã có hoá đơn.
+- Hệ cũ để máy bán gửi email và tra mã số thuế thẳng từ trình duyệt khi máy chủ hỏng; Kiot chỉ làm ở máy chủ. Tiến trình chết đúng lúc hoá đơn vừa xong thì thư tự động không đi.
 
 ## Ghi công
 
@@ -65,6 +77,9 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 ## Lịch sử
 
+- 0.6.0 (2026-12-27): thêm R19–R21, hàng dưới 24 tháng.
+- 0.5.1 (2026-12-27): nhận bản sửa R13 của 0.4.1.
+- 0.5.0 (2026-12-27): thêm R15–R18, email, PDF, tra mã số thuế.
 - 0.4.1 (2026-12-27): R13 thêm cách dừng khi số nhà cung cấp trả đã có ở chứng từ khác.
 - 0.4.0 (2026-12-27): thêm R12–R14, tra số, gắn số, sửa số và ngày.
 - 0.3.0 (2026-12-27): thêm R10, R11, hoá đơn điều chỉnh của phiếu trả.
@@ -117,3 +132,14 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 - `packages/retail-kernel/src/hoa-don.ts`, `packages/retail-kernel/src/hoa-don-dieu-chinh.ts`, `apps/api/src/hoa-don/`
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/tax.ts` (số khai), `hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/einvoice.ts` (người mua, dòng gửi thuế), `hoanganh8389/open-pos@104b3075:react/scripts/spike-thue/php-results.json` (số đối chứng)
+| R15 | positive | `apps/api/test/hoa-don-giay.test.ts` | xuất xong thì tự gửi email cho khách một lần; email trống thì thôi; gửi lại sau khi cơ quan thuế từ chối cũng chỉ gửi khi xong |
+| R15 | negative | `apps/api/test/hoa-don-giay.test.ts` | thư hỏng hoặc treo không đổi trạng thái hoá đơn; báo lại ở hộp để gửi tay |
+| R16 | negative | `apps/api/test/hoa-don-giay.test.ts` | gửi tay tới nhiều email: bỏ trống, bỏ trùng, sai một địa chỉ thì không gửi gì; gửi lại cùng khoá không gửi hai lần |
+| R17 | positive | `apps/api/test/hoa-don-giay.test.ts` | PDF: đúng hoá đơn của đơn, chỉ khi đã có số; hoá đơn điều chỉnh của phiếu trả có bản riêng; đơn khác, chi nhánh khác, cửa hàng khác không xem được |
+| R18 | positive | `apps/api/test/hoa-don-giay.test.ts` | tra mã số thuế: ra tên và địa chỉ, chi nhánh theo 10 số đầu, nhắc đơn vị ngừng hoạt động; căn cước không đem tra; nguồn hỏng thì gõ tay; có nhớ |
+| R04 | positive | `apps/api/test/hoa-don-duoi-24.test.ts` | quà của hàng dưới 24 tháng bị bỏ và khoá; quà của hàng thường trong cùng đơn vẫn bật tắt được |
+| R19 | negative | `apps/api/test/hoa-don-duoi-24.test.ts` | có một mã lạ thì không ghi mã nào và nói rõ mã đó; thu ngân không sửa được |
+| R19 | positive | `apps/api/test/hoa-don-duoi-24.test.ts` | quà không gắn mặt hàng nào: bỏ và khoá khi đơn có hàng dưới 24 tháng; mã quà nằm trong danh sách mà hàng bán thì không thì vẫn bật tắt được |
+| R20 | negative | `apps/api/test/hoa-don-duoi-24.test.ts` | gửi thuế lần đầu bị hỏi lại kèm mã hàng, chưa ghi gì; xác nhận rồi mới vào hàng chờ và quà không có trên hoá đơn |
+| R20 | positive | `apps/api/test/hoa-don-duoi-24.test.ts` | Kế toán phát hành thì Kiot chỉ lưu người mua, không hỏi lần hai |
+| R21 | positive | `apps/api/test/hoa-don-duoi-24.test.ts` | đã gửi rồi mới khai mã: hộp vẫn hiện đúng dòng đã gửi |

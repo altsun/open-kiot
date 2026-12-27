@@ -24,10 +24,11 @@ export const phieuOut = z.object({ doc_ref: z.string(), doc_no: z.string(), vers
 
 export const dinhMucBoiCanhAction = defineAction({
   id: 'kiot.stock-max.context', title: 'Bối cảnh đăng ký định mức tồn', ...doc, expose: get('/boi-canh'), input: z.object({}),
-  output: z.object({ can_approve: z.boolean(), window_days: z.number(), shops: z.array(z.object({ chi_nhanh: z.string(), kho: z.string() })) }),
+  output: z.object({ shop_name: z.string(), is_warehouse: z.boolean().describe('Người phụ trách kho tổng: không giới hạn chi nhánh'), can_approve: z.boolean(), window_days: z.number(), shops: z.array(z.object({ chi_nhanh: z.string(), kho: z.string() })) }),
   async handler(ctx) {
     const scope = ctx.branchScope, shops = [...await khoBan(ctx.data.tx as unknown as Tx, ctx.tenant.id)].map(([chi_nhanh, kho]) => ({ chi_nhanh, kho }));
-    return { can_approve: scope === null && ctx.can(PERM_DUYET), window_days: DEFAULT_WINDOW_DAYS, shops: shops.filter((s) => !scope || s.chi_nhanh === '' || scope.includes(s.chi_nhanh)) };
+    const shop_name = (await sql<{ name: string }>`SELECT name FROM tenants WHERE id = ${ctx.tenant.id}::bigint`.execute(ctx.data.tx as unknown as Tx)).rows[0]!.name;
+    return { shop_name, is_warehouse: scope === null, can_approve: scope === null && ctx.can(PERM_DUYET), window_days: DEFAULT_WINDOW_DAYS, shops: shops.filter((s) => !scope || s.chi_nhanh === '' || scope.includes(s.chi_nhanh)) };
   },
 });
 

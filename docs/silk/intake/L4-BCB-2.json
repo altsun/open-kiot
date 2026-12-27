@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-BCB-2",
+  "ref": "L4-BCB-2",
+  "target_branch": "main",
+  "base_sha": "880dfe5d7d4b557e899519bda06af1a8cb43a439",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn báo cáo bán hàng, tổng hợp, thu tiền, theo danh mục, theo ngày, xuất Excel",
+      "status": "OK",
+      "ids": [
+        "retail.sales-report"
+      ],
+      "result_digest": "sha256:f920e6d69febe6557c6e3f7f10fbeb3604c43db6cf19a7caf445373e346375c6",
+      "at": "2026-12-27T13:22:49.685Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn báo cáo bán hàng, tổng hợp, thu tiền, theo danh mục, theo ngày, xuất Excel",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:22:49.685Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn báo cáo bán hàng, tổng hợp, thu tiền, theo danh mục, theo ngày, xuất Excel",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:22:49.685Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sales-report"
+    ]
+  }
+}
