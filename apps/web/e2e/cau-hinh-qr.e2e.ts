@@ -11,11 +11,11 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 const tep = (name: string, buffer = PNG) => ({ name, mimeType: 'image/png', buffer });
 const chon = (p: Page, anh: string, f: ReturnType<typeof tep>) => p.getByRole('region', { name: anh }).locator('input[type=file]').setInputFiles(f);
 const gui = (p: Page, name: string) => p.getByRole('button', { name, exact: true }).click();
-const dong = () => query("SELECT status, submit_count, submitter_name, shop_note, admin_note, bank_bin, account_number, qr_image_id IS NOT NULL AS qr, bill_image_id IS NOT NULL AS bill FROM kiot_qr_config WHERE tenant_id = 9001 AND chi_nhanh = 'CNQR'");
+const dong = () => query("SELECT status, submit_count, submitter_name, shop_note, admin_note, bank_bin, account_number, qr_image_id IS NOT NULL AS qr, bill_image_id IS NOT NULL AS bill FROM kiot_qr_config WHERE tenant_id = 9001 AND chi_nhanh = 'CNCHQR'");
 
 test.beforeAll(async () => {
   await query(`INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) SELECT tenant_id, $1, 'Chủ QR', password_hash, 'owner', now() FROM users WHERE tenant_id = 9001 AND email = 'quan-ly@vi-du.test' ON CONFLICT DO NOTHING`, [CHU]);
-  await query("UPDATE kiot_quay SET chi_nhanh = 'CNQR' WHERE tenant_id = 9001 AND code = 'CHQR'");
+  await query("UPDATE kiot_quay SET chi_nhanh = 'CNCHQR' WHERE tenant_id = 9001 AND code = 'CHQR'");
 });
 
 test('cửa hàng gửi cấu hình QR, quản trị yêu cầu gửi lại rồi đồng ý; cửa hàng thấy phản hồi', async ({ page }) => {
@@ -52,7 +52,7 @@ test('cửa hàng gửi cấu hình QR, quản trị yêu cầu gửi lại rồ
   await expect(page.getByRole('link', { name: 'Đơn hàng' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Quầy' }).selectOption('CHQR');
   await page.goto('/#/cau-hinh-qr/tong-hop');
-  const hang = page.locator('tr[data-branch="CNQR"]');
+  const hang = page.locator('tr[data-branch="CNCHQR"]');
   await expect(hang).toContainText('Chờ duyệt');
   await expect(page.getByTestId('qc-n-full')).toContainText('1');
   await page.getByTestId('qc-n-missing').click();
