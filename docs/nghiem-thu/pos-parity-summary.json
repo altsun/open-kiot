@@ -12,20 +12,20 @@
     "note": "Kiểm kê 2026-12-27. Ghi chú về quyền và điểm yếu bảo mật đã lược khỏi bản công khai."
   },
   "last_run": {
-    "run_id": "20261227T171452409Z-f536c592bf6a3bff",
-    "commit": "5b77327e191b9b17d758ed16911c8f5847f33957",
-    "e2e_run_id": "20261227T171450473Z-0f2b2c9f4aa5d072"
+    "run_id": "20261227T201250146Z-5e1e95597752d802",
+    "commit": "5a6cfcfdc9928fa312a54a24fe13521e43fe49b7",
+    "e2e_run_id": "20261227T203524115Z-cf5fd3f140cf42de"
   },
   "overall": {
     "total": 1351,
-    "done": 741,
-    "waiting_ui": 5,
-    "ran": 741,
-    "silk": 669,
+    "done": 889,
+    "waiting_ui": 1,
+    "ran": 889,
+    "silk": 776,
     "dropped": 0,
-    "done_pct": 54.8,
-    "ran_pct": 54.8,
-    "silk_pct": 49.5
+    "done_pct": 65.8,
+    "ran_pct": 65.8,
+    "silk_pct": 57.4
   },
   "areas": {
     "Bán dự phòng": {
@@ -41,25 +41,25 @@
     },
     "Bán hàng": {
       "total": 64,
-      "done": 26,
+      "done": 28,
       "waiting_ui": 0,
-      "ran": 26,
-      "silk": 4,
+      "ran": 28,
+      "silk": 5,
       "dropped": 0,
-      "done_pct": 40.6,
-      "ran_pct": 40.6,
-      "silk_pct": 6.3
+      "done_pct": 43.8,
+      "ran_pct": 43.8,
+      "silk_pct": 7.8
     },
     "Báo cáo": {
       "total": 48,
-      "done": 45,
+      "done": 46,
       "waiting_ui": 0,
-      "ran": 45,
-      "silk": 45,
+      "ran": 46,
+      "silk": 46,
       "dropped": 0,
-      "done_pct": 93.8,
-      "ran_pct": 93.8,
-      "silk_pct": 93.8
+      "done_pct": 95.8,
+      "ran_pct": 95.8,
+      "silk_pct": 95.8
     },
     "Ca & két": {
       "total": 4,
@@ -129,13 +129,13 @@
     },
     "Đầu trang": {
       "total": 17,
-      "done": 0,
+      "done": 10,
       "waiting_ui": 0,
-      "ran": 0,
+      "ran": 10,
       "silk": 0,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
+      "done_pct": 58.8,
+      "ran_pct": 58.8,
       "silk_pct": 0
     },
     "Điểm thành viên": {
@@ -162,14 +162,14 @@
     },
     "Đổi trả": {
       "total": 3,
-      "done": 1,
+      "done": 3,
       "waiting_ui": 0,
-      "ran": 1,
-      "silk": 1,
+      "ran": 3,
+      "silk": 3,
       "dropped": 0,
-      "done_pct": 33.3,
-      "ran_pct": 33.3,
-      "silk_pct": 33.3
+      "done_pct": 100,
+      "ran_pct": 100,
+      "silk_pct": 100
     },
     "Đơn": {
       "total": 9,
@@ -206,47 +206,47 @@
     },
     "Đơn vị tính": {
       "total": 9,
-      "done": 1,
+      "done": 8,
       "waiting_ui": 0,
-      "ran": 1,
-      "silk": 0,
+      "ran": 8,
+      "silk": 7,
       "dropped": 0,
-      "done_pct": 11.1,
-      "ran_pct": 11.1,
-      "silk_pct": 0
+      "done_pct": 88.9,
+      "ran_pct": 88.9,
+      "silk_pct": 77.8
     },
     "Giao dịch thanh toán": {
       "total": 14,
-      "done": 0,
+      "done": 13,
       "waiting_ui": 0,
-      "ran": 0,
-      "silk": 0,
+      "ran": 13,
+      "silk": 13,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
-      "silk_pct": 0
+      "done_pct": 92.9,
+      "ran_pct": 92.9,
+      "silk_pct": 92.9
     },
     "Giỏ hàng": {
       "total": 28,
-      "done": 16,
+      "done": 19,
       "waiting_ui": 0,
-      "ran": 16,
-      "silk": 2,
+      "ran": 19,
+      "silk": 5,
       "dropped": 0,
-      "done_pct": 57.1,
-      "ran_pct": 57.1,
-      "silk_pct": 7.1
+      "done_pct": 67.9,
+      "ran_pct": 67.9,
+      "silk_pct": 17.9
     },
     "Hệ thống": {
       "total": 74,
-      "done": 29,
+      "done": 36,
       "waiting_ui": 0,
-      "ran": 29,
-      "silk": 27,
+      "ran": 36,
+      "silk": 34,
       "dropped": 0,
-      "done_pct": 39.2,
-      "ran_pct": 39.2,
-      "silk_pct": 36.5
+      "done_pct": 48.6,
+      "ran_pct": 48.6,
+      "silk_pct": 45.9
     },
     "Hoá đơn": {
       "total": 16,
@@ -261,14 +261,14 @@
     },
     "Hoá đơn điện tử": {
       "total": 71,
-      "done": 11,
+      "done": 23,
       "waiting_ui": 0,
-      "ran": 11,
-      "silk": 11,
+      "ran": 23,
+      "silk": 23,
       "dropped": 0,
-      "done_pct": 15.5,
-      "ran_pct": 15.5,
-      "silk_pct": 15.5
+      "done_pct": 32.4,
+      "ran_pct": 32.4,
+      "silk_pct": 32.4
     },
     "In bill": {
       "total": 8,
@@ -294,47 +294,47 @@
     },
     "Khách hàng": {
       "total": 62,
-      "done": 30,
+      "done": 47,
       "waiting_ui": 0,
-      "ran": 30,
-      "silk": 30,
+      "ran": 47,
+      "silk": 47,
       "dropped": 0,
-      "done_pct": 48.4,
-      "ran_pct": 48.4,
-      "silk_pct": 48.4
+      "done_pct": 75.8,
+      "ran_pct": 75.8,
+      "silk_pct": 75.8
     },
     "Kho": {
       "total": 48,
-      "done": 33,
+      "done": 37,
       "waiting_ui": 0,
-      "ran": 33,
-      "silk": 32,
+      "ran": 37,
+      "silk": 36,
       "dropped": 0,
-      "done_pct": 68.8,
-      "ran_pct": 68.8,
-      "silk_pct": 66.7
+      "done_pct": 77.1,
+      "ran_pct": 77.1,
+      "silk_pct": 75
     },
     "Khung ứng dụng": {
       "total": 54,
-      "done": 7,
+      "done": 24,
       "waiting_ui": 0,
-      "ran": 7,
+      "ran": 24,
       "silk": 7,
       "dropped": 0,
-      "done_pct": 13,
-      "ran_pct": 13,
+      "done_pct": 44.4,
+      "ran_pct": 44.4,
       "silk_pct": 13
     },
     "Khuyến mại": {
       "total": 104,
-      "done": 68,
+      "done": 72,
       "waiting_ui": 1,
-      "ran": 68,
-      "silk": 68,
+      "ran": 72,
+      "silk": 72,
       "dropped": 0,
-      "done_pct": 65.4,
-      "ran_pct": 65.4,
-      "silk_pct": 65.4
+      "done_pct": 69.2,
+      "ran_pct": 69.2,
+      "silk_pct": 69.2
     },
     "Kiểm hợp lệ": {
       "total": 17,
@@ -360,47 +360,47 @@
     },
     "Tab trang": {
       "total": 14,
-      "done": 0,
+      "done": 10,
       "waiting_ui": 0,
-      "ran": 0,
-      "silk": 0,
+      "ran": 10,
+      "silk": 1,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
-      "silk_pct": 0
+      "done_pct": 71.4,
+      "ran_pct": 71.4,
+      "silk_pct": 7.1
     },
     "Thanh toán": {
       "total": 101,
-      "done": 54,
+      "done": 72,
       "waiting_ui": 0,
-      "ran": 54,
-      "silk": 26,
+      "ran": 72,
+      "silk": 44,
       "dropped": 0,
-      "done_pct": 53.5,
-      "ran_pct": 53.5,
-      "silk_pct": 25.7
+      "done_pct": 71.3,
+      "ran_pct": 71.3,
+      "silk_pct": 43.6
     },
     "Thanh toán QR": {
       "total": 41,
-      "done": 20,
+      "done": 25,
       "waiting_ui": 0,
-      "ran": 20,
-      "silk": 20,
+      "ran": 25,
+      "silk": 25,
       "dropped": 0,
-      "done_pct": 48.8,
-      "ran_pct": 48.8,
-      "silk_pct": 48.8
+      "done_pct": 61,
+      "ran_pct": 61,
+      "silk_pct": 61
     },
     "Thiết lập": {
       "total": 74,
-      "done": 62,
+      "done": 66,
       "waiting_ui": 0,
-      "ran": 62,
-      "silk": 62,
+      "ran": 66,
+      "silk": 66,
       "dropped": 0,
-      "done_pct": 83.8,
-      "ran_pct": 83.8,
-      "silk_pct": 83.8
+      "done_pct": 89.2,
+      "ran_pct": 89.2,
+      "silk_pct": 89.2
     },
     "Tiền & thuế": {
       "total": 12,
@@ -415,14 +415,14 @@
     },
     "Tồn kho": {
       "total": 19,
-      "done": 17,
+      "done": 19,
       "waiting_ui": 0,
-      "ran": 17,
-      "silk": 17,
+      "ran": 19,
+      "silk": 19,
       "dropped": 0,
-      "done_pct": 89.5,
-      "ran_pct": 89.5,
-      "silk_pct": 89.5
+      "done_pct": 100,
+      "ran_pct": 100,
+      "silk_pct": 100
     },
     "Tổng quan": {
       "total": 13,
@@ -437,25 +437,25 @@
     },
     "Trả hàng": {
       "total": 53,
-      "done": 26,
+      "done": 28,
       "waiting_ui": 0,
-      "ran": 26,
-      "silk": 26,
+      "ran": 28,
+      "silk": 28,
       "dropped": 0,
-      "done_pct": 49.1,
-      "ran_pct": 49.1,
-      "silk_pct": 49.1
+      "done_pct": 52.8,
+      "ran_pct": 52.8,
+      "silk_pct": 52.8
     },
     "Voucher": {
       "total": 8,
-      "done": 0,
-      "waiting_ui": 4,
-      "ran": 0,
-      "silk": 4,
+      "done": 8,
+      "waiting_ui": 0,
+      "ran": 8,
+      "silk": 8,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
-      "silk_pct": 50
+      "done_pct": 100,
+      "ran_pct": 100,
+      "silk_pct": 100
     },
     "Xuất điều chỉnh": {
       "total": 8,

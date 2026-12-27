@@ -4533,7 +4533,8 @@
     "POS-UIA-413": {
       "tests": [
         "packages/retail-kernel/test/shop-voucher.test.ts",
-        "apps/api/test/voucher.test.ts"
+        "apps/api/test/voucher.test.ts",
+        "apps/web/e2e/voucher.e2e.ts::voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền"
       ],
       "silk": [
         "retail.shop-voucher"
@@ -4543,7 +4544,9 @@
     "POS-UIA-414": {
       "tests": [
         "packages/retail-kernel/test/shop-voucher.test.ts",
-        "apps/api/test/voucher.test.ts"
+        "apps/api/test/voucher.test.ts",
+        "apps/web/e2e/voucher.e2e.ts::voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền",
+        "apps/web/e2e/voucher.e2e.ts::nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau"
       ],
       "silk": [
         "retail.shop-voucher"
@@ -4552,7 +4555,8 @@
     },
     "POS-UIA-415": {
       "tests": [
-        "packages/retail-kernel/test/shop-voucher.test.ts"
+        "packages/retail-kernel/test/shop-voucher.test.ts",
+        "apps/web/e2e/voucher.e2e.ts::nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau"
       ],
       "silk": [
         "retail.shop-voucher"
@@ -4562,7 +4566,10 @@
     "POS-UIA-416": {
       "tests": [
         "packages/retail-kernel/test/shop-voucher.test.ts",
-        "apps/api/test/voucher.test.ts"
+        "apps/api/test/voucher.test.ts",
+        "apps/web/e2e/voucher.e2e.ts::voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền",
+        "apps/web/e2e/voucher.e2e.ts::nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau",
+        "apps/web/test/vouchers.test.ts::đơn chỉ gửi mã đã áp, đúng thứ tự chọn; tổng đơn cộng lại phần hãng trả thay và phần đổi hàng"
       ],
       "silk": [
         "retail.shop-voucher"
@@ -7101,6 +7108,1343 @@
       ],
       "silk": [
         "retail.book-close"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-163": {
+      "tests": [
+        "apps/web/e2e/gui-thue.e2e.ts::dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc; Kế toán phát hành thì máy bán không có màn này",
+        "apps/web/e2e/thue-chi-tiet.e2e.ts::Thiết lập > Nơi phát hành: chủ đổi kèm lý do, mục Gửi thuế trên đầu trang ẩn hiện ngay; thu ngân không đổi được"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-167": {
+      "tests": [
+        "apps/web/e2e/thue-chi-tiet.e2e.ts::bấm một dòng: đơn bán có giờ, khách, thu ngân, thanh toán và bill Z riêng; phiếu trả có đủ hàng khách trả; cột Ghi chú nói chứng từ liên quan",
+        "apps/web/test/einvoice.test.ts::cột Ghi chú nói chứng từ liên quan, cột Lỗi nói lỗi; hai cột không lẫn nhau",
+        "apps/web/test/einvoice.test.ts::hàng dưới 24 tháng: chỉ hỏi lại khi Kiot gửi; cột nhóm tuổi theo đơn, hoá đơn điều chỉnh là dấu gạch",
+        "apps/web/e2e/thue-tong-hop.e2e.ts::mặc định hôm nay; chọn khoảng ngày cũ thì thấy đúng đơn ngày đó, đủ tám nhãn và màu; bấm Hôm nay thì về lại"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-172": {
+      "tests": [
+        "apps/web/e2e/thue-chi-tiet.e2e.ts::bấm một dòng: đơn bán có giờ, khách, thu ngân, thanh toán và bill Z riêng; phiếu trả có đủ hàng khách trả; cột Ghi chú nói chứng từ liên quan"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-017": {
+      "tests": [
+        "apps/api/test/hoa-don-duoi-24.test.ts::danh sách lọc theo ngày, nhóm trạng thái, nhóm tuổi và loại chứng từ; số đếm theo đúng bộ lọc"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-018": {
+      "tests": [
+        "apps/api/test/hoa-don.test.ts::dòng có tiền không bỏ được; quà 0đ thì bỏ được và được nhớ; đơn không còn dòng phải khai thì không gửi"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-030": {
+      "tests": [
+        "apps/api/test/hoa-don.test.ts::hộp hoá đơn kèm phiếu bán: giờ, khách, thu ngân, thanh toán; danh sách kèm mã bill Z của đơn có hàng không gửi thuế",
+        "apps/web/e2e/thue-chi-tiet.e2e.ts::bấm một dòng: đơn bán có giờ, khách, thu ngân, thanh toán và bill Z riêng; phiếu trả có đủ hàng khách trả; cột Ghi chú nói chứng từ liên quan"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-031": {
+      "tests": [
+        "apps/web/e2e/thue-chi-tiet.e2e.ts::bấm một dòng: đơn bán có giờ, khách, thu ngân, thanh toán và bill Z riêng; phiếu trả có đủ hàng khách trả; cột Ghi chú nói chứng từ liên quan"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-124": {
+      "tests": [
+        "apps/api/test/nhat-ky-viec.test.ts::lập và sửa phiếu chuyển kho: về đúng chi nhánh của kho xuất, kèm số dòng hàng"
+      ],
+      "silk": [
+        "retail.activity-log"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-125": {
+      "tests": [
+        "apps/api/test/nhat-ky-viec.test.ts::lập và sửa phiếu chuyển kho: về đúng chi nhánh của kho xuất, kèm số dòng hàng"
+      ],
+      "silk": [
+        "retail.activity-log"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-360": {
+      "tests": [
+        "apps/api/test/bill-z.test.ts::tặng mã còn gửi thuế: mặc định báo và vẫn bán; cửa hàng bật chặn thì không chốt được, báo giá vẫn xem được",
+        "apps/web/e2e/thiet-lap-qua.e2e.ts::chủ bật chặn kèm lý do: đơn tặng mã có gửi thuế không ra, giỏ còn nguyên; trả về chỉ nhắc thì ra đơn"
+      ],
+      "silk": [
+        "retail.bill-z"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-195": {
+      "tests": [
+        "apps/api/test/thong-tin-in.test.ts::màu chủ đạo: chủ đặt và bỏ được, nhận mã ngắn, không đụng giao diện; mã sai, chi nhánh lạ, thu ngân bị từ chối",
+        "apps/web/e2e/thiet-lap-giao-dien.e2e.ts::màu chủ đạo: lưu thì đổi ngay và thắng màu giao diện, mở lại vẫn giữ, bỏ thì về màu cũ; bảng chi nhánh nói đúng tình trạng"
+      ],
+      "silk": [
+        "retail.shop-profile"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-338": {
+      "tests": [
+        "apps/api/test/thong-tin-in.test.ts::màu chủ đạo: chủ đặt và bỏ được, nhận mã ngắn, không đụng giao diện; mã sai, chi nhánh lạ, thu ngân bị từ chối",
+        "apps/web/e2e/thiet-lap-giao-dien.e2e.ts::màu chủ đạo: lưu thì đổi ngay và thắng màu giao diện, mở lại vẫn giữ, bỏ thì về màu cũ; bảng chi nhánh nói đúng tình trạng"
+      ],
+      "silk": [
+        "retail.shop-profile"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-278": {
+      "tests": [
+        "apps/api/test/thong-tin-in.test.ts::báo cáo giao diện: tách chi nhánh chưa động vào, đã chọn mặc định và đã đổi; thu ngân không xem được, cửa hàng khác không lẫn",
+        "apps/web/e2e/thiet-lap-giao-dien.e2e.ts::màu chủ đạo: lưu thì đổi ngay và thắng màu giao diện, mở lại vẫn giữ, bỏ thì về màu cũ; bảng chi nhánh nói đúng tình trạng"
+      ],
+      "silk": [
+        "retail.shop-profile"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-117": {
+      "tests": [
+        "apps/api/test/nhat-ky-viec.test.ts::đổi giao diện, đổi màu màn bán: có dòng nhật ký của đúng chi nhánh"
+      ],
+      "silk": [
+        "retail.activity-log"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-146": {
+      "tests": [
+        "apps/web/e2e/phien.e2e.ts::vé hết hạn khi mở màn khác: các lần gọi cùng lúc chỉ làm mới một lần, thu ngân không bị đăng xuất",
+        "apps/web/e2e/phien.e2e.ts::phiên bị đóng giữa ca: về màn đăng nhập; đăng nhập lại thì nhật ký có lý do và việc đang làm"
+      ],
+      "silk": [
+        "retail.activity-log"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-147": {
+      "tests": [
+        "apps/web/e2e/phien.e2e.ts::vé hết hạn khi mở màn khác: các lần gọi cùng lúc chỉ làm mới một lần, thu ngân không bị đăng xuất",
+        "apps/web/e2e/phien.e2e.ts::phiên bị đóng giữa ca: về màn đăng nhập; đăng nhập lại thì nhật ký có lý do và việc đang làm"
+      ],
+      "silk": [
+        "retail.activity-log"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-148": {
+      "tests": [
+        "apps/web/e2e/phien.e2e.ts::phiên bị đóng giữa ca: về màn đăng nhập; đăng nhập lại thì nhật ký có lý do và việc đang làm",
+        "apps/api/test/nhat-ky-viec.test.ts::máy bị đưa về màn đăng nhập: nhật ký nói lý do và việc đang làm; mã lạ hiện nguyên mã, chữ không đúng dạng thì bỏ"
+      ],
+      "silk": [
+        "retail.activity-log"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-149": {
+      "tests": [
+        "apps/web/e2e/phien.e2e.ts::phiên bị đóng giữa ca: về màn đăng nhập; đăng nhập lại thì nhật ký có lý do và việc đang làm",
+        "apps/api/test/nhat-ky-viec.test.ts::máy bị đưa về màn đăng nhập: nhật ký nói lý do và việc đang làm; mã lạ hiện nguyên mã, chữ không đúng dạng thì bỏ"
+      ],
+      "silk": [
+        "retail.activity-log"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-287": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-288": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-289": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-290": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-291": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-292": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-293": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-294": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-295": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-297": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-298": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-299": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-300": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/web/test/bank-txn.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-254": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/api/test/qr-giao-dich.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-255": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/api/test/qr-giao-dich.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-256": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/api/test/qr-giao-dich.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-258": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/api/test/qr-giao-dich.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-259": {
+      "tests": [
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "apps/api/test/qr-giao-dich.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-262": {
+      "tests": [
+        "apps/web/e2e/qr.e2e.ts",
+        "apps/api/test/cho-tien.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-047": {
+      "tests": [
+        "apps/api/test/qr-giao-dich.test.ts",
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "packages/retail-kernel/test/vietqr.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-199": {
+      "tests": [
+        "apps/api/test/qr-giao-dich.test.ts",
+        "apps/web/e2e/giao-dich.e2e.ts",
+        "packages/retail-kernel/test/vietqr.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-051": {
+      "tests": [
+        "apps/api/test/cho-tien.test.ts",
+        "apps/web/e2e/qr.e2e.ts",
+        "apps/api/test/qr-giao-dich.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-200": {
+      "tests": [
+        "apps/api/test/cho-tien.test.ts",
+        "apps/web/e2e/qr.e2e.ts",
+        "apps/api/test/qr-giao-dich.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-336": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/api/test/qr-giao-dich.test.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-208": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.bank-transfer-match"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-134": {
+      "tests": [
+        "apps/web/e2e/hoa-don-sau-ban.e2e.ts::Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì in bill ngay và chạy ngầm; người mua sai thì tự mở lại để sửa; chi tiết đơn ghi đã lên thuế",
+        "apps/web/test/after-pay.test.ts::tự mở khi cửa hàng có hoá đơn điện tử, kể cả Kế toán phát hành; chưa bật hoặc chưa biết thì không"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-135": {
+      "tests": [
+        "apps/web/e2e/hoa-don-sau-ban.e2e.ts::Kế toán phát hành thì vẫn hỏi người mua nhưng màn kết quả không có nút; chưa bật hoặc chưa đọc được nơi phát hành thì không hỏi gì, in bill bình thường",
+        "apps/web/test/after-pay.test.ts::đơn chờ Kế toán phát hành thì màn kết quả không có nút Hoá đơn VAT"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-271": {
+      "tests": [
+        "apps/web/e2e/hoa-don-sau-ban.e2e.ts::không bỏ qua được hộp ngay sau thu tiền: Esc, bấm ra ngoài, giữ Enter; người mua sai thì ở lại; lúc sau mở lại bằng nút Hoá đơn VAT thì đóng được"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-190": {
+      "tests": [
+        "apps/web/e2e/hoa-don-sau-ban.e2e.ts::Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì in bill ngay và chạy ngầm; người mua sai thì tự mở lại để sửa; chi tiết đơn ghi đã lên thuế",
+        "apps/web/e2e/hoa-don-sau-ban.e2e.ts::không bỏ qua được hộp ngay sau thu tiền: Esc, bấm ra ngoài, giữ Enter; người mua sai thì ở lại; lúc sau mở lại bằng nút Hoá đơn VAT thì đóng được",
+        "apps/web/test/after-pay.test.ts::tự mở khi cửa hàng có hoá đơn điện tử, kể cả Kế toán phát hành; chưa bật hoặc chưa biết thì không"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-197": {
+      "tests": [
+        "apps/web/e2e/hoa-don-sau-ban.e2e.ts::Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì in bill ngay và chạy ngầm; người mua sai thì tự mở lại để sửa; chi tiết đơn ghi đã lên thuế",
+        "apps/web/e2e/hoa-don-sau-ban.e2e.ts::máy chủ đã nhận lệnh gửi mà mất trả lời: bấm lại thì in bill và đóng, không gửi hai lần, không nhắc gửi lại"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-410": {
+      "tests": [
+        "apps/web/e2e/voucher.e2e.ts::voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền",
+        "apps/web/e2e/voucher.e2e.ts::nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-411": {
+      "tests": [
+        "apps/web/e2e/voucher.e2e.ts::nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-412": {
+      "tests": [
+        "apps/web/e2e/voucher.e2e.ts::voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền",
+        "apps/web/test/vouchers.test.ts::mã viết hoa, không trùng, tối đa 10; bỏ được từng mã; không có khách hoặc hoá đơn đang chờ thì không đổi"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-417": {
+      "tests": [
+        "apps/web/e2e/voucher.e2e.ts::nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau",
+        "apps/web/test/vouchers.test.ts::mức giảm hiện theo tiền hoặc phần trăm; lỗi máy chủ giữ nguyên câu, kèm hướng xử lý"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-003": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-004": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-005": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-008": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-021": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-023": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-027": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-028": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-045": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-046": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-047": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-048": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-052": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-054": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-001": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404",
+        "apps/web/test/shell.test.ts::địa chỉ trống là màn bán; quản trị và màn có mã mô-đun vào khung quản trị; còn lại không có trang"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-039": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::địa chỉ trống mở màn bán; mỗi màn mở được bằng menu và bằng địa chỉ; địa chỉ lạ báo 404",
+        "apps/web/test/shell.test.ts::địa chỉ trống là màn bán; quản trị và màn có mã mô-đun vào khung quản trị; còn lại không có trang"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-040": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::tệp màn của bản cũ không còn: tự tải lại đúng một lần, vẫn hỏng thì báo tiếng Việt và về được màn bán",
+        "apps/web/e2e/khung.e2e.ts::màn vẽ hỏng: báo lỗi thay cho trang trắng, bấm Tải lại thì mở lại được",
+        "apps/web/test/shell.test.ts::chỉ lỗi tải tệp màn mới coi là có bản mới",
+        "apps/web/test/shell.test.ts::tải lại một lần; trong 30 giây không tải lại nữa, sau đó thì được",
+        "apps/web/test/shell.test.ts::không ghi được dấu chống lặp thì không tự tải lại"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-056": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::đầu trang: tên cửa hàng, thẻ nhân viên; menu mở / đóng, bấm ngoài, Esc trả con trỏ, không tràn mép"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-057": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::đầu trang: tên cửa hàng, thẻ nhân viên; menu mở / đóng, bấm ngoài, Esc trả con trỏ, không tràn mép"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-058": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::đầu trang: tên cửa hàng, thẻ nhân viên; menu mở / đóng, bấm ngoài, Esc trả con trỏ, không tràn mép"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-060": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::đầu trang: tên cửa hàng, thẻ nhân viên; menu mở / đóng, bấm ngoài, Esc trả con trỏ, không tràn mép"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-066": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::đầu trang: tên cửa hàng, thẻ nhân viên; menu mở / đóng, bấm ngoài, Esc trả con trỏ, không tràn mép"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-067": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::nút Mở ca / Chốt ca ở đầu trang đổi chữ theo ca và mở hộp ca"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-068": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::đổi mật khẩu ở quầy: lỗi báo tại ô, đổi xong máy này vẫn làm việc, máy khác bị đăng xuất, mật khẩu cũ hết dùng"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-069": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::đổi mật khẩu ở quầy: lỗi báo tại ô, đổi xong máy này vẫn làm việc, máy khác bị đăng xuất, mật khẩu cũ hết dùng",
+        "apps/web/test/shell.test.ts::báo đúng ô: thiếu mật khẩu hiện tại, mới dưới 10 ký tự, trùng mật khẩu cũ, hai ô không khớp"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-070": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::đổi mật khẩu ở quầy: lỗi báo tại ô, đổi xong máy này vẫn làm việc, máy khác bị đăng xuất, mật khẩu cũ hết dùng",
+        "apps/web/test/shell.test.ts::lời từ chối của máy chủ về đúng ô, lỗi khác là lỗi chung",
+        "apps/web/test/session.test.ts::đổi mật khẩu xong thì giữ vé mới: lần gọi sau không bị coi là hết phiên"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-071": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::đổi mật khẩu ở quầy: lỗi báo tại ô, đổi xong máy này vẫn làm việc, máy khác bị đăng xuất, mật khẩu cũ hết dùng"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-137": {
+      "tests": [
+        "apps/web/e2e/khung.e2e.ts::nút Mở ca / Chốt ca ở đầu trang đổi chữ theo ca và mở hộp ca"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-138": {
+      "tests": [
+        "apps/web/e2e/tab.e2e.ts::mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-140": {
+      "tests": [
+        "apps/web/e2e/tab.e2e.ts::tab ghim Phiếu chuyển kho: hiện số phiếu chờ nhận và đề nghị chờ duyệt, bấm vào là lọc đúng các dòng đó"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-143": {
+      "tests": [
+        "apps/web/e2e/tab.e2e.ts::mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-144": {
+      "tests": [
+        "apps/web/e2e/tab.e2e.ts::mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại",
+        "apps/web/e2e/tab.e2e.ts::trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn nguyên; lần lưu chưa rõ kết quả cũng hỏi; lưu xong thì thôi",
+        "apps/web/test/page-tabs.test.ts::đóng tab đang xem thì sang tab liền kề, hết thì về Bán hàng; tab ghim không đóng được; đóng tất cả giữ tab ghim"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-145": {
+      "tests": [
+        "apps/web/e2e/tab.e2e.ts::mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại",
+        "apps/web/e2e/tab.e2e.ts::trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn nguyên; lần lưu chưa rõ kết quả cũng hỏi; lưu xong thì thôi",
+        "apps/web/test/page-tabs.test.ts::đóng tab đang xem thì sang tab liền kề, hết thì về Bán hàng; tab ghim không đóng được; đóng tất cả giữ tab ghim"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-146": {
+      "tests": [
+        "apps/web/e2e/tab.e2e.ts::mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại",
+        "apps/web/test/page-tabs.test.ts::kéo thả đổi chỗ: tới đứng trước tab được thả vào; tab ghim đứng yên, thả lên cụm ghim hay Bán hàng thì đứng ngay sau cụm ghim"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-147": {
+      "tests": [
+        "apps/web/test/page-tabs.test.ts::chạm trần 10 tab thì bỏ tab cũ nhất không ghim, không đang xem, không có thay đổi chưa lưu"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-148": {
+      "tests": [
+        "apps/web/e2e/tab.e2e.ts::mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại",
+        "apps/web/test/page-tabs.test.ts::mỗi màn một tab: mở lại màn đã có thì chuyển sang tab cũ, giữ nguyên trang; địa chỉ trống là Bán hàng"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-150": {
+      "tests": [
+        "apps/web/e2e/tab.e2e.ts::mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-151": {
+      "tests": [
+        "apps/web/e2e/tab.e2e.ts::mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-117": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-210": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-392": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-393": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp",
+        "apps/web/test/lookup.test.ts::số thì bỏ dấu ngăn và +84, cần ít nhất 3 số; tên không dấu cần ít nhất 3 chữ, không kể khoảng trắng"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-394": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp",
+        "apps/web/test/lookup.test.ts::không có khách: câu báo theo SĐT đủ số, một phần số, hoặc tên"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-395": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-396": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-397": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-398": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-399": {
+      "tests": [
+        "apps/web/e2e/tra-cuu.e2e.ts::tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-088": {
+      "tests": [
+        "apps/web/e2e/km-khach.e2e.ts::chương trình bắt buộc thông tin khách: chưa đủ thì không mở thanh toán và đưa con trỏ về ô khách; bấm bổ sung là tới đúng ô thiếu, lưu xong tính lại và bán được",
+        "apps/web/e2e/km-khach.e2e.ts::cửa hàng không cho sửa khách ở quầy: chỉ còn chọn khách khác hoặc bỏ chương trình; bỏ thì bán giá thường"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-419": {
+      "tests": [
+        "apps/web/e2e/km-khach.e2e.ts::chương trình cho kênh online: đổi nguồn bán thì báo giá lại, đơn chốt đúng giá của nguồn đang chọn",
+        "packages/retail-kernel/test/promo-lo.test.ts::kênh bán: theo mã kênh, theo loại kênh, khai cả hai thì phải đúng cả hai; không biết kênh thì không áp"
+      ],
+      "silk": [
+        "retail.promotion",
+        "retail.sale-source"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-433": {
+      "tests": [
+        "apps/web/e2e/km-khach.e2e.ts::chương trình bắt buộc thông tin khách: chưa đủ thì không mở thanh toán và đưa con trỏ về ô khách; bấm bổ sung là tới đúng ô thiếu, lưu xong tính lại và bán được",
+        "apps/web/e2e/km-khach.e2e.ts::cửa hàng không cho sửa khách ở quầy: chỉ còn chọn khách khác hoặc bỏ chương trình; bỏ thì bán giá thường",
+        "apps/web/test/promo.test.ts::chương trình đòi thông tin khách: khách lẻ thì chọn khách, khách đã lưu thì sửa, khách vừa gõ thì thêm; thiếu SĐT, tắt sửa khách hoặc đơn đổi hàng thì không mở hộp sửa",
+        "packages/retail-kernel/test/promo-lo.test.ts::thông tin khách bắt buộc: khách lẻ thiếu hết, chỉ có khoảng trắng cũng là thiếu"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-381": {
+      "tests": [
+        "apps/api/test/sap-het-han.test.ts::hàng thuộc nhóm chiến lược đứng trước, theo đường dẫn nhóm rồi theo tên; nhóm ngừng dùng coi như không có; nhãn gồm mã và tên",
+        "apps/web/test/expiry.test.ts::nhóm chiến lược: đếm theo nhóm, giữ thứ tự máy chủ; chọn nhiều nhóm là một trong các nhóm; nhóm đã chọn không còn thì lấy hết",
+        "apps/web/e2e/kho-han.e2e.ts::hàng nhóm chiến lược đứng trước theo thứ tự nhóm; bấm nhóm để lọc, bấm nhiều nhóm; xoá bộ lọc thì hiện lại hết"
+      ],
+      "silk": [
+        "retail.stock-lot"
+      ],
+      "decision": "ADAPT",
+      "reason": "OpenPOS đọc bảng nhóm chung của mạng website; Kiot có bảng Nhóm hàng chiến lược của từng cửa hàng, mã nhóm gắn ở màn Thuế suất mặt hàng"
+    },
+    "POS-RULE-021": {
+      "tests": [
+        "apps/api/test/hang-o-quay.test.ts::ĐVT xếp theo tỉ lệ tăng dần, ĐVT bán chính đứng đầu; ĐVT chưa có giá vẫn có trong danh sách; thêm lại cùng tên là sửa, không thành hai dòng"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "ADAPT",
+      "reason": "danh mục từ chối tên trống và tỉ lệ không dương, thêm trùng tên là sửa dòng cũ; tỉ lệ nhỏ hơn 1 giữ nguyên nghĩa chứ không đổi thành nghịch đảo"
+    },
+    "POS-RULE-023": {
+      "tests": [
+        "apps/api/test/hang-o-quay.test.ts::hai ĐVT cùng tỉ lệ có giá riêng: bán theo tên nào lấy đúng giá tên đó; tên lạ thì từ chối chứ không đoán theo tỉ lệ"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "ADAPT",
+      "reason": "Kiot luôn lưu tên ĐVT nên chỉ nhận theo tên; tên lạ thì từ chối, không dò theo tỉ lệ"
+    },
+    "POS-RULE-024": {
+      "tests": [
+        "apps/api/test/hang-o-quay.test.ts::ĐVT xếp theo tỉ lệ tăng dần, ĐVT bán chính đứng đầu; ĐVT chưa có giá vẫn có trong danh sách; thêm lại cùng tên là sửa, không thành hai dòng",
+        "apps/web/e2e/tim-hang.e2e.ts::ĐVT bán chính được chọn sẵn khi quét; đổi sang ĐVT khác thì giá theo ĐVT đó; chưa đánh dấu thì chọn ĐVT nhỏ nhất có giá"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "ADAPT",
+      "reason": "ĐVT bán chính chưa có giá thì chuyển sang ĐVT nhỏ nhất có giá thay vì chọn rồi chặn"
+    },
+    "POS-RULE-025": {
+      "tests": [
+        "apps/web/test/verify.test.ts::một thùng mà tồn còn 3 lon thì bán 3 lon; tồn 35 thì xuống lốc, lấy số lốc nguyên còn đủ",
+        "apps/web/test/verify.test.ts::kẹp số lượng theo tồn, chỉ lấy số ĐVT nguyên; không đủ một ĐVT nhỏ nhất thì chặn"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "ADAPT",
+      "reason": "không đủ một ĐVT nào thì chặn dòng, không lùi về ĐVT tỉ lệ 1"
+    },
+    "POS-RULE-026": {
+      "tests": [
+        "apps/web/test/verify.test.ts::kẹp số lượng theo tồn, chỉ lấy số ĐVT nguyên; không đủ một ĐVT nhỏ nhất thì chặn",
+        "apps/web/test/sale-cart.test.ts::tính tồn đang nằm trong mọi hoá đơn, theo hệ số ĐVT"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "ADAPT",
+      "reason": "Kiot chưa bán số lẻ nên luôn làm tròn xuống số nguyên"
+    },
+    "POS-RULE-037": {
+      "tests": [
+        "apps/web/test/sale-cart.test.ts::tính tồn đang nằm trong mọi hoá đơn, theo hệ số ĐVT"
+      ],
+      "silk": [
+        "retail.checkout-attempt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-171": {
+      "tests": [
+        "apps/api/test/gia-thue.test.ts::một giá cho mỗi (mặt hàng, ĐVT, phạm vi)",
+        "apps/api/test/gia-thue.test.ts::báo giá theo DM14: hàng thường quy đổi giá chi nhánh; bật hàng chính ⇒ chỉ giá công ty; sửa giá ⇒ báo giá đổi theo",
+        "apps/web/e2e/tim-hang.e2e.ts::ĐVT bán chính được chọn sẵn khi quét; đổi sang ĐVT khác thì giá theo ĐVT đó; chưa đánh dấu thì chọn ĐVT nhỏ nhất có giá",
+        "apps/web/test/verify.test.ts::đổi giá, đổi thuế: báo cũ và mới; ĐVT mất khỏi bảng giá thì chuyển ĐVT bán chính, giữ lượng gốc"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "ADAPT",
+      "reason": "giá chỉ lấy từ bảng giá của Kiot (chi nhánh, thiếu thì công ty); bước chốt đối chiếu với giá, thuế hiện tại ở máy chủ thay cho HTsoft"
+    },
+    "POS-UIB-142": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::thu tiền bán hàng: tiền thu lúc bán và thu nợ, tổng từng hình thức, bấm để lọc; Excel; bấm dòng xem đơn",
+        "apps/api/test/bao-cao-ban.test.ts::cột Ngân hàng: tài khoản khai cho chi nhánh, chưa khai thì theo khai chung; tiền mặt để trống; QR chưa khai thì lấy cấu hình QR đã duyệt; khai trùng bị từ chối"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "ADAPT",
+      "reason": "tài khoản lấy ở bảng Tài khoản nhận tiền của Kiot thay cho danh mục hình thức thanh toán của Kế toán; tiêu đề cột theo màn của OpenPOS"
+    },
+    "POS-UIB-346": {
+      "tests": [
+        "apps/web/e2e/ton-gio.e2e.ts::giỏ hàng: bấm số tồn mở hộp Tồn cửa hàng cùng vùng theo ĐVT nhỏ nhất, còn hàng đứng trước, không giá vốn; đóng thì về nút, giỏ giữ nguyên"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-347": {
+      "tests": [
+        "apps/web/e2e/ton-gio.e2e.ts::giỏ hàng: bấm số tồn mở hộp Tồn cửa hàng cùng vùng theo ĐVT nhỏ nhất, còn hàng đứng trước, không giá vốn; đóng thì về nút, giỏ giữ nguyên"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-170": {
+      "tests": [
+        "apps/web/e2e/ton-gio.e2e.ts::giỏ hàng: bấm số tồn mở hộp Tồn cửa hàng cùng vùng theo ĐVT nhỏ nhất, còn hàng đứng trước, không giá vốn; đóng thì về nút, giỏ giữ nguyên"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-075": {
+      "tests": [
+        "apps/web/e2e/khoa-qr.e2e.ts::cửa hàng đã khai QR: không có dòng Chuyển khoản, F8 lập đơn chờ QR ngay; cấu hình bị trả lại giữa ca thì khoá, nêu lý do, không lập đơn",
+        "apps/web/e2e/khoa-qr.e2e.ts::cửa hàng chưa khai QR: dòng QR bị khoá kèm lý do, F8 là Chuyển khoản, hộp chia tiền không có QR và dồn phần chênh vào thẻ",
+        "apps/web/test/sale-money.test.ts::có QR thì ẩn Chuyển khoản, F8 là QR; chưa khai thì QR bị khoá, F8 là Chuyển khoản; chưa biết thì không khoá gì"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-085": {
+      "tests": [
+        "apps/web/e2e/khoa-qr.e2e.ts::cửa hàng đã khai QR: không có dòng Chuyển khoản, F8 lập đơn chờ QR ngay; cấu hình bị trả lại giữa ca thì khoá, nêu lý do, không lập đơn",
+        "apps/web/test/sale-money.test.ts::hình thức đã chọn mà vừa bị ẩn hoặc khoá thì coi như chưa chọn, không tự về Tiền mặt"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-097": {
+      "tests": [
+        "apps/web/e2e/khoa-qr.e2e.ts::cửa hàng đã khai QR: không có dòng Chuyển khoản, F8 lập đơn chờ QR ngay; cấu hình bị trả lại giữa ca thì khoá, nêu lý do, không lập đơn",
+        "apps/web/e2e/khoa-qr.e2e.ts::cửa hàng chưa khai QR: dòng QR bị khoá kèm lý do, F8 là Chuyển khoản, hộp chia tiền không có QR và dồn phần chênh vào thẻ",
+        "apps/web/test/sale-money.test.ts::có QR thì ẩn Chuyển khoản, F8 là QR; chưa khai thì QR bị khoá, F8 là Chuyển khoản; chưa biết thì không khoá gì"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-098": {
+      "tests": [
+        "apps/web/e2e/khoa-qr.e2e.ts::cửa hàng chưa khai QR: dòng QR bị khoá kèm lý do, F8 là Chuyển khoản, hộp chia tiền không có QR và dồn phần chênh vào thẻ",
+        "apps/web/e2e/khoa-qr.e2e.ts::cửa hàng đã khai QR: không có dòng Chuyển khoản, F8 lập đơn chờ QR ngay; cấu hình bị trả lại giữa ca thì khoá, nêu lý do, không lập đơn"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-051": {
+      "tests": [
+        "apps/web/test/sale-money.test.ts::dòng cân bằng nhận phần chênh: QR rồi thẻ rồi tiền mặt; đổi hàng không có dòng QR, giữ Chuyển khoản",
+        "apps/web/e2e/qr.e2e.ts::chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại ở màn Đơn hàng; tiền được xác nhận ở máy khác thì hộp tự chốt",
+        "apps/web/e2e/thu-tien.e2e.ts::chia tiền: tick và bỏ tick mọi hình thức bày sẵn; mở lại hộp là dựng lại từ đầu"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-054": {
+      "tests": [
+        "apps/web/test/sale-money.test.ts::gõ tiền một dòng: làm tròn đồng, kẹp trong 0 tới tổng đơn, có tiền là tự tick",
+        "apps/web/e2e/thu-tien.e2e.ts::chia tiền: tick và bỏ tick mọi hình thức bày sẵn; mở lại hộp là dựng lại từ đầu"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-059": {
+      "tests": [
+        "apps/web/e2e/khoa-qr.e2e.ts::cửa hàng đã khai QR: không có dòng Chuyển khoản, F8 lập đơn chờ QR ngay; cấu hình bị trả lại giữa ca thì khoá, nêu lý do, không lập đơn",
+        "apps/web/test/sale-money.test.ts::có QR thì ẩn Chuyển khoản, F8 là QR; chưa khai thì QR bị khoá, F8 là Chuyển khoản; chưa biết thì không khoá gì",
+        "apps/web/e2e/doi-hang.e2e.ts::cửa hàng có QR: đơn đổi hàng vẫn thu phần chênh bằng Chuyển khoản, F8 mở đúng dòng đó; đơn thường thì không có Chuyển khoản",
+        "apps/web/test/sale-money.test.ts::đơn đổi hàng ở cửa hàng có QR: vẫn chọn được Chuyển khoản, F8 là Chuyển khoản"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-106": {
+      "tests": [
+        "apps/web/e2e/lech-gio.e2e.ts::máy bán nhanh 1 giờ: cảnh báo ở màn bán và hộp QR, mã còn hạn theo giờ máy chủ; hết hạn thật thì vẫn báo hết hạn",
+        "apps/web/e2e/lech-gio.e2e.ts::giờ máy bán đúng: không có dải cảnh báo",
+        "apps/web/test/clock.test.ts::lệch = giờ máy chủ trừ giờ máy bán ở giữa lúc gửi và lúc nhận; quá 1 phút mới cảnh báo"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-153": {
+      "tests": [
+        "apps/web/e2e/lech-gio.e2e.ts::máy bán nhanh 1 giờ: cảnh báo ở màn bán và hộp QR, mã còn hạn theo giờ máy chủ; hết hạn thật thì vẫn báo hết hạn",
+        "apps/web/test/clock.test.ts::lệch = giờ máy chủ trừ giờ máy bán ở giữa lúc gửi và lúc nhận; quá 1 phút mới cảnh báo",
+        "apps/web/test/clock.test.ts::không đọc được giờ, chờ quá 10 giây hoặc đồng hồ lùi giữa chừng thì không lấy làm mốc",
+        "apps/web/test/clock.test.ts::mỗi trả lời là một lần đo, kể cả trả lời lỗi; đổi dưới 2 giây thì không báo lại"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "ADAPT",
+      "reason": "Kiot chỉ có header Date, không có serverNow nên không có thứ tự ưu tiên giữa hai nguồn"
+    },
+    "POS-RULE-018": {
+      "tests": [
+        "apps/web/e2e/so-le.e2e.ts::mặc định chỉ gõ được số nguyên; chủ đánh dấu Kg và bật thì bán 0,3 Kg ra đúng tiền, Gam vẫn số nguyên",
+        "apps/api/test/ban-so-le.test.ts::chỉ khi cửa hàng bật và ĐVT được đánh dấu thì bán lẻ được, tối đa 3 chữ số lẻ; còn lại chỉ số nguyên",
+        "packages/retail-kernel/test/so-le.test.ts::ĐVT được bán số lẻ thì 3 chữ số, còn lại chỉ số nguyên",
+        "apps/web/test/sale-cart.test.ts::đọc số gõ: chấm hay phẩy đều là dấu thập phân, quá 3 chữ số lẻ hoặc ĐVT không cho lẻ thì giữ số cũ"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-019": {
+      "tests": [
+        "packages/retail-kernel/test/so-le.test.ts::làm tròn xuống tới n chữ số lẻ, không sai số",
+        "apps/web/test/verify.test.ts::kẹp theo tồn tới 3 chữ số lẻ, không hạ ĐVT; dòng số nguyên vẫn hạ ĐVT như cũ",
+        "apps/web/e2e/so-le.e2e.ts::tồn không đủ thì kẹp số lẻ mà không hạ ĐVT; tắt công tắc lúc giỏ đang lẻ thì phải gõ lại số nguyên mới bán được"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-027": {
+      "tests": [
+        "apps/web/e2e/so-le.e2e.ts::mặc định chỉ gõ được số nguyên; chủ đánh dấu Kg và bật thì bán 0,3 Kg ra đúng tiền, Gam vẫn số nguyên",
+        "apps/web/test/sale-cart.test.ts::bớt được khi còn hơn 1; đổi sang ĐVT chỉ bán số nguyên thì bỏ phần lẻ, tối thiểu 1, đơn giá theo ĐVT mới",
+        "packages/retail-kernel/test/so-le.test.ts::sang ĐVT không bán số lẻ thì bỏ phần lẻ, tối thiểu 1; được bán số lẻ hoặc đang nguyên thì giữ"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-128": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::hai mã trong giỏ vừa mất thuế suất: đếm đúng hai mã, cột thuế ghi chưa khai ở đúng dòng; khai lại thì bán được; ĐVT mất giá thì ghi chưa khai giá"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-171": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::hai mã trong giỏ vừa mất thuế suất: đếm đúng hai mã, cột thuế ghi chưa khai ở đúng dòng; khai lại thì bán được; ĐVT mất giá thì ghi chưa khai giá"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-172": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::hai mã trong giỏ vừa mất thuế suất: đếm đúng hai mã, cột thuế ghi chưa khai ở đúng dòng; khai lại thì bán được; ĐVT mất giá thì ghi chưa khai giá"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-180": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::quà tay: sửa số lượng ngay ở dòng, số 0 không nhận; xoá dòng quà thì hàng bán còn nguyên; đơn lưu đúng số quà vừa sửa"
+      ],
+      "silk": [
+        "retail.line-money"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-181": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::quà tay: sửa số lượng ngay ở dòng, số 0 không nhận; xoá dòng quà thì hàng bán còn nguyên; đơn lưu đúng số quà vừa sửa"
+      ],
+      "silk": [
+        "retail.line-money"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-206": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::ô khách: Tạo khách chỉ mở khi đủ 10 số và không tìm thấy; khách đã chọn chỉ hiện SĐT; × và Khách lẻ đưa về khách lẻ; đơn đang dở thì khoá"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-207": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::ô khách: Tạo khách chỉ mở khi đủ 10 số và không tìm thấy; khách đã chọn chỉ hiện SĐT; × và Khách lẻ đưa về khách lẻ; đơn đang dở thì khoá"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-211": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::ô khách: Tạo khách chỉ mở khi đủ 10 số và không tìm thấy; khách đã chọn chỉ hiện SĐT; × và Khách lẻ đưa về khách lẻ; đơn đang dở thì khoá"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-212": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::ô khách: Tạo khách chỉ mở khi đủ 10 số và không tìm thấy; khách đã chọn chỉ hiện SĐT; × và Khách lẻ đưa về khách lẻ; đơn đang dở thì khoá"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-214": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::ô khách: Tạo khách chỉ mở khi đủ 10 số và không tìm thấy; khách đã chọn chỉ hiện SĐT; × và Khách lẻ đưa về khách lẻ; đơn đang dở thì khoá"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-215": {
+      "tests": [
+        "apps/web/e2e/dong-gio.e2e.ts::ô khách: Tạo khách chỉ mở khi đủ 10 số và không tìm thấy; khách đã chọn chỉ hiện SĐT; × và Khách lẻ đưa về khách lẻ; đơn đang dở thì khoá"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-108": {
+      "tests": [
+        "apps/web/e2e/doi-hang.e2e.ts::hàng mới chưa đủ bù thì không thanh toán được; đủ đúng giá thì xong không thu tiền; Bỏ phần hoàn thì thành đơn bán thường"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-109": {
+      "tests": [
+        "apps/web/e2e/doi-hang.e2e.ts::hàng mới chưa đủ bù thì không thanh toán được; đủ đúng giá thì xong không thu tiền; Bỏ phần hoàn thì thành đơn bán thường"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-115": {
+      "tests": [
+        "apps/web/e2e/khach-quay.e2e.ts::gõ SĐT đã có khách: hộp chuyển sang khách đó; chưa bật sửa thì chỉ xem và chọn, đổi sang số khác thì về thêm khách mới"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-126": {
+      "tests": [
+        "apps/web/e2e/voucher.e2e.ts::voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền"
+      ],
+      "silk": [
+        "retail.shop-voucher"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-118": {
+      "tests": [
+        "packages/retail-kernel/test/return-gate.test.ts",
+        "apps/api/test/duyet-tra.test.ts"
+      ],
+      "silk": [
+        "retail.return-approval"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-126": {
+      "tests": [
+        "apps/api/test/hoa-don-tra-z.test.ts"
+      ],
+      "silk": [
+        "retail.bill-z"
       ],
       "decision": "PORT"
     }
