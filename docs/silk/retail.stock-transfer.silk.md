@@ -15,6 +15,7 @@ implementation: partial
 verification: none
 acceptance: not-recorded
 sharing: repo
+extends: [hoanganh8389/open-ketoan:inventory.stock-transfer]
 related: [retail.counter-scope, retail.store-cutover]
 contributors: [gh:Thuy2k, gh:H-Joyy]
 ---
@@ -36,7 +37,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R03 | Gửi lại cùng khoá không ghi thêm; nhiều người nhận cùng lúc chỉ một lệnh được; lệnh nhận sau khi đã đủ bị chặn | `apps/api/src/chuyen-kho/nap.ts#loadPhieu` · `apps/api/src/chuyen-kho/actions.ts#chuyenKhoNhanAction` |
 | R04 | Bên gửi lập, xuất, huỷ; bên nhận nhận, bỏ nhận, từ chối; chi nhánh mỗi phía đọc từ phiếu, không từ lệnh; kho tổng không gắn quầy chỉ người không bị giới hạn chi nhánh được thao tác | `apps/api/src/chuyen-kho/nap.ts#assertSide` |
 | R05 | Lập là xuất luôn; hai kho cùng chi nhánh thì nhận luôn; khác chi nhánh cần quyền duyệt xuất; nháp chưa đụng tồn, bên nhận chưa thấy, người lập và người sửa cuối không tự duyệt | `apps/api/src/chuyen-kho/actions.ts#chuyenKhoLapAction` · `packages/retail-kernel/src/chuyen-kho.ts#shipBlockedFor` |
-| R06 | Bỏ nhận chỉ gỡ lần nhận cuối; từ chối chỉ khi chưa nhận lần nào; huỷ đảo mọi lần nhận rồi trả về kho gửi; hàng đã bán khỏi kho nhận thì không đảo được; phiếu đã đóng không mở lại | `packages/retail-kernel/src/chuyen-kho.ts#assertStep` · `apps/api/src/chuyen-kho/ghi.ts#boNhanCuoi` |
+| R06 | Bỏ nhận chỉ gỡ lần nhận cuối; từ chối chỉ khi chưa nhận lần nào; huỷ đảo mọi lần nhận rồi trả về kho gửi; hàng đã bán khỏi kho nhận thì không đảo được, trừ khi cửa hàng cho tồn âm; phiếu đã đóng không mở lại | `packages/retail-kernel/src/chuyen-kho.ts#assertStep` · `apps/api/src/chuyen-kho/ghi.ts#boNhanCuoi` |
 | R07 | Đầu nào còn để Open POS ghi thì Kiot không xuất, nhận hay huỷ; mỗi bước đổi tồn một sự kiện mang ledger post hoặc hold, không mang giá vốn hay bút toán | `apps/api/src/chuyen-kho/nap.ts#khoLedger` · `apps/api/src/chuyen-kho/actions.ts` |
 
 ## Ghi công
@@ -47,6 +48,25 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/chuyen-kho-bao-toan.test.ts` | mọi dãy bước hợp lệ dài đến 4 trên một phiếu, tại mỗi nút thử cả bước sai: tổng tồn + đang đi luôn là 1000 |
+| R01 | negative | `apps/api/test/chuyen-kho-bao-toan.test.ts` | ba phiếu xen kẽ hai chiều, tồn sát nút: 120 bước ngẫu nhiên có hạt giống khớp mô hình, không kho nào âm |
+| R02 | positive | `apps/api/test/chuyen-kho.test.ts` | nhận thiếu ⇒ phiếu còn "đang nhận", phần thiếu vẫn trên đường; nhận thừa ⇒ OVER_RECEIPT, tồn không đổi; nhận nốt ⇒ đủ |
+| R02 | negative | `packages/retail-kernel/test/chuyen-kho.test.ts` | nhận vượt số còn chờ, dòng lạ, dòng trùng, không có số nào ⇒ chặn |
+| R03 | positive | `apps/api/test/chuyen-kho.test.ts` | nhận hai lần không cộng hai: gửi lại cùng khoá trả kết quả cũ; khoá mới ⇒ 409; năm lệnh cùng lúc ⇒ đúng một lệnh được |
+| R03 | negative | `apps/api/test/chuyen-kho-bao-toan.test.ts` | nhận và huỷ (hoặc bỏ nhận và huỷ) cùng một phiếu cùng lúc: thứ tự nào cũng bảo toàn, phiếu đã huỷ không còn lần nhận hiệu lực |
+| R04 | positive | `apps/api/test/chuyen-kho.test.ts` | kho tổng (không quầy nào): người giới hạn chi nhánh không lập từ đó, chi nhánh nhận vẫn nhận được |
+| R04 | negative | `apps/api/test/chuyen-kho.test.ts` | sai chi nhánh: bên gửi không nhận thay, bên nhận không huỷ, lập từ kho chi nhánh khác ⇒ 403; cửa hàng khác không thấy phiếu |
+| R05 | positive | `apps/api/test/chuyen-kho.test.ts` | thu ngân xuất thẳng sang chi nhánh khác ⇒ 403; cùng chi nhánh (kho bán sang kho quà) ⇒ xuất và nhận luôn |
+| R05 | negative | `apps/api/test/chuyen-kho.test.ts` | nháp chưa đụng tồn, bên nhận chưa thấy và chưa nhận được; người lập hoặc sửa cuối không tự duyệt; thu ngân không duyệt được |
+| R06 | positive | `apps/api/test/chuyen-kho.test.ts` | từ chối ⇒ hàng về lại kho gửi; huỷ phiếu đã nhận ⇒ đảo cả hai đầu; phiếu đã đóng không làm gì được nữa |
+| R06 | negative | `apps/api/test/chuyen-kho-bao-toan.test.ts` | kho gửi thiếu tồn ⇒ chặn cả phiếu; đã bán hàng vừa nhận thì không bỏ nhận, không huỷ được; cửa hàng cho tồn âm ⇒ xuất được |
+| R07 | positive | `apps/api/test/chuyen-kho.test.ts` | lập ⇒ kho gửi giảm ngay, kho nhận chưa tăng; nhận đủ mới tăng; mỗi bước một sự kiện có ledger, không số tiền |
+| R07 | negative | `apps/api/test/chuyen-kho-bao-toan.test.ts` | Open POS đang ghi (ADR-0010) ⇒ lập, nhận, huỷ đều 409, tồn không đổi; nháp vẫn lưu được |
+
 ## Nguồn
 
 - `apps/api/src/chuyen-kho/ghi.ts`
@@ -54,3 +74,15 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 - `packages/retail-kernel/src/chuyen-kho.ts`
 - `apps/api/src/chuyen-kho/nap.ts`
 - `apps/api/src/chuyen-kho/actions.ts`
+- Nguồn luật: `hoanganh8389/open-ketoan@e387cf7f4:apps/api/src/phan-he/kho/phieu-chuyen-kho.ts` (nhận, bỏ nhận, từ chối, huỷ, chặn tự duyệt), `hoanganh8389/open-pos@104b3075:react/src/api/khoChuyenKetoan.ts`, `hoanganh8389/open-pos@104b3075:react/src/api/khoTransfer.ts`
+
+## Dùng lại
+
+Hai luật lấy nguyên từ sợi nguồn `hoanganh8389/open-ketoan:inventory.stock-transfer@0.2.0`, không chép vào đây: R02 (kho đi khác kho đến) và R03 (âm kho theo chính sách của đơn vị). Phần trên là phần riêng của Kiot.
+
+## Khác hệ cũ
+
+- Phiếu đọc và ghi trên tồn của Kiot (`kiot_stock_move`, `kiot_stock_balance`); Kế toán nhận sự kiện, chưa nối thật.
+- Màn OpenPOS không có chữ cho phiếu nhận một phần và hiện "Đã huỷ"; Kiot hiện "Đang nhận".
+- OpenPOS bản PHP cũ đòi mật khẩu khi huỷ và cho khôi phục phiếu đã huỷ; đường React nối Kế toán đã bỏ cả hai, Kiot theo đường React và dùng quyền.
+- Chưa có: phiếu trả phần thiếu về kho gửi, biên bản chênh lệch, lô và hạn dùng, tách Z / hoá đơn. Phần thiếu hiện chỉ đóng được bằng nhận nốt hoặc huỷ phiếu.
