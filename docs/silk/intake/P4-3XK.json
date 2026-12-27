@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-3XK",
+  "ref": "BACKLOG P4-3 xuất điều chỉnh, kiểm kê",
+  "target_branch": "main",
+  "base_sha": "04efb9f057e5e02733e730f916247911a1f462ee",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phiếu xuất điều chỉnh và kiểm kê gửi sang Kế toán",
+      "status": "OK",
+      "ids": [
+        "retail.stock-issue",
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:bec0041211ae7f55b098744355065917819f9d0f5080d7ae08cabb4818e5c23e",
+      "at": "2026-12-27T09:42:39.383Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phiếu xuất điều chỉnh và kiểm kê gửi sang Kế toán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:42:39.383Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phiếu xuất điều chỉnh và kiểm kê gửi sang Kế toán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:42:39.383Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-issue"
+    ]
+  }
+}

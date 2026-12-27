@@ -7,7 +7,7 @@ keywords: [đổi điểm, đổi quà, voucher đổi điểm, redeem, reward, 
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: a5ea45c466a9bd837907115da88db65020097ab7
+commit: 108ae6471eeb0582c03820e381a9a6cb37ef7899
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

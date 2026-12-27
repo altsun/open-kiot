@@ -236,3 +236,7 @@
 .ks .ks-pay > .ks-fold { align-self: end; margin-top: auto; }
 .ks-pay dl { margin-top: 0; }
 .ks:has(.ks-focus[aria-pressed="true"]) > .ks-top { display: none; }
+.ks-issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ks-issues li { border-left: 3px solid var(--line, currentColor); padding-left: 10px; }
+.ks-issues li[data-bad] { border-left-color: var(--danger, #b3261e); }
+.ks-issues p { margin: 2px 0 0; }

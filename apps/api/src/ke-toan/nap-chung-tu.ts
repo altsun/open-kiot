@@ -8,6 +8,7 @@ import type { Tx } from '../ban-hang/nap.js';
 import { toSaleDocument, toSaleReturnDocument, type LedgerPartner, type MappedDocument } from './chung-tu.js';
 import { loadCashTransfer, toCashTransferDocument } from './chuyen-tien.js';
 import { loadStockTransfer } from './chuyen-kho.js';
+import { loadStockAdjustment } from './dieu-chinh-kho.js';
 import type { LedgerScope } from './duoc-ghi.js';
 import { LedgerBlockedError } from './loi.js';
 import { toCustomerPaymentDocument } from './thu-tien.js';
@@ -104,6 +105,7 @@ export async function loadDocument(tx: Tx, tenantId: string, r: DocumentRequest)
   if (r.docType === 'customer_payment' && r.docRef.startsWith(RECEIPT_PREFIX)) return qrReceipt(tx, tenantId, r);
   if (r.docType === 'customer_payment' && r.docRef.startsWith(DEBT_RECEIPT_PREFIX)) return debtReceipt(tx, tenantId, r);
   if (r.docType === 'cash_transfer') { const p = await loadCashTransfer(tx, tenantId, r.docRef, r.sourceVersion); return { scope: { branch: p.from_code }, ...toCashTransferDocument(p, r.version) }; }
+  if (r.docType === 'stock_adjustment') return loadStockAdjustment(tx, tenantId, r);
   if (r.docType === 'transfer') return loadStockTransfer(tx, tenantId, r);
   throw new LedgerBlockedError('MAP_SCHEMA', `Loại chứng từ ${r.docType} chưa có nguồn`, 'docType');
 }

@@ -25,7 +25,7 @@ export const AccountingQueue = defineEntity({
   storage: { table: 'kiot_accounting_queue' }, permissions: { read: 'kiot:ke-toan-xem' }, path: '/api/v1/kiot/chung-tu-ke-toan', defaultSort: 'priority',
   fields: {
     name: field.text('Số chứng từ', { search: true }),
-    doc_type: field.enum('Loại', ['sale', 'sale_return', 'customer_payment', 'cash_transfer', 'transfer'], { valueLabels: { sale: 'Đơn bán', sale_return: 'Phiếu trả', customer_payment: 'Phiếu thu', cash_transfer: 'Chuyển tiền', transfer: 'Chuyển kho' } }),
+    doc_type: field.enum('Loại', ['sale', 'sale_return', 'customer_payment', 'cash_transfer', 'transfer', 'stock_adjustment'], { valueLabels: { sale: 'Đơn bán', sale_return: 'Phiếu trả', customer_payment: 'Phiếu thu', cash_transfer: 'Chuyển tiền', transfer: 'Chuyển kho', stock_adjustment: 'Điều chỉnh kho' } }),
     business_date: field.date('Ngày bán'),
     status: field.enum('Trạng thái', SHOWN, { valueLabels: STATUS_LABELS }),
     error_code: field.text('Mã lỗi'),

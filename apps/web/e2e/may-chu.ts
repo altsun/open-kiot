@@ -27,6 +27,7 @@ async function main() {
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNQ' WHERE tenant_id = $1 AND code IN ('QUYA', 'QUYB')`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNC' WHERE tenant_id = $1 AND code = 'CTA'`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'CKA' THEN 'CNX' ELSE 'CNY' END, kho = CASE code WHEN 'CKA' THEN 'KX' ELSE 'KY' END WHERE tenant_id = $1 AND code IN ('CKA', 'CKB')`, [TENANT]);
+  await query(`UPDATE kiot_quay SET chi_nhanh = 'CNZ', kho = 'KZ' WHERE tenant_id = $1 AND code = 'XDCA'`, [TENANT]);
   // hai quầy hai kho của một chi nhánh riêng để xem các màn Kho
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNK', kho = CASE code WHEN 'KHOA' THEN 'KKA' ELSE 'KKB' END WHERE tenant_id = $1 AND code IN ('KHOA', 'KHOB')`, [TENANT]);
   const login = await server.app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: 'quan-ly@vi-du.test', password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });

@@ -44,6 +44,15 @@ export async function findItems(tx: Tx, tenantId: string, kho: string, q: string
      ORDER BY m.exact DESC, (m.code ILIKE ${p.slice(1)}) DESC, m.name, m.id LIMIT ${limit}`.execute(tx)).rows;
 }
 
+/** Các mặt hàng đã nằm trong giỏ, đúng mã; hàng đã ngừng bán thì không trả về. */
+export async function itemsById(tx: Tx, tenantId: string, kho: string, ids: readonly string[]): Promise<ItemHit[]> {
+  return (await sql<ItemHit>`
+    SELECT i.id, true AS exact, coalesce(b.qty_base, 0)::text AS qty,
+           ARRAY(SELECT c.code FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id AND c.kind = 'barcode' AND c.valid_to IS NULL ORDER BY c.id) AS barcodes
+      FROM cc_items i LEFT JOIN kiot_stock_balance b ON b.tenant_id = i.tenant_id AND b.item_id = i.id AND b.kho = ${kho}
+     WHERE i.tenant_id = ${tenantId}::bigint AND i.status <> 'retired' AND i.id = ANY(string_to_array(${ids.join(',')}, ',')) ORDER BY i.id`.execute(tx)).rows;
+}
+
 export interface SaleListRow {
   id: string; sale_id: string; sale_no: string; business_date: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
   // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — cột của màn Đơn hàng (open-pos orders/orderRows.ts:52-76)

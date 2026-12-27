@@ -42,7 +42,7 @@ export type { MaxStatus, MaxStep } from './dinh-muc-ton.js';
 export { REQUEST_STATUS_LABEL, requestStepBlocked, requestDayBlocked, keepLines, overStock, stockFirst } from './de-nghi-chuyen.js';
 export type { RequestStatus, RequestStep, AskedLine } from './de-nghi-chuyen.js';
 // [2026-12-27 02:18 PM Johnny Chu - Chu Hoàng Anh] L4-XUAT-DC — phiếu xuất điều chỉnh
-export { EXPORT_REASONS, exportReasonLabel, reasonsMatching, toBaseQty } from './xuat-dieu-chinh.js';
+export { boDau, EXPORT_REASONS, exportReasonLabel, reasonsMatching, toBaseQty } from './xuat-dieu-chinh.js';
 export type { ExportReason, BaseQty } from './xuat-dieu-chinh.js';
 // [2026-12-27 02:31 PM Johnny Chu - Chu Hoàng Anh] L4-KE — cấu hình kệ kiểm kho
 export { cleanShelves, shelfSkuCount, MAX_SHELF_SKUS } from './ke-kiem.js';
@@ -89,3 +89,6 @@ export { assertBillZ, billZCode, giftTaxMessage, giftTaxOffenders, splitBillZ } 
 export type { BillZLine, GiftTaxItem } from './bill-z.js';
 export { autoCampaigns, keepsVoucher, planShopVouchers, qualifyingQty, shopVoucherBlock, voucherExpiry } from './shop-voucher.js';
 export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode, VoucherOrder, VoucherPlan, VoucherUse } from './shop-voucher.js';
+// [2026-12-27 05:08 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT — số khai hoá đơn, người mua, dòng gửi thuế
+export { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuyerError, isPlaceholderBuyer, reviewLine, taxDigits, validEmail } from './hoa-don.js';
+export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, LineReview, ReviewLine } from './hoa-don.js';

@@ -6,7 +6,7 @@ import type { IngestDocument } from '@bizcity/contracts';
 import type { DeliveryOutcome } from './trang-thai.js';
 
 /** Chứng từ đã ánh xạ, sẵn sàng gửi. */
-export type LedgerDocument = Extract<IngestDocument, { docType: 'sale' | 'sale_return' | 'customer_payment' | 'cash_transfer' | 'transfer' }>;
+export type LedgerDocument = Extract<IngestDocument, { docType: 'sale' | 'sale_return' | 'customer_payment' | 'cash_transfer' | 'transfer' | 'stock_adjustment' }>;
 
 /** Kết quả của một chứng từ trong lần gọi, khoá theo docKey. */
 export type SubmitResult = ReadonlyMap<string, DeliveryOutcome>;
@@ -25,7 +25,10 @@ export interface TenantInfo { code: string; name: string; serverTime?: Date }
 /** Một chứng từ của Kiot đang nằm ở Kế toán (đối soát ngày). total là số thập phân dạng chuỗi. */
 export interface LedgerDayRow { docKey: string; docNo: string; status: 'posted' | 'pending' | 'error' | 'cancelled'; total: string }
 
-export interface AccountingPort {
+/** Đọc danh sách của Kế toán (danh mục, xác nhận nhận tiền); ném KetoanApiError khi không đọc được. */
+export interface LedgerReader { list(path: string): Promise<Record<string, unknown>[]> }
+
+export interface AccountingPort extends LedgerReader {
   /** Kiểm thử một chứng từ ở Kế toán, không lưu. */
   preflight(doc: LedgerDocument): Promise<PreflightResult>;
   /** Gửi một lô; mọi docKey trong lô đều có kết quả (không ném vì lỗi mạng / HTTP). */
