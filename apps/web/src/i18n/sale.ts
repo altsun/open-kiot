@@ -34,9 +34,11 @@ import { billZVi } from './billz-vi';
 import { billZEn } from './billz-en';
 import { debtVi } from './debt-vi';
 import { debtEn } from './debt-en';
+import { settingsVi } from './settings-vi';
+import { settingsEn } from './settings-en';
 
 export const SALE_NS = 'kiot-sale';
-const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...debtVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn } } };
+const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...debtVi, ...settingsVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn, ...settingsEn } } };
 
 /** Bộ dịch vùng kiot-sale; khoá không có ⇒ trả lại chính khoá (không kèm tên vùng). */
 export function saleT(locale: ShellLocale): ShellT {
