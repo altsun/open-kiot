@@ -47,9 +47,36 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | sổ kho hôm nay: tồn đầu, từng cột, tồn cuối; phiếu huỷ trừ lại cột xuất nội bộ, không thành nhập |
+| R01 | negative | `packages/retail-kernel/test/bao-cao-ton.test.ts` | mỗi lý do vào đúng cột; huỷ đơn, hoàn chuyển trừ ngược cột đã ghi; tồn đầu + các cột = tồn cuối |
+| R02 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | thẻ kho: từng lần ghi có số phiếu, luỹ kế tới tồn cuối, tồn đầu cuối từng kho khớp sổ kho và số dư |
+| R02 | negative | `apps/api/test/ton-kho-bao-cao.test.ts` | chứng từ gốc của dòng thẻ kho: đơn bán, phiếu trả, phiếu chuyển, kiểm kê; phiếu không ghi vào kho đang xem ⇒ 404 |
+| R03 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | chuyển động 23:30 và 00:30 giờ Việt Nam thuộc hai ngày |
+| R03 | negative | `apps/api/test/ton-kho-bao-cao.test.ts` | kỳ trong quá khứ chỉ thấy tồn lúc đó; kỳ gồm ngày nhập đầu thì tồn đầu 0; ngày ngược, ngày không có ⇒ 400 |
+| R04 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | hàng đang về mà kho chưa có tồn vẫn có dòng; bán hết thì hết dòng |
+| R04 | negative | `apps/api/test/ton-kho-bao-cao.test.ts` | mặt hàng đã ngừng dùng mà còn tồn vẫn nằm trong báo cáo, sổ kho, thẻ kho |
+| R05 | positive | `packages/retail-kernel/test/bao-cao-ton.test.ts` | ĐVT đọc tồn = tỉ lệ lớn nhất; giá suy từ thùng làm tròn đồng |
+| R05 | negative | `packages/retail-kernel/test/bao-cao-ton.test.ts` | SL theo ĐVT bán: đủ thùng, lẻ, âm, chỉ ĐVT nhỏ nhất (golden open-pos) |
+| R06 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | báo cáo tồn: mỗi mã × kho một dòng, kho của quầy trước; đang về, giá theo ĐVT nhỏ nhất, quy ra thùng; không số vốn |
+| R06 | negative | `apps/api/test/ton-kho-bao-cao.test.ts` | kho tổng chỉ người không giới hạn chi nhánh; chi nhánh khác, không quyền ⇒ 403; nhiều chi nhánh phải chọn; cửa hàng khác không thấy |
+| R07 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | phát sinh: chỉ mã có ghi trong kỳ, kèm tóm tắt |
+| R07 | negative | `packages/retail-kernel/test/bao-cao-ton.test.ts` | tóm tắt phát sinh: chỉ cột khác 0; ghi rồi bù trừ hết vẫn báo đã qua tay |
+
 ## Nguồn
 
 - `packages/retail-kernel/src/bao-cao-ton.ts`
 - `apps/api/src/ton-kho/chung-tu.ts`
 - `apps/api/src/ton-kho/nap.ts`
 - `apps/api/src/ton-kho/bao-cao.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php` (ledger, moved_skus, stock_card, doc_detail), `hoanganh8389/open-pos@104b3075:react/src/api/khoKetoan.ts`, `hoanganh8389/open-pos@104b3075:react/src/api/khoTheoKho.ts`
+
+## Khác hệ cũ
+
+- OpenPOS đọc tồn từ `local_ledger` cộng chuyển kho toàn chuỗi; Kiot chỉ đọc `kiot_stock_move` và `kiot_stock_balance`, nên huỷ đơn và hoàn xuất trừ ngược cột thay vì hiện thành nhập.
+- Màn React mới của OpenPOS đã bỏ cột hàng đang đi; Kiot giữ vì tồn chuyển kho cần nó.
+- Kho dùng chung cho hai chi nhánh hiện nguyên tồn ở cả hai báo cáo; không chia theo chi nhánh.
+- Chưa có: cột tồn tối đa và cần nhập (theo lát định mức tồn), xuất Excel, lô và hạn dùng. Cột Nhập, Xuất trả, Xuất điều chỉnh luôn 0 vì Kiot chưa có chứng từ sinh ra chúng.
