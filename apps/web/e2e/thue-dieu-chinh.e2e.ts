@@ -17,7 +17,8 @@ test.beforeAll(async ({ request }) => {
 });
 test.afterAll(() => noi('none'));
 
-test('trả hàng sau khi xuất hoá đơn: xem trước số giảm rồi mới gửi, có số riêng; phiếu trả tiếp theo là một hoá đơn khác', async ({ page }) => {
+test('trả hàng sau khi xuất hoá đơn: xem trước số giảm rồi mới gửi, có số riêng; phiếu trả tiếp theo là một hoá đơn khác', async ({ page, request }) => {
+  post = await client(request); // request của beforeAll không dùng lại trong bài được
   await post(`/api/v1/kiot/hoa-don/don/${sale.sale_id}/phat-hanh`, { buyer: { tax_code: '0101243150', name: 'Công ty Mẫu', address: '1 phố Mẫu' } });
   const no = await tra('1');
   await expect.poll(async () => (await query('SELECT e.state FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id WHERE s.doc_ref = $1', [sale.sale_id]))[0]?.state, { timeout: 15_000 }).toBe('done');
