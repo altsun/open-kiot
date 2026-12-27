@@ -99,7 +99,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "cdfb2d27141075c3fd645215d6d1d3af3cd4ee06",
+      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -388,7 +388,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "cdfb2d27141075c3fd645215d6d1d3af3cd4ee06",
+      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
       "path": "docs/silk/retail.counter-item.silk.md",
       "relations": {
         "requires": [],
@@ -428,7 +428,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "cdfb2d27141075c3fd645215d6d1d3af3cd4ee06",
+      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -806,6 +806,44 @@
       "repo": "hoanganh8389/open-kiot",
       "commit": "6dc28c344d1341ca16e9ccb2ce40a3243521cdb3",
       "path": "docs/silk/retail.qr-setup.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.return-approval",
+      "title": "Duyệt trả hàng quá hạn và nơi được nhận trả",
+      "intent": "Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được khi có người thứ hai duyệt đúng món, đúng số; hàng lỗi không quay lại kệ bán; đơn đã lên hoá đơn công ty thì kế toán xử lý.",
+      "keywords": [
+        "trả quá hạn",
+        "duyệt trả hàng",
+        "trả khác cửa hàng",
+        "mã số thuế",
+        "hàng lỗi",
+        "kho hàng trả lại"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
+      "path": "docs/silk/retail.return-approval.silk.md",
       "relations": {
         "requires": [],
         "extends": [],
@@ -1434,7 +1472,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "cdfb2d27141075c3fd645215d6d1d3af3cd4ee06",
+      "commit": "e584cdf4fc3ecbad9655a2a2fb5bbe544a7beb82",
       "path": "docs/silk/retail.stock-report.silk.md",
       "relations": {
         "requires": [],
