@@ -23,9 +23,11 @@ export interface CheckOptions {
 export function assertSendable(doc: LedgerDocument, opts: CheckOptions = {}): void {
   const block = (code: BlockCode, message: string, path: string): never => { throw new LedgerBlockedError(code, message, path); };
   for (const k of ['docKey', 'docNo', 'branchCode'] as const) if (doc[k].length > LIMITS[k]) block('PV5_LENGTH', `${k} dài quá ${LIMITS[k]} ký tự`, k);
+  if (doc.docType === 'cash_transfer') return assertSameContent(doc, opts.sent); // không có dòng; tổng > 0 do khuôn kiểm
   const long = doc.lines.findIndex((l) => l.lineKey.length > LIMITS.lineKey);
   if (long >= 0) block('PV5_LENGTH', `Mã dòng dài quá ${LIMITS.lineKey} ký tự`, `lines[${long}].lineKey`);
 
+  if (doc.docType === 'transfer') return assertSameContent(doc, opts.sent); // chỉ có số lượng, không có tiền để cộng
   if (doc.docType === 'customer_payment') {
     if (sum(doc.lines.map((l) => l.amount)) !== cents(doc.totals.total)) block('PV1_LINE_SUM', 'Tổng phân bổ khác số tiền thu', 'lines');
     return assertSameContent(doc, opts.sent);

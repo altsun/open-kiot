@@ -6,7 +6,8 @@ import { defineSubscriber, registerSubscribers, type EventEnvelope, type Subscri
 import type { Tx } from '../ban-hang/nap.js';
 import { enqueue } from './hang-doi.js';
 import { withdraw } from './huy.js';
-import { saleChanged } from './ban-ke-tiep.js';
+import { onStockTransfer } from './chuyen-kho.js';
+import { enqueueVersion, saleChanged } from './ban-ke-tiep.js';
 import { shopConnection } from './ket-noi.js';
 import { RECEIPT_PREFIX } from './nap-chung-tu.js';
 
@@ -47,9 +48,17 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
   }
   // [2026-12-27 02:58 PM Johnny Chu - Chu Hoàng Anh] P4-3Z — dòng chuyển sang bill Z sau khi bán: Kế toán phải nhận bản kế tiếp có mã dòng đó
   if (e.type === 'kiot.sale.line-moved-to-z') { await saleChanged(tx, ctx.tenantId, (e.data as { doc_ref: string }).doc_ref); return; }
-  if (!(await shopConnection(tx, ctx.tenantId))?.enabled) return; // cửa hàng chạy một mình: đơn giữ not_configured
+  const connected = Boolean((await shopConnection(tx, ctx.tenantId))?.enabled);
+  if (e.type.startsWith('kiot.transfer.')) return onStockTransfer(tx, ctx.tenantId, e as never, connected);
+  if (!connected) return; // cửa hàng chạy một mình: đơn giữ not_configured
   const d = e.data as { doc_ref: string; version: number; business_date: string; ledger?: string; sale_doc_ref?: string };
   if (e.type === 'kiot.sale.transfer-received') return onTransfer(tx, ctx.tenantId, e.data as never);
+  if (e.type === 'kiot.cash-transfer.sent') { // [2026-12-27 03:10 PM Johnny Chu - Chu Hoàng Anh] P4-3CT — phiếu chuyển tiền: mỗi lần sửa là một phiên bản
+    const p = e.data as { transfer_ref: string; transfer_no: string; version: number; transfer_date: string; ledger?: string };
+    await enqueueVersion(tx, ctx.tenantId, { docRef: p.transfer_ref, docNo: p.transfer_no, docType: 'cash_transfer', sourceVersion: p.version, businessDate: p.transfer_date,
+      ...(p.ledger === 'post' ? { ledger: 'post' } : { ledger: 'hold', code: 'CUTOVER_NO_POST' }) });
+    return;
+  }
   const base = { docRef: d.doc_ref, version: d.version, businessDate: d.business_date };
   if (e.type === 'kiot.return.created') {
     const saleRef = String(d.sale_doc_ref);
@@ -67,5 +76,6 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
   await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale', ledger: 'post', dependsOn: ret ? [ret] : [], ...(orphan ? { blocked: true, code: 'OFFSET_NOT_IN_LEDGER' } : {}) });
 }
 
-const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created'], handle: onDocument });
+const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created', 'kiot.cash-transfer.sent',
+  'kiot.transfer.shipped', 'kiot.transfer.received', 'kiot.transfer.unreceived', 'kiot.transfer.settled', 'kiot.transfer.rejected', 'kiot.transfer.cancelled'], handle: onDocument });
 export const registerAccountingEvents = (): void => registerSubscribers([accountingQueue]);

@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-3CT",
+  "ref": "BACKLOG P4-3 phiếu chuyển tiền",
+  "target_branch": "main",
+  "base_sha": "0aa7c843fa4a561aa6fc154894d4bf6edaa93a4d",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Phiếu chuyển tiền, nộp ngân hàng của cửa hàng gửi sang Kế toán",
+      "status": "OK",
+      "ids": [
+        "retail.cash-book",
+        "retail.stock-transfer",
+        "retail.store-cutover",
+        "retail.sale-receipt"
+      ],
+      "result_digest": "sha256:74aba0ceb39298a443f3f3df4ace3167ba23eff28cd0e34dc24a77ce7dce3772",
+      "at": "2026-12-27T08:10:08.667Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Phiếu chuyển tiền, nộp ngân hàng của cửa hàng gửi sang Kế toán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:10:08.667Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Phiếu chuyển tiền, nộp ngân hàng của cửa hàng gửi sang Kế toán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:10:08.667Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.cash-book"
+    ]
+  }
+}

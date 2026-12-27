@@ -123,6 +123,7 @@
     "kiot.shelf-layout.save",
     "kiot.shelf-layout.sources",
     "kiot.shelf-layout.from",
-    "kiot.stock-lot.list"
+    "kiot.stock-lot.list",
+    "kiot.expiring-goods.list"
   ]
 }

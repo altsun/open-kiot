@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-DEM",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "dbe606ad51f1aeac51478631d11a15472ab18aad",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phạm vi chi nhánh khi đếm kho",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer",
+        "retail.counter-scope",
+        "retail.stock-report"
+      ],
+      "result_digest": "sha256:df7ee70dfd8816aa38be20494d0d53d153172bb6848aabd7815dc8ab5d2377f9",
+      "at": "2026-12-27T08:43:02.646Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phạm vi chi nhánh khi đếm kho",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:43:02.646Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phạm vi chi nhánh khi đếm kho",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:43:02.646Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.counter-scope"
+    ]
+  }
+}

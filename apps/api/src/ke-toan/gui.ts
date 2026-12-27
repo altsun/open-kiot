@@ -5,11 +5,10 @@
 import { db } from '@bizcity/platform/db/client';
 import { eachSite } from '@bizcity/platform/core/events';
 import { currentRequest, withRequestContext } from '@bizcity/platform/core/request-context';
-import { capabilitiesOf } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
-import { cutoverAt } from '../ban-hang/cai-dat.js';
 import type { AccountingPort, LedgerDocument } from './port.js';
 import { KetoanApiAdapter } from './http.js';
+import { mayPost } from './duoc-ghi.js';
 import { LedgerBlockedError } from './loi.js';
 import { assertSendable } from './kiem-truoc.js';
 import { documentHash } from './so.js';
@@ -37,8 +36,7 @@ function prepare(tenantId: string, c: ClaimedDelivery, out: RunResult): Promise<
     try {
       if (await withdrawIfVoided(tx, tenantId, c)) return null;
       const m = await loadDocument(tx, tenantId, { docRef: c.doc_ref, docType: c.doc_type, version: c.version, sourceVersion: c.source_version });
-      const { state } = await cutoverAt(tx as never, tenantId, m.quayId);
-      if (!capabilitiesOf(state).post) { await holdBack(tx, tenantId, c, 'CUTOVER_NO_POST'); out.held++; return null; }
+      if (!(await mayPost(tx, tenantId, m.scope))) { await holdBack(tx, tenantId, c, 'CUTOVER_NO_POST'); out.held++; return null; }
       // đã gửi rồi thì gửi lại đúng bản đã đóng băng, dù danh mục / chi nhánh đã đổi
       const doc = c.sent_count > 0 && c.payload ? c.payload : m.doc;
       const hash = documentHash(doc);

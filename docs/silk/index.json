@@ -60,7 +60,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -135,14 +135,14 @@
         "ngay-mo-so",
         "phieu-chuyen-tien"
       ],
-      "version": "0.3.0",
+      "version": "0.4.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
       "path": "docs/silk/retail.cash-book.silk.md",
       "relations": {
         "requires": [],
@@ -216,14 +216,14 @@
         "chi-nhanh",
         "scope"
       ],
-      "version": "0.3.1",
+      "version": "0.4.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -351,7 +351,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "d8b6d68072599ec172db5ec2f06289a577eaa252",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
       "path": "docs/silk/retail.promotion.silk.md",
       "relations": {
         "requires": [],
@@ -427,14 +427,14 @@
         "return",
         "refund"
       ],
-      "version": "0.3.0",
+      "version": "0.4.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
       "path": "docs/silk/retail.sale-return.silk.md",
       "relations": {
         "requires": [],
@@ -475,7 +475,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
       "path": "docs/silk/retail.sale-source.silk.md",
       "relations": {
         "requires": [],
@@ -516,7 +516,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
       "path": "docs/silk/retail.sell-on-credit.silk.md",
       "relations": {
         "requires": [],
@@ -600,7 +600,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -660,6 +660,52 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.stock-lot",
+      "title": "Lô và hạn dùng của hàng tồn trong Kiot",
+      "intent": "Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn ra trước, hàng quay lại về đúng lô đã đi, và cửa hàng không quản lô thì không thấy gì khác.",
+      "keywords": [
+        "lo-hang",
+        "han-dung",
+        "fefo",
+        "ton-theo-lo",
+        "dem-theo-lo",
+        "sap-het-han",
+        "stock-lot"
+      ],
+      "version": "0.2.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
+      "path": "docs/silk/retail.stock-lot.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [
+          "hoanganh8389/open-ketoan:inventory.fefo-picking"
+        ],
+        "related": [
+          "retail.stock-transfer",
+          "retail.store-cutover"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [
+          "retail.stock-transfer"
+        ],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -770,14 +816,14 @@
         "nhat-ky-chuyen-kho",
         "stock-transfer"
       ],
-      "version": "0.4.0",
+      "version": "0.6.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "072be2617e3c348d0f1c7947fce5a53f9ef79ac8",
       "path": "docs/silk/retail.stock-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -786,7 +832,8 @@
         ],
         "related": [
           "retail.counter-scope",
-          "retail.store-cutover"
+          "retail.store-cutover",
+          "retail.stock-lot"
         ],
         "supersedes": [],
         "derived_from": [],
@@ -796,6 +843,7 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
+          "retail.stock-lot",
           "retail.stock-report"
         ],
         "superseded_by": [],
@@ -837,6 +885,7 @@
         "related_by": [
           "retail.checkout-attempt",
           "retail.stock-issue",
+          "retail.stock-lot",
           "retail.stock-transfer"
         ],
         "superseded_by": [],
