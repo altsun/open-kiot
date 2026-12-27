@@ -38,6 +38,8 @@ import { exchangeCreateAction } from './actions/doi-hang.js';
 import { customerCheckAction, customerOrdersAction, customerSearchAction } from './actions/khach.js';
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — chương trình khuyến mại
 import { promoArchiveAction, promoListAction, promoSaveAction } from './actions/khuyen-mai.js';
+// [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán, ghi chú đơn
+import { saleNoteSetAction, saleSourceCreateAction, saleSourceListAction, saleSourceUpdateAction } from './actions/nguon-ban.js';
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
 import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
@@ -72,6 +74,7 @@ export const KiotModule = {
       stockCountAction, stockPolicyGetAction, stockPolicySetAction, // tồn kho
       cutoverGetAction, cutoverSetAction, lienThongGetAction, lienThongSetAction, lienThongCapQuyenAction, lienThongQuyenCuaAction, // chuyển đổi, liên thông
       promoListAction, promoSaveAction, promoArchiveAction, // khuyến mại
+      saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, // nguồn bán, ghi chú
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, // ca
       returnPrepareAction, returnCreateAction, returnListAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, // khách tại quầy

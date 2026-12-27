@@ -45,3 +45,6 @@ export { computePromotions } from './promo/compute.js';
 export { promoOrderLines } from './promo/lines.js';
 export type { PromoUse, PromoLineBase } from './promo/lines.js';
 export type { PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
+// [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn
+export { DEFAULT_SALE_SOURCE, SEED_SALE_SOURCES, matchSaleSource } from './sale-source.js';
+export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.js';
