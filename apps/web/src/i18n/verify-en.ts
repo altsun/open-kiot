@@ -10,6 +10,7 @@ export const verifyEn: Record<keyof typeof verifyVi, string> = {
   blocked_verifying: 'Checking stock and prices…', kt_unchecked: 'Could not check the latest stock and prices (offline). You can still take payment; the server checks again.',
   kt_unit_gone: 'Unit "{from}" is no longer in the price list → changed to {qty} "{to}"',
   kt_unit_down: '{stock} left → not enough for 1 "{from}", changed to "{to}"',
+  kt_whole: 'Quantity {from} → {to} {unit} (this unit is sold in whole numbers only)',
   kt_qty_down: 'Quantity {from} → {to} {unit} (only {stock} left)',
   kt_price: 'Price {from} → {to} / {unit}', kt_tax: 'Tax {from} → {to}',
   kt_gone: 'This item is no longer sold', kt_no_tax: 'This item has NO tax rate, it cannot be sold', kt_no_price: 'Unit "{unit}" has no price in this shop, ask accounting to set it',

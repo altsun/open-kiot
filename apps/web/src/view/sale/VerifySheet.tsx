@@ -13,7 +13,7 @@ const QTY = ['stock', 'held', 'need', 'qty'];
 export function VerifySheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const { report: r } = s;
   if (!r) return null;
-  const text = (x: Issue) => t(`kt_${x.code}`, Object.fromEntries(Object.entries(x.params).map(([k, v]) => [k, x.code === 'price' && k !== 'unit' ? showMoney(v, f) : QTY.includes(k) || (x.code === 'qty_down' && k !== 'unit') ? showQty(v, f) : x.code === 'tax' ? taxLabel(v) : v])));
+  const text = (x: Issue) => t(`kt_${x.code}`, Object.fromEntries(Object.entries(x.params).map(([k, v]) => [k, x.code === 'price' && k !== 'unit' ? showMoney(v, f) : QTY.includes(k) || ((x.code === 'qty_down' || x.code === 'whole') && k !== 'unit') ? showQty(v, f) : x.code === 'tax' ? taxLabel(v) : v])));
   const row = (x: Issue, i: number, bad: boolean) => <li key={`${x.key}${x.code}${i}`} data-bad={bad || undefined}><b>{x.name}</b> <code>{x.sku}</code><p>{text(x)}</p></li>;
   const stop = r.blockers.length > 0;
   return (

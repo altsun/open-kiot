@@ -99,6 +99,7 @@ import { einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceR
 import { einvoiceEmailAction, einvoicePdfAction } from './hoa-don/giay.js'; // P5-HDDT-GK
 import { taxpayerLookupAction } from './hoa-don/tra-mst.js';
 import { bookCloseListAction, bookCloseSetAction } from './khoa-so/actions.js'; // P5-KSO
+import { decimalQtyGetAction, decimalQtySetAction } from './ban-hang/so-le.js'; // L1-SO-LE
 import { under24ListAction, under24SetAction } from './hoa-don/duoi-24.js'; // P5-HDDT-24
 import { einvoiceAmendAction, einvoiceAttachAction, einvoiceLookupAction } from './hoa-don/sua-so.js';
 
@@ -149,6 +150,7 @@ export const KiotModule = {
       tonLoAction, sapHetHanAction, // lô và hạn dùng
       einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, under24ListAction, under24SetAction, bookCloseListAction, bookCloseSetAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
+      decimalQtyGetAction, decimalQtySetAction, // bán số lượng lẻ
       stockDiffStateAction, stockDiffNoteAction, stockDiffSettleAction, stockDiffUploadAction, stockDiffRuleGetAction, stockDiffRuleSetAction, // lệch tồn
       giftStockAction, giftTransferAction, // kho quà
       tonCungVungAction, // tồn chi nhánh cùng vùng

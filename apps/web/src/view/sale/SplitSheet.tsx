@@ -6,19 +6,20 @@ import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { abs, minus, readMoney, showMoney, sign, type Fmt } from '../../model/sale/money';
-import { initialSplit, remaining, setAmount, splitIssue, splitParts, toggleRow, type PayMethod, type SplitRow } from '../../model/sale/split';
+import { balanceOf, initialSplit, remaining, setAmount, splitIssue, splitMethods, splitParts, toggleRow, type PayChoice, type PayMethod, type SplitRow } from '../../model/sale/split';
 
-export function SplitSheet({ s, balance, t, f }: { s: Sale; balance: PayMethod; t: ShellT; f: Fmt }) {
+export function SplitSheet({ s, choice, t, f }: { s: Sale; choice: PayChoice; t: ShellT; f: Fmt }) {
   const total = s.due;
   return (
     total === null
       ? <Sheet open title={t('split_title')} onClose={s.closePay}><p role="status">{t('quoting')}</p></Sheet>
-      : <SplitForm key={total} total={total} s={s} balance={balance} t={t} f={f} />
+      : <SplitForm key={total} total={total} s={s} choice={choice} t={t} f={f} />
   );
 }
 
-function SplitForm({ total, s, balance, t, f }: { total: string; s: Sale; balance: PayMethod; t: ShellT; f: Fmt }) {
-  const [rows, setRows] = useState<SplitRow[]>(() => initialSplit(total, balance).filter((r) => r.method !== 'QR' || !s.exchange)); // đổi hàng: phần QR phải thu xong mới lập đơn
+function SplitForm({ total, s, choice, t, f }: { total: string; s: Sale; choice: PayChoice; t: ShellT; f: Fmt }) {
+  const [{ methods, balance }] = useState(() => { const list = splitMethods(s.qrReady, Boolean(s.exchange)); return { methods: list, balance: balanceOf(choice, list, s.qrReady) }; }); // hộp đang mở không đổi dòng giữa chừng
+  const [rows, setRows] = useState<SplitRow[]>(() => initialSplit(total, balance, methods));
   const [cashText, setCashText] = useState('');
   const cash = rows.find((r) => r.method === 'TM' && r.active);
   const given = cash && cashText.trim() ? readMoney(cashText, f) : null;
