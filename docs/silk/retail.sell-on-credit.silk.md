@@ -80,6 +80,9 @@ Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliatio
 | R03 | negative | `apps/api/test/ban-no.test.ts` | không biết ai nợ ⇒ từ chối: khách lẻ, thiếu tên, mã lạ, mã nhà cung cấp |
 | R04 | positive | `apps/api/test/ma-khoan-thu.test.ts` | 0209 trên dữ liệu cũ: điền cùng công thức, không đổi cột khác, trigger chỉ thêm còn hiệu lực |
 | R04 | negative | `apps/api/test/luoc-do-ban.test.ts` | mã khoản thu: thiếu ⇒ từ chối; trùng trong cùng cửa hàng ⇒ từ chối |
+| R01 | positive | `apps/web/e2e/khach-no.e2e.ts` | ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ |
+| R02 | limit | `apps/web/e2e/khach-no.e2e.ts` | ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ |
+| R03 | positive | `apps/web/e2e/khach-no.e2e.ts` | khách mới: gõ SĐT chưa có, tạo ngay tại quầy, đơn lưu SĐT làm mã |
 
 ## Nguồn
 
