@@ -1,0 +1,72 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 01:59 PM Johnny Chu - Chu Hoàng Anh] L1-KM — MODEL thuần: lựa chọn khuyến mại của một hoá đơn. Máy bán chỉ giữ dòng chọn, mã nhập, số quà hạ tay; tiền giảm và số quà do kiot.sale.quote tính (retail.promotion).
+//   Theo open-pos@104b3075:react/src/features/promotions/{promoTable,usePromotions,coupons}.ts: giỏ đổi thì máy tự chọn lại, thu ngân vừa bỏ chọn thì không.
+import { isLocked, tabById, type CartState, type CartTab } from './cart';
+
+export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict' }
+export interface PromoGift { key: string; line_key: string | null; program_id: string; sku: string; item_name: string; unit: string; qty: string; entitled: string; cut: '' | 'stock' | 'pool' }
+/** Phần khuyến mại của một lần báo giá. */
+export interface PromoQuote {
+  rows: PromoRow[]; selected: string[]; gifts: PromoGift[]; fingerprint: string;
+  applied: { program_id: string; code: string; name: string; via_coupon: boolean; discount: string }[];
+  coupon_errors: { coupon: string; code: string; message: string }[];
+}
+/** `cart` = giỏ lúc thu ngân tự chọn; giỏ còn y vậy thì máy không tự chọn thêm. */
+export interface PromoPick { selected: string[]; cart?: string; coupons: string[]; giftQty: Record<string, number> }
+export interface PromoAsk { selected: string[]; auto_select?: boolean; coupons: string[]; gift_qty: Record<string, number>; fingerprint?: string }
+
+const NONE: PromoPick = { selected: [], coupons: [], giftQty: {} };
+export const pickOf = (t: Pick<CartTab, 'promo'>): PromoPick => t.promo ?? NONE;
+const cartSig = (t: CartTab): string => JSON.stringify([t.lines.map((l) => [l.itemId, l.unit, l.qty, l.discount ?? 0, l.gift ?? false]), t.customer?.code ?? t.customer?.phone ?? '']);
+
+export function quoteAsk(t: CartTab): PromoAsk {
+  const p = pickOf(t);
+  return { selected: p.selected, auto_select: p.cart !== cartSig(t), coupons: p.coupons, gift_qty: p.giftQty };
+}
+/** Lúc chốt gửi đúng những gì đang hiện; mã hỏng không gửi, dấu báo giá để máy chủ từ chối khi kết quả khác. */
+export function confirmAsk(t: CartTab, q: PromoQuote): PromoAsk {
+  const p = pickOf(t), bad = new Set(q.coupon_errors.map((e) => e.coupon));
+  return { selected: q.selected, coupons: p.coupons.filter((c) => !bad.has(c)), gift_qty: p.giftQty, fingerprint: q.fingerprint };
+}
+
+function change(s: CartState, tabId: string, f: (p: PromoPick, t: CartTab) => PromoPick): CartState {
+  const t = tabById(s, tabId);
+  return !t || isLocked(t) ? s : { ...s, tabs: s.tabs.map((x) => (x.id === tabId ? { ...x, promo: f(pickOf(x), x) } : x)) };
+}
+
+/** Chọn / bỏ một dòng. Nhóm "chọn 1 trong" thì dòng mới thay dòng cũ. */
+export function toggled(rows: readonly PromoRow[], key: string): string[] {
+  const row = rows.find((r) => r.key === key), on = rows.filter((r) => r.selected);
+  if (!row) return on.map((r) => r.key);
+  if (row.selected) return on.filter((r) => r.key !== key).map((r) => r.key);
+  return [...on.filter((r) => row.choice_group === null || r.choice_group !== row.choice_group || r.program_id !== row.program_id).map((r) => r.key), key];
+}
+export const pickRows = (s: CartState, tabId: string, selected: string[]): CartState => change(s, tabId, (p, t) => ({ ...p, selected, cart: cartSig(t) }));
+
+export const couponOf = (text: string): string => text.trim().toUpperCase();
+export const addCoupon = (s: CartState, tabId: string, text: string): CartState => change(s, tabId, (p) => { const c = couponOf(text); return !c || p.coupons.includes(c) ? p : { ...p, coupons: [...p.coupons, c] }; });
+export const dropCoupon = (s: CartState, tabId: string, code: string): CartState => change(s, tabId, (p) => ({ ...p, coupons: p.coupons.filter((c) => c !== code) }));
+/** Hạ số quà; đủ mức chương trình cho thì thôi giữ số sửa tay. */
+export const lowerGift = (s: CartState, tabId: string, key: string, qty: number, entitled: number): CartState => change(s, tabId, (p) => {
+  const { [key]: _old, ...rest } = p.giftQty;
+  return { ...p, giftQty: qty >= entitled ? rest : { ...rest, [key]: Math.max(0, Math.trunc(qty)) } };
+});
+
+/** Nhóm "chọn 1 trong" của chương trình đang áp mà chưa chọn quà nào (nhóm còn quà có tồn). */
+export function pendingCount(rows: readonly PromoRow[]): number {
+  const groups = new Map<string, PromoRow[]>();
+  for (const r of rows) if (r.choice_group) { const k = `${r.program_id}|${r.choice_group}`; groups.set(k, [...(groups.get(k) ?? []), r]); }
+  return [...groups.values()].filter((g) => !g.some((r) => r.selected) && g.some((r) => r.blocked !== 'out_of_stock')
+    && rows.some((r) => r.program_id === g[0]!.program_id && r.selected)).length;
+}
+export const rowsSig = (rows: readonly PromoRow[]): string => rows.map((r) => r.key).sort().join('|');
+/** Bấm Thanh toán có phải xem bảng khuyến mại trước không: còn nhóm chưa chọn, hoặc có dòng thu ngân chưa mở xem. */
+export const needsReview = (rows: readonly PromoRow[], seen: string | undefined): boolean => pendingCount(rows) > 0 || (rows.length > 0 && rowsSig(rows) !== seen);
+
+/** Bỏ dấu, chữ thường: gõ "sua" vẫn khớp "Sữa". */
+const fold = (x: string): string => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+export const filterRows = (rows: readonly PromoRow[], text: string): PromoRow[] => {
+  const k = fold(text.trim());
+  return rows.filter((r) => [r.sku, r.item_name, r.name, r.code].some((x) => fold(x).includes(k)));
+};

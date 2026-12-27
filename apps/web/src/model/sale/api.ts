@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:08 AM Johnny Chu - Chu Hoàng Anh] P3-2 — hợp đồng máy chủ màn bán dùng (mã action + hình trả về). Tiền, số lượng là chuỗi thập phân.
+import type { PromoAsk, PromoQuote } from './promo';
 import type { KeyedCall } from '../http';
 import type { ConfirmBody } from './attempt';
 import type { FoundItem } from './cart';
@@ -11,7 +12,9 @@ export interface QuotedLine {
   line_key: string; item_id: string; sku: string; name: string; unit: string; qty: string; unit_price_gross: string; discount_gross: string;
   tax_code: string; gross: string; net: string; tax: string; is_gift: boolean;
 }
-export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string } }
+/** Khách chỉ gửi khi có mã giảm giá (đếm lượt theo khách). */
+export interface QuoteAsk { quay: string; lines: ConfirmBody['lines']; promo: PromoAsk; partner_code?: string; partner_phone?: string }
+export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string }; promo?: PromoQuote | null }
 /** Phần chuyển khoản QR của đơn: waiting | paid | cancelled. */
 export interface QrPart { amount: string; status: string; expires_at: string; paid_at: string | null; source: string; payment_ref: string }
 export interface Receipt extends Quote {
@@ -42,7 +45,7 @@ export const saleApi = (call: KeyedCall) => ({
   },
   saleRule: async (): Promise<SaleRule> => (await call('kiot.sale-rule.get', {}, READ)) as SaleRule,
   blocksStock: async (): Promise<boolean> => ((await call('kiot.stock-policy.get', {}, READ)) as { value: string }).value === 'block',
-  quote: (quay: string, lines: ConfirmBody['lines']): Promise<Quote> => call('kiot.sale.quote', { quay, lines }, READ),
+  quote: (ask: QuoteAsk): Promise<Quote> => call('kiot.sale.quote', { ...ask }, READ),
   confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),
 });
 export type SaleApi = ReturnType<typeof saleApi>;

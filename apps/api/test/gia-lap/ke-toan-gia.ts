@@ -27,12 +27,13 @@ export class FakeKetoan {
   approval = false;
   posts = 0;
   slowMs = 400;
-  /** Giữ trả lời của lần nhận kế tiếp tới khi test cho đi: không dựa vào đồng hồ. */
-  private gate?: { arrived: () => void; released: Promise<void> };
-  holdNext(): { arrived: Promise<void>; release: () => void } {
+  /** Giữ trả lời của lần nhận (hoặc lời báo huỷ) kế tiếp tới khi test cho đi: không dựa vào đồng hồ. Lúc bị giữ thì đầu này đã ghi xong. */
+  private gate?: { on: 'submit' | 'cancel'; arrived: () => void; released: Promise<void> };
+  private async held(on: 'submit' | 'cancel'): Promise<void> { const g = this.gate; if (g?.on !== on) return; this.gate = undefined; g.arrived(); await g.released; }
+  holdNext(on: 'submit' | 'cancel' = 'submit'): { arrived: Promise<void>; release: () => void } {
     let arrived!: () => void, release!: () => void;
     const seen = new Promise<void>((r) => { arrived = r; });
-    this.gate = { arrived, released: new Promise<void>((r) => { release = r; }) };
+    this.gate = { on, arrived, released: new Promise<void>((r) => { release = r; }) };
     return { arrived: seen, release };
   }
   batchSizes: number[] = [];
@@ -91,6 +92,7 @@ export class FakeKetoan {
       if (f === '409') return send(409, { error: { code: 'PERIOD_LOCKED', message: 'kỳ đã khoá' } });
       if (f === '401') return send(401, { error: { code: 'UNAUTHORIZED', message: 'khoá sai' } });
       const r = this.cancel(docKey);
+      await this.held('cancel');
       if (f === 'chet-sau') { s.destroy(); return; }
       return r ? send(200, { data: r }) : send(404, { error: { code: 'NOT_FOUND', message: `Không tìm thấy chứng từ ${docKey}` } });
     }
@@ -106,8 +108,7 @@ export class FakeKetoan {
     if (f === '401') return send(401, { error: { code: 'UNAUTHORIZED', message: `khoá ${String(q.headers['x-api-key'])} sai` } });
     if (documents.some((d) => this.poison.has(d.docKey))) return send(400, { error: { code: 'VALIDATION_ERROR', message: 'khuôn sai' } });
     const rows = documents.map((d) => this.store(d, f === 'cho-duyet'));
-    const g = this.gate; this.gate = undefined;
-    if (g) { g.arrived(); await g.released; }
+    await this.held('submit');
     if (f === 'chet-sau') { s.destroy(); return; }
     if (f === '500-sau') return send(500, { error: { code: 'INTERNAL', message: 'hỏng sau khi ghi' } });
     if (f === 'cut') { s.writeHead(200, { 'content-type': 'application/json' }); s.end('{"data":[{"docKey":'); return; }
