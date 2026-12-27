@@ -67,8 +67,19 @@ describe('P2-5 lược đồ bán — ràng buộc ở CSDL', () => {
     expectSqlError(LINE, [A, sale, '4', ITEM, '1', '1', '1', 1000, 926, 74, true], /kiot_sale_line_gift/));
 
   it('đầu đơn: trước thuế + thuế phải = tổng', () =>
-    expectSqlError(`INSERT INTO kiot_sale (tenant_id, doc_ref, sale_no, quay_id, business_date, payment_status, before_tax, tax, total, created_by)
-      VALUES ($1, $2, 'HD-SAI', $3, '2026-12-02', 'paid', 100, 8, 109, 'test')`, [A, `kiot.sale:${ulid(9)}`, quay], /kiot_sale_totals/));
+    expectSqlError(`INSERT INTO kiot_sale (tenant_id, doc_ref, sale_no, quay_id, business_date, payment_status, before_tax, tax, total, paid_total, created_by)
+      VALUES ($1, $2, 'HD-SAI', $3, '2026-12-02', 'paid', 100, 8, 109, 109, 'test')`, [A, `kiot.sale:${ulid(9)}`, quay], /kiot_sale_totals/));
+
+  // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — đã thu + còn nợ = tổng; có nợ phải biết người nợ
+  it('đã thu + còn nợ phải = tổng; nợ phải có khách đủ tên + SĐT', async () => {
+    const debt = (paid: number, owe: number, code: string, name: string, phone: string) => expectSqlError(`INSERT INTO kiot_sale (tenant_id, doc_ref, sale_no, quay_id, business_date, payment_status,
+      before_tax, tax, total, paid_total, debt_total, partner_code, partner_name, partner_phone, created_by) VALUES ($1, $2, 'HD-NO', $3, '2026-12-02', 'partially_paid', 100, 8, 108, $4, $5, $6, $7, $8, 'test')`,
+      [A, `kiot.sale:${ulid(9)}`, quay, paid, owe, code, name, phone], paid + owe === 108 ? /kiot_sale_nguoi_no/ : /kiot_sale_thu_no/);
+    await debt(8, 99, '0909000001', 'Chị Lan', '0909000001');
+    await debt(8, 100, 'KHACH-LE', 'Chị Lan', '0909000001');
+    await debt(8, 100, '0909000001', '', '0909000001');
+    await debt(8, 100, '0909000001', 'Chị Lan', '');
+  });
 
   it('thanh toán phải > 0; mã phương thức theo danh mục', async () => {
     await expectSqlError(`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, collection_id) VALUES ($1, $2, 'TM', 0, 'x1')`, [A, sale], /check/i);

@@ -18,6 +18,9 @@ export const QUAY_SCOPE = 'kiot_quay';
 export const REQUIRE_SHIFT_KEY = 'bizcity.kiot.require_shift';
 // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — hạn trả hàng theo ngày lịch kể từ ngày bán (OpenPOS mặc định 3, POS-RULE-116)
 export const RETURN_DAYS_KEY = 'bizcity.kiot.return_days';
+// [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — hai công tắc của máy bán, mặc định tắt như open-ketoan modules/pos (settings.registry.json:295, settings.ts:85)
+export const SELL_ON_CREDIT_KEY = 'bizcity.kiot.sell_on_credit';
+export const MANUAL_PROMO_ALL_KEY = 'bizcity.kiot.manual_promo_all';
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -39,6 +42,14 @@ const ENTRIES: SettingEntry[] = [{
   key: RETURN_DAYS_KEY, label: 'Hạn trả hàng (ngày lịch kể từ ngày bán)', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.return_days', default: '3', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'integer[0..365]', usedBy: [{ kind: 'action', ref: 'kiot.return.create' }, { kind: 'action', ref: 'kiot.return.prepare' }],
+}, {
+  key: SELL_ON_CREDIT_KEY, label: 'Bán ghi nợ tại máy bán', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.sell_on_credit', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
+}, {
+  key: MANUAL_PROMO_ALL_KEY, label: 'Mọi nhân viên máy bán được tặng quà / giảm ngoài chương trình', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.manual_promo_all', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.quote' }, { kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
 },
 ...AXES.map((axis): SettingEntry => ({
   key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],
@@ -79,3 +90,6 @@ export async function cutoverAt(db: Db, tenantId: string, quayId: string | null)
   const scope = r.source === 'default' ? 'default' : typeof r.source === 'object' && r.source.scope === QUAY_SCOPE ? 'kiot_quay' : 'tenant';
   return { state: asCutoverState(r.value), scope, configVersion: r.configVersion };
 }
+
+// [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — công tắc bật / tắt của cửa hàng; giá trị lạ ⇒ tắt
+export const switchOn = async (db: Db, tenantId: string, key: string): Promise<boolean> => (await getSetting(db, tenantId, key)).value === 'on';

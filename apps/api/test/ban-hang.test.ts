@@ -104,7 +104,7 @@ describe('P3-1 xác nhận đơn (một giao dịch)', () => {
 
   it('G06 TM 230.000 (đưa 250.000) + QR 200.000 + một dòng quà: thối 20.000, quà 0 đồng vẫn xuất kho', async () => {
     const r = await post('/api/v1/kiot/ban-hang', K.qlA, {
-      quay: QUAY, lines: [{ line_key: '1', item_id: SUA, qty: '1' }, { line_key: 'qua', item_id: QUA, qty: '1', is_gift: true }],
+      quay: QUAY, lines: [{ line_key: '1', item_id: SUA, qty: '1' }, { line_key: 'qua', item_id: QUA, qty: '1', is_gift: true, manual_reason: 'Khách quen' }],
       payments: [{ method: 'TM', amount: '230000', tendered: '250000' }, { method: 'QR', amount: '200000', reference: 'FT26282123456' }],
     });
     expect(r.statusCode, r.body).toBe(201);

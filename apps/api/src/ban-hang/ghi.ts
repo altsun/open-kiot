@@ -4,7 +4,7 @@
 //   → chuyển động kho. Số dư khoá bằng SELECT … FOR UPDATE theo thứ tự item_id (ADR-0009 §2, G09: hai thu ngân bán món cuối ⇒ một người được).
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import type { PaymentInput, Quote, Settlement } from '@open-kiot/retail-kernel';
+import type { Buyer, PaymentInput, Quote, Settlement } from '@open-kiot/retail-kernel';
 import type { QuayBan, Tx } from './nap.js';
 
 export type StockPolicy = 'block' | 'allow_negative';
@@ -34,7 +34,9 @@ export async function takeStock(tx: Tx, tenantId: string, kho: string, needs: Re
 
 export interface SaleHeader {
   tenantId: string; docRef: string; saleNo: string; quay: QuayBan; businessDate: string;
-  partnerCode: string; partnerName: string; actor: string;
+  buyer: Buyer; actor: string;
+  /** line_key ⇒ lý do giảm tay / quà tay */
+  reasons: ReadonlyMap<string, string>;
 }
 
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — mã khoản thu: suy từ ULID của đơn + thứ tự khoản thu, không đổi khi chứng từ lên phiên bản (migration 0209 điền dòng cũ cùng công thức)
@@ -44,18 +46,18 @@ export const collectionIds = (docRef: string, count: number): string[] => Array.
 export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlement, payments: readonly PaymentInput[]): Promise<string> {
   const t = h.tenantId;
   const { rows } = await sql<{ id: string }>`
-    INSERT INTO kiot_sale (tenant_id, doc_ref, sale_no, quay_id, business_date, partner_code, partner_name, payment_status,
-                           before_tax, tax, total, paid_total, created_by)
-    VALUES (${t}::bigint, ${h.docRef}, ${h.saleNo}, ${h.quay.id}::bigint, ${h.businessDate}::date, ${h.partnerCode}, ${h.partnerName}, ${pay.paymentStatus},
-            ${q.totals.beforeTax}::numeric, ${q.totals.tax}::numeric, ${q.totals.total}::numeric, ${pay.paidTotal}::numeric, ${h.actor})
+    INSERT INTO kiot_sale (tenant_id, doc_ref, sale_no, quay_id, business_date, partner_code, partner_name, partner_phone, payment_status,
+                           before_tax, tax, total, paid_total, debt_total, created_by)
+    VALUES (${t}::bigint, ${h.docRef}, ${h.saleNo}, ${h.quay.id}::bigint, ${h.businessDate}::date, ${h.buyer.code}, ${h.buyer.name}, ${h.buyer.phone}, ${pay.paymentStatus},
+            ${q.totals.beforeTax}::numeric, ${q.totals.tax}::numeric, ${q.totals.total}::numeric, ${pay.paidTotal}::numeric, ${pay.debt}::numeric, ${h.actor})
     RETURNING id::text`.execute(tx);
   const saleId = rows[0]!.id;
   for (const l of q.lines) {
     await sql`INSERT INTO kiot_sale_line (tenant_id, sale_id, line_key, item_id, sku, name, unit, unit_qty, unit_ratio, qty_base,
-                unit_price_gross, discount_gross, tax_code, gross, net, tax, is_gift)
+                unit_price_gross, discount_gross, tax_code, gross, net, tax, is_gift, manual_reason)
       VALUES (${t}::bigint, ${saleId}::bigint, ${l.lineKey}, ${l.itemId}, ${l.sku}, ${l.name}, ${l.unit}, ${l.unitQty}::numeric, ${l.unitRatio}::numeric,
               ${l.qtyBase}::numeric, ${l.unitPriceGross}::numeric, ${l.discountGross}::numeric, ${l.taxCode}, ${l.gross}::numeric, ${l.net}::numeric,
-              ${l.tax}::numeric, ${l.isGift})`.execute(tx);
+              ${l.tax}::numeric, ${l.isGift}, ${h.reasons.get(l.lineKey) ?? ''})`.execute(tx);
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
       VALUES (${t}::bigint, ${l.itemId}, ${h.quay.kho}, -(${l.qtyBase}::numeric), 'sale', ${h.docRef}, ${l.lineKey}, ${h.actor})`.execute(tx);
   }
