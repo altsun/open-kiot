@@ -36,6 +36,13 @@ Người quản lý lọc được đơn theo ngày, trạng thái, nguồn bán
 | R04 | Khoảng ngày nhiều đơn hơn mức tải thì nói rõ có bao nhiêu đơn và mới tải bao nhiêu | `apps/web/src/model/orders/api.ts#ordersApi` |
 | R05 | Nút hoá đơn điện tử chỉ có ở đơn đã hoàn tất và khi Kiot phát hành; Kế toán phát hành thì không có nút; đã lên thuế thì chỉ còn xem | `apps/web/src/model/orders/list.ts#saleTaxOf` · `apps/web/src/view/orders/SaleTax.tsx#SaleTax` |
 
+## Khác biệt đã biết
+
+<!-- [2026-12-28 12:54 AM Johnny Chu - Chu Hoàng Anh] L2-DHQL -->
+- Chưa có phiếu bán do kế toán lập (BH10) trong danh sách, nên chưa có nguồn "Kế toán", chưa có dòng mờ chỉ xem.
+- Hoá đơn đang chạy ngầm thì OpenPOS vẫn hiện nút gửi lại; Kiot hiện dấu đang gửi để không bấm gửi hai lần.
+- Hộp hoá đơn mở chồng lên chi tiết đơn; bản PDF xem trong hộp đó, không có nút PDF riêng ở chi tiết đơn.
+
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075
@@ -43,6 +50,21 @@ Người quản lý lọc được đơn theo ngày, trạng thái, nguồn bán
 ## Lịch sử
 
 - 2026-12-28: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/web/e2e/don-hang-ql.e2e.ts` | nguồn bán, +Z, thu nợ vào cột đã thu; Excel đúng dòng đang lọc và dòng tổng; không có dòng thì báo |
+| R01 | negative | `apps/web/test/order-list.test.ts` | đã thu và nợ: thu nợ sau tính vào đã thu, chuyển khoản chưa về là còn phải thu, đối trừ hàng trả là đã thu, đơn huỷ bằng 0 |
+| R02 | positive | `apps/web/test/order-list.test.ts` | tệp Excel đúng các dòng đưa vào và dòng tổng; mã số 0 đầu còn nguyên, chữ như công thức vẫn là chữ, số lẻ không làm tròn |
+| R02 | negative | `apps/web/e2e/don-hang-ql.e2e.ts` | nguồn bán, +Z, thu nợ vào cột đã thu; Excel đúng dòng đang lọc và dòng tổng; không có dòng thì báo |
+| R03 | positive | `apps/web/test/order-list.test.ts` | tệp Excel đúng các dòng đưa vào và dòng tổng; mã số 0 đầu còn nguyên, chữ như công thức vẫn là chữ, số lẻ không làm tròn |
+| R03 | negative | `apps/web/test/order-list.test.ts` | ô số chỉ nhận chuỗi số; tên tệp theo khoảng ngày và giờ xuất, ngày bỏ trống thì bỏ |
+| R04 | positive | `apps/web/e2e/don-hang-ql.e2e.ts` | quá nhiều đơn: báo tổng số đơn và số đã tải |
+| R04 | negative | `apps/web/test/order-list.test.ts` | gửi nguồn bán cho máy chủ ở mọi trang, giữ tổng số đơn của cả bộ lọc |
+| R05 | positive | `apps/web/e2e/don-hang-ql.e2e.ts` | hoá đơn từ chi tiết đơn: gửi, người mua sai thì sửa ngay trong hộp, xong có dấu; Kế toán phát hành thì không có nút |
+| R05 | negative | `apps/web/test/order-list.test.ts` | nút hoá đơn: chỉ khi Kiot phát hành; đã xong thì không còn nút gửi |
 
 ## Nguồn
 
