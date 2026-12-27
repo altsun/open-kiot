@@ -4,10 +4,10 @@ id: retail.checkout-attempt
 title: Một ý định trả tiền ở màn bán
 intent: Mỗi lần thu ngân xác nhận trả tiền là một ý định có một khoá và một nội dung; màn bán giữ nguyên cả hai qua mất mạng, hết giờ, tải lại trang cho tới khi máy chủ trả lời dứt khoát, để không bán trùng và không mất đơn.
 keywords: [ý định trả tiền, chống bấm đôi, gửi lại cùng khoá, chưa rõ đơn đã tạo hay chưa, khoá giỏ, checkout attempt, idempotency key, POS]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 999767c53d85382302804ce98a520d21d91879b2
+commit: 683a1b1e561d640ac02bccc192a91818184ae976
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -28,6 +28,8 @@ related: [retail.store-cutover]
 
 <!-- [2026-12-27 05:29 PM Johnny Chu - Chu Hoàng Anh] L1-KIEM-GIO — đọc lại và ghim 999767c53: thêm R06 kiểm giỏ trước khi thu tiền; R01–R05 không đổi. -->
 
+<!-- [2026-12-27 06:01 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-TRA-LOI — đọc lại và ghim 683a1b1e5: thêm R07 cho mọi hộp ghi tiền, ghi kho ngoài màn bán; R01–R06 không đổi. -->
+
 # Silk — Một ý định trả tiền ở màn bán
 
 ## Ý định
@@ -44,6 +46,7 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 | R04 | Hoá đơn đang chờ xác nhận bị khoá: không thêm, sửa, đổi hình thức, đóng; thu ngân mở hoá đơn khác để bán tiếp | `apps/web/src/model/sale/cart.ts#isLocked` |
 | R05 | Quá hạn máy chủ giữ khoá thì cùng khoá sẽ tạo đơn mới, nên màn bán không gửi lại nữa mà buộc tra đơn trước khi bỏ chờ | `apps/web/src/model/sale/attempt.ts#isExpired` |
 | R06 | Bấm thanh toán thì hỏi tồn, ĐVT, giá, thuế mới nhất của giỏ trước khi mở hộp trả tiền; sửa được thì sửa, báo cũ và mới rồi chờ thu ngân bấm lại; chỉ chặn khi không bán được; hỏi không được thì cảnh báo và vẫn cho bán vì máy chủ kiểm lần cuối lúc chốt | `apps/web/src/model/sale/verify.ts#verifyCart` · `apps/web/src/controller/sale/useVerify.ts#useVerify` · `apps/api/src/actions/ban-hang-doc.ts#saleItemsNowAction` |
+| R07 | Mọi hộp ghi tiền hoặc ghi kho ngoài màn bán (quỹ, chuyển tiền, hoàn hàng, thu nợ, chuyển kho) giữ khoá và nội dung xuống máy trước khi gửi, theo đơn vị, người, loại việc và chứng từ (chứng từ có bản thì kèm số bản); còn lần gửi chưa rõ kết quả thì mở lại hộp thấy đúng nội dung đó, không sửa được, chỉ Gửi lại; đóng hộp thì đọc lại số liệu | `apps/web/src/controller/useSend.ts#useSend` · `apps/web/src/model/intent.ts#reviveIntent` |
 
 ## Kiểm chứng
 
@@ -64,6 +67,9 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 | R06 | positive | `apps/web/e2e/kiem-gio.e2e.ts` | tồn không đủ: kẹp số lượng, rồi hạ ĐVT; giỏ được sửa và phải bấm thanh toán lần nữa |
 | R06 | negative | `apps/web/e2e/kiem-gio.e2e.ts` | hàng vừa hết: chặn thanh toán, nêu tên và lý do; bấm bỏ các dòng không bán được thì bán tiếp phần còn lại |
 | R06 | detects | `apps/web/test/verify.test.ts` | mọi giỏ, mọi mức tồn: sau khi tự sửa, tổng lượng gốc của hoá đơn không vượt tồn trừ phần hoá đơn khác giữ, hoặc có lý do chặn |
+| R07 | positive | `apps/web/e2e/mat-tra-loi.e2e.ts` | khoản quỹ: đóng hộp rồi ghi lại, kể cả sau khi tải lại trang, vẫn đúng một khoản; khoản sau là khoản mới |
+| R07 | negative | `apps/web/e2e/mat-tra-loi.e2e.ts` | hoàn hàng: đóng hộp rồi hoàn lại vẫn đúng một phiếu, kể cả khi lần trước đã hoàn hết đơn |
+| R07 | detects | `apps/web/e2e/mat-tra-loi.e2e.ts` | nhận thiếu hàng chuyển kho: đóng hộp hỏi rồi nhận lại không cộng tồn hai lần; phần còn lại vẫn nhận được |
 
 ## Nguồn
 
@@ -71,6 +77,8 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 - `apps/web/src/controller/sale/useCheckout.ts`
 - `apps/web/src/model/http.ts`
 - `apps/web/src/model/sale/cart.ts`
+- `apps/web/src/controller/useSend.ts`
+- `apps/web/src/model/intent.ts`
 
 ## Phạm vi và chỗ dùng lại
 
