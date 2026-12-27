@@ -12,18 +12,18 @@
     "note": "Kiểm kê 2026-12-27. Ghi chú về quyền và điểm yếu bảo mật đã lược khỏi bản công khai."
   },
   "last_run": {
-    "run_id": "20261227T034424970Z-a167101dde2a155f",
-    "commit": "8eb03ea9211364377c825de656b89eb09a033a45"
+    "run_id": "20261227T044410136Z-b7b6dd71242f038b",
+    "commit": "00617c72bbdd770174871a235865ff93f2745dd5"
   },
   "overall": {
     "total": 1351,
-    "done": 38,
-    "ran": 38,
-    "silk": 27,
+    "done": 49,
+    "ran": 49,
+    "silk": 38,
     "dropped": 0,
-    "done_pct": 2.8,
-    "ran_pct": 2.8,
-    "silk_pct": 2
+    "done_pct": 3.6,
+    "ran_pct": 3.6,
+    "silk_pct": 2.8
   },
   "areas": {
     "Bán dự phòng": {
@@ -38,13 +38,13 @@
     },
     "Bán hàng": {
       "total": 64,
-      "done": 1,
-      "ran": 1,
-      "silk": 0,
+      "done": 2,
+      "ran": 2,
+      "silk": 1,
       "dropped": 0,
-      "done_pct": 1.6,
-      "ran_pct": 1.6,
-      "silk_pct": 0
+      "done_pct": 3.1,
+      "ran_pct": 3.1,
+      "silk_pct": 1.6
     },
     "Báo cáo": {
       "total": 48,
@@ -58,13 +58,13 @@
     },
     "Ca & két": {
       "total": 4,
-      "done": 2,
-      "ran": 2,
-      "silk": 2,
+      "done": 3,
+      "ran": 3,
+      "silk": 3,
       "dropped": 0,
-      "done_pct": 50,
-      "ran_pct": 50,
-      "silk_pct": 50
+      "done_pct": 75,
+      "ran_pct": 75,
+      "silk_pct": 75
     },
     "Ca bán": {
       "total": 24,
@@ -268,13 +268,13 @@
     },
     "Khách hàng": {
       "total": 62,
-      "done": 0,
-      "ran": 0,
-      "silk": 0,
+      "done": 1,
+      "ran": 1,
+      "silk": 1,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
-      "silk_pct": 0
+      "done_pct": 1.6,
+      "ran_pct": 1.6,
+      "silk_pct": 1.6
     },
     "Kho": {
       "total": 48,
@@ -308,23 +308,23 @@
     },
     "Kiểm hợp lệ": {
       "total": 17,
-      "done": 0,
-      "ran": 0,
-      "silk": 0,
+      "done": 1,
+      "ran": 1,
+      "silk": 1,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
-      "silk_pct": 0
+      "done_pct": 5.9,
+      "ran_pct": 5.9,
+      "silk_pct": 5.9
     },
     "Quỹ": {
       "total": 58,
-      "done": 0,
-      "ran": 0,
-      "silk": 0,
+      "done": 7,
+      "ran": 7,
+      "silk": 7,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
-      "silk_pct": 0
+      "done_pct": 12.1,
+      "ran_pct": 12.1,
+      "silk_pct": 12.1
     },
     "Tab trang": {
       "total": 14,

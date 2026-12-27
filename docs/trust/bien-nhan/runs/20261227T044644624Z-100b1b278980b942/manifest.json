@@ -1,0 +1,84 @@
+{
+  "schema": "bizcity_verification_run@1",
+  "run_id": "20261227T044644624Z-100b1b278980b942",
+  "repo": "open-kiot",
+  "scope": {
+    "mode": "full",
+    "name": "unit"
+  },
+  "kind": "test",
+  "runner": "vitest",
+  "runner_version": "v24.15.0",
+  "source": {
+    "commit": "72069302d66c0c5cab1a322fbee86f643e555c8b",
+    "dirty": false,
+    "lock_digest": "sha256:3ba99684ae9002ecbfeb051edc3294792f9a7ad7d4c220100536a8536934b22c",
+    "core_version": "0.9.15"
+  },
+  "recipe": {
+    "command": [
+      "npx",
+      "vitest",
+      "run",
+      "--reporter=default",
+      "--reporter=junit",
+      "--outputFile.junit=.bizcity/junit/unit.xml"
+    ],
+    "missing": [
+      "config_digest",
+      "test_digest",
+      "fixture_digest",
+      "source_digest"
+    ]
+  },
+  "environment": {
+    "type": "local",
+    "os": "win32",
+    "arch": "x64",
+    "runtime": "node v24.15.0",
+    "db_engine": "postgres"
+  },
+  "started_at": "2026-12-27T04:46:44.624Z",
+  "finished_at": "2026-12-27T04:48:34.363Z",
+  "duration_ms": 109726,
+  "status": "FAIL",
+  "exit_code": 1,
+  "reason": {
+    "code": "TESTS_FAILED",
+    "message": "mã thoát 1 · hỏng 1 · huỷ 0"
+  },
+  "counts": {
+    "level": "case",
+    "total": 236,
+    "passed": 235,
+    "failed": 1,
+    "skipped": 0,
+    "todo": 0,
+    "cancelled": 0
+  },
+  "metrics": [],
+  "artifacts": [
+    {
+      "path": "artifacts/junit.xml",
+      "media_type": "application/xml",
+      "sha256": "sha256:fb6f5ee0e2be9bf8e276b16d048e52c7c2a29fe51cb0420718dbfe41a0749883",
+      "bytes": 59542,
+      "visibility": "private",
+      "availability": "present"
+    },
+    {
+      "path": "artifacts/output.log",
+      "media_type": "text/plain",
+      "sha256": "sha256:ae8acb768238858be4890435422c21c23c9c6a3c74b8f39ebaefea492f958e03",
+      "bytes": 15360,
+      "visibility": "private",
+      "availability": "present"
+    }
+  ],
+  "relations": {},
+  "provenance": {
+    "type": "machine",
+    "tool": "@bizcity/testing/evidence",
+    "tool_version": "0.9.15"
+  }
+}

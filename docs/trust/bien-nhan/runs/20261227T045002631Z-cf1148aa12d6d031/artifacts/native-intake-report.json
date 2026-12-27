@@ -1,0 +1,111 @@
+{
+  "schema_version": "bizcity_native_intake_report@1",
+  "task": {
+    "task_id": "P4-1",
+    "repo": "hoanganh8389/open-kiot",
+    "ref": "BACKLOG P4-1 (AccountingPort + mapper kiot.sale -> sale)",
+    "pr": 72,
+    "target_branch": "main",
+    "base_sha": "72069302d66c0c5cab1a322fbee86f643e555c8b",
+    "reviewed_head_sha": "dbef005b67f595a00493e30c3a2f8015383011e1",
+    "contributor": "hoanganh8389",
+    "attribution": "pr-author",
+    "mode": "native-contributor"
+  },
+  "environment": {
+    "platform_commit": "a29963f94e48b7bd960b13e81ca1068e59fe0e9d",
+    "profile_digest": "unknown",
+    "instructions_digest": "sha256:2066fd2555cfeae2a876dff1db2f195b3f717832abafe4facd9fa3ce9fc00d1e",
+    "agent": "unknown"
+  },
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Ghi sổ qua Accounting Kernel đúng một lần",
+      "status": "OK",
+      "ids": [
+        "retail.store-cutover",
+        "identity.erp-authority-axis",
+        "retail.sale-return"
+      ],
+      "result_digest": "sha256:efda4666d3775817efe9280acbae5a6c4f5f9f8670d3f14015acc30d1da575b0",
+      "at": "2026-12-27T11:18:32+07:00"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Ghi sổ qua Accounting Kernel đúng một lần",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:18:32+07:00"
+    },
+    {
+      "op": "library.search",
+      "query": "Ghi sổ qua Accounting Kernel đúng một lần",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:accounting.posting-traceability"
+      ],
+      "result_digest": "sha256:f182f2d040bb8aa11c2f8648dfa97372c937a49ab695e9626fbd15f6b0a2765b",
+      "at": "2026-12-27T11:18:32+07:00"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "hoanganh8389/open-ketoan:accounting.posting-traceability"
+    ],
+    "at": "2026-12-27T11:18:32+07:00",
+    "recorded_in": "697f69b674929db3b6f7f63b3606f98f72f6a190",
+    "ancestor_of_code": true
+  },
+  "first_code": {
+    "commit": "dbef005b67f595a00493e30c3a2f8015383011e1",
+    "at": "2026-12-27T11:24:09+07:00"
+  },
+  "final_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "hoanganh8389/open-ketoan:accounting.posting-traceability"
+    ],
+    "reason": "REUSE hoanganh8389/open-ketoan:accounting.posting-traceability"
+  },
+  "knowledge": {
+    "silks": [
+      {
+        "ref": "hoanganh8389/open-ketoan:accounting.posting-traceability",
+        "version": "0.1.1",
+        "before_version": null,
+        "rules_changed": [],
+        "rules_used": [
+          "R02"
+        ]
+      }
+    ],
+    "gate": {
+      "state": "COVERED",
+      "rules_touched": []
+    },
+    "check_findings": 0,
+    "reconcile": "NOT_APPLICABLE",
+    "duplicates": "NONE",
+    "unresolved_required": 0
+  },
+  "tests": {
+    "runs": [
+      "20261227T044644606Z-4f14ae1fca47b4ff"
+    ],
+    "compare": "CLEAR",
+    "required_skipped": []
+  },
+  "review": [],
+  "manual": {
+    "routine_silk_authoring": 0,
+    "approvals": 0,
+    "clarifications": 0
+  },
+  "safety": {
+    "published": false,
+    "production_write": false
+  }
+}

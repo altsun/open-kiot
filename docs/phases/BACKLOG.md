@@ -69,9 +69,9 @@ Cột **Trạng thái**: `☐` chưa làm · `◐` đang làm · `☑ verified` 
 | PR | Nội dung | Phụ thuộc | Tiêu chí đạt | Lệnh kiểm | Trạng thái |
 |---|---|---|---|---|---|
 | P3-1 | Action `kiot.sale.quote` (máy chủ tính tổng) + `kiot.sale.confirm` (một transaction: sale + dòng + thanh toán + chuyển động + chứng từ + outbox) | P2-1, P2-5 | G01, G06, G08, G09 trên PG thật | `pnpm test` | ☑ verified 2026-12-15 — 9 test HTTP + CSDL thật (G01, G06, G08, G09 hai tầng), 6 test thuần; đột biến: bỏ cả 3 lớp chống tranh chấp ⇒ 2 test G09 đỏ <!-- [2026-12-15 02:09 PM Johnny Chu - Chu Hoàng Anh] P3-1 --> |
-| P3-2 | Màn bán React (tái dùng theo ma trận 03): tìm / quét, giỏ nhiều tab IndexedDB, tiền mặt / chia tiền, **khoá ý định** truyền vào `createHttpCall` | P3-1, P0-R5 | E2E: bấm đôi → một đơn; reload giữa chừng → gửi lại cùng khoá | Playwright | ☐ |
+| P3-2 | Màn bán React (tái dùng theo ma trận 03): tìm / quét, giỏ nhiều tab IndexedDB, tiền mặt / chia tiền, **khoá ý định** truyền vào `createHttpCall` | P3-1, P0-R5 | E2E: bấm đôi → một đơn; reload giữa chừng → gửi lại cùng khoá | Playwright | ◐ một phần — phần máy chủ xong (tìm hàng, danh sách, xem đơn, quầy của tôi: #71); màn hình ở Lane 1 <!-- [2026-12-27 11:51 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-1 --> |
 | P3-3 | In hoá đơn 80 mm + trang tra một mã (biên nhận → sale → chuyển động → trạng thái kế toán) | P3-1 | Ảnh + test | Playwright | ☐ |
-| P3-4 | Quyền thu ngân (sửa giá, giảm giá, huỷ) kiểm ở máy chủ | P3-1 | G25 | `pnpm test` | ☐ |
+| P3-4 | Quyền thu ngân (sửa giá, giảm giá, huỷ) kiểm ở máy chủ | P3-1 | G25 | `pnpm test` | ◐ một phần — giảm tay, quà tay, đổi giá đã kiểm ở máy chủ (#74); chưa có action huỷ đơn <!-- [2026-12-27 11:51 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-1 --> |
 
 <!-- [2026-12-26 09:45 PM Johnny Chu - Chu Hoàng Anh] R0-OPEN-POS — cổng chặn từ lượt nghiên cứu R0 (26/12/2026); không đổi trạng thái hàng nào -->
 
@@ -81,7 +81,7 @@ Cột **Trạng thái**: `☐` chưa làm · `◐` đang làm · `☑ verified` 
 
 | PR | Nội dung | Phụ thuộc | Tiêu chí đạt | Lệnh kiểm | Trạng thái |
 |---|---|---|---|---|---|
-| P4-1 | `AccountingPort` + mapper `kiot.sale` → `sale` (payments trong sale, `offsets`), kiểm trước khi gửi; máy trạng thái giao thuần có vector | P3-1 | Đơn mẫu ra đúng `ban-hang.json` (trừ khoá / số phiếu) | `pnpm test` | ☐ |
+| P4-1 | `AccountingPort` + mapper `kiot.sale` → `sale` (payments trong sale, `offsets`), kiểm trước khi gửi; máy trạng thái giao thuần có vector | P3-1 | Đơn mẫu ra đúng `ban-hang.json` (trừ khoá / số phiếu) | `pnpm test` | ☑ xong phần thuần (#72) — đối chứng với module pos; khoá phiếu trả là `kiot.return:`, ADR-0008 bổ sung ở P4-2 <!-- [2026-12-27 11:51 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-1 --> |
 | P4-2 | `KetoanApiAdapter` (`/documents/batch`, preflight, status, tenant) + worker subscriber, lùi luỹ thừa + ngắt mạch theo shop | P4-1 | G10–G14 với Ketoan thật cục bộ (docker) | `pnpm test:it` | ☐ |
 | P4-3 | Màn hàng đợi gửi (`defineScreen`): lọc theo trạng thái, gửi lại, tạm dừng shop | P4-2 | Ảnh + test | Playwright | ☐ |
 | P4-4 | Selfcheck kết nối (cấu hình, `/tenant`, quyền khoá, ánh xạ, preflight 5 đơn, tuổi hàng đợi, lệch giờ) | P4-2 | G15, G16, G29 | `pnpm kiot:selfcheck` | ☐ |

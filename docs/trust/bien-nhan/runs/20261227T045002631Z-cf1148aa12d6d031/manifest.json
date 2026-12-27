@@ -1,0 +1,94 @@
+{
+  "schema": "bizcity_verification_run@1",
+  "run_id": "20261227T045002631Z-cf1148aa12d6d031",
+  "repo": "open-kiot",
+  "scope": {
+    "mode": "full",
+    "name": "intake-P4-1"
+  },
+  "kind": "acceptance",
+  "runner": "command",
+  "runner_version": "v24.15.0",
+  "source": {
+    "commit": "dbef005b67f595a00493e30c3a2f8015383011e1",
+    "dirty": false,
+    "lock_digest": "sha256:3ba99684ae9002ecbfeb051edc3294792f9a7ad7d4c220100536a8536934b22c",
+    "core_version": "0.9.15"
+  },
+  "recipe": {
+    "command": [
+      "node",
+      "<path>",
+      "intake",
+      "report",
+      "--repo",
+      ".",
+      "--task",
+      "P4-1",
+      "--base",
+      "72069302d66c0c5cab1a322fbee86f643e555c8b",
+      "--head",
+      "HEAD",
+      "--pr",
+      "72",
+      "--contributor",
+      "hoanganh8389",
+      "--mode",
+      "native-contributor",
+      "--runs",
+      "20261227T044644606Z-4f14ae1fca47b4ff",
+      "--compare",
+      "CLEAR",
+      "--manual",
+      "0,0,0",
+      "--rules-used",
+      "R02",
+      "--out",
+      "output/native-intake-report.json",
+      "--body",
+      "Silk: REUSE hoanganh8389/open-ketoan:accounting.posting-traceability@0.1.1 R02"
+    ],
+    "missing": [
+      "config_digest",
+      "test_digest",
+      "fixture_digest",
+      "source_digest"
+    ]
+  },
+  "environment": {
+    "type": "local",
+    "os": "win32",
+    "arch": "x64",
+    "runtime": "node v24.15.0"
+  },
+  "started_at": "2026-12-27T04:50:02.631Z",
+  "finished_at": "2026-12-27T04:50:05.947Z",
+  "duration_ms": 3306,
+  "status": "PASS",
+  "exit_code": 0,
+  "metrics": [],
+  "artifacts": [
+    {
+      "path": "artifacts/output.log",
+      "media_type": "text/plain",
+      "sha256": "sha256:adcd15b978432674096bb0d9577e831e45e64c3c94e8555a4f776dbede0f071f",
+      "bytes": 153,
+      "visibility": "private",
+      "availability": "present"
+    },
+    {
+      "path": "artifacts/native-intake-report.json",
+      "media_type": "application/json",
+      "sha256": "sha256:e8ec48a0b0031e3780764a2eee7e8b89a555c2ac569a013a39ced924afa1db9f",
+      "bytes": 3184,
+      "visibility": "private",
+      "availability": "present"
+    }
+  ],
+  "relations": {},
+  "provenance": {
+    "type": "machine",
+    "tool": "@bizcity/testing/evidence",
+    "tool_version": "0.9.15"
+  }
+}
