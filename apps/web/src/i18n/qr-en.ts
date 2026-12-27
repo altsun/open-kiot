@@ -6,7 +6,7 @@ import type { qrVi } from './qr-vi';
 export const qrEn: Record<keyof typeof qrVi, string> = {
   qr_title: 'Bank transfer for order {no}', qr_part: 'Transfer part {amount} of {total}.', qr_hint: 'The customer must keep the transfer note as is. The order completes when the money arrives.',
   qr_amount: 'Amount', qr_content: 'Transfer note', qr_waiting: 'Waiting for the money… {time} left', qr_expired: 'The code has expired. Renew it, or press Paid if the money has arrived.',
-  qr_no_image: 'No QR gateway is connected: the customer transfers to the store account.', qr_paid: 'Paid', qr_paid_hint: 'Press only after seeing the money in the account. The user and time are recorded.',
+ qr_paid: 'Paid', qr_paid_hint: 'Press only after seeing the money in the account. The user and time are recorded.',
   qr_note: 'Confirmation note', qr_note_ph: 'Example: transaction seen at 14:05', qr_not_yet: 'Not yet', qr_confirm: 'Confirm money received', qr_confirming: 'Confirming…', qr_renew: 'Renew code', qr_cancel: 'Cancel order',
   qr_cancel_denied: 'Only a manager can cancel an order', qr_cancel_title: 'Cancel order {no}?', qr_cancel_text: 'The goods held for this order go back to stock.', qr_cancel_refund: 'The goods go back to stock. Return {amount} already collected to the customer.',
   qr_left_open: 'Order {no} is still awaiting the transfer; reopen it from Orders.', qr_cancelled: 'Order {no} was cancelled and the goods are back in stock.', qr_cancelled_refund: 'Order {no} was cancelled and the goods are back in stock. Return {amount} to the customer.', qr_open: 'Reopen QR',
