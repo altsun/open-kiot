@@ -73,6 +73,11 @@ export { checkPaymentFix } from './payment-fix.js';
 export type { MethodLine } from './payment-fix.js';
 // [2026-12-27 04:36 PM Johnny Chu - Chu Hoàng Anh] L2-DIEM — điểm thành viên
 export { earnPoints, runningPolicies, tierOf, tiersOf } from './points.js';
+// [2026-12-27 05:21 PM Johnny Chu - Chu Hoàng Anh] L2-DOI-DIEM — đổi điểm, voucher đổi điểm
+export { quoteRedeem, rewardChoices } from './rewards.js';
+export type { PointReward, RedeemProblem, RedeemQuote, RewardChoice, RewardInput, RewardPolicy } from './rewards.js';
+export { addDiscount, voucherBlock, voucherFace, voucherOnLines } from './voucher.js';
+export type { VoucherBlock, VoucherLine, VoucherState, VoucherValue } from './voucher.js';
 export type { EarnInput, EarnKind, EarnResult, PointPolicy, PointProgram, PointTier } from './points.js';
 export { availablePoints, expiredPointLots, pointExpiry, reversePoints, takePoints, usablePointLots } from './point-ledger.js';
 export type { PointLot, PointTake, ReversePlan } from './point-ledger.js';
