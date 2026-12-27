@@ -112,4 +112,10 @@ export const reportEn: Record<keyof typeof reportVi, string> = {
   rp_nothing: 'Nothing to export.',
   rp_failed: 'Could not load the data to export. Try again.',
   rp_too_many: 'The range has {total} rows; an export holds at most {max}. Narrow the date range and export again.',
+  rp_tab_cs: 'Selling policies',
+  rp_tab_cskh: 'Customer care log',
+  rp_base_unit: 'Base unit',
+  rp_address: 'Address',
+  rp_birthday: 'Birthday',
+  rp_people: '{n} customers',
 };

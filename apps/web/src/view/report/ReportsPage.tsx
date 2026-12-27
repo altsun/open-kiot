@@ -8,7 +8,7 @@ import { REPORT_MAX_DAYS } from '@open-kiot/retail-kernel';
 import { useReport, useReports, type Report, type ReportsView } from '../../controller/report/useReport';
 import { useSaleT } from '../../i18n/sale';
 import type { Got } from '../../model/report/api';
-import { collectCols, DAY_COLS, DISPLAYS, DOC_COLS, groupCols, lineCols, type Display } from '../../model/report/columns';
+import { CARE_COLS, collectCols, DAY_COLS, DISPLAYS, DOC_COLS, groupCols, lineCols, type Display } from '../../model/report/columns';
 import { EXPORT_MAX, show, type Col, type Words } from '../../model/report/grid';
 import { quickRange, type ReportRange } from '../../model/report/range';
 import { queryHash, reportHash, reportOf, REPORTS, type ReportId, type ReportQuery } from '../../model/report/route';
@@ -23,13 +23,14 @@ import { Stale, vnToday, Waiting } from '../stock/parts';
 import '../stock/stock.css';
 import { GroupTree, KindPick, MethodPick, RangePick, SearchBox } from './ReportFilters';
 import { Pager, ReportGrid } from './ReportGrid';
+import { PoliciesTab } from './PoliciesTab';
 import './report.css';
 
 /** Mỗi mục của cột Báo cáo: thêm báo cáo thì thêm một dòng vào đúng cột. */
 const MENU: readonly (readonly [string, readonly (readonly [string, string])[]])[] = [
   ['rp_menu_stock', [[stockHash('ton'), 'st_tab_ton'], [stockHash('so'), 'st_tab_so'], [stockHash('the'), 'st_tab_the'], [STOCK_MOVE_HASH, 'ck_title']]],
-  ['rp_menu_sales', REPORTS.map((x) => [reportHash(x), `rp_tab_${x}`] as const)],
-  ['rp_menu_customers', [[CUSTOMERS_HASH, 'customer_label']]],
+  ['rp_menu_sales', REPORTS.filter((x) => x !== 'cskh').map((x) => [reportHash(x), `rp_tab_${x}`] as const)],
+  ['rp_menu_customers', [[reportHash('cskh'), 'rp_tab_cskh'], [CUSTOMERS_HASH, 'customer_label']]],
   ['rp_menu_tax', [[EINVOICES_HASH, 'einvoices']]],
 ];
 const startOf = (id: ReportId): ReportRange => quickRange(id === 'ngay' ? 'this_month' : 'today', vnToday());
@@ -45,7 +46,7 @@ export function ReportsPage({ call, identity, hash, onSignedOut }: CounterPagePr
         <main className="ks-orders st">
           <FilterKitStyles />
           <nav className="bc-menu" aria-label={t('rp_menu')}>{MENU.map(([title, items]) => <div key={title} role="group" aria-label={t(title)}><b>{t(title)}</b>{items.map(([href, label]) => <a key={href} href={href} aria-current={href === reportHash(id) ? 'page' : undefined}>{t(label)}</a>)}</div>)}</nav>
-          {id === 'phieu' ? <Docs key={id} {...p} /> : id === 'thu' ? <Collections key={id} {...p} /> : id === 'nhom' ? <Groups key={id} {...p} /> : id === 'ngay' ? <Days key={id} {...p} /> : <Lines key="dong" {...p} />}
+          {id === 'phieu' ? <Docs key={id} {...p} /> : id === 'thu' ? <Collections key={id} {...p} /> : id === 'nhom' ? <Groups key={id} {...p} /> : id === 'ngay' ? <Days key={id} {...p} /> : id === 'cskh' ? <Care key={id} {...p} /> : id === 'cs' ? <PoliciesTab key={id} v={v} w={w} /> : <Lines key="dong" {...p} />}
         </main>
       )}
     </CounterFrame>
@@ -98,4 +99,8 @@ function Groups(p: TabProps) {
 function Days(p: TabProps) {
   const r = useReport(p.v, 'ngay', p.x, p.v.api.ngay);
   return <Frame {...p} id="ngay" r={r} file="bao-cao-doanh-so-theo-ngay" unit="rp_u_days" cols={DAY_COLS} keyOf={(y) => y.date} side={<GroupTree all={r.groups} value={p.x.groups} onChange={(groups) => p.set({ groups })} w={p.w} />} />;
+}
+function Care(p: TabProps) {
+  const r = useReport(p.v, 'cskh', p.x, p.v.api.cskh);
+  return <Frame {...p} id="cskh" r={r} file="so-cham-soc-khach-hang" unit="rp_u_lines" cols={CARE_COLS} keyOf={(y) => y.key} order={(y) => y.sale_id} above={<p className="st-note" data-testid="bc-people">{p.w.t('rp_people', { n: show('qty', String(r.data?.customers ?? 0), p.w.f) })}</p>} />;
 }

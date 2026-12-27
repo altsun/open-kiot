@@ -5,7 +5,7 @@ import type { ReportRange } from './range';
 
 export const REPORT_HASH = '#/bao-cao';
 export const isReportHash = (hash: string): boolean => /^#\/?bao-cao(\/|\?|$)/.test(hash);
-export const REPORTS = ['dong', 'phieu', 'thu', 'nhom', 'ngay'] as const;
+export const REPORTS = ['dong', 'phieu', 'thu', 'nhom', 'ngay', 'cs', 'cskh'] as const;
 export type ReportId = (typeof REPORTS)[number];
 export const KINDS = ['sale', 'return', 'all'] as const;
 export type Kind = (typeof KINDS)[number];

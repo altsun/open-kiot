@@ -110,4 +110,10 @@ export const reportVi = {
   rp_nothing: 'Không có dòng nào để xuất.',
   rp_failed: 'Không tải được số liệu để xuất Excel. Thử lại.',
   rp_too_many: 'Khoảng lọc có {total} dòng, Xuất Excel tối đa {max} dòng. Thu hẹp khoảng ngày rồi xuất lại.',
+  rp_tab_cs: 'Chính sách bán hàng',
+  rp_tab_cskh: 'Sổ chăm sóc khách hàng',
+  rp_base_unit: 'ĐVT CB',
+  rp_address: 'Địa chỉ',
+  rp_birthday: 'Ngày sinh',
+  rp_people: '{n} khách hàng',
 };

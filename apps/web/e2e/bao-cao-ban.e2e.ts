@@ -16,7 +16,7 @@ test.beforeAll(async ({ request }) => { p = await gieo(request); });
 test('menu chia cột Kho, Bán hàng, Khách hàng, Thuế; báo cáo bán hàng mặc định hôm nay với đủ cột; đổi loại; tìm trên cả khoảng khi bấm Enter; bấm dòng mở đơn, quay lại còn nguyên ô lọc', async ({ page }) => {
   await baoCao(page);
   const menu = page.getByRole('navigation', { name: 'Các báo cáo' });
-  for (const [c, muc] of [['Kho', ['Báo cáo tồn kho', 'Sổ kho theo mặt hàng', 'Thẻ kho chi tiết', 'Phiếu chuyển kho']], ['Bán hàng', ['Báo cáo bán hàng', 'Tổng hợp bán hàng', 'Báo cáo thu tiền bán hàng', 'Bán hàng theo danh mục', 'Doanh số theo ngày']], ['Khách hàng', ['Khách hàng']], ['Thuế', ['Gửi thuế']]] as const) await expect(menu.getByRole('group', { name: c, exact: true }).getByRole('link')).toHaveText([...muc]);
+  for (const [c, muc] of [['Kho', ['Báo cáo tồn kho', 'Sổ kho theo mặt hàng', 'Thẻ kho chi tiết', 'Phiếu chuyển kho']], ['Bán hàng', ['Báo cáo bán hàng', 'Tổng hợp bán hàng', 'Báo cáo thu tiền bán hàng', 'Bán hàng theo danh mục', 'Doanh số theo ngày', 'Chính sách bán hàng']], ['Khách hàng', ['Sổ chăm sóc khách hàng', 'Khách hàng']], ['Thuế', ['Gửi thuế']]] as const) await expect(menu.getByRole('group', { name: c, exact: true }).getByRole('link')).toHaveText([...muc]);
   await expect(page.getByRole('combobox', { name: 'Chi nhánh' })).toHaveValue('CNBC');
   await expect(page.getByLabel('Từ ngày')).toHaveValue(vn(D0));
   const COT = ['STT', 'Mã hàng', 'Tên hàng', 'Nhóm', 'Ngày', 'Phiếu', 'SL', 'ĐVT', 'Đơn giá', 'Chiết khấu', 'Thành tiền', 'Doanh thu', 'Nhân viên', 'Mã NV', 'Khách hàng', 'Điện thoại', 'Thanh toán', 'Số lô', 'Hạn dùng', 'Kênh', 'Ghi chú'];
