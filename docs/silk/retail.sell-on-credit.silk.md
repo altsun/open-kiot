@@ -36,6 +36,22 @@ Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ g
 | R03 | Đơn có nợ phải biết ai nợ: đủ tên và SĐT, khách lẻ nhập tên + SĐT thì mã khách là SĐT, mã khách phải có trong danh mục khách | `packages/retail-kernel/src/quote.ts#resolveBuyer` |
 | R04 | Mỗi khoản thu của đơn có mã do Kiot cấp, duy nhất theo doanh nghiệp, không đổi qua các version chứng từ; dòng thu chỉ thêm, không sửa | `apps/api/src/ban-hang/ghi.ts#collectionIds` · `db/migrations/0209_kiot_ma_khoan_thu.sql` |
 
+## Đối chiếu với sợi của open-ketoan (declared: chưa có trong thư viện ở bản này, đọc thẳng nguồn)
+
+<!-- [2026-12-27 11:31 AM Johnny Chu - Chu Hoàng Anh] L2-NO — theo yêu cầu kế thừa có kiểm chứng: trỏ sang luật gốc, không chép -->
+
+Mã khoản thu (R04) đối chiếu với `cash.one-collection-one-entry` 0.1.0, `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.one-collection-one-entry.silk.md`:
+
+| Luật nguồn | Kiot |
+|---|---|
+| R01 mã do bên nhận tiền cấp, duy nhất theo (đơn vị, mã, chiều) | Khớp ở chiều thu: Kiot là bên nhận tiền, mã `kiot:<ULID đơn>:<n>`. Chiều hoàn chưa có mã trên phiếu trả |
+| R02 phiếu thu đến sau chứng từ đã ghi tiền thì giữ chờ | Việc của bên ghi sổ; Kiot chỉ gửi khoản thu trong phiếu bán |
+| R03 cùng mã khác số tiền thì giữ chờ | Không xảy ra từ phía Kiot: dòng thu chỉ thêm, sửa bị CSDL từ chối |
+| R04 thiếu mã thì chỉ nhắc nghi trùng | Không cần: đơn Kiot luôn có mã |
+
+Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliation` của open-ketoan. Kiot không giữ sổ công nợ thứ hai.
+`sales.manual-sale-doc` R02 (lý do giảm tay chỉ là ghi chú) là phiếu nhập tay BH10; máy bán bắt buộc lý do, xem `retail.counter-scope` R05.
+
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81
@@ -43,6 +59,19 @@ Mỗi đơn ghi rõ đã thu bao nhiêu và khách còn nợ bao nhiêu; chỉ g
 ## Lịch sử
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `packages/retail-kernel/test/debt.test.ts` | trả một phần: 200.000 tiền mặt + nợ 460.000 = 660.000 |
+| R01 | negative | `packages/retail-kernel/test/debt.test.ts` | sai thì từ chối: nợ quá tổng, thu + nợ lệch tổng, nợ mà có tiền thối, CONGNO làm hình thức thu, lặp hình thức, quá số lẻ |
+| R02 | positive | `apps/api/test/ban-no.test.ts` | bật rồi: thu ngân bán nợ được cho khách nhập tên + SĐT; đơn ghi đã thu 200.000, còn nợ 460.000 |
+| R02 | negative | `apps/api/test/ban-no.test.ts` | mặc định tắt: trả thiếu ⇒ 400 DEBT_OFF dù có khách đủ thông tin, không ghi đơn |
+| R03 | positive | `packages/retail-kernel/test/debt.test.ts` | khách lẻ nhập tên + SĐT ⇒ khách mã = SĐT; không nhập ⇒ vẫn là khách lẻ |
+| R03 | negative | `apps/api/test/ban-no.test.ts` | không biết ai nợ ⇒ từ chối: khách lẻ, thiếu tên, mã lạ, mã nhà cung cấp |
+| R04 | positive | `apps/api/test/ma-khoan-thu.test.ts` | 0209 trên dữ liệu cũ: điền cùng công thức, không đổi cột khác, trigger chỉ thêm còn hiệu lực |
+| R04 | negative | `apps/api/test/luoc-do-ban.test.ts` | mã khoản thu: thiếu ⇒ từ chối; trùng trong cùng cửa hàng ⇒ từ chối |
 
 ## Nguồn
 

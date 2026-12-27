@@ -4,10 +4,10 @@ id: retail.counter-scope
 title: Quầy bán theo chi nhánh và người đứng quầy
 intent: Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc và ở quầy mình được gán; phạm vi lấy từ lớp phân quyền ở máy chủ, không tin chi nhánh hay quầy do máy khách tự khai.
 keywords: [quay, counter, branch, chi-nhanh, scope]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: add2725964998732a4268b4a8d15d586e19bf73c
+commit: 8e79ab6a6ee3d98cc53dfc6ff8dc78a902e6c8ed
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -15,6 +15,7 @@ implementation: partial
 verification: none
 acceptance: not-recorded
 sharing: repo
+contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc SR-K3); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
@@ -33,6 +34,22 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 | R02 | Quầy đã gán người thì chỉ người trong danh sách được bán, người khác bị từ chối QUAY_NOT_ASSIGNED; quầy chưa gán ai thì mọi người có quyền bán | `apps/api/src/ban-hang/nap.ts#assertCounterStaff` |
 | R03 | Gán người đứng quầy cần quyền kiot:cau-hinh-sua; thu ngân không tự gán | `modules/quay/module.ts#QuayNguoi` |
 | R04 | Đọc cũng qua cùng cửa với bán: tìm hàng, danh sách đơn, xem đơn theo chi nhánh của quầy và người đứng quầy; đơn của quầy đã lưu trữ vẫn so theo chi nhánh quầy đó; quầy của tôi chỉ gồm quầy đang bán mà người gọi đứng được | `apps/api/src/ban-hang/doc.ts#counterForRead` · `apps/api/src/ban-hang/doc.ts#saleBranch` · `apps/api/src/ban-hang/doc.ts#countersOf` |
+| R05 | Giảm tay và quà tay: máy chủ kiểm quyền kiot:chiet-khau-sua hoặc công tắc của cửa hàng cho mọi nhân viên (mặc định tắt); chốt đơn thì mỗi dòng phải có lý do 1–200 ký tự, lưu ở dòng đơn | `apps/api/src/ban-hang/khach-va-quyen.ts#assertManualRight` · `apps/api/src/ban-hang/khach-va-quyen.ts#assertManualReasons` |
+
+## Lịch sử
+
+- 2026-12-27: 0.3.0, thêm R05 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@721e9631a5c955a7b2b56de2747e8f1542f068d4; không tính là bằng chứng native (UIU-05b). Ghim lại `8e79ab6a6`.
+
+## Ghi công
+
+- gh:H-Joyy — làm ra R05 trong hoanganh8389/open-ketoan@721e9631a5c955a7b2b56de2747e8f1542f068d4
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R05 | positive | `apps/api/test/ban-no.test.ts` | cửa hàng bật cho mọi nhân viên: thu ngân giảm được, vẫn phải ghi lý do |
+| R05 | negative | `apps/api/test/ban-no.test.ts` | giảm tay / quà tay: thu ngân 403; quản lý phải ghi lý do, lý do lưu ở dòng |
 
 ## Nguồn
 
@@ -40,3 +57,4 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 - `apps/api/src/actions/ban-hang.ts`
 - `apps/api/src/ban-hang/doc.ts`
 - `modules/quay/module.ts`
+- `apps/api/src/ban-hang/khach-va-quyen.ts`
