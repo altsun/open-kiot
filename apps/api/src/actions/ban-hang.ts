@@ -97,10 +97,10 @@ export const saleQuoteAction = defineAction({
   // [2026-12-26 11:45 PM Johnny Chu - Chu Hoàng Anh] SR-K3 — chi nhánh của quầy: lõi so với auth.branchScope, ngoài phạm vi ⇒ 403 BRANCH_OUT_OF_SCOPE
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
   async handler(ctx, input) {
-    const { quay, quote, promo, redeem, vouchers } = await price(ctx, input);
+    const { quay, quote, promo, redeem, vouchers, young } = await price(ctx, input);
     const lines = viewLines(quote);
     const p = await previewPoints(ctx.data.tx as unknown as Tx, ctx.tenant.id, { branch: quay.chiNhanh, total: quote.totals.total, code: customerCode(input), items: quote.lines.filter((l) => !l.isGift), now: Date.now() });
-    return { quay: quay.code, lines, totals: viewTotals(quote), bundles: quoteBundles(quote, promo), gift_tax_warnings: giftTaxWarnings(lines), promo: promo && viewPromo(promo),
+    return { quay: quay.code, lines, totals: viewTotals(quote), bundles: quoteBundles(quote, promo), gift_tax_warnings: giftTaxWarnings(lines, young), promo: promo && viewPromo(promo),
       points: p && { earn: p.points, label: p.label, tier: p.tier.name, multiplier: p.multiplier, details: p.details }, redeem: redeem && viewRedeem(redeem),
       vouchers: vouchers && viewVouchers(vouchers, dueOf(quote, vouchers)) };
   },
