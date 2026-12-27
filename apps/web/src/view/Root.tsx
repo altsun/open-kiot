@@ -22,6 +22,8 @@ import { isReportHash } from '../model/report/route';
 import { isOverviewHash } from '../model/report/overview';
 import { OverviewPage } from './report/OverviewPage';
 import { ReportsPage } from './report/ReportsPage';
+import { isTrainingHash } from '../model/training';
+import { TrainingPage } from './training/TrainingPage';
 import { StockPage } from './stock/StockPage';
 import { StockTransferPage } from './stock/StockTransferPage';
 import { isSettingsHash } from '../model/settings/doc-code';
@@ -39,6 +41,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isStockHash, StockPage],
   [isReportHash, ReportsPage],
   [isOverviewHash, OverviewPage],
+  [isTrainingHash, TrainingPage],
   [isStockMoveHash, StockTransferPage],
   [isShiftHash, ShiftPage],
   [isQrSetupHash, QrConfigPage],

@@ -71,6 +71,7 @@ import { baoCaoDanhMucAction, baoCaoDongAction, baoCaoNgayAction, baoCaoPhieuAct
 import { chinhSachAction } from './bao-cao/chinh-sach.js';
 import { soCskhAction } from './bao-cao/cskh.js';
 import { tongQuanAction } from './bao-cao/tong-quan.js';
+import { daoTaoListAction, daoTaoSaveAction } from './dao-tao/actions.js';
 import { chungTuAction, timMaAction } from './ton-kho/chung-tu.js';
 import { dinhMucBanNgayAction, dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucListAction, dinhMucXemAction } from './dinh-muc/doc.js';
 import { dinhMucDuyetAction, dinhMucGanMaAction, dinhMucHuyAction, dinhMucLapAction, dinhMucSuaAction } from './dinh-muc/actions.js';
@@ -131,6 +132,7 @@ export const KiotModule = {
       xuatDcBoiCanhAction, xuatDcHangAction, xuatDcListAction, xuatDcXemAction, xuatDcLapAction, xuatDcHuyAction, // phiếu xuất điều chỉnh
       keXemAction, keLuuAction, keNguonAction, keLayAction, // cấu hình kệ kiểm kho
       baoCaoDongAction, baoCaoPhieuAction, baoCaoThuAction, baoCaoDanhMucAction, baoCaoNgayAction, soCskhAction, chinhSachAction, tongQuanAction, // báo cáo bán hàng
+      daoTaoListAction, daoTaoSaveAction, // đào tạo nhân viên
       tonLoAction, sapHetHanAction, // lô và hạn dùng
       einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử

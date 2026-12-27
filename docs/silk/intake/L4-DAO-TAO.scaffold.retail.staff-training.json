@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L4-DAO-TAO",
+  "id": "retail.staff-training",
+  "tool": "silk.new",
+  "base_sha": "f24c13177eea2b60cc62158ee98638ee2ab6e9f1",
+  "rules": 3,
+  "digest": "sha256:4503241947e55ea8660263b429832303e6f122190519ec25b5d9e8bf70fcac9f"
+}

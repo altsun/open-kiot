@@ -12,6 +12,7 @@ import { useShopInfo } from '../../controller/print/shop-info'; // P5-GD
 import type { CounterState } from '../../controller/sale/useCounter';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
+import { TRAINING_HASH } from '../../model/training';
 import { OVERVIEW_HASH } from '../../model/report/overview';
 import { REPORT_HASH } from '../../model/report/route';
 import { STOCK_HASH } from '../../model/stock/route';
@@ -40,6 +41,7 @@ const MENU = [
   ['einvoices', EINVOICES_HASH, 'einvoices'],
   ['settings', SETTINGS_HASH, 'settings'],
   ['qr-config', QR_SETUP_HASH, 'qc_title'],
+  ['training', TRAINING_HASH, 'dao_title'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
