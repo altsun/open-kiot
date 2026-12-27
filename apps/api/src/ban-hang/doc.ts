@@ -48,10 +48,22 @@ export interface SaleListRow {
   note: string; source_code: string; source_name: string; // L2-NB
   z_code: string; // L2-Z
 }
+// [2026-12-27 03:18 PM Johnny Chu - Chu Hoàng Anh] L2-DL — điều kiện lọc dùng chung cho danh sách và dòng tổng
+interface SaleFilter { from: string; to: string; q: string; status?: string; source?: string }
+const saleFilter = (tenantId: string, quayId: string, f: SaleFilter) => { const p = like(f.q); return sql`tenant_id = ${tenantId}::bigint AND quay_id = ${quayId}::bigint AND business_date BETWEEN ${f.from}::date AND ${f.to}::date
+       AND (${f.q} = '' OR sale_no ILIKE ${p} OR partner_name ILIKE ${p} OR partner_code ILIKE ${p})
+       AND (${f.source ?? null}::text IS NULL OR source_code = ${f.source ?? null})
+       AND (${f.status ?? null}::text IS NULL OR ${f.status ?? null}::text = CASE sale_status WHEN 'awaiting_payment' THEN 'awaiting_payment' WHEN 'voided' THEN 'cancelled' ELSE 'completed' END)`; };
+/** Số đơn khớp bộ lọc và tổng tiền các đơn hoàn tất trong đó (đơn chờ tiền, đơn đã huỷ không cộng), không theo trang. */
+export async function saleTotals(tx: Tx, tenantId: string, quayId: string, f: SaleFilter): Promise<{ total: number; sum_total: string }> {
+  const r = (await sql<{ n: number; s: string }>`SELECT count(*)::int AS n, coalesce(sum(total) FILTER (WHERE sale_status NOT IN ('awaiting_payment', 'voided')), 0)::text AS s FROM kiot_sale
+    WHERE ${saleFilter(tenantId, quayId, f)}`.execute(tx)).rows[0]!;
+  return { total: r.n, sum_total: money(r.s) };
+}
+
 // [2026-12-27 11:24 AM Johnny Chu - Chu Hoàng Anh] L-85 (sổ lỗi open-silk) — sắp theo cột của bảng, không theo tên đầu ra: `id::text` ở SELECT che cột số, "9" đứng trước "10" và trang sau sót đơn
 /** Đơn của một quầy, mới nhất trước; con trỏ là mốc id nên đơn mới chen vào không làm lặp / sót trang sau. Lấy dư một dòng để biết còn trang. */
-export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { from: string; to: string; q: string; status?: string; source?: string; cursor?: string; limit: number }): Promise<SaleListRow[]> {
-  const p = like(f.q);
+export async function listSales(tx: Tx, tenantId: string, quayId: string, f: SaleFilter & { cursor?: string; limit: number }): Promise<SaleListRow[]> {
   return (await sql<SaleListRow>`
     SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, sale_status, accounting_status, partner_phone, created_at, created_by_name, note, source_code, source_name, CASE WHEN ${hasZ} THEN sale_no || 'Z' ELSE '' END AS z_code,
            coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id) FROM kiot_sale_payment p
@@ -60,11 +72,7 @@ export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { f
            CASE WHEN qr_status = 'waiting' THEN qr_total ELSE 0 END::text AS qr_waiting,
            (SELECT coalesce(sum(l.unit_qty), 0)::text FROM kiot_sale_line l WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id) AS items
       FROM kiot_sale
-     WHERE tenant_id = ${tenantId}::bigint AND quay_id = ${quayId}::bigint AND business_date BETWEEN ${f.from}::date AND ${f.to}::date
-       AND (${f.cursor ?? null}::bigint IS NULL OR id < ${f.cursor ?? null}::bigint)
-       AND (${f.q} = '' OR sale_no ILIKE ${p} OR partner_name ILIKE ${p} OR partner_code ILIKE ${p})
-       AND (${f.source ?? null}::text IS NULL OR source_code = ${f.source ?? null})
-       AND (${f.status ?? null}::text IS NULL OR ${f.status ?? null}::text = CASE sale_status WHEN 'awaiting_payment' THEN 'awaiting_payment' WHEN 'voided' THEN 'cancelled' ELSE 'completed' END)
+     WHERE ${saleFilter(tenantId, quayId, f)} AND (${f.cursor ?? null}::bigint IS NULL OR id < ${f.cursor ?? null}::bigint)
      ORDER BY kiot_sale.id DESC LIMIT ${f.limit + 1}`.execute(tx)).rows;
 }
 

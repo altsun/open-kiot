@@ -1,0 +1,56 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-LO-1",
+  "ref": "L4-LO-1",
+  "target_branch": "main",
+  "base_sha": "b2312ed9b0c3a8e44ef9328ef1b406289890b780",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "FEFO xuất lô",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:07:05.709Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "FEFO xuất lô",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:07:05.709Z"
+    },
+    {
+      "op": "library.search",
+      "query": "FEFO xuất lô",
+      "status": "LIBRARY_ONLY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.fefo-picking",
+        "hoanganh8389/open-ketoan:inventory.fifo-picking"
+      ],
+      "result_digest": "sha256:bdd760f969c1d3f2c228690111d9e4f842a0c6cfca032f60b2b45979cffea22c",
+      "at": "2026-12-27T08:07:05.709Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.stock-lot"
+    ]
+  },
+  "asset_decisions": [
+    {
+      "id": "retail.stock-lot",
+      "decision": "CREATE"
+    },
+    {
+      "id": "retail.stock-transfer",
+      "decision": "EVOLVE"
+    },
+    {
+      "id": "hoanganh8389/open-ketoan:inventory.fefo-picking",
+      "decision": "REUSE"
+    }
+  ]
+}

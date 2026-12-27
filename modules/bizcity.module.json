@@ -62,6 +62,7 @@
     "kiot.return.prepare",
     "kiot.return.create",
     "kiot.return.list",
+    "kiot.return.get",
     "kiot.exchange.create",
     "kiot.quy.so",
     "kiot.quy.ghi",
@@ -121,6 +122,7 @@
     "kiot.shelf-layout.get",
     "kiot.shelf-layout.save",
     "kiot.shelf-layout.sources",
-    "kiot.shelf-layout.from"
+    "kiot.shelf-layout.from",
+    "kiot.stock-lot.list"
   ]
 }

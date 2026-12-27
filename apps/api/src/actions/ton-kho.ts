@@ -9,6 +9,8 @@ import { defineAction } from '@bizcity/platform/core/actions';
 import { recordCount } from '../ban-hang/kiem-ke.js';
 import type { Tx } from '../ban-hang/nap.js';
 
+// [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — đếm theo lô: số lô, hạn dùng, số đếm từng lô
+const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày dạng YYYY-MM-DD').refine((d) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d), 'Ngày không có thật');
 const QTY = z.string().regex(/^\d{1,14}(\.\d{1,4})?$/, 'Số lượng ≥ 0, tối đa 4 số lẻ, theo ĐVT nhỏ nhất');
 
 export const stockCountAction = defineAction({
@@ -20,7 +22,8 @@ export const stockCountAction = defineAction({
   sideEffects: ['documents'],
   input: z.object({
     kho: z.string().regex(/^[A-Z0-9_.-]{1,20}$/),
-    lines: z.array(z.object({ item_id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/), counted: QTY })).min(1).max(500),
+    lines: z.array(z.object({ item_id: z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/), counted: QTY,
+      lots: z.array(z.object({ lot_no: z.string().trim().max(64).default(''), exp_date: DAY.nullable().default(null), qty: QTY })).max(100).optional().describe('Có mặt = đếm theo lô; phần không khai là không lô') })).min(1).max(500),
     note: z.string().max(500).optional(),
   }),
   output: z.object({
@@ -33,7 +36,7 @@ export const stockCountAction = defineAction({
   async handler(ctx, input) {
     const countId = `kiot.kiem-ke:${ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)))}`;
     const res = await recordCount(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.kho, countId, ctx.actor.id,
-      input.lines.map((l) => ({ itemId: l.item_id, counted: l.counted })));
+      input.lines.map((l) => ({ itemId: l.item_id, counted: l.counted, lots: l.lots?.map((x) => ({ lotNo: x.lot_no, expDate: x.exp_date, qty: x.qty })) })));
     const changed = res.filter((r) => r.reason !== 'none');
     if (changed.length) {
       await ctx.events.emit('kiot.stock.counted', { count_id: countId, kho: input.kho, changed: changed.length }, { subject: countId, dedupeKey: countId });
