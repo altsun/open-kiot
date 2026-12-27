@@ -7,7 +7,7 @@ keywords: [dao-tao, video, faq, tai-lieu, staff-training]
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f24c13177eea2b60cc62158ee98638ee2ab6e9f1
+commit: 69c00dda13811973e2296f74d1f74dcd5bf6c58c
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
