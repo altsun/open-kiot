@@ -103,6 +103,8 @@ describe('kiot.sale.search-items', () => {
 
 describe('kiot.sale.list / kiot.sale.get', () => {
   it('phân trang ổn định: đơn mới chen vào giữa hai trang không làm lặp hay sót', async () => {
+    // [2026-12-27 11:24 AM Johnny Chu - Chu Hoàng Anh] L-85 — ép id đơn đi qua mốc thêm một chữ số (…99 → …100): sắp theo chữ thì trang sau sót đơn
+    await superSql(`SELECT setval(s.q, greatest(10 ^ length(m.v::text), 100)::bigint - 3) FROM (SELECT pg_get_serial_sequence('kiot_sale', 'id') AS q) s, (SELECT coalesce(max(id), 1) AS v FROM kiot_sale) m`);
     const ids: string[] = [];
     for (let i = 0; i < 5; i++) ids.unshift((await sell(K.tn1)).sale_id);
     const seen: string[] = [];
