@@ -51,6 +51,7 @@ export type { TransferShot, TransferChange, TransferChangeKind, TransferLogEvent
 export { computePromotions } from './promo/compute.js';
 export { promoOrderLines } from './promo/lines.js';
 export type { PromoUse, PromoLineBase } from './promo/lines.js';
+export { applyPromoLimits, budgetLevel, countsAsGift, limitNote, remainingOf, type LimitCut, type PromoLimits, type Remaining } from './promo/limits.js';
 export { bundleGroups, type BundleGroup, type BillPart, type UseBundle } from './promo/bundle-bill.js';
 export type { BundleRule, PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn

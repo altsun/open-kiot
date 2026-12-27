@@ -128,7 +128,7 @@ export interface PromoGift {
   buySku: string;
   /** Quà "món rẻ nhất" tách từ chính dòng bán này. */
   sourceLineKey?: string;
-  cut?: 'stock' | 'pool';
+  cut?: 'stock' | 'pool' | 'limit';
 }
 export interface LineDiscount { total: string; programs: { programId: string; amount: string }[] }
 export interface PromoOutcome {
