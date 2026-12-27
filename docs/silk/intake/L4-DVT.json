@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-DVT",
+  "ref": "L4-DVT",
+  "target_branch": "main",
+  "base_sha": "62f0e6025be37529f191d8c6b3876ed99209f555",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đơn vị tính bán chính chọn sẵn khi thêm giỏ, danh sách đơn vị tính theo tỉ lệ, giá theo tên đơn vị",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:39:15.467Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đơn vị tính bán chính chọn sẵn khi thêm giỏ, danh sách đơn vị tính theo tỉ lệ, giá theo tên đơn vị",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:39:15.467Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đơn vị tính bán chính chọn sẵn khi thêm giỏ, danh sách đơn vị tính theo tỉ lệ, giá theo tên đơn vị",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:39:15.467Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.counter-item"
+    ]
+  }
+}

@@ -12,6 +12,7 @@ import { activeTab, addItem, cartScope, choosePay, isLocked, tabById, tabOfLine,
 import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { confirmAsk } from '../../model/sale/promo';
 import type { PayChoice } from '../../model/sale/split';
+import { voucherPay } from '../../model/sale/vouchers';
 import { errorCode } from '../../model/sale/attempt';
 import { addBlock, type AddBlock } from '../../model/sale/stock-guard';
 import { useCart } from './useCart';
@@ -21,6 +22,7 @@ import { useCustomer } from './useCustomer';
 import { useCustomerCare } from './useCustomerCare';
 import { useExchange } from './useExchange';
 import { useExtras } from './useExtras';
+import { useNeed } from './useNeed';
 import { useNextCustomer } from './useNextCustomer';
 import { usePoints } from './usePoints';
 import { usePromo } from './usePromo';
@@ -74,33 +76,34 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const scope = who && quay ? cartScope({ ...who, quay }) : null;
   const cart = useCart(scope);
   const tab = activeTab(cart.state);
-  const { quote, requote } = useQuote(api, cart.phase === 'ready' ? quay : null, tab);
+  const extras = useExtras(api, cart, tab), { reloadSources } = extras;
+  const { quote, requote } = useQuote(api, cart.phase === 'ready' ? quay : null, tab, extras.source);
   const { repriced, hideRepriced } = useReprice(cart, tab, quote);
   const gate = useVerify(api, quay, cart, enforceStock, requote), { verify } = gate;
-  const promo = usePromo(cart, tab, quote);
+  const promo = usePromo(cart, tab, quote), { due, openSheet } = promo;
   const swap = useExchange(cart, quay, tab, quote, setNotice);
   /** Hộp trả tiền thuộc về hoá đơn đã mở nó; sang hoá đơn khác là hết. Khuyến mại chưa xem thì bảng khuyến mại mở trước (SaleScreen.tsx:216 của OpenPOS). */
   const asked = dialogOf?.tabId === tab.id ? dialogOf.choice : null;
-  const dialog = promo.due || promo.open || swap.low ? null : asked && swap.exchange && swap.due === '0' ? 'TM' : asked; // đổi ngang giá: không còn gì để chia
-  const { due, openSheet } = promo;
+  const dialog = promo.due || promo.open || promo.lacks || swap.low ? null : asked && swap.covered ? 'TM' : asked; // đổi ngang giá, voucher hãng trả hết: không còn gì để chia hay chuyển khoản
   useEffect(() => { if (asked && due) { setDialogOf(null); openSheet(asked); } }, [asked, due]); // eslint-disable-line react-hooks/exhaustive-deps -- openSheet đổi theo tab đang mở
   useEffect(() => { if (asked && swap.low) setDialogOf(null); }, [asked, swap.low]); // bấm F7 lúc còn đang tính tiền, tính xong mới biết hàng mới chưa đủ bù
   const shown = useRef(quote);
   shown.current = quote;
-  const extras = useExtras(api, cart, tab), { reloadSources } = extras;
-  const checkout = useCheckout(api, quay, cart, requote, useCallback((x) => (shown.current.status === 'ok' && shown.current.quote.promo ? confirmAsk(x, shown.current.quote.promo) : undefined), []), extras.sourceFor);
-  const { apply, current } = cart;
+  const checkout = useCheckout(api, quay, cart, requote, useCallback((x) => (shown.current.status === 'ok' && shown.current.quote.promo ? confirmAsk(x, shown.current.quote.promo) : undefined), []), extras.sourceFor,
+    useCallback((x) => (shown.current.status === 'ok' ? voucherPay(x, shown.current.quote.vouchers) : undefined), []));
+  const { apply, current } = cart, closePay = useCallback(() => setDialogOf(null), []);
   const lost = useCallback((name: string, no: number) => setNotAdded((x) => ({ code: 'gone', items: [...(x?.code === 'gone' ? x.items : []), { name, no }] })), []);
   const targetNow = useCallback((): Target => { const { id, no } = activeTab(current()); return { id, no }; }, [current]);
   const customer = useCustomer(customers, cart, lost);
-  const care = useCustomerCare(customers, cart, { credit: rule?.sell_on_credit === true, edit: rule?.customer_edit === true, sold: checkout.receipt?.receipt.sale_id ?? null, lost });
+  const care = useCustomerCare(customers, cart, { credit: rule?.sell_on_credit === true, edit: rule?.customer_edit === true, sold: checkout.receipt?.receipt.sale_id ?? null, lost, changed: requote });
+  const need = useNeed(quote, tab, care, customer, asked !== null && !due && promo.lacks, closePay);
   const points = usePoints(customers, cart, tab, quote, care.code, checkout.receipt?.receipt.sale_id ?? null);
   useNextCustomer(cart, orders, customers, nextFor, nextCode, useCallback((no) => setNotice({ kind: 'busy', no, refund: '0' }), []));
   const canManual = Boolean(rule?.manual_promo_all || who?.permissions?.includes('kiot:chiet-khau-sua'));
-  const { clearFailure, failure } = checkout;
+  const { clearFailure, failure } = checkout, wrong = quote.status === 'error' ? quote.error : failure?.error;
   // Cửa hàng bắt buộc mở ca mà quầy chưa mở ⇒ bật luôn hộp Mở ca; đơn vẫn giữ trong giỏ
   useEffect(() => { if (failure && errorCode(failure.error) === 'SHIFT_REQUIRED') setShiftOpen(true); }, [failure]);
-  useEffect(() => { if (failure && errorCode(failure.error) === 'SALE_SOURCE') reloadSources(); }, [failure, reloadSources]); // nguồn vừa ngừng dùng ⇒ lấy danh sách mới
+  useEffect(() => { if (wrong && errorCode(wrong) === 'SALE_SOURCE') reloadSources(wrong); }, [wrong, reloadSources]); // nguồn vừa ngừng dùng ⇒ lấy danh sách mới
   const onPick = useCallback((list: FoundItem[], to: Target) => {
     for (const it of list) {
       const s = current();
@@ -144,7 +147,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => {
     if (dialog !== 'QR' || quote.status === 'loading') return;
     setDialogOf(null);
-    if (quote.status === 'ok') { const { total } = quote.quote.totals; send([{ method: 'QR', amount: total }], total); }
+    if (quote.status === 'ok') { const total = quote.quote.vouchers?.due ?? quote.quote.totals.total; send([{ method: 'QR', amount: total }], total); }
   }, [dialog, quote, send]);
   /** Dòng đang chờ lý do giảm, dù thu ngân đã sang hoá đơn khác; dòng không còn thì thôi hỏi. */
   const discounting = manual?.kind === 'discount' ? tabOfLine(cart.state, manual.key)?.lines.find((l) => l.key === manual.key) : undefined;
@@ -152,7 +155,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
 
   useSaleKeys((c) => {
-    if (checkout.receipt || manual || care.ask || shiftOpen || promo.open || points.open || extras.noteOpen || gate.report) return;
+    if (document.querySelector('[data-shell-sheet]') || checkout.receipt || manual || care.ask || shiftOpen || promo.open || points.open || extras.noteOpen || gate.report) return;
     if (c.do === 'pay') payWith(c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
@@ -165,7 +168,9 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     promo, repriced, ...swap, ...extras, ...gate,
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },
-    customer, care, points, customers,
+    customer, care, need, points, customers,
+    /** Voucher của khách theo báo giá; trống khi không chọn mã và khách không có voucher. */
+    voucherQuote: (quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined)?.vouchers ?? null,
     /** Dòng quà đổi điểm máy chủ thêm vào báo giá. */
     redeemLines: (quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined)?.lines.filter((l) => l.line_key.startsWith('lp-')) ?? [], canManual, manual, shiftOpen,
     openShift: () => setShiftOpen(true),
@@ -187,7 +192,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     closeManual: useCallback(() => setManual(null), []),
     notice,
     leaveQr: (n: QrNotice) => { setNotice(n); checkout.nextReceipt(); },
-    closePay: useCallback(() => setDialogOf(null), []),
+    closePay,
   };
 }
 export type Sale = ReturnType<typeof useSale>;

@@ -10,9 +10,9 @@ import type { FormAsk, FormDone } from '../customers/useCustomerForm';
 import { useLoaded } from '../useLoaded';
 import type { CartHandle } from './useCart';
 
-interface Opt { credit: boolean; edit: boolean; /** Đơn vừa chốt: nợ của khách có thể đã đổi. */ sold: string | null; lost: (name: string, no: number) => void }
+interface Opt { credit: boolean; edit: boolean; /** Đơn vừa chốt: nợ của khách có thể đã đổi. */ sold: string | null; lost: (name: string, no: number) => void; /** Hồ sơ khách vừa đổi: báo giá lại, chương trình đòi thông tin khách có thể đã đủ. */ changed: () => void }
 
-export function useCustomerCare(api: CustomersApi, cart: CartHandle, { credit, edit, sold, lost }: Opt) {
+export function useCustomerCare(api: CustomersApi, cart: CartHandle, { credit, edit, sold, lost, changed }: Opt) {
   const tab = activeTab(cart.state), c = tab.customer;
   const [asked, setAsked] = useState<{ ask: FormAsk; to: { id: string; no: number } } | null>(null);
   const [said, setSaid] = useState<{ tabId: string; how: 'added' | 'existed' | 'edited'; name: string; phone: string } | null>(null);
@@ -28,17 +28,18 @@ export function useCustomerCare(api: CustomersApi, cart: CartHandle, { credit, e
     const { to } = asked, at = tabById(cart.current(), to.id);
     setAsked(null);
     if (!at || isLocked(at) || at.exchange || !cart.apply((s) => setCustomer(s, cartCustomerOf(x), to.id))) { lost(x.name, to.no); return; }
+    changed();
     setSaid(how === 'picked' ? null : { tabId: to.id, how, name: x.name, phone: x.phone || x.code });
   };
   return {
     ask: asked?.ask ?? null, canEdit: edit && code !== null, editOn: edit, isNew: c !== undefined && code === null, code, owed, opening, error,
     said: said?.tabId === tab.id && c ? said : null,
-    openAdd: (typed: string) => { setSaid(null); setError(null); setAsked({ ask: { typed }, to: here }); },
+    openAdd: (typed: string, more: Pick<FormAsk, 'name' | 'need'> = {}) => { setSaid(null); setError(null); setAsked({ ask: { typed, ...more }, to: here }); },
     /** Đọc lại hồ sơ rồi mới mở hộp: quầy khác có thể vừa sửa. */
-    openEdit: async () => {
+    openEdit: async (need?: FormAsk['need']) => {
       if (!code || opening) return;
       setOpening(true); setError(null); setSaid(null);
-      try { const r: { customer: Customer } = await api.orders(code, 1, 1); setAsked({ ask: { edit: r.customer }, to: here }); } catch (e) { setError(e); } finally { setOpening(false); }
+      try { const r: { customer: Customer } = await api.orders(code, 1, 1); setAsked({ ask: { edit: r.customer, ...(need ? { need } : {}) }, to: here }); } catch (e) { setError(e); } finally { setOpening(false); }
     },
     done, closeForm: () => setAsked(null),
   };

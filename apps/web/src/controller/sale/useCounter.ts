@@ -3,6 +3,7 @@
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — CONTROLLER người đứng quầy + quầy đang chọn, dùng chung cho màn bán và màn đơn hàng (tách từ useSale).
 import { useEffect, useState } from 'react';
 import type { Counter, Identity, SaleApi } from '../../model/sale/api';
+import { useTabReturn } from '../shell/usePageTabs';
 
 /** Quầy chọn lần trước là tuỳ chọn hiển thị (không phải dữ liệu giao dịch) ⇒ localStorage theo người. */
 const lastKey = (i: Identity) => `open-kiot:quay:${i.tenantId}:${i.userId}`;
@@ -27,6 +28,8 @@ export function useCounter(api: SaleApi, known?: Identity) {
     }, (e: unknown) => { if (!off) setBootError(e); });
     return () => { off = true; };
   }, [api, known, turn]);
+  // màn khác vừa đổi quầy: tab mở lại theo quầy đó
+  useTabReturn(() => { const last = who && readLast(who); if (last && counters?.some((c) => c.code === last)) setQuay(last); });
   return {
     who, counters, quay, bootError,
     /** Đơn vị và người đang đăng nhập: chỗ giữ ý định gửi dở. */

@@ -11,9 +11,16 @@ export interface Location {
 const VIEWS = ['list', 'form', 'detail'] as const;
 
 /** "#/kiot.quay/detail/7?q=x" ⇒ { screen: 'kiot.quay', route: { view: 'detail', id: '7', search: 'q=x' } } */
+/** Trang quản trị khi chưa chọn màn. Địa chỉ trống là màn bán (OpenPOS: trang chính là Bán hàng). */
+export const ADMIN_HASH = '#/quan-tri';
+export const isHomeHash = (hash: string): boolean => /^#?\/?(\?|$)/.test(hash);
+/** Màn quản trị có mã dạng <mô-đun>.<màn>; ngoài đó là địa chỉ không có. */
+export const isAdminHash = (hash: string): boolean => /^#\/?(quan-tri(\/|\?|$)|[^/?]+\.)/.test(hash);
+
 export function parseHash(hash: string): Location {
   const [path = '', search = ''] = hash.replace(/^#\/?/, '').split('?');
   const [screen = '', view = 'list', id] = path.split('/').map(decodeURIComponent);
+  if (screen === 'quan-tri') return { screen: '', route: { view: 'list' } };
   const v = (VIEWS as readonly string[]).includes(view) ? (view as ScreenRoute['view']) : 'list';
   return { screen, route: { view: v, ...(id ? { id } : {}), search } };
 }
@@ -40,6 +47,9 @@ export const CUSTOMERS_HASH = '#/khach';
 export const isCustomersHash = (hash: string): boolean => /^#\/?khach(\/|\?|$)/.test(hash);
 export const customersHash = (q: string, code: string): string => { const p = new URLSearchParams({ ...(q ? { q } : {}), ...(code ? { ma: code } : {}) }).toString(); return p ? `${CUSTOMERS_HASH}?${p}` : CUSTOMERS_HASH; };
 export const customersOf = (hash: string): { q: string; code: string } => { const p = new URLSearchParams(hash.split('?')[1] ?? ''); return { q: p.get('q') ?? '', code: p.get('ma') ?? '' }; };
+/** Màn Tra cứu lịch sử toàn quốc. */
+export const LOOKUP_HASH = '#/tra-cuu';
+export const isLookupHash = (hash: string): boolean => /^#\/?tra-cuu(\/|\?|$)/.test(hash);
 /** Màn Hoàn hàng: #/hoan-hang?don=<số đơn>&ma=<sale_id nếu biết>; có đơn thì hộp hoàn mở sẵn. */
 export const RETURNS_HASH = '#/hoan-hang';
 export const isReturnsHash = (hash: string): boolean => /^#\/?hoan-hang(\/|\?|$)/.test(hash);
@@ -55,6 +65,9 @@ export const editTransferHash = (ref: string): string => `${TRANSFER_HASH}?${new
 export const transferOf = (hash: string): { form: boolean; edit: string | null } => { const p = new URLSearchParams(hash.split('?')[1] ?? ''), edit = p.get('sua'); return { form: p.has('tao') || edit !== null, edit }; };
 /** Màn Phiếu chuyển kho: #/chuyen-kho?don=<đề nghị>&phieu=<phiếu>; có một trong hai thì mở sẵn lần chuyển đó. */
 export const STOCK_MOVE_HASH = '#/chuyen-kho';
+/** Mở thẳng chế độ Cần xử lý: đúng các dòng đang chờ chi nhánh mình, mọi ngày. */
+export const STOCK_MOVE_TODO_HASH = `${STOCK_MOVE_HASH}?can-xu-ly=1`;
+export const stockMoveTodo = (hash: string): boolean => isStockMoveHash(hash) && new URLSearchParams(hash.split('?')[1] ?? '').has('can-xu-ly');
 export const isStockMoveHash = (hash: string): boolean => /^#\/?chuyen-kho(\/|\?|$)/.test(hash);
 /** Ba tab của màn: các lần chuyển, nhật ký thay đổi, báo cáo theo dòng hàng. */
 export const STOCK_MOVE_TABS = ['', 'nhat-ky', 'bao-cao'] as const;
