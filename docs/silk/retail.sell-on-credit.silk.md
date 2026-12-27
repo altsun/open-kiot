@@ -7,7 +7,7 @@ keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu
 version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 01274727eb68013e3aa59d100dba31f2e6416a5a
+commit: 0bf48c6bf651564b17bfd0160830bd80dd3d1141
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -110,6 +110,11 @@ Số dư và đối trừ công nợ của khách: `accounting.debt-reconciliati
 | R08 | negative | `apps/api/test/ke-toan-thu-no.test.ts` | một lần thu trừ vào đơn có ở Kế toán và đơn không có: chặn chờ người, không gửi thiếu; gửi lại cũng không lọt |
 | R08 | negative | `apps/api/test/ke-toan-thu-no.test.ts` | bán nợ trước khi nối Kế toán: thu nợ sau đó giữ lại, vì khoản nợ không nằm ở sổ đó |
 | R08 | negative | `apps/api/test/ke-toan-thu-no.test.ts` | đơn đang bị giữ: quầy được ghi sổ trở lại rồi mới thu nợ thì phiếu thu vẫn giữ theo đơn |
+| R09 | positive | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | đơn đã ghi sổ: chia rồi đổi lại ⇒ mỗi lần một phiên bản kế tiếp của cùng phiếu, phần đầu giữ mã gốc; sự kiện lặp không thêm bản |
+| R09 | positive | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | phiếu thu nợ đã ghi sổ: phần đầu là bản kế tiếp của phiếu gốc, phần sau là phiếu riêng gửi sau; chia về đơn nối tiếp; đối soát khớp |
+| R09 | positive | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | tiền QR thu ngân tự xác nhận: đổi thành tiền mặt và chuyển khoản, phiếu bán không đổi |
+| R09 | negative | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | lời báo huỷ phần sau chưa có trả lời mà lại chia lần nữa: chờ người, không gửi đè; huỷ xong gửi lại thì đủ tiền |
+| R09 | negative | `apps/api/test/ke-toan-doi-hinh-thuc.test.ts` | phiếu gốc đang bị giữ thì phần sau cũng giữ; quầy đã trả quyền ghi sổ thì bản ở Kế toán giữ nguyên |
 
 ## Nguồn
 
