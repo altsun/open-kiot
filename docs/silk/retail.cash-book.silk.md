@@ -7,7 +7,7 @@ keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, phieu
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 072be2617e3c348d0f1c7947fce5a53f9ef79ac8
+commit: 4e260245d7614fbccf3d34b13cad872ebb9615b0
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -104,6 +104,10 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R09 | positive | `apps/web/e2e/chuyen-tien.e2e.ts` | nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn |
 | R10 | negative | `apps/web/e2e/chuyen-tien.e2e.ts` | chưa nối Kế toán thì màn và form đều báo thiếu danh mục, không lập được phiếu |
 | R11 | positive | `apps/web/e2e/chuyen-tien.e2e.ts` | sửa trong ngày: giữ số phiếu, mất trả lời bấm lại vẫn một lần sửa; Kế toán xác nhận thì khoá, mở lại chỉ lập được phiếu mới |
+| R15 | positive | `apps/api/test/ke-toan-keo-ve.test.ts` | chưa nối thì không kéo gì; nối rồi kéo về là lập được phiếu, đúng loại, bỏ mã ngừng dùng và mã không giữ được |
+| R15 | positive | `apps/api/test/ke-toan-keo-ve.test.ts` | chưa tới Kế toán thì chưa hỏi; xác nhận về một lần, phiếu khoá sửa; Kế toán bỏ xác nhận thì sửa lại được |
+| R15 | negative | `apps/api/test/ke-toan-keo-ve.test.ts` | phiếu vừa sửa, bản mới chưa tới Kế toán: xác nhận của bản cũ không khoá bản mới; sửa đúng lúc đang hỏi cũng vậy |
+| R15 | negative | `apps/api/test/ke-toan-keo-ve.test.ts` | Kế toán hỏng lúc hỏi: xác nhận đã có giữ nguyên, không bị coi là bỏ xác nhận |
 
 ## Nguồn
 
