@@ -28,7 +28,7 @@ contributors: [gh:H-Joyy]
 
 <!-- [2026-12-28 03:32 AM Johnny Chu - Chu Hoàng Anh] L1-HAN-MUC — đọc lại và ghim db295d216: màn bán hiện câu hết hạn mức do máy chủ trả; luật không đổi -->
 
-<!-- [2026-12-28 03:50 AM Johnny Chu - Chu Hoàng Anh] L1-LY-DO-QUA — đọc lại và ghim d44b20500: thêm R26 và mã giữ luật; các luật khác không đổi -->
+<!-- [2026-12-28 03:50 AM Johnny Chu - Chu Hoàng Anh] L1-LY-DO-QUA — đọc lại và ghim d44b20500: thêm R29 và mã giữ luật; các luật khác không đổi -->
 
 <!-- [2026-12-28 04:28 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — đọc lại và ghim 3f9da9fb8: thêm R27, R28; tách điều kiện đầu chương trình, luật cũ không đổi -->
 
