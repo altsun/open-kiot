@@ -53,7 +53,7 @@ export function useSend<B, R = unknown>(slot: string, send: (body: B, key: strin
           return;
         }
         await drop(slot);
-        setHeld(null);
+        setHeld(null); setExpired(false); // màn không đóng sau khi lưu (kệ kiểm kho) còn gửi lần khác
         onDone(got, i.body);
       } finally { running.current = false; setBusy(false); }
     },

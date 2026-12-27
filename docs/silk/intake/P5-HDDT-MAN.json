@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-HDDT-MAN",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "66752b29fc6bb9cb2b18864b0a985aec2822b6a5",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn gửi thuế, trạng thái hoá đơn điện tử, thông tin người mua",
+      "status": "OK",
+      "ids": [
+        "retail.e-invoice"
+      ],
+      "result_digest": "sha256:d2225a6da27c56aecf990a10a9558400e4a248043d8a050888072932f789af45",
+      "at": "2026-12-27T10:32:11.826Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn gửi thuế, trạng thái hoá đơn điện tử, thông tin người mua",
+      "status": "DUPLICATES",
+      "ids": [
+        "retail.e-invoice"
+      ],
+      "result_digest": "sha256:d2225a6da27c56aecf990a10a9558400e4a248043d8a050888072932f789af45",
+      "at": "2026-12-27T10:32:11.826Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn gửi thuế, trạng thái hoá đơn điện tử, thông tin người mua",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:32:11.826Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "retail.e-invoice"
+    ]
+  }
+}

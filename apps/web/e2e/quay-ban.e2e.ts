@@ -3,42 +3,35 @@
 // [2026-12-27 04:17 PM Johnny Chu - Chu Hoàng Anh] L1-QUAY — E2E quầy bán: giá đổi, nhắc chọn hình thức, đóng / xoá hoá đơn, hàng ngừng bán, tự gửi lại. API + PostgreSQL thật.
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
-import { HANG, confirm, dialog, itemId, loseReplies, open, receipt, row, scan, spy } from './mau';
+import { HANG, HANG_RIENG, confirm, dialog, itemId, loseReplies, open, receipt, row, scan, spy } from './mau';
 
 const pay = (p: Page) => p.getByRole('button', { name: 'Thanh toán', exact: true });
 const method = (p: Page) => p.getByLabel('Hình thức TT');
 const total = (p: Page) => p.getByTestId('total');
 const price = async (sku: string, unit: string, v: string) => query('UPDATE kiot_gia SET gia = $3 WHERE unit = $2 AND item_id = $1', [await itemId(sku), unit, v]);
-/** Bỏ tạm các dòng danh mục, trả về hàm đặt lại nguyên vẹn. */
-async function boTam(bang: 'kiot_gia' | 'kiot_hang_ban', item: string) {
-  const rows = await query(`DELETE FROM ${bang} t WHERE item_id = $1 RETURNING to_jsonb(t)::text AS r`, [item]);
-  expect(rows.length).toBeGreaterThan(0);
-  return async () => { for (const x of rows) await query(`INSERT INTO ${bang} SELECT * FROM jsonb_populate_record(NULL::${bang}, $1::jsonb)`, [x.r]); };
-}
+const boHet = async (bang: 'kiot_gia' | 'kiot_hang_ban', item: string) => expect((await query(`DELETE FROM ${bang} WHERE item_id = $1 RETURNING item_id`, [item])).length).toBeGreaterThan(0);
 const orders = async (quay: string) => (await query('SELECT count(*)::int AS n FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = $1', [quay]))[0]!.n;
 
 test('giá danh mục đổi giữa chừng: báo lỗi một lần kèm mã, giỏ mở lại để sửa, giá mới vào giỏ và nêu đúng mã vừa đổi', async ({ page }) => {
   await open(page, 'CAPGIA');
-  await scan(page, HANG.ao.barcode, HANG.khan.barcode);
+  await scan(page, HANG_RIENG.CAPGIA.barcode, HANG.khan.barcode);
   await expect(total(page)).toContainText('135.000');
   await page.keyboard.press('F7');
   await expect(confirm(page)).toBeEnabled();
-  await price(HANG.ao.sku, 'Cái', '120000');
-  try {
-    await page.keyboard.press('Enter');
-    const loi = page.getByRole('alert').filter({ hasText: 'Giá vừa đổi' });
-    await expect(loi).toHaveCount(1);
-    await expect(loi).toContainText('PRICE_CHANGED');
-    await expect(page.getByText('Đã cập nhật giá mới cho 1 mã trong giỏ: AOSOMI', { exact: true })).toBeVisible();
-    await expect(row(page, HANG.ao.name)).toContainText('120.000');
-    await expect(total(page)).toContainText('155.000');
-    expect(await orders('CAPGIA')).toBe(0);
-    await row(page, HANG.ao.name).getByRole('button', { name: /^Tăng/ }).click(); // giỏ đã mở khoá
-    await expect(total(page)).toContainText('275.000');
-    await scan(page, HANG.khan.barcode);
-    await expect(page.getByText(/Đã cập nhật giá mới/)).toHaveCount(0);
-    await expect(loi).toHaveCount(0);
-  } finally { await price(HANG.ao.sku, 'Cái', '100000'); }
+  await price(HANG_RIENG.CAPGIA.sku, 'Cái', '120000');
+  await page.keyboard.press('Enter');
+  const loi = page.getByRole('alert').filter({ hasText: 'Giá vừa đổi' });
+  await expect(loi).toHaveCount(1);
+  await expect(loi).toContainText('PRICE_CHANGED');
+  await expect(page.getByText('Đã cập nhật giá mới cho 1 mã trong giỏ: QUANDAI', { exact: true })).toBeVisible();
+  await expect(row(page, HANG_RIENG.CAPGIA.name)).toContainText('120.000');
+  await expect(total(page)).toContainText('155.000');
+  expect(await orders('CAPGIA')).toBe(0);
+  await row(page, HANG_RIENG.CAPGIA.name).getByRole('button', { name: /^Tăng/ }).click(); // giỏ đã mở khoá
+  await expect(total(page)).toContainText('275.000');
+  await scan(page, HANG.khan.barcode);
+  await expect(page.getByText(/Đã cập nhật giá mới/)).toHaveCount(0);
+  await expect(loi).toHaveCount(0);
 });
 
 test('nút Thanh toán đi theo hình thức đang chọn; chưa chọn thì ô viền đỏ và nháy lại mỗi lần bấm', async ({ page }) => {
@@ -109,29 +102,25 @@ test('đóng hoá đơn còn hàng phải xác nhận; còn một hoá đơn ho�
 
 test('hàng trong giỏ vừa mất thuế suất hoặc mất giá ở ĐVT đang bán: nêu tên hàng, tô đỏ dòng, không thanh toán được', async ({ page }) => {
   await open(page, 'MATGIA');
-  await scan(page, HANG.gau.barcode);
-  const line = row(page, HANG.gau.name);
+  await scan(page, HANG_RIENG.MATGIA_THUE.barcode);
+  const line = row(page, HANG_RIENG.MATGIA_THUE.name);
   await expect(total(page)).toContainText('60.000');
-  const gau = await itemId(HANG.gau.sku), loc = await itemId(HANG.loc.sku);
-  const datLaiThue = await boTam('kiot_hang_ban', gau);
-  try {
-    await line.getByRole('button', { name: /^Tăng/ }).click();
-    await expect(page.getByRole('alert')).toContainText('Gấu bông chưa bán được');
-    await expect(line).toHaveAttribute('data-bad', 'true');
-    await expect(pay(page)).toBeDisabled();
-    await page.keyboard.press('F7');
-    await expect(dialog(page)).toHaveCount(0);
-  } finally { await datLaiThue(); }
+  const ghe = await itemId(HANG_RIENG.MATGIA_THUE.sku), chao = await itemId(HANG_RIENG.MATGIA_GIA.sku);
+  await boHet('kiot_hang_ban', ghe);
+  await line.getByRole('button', { name: /^Tăng/ }).click();
+  await expect(page.getByRole('alert')).toContainText('Ghế ăn dặm chưa bán được');
+  await expect(line).toHaveAttribute('data-bad', 'true');
+  await expect(pay(page)).toBeDisabled();
+  await page.keyboard.press('F7');
+  await expect(dialog(page)).toHaveCount(0);
   await line.getByRole('button', { name: /^Bỏ/ }).click();
-  await scan(page, HANG.loc.barcode);
+  await scan(page, HANG_RIENG.MATGIA_GIA.barcode);
   await expect(total(page)).toContainText('8.000');
-  const datLaiGia = await boTam('kiot_gia', loc); // còn giá Hộp thì Lốc lấy giá quy đổi
-  try {
-    await row(page, HANG.loc.name).getByLabel(/^Đơn vị tính/).selectOption('Lốc');
-    await expect(page.getByRole('alert')).toContainText('Chưa có giá ở cửa hàng: Sữa tươi 180ml (Lốc)');
-    await expect(pay(page)).toBeDisabled();
-    await expect(pay(page)).toHaveAttribute('title', 'Chưa tính được tiền');
-  } finally { await datLaiGia(); }
+  await boHet('kiot_gia', chao); // còn giá Hộp thì Lốc lấy giá quy đổi
+  await row(page, HANG_RIENG.MATGIA_GIA.name).getByLabel(/^Đơn vị tính/).selectOption('Lốc');
+  await expect(page.getByRole('alert')).toContainText('Chưa có giá ở cửa hàng: Cháo tươi (Lốc)');
+  await expect(pay(page)).toBeDisabled();
+  await expect(pay(page)).toHaveAttribute('title', 'Chưa tính được tiền');
   expect(await orders('MATGIA')).toBe(0);
 });
 
