@@ -7,7 +7,7 @@ keywords: [khách hàng, tìm khách, số điện thoại, lịch sử mua, kh�
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f7bf8a830c5671e930e0938b98866d7e3e65d584
+commit: 87aa8d43b750b2c98ca9a1f053f77913e3dee037
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,8 @@ contributors: [gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc L2-KH); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 01:47 PM Johnny Chu - Chu Hoàng Anh] L1-KH2 — đọc lại và ghim 260573252: luật và mã máy chủ không đổi; thêm ca kiểm ở màn cho R03, R04 -->
+
+<!-- [2026-12-27 06:47 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH-QUAY — đọc lại và ghim 87aa8d43b: màn bán có hộp thêm và sửa khách; mã máy chủ của các luật không đổi, chỉ gắn thêm ca E2E -->
 
 # Silk — Khách hàng tại quầy: tìm, kiểm trùng, lịch sử mua
 
@@ -83,6 +85,9 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R07 | negative | `apps/api/test/khach-sua.test.ts` | sửa được khách chỉ có trên đơn; từ chối khách lẻ, mã lạ, thiếu tên, nhà cung cấp, khách đã lưu trữ, khách của cửa hàng khác |
 | R08 | positive | `apps/api/test/khach-sua.test.ts` | quản lý sửa trong danh mục sau đó: trường vừa sửa theo danh mục, trường khác vẫn theo quầy |
 | R08 | positive | `apps/api/test/khach-sua.test.ts` | khách quầy khai rồi được đưa vào danh mục: danh mục quyết định tên, thông tin danh mục còn trống lấy của quầy |
+| R06 | positive | `apps/web/e2e/khach-quay.e2e.ts` | thêm khách khi chưa có đơn: điền sẵn chữ đang gõ, sai ô nào báo ô đó, mất trả lời bấm lại vẫn một khách; bán ngay cho khách vừa thêm |
+| R06 | negative | `apps/web/e2e/khach-quay.e2e.ts` | gõ SĐT đã có khách: hộp chuyển sang khách đó; chưa bật sửa thì chỉ xem và chọn, đổi sang số khác thì về thêm khách mới |
+| R07 | positive | `apps/web/e2e/khach-quay.e2e.ts` | cửa hàng bật sửa khách: sửa ngay ở khối khách và ở màn Khách hàng, ô trống giữ giá trị cũ, SĐT không đổi |
 
 ## Nguồn
 
