@@ -41,6 +41,9 @@ describe('P4-2 đơn chờ tiền QR (đầu Kế toán giả)', () => {
   it('tiền về TRƯỚC khi gửi: phiếu bán không đổi nội dung, thêm một phiếu thu gửi sau phiếu bán', async () => {
     const s = await A.sellQr();
     await A.qrPaid(s.ref, s.waiting, 'manual');
+    fake.faults = ['500-truoc']; // phiếu bán chưa tới Kế toán thì phiếu thu chưa được đi
+    await round();
+    expect([fake.batchSizes, (await deliveryOf(A.tenant, receiptOf(s.ref)))?.sent_count]).toEqual([[1], 0]);
     await round(3);
     expect((await deliveryOf(A.tenant, s.ref))?.payload).toMatchObject({ version: 1, payments: [] });
     const rc = await deliveryOf(A.tenant, receiptOf(s.ref));
@@ -158,21 +161,19 @@ describe('P4-2 đơn chờ tiền QR (đầu Kế toán giả)', () => {
     const paid = await A.sellQr(), gone = await A.sellQr();
     await A.qrPaid(paid.ref, paid.waiting);
     await A.voidSale(gone.ref);
-    // chưa tạo dòng giao cho consumer: đẩy sự kiện bán ra sau
-    const hide = (ref: string, v: string) => q(`UPDATE event_deliveries SET next_at = ${v} WHERE consumer = 'kiot.accounting-queue' AND event_id IN (SELECT id FROM event_outbox WHERE subject = $1 AND type = 'kiot.sale.confirmed')`, [ref]);
-    for (const x of [paid, gone]) await hide(x.ref, `now() + interval '1 hour'`);
-    await dispatchOnce({ consumers: ['kiot.accounting-queue'], tenantId: A.tenant, limit: 200 });
-    for (const x of [paid, gone]) expect((await deliveries(A.tenant)).filter((d) => d.doc_ref.endsWith(x.ref.slice(10)))).toEqual([]);
-    const all = (ref: string) => q(`UPDATE event_deliveries SET next_at = now() - interval '1 second', status = 'pending', done_at = NULL WHERE consumer = 'kiot.accounting-queue' AND event_id IN (SELECT id FROM event_outbox WHERE subject = $1)`, [ref]);
-    for (const x of [paid, gone]) await hide(x.ref, 'now()');
-    await dispatchOnce({ consumers: ['kiot.accounting-queue'], tenantId: A.tenant, limit: 200 });
+    // lõi giữ thứ tự trong một đơn; chỉ khi sự kiện bán hỏng hẳn (dead) thì sự kiện sau mới tới trước
+    const rowsOf = async (ref: string) => (await deliveries(A.tenant)).filter((d) => d.doc_ref.endsWith(ref.slice(10))).map((d) => [d.doc_type, d.status, d.sent_count]);
+    const all = (ref: string, type = '%') => q(`UPDATE event_deliveries SET next_at = now() - interval '1 second', status = 'pending', done_at = NULL, consumed_at = NULL WHERE consumer = 'kiot.accounting-queue' AND event_id IN (SELECT id FROM event_outbox WHERE subject = $1 AND type LIKE $2)`, [ref, type]);
+    for (const x of [paid, gone]) await q(`UPDATE event_deliveries SET status = 'dead' WHERE consumer = 'kiot.accounting-queue' AND event_id IN (SELECT id FROM event_outbox WHERE subject = $1 AND type = 'kiot.sale.confirmed')`, [x.ref]);
+    const early = await dispatchOnce({ consumers: ['kiot.accounting-queue'], tenantId: A.tenant, limit: 200 });
+    expect(early).toMatchObject({ done: 0, failed: 2 });
+    for (const x of [paid, gone]) expect(await rowsOf(x.ref)).toEqual([]);
     for (const x of [paid, gone]) await all(x.ref);
     await round(3);
     for (const x of [paid, gone]) await all(x.ref); // giao lặp cả ba sự kiện sau khi đã xong
     await round(3);
-    const rows = async (ref: string) => (await deliveries(A.tenant)).filter((d) => d.doc_ref.endsWith(ref.slice(10))).map((d) => [d.doc_type, d.status, d.sent_count]);
-    expect(await rows(paid.ref)).toEqual([['sale', 'posted', 1], ['customer_payment', 'posted', 1]]);
-    expect(await rows(gone.ref)).toEqual([['sale', 'cancelled', 0]]);
+    expect(await rowsOf(paid.ref)).toEqual([['sale', 'posted', 1], ['customer_payment', 'posted', 1]]);
+    expect(await rowsOf(gone.ref)).toEqual([['sale', 'cancelled', 0]]);
     expect(fake.docs.has(gone.ref)).toBe(false);
   });
 

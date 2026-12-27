@@ -11,12 +11,12 @@ import { RECEIPT_PREFIX } from './nap-chung-tu.js';
 
 const CONSUMER = 'kiot.accounting-queue';
 
-/** Chứng từ mà chứng từ này dựa vào (đơn gốc của phiếu trả, phiếu trả được đối trừ) có đang đi sổ không. Chưa xếp hàng ⇒ ném để outbox giao lại sau. */
+/** Chứng từ mà chứng từ này dựa vào (đơn gốc của phiếu trả, phiếu trả được đối trừ) có đang đi sổ không. Chưa xếp hàng (đang chờ, hoặc hỏng hẳn chờ người phát lại) ⇒ ném để outbox giao lại sau. */
 async function followed(tx: Tx, tenantId: string, ref: string): Promise<'post' | 'hold' | 'absent'> {
   const { rows } = await sql<{ ledger: 'post' | 'hold' }>`SELECT ledger FROM kiot_accounting_delivery WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${ref} ORDER BY version DESC LIMIT 1`.execute(tx);
   if (rows[0]) return rows[0].ledger;
   const waiting = await sql`SELECT 1 FROM event_deliveries d JOIN event_outbox o ON o.id = d.event_id
-    WHERE d.consumer = ${CONSUMER} AND d.status = 'pending' AND o.tenant_id = ${tenantId}::bigint AND o.subject = ${ref}`.execute(tx);
+    WHERE d.consumer = ${CONSUMER} AND d.status IN ('pending', 'dead') AND o.tenant_id = ${tenantId}::bigint AND o.subject = ${ref}`.execute(tx);
   if (waiting.rows.length) throw new Error(`Chứng từ ${ref} chưa vào hàng đợi — chờ lượt sau`);
   return 'absent';
 }
