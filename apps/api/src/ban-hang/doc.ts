@@ -5,7 +5,7 @@ import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import { fromScaled, SCALE, toScaled, type UseBundle, sumAmounts } from '@open-kiot/retail-kernel';
 import { giftTaxWarnings, hasZ, Z_COLS, zCodeOf } from './bill-z.js';
-import { collectedOf, collectionsOf } from './cong-no.js'; // L2-TNO
+import { collectedOf, collectionsOf, paymentEditsOf } from './cong-no.js'; // L2-TNO
 import { viewBundles } from './khuyen-mai.js';
 import { assertCounterStaff, type Tx } from './nap.js';
 
@@ -68,7 +68,7 @@ export async function saleTotals(tx: Tx, tenantId: string, quayId: string, f: Sa
 export async function listSales(tx: Tx, tenantId: string, quayId: string, f: SaleFilter & { cursor?: string; limit: number }): Promise<SaleListRow[]> {
   return (await sql<SaleListRow>`
     SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, sale_status, accounting_status, partner_phone, created_at, created_by_name, note, source_code, source_name, CASE WHEN ${hasZ} THEN sale_no || 'Z' ELSE '' END AS z_code,
-           coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id) FROM kiot_sale_payment p
+           coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id, p.n) FROM kiot_sale_payment_hl p
                       WHERE p.tenant_id = kiot_sale.tenant_id AND p.sale_id = kiot_sale.id), '[]'::json) AS payments,
            CASE WHEN sale_status = 'voided' THEN 0 ELSE paid_total END::text AS paid_total, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total END::text AS debt,
            ${collectedOf('kiot_sale')}::text AS debt_collected, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total - ${collectedOf('kiot_sale')} END::text AS debt_remaining, offset_total::text AS "offset",
@@ -105,9 +105,9 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
   const lines = (await sql<Record<'line_key' | 'item_id' | 'sku' | 'name' | 'unit' | 'unit_ratio' | 'qty' | 'qty_base' | 'unit_price_gross' | 'discount_gross' | 'tax_code' | 'gross' | 'net' | 'tax', string> & { is_gift: boolean; send_tax: boolean; bill_z: boolean }>`
     SELECT line_key, item_id, sku, name, unit, unit_ratio::text, unit_qty::text AS qty, qty_base::text, unit_price_gross::text, discount_gross::text, tax_code, gross::text, net::text, tax::text, is_gift, ${Z_COLS}
       FROM kiot_sale_line l WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
-  const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string }>`
-    SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change
-      FROM kiot_sale_payment WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
+  const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string; collection_id: string; origin_id: string }>`
+    SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change, collection_id, origin_id
+      FROM kiot_sale_payment_hl WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id, n`.execute(tx)).rows;
   const moves = (await sql<{ line_key: string; item_id: string; kho: string; qty_base: string }>`
     SELECT source_line_key AS line_key, item_id, kho, qty_base::text FROM kiot_stock_move
      WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} ORDER BY id`.execute(tx)).rows;
@@ -128,7 +128,8 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), debt_collected: collected,
     debt_remaining: h.sale_status === 'voided' ? '0' : fromScaled(toScaled(h.debt_total, SCALE.money) - toScaled(collected, SCALE.money), SCALE.money), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
     qr: h.qr_status === '' ? null : { amount: money(h.qr_total), status: h.qr_status, expires_at: h.qr_expires_at!.toISOString(), paid_at: h.qr_paid_at?.toISOString() ?? null, source: h.qr_source, payment_ref: h.qr_ref ?? '' },
-    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered) })),
+    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered), collection_id: p.collection_id, origin_id: p.origin_id })),
+    payment_edits: await paymentEditsOf(tx, tenantId, h.id),
     collections: collections.map((c) => ({ ...c, amount: money(c.amount), created_at: c.created_at.toISOString() })),
     partner_code: h.partner_code, partner_name: h.partner_name, partner_phone: h.partner_phone, exchange_return_no: h.exchange_return_no, void_reason: h.void_reason, created_by: h.created_by, created_by_name: h.created_by_name, created_at: h.created_at.toISOString(),
     moves: moves.map((m) => ({ ...m, qty_base: qty(m.qty_base) })),
