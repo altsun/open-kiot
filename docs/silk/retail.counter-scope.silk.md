@@ -7,7 +7,7 @@ keywords: [quay, counter, branch, chi-nhanh, scope]
 version: 0.3.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e3ecaae18889713a66f98754f4f39c63f184b4bb
+commit: 3eaf2afb7c58f194ea6eea4d1905206808e13beb
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -39,6 +39,7 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 
 ## Lịch sử
 
+- 2026-12-27: đọc lại ở 0.3.1 sau khi nguồn đổi (danh sách đơn thêm cột, `lap-don.ts` thêm tên người lập; cửa quầy và chi nhánh không đổi); luật không đổi. Ghim lại `3eaf2afb7`.
 <!-- [2026-12-27 12:10 PM Johnny Chu - Chu Hoàng Anh] L2-HUY -->
 - 2026-12-27: 0.3.1, đọc lại R01–R05 sau khi mã bán chuyển sang `lap-don.ts`; luật không đổi, thêm nguồn cho R02 và R05. Ghim lại `9483c1c8a`.
 - 2026-12-27: 0.3.0, thêm R05 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@721e9631a5c955a7b2b56de2747e8f1542f068d4; không tính là bằng chứng native (UIU-05b). Ghim lại `449e96c31`.

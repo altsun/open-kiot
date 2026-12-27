@@ -36,6 +36,14 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R04 | Mỗi SĐT là một khách: SĐT đã có thì mở khách cũ và giữ tên cũ; SĐT của nhà cung cấp hoặc khách đã lưu trữ thì báo, không tạo | `apps/api/src/actions/khach.ts#customerCheckAction` · `apps/api/src/ban-hang/khach.ts#blockedPartner` |
 | R05 | Khách mới có mã bằng SĐT 10 số bắt đầu bằng 0 và chỉ được lưu cùng đơn đầu tiên | `apps/api/src/actions/khach.ts#customerCheckAction` · `packages/retail-kernel/src/quote.ts#resolveBuyer` |
 
+## Khác biệt đã biết
+
+<!-- [2026-12-27 12:59 PM Johnny Chu - Chu Hoàng Anh] L2-KH -->
+- Khoản nợ hiện ở thẻ khách là tổng ghi nợ trên các đơn của Kiot, chưa trừ các lần thu. Số dư công nợ thuộc Kế toán (`retail.sell-on-credit`).
+- SĐT: module `pos` và cổng thêm khách của open-pos đều chỉ nhận 10 số. Hộp ghi nợ (`CashDialog.tsx:36`) và màn đơn online của OpenPOS cho gõ 11 số nhưng máy chủ POS vẫn từ chối; Kiot giữ 10 số.
+- Module `pos` cho khách đang khoá hoặc nhà cung cấp trùng SĐT đi qua bước kiểm; Kiot báo ngay như cổng thêm khách của open-pos.
+- Chưa có: thêm khách vào danh mục khi chưa có đơn và sửa khách bằng quyền thu ngân. Lõi chưa cho module này gọi action ghi của module khác; quản lý làm bằng `catalog.partner.*`. MST 12 số (căn cước) danh mục của lõi chưa nhận.
+
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
@@ -43,6 +51,21 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 ## Lịch sử
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/khach.test.ts` | SĐT: một phần, có dấu ngăn, +84; trùng đúng đứng đầu; khách chỉ có trên đơn cũng ra |
+| R01 | negative | `apps/api/test/khach.test.ts` | tên không dấu đủ mọi từ, không kể hoa thường; mã; bỏ nhà cung cấp và khách đã lưu trữ |
+| R02 | positive | `apps/api/test/khach.test.ts` | SĐT: một phần, có dấu ngăn, +84; trùng đúng đứng đầu; khách chỉ có trên đơn cũng ra |
+| R02 | detects | `apps/api/test/khach.test.ts` | ô trống: khách mua gần nhất trước; số đơn, tiền, nợ chỉ tính đơn hoàn tất; khách lẻ không có |
+| R03 | positive | `apps/api/test/khach.test.ts` | ô trống: khách mua gần nhất trước; số đơn, tiền, nợ chỉ tính đơn hoàn tất; khách lẻ không có |
+| R03 | negative | `apps/api/test/khach.test.ts` | mới nhất trước, đủ mọi đơn của khách qua các trang; đơn huỷ có trong danh sách nhưng không cộng tiền, không còn nợ |
+| R04 | positive | `apps/api/test/khach.test.ts` | SĐT đã có trong danh mục hoặc trên đơn cũ: mở khách cũ, giữ tên cũ; mã trùng SĐT được ưu tiên |
+| R04 | negative | `apps/api/test/khach.test.ts` | từ chối: SĐT không đủ 10 số, 11 số, thiếu tên, SĐT của nhà cung cấp hoặc khách đã lưu trữ |
+| R05 | positive | `apps/api/test/khach.test.ts` | SĐT mới: trả khách mã = SĐT để chọn vào đơn, chưa ghi gì; đơn đầu tiên xong thì tra ra khách đó |
+| R05 | negative | `apps/api/test/khach.test.ts` | từ chối: SĐT không đủ 10 số, 11 số, thiếu tên, SĐT của nhà cung cấp hoặc khách đã lưu trữ |
 
 ## Nguồn
 
