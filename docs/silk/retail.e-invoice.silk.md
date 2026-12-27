@@ -4,10 +4,10 @@ id: retail.e-invoice
 title: Hoá đơn điện tử của đơn bán tại cửa hàng
 intent: Hoá đơn khai đúng số khách đã trả, đúng người mua, và không khai hàng không gửi thuế; thiếu thông tin thì báo đúng ô phải sửa trước khi phát hành.
 keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số khai, e-invoice, bill Z]
-version: 0.2.0
+version: 0.2.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 2e90742aa73b4fe2c9021fbbc2ea86d011ccb4e0
+commit: 700cf70cd14c0f7a8426c8d93e7d8c2654dad670
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -38,7 +38,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R05 | Mỗi đơn một bản ghi hoá đơn, một mã giao dịch dùng mãi. Lần gọi trước chưa rõ kết quả thì tra theo mã đó trước, có rồi thì lấy số đó; chưa tra được thì không phát hành thêm, không cho sửa nội dung | `apps/api/src/hoa-don/gui.ts#issueStep` |
 | R06 | Hoá đơn đã có số mà cơ quan thuế chưa nhận thì gửi lại chỉ gửi thuế, không phát hành lại, không sửa được người mua và dòng | `apps/api/src/hoa-don/ghi.ts#nextOf` |
 | R07 | Một cửa hàng chỉ một nơi phát hành: Kiot, Kế toán, hoặc chưa dùng. Kế toán phát hành thì Kiot chỉ lưu người mua và dòng bỏ. Xét lại đúng lúc sắp phát hành | `apps/api/src/hoa-don/gui.ts#stopReason` |
-| R08 | Bấm phát hành trả về ngay, phần gọi nhà cung cấp chạy ngầm; đơn không còn dòng phải khai thì không gửi; dòng có tiền không bỏ được | `apps/api/src/hoa-don/actions.ts#einvoiceIssueAction` |
+| R08 | Bấm phát hành trả về ngay, phần gọi nhà cung cấp chạy ngầm; mỗi lời gọi có hạn chờ, quá hạn coi là chưa rõ kết quả và không giữ chân cửa hàng khác; đơn không còn dòng phải khai thì không gửi; dòng có tiền không bỏ được | `apps/api/src/hoa-don/actions.ts#einvoiceIssueAction` |
 | R09 | Nhà cung cấp giả lập không bao giờ dùng ở bản chạy thật | `apps/api/src/hoa-don/nha-cung-cap.ts#defaultProvider` |
 
 ## Khác biệt đã biết
@@ -55,6 +55,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 ## Lịch sử
 
+- 0.2.1 (2026-12-27): R08 thêm hạn chờ lời gọi nhà cung cấp.
 - 0.2.0 (2026-12-27): thêm R05–R09, phát hành ở máy chủ.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
@@ -80,6 +81,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R07 | positive | `apps/api/test/hoa-don.test.ts` | Kế toán phát hành: chỉ lưu người mua; việc đang chờ mà đổi sang Kế toán thì dừng, trừ khi đã lỡ phát hành |
 | R08 | positive | `apps/api/test/hoa-don.test.ts` | cửa hàng chưa bật thì không phát hành; bật rồi thì bấm xong trả về ngay, chạy ngầm ra số và gửi thuế |
 | R08 | negative | `apps/api/test/hoa-don.test.ts` | dòng có tiền không bỏ được; quà 0đ thì bỏ được và được nhớ; đơn không còn dòng phải khai thì không gửi |
+| R08 | negative | `apps/api/test/hoa-don-treo.test.ts` | phát hành treo: vòng nền vẫn xong, mỗi vòng chỉ treo một lời gọi, cửa hàng khác ra hoá đơn; lượt sau tra trước |
 | R09 | negative | `apps/api/test/hoa-don.test.ts` | quầy còn chạy hệ thống cũ thì Kiot không phát hành; bản chạy thật không dùng nhà cung cấp giả lập |
 
 ## Nguồn

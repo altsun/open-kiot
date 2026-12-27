@@ -60,7 +60,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "fd2f5c076986cbbb5438d16051f9e4e23d50d076",
+      "commit": "f4e441030314dffe8f6b209401c084bf5b2a8b9c",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -136,14 +136,14 @@
         "thu-no",
         "phieu-chuyen-tien"
       ],
-      "version": "0.5.0",
+      "version": "0.6.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f7bf8a830c5671e930e0938b98866d7e3e65d584",
+      "commit": "f4e441030314dffe8f6b209401c084bf5b2a8b9c",
       "path": "docs/silk/retail.cash-book.silk.md",
       "relations": {
         "requires": [],
@@ -224,7 +224,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f7bf8a830c5671e930e0938b98866d7e3e65d584",
+      "commit": "f4e441030314dffe8f6b209401c084bf5b2a8b9c",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -333,6 +333,46 @@
       }
     },
     {
+      "id": "retail.loyalty-points",
+      "title": "Điểm thành viên: tích, hạng, hết hạn, hoàn khi trả hàng",
+      "intent": "Khách có mã mua hàng thì được tích điểm theo chương trình và hạng; điểm có hạn dùng theo từng lần tích, trả hàng thì hoàn lại đúng phần, mỗi đơn không tích hai lần.",
+      "keywords": [
+        "điểm thành viên",
+        "tích điểm",
+        "hạng khách",
+        "loyalty",
+        "points",
+        "tier",
+        "hết hạn điểm",
+        "hoàn điểm"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "f4e441030314dffe8f6b209401c084bf5b2a8b9c",
+      "path": "docs/silk/retail.loyalty-points.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.promotion",
       "title": "Khuyến mại, combo và mã giảm giá tại quầy",
       "intent": "Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.",
@@ -435,7 +475,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "6a5d59b62b4e0fe9f83ad18649d05003b8179a49",
+      "commit": "f4e441030314dffe8f6b209401c084bf5b2a8b9c",
       "path": "docs/silk/retail.sale-return.silk.md",
       "relations": {
         "requires": [],
@@ -601,7 +641,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "6a5d59b62b4e0fe9f83ad18649d05003b8179a49",
+      "commit": "f4e441030314dffe8f6b209401c084bf5b2a8b9c",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -732,7 +772,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "f4e441030314dffe8f6b209401c084bf5b2a8b9c",
       "path": "docs/silk/retail.stock-max.silk.md",
       "relations": {
         "requires": [],
