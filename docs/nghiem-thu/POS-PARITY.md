@@ -2,7 +2,7 @@
 
 <!-- tệp sinh bằng node tools/diem-pos.mjs --write — không sửa tay -->
 
-Mốc 100%: kiểm kê OpenPOS `hoanganh8389/open-pos@104b3075` — 1351 chức năng nhỏ nhất (A: giao diện bán hàng, B: giao diện quản lý, C: máy chủ (REST, AJAX, hook, bảng), D: luật nghiệp vụ). Lượt máy mới nhất: `20261227T133136868Z-05c2c4c146667019`, trình duyệt `20261227T134707595Z-de496a2fdbf7dd97`.
+Mốc 100%: kiểm kê OpenPOS `hoanganh8389/open-pos@104b3075` — 1351 chức năng nhỏ nhất (A: giao diện bán hàng, B: giao diện quản lý, C: máy chủ (REST, AJAX, hook, bảng), D: luật nghiệp vụ). Lượt máy mới nhất: `20261227T141322530Z-6707e19401a02190`, trình duyệt `20261227T142745273Z-2eaf2b1e72c49403`.
 
 Cột: **Có test** = test Kiot ghi trong ánh xạ có thật; chức năng giao diện phải có test ở `apps/web` · **Chờ màn** = máy chủ xong, chưa có màn, không tính đạt · **Đã chạy** = test đó nằm trong lượt PASS mới nhất · **Có Silk** = chức năng đã gắn sợi Silk. DROP chỉ rời mẫu số khi chủ duyệt.
 
@@ -18,11 +18,11 @@ Cột: **Có test** = test Kiot ghi trong ánh xạ có thật; chức năng gia
 | Danh mục | 10 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Đánh số | 7 | 1 | 14.3 | 1 | 14.3 | 0 | 1 | 14.3 |
 | Đầu trang | 17 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Điểm thành viên | 23 | 13 | 56.5 | 13 | 56.5 | 0 | 13 | 56.5 |
+| Điểm thành viên | 23 | 23 | 100 | 23 | 100 | 0 | 23 | 100 |
 | Định mức tồn | 45 | 42 | 93.3 | 42 | 93.3 | 0 | 42 | 93.3 |
 | Đổi trả | 3 | 1 | 33.3 | 1 | 33.3 | 0 | 1 | 33.3 |
 | Đơn | 9 | 2 | 22.2 | 2 | 22.2 | 0 | 2 | 22.2 |
-| Đơn hàng | 32 | 15 | 46.9 | 15 | 46.9 | 0 | 9 | 28.1 |
+| Đơn hàng | 32 | 21 | 65.6 | 21 | 65.6 | 0 | 15 | 46.9 |
 | Đơn online | 47 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Đơn vị tính | 9 | 1 | 11.1 | 1 | 11.1 | 0 | 0 | 0 |
 | Giao dịch thanh toán | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -32,10 +32,10 @@ Cột: **Có test** = test Kiot ghi trong ánh xạ có thật; chức năng gia
 | Hoá đơn điện tử | 71 | 2 | 2.8 | 2 | 2.8 | 0 | 2 | 2.8 |
 | In bill | 8 | 6 | 75 | 6 | 75 | 0 | 4 | 50 |
 | Kết nối kế toán | 12 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Khách hàng | 62 | 14 | 22.6 | 14 | 22.6 | 0 | 14 | 22.6 |
+| Khách hàng | 62 | 30 | 48.4 | 30 | 48.4 | 0 | 30 | 48.4 |
 | Kho | 48 | 31 | 64.6 | 31 | 64.6 | 0 | 30 | 62.5 |
 | Khung ứng dụng | 54 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Khuyến mại | 104 | 60 | 57.7 | 60 | 57.7 | 0 | 59 | 56.7 |
+| Khuyến mại | 104 | 68 | 65.4 | 68 | 65.4 | 1 | 68 | 65.4 |
 | Kiểm hợp lệ | 17 | 1 | 5.9 | 1 | 5.9 | 0 | 1 | 5.9 |
 | Quỹ | 58 | 47 | 81 | 47 | 81 | 0 | 47 | 81 |
 | Tab trang | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -48,4 +48,4 @@ Cột: **Có test** = test Kiot ghi trong ánh xạ có thật; chức năng gia
 | Trả hàng | 53 | 25 | 47.2 | 25 | 47.2 | 0 | 25 | 47.2 |
 | Voucher | 8 | 0 | 0 | 0 | 0 | 4 | 4 | 50 |
 | Xuất điều chỉnh | 8 | 8 | 100 | 8 | 100 | 0 | 8 | 100 |
-| **Tổng** | **1351** | **482** | **35.7** | **482** | **35.7** | **4** | **409** | **30.3** |
+| **Tổng** | **1351** | **522** | **38.6** | **522** | **38.6** | **5** | **450** | **33.3** |

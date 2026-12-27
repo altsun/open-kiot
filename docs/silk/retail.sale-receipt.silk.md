@@ -7,7 +7,7 @@ keywords: [bill, in lại bill, phiếu bán hàng, biên lai, receipt, thuế t
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e303bb5dc97c2d2404c0b01e0d8fe87450033b62
+commit: 8c11d6017571ed02d45646bde35a2fc4637b1c24
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -26,6 +26,8 @@ related: [retail.line-money, retail.sell-on-credit]
 
 <!-- [2026-12-27 05:06 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim e043d189c: bill chính bỏ dòng bill Z (0đ), thêm phiếu bill Z, vẫn dựng từ đơn đã lưu (R01); phần tiền trả của R03 không đổi. -->
 
+<!-- [2026-12-27 08:40 PM Johnny Chu - Chu Hoàng Anh] L1-IN-BILL — đọc lại và ghim 79ac109ef: R01, R05 giữ nguyên: bill vẫn dựng từ đơn đã lưu; thêm R06 về lệnh in -->
+
 # Silk — Bill bán hàng in từ đơn đã lưu
 
 ## Ý định
@@ -41,6 +43,7 @@ Bill in lúc bán và in lại sau này cùng một nội dung, lấy từ số 
 | R03 | Đơn ghi nợ in phần đã trả và Còn nợ, không in tiền trả lại; hàng trả đối trừ là một dòng riêng; chỉ ghi Chưa thanh toán khi không thu và không đối trừ gì | `apps/web/src/model/print/bill.ts#buildBill` |
 | R04 | Số điện thoại khách trên bill chỉ hiện 4 số cuối | `apps/web/src/model/print/bill.ts#maskPhone` |
 | R05 | Tên thu ngân trên bill in lại là người đã lập đơn; không biết chắc thì bỏ dòng, không ghi tên người đang in | `apps/web/src/controller/print/useBill.ts#cashierOf` |
+| R06 | Lệnh in sau bán không gắn với hộp kết quả: đóng hộp trước khi bill về vẫn in đúng đơn đã bấm, đang chờ thì bấm nữa không in thêm bản; in hỏng thì báo số đơn và cho in lại | `apps/web/src/controller/print/print-jobs.ts#printJobs` · `apps/web/src/controller/print/useBill.ts#useBill` |
 
 ## Kiểm chứng
 
@@ -55,11 +58,16 @@ Bill in lúc bán và in lại sau này cùng một nội dung, lấy từ số 
 | R05 | negative | `apps/web/e2e/don-hang.e2e.ts` | người khác in lại: không ghi tên thu ngân thay người bán; đơn không có thì báo không tìm thấy |
 | R01 | positive | `apps/web/test/extras.test.ts` | L1-BAN2 bill in ghi chú khi có, không có thì không để dòng trống |
 | R01 | positive | `apps/web/test/bill-z.test.ts` | đơn có hàng bill Z ra hai phiếu: bill chính không còn dòng quà và không tính giá quà vào giảm giá; phiếu Z không có tiền |
+| R06 | positive | `apps/web/test/print-jobs.test.ts` | hai đơn cùng chờ: mỗi đơn in đúng bill của mình, đơn nào có bill trước in trước |
+| R06 | negative | `apps/web/test/print-jobs.test.ts` | đang chờ bill mà bấm nữa thì vẫn in một bản; in xong bấm nữa là in lại |
+| R06 | detects | `apps/web/e2e/in-bill.e2e.ts` | bấm P rồi Enter khi bill còn đang tải: đơn mới mở ngay, bill của đơn trước vẫn in đúng một bản, đơn sau không bị in theo |
+| R06 | detects | `apps/web/e2e/in-bill.e2e.ts` | không đọc lại được đơn thì in từ biên nhận; máy in lỗi thì báo đúng số đơn ở màn bán, vẫn bán tiếp được, In lại thì hết báo |
 
 ## Nguồn
 
 - `apps/web/src/model/print/bill.ts`
 - `apps/web/src/controller/print/useBill.ts`
+- `apps/web/src/controller/print/print-jobs.ts`
 
 ## Phạm vi và chỗ dùng lại
 
