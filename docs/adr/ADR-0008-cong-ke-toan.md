@@ -31,3 +31,18 @@
 
 - Chế độ ghi sổ mặc định của Ketoan là `approve`, nên UI Kiot coi `pending` là bình thường, chỉ cảnh báo khi > 24 giờ.
 - G06, G12–G16 là test bắt buộc của P4.
+
+## Bổ sung (P4-1, P4-2)
+
+<!-- [2026-12-27 11:50 AM Johnny Chu - Chu Hoàng Anh] P4-2 — ghi chỗ mã khác bản chốt; phần "Quyết định" phía trên giữ nguyên để tra. Mục nào khác thì theo mục này. -->
+
+- **§1 — chỗ đặt cổng:** `AccountingPort` nằm ở `apps/api/src/ke-toan/port.ts`, không ở `packages/retail-kernel`. Cổng nói bằng khuôn `IngestDocument` của `@bizcity/contracts`, còn retail-kernel là gói thuần không phụ thuộc lõi. Mã bán hàng vẫn không biết cổng này. `status` nhận `{docKey, version}`: bản cũ hơn ở Kế toán không phải câu trả lời cho bản đang hỏi.
+- **§3 — khoá phiếu trả:** `kiot.return:<ULID>`, không phải `kiot.sale_return:`. Mã trả hàng đã phát hành khoá này; đổi là ghi trùng.
+- **§6 — thêm vào máy trạng thái:**
+  - `not_configured → queued` chỉ cho chứng từ phát sinh **sau** khi cửa hàng nối Kế toán. Đơn cũ không tự gửi bù.
+  - 401 / 403 / 404 / 405 / 3xx khi gửi: chứng từ về `queued`, cửa hàng tạm dừng tới khi lưu lại kết nối hoặc có người mở.
+  - `unchanged` khi chưa biết trạng thái ⇒ `unknown_timeout` và tra lại, không suy ra `posted`.
+  - Xung đột phiên bản trong lô là HTTP 200 kèm `CONFLICT` của từng chứng từ, không phải 409 cho cả lô.
+- **Cắt chuyển xét lúc gửi (ADR-0010):** trạng thái không cho ghi sổ ⇒ dòng thành `hold`, không gửi và không tự gửi bù khi đổi lại. Bản **đã từng gửi** thì chỉ còn được tra. Phiếu trả theo số phận đơn gốc.
+- **Nội dung đã gửi thì đóng băng** (CSDL chặn đổi): lần gửi lại nào cũng đúng bản đó, dù danh mục đã đổi. Muốn đổi nội dung phải tăng phiên bản.
+- **Không dùng kênh giao ra ngoài của lõi** (`registerOutboundChannel`, v0.9.15): ngắt mạch theo kênh chứ không theo cửa hàng, không hoãn được lúc chuẩn bị, không gửi theo lô, không kéo trạng thái. Hàng đợi vẫn đứng trên outbox và vòng nền của lõi. §8 giữ nguyên.

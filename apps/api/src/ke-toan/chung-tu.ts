@@ -16,8 +16,6 @@ export const RETAIL_PARTNER_CODE = 'KHACH-LE';
 export const OFFSET_METHOD = 'DOI_TRU';
 /** Phương thức Kiot được phép gửi → mã phương thức ở Kế toán. */
 export const PAYMENT_METHODS: Readonly<Record<string, string>> = { TM: 'TM', CK: 'CK', QR: 'QR', POS: 'POS', VOUCHER: 'VOUCHER' };
-/** Khách ghi nợ: không gửi như một khoản thu, để công nợ mở trên phiếu bán (pos/api/domain/order.ts:142-143, 395). */
-export const DEBT_METHOD = 'CONGNO';
 
 export interface LedgerPayment { method: string; amount: string; reference?: string | null; paidAt?: string | null; /** Mã khoản thu đã lưu (kiot_sale_payment.collection_id, migration 0209); bắt buộc với đơn bán, không tự sinh ở đây. */
   collectionId?: string | null;
@@ -49,7 +47,10 @@ export interface LedgerSourceBase {
 export interface SaleLedgerSource extends LedgerSourceBase {
   lines: readonly SaleLedgerLine[];
   payments: readonly LedgerPayment[];
-  /** Đối trừ phiếu trả (đổi hàng); bắt buộc khi có khoản DOI_TRU. */
+  // [2026-12-27 11:53 AM Johnny Chu - Chu Hoàng Anh] P4-2 — theo cột kiot_sale.debt_total (0210): nợ là số riêng, không còn hình thức thu CONGNO
+  /** Phần khách còn nợ lúc bán: không gửi như khoản thu, để công nợ mở trên phiếu bán (pos/api/domain/order.ts:142-143, 395). */
+  debt?: string;
+  /** Đối trừ phiếu trả (đổi hàng): kiot_sale.offset_total + phiếu trả (0211). Không phải hình thức thu. */
   offsets?: readonly { docRef: string; amount: string }[];
 }
 export interface ReturnLedgerSource extends LedgerSourceBase {
@@ -59,7 +60,7 @@ export interface ReturnLedgerSource extends LedgerSourceBase {
   payments: readonly LedgerPayment[];
 }
 
-const isOpen = (p: LedgerPayment) => p.method === OFFSET_METHOD || p.method === DEBT_METHOD || p.awaiting === true;
+const isOpen = (p: LedgerPayment) => p.method === OFFSET_METHOD || p.awaiting === true;
 const total = (ps: readonly { amount: string }[]) => ps.reduce((t, p) => t + toScaled(p.amount, SCALE.money), 0n);
 const mapPayments = (payments: readonly LedgerPayment[]) => payments.flatMap((p, i) => {
   if (isOpen(p)) return [];
@@ -104,18 +105,17 @@ export function parse(doc: unknown): LedgerDocument {
 
 export function toSaleDocument(s: SaleLedgerSource): MappedDocument {
   const offsets = (s.offsets ?? []).map((o, i) => ({ docKey: o.docRef, amount: exactNumber(o.amount, `offsets[${i}].amount`) }));
-  if (total(s.payments.filter((p) => p.method === OFFSET_METHOD)) !== total(s.offsets ?? [])) {
-    throw new LedgerBlockedError('MAP_OFFSET_INVALID', 'Khoản đối trừ không khớp phiếu trả được đối trừ', 'offsets');
-  }
+  if (s.payments.some((p) => p.method === OFFSET_METHOD)) throw new LedgerBlockedError('MAP_OFFSET_INVALID', 'Đối trừ phải nêu phiếu trả, không phải là khoản thu', 'offsets');
   // cùng luật POS_DEBT_NEED_CUSTOMER của module pos: không ghi nợ cho khách lẻ
-  if (s.payments.some((p) => p.method === DEBT_METHOD) && (!s.partner?.name.trim() || s.partner.code === RETAIL_PARTNER_CODE)) {
+  const debt = toScaled(s.debt ?? '0', SCALE.money);
+  if (debt > 0n && (!s.partner?.name.trim() || s.partner.code === RETAIL_PARTNER_CODE)) {
     throw new LedgerBlockedError('MAP_DEBT_NO_CUSTOMER', 'Đơn ghi nợ phải có khách (mã và tên)', 'partner');
   }
-  const noId = s.payments.findIndex((p) => p.method !== OFFSET_METHOD && p.method !== DEBT_METHOD && !p.collectionId);
+  const noId = s.payments.findIndex((p) => !p.collectionId);
   if (noId >= 0) throw new LedgerBlockedError('MAP_COLLECTION_MISSING', 'Khoản thu chưa có mã (collection_id)', `payments[${noId}].collectionId`);
   const doc = parse({ docType: 'sale', ...header(s, 'kiot.sale'), totals: totals(s), description: 'Bán hàng tại quầy',
     lines: s.lines.map((l, i) => ({ ...mapLine(l, i), ...displayPrice(l, i) })), payments: mapPayments(s.payments), ...(offsets.length ? { offsets } : {}) });
-  return { doc, openAmount: fromScaled(total(s.payments.filter((p) => isOpen(p) && p.method !== OFFSET_METHOD)), SCALE.money) };
+  return { doc, openAmount: fromScaled(debt + total(s.payments.filter((p) => isOpen(p))), SCALE.money) };
 }
 
 export function toSaleReturnDocument(s: ReturnLedgerSource): MappedDocument {
