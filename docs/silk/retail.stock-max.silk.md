@@ -4,10 +4,10 @@ id: retail.stock-max
 title: Định mức tồn của chi nhánh: đăng ký, duyệt, số cần nhập
 intent: Định mức tồn của mỗi kho bán chỉ đổi qua phiếu đăng ký đã được công ty duyệt; chi nhánh đề nghị dựa trên tốc độ bán thật và thấy ngay còn thiếu bao nhiêu.
 keywords: [dinh-muc-ton, ton-max, dang-ky-max, toc-do-ban, can-nhap, goi-y-nhap, stock-max]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8c11d6017571ed02d45646bde35a2fc4637b1c24
+commit: 6711931e3b76b261e9f85917ad76c7eaf5197b3d
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -43,6 +43,7 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 | R10 | Trên máy bán chỉ nháp do chính mình lập mới sửa, gửi, huỷ được; nháp của người khác và phiếu đã gửi chỉ xem | `apps/web/src/model/stock/max.ts#ownDraft` · `apps/api/src/dinh-muc/doc.ts#dinhMucXemAction` |
 | R11 | Nhập Excel: tiêu đề nằm trong 20 dòng đầu; mã trùng, mã không có trong danh mục, số sai đều báo ở dòng đó; còn một dòng lỗi thì chưa nhập được | `apps/web/src/model/stock/max-import.ts#readMax` · `apps/web/src/model/stock/max-import.ts#checkSkus` |
 | R12 | Phần duyệt chỉ hiện với người quản lý toàn cửa hàng, ở phiếu chờ duyệt hoặc phiếu đã duyệt còn dòng chờ gắn mã; ô chốt điền sẵn số đề nghị, chỉ gửi ô đã đổi; còn ô trống hoặc gõ sai thì chưa duyệt được | `apps/web/src/model/stock/max-review.ts#reviewable` · `apps/web/src/model/stock/max-review.ts#finalCells` |
+| R13 | Bối cảnh đăng ký nói rõ tên cửa hàng và người xem phụ trách kho tổng (không giới hạn chi nhánh) hay một chi nhánh | `apps/api/src/dinh-muc/doc.ts#dinhMucBoiCanhAction` |
 
 ## Ghi công
 
@@ -50,6 +51,7 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 
 ## Lịch sử
 
+- 2026-12-27: 0.4.0, thêm R13 (L4-KHO-R), từ hoanganh8389/open-pos@104b3075:includes/stock-max.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0, thêm R09 tới R11 cùng hai màn Đăng ký max trên React, từ hoanganh8389/open-pos@104b3075.
 - 2026-12-27: 0.3.0, thêm R12 cùng phần duyệt phiếu trên màn Đăng ký max.
@@ -91,6 +93,7 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 | R12 | positive | `apps/web/e2e/duyet-max.e2e.ts` | thu ngân chỉ xem; quản lý chốt số, ô sai thì chưa duyệt được; mất trả lời thì gửi lại đúng số đã chốt, chỉ duyệt một lần |
 | R12 | positive | `apps/web/test/max-review.test.ts` | chỉ người được duyệt thấy phần duyệt: phiếu chờ duyệt, hoặc đã duyệt mà còn dòng chờ gắn mã |
 | R12 | negative | `apps/web/test/max-review.test.ts` | ô trống hoặc gõ sai thì chưa duyệt được, báo mã đầu tiên và số lỗi còn lại; hàng chưa có mã báo bằng tên |
+| R13 | positive | `apps/api/test/dinh-muc-ton.test.ts` | danh sách lọc loại, trạng thái, chữ; chi nhánh khác và cửa hàng khác không thấy; bối cảnh nêu chi nhánh và ai duyệt được |
 
 ## Nguồn
 

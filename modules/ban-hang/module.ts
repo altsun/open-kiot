@@ -82,6 +82,8 @@ export const HangBan = defineEntity({
     // [2026-12-27 09:36 PM Johnny Chu - Chu Hoàng Anh] L4-DANH-MUC — open-pos@104b3075:react/src/features/catalog/productUnits.ts: Nội bộ bán 0đ ở mọi ĐVT; dòng lên hoá đơn khi vừa gửi thuế vừa khai thuế, Nội bộ thì không
     khai_thue: field.bool('Khai thuế', { default: true }),
     noi_bo: field.bool('Hàng nội bộ (bán 0đ, không lên hoá đơn)', { default: false }),
+    // [2026-12-27 10:01 PM Johnny Chu - Chu Hoàng Anh] L4-KHO-R — open-pos@104b3075:functions/class-tgs-pos-material-policy.php:607; OpenPOS lấy cờ từ HTsoft (chỉ vật tư, tài sản), Kiot mặc định cho xuất và cửa hàng tự tắt
+    cho_xuat_dc: field.bool('Cho xuất điều chỉnh', { default: true }),
   },
 });
 
@@ -101,7 +103,7 @@ export const Gia = defineEntity({
 });
 
 export const ManHangBan = defineScreen({
-  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh', 'gui_thue', 'khai_thue', 'noi_bo'],
+  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh', 'gui_thue', 'khai_thue', 'noi_bo', 'cho_xuat_dc'],
   actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Thuế suất mặt hàng', order: 30 },
 });
 
