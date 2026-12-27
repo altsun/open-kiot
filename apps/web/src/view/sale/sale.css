@@ -103,7 +103,7 @@
   .ks-toolbar { grid-template-columns: 1fr 1fr; padding-inline: var(--space-3); }
   .ks-search { grid-column: 1 / -1; }
   .ks-toolbar > .ks-field:nth-child(2), .ks-toolbar > .ks-field:nth-child(3) { display: none; }
-  .ks-lines :is(th, td):is(:nth-child(1), :nth-child(2), :nth-child(7), :nth-child(8), :nth-child(9)):not([colspan]) { display: none; }
+  .ks-lines :is(th, td):is(:nth-child(1), :nth-child(2), :nth-child(7), :nth-child(8), :nth-child(9), :nth-child(10)):not([colspan]) { display: none; }
   .ks-lines tfoot { display: none; }
   .ks .ks-qty input { width: 48px; padding: 0; }
 }
@@ -114,3 +114,18 @@
 .ks-orders { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
 .ks-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
 .ks-filters .bz-field { display: grid; gap: var(--space-1); font-size: var(--fs-sm); }
+/* [2026-12-27 12:13 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH — khối khách, giảm tay, quà tay, ghi nợ */
+.ks-customer { display: grid; grid-template-columns: minmax(260px, 1.4fr) minmax(110px, .6fr) minmax(160px, 1fr); gap: var(--space-3); padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border); flex: none; }
+.ks-customer-x { position: absolute; right: 4px; bottom: 4px; }
+.ks-found-up { top: auto; bottom: calc(100% + 2px); max-height: 40vh; }
+.ks-new-customer { display: grid; gap: var(--space-2); padding: var(--space-3); }
+.ks .ks-discount { width: 84px; padding-inline: var(--space-2); text-align: right; }
+.ks .ks-discount[data-kind='percent'] { width: 52px; }
+.ks-lines :is(th, td) { padding-inline: var(--space-2); }
+.ks .ks-lines .ks-qty input { width: 56px; }
+.ks-tag { margin-right: var(--space-2); padding: 1px var(--space-2); border-radius: var(--radius-sm); background: var(--warning-soft); color: var(--warning); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+.ks textarea { width: 100%; box-sizing: border-box; padding: var(--space-2) var(--space-3); border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--card); color: inherit; font: inherit; }
+.ks-gift-found { display: flex; flex-wrap: wrap; gap: var(--space-2); max-height: 30vh; overflow: auto; }
+.ks-owe { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
+.ks-owe label { display: grid; gap: var(--space-1); }
+@media (max-width: 860px) { .ks-customer { grid-template-columns: 1fr; } .ks-customer > .ks-field { display: none; } }

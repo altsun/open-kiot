@@ -5,19 +5,23 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyedCall } from '../../model/http';
 import { ordersApi } from '../../model/orders/api';
-import { saleApi, type Identity, type Shift } from '../../model/sale/api';
+import { saleApi, type Identity, type SaleRule, type Shift } from '../../model/sale/api';
 import { activeTab, addItem, cartScope, choosePay, isLocked, type FoundItem } from '../../model/sale/cart';
+import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { commandOf } from '../../model/sale/shortcut';
 import type { PayChoice } from '../../model/sale/split';
 import { addBlock, type AddBlock } from '../../model/sale/stock-guard';
 import { useCart } from './useCart';
 import { useCheckout } from './useCheckout';
 import { useCounter } from './useCounter';
+import { useCustomer } from './useCustomer';
 import { useQuote } from './useQuote';
 import { useSearch } from './useSearch';
 
 /** Vì sao nút Thanh toán đang tắt. */
 export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | null;
+
+export type ManualAsk = { kind: 'gift' } | { kind: 'discount'; key: string; d: ManualDiscount };
 
 export function useSale(call: KeyedCall, known?: Identity) {
   const api = useMemo(() => saleApi(call), [call]);
@@ -29,9 +33,13 @@ export function useSale(call: KeyedCall, known?: Identity) {
   const [payNext, setPayNext] = useState<PayChoice | null>(null);
   const [payMissing, setPayMissing] = useState(0);
   const [notAdded, setNotAdded] = useState<AddBlock | { code: 'locked' } | null>(null);
+  const [rule, setRule] = useState<SaleRule | null>(null);
+  /** Hộp giảm tay (chờ lý do) hoặc quà tay đang mở. */
+  const [manual, setManual] = useState<ManualAsk | null>(null);
   const enforceStock = useRef(true); // chưa đọc được chính sách ⇒ chặn như OpenPOS
   const searchRef = useRef<HTMLInputElement>(null);
 
+  useEffect(() => { api.saleRule().then(setRule, () => undefined); }, [api]); // chưa đọc được công tắc ⇒ coi như tắt
   useEffect(() => { api.blocksStock().then((v) => { enforceStock.current = v; }, () => undefined); }, [api]);
   useEffect(() => {
     if (!quay) return;
@@ -46,6 +54,8 @@ export function useSale(call: KeyedCall, known?: Identity) {
   const { quote, requote } = useQuote(api, cart.phase === 'ready' ? quay : null, tab);
   const checkout = useCheckout(api, quay, cart, requote);
   const { apply, current } = cart;
+  const customer = useCustomer(api, cart);
+  const canManual = Boolean(rule?.manual_promo_all || who?.permissions?.includes('kiot:chiet-khau-sua'));
   const { clearFailure } = checkout;
   const onPick = useCallback((it: FoundItem) => {
     const s = current();
@@ -84,19 +94,30 @@ export function useSale(call: KeyedCall, known?: Identity) {
     const c = commandOf(e);
     if (!c || cart.phase !== 'ready') return;
     e.preventDefault();
-    if (checkout.receipt) return;
+    if (checkout.receipt || manual) return;
     if (c.do === 'pay') payWith(c.choice);
-    else if (!dialog) focusSearch();
+    else if (dialog) return;
+    else if (c.do === 'customer') customer.ref.current?.focus();
+    else focusSearch();
   };
   useEffect(() => {
     const on = (e: KeyboardEvent) => onKey.current(e);
     addEventListener('keydown', on);
     return () => removeEventListener('keydown', on);
   }, []);
-  useEffect(() => { if (cart.phase === 'ready' && !dialog && !checkout.receipt) focusSearch(); }, [cart.phase, tab.id, dialog, checkout.receipt, focusSearch]);
+  useEffect(() => { if (cart.phase === 'ready' && !dialog && !manual && !checkout.receipt) focusSearch(); }, [cart.phase, tab.id, tab.customer, dialog, manual, checkout.receipt, focusSearch]);
 
   return {
     ...counter, orders, shift, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
+    customer, canManual, manual,
+    sellOnCredit: rule?.sell_on_credit === true,
+    /** Số vừa gõ chỉ vào giỏ sau khi có lý do; bỏ giảm thì không cần. */
+    discount: (key: string, d: ManualDiscount | null) => { if (d) setManual({ kind: 'discount', key, d }); else apply((c, e) => setDiscount(c, key, null, undefined, e)); },
+    saveDiscount: (reason: string) => { if (manual?.kind === 'discount') apply((c, e) => setDiscount(c, manual.key, manual.d, reason, e)); setManual(null); },
+    openGift: () => setManual({ kind: 'gift' }),
+    findItems: (q: string) => api.search(quay ?? '', q.trim(), 20),
+    addGift: (it: FoundItem, g: { unit: string; qty: string; reason: string }) => { apply((c, e) => addGift(c, it, g, e)); setManual(null); },
+    closeManual: useCallback(() => setManual(null), []),
     closePay: useCallback(() => setDialog(null), []),
   };
 }

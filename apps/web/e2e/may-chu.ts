@@ -14,7 +14,7 @@ async function main() {
   await migrateInstance(() => {});
   const { createKiotServer } = await import('../../api/src/server');
   const { hashPassword } = await import(pathToFileURL(path.resolve('apps/api/node_modules/@bizcity/platform/dist/core/security/password.js')).href) as { hashPassword: (p: string) => Promise<string> };
-  const { MAT_KHAU, QUAY, HANG } = await import('./mau');
+  const { MAT_KHAU, QUAY, HANG, KHACH } = await import('./mau');
   const server = await createKiotServer();
   await query('INSERT INTO tenants (id, code, name) VALUES ($1, $2, $3)', [TENANT, 'e2e', 'Cửa hàng E2E']);
   const h = await hashPassword(MAT_KHAU);
@@ -42,6 +42,9 @@ async function main() {
     }
     await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KE2E', lines: [{ item_id: id, counted: x.stock }] });
   }
+  await post('/api/v1/catalog/partner', { ...KHACH, kind: 'customer' });
+  // Vai cửa hàng không có quyền đổi cài đặt; bật bán ghi nợ thẳng ở nơi lõi lưu
+  await query(`UPDATE tenants SET settings = jsonb_set(coalesce(settings, '{}'), '{kiot}', coalesce(settings->'kiot', '{}') || '{"sell_on_credit":"on"}') WHERE id = $1`, [TENANT]);
   for (const sig of ['SIGTERM', 'SIGINT'] as const) process.once(sig, () => { void server.close().then(() => process.exit(0), () => process.exit(1)); });
   await server.start({ port: Number(process.env.PORT ?? 8161), host: '127.0.0.1' });
 }

@@ -63,4 +63,7 @@ export function splitIssue(rows: readonly SplitRow[], total: string, tendered: s
 export const splitParts = (rows: readonly SplitRow[], tendered: string | null): PaymentPart[] =>
   rows.filter((r) => r.active).map((r) => ({ method: r.method, amount: r.amount, ...(r.method === 'TM' && tendered !== null ? { tendered } : {}) }));
 
+/** Ghi nợ phần còn thiếu: chỉ thu số khách đưa; đưa 0 đồng thì không có dòng thu. */
+export const owedCashParts = (given: string): PaymentPart[] => (M(given) > 0n ? [{ method: 'TM', amount: given, tendered: given }] : []);
+
 export const cashParts = (total: string, tendered: string | null): PaymentPart[] => [{ method: 'TM', amount: total, tendered: tendered ?? total }];

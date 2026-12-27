@@ -7,7 +7,7 @@ import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
 import { useBill } from '../../controller/print/useBill';
 import type { Sale } from '../../controller/sale/useSale';
 import type { Receipt } from '../../model/sale/api';
-import { showMoney, type Fmt } from '../../model/sale/money';
+import { showMoney, sign, type Fmt } from '../../model/sale/money';
 import { BillPreview } from '../print/BillPreview';
 
 export interface ReceiptProps { s: Sale; receipt: Receipt | null; sends: number; onNext: () => void; t: ShellT; f: Fmt }
@@ -37,7 +37,8 @@ export function ReceiptSheet({ s, receipt: r, sends, onNext, t, f }: ReceiptProp
         {row(t('sum'), showMoney(r.totals.total, f), 'receipt-total', true)}
         {r.payments.length > 1 || r.payments[0]?.method !== 'TM' ? r.payments.map((p) => row(t(`method.${p.method}`), showMoney(p.amount, f))) : null}
         {tendered ? row(t('tendered'), showMoney(tendered, f)) : null}
-        {tendered ? row(t('change'), showMoney(r.change, f), 'receipt-change', true) : null}
+        {sign(r.debt) > 0 ? row(t('o_debt'), showMoney(r.debt, f), 'receipt-debt', true) : null}
+        {tendered && sign(r.debt) === 0 ? row(t('change'), showMoney(r.change, f), 'receipt-change', true) : null}
         {bill ? <BillPreview bill={bill} /> : <small role="status">{t('bill_wait')}</small>}
         {sends > 1 ? <small>{t('done_resent', { n: sends })}</small> : null}
       </div>
