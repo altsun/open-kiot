@@ -34,9 +34,9 @@ const BAN = (t: string, kho: string, window: number) => sql`
    WHERE m.tenant_id = ${t}::bigint AND m.kho = ${kho} AND m.reason = 'sale' AND ${NGAY} > ${HOM_NAY} - ${window}::int GROUP BY 1, 2`;
 
 export interface GoiY { item_id: string; sku: string; name: string; unit: string; current_max: string | null; on_hand: string; total: string; days_with_sales: number; avg_per_day: string; window_days: number; suggested_max: string }
-/** Dòng gợi ý: mã có định mức, có bán hoặc còn tồn; có `q` thì mọi mã khớp; có `ids` thì đúng các mã đó. Bán nhiều đứng trước. */
-export async function goiY(tx: Tx, t: string, kho: string, o: { window?: number; q?: string; ids?: readonly string[] } = {}): Promise<GoiY[]> {
-  const w = o.window ?? DEFAULT_WINDOW_DAYS, q = o.q ?? '', p = `%${q.replace(/[\\%_]/g, '\\$&')}%`, ids = o.ids ? [...o.ids] : null;
+/** Dòng gợi ý: mã có định mức, có bán hoặc còn tồn; có `q` thì mọi mã khớp; có `ids` hoặc `codes` (mã hàng) thì đúng các mã đó. Bán nhiều đứng trước. */
+export async function goiY(tx: Tx, t: string, kho: string, o: { window?: number; q?: string; ids?: readonly string[]; codes?: readonly string[] } = {}): Promise<GoiY[]> {
+  const w = o.window ?? DEFAULT_WINDOW_DAYS, q = o.q ?? '', p = `%${q.replace(/[\\%_]/g, '\\$&')}%`, ids = o.ids ? [...o.ids] : null, codes = o.codes ? o.codes.map((c) => c.toUpperCase()) : null;
   const { rows } = await sql<{ item_id: string; sku: string; name: string; unit: string; max: string | null; ton: string; total: string; days: number }>`
     WITH ban AS (SELECT item_id, sum(q) AS total, count(*)::int AS days FROM (${BAN(t, kho, w)}) b GROUP BY 1)
     SELECT i.id AS item_id, i.code AS sku, i.name, i.uom AS unit, d.max_qty::text AS max, coalesce(b.qty_base, 0)::text AS ton, coalesce(ban.total, 0)::text AS total, coalesce(ban.days, 0) AS days
@@ -44,9 +44,10 @@ export async function goiY(tx: Tx, t: string, kho: string, o: { window?: number;
       LEFT JOIN kiot_dinh_muc d ON d.tenant_id = i.tenant_id AND d.item_id = i.id AND d.kho = ${kho}
       LEFT JOIN kiot_stock_balance b ON b.tenant_id = i.tenant_id AND b.item_id = i.id AND b.kho = ${kho}
      WHERE i.tenant_id = ${t}::bigint AND i.status <> 'retired' AND CASE WHEN ${ids}::text[] IS NOT NULL THEN i.id = ANY(${ids}::text[])
+           WHEN ${codes}::text[] IS NOT NULL THEN upper(i.code) = ANY(${codes}::text[])
            WHEN ${q} <> '' THEN i.code ILIKE ${p} OR i.name ILIKE ${p} OR EXISTS (SELECT 1 FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id AND c.kind IN ('barcode', 'alias') AND c.valid_to IS NULL AND c.code ILIKE ${p})
            ELSE d.item_id IS NOT NULL OR ban.item_id IS NOT NULL OR coalesce(b.qty_base, 0) <> 0 END
-     ORDER BY coalesce(ban.total, 0) DESC, i.name, i.id LIMIT ${q && !ids ? 50 : 5000}`.execute(tx);
+     ORDER BY coalesce(ban.total, 0) DESC, i.name, i.id LIMIT ${q && !ids && !codes ? 50 : 5000}`.execute(tx);
   return rows.map((r) => ({ item_id: r.item_id, sku: r.sku, name: r.name, unit: r.unit, current_max: r.max === null ? null : qty(r.max), on_hand: qty(r.ton), total: qty(r.total), days_with_sales: r.days,
     avg_per_day: avgPerDay(r.total, w), window_days: w, suggested_max: suggestMax(r.total, w) }));
 }

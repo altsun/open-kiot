@@ -28,6 +28,8 @@ import { stockVi } from './stock-vi';
 import { stockEn } from './stock-en';
 import { requestVi } from './request-vi';
 import { requestEn } from './request-en';
+import { maxVi } from './max-vi';
+import { maxEn } from './max-en';
 import { stockLogVi } from './stock-log-vi';
 import { stockLogEn } from './stock-log-en';
 import { shelfVi } from './shelf-vi';
@@ -51,10 +53,10 @@ export const SALE_NS = 'kiot-sale';
 const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...debtVi, ...verifyVi, ...einvoiceVi, ...shelfVi,
   ...expiryVi,
   ...requestVi,
-  ...stockLogVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn, ...verifyEn, ...einvoiceEn, ...shelfEn,
+  ...stockLogVi, ...maxVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn, ...verifyEn, ...einvoiceEn, ...shelfEn,
   ...expiryEn,
   ...requestEn,
-  ...stockLogEn } } };
+  ...stockLogEn, ...maxEn } } };
 
 /** Bộ dịch vùng kiot-sale; khoá không có ⇒ trả lại chính khoá (không kèm tên vùng). */
 export function saleT(locale: ShellLocale): ShellT {
