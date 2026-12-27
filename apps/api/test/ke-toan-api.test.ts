@@ -6,7 +6,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { FakeKetoan } from './gia-lap/ke-toan-gia.js';
 import { deliveries, deliveryOf, openShops, pump, q, skipWait, type Shop } from './gia-lap/cua-hang.js';
 
-const KEY = `kt_khoa_api_${randomBytes(12).toString('hex')}`;
+const KEY = `kt_khoa_api_${randomBytes(12).toString('hex')}`; // cùng dạng khoá thật: kt_ + 32 ký tự
+const ODD = `khoa-dang-khac-${randomBytes(12).toString('hex')}`;
 const BASE = 1_700_000 + (Date.now() % 9000) * 3;
 const P = '/api/v1/kiot/ke-toan';
 let env: Awaited<ReturnType<typeof openShops>>;
@@ -53,6 +54,27 @@ describe('nối Kế toán', () => {
     const dump = r.body + JSON.stringify([await q('SELECT to_jsonb(t)::text AS t FROM audit_logs t WHERE tenant_id = $1', [A.tenant]), await q('SELECT to_jsonb(t)::text AS t FROM action_requests t WHERE tenant_id = $1', [A.tenant]), await q('SELECT to_jsonb(t)::text AS t FROM event_outbox t WHERE tenant_id = $1', [A.tenant])]);
     expect(dump).toContain('kiot.ke-toan.noi'); // có nhật ký thật để soi
     expect(dump).not.toContain(KEY);
+  });
+  it('nối hỏng: khoá không có trong trả lời, log hay bất kỳ bảng nào, kể cả khi Kế toán lặp lại nó hoặc người dùng dán nhầm vào ô khác', async () => {
+    const logged: string[] = [];
+    const spies = [process.stdout, process.stderr].map((o) => vi.spyOn(o, 'write').mockImplementation(((x: unknown) => { logged.push(String(x)); return true; }) as never));
+    const replies: string[] = [];
+    try {
+      const echo = vi.spyOn(fake as unknown as { handle: (q: { headers: Record<string, string> }, s: { writeHead: (n: number, h: object) => void; end: (t: string) => void }) => Promise<void> }, 'handle')
+        .mockImplementationOnce(async (q, s) => { s.writeHead(401, { 'content-type': 'application/json' }); s.end(JSON.stringify({ error: { code: 'UNAUTHORIZED', message: `Khoá ${q.headers['x-api-key']} không đúng` } })); });
+      replies.push((await join(A)).body);
+      expect(echo).toHaveBeenCalledOnce(); expect(replies[0]).toContain('***');
+      for (const x of [{ remote_tenant: KEY }, { base_url: `https://${KEY}` , api_key: undefined }, { base_url: `${fake.url}/${KEY}` }, { api_key: [KEY] }, { api_key: KEY.repeat(30) }, { api_key: ODD, remote_tenant: ODD }, { api_key: ODD, base_url: `https://${ODD}` }]) {
+        const r = await join(A, x);
+        expect(r.status, r.body).toBeGreaterThanOrEqual(400);
+        replies.push(r.body);
+      }
+    } finally { for (const s of spies) s.mockRestore(); }
+    for (const t of [...replies, ...logged]) for (const k of [KEY, ODD]) expect(t).not.toContain(k);
+    const holding: string[] = [];
+    for (const { t } of await q<{ t: string }>(`SELECT quote_ident(table_name) AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`))
+      if ((await q(`SELECT 1 FROM ${t} x WHERE to_jsonb(x)::text LIKE ANY ($1) LIMIT 1`, [[`%${KEY}%`, `%${ODD}%`]])).length) holding.push(t);
+    expect(holding).toEqual([]);
   });
   it('đổi địa chỉ phải nhập lại khoá: khoá cũ không được gửi tới máy chủ khác', async () => {
     const r = await join(A, { base_url: other.url, api_key: undefined });

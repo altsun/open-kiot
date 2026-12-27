@@ -50,6 +50,15 @@ export function returnDocRef(ulid: string): string {
   return `${RETURN_DOC_TYPE}:${ulid}`;
 }
 
+// [2026-12-27 03:30 PM Johnny Chu - Chu Hoàng Anh] L2-TNO — phiếu thu nợ khách tại quầy: thu là xong ngay khi lập, mỗi hình thức một phiếu.
+export const DEBT_RECEIPT_DOC_TYPE = 'kiot.debt_receipt';
+export const DebtReceiptDocument = defineDocumentType({ type: DEBT_RECEIPT_DOC_TYPE, label: 'Phiếu thu nợ khách', mirror: { statuses: { confirmed: 'done' } } });
+registerDocumentType(DEBT_RECEIPT_DOC_TYPE, { read: 'kiot:ban-hang-xem', create: 'kiot:ban-hang-lap', cancel: 'kiot:don-huy', export: 'kiot:ban-hang-xem' });
+export function debtReceiptDocRef(ulid: string): string {
+  if (!/^[0-9A-HJKMNP-TV-Z]{26}$/.test(ulid)) throw new Error(`ULID không hợp lệ: ${ulid}`);
+  return `${DEBT_RECEIPT_DOC_TYPE}:${ulid}`;
+}
+
 // [2026-12-15 02:21 PM Johnny Chu - Chu Hoàng Anh] P2-6 — màn khai thuế + giá bán (bảng kiot_hang_ban / kiot_gia, migration 0203 + 0204), làm như modules/quay:
 //   lõi sinh thêm / sửa / đọc / danh sách / xuất có quyền, bằng chứng, chống gửi lặp. Thu ngân xem; quản lý (kiot:danh-muc-sua) sửa.
 //   Kiểm mặt hàng có thật + ĐVT thuộc mặt hàng nằm ở tầng app (apps/api/src/ban-hang/kiem-gia.ts) vì phải đọc danh mục cc_items của lõi.
