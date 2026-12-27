@@ -7,7 +7,7 @@ keywords: [QR, chuyển khoản, chờ tiền, awaiting payment, huỷ đơn, ca
 version: 0.2.2
 language: vi
 repo: hoanganh8389/open-kiot
-commit: fd2f5c076986cbbb5438d16051f9e4e23d50d076
+commit: f4e441030314dffe8f6b209401c084bf5b2a8b9c
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

@@ -7,7 +7,7 @@ keywords: [điểm thành viên, tích điểm, hạng khách, loyalty, points, 
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e3a5db7fd2934144e0f8e77d8597b40aa6dc92ee
+commit: f4e441030314dffe8f6b209401c084bf5b2a8b9c
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
