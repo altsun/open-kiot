@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-DOI",
+  "ref": "L1-DOI",
+  "target_branch": "main",
+  "base_sha": "d25ea99b85afc400c1f8aa4c389ed6b814caa5da",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đổi hàng, đối trừ hàng trả, thu phần chênh",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer",
+        "retail.sale-return",
+        "retail.awaiting-transfer"
+      ],
+      "result_digest": "sha256:5757e5ce322cee905b180eb3b4826b980dca036db7e74a3c8e7b17273cb26e46",
+      "at": "2026-12-27T07:49:43.745Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đổi hàng, đối trừ hàng trả, thu phần chênh",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:49:43.745Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đổi hàng, đối trừ hàng trả, thu phần chênh",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T07:49:43.745Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
