@@ -4,10 +4,10 @@ id: retail.stock-max
 title: Định mức tồn của chi nhánh: đăng ký, duyệt, số cần nhập
 intent: Định mức tồn của mỗi kho bán chỉ đổi qua phiếu đăng ký đã được công ty duyệt; chi nhánh đề nghị dựa trên tốc độ bán thật và thấy ngay còn thiếu bao nhiêu.
 keywords: [dinh-muc-ton, ton-max, dang-ky-max, toc-do-ban, can-nhap, goi-y-nhap, stock-max]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: be2e53552dcba460058942ef36c633b672602418
+commit: e328a7543c302f040cf7742b13a33eaee27abbd2
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -42,6 +42,7 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 | R09 | Màn soạn nói trước số phận từng dòng: trống hoặc bằng max hiện tại (chưa có là 0) thì bỏ qua, gõ sai thì chặn cả phiếu, còn lại ghi rõ từ số nào sang số nào; tải lại gợi ý hay nhập tệp không đè số đang gõ | `apps/web/src/model/stock/max.ts#hintOf` · `apps/web/src/model/stock/max.ts#mergeRows` |
 | R10 | Trên máy bán chỉ nháp do chính mình lập mới sửa, gửi, huỷ được; nháp của người khác và phiếu đã gửi chỉ xem | `apps/web/src/model/stock/max.ts#ownDraft` · `apps/api/src/dinh-muc/doc.ts#dinhMucXemAction` |
 | R11 | Nhập Excel: tiêu đề nằm trong 20 dòng đầu; mã trùng, mã không có trong danh mục, số sai đều báo ở dòng đó; còn một dòng lỗi thì chưa nhập được | `apps/web/src/model/stock/max-import.ts#readMax` · `apps/web/src/model/stock/max-import.ts#checkSkus` |
+| R12 | Phần duyệt chỉ hiện với người quản lý toàn cửa hàng, ở phiếu chờ duyệt hoặc phiếu đã duyệt còn dòng chờ gắn mã; ô chốt điền sẵn số đề nghị, chỉ gửi ô đã đổi; còn ô trống hoặc gõ sai thì chưa duyệt được | `apps/web/src/model/stock/max-review.ts#reviewable` · `apps/web/src/model/stock/max-review.ts#finalCells` |
 
 ## Ghi công
 
@@ -51,6 +52,7 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0, thêm R09 tới R11 cùng hai màn Đăng ký max trên React, từ hoanganh8389/open-pos@104b3075.
+- 2026-12-27: 0.3.0, thêm R12 cùng phần duyệt phiếu trên màn Đăng ký max.
 
 ## Kiểm chứng
 
@@ -82,9 +84,19 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 | R11 | positive | `apps/api/test/dinh-muc-ton.test.ts` | gợi ý theo danh sách mã: khớp đúng mã, không phân biệt hoa thường, kể cả mã chưa bán, chưa có tồn; mã gần giống hoặc của cửa hàng khác không trả |
 | R11 | positive | `apps/web/e2e/dang-ky-max.e2e.ts` | nhập Excel: tệp mẫu, xem trước có dòng lỗi thì chưa nhập được, tệp đúng thì vào phiếu và giữ số đang gõ |
 | R11 | negative | `apps/web/test/max.test.ts` | đọc tệp hàng có sẵn: tiêu đề trong 20 dòng đầu, có dấu sao; mã trùng, thiếu, số sai ghi lỗi; mã lạ kiểm theo danh mục; ghi chú và số vào dòng soạn |
+| R01 | positive | `apps/web/e2e/duyet-max.e2e.ts` | thu ngân chỉ xem; quản lý chốt số, ô sai thì chưa duyệt được; mất trả lời thì gửi lại đúng số đã chốt, chỉ duyệt một lần |
+| R02 | negative | `apps/web/e2e/duyet-max.e2e.ts` | thu ngân chỉ xem; quản lý chốt số, ô sai thì chưa duyệt được; mất trả lời thì gửi lại đúng số đã chốt, chỉ duyệt một lần |
+| R03 | positive | `apps/web/e2e/duyet-max.e2e.ts` | quản lý huỷ phiếu đã gửi kèm ghi chú, tồn max không đổi |
+| R07 | positive | `apps/web/e2e/duyet-max.e2e.ts` | hàng mới: gắn mã trước khi duyệt thì giữ số đang chốt; duyệt khi còn dòng chưa mã; gắn mã sau duyệt thì ghi ngay |
+| R12 | positive | `apps/web/e2e/duyet-max.e2e.ts` | thu ngân chỉ xem; quản lý chốt số, ô sai thì chưa duyệt được; mất trả lời thì gửi lại đúng số đã chốt, chỉ duyệt một lần |
+| R12 | positive | `apps/web/test/max-review.test.ts` | chỉ người được duyệt thấy phần duyệt: phiếu chờ duyệt, hoặc đã duyệt mà còn dòng chờ gắn mã |
+| R12 | negative | `apps/web/test/max-review.test.ts` | ô trống hoặc gõ sai thì chưa duyệt được, báo mã đầu tiên và số lỗi còn lại; hàng chưa có mã báo bằng tên |
 
 ## Nguồn
 
+- `apps/web/src/model/stock/max-review.ts`
+- `apps/web/src/controller/stock/useMaxReview.ts`
+- `apps/web/src/view/stock/MaxReview.tsx`
 - `apps/web/src/model/stock/max.ts`
 - `apps/web/src/model/stock/max-import.ts`
 - `apps/web/src/controller/stock/useMax.ts`
@@ -108,3 +120,4 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 - Chưa có: tự duyệt theo phần trăm lệch, số ngày đo riêng từng mã, định mức kho tổng, nhập Excel ở máy chủ. Kế toán nhận sự kiện, chưa nối thật.
 - Màn: OpenPOS gửi phiếu sang Kế toán rồi mới biết mã sai; Kiot kiểm mã ngay lúc xem trước tệp. Kiot đọc trang đầu của tệp, không có ô chọn trang. Bảng xổ khi tìm mã giữ nguyên thứ tự lúc đang gõ, OpenPOS xếp lại sau mỗi phím.
 - Không có tab "Phiếu cũ (website)": Kiot không có bảng của website WordPress để xem lại.
+- Duyệt: OpenPOS để việc duyệt ở phần mềm kế toán. Kiot duyệt ngay trên màn Đăng ký max nên cửa hàng chưa nối Kế toán vẫn dùng được.
