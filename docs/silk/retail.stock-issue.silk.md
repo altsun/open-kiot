@@ -4,10 +4,10 @@ id: retail.stock-issue
 title: Phiếu xuất điều chỉnh của cửa hàng
 intent: Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất) luôn có phiếu, có lý do và trừ tồn ngay một lần; lập nhầm thì huỷ để cộng lại, không ai sửa hay xoá được phiếu đã trừ tồn.
 keywords: [xuat-dieu-chinh, xuat-su-dung, huy-hang-hong, xuat-tang, ly-do-xuat, stock-issue]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 6a5d59b62b4e0fe9f83ad18649d05003b8179a49
+commit: 31bce7427c63ee628ef75062f4b91c000ae8c791
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -38,6 +38,8 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 | R05 | Thu ngân xem và lập cho kho của chi nhánh mình, huỷ là việc của quản lý; kho chi nhánh khác và kho tổng không gắn quầy thì không xuất bằng phiếu này | `apps/api/src/authz.ts#KIOT_PERMISSIONS` · `apps/api/src/xuat-dieu-chinh/actions.ts#xuatDcLapAction` |
 | R06 | Sổ kho ghi phiếu vào cột Xuất ĐC, tách khỏi chênh lệch kiểm kê; huỷ trừ lại đúng cột đó; từ thẻ kho mở được phiếu gốc | `packages/retail-kernel/src/bao-cao-ton.ts#ledgerLine` · `apps/api/src/ton-kho/chung-tu.ts#chungTuAction` |
 | R07 | Cửa hàng đang để Open POS ghi thì Kiot không lập, không huỷ; mỗi bước một sự kiện mang lý do và ledger post hoặc hold, không mang giá vốn hay bút toán | `apps/api/src/chuyen-kho/nap.ts#khoLedger` · `apps/api/src/xuat-dieu-chinh/actions.ts` |
+| R08 | Sang Kế toán mỗi phiếu một chứng từ giảm kho, chỉ có lượng, đúng một lần; lý do xuất quyết mục đích xuất theo bảng của Kế toán, lý do chưa có mục đích thì chặn chờ người, không đoán; huỷ phiếu thì huỷ chứng từ | `apps/api/src/ke-toan/dieu-chinh-kho.ts#toStockIssueDocument` · `apps/api/src/ke-toan/dieu-chinh-kho.ts#onStockIssue` |
+| R09 | Kiểm kê sang Kế toán chỉ gửi phần chênh có dấu, đếm theo lô thì mỗi lô một dòng; tồn đầu kỳ không gửi; kho không gắn đúng một chi nhánh thì chặn chờ người | `apps/api/src/ke-toan/dieu-chinh-kho.ts#toStockCountDocument` |
 
 ## Ghi công
 
@@ -45,6 +47,7 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 
 ## Lịch sử
 
+- 2026-12-27: 0.2.0, thêm R08, R09 (P4-3XK) — hồi cứu từ hoanganh8389/open-ketoan@11cc2b1e0; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -63,6 +66,12 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 | R06 | positive | `packages/retail-kernel/test/xuat-dieu-chinh.test.ts` | sổ kho: phiếu vào cột Xuất ĐC, huỷ phiếu trừ lại đúng cột đó, không lẫn với kiểm kê |
 | R07 | negative | `apps/api/test/xuat-dieu-chinh.test.ts` | Open POS đang ghi (ADR-0010) ⇒ không lập, không huỷ được, tồn không đổi |
 | R07 | positive | `apps/api/test/xuat-dieu-chinh.test.ts` | lập: trừ tồn ngay theo ĐVT nhỏ nhất, lý do mặc định XSD1, dòng số 0 bỏ qua; gửi lại cùng khoá không trừ hai lần; một sự kiện mang lý do, không số tiền |
+| R08 | positive | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | đúng khuôn BH06: giảm kho, giá trị 0, lý do kèm mục đích xuất, đúng một lần; huỷ phiếu thì huỷ chứng từ |
+| R08 | positive | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | huỷ trước khi gửi: không gửi gì sang |
+| R08 | negative | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | lý do Kế toán chưa có mục đích xuất: chặn chờ người, không đoán; xuất kiểm kê thì gửi không kèm mục đích |
+| R09 | positive | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | chỉ gửi phần chênh có dấu; tồn đầu kỳ và mặt hàng không lệch thì không; đối soát ngày khớp |
+| R09 | positive | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | đếm theo lô: mỗi lô một dòng, phần không lô một dòng, tổng đúng bằng phần chênh |
+| R09 | negative | `apps/api/test/ke-toan-dieu-chinh-kho.test.ts` | kho không rõ thuộc chi nhánh nào thì chặn chờ người; Open POS đang ghi thì giữ lại |
 
 ## Nguồn
 
@@ -74,6 +83,8 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 - `packages/retail-kernel/src/bao-cao-ton.ts`
 - `apps/api/src/ton-kho/chung-tu.ts`
 - `apps/api/src/chuyen-kho/nap.ts`
+- `apps/api/src/ke-toan/dieu-chinh-kho.ts`
+- Nguồn luật gửi Kế toán: `hoanganh8389/open-ketoan@11cc2b1e0:modules/xuat-dieu-chinh/api/domain/phieu.ts` (mục đích xuất), `hoanganh8389/open-ketoan@11cc2b1e0:apps/api/src/phan-he/kho/kiem-ke.ts` (phần chênh)
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-adjustment-export.php` (lý do, quy ĐVT, chặn vượt tồn, danh sách), `hoanganh8389/open-ketoan@e387cf7f4:modules/xuat-dieu-chinh/api/domain/phieu.ts` (cộng theo mã), `hoanganh8389/open-ketoan@e387cf7f4:modules/xuat-dieu-chinh/api/service.ts` (huỷ có lý do)
 
 ## Khác hệ cũ
@@ -82,5 +93,5 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 - OpenPOS bản PHP chỉ cho xuất mã loại vật tư theo cột của HTsoft. Đường React nối Kế toán không còn chốt này; Kiot cũng chưa có loại hàng, nên mọi mặt hàng đang dùng đều xuất được.
 - OpenPOS không có nút huỷ; Kế toán có. Kiot có huỷ, dành cho quản lý.
 - Lý do lạ: OpenPOS lặng lẽ đổi về lý do đầu danh sách; Kiot báo lỗi.
-- Kế toán không nhận XKK và các lý do chưa có mục đích xuất (vd XDC, CPMAR) cho phiếu 0 đồng. Kiot vẫn nhận đủ danh sách của OpenPOS và gửi mã lý do trong sự kiện; chưa nối Kế toán thật.
+- Màn BH06 của Kế toán không cho chọn XKK và các lý do chưa có mục đích xuất (vd XDC, CPMAR). Kiot vẫn lập được đủ danh sách của OpenPOS; khi gửi thì XKK đi không kèm mục đích như phiếu kiểm kê, các lý do còn lại bị chặn. Mới thử với Kế toán giả lập.
 - Chưa có: lưu nháp, phiếu có giá, lô và hạn dùng.
