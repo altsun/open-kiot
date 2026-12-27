@@ -53,7 +53,7 @@ Người quản lý lọc được đơn theo ngày, trạng thái, nguồn bán
 
 ## Lịch sử
 
-- 2026-12-28: 0.2.0, thêm R06, R07 — hồi cứu từ hoanganh8389/open-pos@104b3075 (`react/src/api/ketoanOrders.ts`, `includes/class-tgs-pos-ketoan-orders-rest.php`); không tính là bằng chứng native (UIU-05b).
+- 2026-12-28: 0.2.0, thêm R06, R07 — hồi cứu từ hoanganh8389/open-pos@104b3075 (react/src/api/ketoanOrders.ts và lớp REST phiếu kế toán); không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
