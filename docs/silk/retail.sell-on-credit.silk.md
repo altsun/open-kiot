@@ -7,7 +7,7 @@ keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu
 version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8efa5ba9dff56c7704ec319c89c56f57c340d666
+commit: 01274727eb68013e3aa59d100dba31f2e6416a5a
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -100,6 +100,7 @@ Số dư và đối trừ công nợ của khách: `accounting.debt-reconciliati
 | R07 | positive | `apps/api/test/ke-toan-thu-no.test.ts` | mỗi hình thức một phiếu, đúng khuôn module pos, chia về từng đơn, tới sau mọi đơn liên quan, đúng một lần |
 | R07 | negative | `apps/api/test/ke-toan-thu-no.test.ts` | một lần thu trừ vào đơn có ở Kế toán và đơn không có: chặn chờ người, không gửi thiếu; gửi lại cũng không lọt |
 | R07 | negative | `apps/api/test/ke-toan-thu-no.test.ts` | bán nợ trước khi nối Kế toán: thu nợ sau đó giữ lại, vì khoản nợ không nằm ở sổ đó |
+| R07 | negative | `apps/api/test/ke-toan-thu-no.test.ts` | đơn đang bị giữ: quầy được ghi sổ trở lại rồi mới thu nợ thì phiếu thu vẫn giữ theo đơn |
 
 ## Nguồn
 
