@@ -4,11 +4,11 @@ id: retail.bill-z
 title: Bill Z: hàng tặng không lên hoá đơn thuế
 intent: Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kèm đơn, để hoá đơn thuế chỉ có hàng khách mua và tồn thuế không lệch.
 keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, tồn thuế]
-version: 0.4.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f82844c21edca40e24394ec37f486695f0b46ce5
-updated: 2026-12-27
+commit: 78e77c6aa2cc297f7a4c91456ef185fbd09f3c36
+updated: 2026-12-28
 origin: retrospective
 spec: proposed
 implementation: partial
@@ -44,6 +44,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R08 | Chứng từ sang Kế toán nêu mã các dòng không lên hoá đơn; dòng không lên hoá đơn mà có thu tiền thì cả tiền gồm thuế vào doanh thu, thuế 0; phiếu trả của dòng đó cũng thuế 0; tổng thanh toán không đổi | `apps/api/src/ke-toan/chung-tu.ts#toSaleDocument` · `apps/api/src/ke-toan/chung-tu.ts#toSaleReturnDocument` · `apps/api/src/ke-toan/nap-chung-tu.ts#loadDocument` |
 | R09 | Đơn đã gửi Kế toán rồi mới chuyển dòng sang bill Z thì gửi phiên bản kế tiếp của cùng chứng từ, có mã dòng, tiền không đổi; chưa gửi thì bản đầu tiên đã có mã dòng; sự kiện lặp không sinh bản thừa; trả lời muộn của bản cũ không chốt đè bản mới | `apps/api/src/ke-toan/ban-ke-tiep.ts#contentChanged` · `apps/api/src/ke-toan/ban-ke-tiep.ts#supersede` |
 | R10 | Quà 0đ của chương trình gắn với một mặt hàng dưới 24 tháng thì bỏ cờ gửi thuế ngay lúc chốt nên sang bill Z; tiền, tồn, công nợ không đổi. Quà cả đơn, quà tay, quà đổi điểm ở lại bill chính. Mã quà còn gửi thuế thì vẫn báo hoặc chặn như R05 | `apps/api/src/ban-hang/bill-z.ts#splitYoungGifts` · `apps/api/src/hoa-don/duoi-24.ts#ageOf` |
+| R11 | Trả hàng của bill Z không lập hoá đơn điều chỉnh, vì dòng đó chưa từng lên hoá đơn; trả cùng hàng chính thì hoá đơn điều chỉnh chỉ có hàng chính | `apps/api/src/hoa-don/dieu-chinh.ts#loadAdjustment` |
 
 ## Khác biệt đã biết
 
@@ -63,6 +64,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 
 ## Lịch sử
 
+- 2026-12-28: 0.5.0, thêm R11 — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (POS-RULE-126); luật đã chạy từ P5-HDDT-DC, lần này thêm ca kiểm; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.4.0, thêm R10 — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`functions/class-tgs-pos-order-handler.php:49-96,148-213`); dùng chung luật xét tuổi với `retail.e-invoice`; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.3.1, R06 có màn: nút Sang bill Z ở chi tiết đơn (L1-BILLZ-DON). Luật không đổi.
 - 2026-12-27: 0.3.0, thêm R08, R09 — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705 (`sales.no-invoice-lines` R01, R05; hành động chuyển dòng của module `pos`); không tính là bằng chứng native (UIU-05b).
@@ -103,12 +105,15 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R10 | negative | `apps/api/test/bill-z-duoi-24.test.ts` | đơn toàn 0đ thì không tách, vẫn chốt được như trước |
 | R05 | negative | `apps/api/test/bill-z-duoi-24.test.ts` | mã quà vẫn là mã gửi thuế: vẫn báo thu ngân, cửa hàng bật chặn thì vẫn chặn |
 | R08 | positive | `apps/api/test/bill-z-duoi-24.test.ts` | Kế toán phát hành: chứng từ gửi đi nêu dòng quà là dòng không lên hoá đơn, tiền không đổi |
+| R11 | positive | `apps/api/test/hoa-don-tra-z.test.ts` | trả riêng quà bill Z: không cần điều chỉnh, bấm gửi bị từ chối và không có tờ nào; trả cùng hàng chính thì chỉ điều chỉnh hàng chính |
+| R11 | negative | `apps/api/test/hoa-don-tra-z.test.ts` | trả riêng quà bill Z: không cần điều chỉnh, bấm gửi bị từ chối và không có tờ nào; trả cùng hàng chính thì chỉ điều chỉnh hàng chính |
 
 ## Nguồn
 
 - `packages/retail-kernel/src/bill-z.ts`
 - `apps/api/src/ban-hang/bill-z.ts`
 - `apps/api/src/actions/bill-z.ts`
+- `apps/api/src/hoa-don/dieu-chinh.ts`
 - `apps/api/src/ke-toan/chung-tu.ts`
 - `apps/api/src/ke-toan/ban-ke-tiep.ts`
 - `apps/api/src/ke-toan/nap-chung-tu.ts`
