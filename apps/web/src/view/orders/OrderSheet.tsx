@@ -8,6 +8,8 @@ import { Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
 import { cashierOf } from '../../controller/print/useBill';
 import type { Orders } from '../../controller/orders/useOrders';
 import { stateOf, type OrderDetail } from '../../model/orders/api';
+import { cannotReturn } from '../../model/returns/draft';
+import { returnHash } from '../../model/route';
 import { cashierError } from '../../model/sale/errors';
 import { isWaiting } from '../../model/sale/qr';
 import { showMoney, showQty, sign, type Fmt } from '../../model/sale/money';
@@ -17,7 +19,7 @@ interface Props { o: Orders; onClose: () => void; t: ShellT; f: Fmt }
 export function OrderSheet({ o, onClose, t, f }: Props) {
   if (!o.openId) return null;
   const d = o.detail && 'data' in o.detail ? o.detail.data : null;
-  const footer = <>{d && isWaiting(d) ? <Btn onClick={o.openQr}>{t('qr_open')}</Btn> : null}<Btn disabled={!o.bill} onClick={o.reprint}>{t('reprint')}</Btn><Btn tone="primary" onClick={onClose}>{t('o_close')}</Btn></>;
+  const footer = <>{d && isWaiting(d) ? <Btn onClick={o.openQr}>{t('qr_open')}</Btn> : null}{d && !cannotReturn(d.sale_status) ? <Btn onClick={() => { location.hash = returnHash(d.sale_no, d.sale_id); }}>{t('returns')}</Btn> : null}<Btn disabled={!o.bill} onClick={o.reprint}>{t('reprint')}</Btn><Btn tone="primary" onClick={onClose}>{t('o_close')}</Btn></>;
   return (
     <Sheet open title={d ? t('o_detail', { no: d.sale_no }) : t('o_detail_loading')} onClose={onClose} footer={footer}>
       {d ? <Detail d={d} seller={cashierOf(d, o.who)} t={t} f={f} /> : o.detail && 'error' in o.detail ? <Failed error={o.detail.error} t={t} f={f} /> : <State kind="loading" />}

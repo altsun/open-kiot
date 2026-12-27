@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
-import { isCustomersHash, isOrdersHash, isSaleHash, isShiftHash } from '../model/route';
+import { isCustomersHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash } from '../model/route';
 import { App } from './App';
 import { CustomersPage } from './customers/CustomersPage';
 import { OrdersPage } from './orders/OrdersPage';
+import { ReturnsPage } from './returns/ReturnsPage';
 import { SalePage } from './sale/SalePage';
 import { ShiftPage } from './shift/ShiftPage';
 
@@ -24,6 +25,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
       {isSaleHash(hash) ? <SalePage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
         : isOrdersHash(hash) ? <OrdersPage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
         : isCustomersHash(hash) ? <CustomersPage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
+        : isReturnsHash(hash) ? <ReturnsPage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
         : isShiftHash(hash) ? <ShiftPage call={call} identity={identity} onSignedOut={onSignedOut} />
         : <App call={call} onSignedOut={onSignedOut} />}
     </I18nProvider>
