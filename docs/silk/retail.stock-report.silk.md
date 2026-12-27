@@ -7,7 +7,7 @@ keywords: [bao-cao-ton, so-kho, the-kho, ton-dau, ton-cuoi, phat-sinh, stock-led
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 5e013888f22080e36a166807c55e83610bf81c3b
+commit: ba315639315b195d6d2ef3fcc01994b74b6b5585
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -20,6 +20,8 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L4-TON); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-28 01:34 AM Johnny Chu - Chu Hoàng Anh] L1-TON-GIO — đọc lại và ghim ba3156393: giỏ của màn bán dùng lại hộp Tồn cửa hàng cùng vùng, luật không đổi -->
 
 # Silk — Báo cáo tồn, sổ kho và thẻ kho
 
@@ -87,6 +89,7 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 | R12 | positive | `apps/api/test/ton-cung-vung.test.ts` | chỉ chi nhánh khác cùng vùng, kho bán của từng chi nhánh, còn hàng đứng trước; hết hàng vẫn hiện 0; người của một chi nhánh vẫn xem được; không có giá |
 | R12 | negative | `apps/api/test/ton-cung-vung.test.ts` | quầy của chi nhánh khác, thiếu quyền 403; quầy lạ 404; thu ngân không khai được vùng; cửa hàng khác không thấy |
 | R12 | positive | `apps/web/e2e/ton-cung-vung.e2e.ts` | bấm số tồn mở hộp cửa hàng cùng vùng: chưa khai vùng thì nói rõ; có vùng thì còn hàng đứng trước, không giá; lỗi mạng thử lại được; đóng thì con trỏ về nút |
+| R12 | positive | `apps/web/e2e/ton-gio.e2e.ts` | giỏ hàng: bấm số tồn mở hộp Tồn cửa hàng cùng vùng theo ĐVT nhỏ nhất, còn hàng đứng trước, không giá vốn; đóng thì về nút, giỏ giữ nguyên |
 
 ## Nguồn
 

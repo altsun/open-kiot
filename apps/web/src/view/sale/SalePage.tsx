@@ -38,7 +38,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
       {(quay) => (
         <>
           <PrintNotice t={t} />
-          <Body call={call} s={s} t={t} f={f} />
+          <Body call={call} quay={quay} s={s} t={t} f={f} />
           {s.shiftOpen ? <ShiftSheet key={quay} call={call} quay={quay} who={s.who} counter={s.counterName ?? quay} onChange={s.refreshShift} onClose={s.closeShift} t={t} f={f} /> : null}
         </>
       )}
@@ -48,7 +48,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
 
 type Tr = ReturnType<typeof useSaleT>;
 
-function Body({ call, s, t, f }: { call: KeyedCall; s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f'>) {
+function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f'>) {
   const [focus, setFocus] = useState(false); // Toàn cảnh: thu gọn phần đầu, giữ khu thanh toán (LegacyInvoiceTabs của OpenPOS)
   const api = useMemo(() => einvoiceApi(call), [call]), issuer = useIssuer(api, s.tab.id);
   if (s.cart.phase === 'waiting') return <State kind="empty" title={t('other_window')} desc={t('other_window_hint')} />;
@@ -70,7 +70,7 @@ function Body({ call, s, t, f }: { call: KeyedCall; s: ReturnType<typeof useSale
           {s.exchange ? <p className="ks-swap-banner" data-testid="exchange-banner"><em>{t('exchange_tag')}</em> <span>{t('exchange_for', { no: s.exchange.part.sale_no, amount: showMoney(s.exchange.credit, f) })}</span> {s.tab.attempt ? null : <Btn size="sm" title={t('exchange_drop_title')} onClick={s.dropExchange}>{t('exchange_drop')}</Btn>}</p> : null}
           {s.repriced.length ? <p className="ks-warn" role="status">{t('repriced', { n: s.repriced.length, skus: s.repriced.join(', ') })}</p> : null}
           {s.unchecked ? <p className="ks-warn" role="status">{t('kt_unchecked')}</p> : null}
-          <LinesTable s={s} bad={(failure ?? quoteError)?.lineKeys ?? []} t={t} f={f} />
+          <LinesTable call={call} quay={quay} s={s} bad={(failure ?? quoteError)?.lineKeys ?? []} t={t} f={f} />
           <CustomerBlock s={s} t={t} f={f} />
         </section>
         <PayPanel s={s} failure={failure} quoteError={quoteError} t={t} f={f} />

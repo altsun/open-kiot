@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-TON-GIO",
+  "ref": "L1-TON-GIO",
+  "target_branch": "main",
+  "base_sha": "c4edf31964c0373fdf5a33967d58db82a9570471",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tồn cửa hàng cùng vùng",
+      "status": "OK",
+      "ids": [
+        "retail.stock-lot",
+        "retail.store-cutover",
+        "retail.counter-item",
+        "retail.document-number",
+        "retail.sales-report"
+      ],
+      "result_digest": "sha256:6d9d981301d68b6a8ae346cc1803f831cbf8414a27b9f2dabe28d5ee9a9cf572",
+      "at": "2026-12-27T18:26:08.347Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tồn cửa hàng cùng vùng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:26:08.347Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tồn cửa hàng cùng vùng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:26:08.347Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
