@@ -7,7 +7,7 @@ keywords: [trả hàng, hoàn tiền, hạn đổi trả, quà tặng, return, r
 version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f7bf8a830c5671e930e0938b98866d7e3e65d584
+commit: 701391f998f708cd68a3a6ac93505d9408c5b96a
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -24,6 +24,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 02:41 PM Johnny Chu - Chu Hoàng Anh] L1-TRA — đọc lại và ghim 4721bd5a6: thêm test màn hoàn hàng cho R01, R03, R04, R05, R09; mã máy chủ không đổi -->
 
 <!-- [2026-12-27 02:55 PM Johnny Chu - Chu Hoàng Anh] L1-DOI — đọc lại và ghim 6c1e8da1c: thêm test đổi hàng ở màn bán cho R07; mã máy chủ không đổi -->
+
+<!-- [2026-12-27 03:59 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — đọc lại và ghim 701391f99: chỉ ghim lại sau khi gộp main, mã luật không đổi -->
 
 # Silk — Phiếu trả hàng tại quầy
 
