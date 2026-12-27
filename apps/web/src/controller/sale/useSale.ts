@@ -62,7 +62,8 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   }, [api, quay, shiftTurn]);
   useEffect(() => { setShift(undefined); }, [quay]);
 
-  const cart = useCart(who && quay ? cartScope({ ...who, quay }) : null);
+  const scope = who && quay ? cartScope({ ...who, quay }) : null;
+  const cart = useCart(scope);
   const tab = activeTab(cart.state);
   /** Hộp trả tiền thuộc về hoá đơn đã mở nó; sang hoá đơn khác là hết. */
   const dialog = dialogOf?.tabId === tab.id ? dialogOf.choice : null;
@@ -100,7 +101,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
       else { clearFailure(); setNotice(null); }
     }
   }, [apply, current, clearFailure, lost]);
-  const search = useSearch(api, quay, targetNow, onPick, useCallback(() => setNotAdded(null), []));
+  const search = useSearch(api, quay, scope, targetNow, onPick, useCallback(() => setNotAdded(null), []));
   // Không thấy mã ⇒ chữ vẫn nằm trong ô và được bôi đen: gõ hoặc quét tiếp là thay luôn (useProductSearch.ts của OpenPOS)
   useEffect(() => { if (search.note?.kind === 'not-found') searchRef.current?.select(); }, [search.note]);
   useEffect(() => { setNotAdded((x) => (x?.code === 'gone' ? x : null)); setPayMissing(0); }, [tab.id]);

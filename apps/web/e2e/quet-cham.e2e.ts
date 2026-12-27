@@ -58,6 +58,19 @@ test('hoá đơn đã đóng lúc đang chờ: báo tên món, không rơi vào 
   await expect(dialog(page)).toHaveCount(0);
 });
 
+test('sang màn Đơn hàng lúc đang chờ: quay lại màn bán thì báo mã chưa vào giỏ', async ({ page }) => {
+  await open(page, 'CHAMDOI');
+  const net = await hold(page, FIND, HANG.sua.barcode);
+  await scan(page, HANG.sua.barcode);
+  await expect.poll(() => net.asked).toContain(HANG.sua.barcode);
+  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  net.release(HANG.sua.barcode);
+  await expect(page.getByText('Không có đơn nào trong khoảng lọc.')).toBeVisible();
+  await page.getByRole('link', { name: 'Bán hàng' }).click();
+  await expect(page.getByRole('alert')).toContainText(`${HANG.sua.barcode}: chưa thêm vào giỏ`);
+  await expect(page.getByText('Giỏ hàng trống').first()).toBeVisible();
+});
+
 test('mã lạ quét liền trước mã đúng: câu báo còn nguyên sau khi mã đúng vào giỏ, F7 bấm sớm không mở hộp tiền', async ({ page }) => {
   await open(page, 'CHAMDOI');
   const net = await hold(page, FIND, '0000000000000');

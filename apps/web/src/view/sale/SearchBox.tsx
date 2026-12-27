@@ -36,7 +36,7 @@ export function SearchBox({ search: s, notAdded, inputRef, t, f }: Props) {
     document.addEventListener('mousedown', on);
     return () => document.removeEventListener('mousedown', on);
   }, [open]);
-  const found = s.note ? (s.note.kind === 'not-found' ? t('not_found', { q: s.note.q }) : s.note.kind === 'many' ? t('found_many', { q: s.note.q, no: s.note.no }) : cashierError(s.note.error, [], t, f).title) : null;
+  const found = s.note ? (s.note.kind === 'not-found' ? t('not_found', { q: s.note.q }) : s.note.kind === 'left' ? t('found_left', { q: s.note.q }) : s.note.kind === 'many' ? t('found_many', { q: s.note.q, no: s.note.no }) : cashierError(s.note.error, [], t, f).title) : null;
   const note = [found, notAdded ? whyNot(notAdded, t, f) : null].filter(Boolean).join(' ');
   return (
     <div className="ks-search" ref={box}>
