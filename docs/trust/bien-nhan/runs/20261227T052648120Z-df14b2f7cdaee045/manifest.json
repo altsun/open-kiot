@@ -1,0 +1,94 @@
+{
+  "schema": "bizcity_verification_run@1",
+  "run_id": "20261227T052648120Z-df14b2f7cdaee045",
+  "repo": "open-kiot",
+  "scope": {
+    "mode": "full",
+    "name": "intake-L4-CHUYEN-KHO"
+  },
+  "kind": "acceptance",
+  "runner": "command",
+  "runner_version": "v24.15.0",
+  "source": {
+    "commit": "c29d8fd5bdffa2700045f11f6d27399b76c625c0",
+    "dirty": false,
+    "lock_digest": "sha256:0c45a11fcb942bb0e704711cadc5e67f59a3c75a84287cf9fe4ce6006a2fcc02",
+    "core_version": "0.9.15"
+  },
+  "recipe": {
+    "command": [
+      "node",
+      "<path>",
+      "intake",
+      "report",
+      "--repo",
+      ".",
+      "--task",
+      "L4-CHUYEN-KHO",
+      "--base",
+      "244193f0a6b9855bea78e97b224b9ea328aa6298",
+      "--head",
+      "HEAD",
+      "--pr",
+      "83",
+      "--contributor",
+      "hoanganh8389",
+      "--mode",
+      "native-contributor",
+      "--runs",
+      "20261227T052231925Z-8a507c9836671474",
+      "--compare",
+      "CLEAR",
+      "--manual",
+      "0,0,0",
+      "--rules-used",
+      "R02,R03",
+      "--out",
+      "output/native-intake-report.json",
+      "--body",
+      "Silk: REUSE hoanganh8389/open-ketoan:inventory.stock-transfer@0.2.0 R02, R03\nSilk: CREATE retail.stock-transfer 0.1.0"
+    ],
+    "missing": [
+      "config_digest",
+      "test_digest",
+      "fixture_digest",
+      "source_digest"
+    ]
+  },
+  "environment": {
+    "type": "local",
+    "os": "win32",
+    "arch": "x64",
+    "runtime": "node v24.15.0"
+  },
+  "started_at": "2026-12-27T05:26:48.120Z",
+  "finished_at": "2026-12-27T05:26:55.261Z",
+  "duration_ms": 7127,
+  "status": "PASS",
+  "exit_code": 0,
+  "metrics": [],
+  "artifacts": [
+    {
+      "path": "artifacts/output.log",
+      "media_type": "text/plain",
+      "sha256": "sha256:adcd15b978432674096bb0d9577e831e45e64c3c94e8555a4f776dbede0f071f",
+      "bytes": 153,
+      "visibility": "private",
+      "availability": "present"
+    },
+    {
+      "path": "artifacts/native-intake-report.json",
+      "media_type": "application/json",
+      "sha256": "sha256:c1b7b595b4680f9d597a5fff0ee0c37b0b99d924d6401a79ab2381b805de2d6e",
+      "bytes": 3425,
+      "visibility": "private",
+      "availability": "present"
+    }
+  ],
+  "relations": {},
+  "provenance": {
+    "type": "machine",
+    "tool": "@bizcity/testing/evidence",
+    "tool_version": "0.9.15"
+  }
+}

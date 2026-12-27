@@ -12,20 +12,20 @@
     "note": "Kiểm kê 2026-12-27. Ghi chú về quyền và điểm yếu bảo mật đã lược khỏi bản công khai."
   },
   "last_run": {
-    "run_id": "20261227T045548972Z-584d1f7962f98802",
-    "commit": "fc926ddac93ce9ef15294716baee76303623f75f",
-    "e2e_run_id": "20261227T045546162Z-60e635f19d6171c4"
+    "run_id": "20261227T053251190Z-0d6228a607164100",
+    "commit": "33ffa6ec06aec151efc93e72ae1f058f8632459f",
+    "e2e_run_id": "20261227T053025973Z-774efbbe5cb743f7"
   },
   "overall": {
     "total": 1351,
-    "done": 76,
+    "done": 89,
     "waiting_ui": 19,
-    "ran": 76,
-    "silk": 59,
+    "ran": 89,
+    "silk": 72,
     "dropped": 0,
-    "done_pct": 5.6,
-    "ran_pct": 5.6,
-    "silk_pct": 4.4
+    "done_pct": 6.6,
+    "ran_pct": 6.6,
+    "silk_pct": 5.3
   },
   "areas": {
     "Bán dự phòng": {
@@ -85,14 +85,14 @@
     },
     "Chuyển kho": {
       "total": 78,
-      "done": 0,
+      "done": 10,
       "waiting_ui": 0,
-      "ran": 0,
-      "silk": 0,
+      "ran": 10,
+      "silk": 10,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
-      "silk_pct": 0
+      "done_pct": 12.8,
+      "ran_pct": 12.8,
+      "silk_pct": 12.8
     },
     "Công cụ dev": {
       "total": 1,
@@ -184,14 +184,14 @@
     },
     "Đơn hàng": {
       "total": 32,
-      "done": 0,
+      "done": 2,
       "waiting_ui": 0,
-      "ran": 0,
-      "silk": 0,
+      "ran": 2,
+      "silk": 2,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
-      "silk_pct": 0
+      "done_pct": 6.3,
+      "ran_pct": 6.3,
+      "silk_pct": 6.3
     },
     "Đơn online": {
       "total": 47,
@@ -272,14 +272,14 @@
     },
     "In bill": {
       "total": 8,
-      "done": 0,
+      "done": 1,
       "waiting_ui": 0,
-      "ran": 0,
-      "silk": 0,
+      "ran": 1,
+      "silk": 1,
       "dropped": 0,
-      "done_pct": 0,
-      "ran_pct": 0,
-      "silk_pct": 0
+      "done_pct": 12.5,
+      "ran_pct": 12.5,
+      "silk_pct": 12.5
     },
     "Kết nối kế toán": {
       "total": 12,

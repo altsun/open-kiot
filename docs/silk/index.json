@@ -41,6 +41,51 @@
       }
     },
     {
+      "id": "retail.awaiting-transfer",
+      "title": "Đơn chờ tiền chuyển khoản và huỷ đơn chờ",
+      "intent": "Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu phần QR; tiền về thì hoàn tất, khách không trả thì huỷ và hàng về kho. Đơn đã thu xong không huỷ, phải lập phiếu trả.",
+      "keywords": [
+        "QR",
+        "chuyển khoản",
+        "chờ tiền",
+        "awaiting payment",
+        "huỷ đơn",
+        "cancel order",
+        "báo có"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0",
+      "path": "docs/silk/retail.awaiting-transfer.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.sell-on-credit",
+          "retail.shift-cash",
+          "retail.sale-return"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [
+          "retail.sell-on-credit"
+        ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
       "id": "retail.cash-book",
       "title": "Sổ quỹ két của cửa hàng",
       "intent": "Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.",
@@ -102,7 +147,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "a637d5894924c3cdb85f62e88ff32a8c0ff7e779",
+      "commit": "e81d6802480551da24f2e8e918eff7e5aa15ff3b",
       "path": "docs/silk/retail.checkout-attempt.silk.md",
       "relations": {
         "requires": [],
@@ -134,14 +179,14 @@
         "chi-nhanh",
         "scope"
       ],
-      "version": "0.3.0",
+      "version": "0.3.1",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "449e96c317b9c11e5fee880a2ed02c31ef91ea81",
+      "commit": "9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -154,7 +199,9 @@
       "inbound": {
         "required_by": [],
         "extended_by": [],
-        "related_by": [],
+        "related_by": [
+          "retail.stock-transfer"
+        ],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -197,8 +244,54 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
+          "retail.sale-receipt",
           "retail.sell-on-credit"
         ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.sale-receipt",
+      "title": "Bill bán hàng in từ đơn đã lưu",
+      "intent": "Bill in lúc bán và in lại sau này cùng một nội dung, lấy từ số tiền máy chủ đã lưu của đơn, để khách, quầy và kế toán nhìn cùng một con số.",
+      "keywords": [
+        "bill",
+        "in lại bill",
+        "phiếu bán hàng",
+        "biên lai",
+        "receipt",
+        "thuế theo thuế suất",
+        "che số điện thoại",
+        "còn nợ",
+        "đối trừ",
+        "POS"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "1f7adf1eac179381ec747d9b556dc891c9081aef",
+      "path": "docs/silk/retail.sale-receipt.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.line-money",
+          "retail.sell-on-credit"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -238,7 +331,9 @@
       "inbound": {
         "required_by": [],
         "extended_by": [],
-        "related_by": [],
+        "related_by": [
+          "retail.awaiting-transfer"
+        ],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -259,21 +354,22 @@
         "sell on credit",
         "POS"
       ],
-      "version": "0.2.0",
+      "version": "0.2.1",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8b5227e84e78327264ae8d596561fc5220005408",
+      "commit": "9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0",
       "path": "docs/silk/retail.sell-on-credit.silk.md",
       "relations": {
         "requires": [],
         "extends": [],
         "related": [
           "retail.shift-cash",
-          "retail.line-money"
+          "retail.line-money",
+          "retail.awaiting-transfer"
         ],
         "supersedes": [],
         "derived_from": [],
@@ -282,7 +378,10 @@
       "inbound": {
         "required_by": [],
         "extended_by": [],
-        "related_by": [],
+        "related_by": [
+          "retail.awaiting-transfer",
+          "retail.sale-receipt"
+        ],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -299,14 +398,14 @@
         "cash-count",
         "pos"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "449e96c317b9c11e5fee880a2ed02c31ef91ea81",
+      "commit": "9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -320,9 +419,54 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
+          "retail.awaiting-transfer",
           "retail.cash-book",
           "retail.sell-on-credit"
         ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.stock-transfer",
+      "title": "Chuyển kho giữa kho và chi nhánh của cửa hàng",
+      "intent": "Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho gửi giảm khi xuất, kho nhận chỉ tăng theo số thực nhận, phần chưa nhận nhìn thấy được là đang trên đường.",
+      "keywords": [
+        "chuyen-kho",
+        "dieu-chuyen",
+        "nhan-hang",
+        "hang-di-duong",
+        "kho-qua",
+        "nhan-thieu",
+        "stock-transfer"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "b3fc5c2f02f6237b84be181145dff600e2a7899e",
+      "path": "docs/silk/retail.stock-transfer.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [
+          "hoanganh8389/open-ketoan:inventory.stock-transfer"
+        ],
+        "related": [
+          "retail.counter-scope",
+          "retail.store-cutover"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
         "superseded_by": [],
         "derived_by": [],
         "composed_into": []
@@ -360,7 +504,8 @@
         "required_by": [],
         "extended_by": [],
         "related_by": [
-          "retail.checkout-attempt"
+          "retail.checkout-attempt",
+          "retail.stock-transfer"
         ],
         "superseded_by": [],
         "derived_by": [],
