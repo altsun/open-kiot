@@ -7,7 +7,7 @@ keywords: [thông tin cửa hàng, màu chủ đạo, đầu phiếu, logo trên
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9e6bdcafee0d4a3b699ab32d1a595f9abdc16533
+commit: d5def7df00297b92e8ae278faae02cdf0908f902
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
