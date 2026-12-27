@@ -79,6 +79,7 @@ export const reportVi = {
   rp_customer_name: 'Tên khách hàng',
   rp_branch: 'Chi nhánh',
   rp_method: 'Hình thức TT',
+  rp_collect_total: 'Tổng tiền', rp_bank: 'Ngân hàng',
   rp_sale_branch: 'Mã CN phiếu bán',
   rp_collect_reason: 'Lý do thu',
   rp_collect_note: 'Ghi chú phiếu thu',
