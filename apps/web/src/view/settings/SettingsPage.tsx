@@ -11,6 +11,7 @@ import { saleApi, type Identity } from '../../model/sale/api';
 import type { Fmt } from '../../model/sale/money';
 import { SETTINGS_HASH, SETTINGS_READ, SETTINGS_WRITE } from '../../model/settings/doc-code';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { ReturnRuleSection } from '../return-approval/ReturnRuleSection';
 import { ActivitySection } from './ActivitySection';
 import { BookCloseSection } from './BookCloseSection';
 import { CounterUsersSection } from './CounterUsersSection';
@@ -34,6 +35,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['don-toi-thieu', 'mt_title', MinTotalSection],
   ['ban-so-le', 'dq_title', DecimalQtySection],
   ['nguoi-quay', 'nq_title', CounterUsersSection],
+  ['nhan-tra', 'rr_title', ReturnRuleSection],
   ['hang-duoi-24', 'u24_title', Under24Section],
   ['khoa-so', 'ks_title', BookCloseSection],
   ['giao-dien', 'th_title', ThemeSection, true], // ai bán hàng cũng chọn được, như OpenPOS

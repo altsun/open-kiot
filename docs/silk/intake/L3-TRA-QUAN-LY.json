@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-TRA-QUAN-LY",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "c613477f3aea2b15d4a568005b03d76836a2f277",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "lịch sử hoàn hàng, chi tiết phiếu trả, xuất Excel, kho hàng lỗi gửi Kế toán, trả tiền phiếu hoàn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:52:17.523Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "lịch sử hoàn hàng, chi tiết phiếu trả, xuất Excel, kho hàng lỗi gửi Kế toán, trả tiền phiếu hoàn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:52:17.523Z"
+    },
+    {
+      "op": "library.search",
+      "query": "lịch sử hoàn hàng, chi tiết phiếu trả, xuất Excel, kho hàng lỗi gửi Kế toán, trả tiền phiếu hoàn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:52:17.523Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sale-return",
+      "retail.return-approval"
+    ]
+  }
+}

@@ -65,10 +65,8 @@ export const createIn = z.object({
   reason: z.string().max(500),
   note: z.string().max(500).optional(),
   refund_method: z.enum(['TM', 'CK']).default('TM'),
-  /** Yêu cầu đã duyệt: bắt buộc khi trả đơn của cửa hàng khác mà chi nhánh không nhận; nội dung phiếu phải khớp yêu cầu. */
+  /** Yêu cầu đã duyệt: bắt buộc khi trả quá hạn, hoặc trả đơn của cửa hàng khác mà chi nhánh không nhận; nội dung phiếu phải khớp yêu cầu. */
   approval_id: z.string().regex(/^\d{1,18}$/).optional(),
-  /** Trả quá hạn không kèm yêu cầu: người có kiot:tra-hang-duyet ghi lý do duyệt (≥ 3 ký tự). Bỏ khi màn trả hàng gửi yêu cầu. */
-  approval_note: z.string().max(500).optional(),
 });
 export const createOut = z.object({
   return_id: z.string(), return_no: z.string(), sale_no: z.string(), business_date: z.string(), quay: z.string(), refund_method: z.string(),
