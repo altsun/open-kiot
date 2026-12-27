@@ -35,7 +35,7 @@ export function PromoPanel({ s, t, f }: Props) {
   );
 }
 
-function Coupons({ s, t }: Props) {
+function Coupons({ s, t, f }: Props) {
   const p = s.promo, locked = isLocked(s.tab);
   const [text, setText] = useState('');
   return (
@@ -45,8 +45,8 @@ function Coupons({ s, t }: Props) {
         <Btn type="submit" size="sm" disabled={locked || !text.trim()}>{t('coupon_add')}</Btn>
       </form>
       {p.coupons.map((c) => {
-        const bad = p.got?.coupon_errors.find((e) => e.coupon === c), ok = p.got?.applied.find((a) => a.via_coupon && a.code.toUpperCase() === c);
-        return <p key={c} data-testid="coupon" data-bad={bad ? true : undefined}><b>{c}</b><span>{bad ? bad.message : ok?.name ?? '…'}</span><button type="button" className="ks-x" disabled={locked} aria-label={t('coupon_drop', { code: c })} onClick={() => p.dropCoupon(c)}>×</button></p>;
+        const v = s.points.voucher?.code === c ? s.points.voucher : null, bad = p.got?.coupon_errors.find((e) => e.coupon === c), ok = p.got?.applied.find((a) => a.via_coupon && a.code.toUpperCase() === c);
+        return <p key={c} data-testid="coupon" data-bad={bad ? true : undefined}><b>{c}</b><span>{bad ? bad.message : v ? `${v.name} −${showMoney(v.amount, f)}` : ok?.name ?? '…'}</span><button type="button" className="ks-x" disabled={locked} aria-label={t('coupon_drop', { code: c })} onClick={() => p.dropCoupon(c)}>×</button></p>;
       })}
     </div>
   );

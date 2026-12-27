@@ -23,6 +23,12 @@ const isUnauthorized = (e: unknown) => {
   return x?.status === 401 || x?.code === 'UNAUTHORIZED';
 };
 
+/** Có vé mới làm được, nên hết vé thì làm mới như mọi lần gọi khác. Đăng nhập và làm mới thì không (tránh vòng lặp). */
+const NEEDS_TICKET = new Set(['core.auth.me', 'core.auth.logout', 'core.auth.change-password']);
+/** 401 kèm lý do là câu trả lời thật (mật khẩu hiện tại sai), không phải vé hết hạn. */
+const isExpired = (id: string, e: unknown) => isUnauthorized(e) && (!id.startsWith('core.auth.')
+  || (NEEDS_TICKET.has(id) && (e as { details?: { reason?: string } }).details?.reason !== 'AUTH_INVALID_CREDENTIALS'));
+
 export interface SessionCallOptions {
   /** Dựng hàm gọi có vé (null = chưa đăng nhập). */
   makeCall: (token: string | null) => KeyedCall;
@@ -35,21 +41,30 @@ export interface SessionCallOptions {
 
 /** Hàm gọi cho cả app: gắn vé hiện hành; 401 ⇒ làm mới một lần rồi gọi lại. */
 // [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — chuyển tiếp khoá chống trùng + hạn chờ: gọi lại sau khi làm mới vé vẫn là ĐÚNG khoá cũ (trước đây mỗi lần gọi một khoá mới)
+// [2026-12-27 05:36 PM Johnny Chu - Chu Hoàng Anh] L1-PHIEN — vé làm mới chỉ dùng được một lần, dùng lại là lõi thu hồi cả phiên. Nhiều lần gọi cùng hết vé phải chờ chung MỘT lần làm mới.
 export function createSessionCall(o: SessionCallOptions): KeyedCall {
+  let renewing: Promise<LoginResult | null> | null = null;
+  const renew = () => (renewing ??= o.refresh().then((r) => { if (r) o.onToken(r); return r; }).finally(() => { renewing = null; }));
   return async (id, input, opts) => {
+    const used = o.getToken();
     try {
-      return await o.makeCall(o.getToken())(id, input, opts);
+      return await o.makeCall(used)(id, input, opts);
     } catch (e) {
-      if (!isUnauthorized(e) || id.startsWith('core.auth.')) throw e;
-      const r = await o.refresh().catch(() => null);
+      if (!isExpired(id, e)) throw e;
+      const now = o.getToken();
+      if (now && now !== used) return o.makeCall(now)(id, input, opts); // lần gọi khác vừa làm mới xong
+      const r = await renew().catch(() => null);
       if (!r) { o.onExpired(); throw e; }
-      o.onToken(r);
       return o.makeCall(r.accessToken)(id, input, opts);
     }
   };
 }
 
+/** Các cửa sổ dùng chung một cookie: xếp hàng để cửa sổ sau gửi vé làm mới vừa nhận, không gửi lại vé cũ. Trình duyệt không có khoá (http ngoài localhost) thì chạy thẳng. */
+export const inTurn = <T>(work: () => Promise<T>, locks: LockManager | undefined = globalThis.navigator?.locks): Promise<T> =>
+  (locks ? locks.request('open-kiot:lam-moi-ve', work) as Promise<T> : work());
+
 /** Khôi phục phiên khi mở / tải lại trang: cookie còn hạn ⇒ vé mới; không ⇒ null (hiện màn đăng nhập). */
 export async function restore(call: Call): Promise<LoginResult | null> {
-  try { return (await call('core.auth.refresh', {})) as LoginResult; } catch { return null; }
+  try { return (await inTurn(() => call('core.auth.refresh', {}))) as LoginResult; } catch { return null; }
 }
