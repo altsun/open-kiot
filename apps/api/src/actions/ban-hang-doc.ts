@@ -49,7 +49,7 @@ export const saleListAction = defineAction({
   output: z.object({ items: z.array(z.object({ sale_id: z.string(), sale_no: z.string(), business_date: z.string(), quay: z.string(), partner_name: z.string(),
     total: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(),
     // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — đơn đã huỷ: paid_total và debt là 0; items = tổng số lượng theo đơn vị bán, gồm hàng tặng; qr_waiting = phần QR chưa về
-    partner_phone: z.string(), payments: z.array(z.object({ method: z.string(), amount: z.string() })), paid_total: z.string(), debt: z.string(), offset: z.string(), qr_waiting: z.string(),
+    partner_phone: z.string(), payments: z.array(z.object({ method: z.string(), amount: z.string() })), paid_total: z.string(), debt: z.string(), debt_collected: z.string(), debt_remaining: z.string(), offset: z.string(), qr_waiting: z.string(),
     items: z.string(), created_at: z.string(), created_by_name: z.string(), note: z.string(), source_code: z.string(), source_name: z.string(), z_code: z.string() })), next_cursor: z.string().nullable(),
     /** Theo cả bộ lọc, không theo trang; `sum_total` chỉ cộng đơn hoàn tất. */
     total: z.number(), sum_total: z.string() }),
@@ -64,14 +64,16 @@ export const saleListAction = defineAction({
     const rows = await listSales(tx, ctx.tenant.id, quay.id, { ...filter, cursor: input.cursor, limit: input.limit });
     const page = rows.slice(0, input.limit);
     return { items: page.map(({ id: _id, ...r }) => ({ ...r, quay: quay.code, total: money(r.total), payments: r.payments.map((p) => ({ method: p.method, amount: money(p.amount) })),
-      paid_total: money(r.paid_total), debt: money(r.debt), offset: money(r.offset), qr_waiting: money(r.qr_waiting), items: qty(r.items), created_at: r.created_at.toISOString() })),
+      paid_total: money(r.paid_total), debt: money(r.debt), debt_collected: money(r.debt_collected), debt_remaining: money(r.debt_remaining), offset: money(r.offset), qr_waiting: money(r.qr_waiting), items: qty(r.items), created_at: r.created_at.toISOString() })),
       next_cursor: rows.length > input.limit ? page[page.length - 1]!.id : null, ...(await saleTotals(tx, ctx.tenant.id, quay.id, filter)) };
   },
 });
 
 // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — tách saleOut: huỷ / nhận tiền trả cùng hình với xem đơn, thêm lý do huỷ
 export const saleOut = confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), exchange_return_no: z.string().nullable(), created_by: z.string(), created_by_name: z.string(), created_at: z.string(),
-  void_reason: z.string(), moves: z.array(z.object({ line_key: z.string(), item_id: z.string(), kho: z.string(), qty_base: z.string() })) });
+  void_reason: z.string(),
+  /** Đã thu nợ, còn nợ và từng lần thu (L2-TNO); `debt` là phần nợ lúc bán. */
+  debt_collected: z.string(), debt_remaining: z.string(), collections: z.array(z.object({ receipt_no: z.string(), method: z.string(), amount: z.string(), reference: z.string(), note: z.string(), quay: z.string(), created_by_name: z.string(), created_at: z.string() })), moves: z.array(z.object({ line_key: z.string(), item_id: z.string(), kho: z.string(), qty_base: z.string() })) });
 
 export const saleGetAction = defineAction({
   id: 'kiot.sale.get', title: 'Xem một đơn bán',
