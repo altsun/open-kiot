@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "P5-NHAC",
+  "id": "retail.unsent-invoice-reminder",
+  "tool": "silk.new",
+  "base_sha": "bede8e0886071559170b9f0665b5326029f93e66",
+  "rules": 4,
+  "digest": "sha256:2552ba80db2bb3dafd7c2d291163a71e7037a4fbeec313ac1bf66ab2d7f8997d"
+}

@@ -8,14 +8,26 @@ import { Badge, Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
 import { buyerProblem } from '@open-kiot/retail-kernel';
 import { useEinvoice, type EinvoiceForm } from '../../controller/einvoice/useEinvoices';
 import { buyerFault, BUYER_FIELDS, friendlyKey, running, stateKey, type Buyer, type Einvoice, type EinvoiceApi } from '../../model/einvoice/api';
+import { boxExits, PATIENCE_MS, type BoxExit } from '../../model/einvoice/after-pay-box';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, showQty, sum, type Fmt } from '../../model/sale/money';
+import { EinvoiceFix } from './EinvoiceFix';
 import { toneOf } from './EinvoicesPage';
 
 const FIELD = { taxCode: 'tax_code', name: 'name', address: 'address', email: 'email' } as const;
 const MAX: Record<keyof Buyer, number> = { tax_code: 20, name: 200, company: 300, address: 400, phone: 20, email: 200 };
 
-export function EinvoiceSheet({ api, saleId, onChanged, onClose, t, f }: { api: EinvoiceApi; saleId: string; onChanged: () => void; onClose: () => void; t: ShellT; f: Fmt }) {
+// [2026-12-27 08:38 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-STT — chế độ ngay sau thu tiền; lõi chưa có cách tắt nút ✕ riêng nên dùng `busy`
+interface Props {
+  api: EinvoiceApi; saleId: string; onChanged: () => void; onClose: () => void; t: ShellT; f: Fmt;
+  /**
+   * Mở ngay sau thu tiền: Esc, bấm ra ngoài và nút ✕ không đóng được, `onClose` không được gọi.
+   * `onChanged` = máy chủ đã nhận, hoặc không còn gì để hỏi: in bill, đóng. `onTechFail` = lỗi kỹ thuật: in bill, đóng, nhắc gửi lại ở màn Gửi thuế.
+   */
+  afterPay?: { onTechFail: () => void };
+}
+
+export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f }: Props) {
   const e = useEinvoice(api, saleId, onChanged), { x } = e;
   const [buyer, setBuyer] = useState<Buyer | null>(null);
   const [skip, setSkip] = useState<ReadonlySet<string>>(new Set());
@@ -30,8 +42,11 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, t, f }: { api: 
     setBad(p ? { field: FIELD[p.field], message: p.message } : null);
     if (!p) void e.issue(buyer, [...skip]);
   };
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { setSlow(false); if (!afterPay || !e.busy) return; const id = setTimeout(() => setSlow(true), PATIENCE_MS); return () => clearTimeout(id); }, [e.busy]); // eslint-disable-line react-hooks/exhaustive-deps -- afterPay là đối tượng mới mỗi lần vẽ
   const err = e.error ? cashierError(e.error, [], t, f) : null;
-  const footer = x ? (
+  const exits = afterPay ? boxExits({ x, error: e.error, busy: e.busy, slow }) : [];
+  const footer = afterPay ? <AfterPay exits={exits} x={x} reload={() => void e.reload()} send={submit} print={onChanged} fail={afterPay.onTechFail} t={t} /> : x ? (
     <>
       {x.state === 'none' ? null : <Btn onClick={() => void e.showLog()}>{t('ei_log')}</Btn>}
       <Btn onClick={onClose}>{t('o_close')}</Btn>
@@ -40,10 +55,11 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, t, f }: { api: 
     </>
   ) : <Btn onClick={onClose}>{t('o_close')}</Btn>;
   return (
-    <Sheet open title={x ? t('ei_title', { no: x.sale_no }) : t('ei_loading')} onClose={onClose} error={err && x ? [err.title, err.hint].filter(Boolean).join('. ') : null} footer={footer}>
-      {!x || !buyer ? (err ? <State kind="error" error={{ message: err.title, hint: err.hint, code: err.code }} action={<Btn tone="primary" onClick={() => void e.reload()}>{t('retry')}</Btn>} /> : <State kind="loading" />) : (
+    <Sheet open busy={afterPay ? true : undefined} title={x ? t(afterPay ? 'ei_after_title' : 'ei_title', { no: x.sale_no }) : t('ei_loading')} onClose={onClose} error={err && x ? [err.title, err.hint].filter(Boolean).join('. ') : null} footer={footer}>
+      {!x || !buyer ? (err ? <State kind="error" error={{ message: err.title, hint: err.hint, code: err.code }} action={afterPay ? undefined : <Btn tone="primary" onClick={() => void e.reload()}>{t('retry')}</Btn>} /> : <State kind="loading" />) : (
         <div className="ks-form ks-return" data-testid="einvoice" data-state={x.state}>
           <Status x={x} t={t} f={f} />
+          {exits.includes('fail') ? <p className="ks-warn" role="alert">{t('ei_after_fail')}</p> : null}
           <form ref={form} className="ks-ei-buyer" onSubmit={(ev) => { ev.preventDefault(); if (x.can_issue) submit(); }}>
             {BUYER_FIELDS.map((k) => (
               <label key={k}>{t(`ei_f.${k}`)}
@@ -54,10 +70,24 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, t, f }: { api: 
           </form>
           {bad ? <p className="ks-warn" role="alert">{bad.message}</p> : null}
           <Lines x={x} skip={skip} onSkip={(k) => setSkip((s) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n; })} t={t} f={f} />
+          <EinvoiceFix key={`${x.state}${x.invoice_no}${x.invoice_date}`} e={e} x={x} t={t} />
           <Log e={e} t={t} f={f} />
         </div>
       )}
     </Sheet>
+  );
+}
+
+/** Nút của hộp ngay sau thu tiền: luôn có một lối ra, không có nút bỏ qua. */
+function AfterPay({ exits, x, reload, send, print, fail, t }: { exits: BoxExit[]; x: Einvoice | null; reload: () => void; send: () => void; print: () => void; fail: () => void; t: ShellT }) {
+  const has = (k: BoxExit) => exits.includes(k);
+  return (
+    <>
+      {has('wait') ? <Btn disabled>{t('ei_after_wait')}</Btn> : null}
+      {has('fail') && !x ? <Btn onClick={reload}>{t('retry')}</Btn> : null}
+      {has('fail') || has('print') ? <Btn autoFocus tone={has('send') ? undefined : 'primary'} onClick={has('print') ? print : fail}>{t('ei_print_close')}</Btn> : null}
+      {has('send') ? <Btn tone="primary" onClick={send}>{t(x?.issuer === 'accounting' ? 'ei_save_print' : 'ei_send_print')}</Btn> : null}
+    </>
   );
 }
 
@@ -100,7 +130,7 @@ function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<strin
   );
 }
 
-function Log({ e, t, f }: { e: EinvoiceForm; t: ShellT; f: Fmt }) {
+export function Log({ e, t, f }: { e: Pick<EinvoiceForm, 'log'>; t: ShellT; f: Fmt }) {
   if (!e.log) return null;
   return (
     <ul className="ks-ei-log" aria-label={t('ei_log')}>
