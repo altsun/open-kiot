@@ -16,7 +16,7 @@ const phieu = (ten: string, ref: string) => k.goi(ten, 'GET', `/kiot/chuyen-kho/
 
 beforeAll(async () => {
   const q = (branchScope?: string[]) => ({ tenant: A, role: 'kiot_quan_ly' as const, ...(branchScope ? { branchScope } : {}) }), t = (cn: string) => ({ tenant: A, role: 'kiot_thu_ngan' as const, branchScope: [cn] });
-  k = await khung('kiotdn', { ql: q(), ql1: q(['CN1']), ql2: q(['CN2']), tn1: t('CN1'), tn2: t('CN2'), tn3: t('CN3'), qlb: { tenant: B, role: 'kiot_quan_ly' } });
+  k = await khung('kiotdn', { ql: q(), ql1: q(['CN1']), ql2: q(['CN2']), ql2x: { ...q(['CN2']), bo: ['kiot:chuyen-kho-lap'] }, tn1: t('CN1'), tn2: t('CN2'), tn3: t('CN3'), qlb: { tenant: B, role: 'kiot_quan_ly' } });
   [K1, K2, KT] = ['K1', 'K2', 'KT'].map((x) => `${x}${k.RUN}`) as [string, string, string];
   await k.quay(A, `A${k.RUN}`, K1, 'CN1'); await k.quay(A, `B${k.RUN}`, K2, 'CN2'); await k.quay(A, `C${k.RUN}`, `K3${k.RUN}`, 'CN3');
   X = await k.hang('ql', `X${k.RUN}`, K1, '20', [{ unit: 'Thùng', ratio: 24 }]); Y = await k.hang('ql', `Y${k.RUN}`, K1, '50'); Z = await k.hang('ql', `Z${k.RUN}`, K1, '0');
@@ -93,6 +93,7 @@ describe('L4-DE-NGHI đề nghị điều chuyển', () => {
     const p = await k.ok(lap('tn1', [{ item_id: Y, qty: '3' }]));
     for (const ai of ['tn1', 'tn2', 'ql1', 'tn3']) expect((await buoc(ai, 'duyet', p)).statusCode, ai).toBe(403);
     expect((await buoc('ql1', 'tu-choi', p, { reason: 'không gửi nữa' })).statusCode).toBe(403);
+    expect((await buoc('ql2x', 'duyet', p)).statusCode).toBe(403); expect((await k.ok(k.goi('ql', 'GET', `${P}/phieu/${p.request_ref}`))).status).toBe('pending');
     const r = await Promise.all([1, 2, 3, 4, 5].map(() => buoc('ql', 'duyet', p)));
     expect(r.map((x) => x.statusCode).sort()).toEqual([200, 409, 409, 409, 409]);
     expect((await pgq('SELECT count(*)::int AS n FROM kiot_chuyen_kho WHERE tenant_id = $1 AND note LIKE $2', [A, `%${p.request_no}%`]))[0]!.n).toBe(1);
