@@ -58,7 +58,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
+      "commit": "3168acba4d7ef964a32e3ab0f4e09cf95c0bde90",
       "path": "docs/silk/retail.activity-log.silk.md",
       "relations": {
         "requires": [],
@@ -475,7 +475,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
+      "commit": "3168acba4d7ef964a32e3ab0f4e09cf95c0bde90",
       "path": "docs/silk/retail.customer.silk.md",
       "relations": {
         "requires": [],
@@ -555,7 +555,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c32064621748bd2a247bfb0c08a9141fff44548e",
+      "commit": "3168acba4d7ef964a32e3ab0f4e09cf95c0bde90",
       "path": "docs/silk/retail.e-invoice.silk.md",
       "relations": {
         "requires": [],
@@ -764,7 +764,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c32064621748bd2a247bfb0c08a9141fff44548e",
+      "commit": "3168acba4d7ef964a32e3ab0f4e09cf95c0bde90",
       "path": "docs/silk/retail.promotion.silk.md",
       "relations": {
         "requires": [],
@@ -932,7 +932,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c11d6017571ed02d45646bde35a2fc4637b1c24",
+      "commit": "3168acba4d7ef964a32e3ab0f4e09cf95c0bde90",
       "path": "docs/silk/retail.sale-source.silk.md",
       "relations": {
         "requires": [],
@@ -1226,7 +1226,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c32064621748bd2a247bfb0c08a9141fff44548e",
+      "commit": "3168acba4d7ef964a32e3ab0f4e09cf95c0bde90",
       "path": "docs/silk/retail.shop-voucher.silk.md",
       "relations": {
         "requires": [],
