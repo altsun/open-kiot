@@ -1,0 +1,38 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 06:25 PM Johnny Chu - Chu Hoàng Anh] P5-MP — ô nhập mã phiếu và địa chỉ màn Thiết lập.
+import { describe, expect, it } from 'vitest';
+import { cashierError } from '../src/model/sale/errors';
+import { docCodeApi, isSettingsHash, problemOf, type DocCodeForm } from '../src/model/settings/doc-code';
+import { windowProblem } from '../src/model/settings/sale-window';
+import { readMin } from '../src/model/settings/min-total';
+
+const f = (x: Partial<DocCodeForm>): DocCodeForm => ({ style: 'bt', shop_code: '26001', last_sale: '', last_return: '', ...x });
+describe('P5-MP mục Mã phiếu', () => {
+  it('kiểm ô: mã cửa hàng 1–5 chữ số, số cuối là số nguyên; kiểu theo năm không cần gì', () => {
+    expect([f({}), f({ shop_code: 'CNTEST' }), f({ shop_code: '' }), f({ last_sale: '-1' }), f({ last_return: '2,5' }), f({ style: 'kiot', shop_code: '' })].map(problemOf)).toEqual([null, 'shop_code', 'shop_code', 'last_sale', 'last_return', null]);
+  });
+  it('ô số để trống thì không gửi số; có nhập thì gửi dạng số', async () => {
+    const sent: unknown[] = [], api = docCodeApi(async (_id, input) => { sent.push(input); return {}; });
+    await api.save('CN1', f({})); await api.save('CN1', f({ style: 'htsoft', last_sale: ' 20504 ', last_return: '0' })); await api.save('CN1', f({ style: 'kiot', last_sale: '9' }));
+    expect(sent).toEqual([{ branch: 'CN1', style: 'bt', shop_code: '26001' }, { branch: 'CN1', style: 'htsoft', shop_code: '26001', last_sale: 20504, last_return: 0 }, { branch: 'CN1', style: 'kiot', shop_code: '26001' }]);
+  });
+  it('địa chỉ màn', () => { expect(['#/thiet-lap', '#/thiet-lap/ma-phieu', '#/thiet-lap-khac'].map(isSettingsHash)).toEqual([true, true, false]); });
+});
+
+describe('P5-KG mục Khung giờ bán', () => {
+  it('kiểm ô giờ: bỏ trống cả hai là về mặc định, thiếu một ô hoặc sai giờ thì báo ô đó', () => {
+    expect([['06:30', '22:15'], ['', ' '], ['7:5', '23:00'], ['', '22:00'], ['08:00', '24:00']].map(([open, close]) => windowProblem({ open: open!, close: close! }))).toEqual([null, null, null, 'open', 'close']);
+  });
+  it('ngoài giờ: câu báo nêu khung giờ và giờ hiện tại', () => {
+    const t = ((k: string, p?: object) => `${k}${JSON.stringify(p ?? {})}`) as never;
+    const e = cashierError(Object.assign(new Error('x'), { code: 'FORBIDDEN', status: 403, details: { code: 'SALE_WINDOW_CLOSED', open: '06:30', close: '22:15', now: '23:01' } }), [], t, {} as never);
+    expect(`${e.title}${e.hint}`).toMatch(/SALE_WINDOW_CLOSED.*06:30.*22:15/);
+  });
+});
+
+describe('P5-TT mục Đơn tối thiểu', () => {
+  it('đọc ô nhập: có hay không có dấu chấm nghìn đều được; âm, lẻ, quá 1 triệu thì không nhận', () => {
+    expect(['1000', '1.000', ' 0 ', '1.000.000', '', '-1', '1,5', '1.00', '1000001', 'abc'].map(readMin)).toEqual([1000, 1000, 0, 1_000_000, null, null, null, null, null, null]);
+  });
+});

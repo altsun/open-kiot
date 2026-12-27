@@ -68,7 +68,7 @@ test('chi nhánh nhận thấy phiếu gửi tới mình và chỉ xem; phiếu 
   await dialog(page).getByRole('button', { name: 'Đóng' }).last().click();
 
   // chứng từ không cho đổi ngày: chép phiếu đầu thành một phiếu của hôm trước
-  await query(`INSERT INTO kiot_quy_chuyen OVERRIDING SYSTEM VALUE SELECT (jsonb_populate_record(c, jsonb_build_object('id', c.id + 1000000, 'transfer_ref', 'kiot-ct-hom-truoc', 'transfer_no', 'CT-HOMTRUOC', 'transfer_date', c.transfer_date - 1))).* FROM kiot_quy_chuyen c WHERE transfer_no = $1`, [a!.no]);
+  await query(`INSERT INTO kiot_quy_chuyen OVERRIDING SYSTEM VALUE SELECT (jsonb_populate_record(c, jsonb_build_object('id', c.id + 1000000, 'transfer_ref', 'kiot.cash-transfer:01HZZZZZZZZZZZZZZZZZZZZZZZ', 'transfer_no', 'CT-HOMTRUOC', 'transfer_date', c.transfer_date - 1))).* FROM kiot_quy_chuyen c WHERE transfer_no = $1`, [a!.no]);
   await page.getByRole('combobox', { name: /^Chi nhánh/ }).selectOption('CNE');
   await expect(page.getByRole('button', { name: `Sửa phiếu ${b!.no}` })).toBeVisible();
   await expect(page.getByRole('button', { name: `Sửa phiếu ${a!.no}` })).toBeVisible();

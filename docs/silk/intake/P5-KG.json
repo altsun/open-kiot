@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-KG",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "feea4c1ab084bb5bb19bce144e45c202954492b6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "khung giờ bán hàng của cửa hàng, ngoài giờ không ra đơn",
+      "status": "OK",
+      "ids": [
+        "retail.e-invoice",
+        "retail.sale-source",
+        "retail.stock-transfer",
+        "retail.store-cutover",
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:a0757d6068efcd101afec9802294da44c762da437bc3cc24a6585466a6ae61ee",
+      "at": "2026-12-27T11:37:50.983Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "khung giờ bán hàng của cửa hàng, ngoài giờ không ra đơn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:37:50.983Z"
+    },
+    {
+      "op": "library.search",
+      "query": "khung giờ bán hàng của cửa hàng, ngoài giờ không ra đơn",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:sales.pos-line-money"
+      ],
+      "result_digest": "sha256:d6c5f82f0626cf58843a847cbe165b3ecdbe3241794db01f09ebcd184d35e07f",
+      "at": "2026-12-27T11:37:50.983Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}
