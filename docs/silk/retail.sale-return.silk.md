@@ -7,7 +7,7 @@ keywords: [trả hàng, hoàn tiền, hạn đổi trả, quà tặng, return, r
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8b5227e84e78327264ae8d596561fc5220005408
+commit: 3eaf2afb7c58f194ea6eea4d1905206808e13beb
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -42,6 +42,7 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 
 ## Lịch sử
 
+- 2026-12-27: đọc lại ở 0.2.0 sau khi nguồn đổi (`shift.ts` bỏ đơn chờ tiền khỏi doanh thu, tiền hoàn trong ca không đổi); luật không đổi. Ghim lại `3eaf2afb7`.
 <!-- [2026-12-27 11:46 AM Johnny Chu - Chu Hoàng Anh] L2-DH — bỏ trùng luật tiền hoàn với sợi nguồn của open-ketoan -->
 - 2026-12-27: R01, R02 thôi chép lại câu luật, trỏ về sợi nguồn; mã và số tiền không đổi.
 - 2026-12-27: 0.2.0, thêm R07–R08 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@d49c93631e28b02179dcfc5dbef044dd0b0569a1; không tính là bằng chứng native (UIU-05b). Ghim lại `8b5227e84`.

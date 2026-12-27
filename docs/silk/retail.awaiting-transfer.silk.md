@@ -7,7 +7,7 @@ keywords: [QR, chuyển khoản, chờ tiền, awaiting payment, huỷ đơn, ca
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: a3a86967bc2e9b7ef5fbbae0601460a6b4a4ff22
+commit: 3eaf2afb7c58f194ea6eea4d1905206808e13beb
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -56,6 +56,7 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 
 ## Lịch sử
 
+- 2026-12-27: đọc lại ở 0.1.0 sau khi nguồn đổi (mã bán thêm tên người lập, `authz.ts` thêm quyền của lane khác); luật không đổi. Ghim lại `3eaf2afb7`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
