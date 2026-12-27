@@ -27,6 +27,17 @@ describe('L1-IN-BILL lệnh in', () => {
     await Promise.all(cho);
     expect(m.ra).toEqual(['B', 'A']);
   });
+  it('phiếu có logo in sau khi ảnh tải xong: hỏng lúc đó vẫn báo và in lại được; đang chờ ảnh mà bấm nữa thì không in thêm', async () => {
+    const ra: string[] = [], cho: ((loi?: Error) => void)[] = [];
+    const jobs = printJobs((b) => new Promise<void>((xong, hong) => { cho.push((loi) => { if (loi) hong(loi); else { ra.push(b[0]!.title); xong(); } }); }));
+    const viec = { id: 'A', no: 'A', make: async () => bill('A') }, nhip = () => new Promise((r) => { setTimeout(r); });
+    const lan1 = [jobs.run(viec), jobs.run(viec)]; await nhip();
+    expect(cho.length).toBe(1);
+    cho[0]!(new Error('máy in')); await Promise.all(lan1);
+    expect([ra, jobs.failed().map((j) => j.no)]).toEqual([[], ['A']]);
+    const lan2 = jobs.run(jobs.failed()[0]!); await nhip(); cho[1]!(); await lan2;
+    expect([ra, jobs.failed()]).toEqual([['A'], []]);
+  });
   it('in hỏng: giữ lại đúng đơn đó một dòng, in lại được thì hết báo; bỏ qua thì thôi', async () => {
     const m = may();
     m.loi.con = 3;

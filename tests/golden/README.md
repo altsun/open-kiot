@@ -19,6 +19,7 @@
 | G-L05 | 10 ca giá DM14 | open-pos `tests/test-price-rules.php` | hình dạng ✔; chạy ở P2 |
 | G-L06 | 106 giỏ khuyến mại sinh ngẫu nhiên, số do engine POS tính; tệp ở `promo/` <!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 --> | open-pos `react/packages/pos-core/src/promo` | Vitest `promo-golden.test.ts` |
 | G-L07 | 3.000 dòng bán: tiền sổ sách và số khai hoá đơn do mã PHP của hệ cũ tính; tệp ở `hoa-don/` | open-pos `react/scripts/spike-thue` | Vitest `hoa-don.test.ts` |
+| G-L08 | Khung giờ bán: từng phút trong ngày của 6 khung do mã PHP của hệ cũ tính; tệp ở `khung-gio/` | open-pos `react/scripts/doi-chieu-don-vi` | Vitest `sale-window.test.ts` |
 | KT ban-hang | 430.000 = 398.148 + 31.852; TM 230.000 + QR 200.000; dòng quà 0đ | open-ketoan `docs/api/vi-du/ban-hang.json` | selfcheck ✔ |
 | KT tra-hang-ban | Trả 1 lon, hoàn TM 430.000, `originalDocKey` | open-ketoan `docs/api/vi-du/tra-hang-ban.json` | selfcheck ✔ |
 
