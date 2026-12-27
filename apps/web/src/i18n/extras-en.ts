@@ -25,4 +25,5 @@ export const extrasEn: Record<keyof typeof extrasVi, string> = {
   focus_on: 'Full view', focus_off: 'Exit full view', focus_hint: 'Full view: hide the top bar and keep the payment area',
   ot_vat: 'VAT invoice', ot_tech_fail: 'Order {no}: the invoice was not issued because of a technical error. Send it again from Tax invoices or Orders.', ot_send: 'E-invoice', ot_retry: 'Send invoice again', ot_cqt: 'Send to tax office again · {no}', ot_done: 'Reported · {no}',
   source_gone: 'Sale source "{name}" is no longer in use. The bill now uses "{to}", check the total.',
+  line_no_price: '0 · no price', line_no_price_hint: 'This unit has no price yet and cannot be sold', line_no_tax: 'not set', line_no_tax_hint: 'This item has no tax rate in the catalog, so it cannot be sold', untaxed_n: '{n} items have no tax rate yet and cannot be sold.',
 };

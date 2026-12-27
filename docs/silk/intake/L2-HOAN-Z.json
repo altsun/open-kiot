@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-HOAN-Z",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "3e1e48c78766c94ab8c529f619c70bcbe8cd069e",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "trả hàng bill Z không lập hoá đơn điều chỉnh",
+      "status": "OK",
+      "ids": [
+        "retail.bill-z",
+        "retail.e-invoice",
+        "retail.stock-issue",
+        "retail.awaiting-transfer",
+        "retail.sale-window"
+      ],
+      "result_digest": "sha256:2d4a442c06ebf491a7a0fa96de734c8beb5665842e4929c6abb1389ccb41303c",
+      "at": "2026-12-27T19:33:28.188Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "trả hàng bill Z không lập hoá đơn điều chỉnh",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:33:28.188Z"
+    },
+    {
+      "op": "library.search",
+      "query": "trả hàng bill Z không lập hoá đơn điều chỉnh",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:33:28.188Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

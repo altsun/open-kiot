@@ -51,6 +51,8 @@ export const saleApi = (call: KeyedCall) => ({
     for (let i = 0; i < ids.length; i += 100) out.push(...((await call('kiot.sale.items-now', { quay, ids: ids.slice(i, i + 100).join(',') }, { timeoutMs: 5_000 })) as { items: FoundItem[] }).items);
     return out;
   },
+  /** Quầy nhận được chuyển khoản QR chưa; chưa thì kèm câu nêu lý do. */
+  qrReady: async (quay: string): Promise<{ ready: boolean; message: string }> => (await call('kiot.qr.ready', { quay }, READ)) as { ready: boolean; message: string },
   /** Ca đang mở của quầy; máy chủ trả 404 khi chưa có ca. */
   async shift(quay: string): Promise<Shift> {
     try { return (await call('kiot.ca.current', { quay }, READ)) as { opened_at: string }; } catch (e) {
