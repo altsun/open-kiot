@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-12-27 07:13 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-DM — hợp đồng đăng ký tồn max: kiot.stock-max.suggest / list / get / create / update / cancel.
+// [2026-12-27 07:13 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-DM — hợp đồng đăng ký tồn max: kiot.stock-max.suggest / list / get / create / update / cancel / context / approve / link.
 import type { KeyedCall } from '../http';
 import { at } from './api';
 import { chunks } from './request-api';
@@ -15,6 +15,7 @@ export interface MaxLine { line_key: string; item_id: string | null; sku: string
 export interface MaxDoc { doc_ref: string; doc_no: string; version: number; kind: MaxKind; chi_nhanh: string; status: MaxStatus; status_label: string; title: string; note: string; review_note: string; created_by_name: string; created_at: string; updated_at: string; approved_by_name: string | null; approved_at: string | null; pending_apply: number; mine: boolean; lines: MaxLine[] }
 export interface MaxQuery { kind: MaxKind; status: '' | MaxStatus; q: string; page: number }
 export interface BodyLine { line_key: string; item_id?: string; name?: string; unit?: string; ncc_sku?: string; pack?: string; max: string; note: string; cells?: { chi_nhanh: string; max: string }[] }
+export interface FinalCell { line_key: string; chi_nhanh: string; max: string }
 export interface MaxBody { title: string; note: string; submit: boolean; lines: BodyLine[] }
 
 const READ = { timeoutMs: 20_000 };
@@ -32,7 +33,10 @@ export function maxApi(call: KeyedCall) {
     get: (doc_ref: string): Promise<MaxDoc> => call('kiot.stock-max.get', { doc_ref }, READ),
     create: (b: string | null, kind: MaxKind, body: MaxBody, key: string): Promise<MaxDoc> => call('kiot.stock-max.create', { ...at(b), kind, ...body }, { key, ...READ }),
     update: (doc_ref: string, version: number, body: MaxBody, key: string): Promise<MaxDoc> => call('kiot.stock-max.update', { ...body, doc_ref, version }, { key, ...READ }),
-    cancel: (doc_ref: string, key: string): Promise<MaxDoc> => call('kiot.stock-max.cancel', { doc_ref }, { key, ...READ }),
+    cancel: (doc_ref: string, key: string, reason = ''): Promise<MaxDoc> => call('kiot.stock-max.cancel', { doc_ref, ...(reason ? { reason } : {}) }, { key, ...READ }),
+    canApprove: (): Promise<boolean> => call('kiot.stock-max.context', {}, READ).then((r: { can_approve: boolean }) => r.can_approve),
+    approve: (doc_ref: string, version: number, review_note: string, cells: readonly FinalCell[], key: string): Promise<MaxDoc> => call('kiot.stock-max.approve', { doc_ref, version, review_note, cells }, { key, ...READ }),
+    link: (doc_ref: string, line_key: string, item_id: string, key: string): Promise<MaxDoc> => call('kiot.stock-max.link', { doc_ref, line_key, item_id }, { key, ...READ }),
   };
 }
 export type MaxApi = ReturnType<typeof maxApi>;
