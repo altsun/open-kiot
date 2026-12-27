@@ -129,3 +129,19 @@ test('khách quen đổi hàng: đơn mới giữ khách của đơn gốc, ghi 
   expect((await swaps('DOINO')).slice(1)).toMatchObject([{ total: 215000, offset: 35000, debt: 80000, partner: 'KH-DOI', back: 35000, paid: [['TM', 100000, 100000]] }]);
   expect(await returns('DOINO')).toBe(1);
 });
+
+test('cửa hàng có QR: đơn đổi hàng vẫn thu phần chênh bằng Chuyển khoản, F8 mở đúng dòng đó; đơn thường thì không có Chuyển khoản', async ({ page, request }) => {
+  const sale = await sell(await client(request), 'DOICK'), o = page.getByLabel('Hình thức TT').locator('option');
+  await open(page, 'DOICK', QL);
+  await expect(o).toHaveText(['Chọn hình thức', 'Tiền mặt (F7)', 'Thẻ', 'Chuyển khoản QR (F8)', 'Đa hình thức (F9)']);
+  await swap(page, sale.sale_no!, '1');
+  await expect(o).toHaveText(['Chọn hình thức', 'Tiền mặt (F7)', 'Chuyển khoản (F8)', 'Thẻ', 'Chuyển khoản QR', 'Đa hình thức (F9)']);
+  await scan(page, HANG.ta.barcode);
+  await expect(total(page)).toHaveText('180.000');
+  await page.keyboard.press('F8');
+  await expect(dialog(page).getByLabel('Số tiền Chuyển khoản', { exact: true })).toHaveValue('180.000');
+  await expect(dialog(page).getByRole('checkbox', { name: /QR/ })).toHaveCount(0);
+  await confirm(page).click();
+  await expect(page.getByTestId('receipt-exchange')).toHaveText('−35.000');
+  expect((await swaps('DOICK')).at(-1)).toMatchObject({ total: 215000, offset: 35000, debt: 0, back: 35000, paid: [['CK', 180000, null]] });
+});

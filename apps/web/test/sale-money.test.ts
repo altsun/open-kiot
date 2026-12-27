@@ -120,9 +120,13 @@ describe('L1-KHOA-QR hình thức theo cấu hình QR của cửa hàng', () => 
     expect([chosenPay('CK', true), chosenPay('QR', false), chosenPay(undefined, null)]).toEqual([undefined, undefined, undefined]);
     expect([chosenPay('QR', true), chosenPay('CK', false), chosenPay('QR', null), chosenPay('SPLIT', false)]).toEqual(['QR', 'CK', 'QR', 'SPLIT']);
   });
-  it('dòng cân bằng nhận phần chênh: QR rồi thẻ rồi tiền mặt; đổi hàng không có dòng QR', () => {
+  it('đơn đổi hàng ở cửa hàng có QR: vẫn chọn được Chuyển khoản, F8 là Chuyển khoản', () => {
+    expect(payMethods(true, true)).toEqual(['TM', 'CK', 'POS', 'QR']);
+    expect([transferChoice(true, true), chosenPay('CK', true, true), payKeyOf('CK', true, true), payKeyOf('QR', true, true)]).toEqual(['CK', 'CK', 'F8', undefined]);
+  });
+  it('dòng cân bằng nhận phần chênh: QR rồi thẻ rồi tiền mặt; đổi hàng không có dòng QR, giữ Chuyển khoản', () => {
     const co = splitMethods(true, false), khong = splitMethods(false, false), doi = splitMethods(true, true);
-    expect([co, khong, doi]).toEqual([['TM', 'POS', 'QR'], ['TM', 'CK', 'POS'], ['TM', 'POS']]);
+    expect([co, khong, doi]).toEqual([['TM', 'POS', 'QR'], ['TM', 'CK', 'POS'], ['TM', 'CK', 'POS']]);
     expect([balanceOf('SPLIT', co, true), balanceOf('SPLIT', khong, false), balanceOf('SPLIT', doi, true), balanceOf('SPLIT', ['TM'], false)]).toEqual(['QR', 'POS', 'POS', 'TM']);
     expect(balanceOf('SPLIT', splitMethods(null, false), null)).toBe('POS'); // chưa biết thì không tự dồn vào đơn chờ
     expect(balanceOf('CK', khong, false)).toBe('CK');

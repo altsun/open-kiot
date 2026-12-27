@@ -12,10 +12,10 @@ import { SearchBox } from './SearchBox';
 export function SaleToolbar({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(i); }, []);
-  const qr = s.qrReady, picked = s.tab.payMethod;
-  const label = (c: PayChoice) => { const k = payKeyOf(c, qr); return payLocked(c, qr) ? `${t(`method.${c}`)} ${t('qr_not_set')}` : k ? `${t(`method.${c}`)} (${k})` : t(`method.${c}`); };
+  const qr = s.qrReady, swap = Boolean(s.tab.exchange), picked = s.tab.payMethod;
+  const label = (c: PayChoice) => { const k = payKeyOf(c, qr, swap); return payLocked(c, qr) ? `${t(`method.${c}`)} ${t('qr_not_set')}` : k ? `${t(`method.${c}`)} (${k})` : t(`method.${c}`); };
   // hoá đơn đã gửi: ô chỉ đọc, giữ đúng hình thức đã gửi dù cấu hình QR vừa đổi
-  const value = s.tab.attempt ? picked : chosenPay(picked, qr), choices: PayChoice[] = [...payMethods(qr), 'SPLIT'];
+  const value = s.tab.attempt ? picked : chosenPay(picked, qr, swap), choices: PayChoice[] = [...payMethods(qr, swap), 'SPLIT'];
   const missing = s.payMissing > 0;
   return (
     <div className="ks-toolbar">
