@@ -86,6 +86,8 @@ import { deNghiDuyetAction, deNghiHuyAction, deNghiLapAction, deNghiSuaAction, d
 import { einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction } from './hoa-don/actions.js'; // P5-HDDT-MC
 import { einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction } from './hoa-don/dieu-chinh.js';
 import { einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction } from './hoa-don/doc.js';
+import { einvoiceEmailAction, einvoicePdfAction } from './hoa-don/giay.js'; // P5-HDDT-GK
+import { taxpayerLookupAction } from './hoa-don/tra-mst.js';
 import { einvoiceAmendAction, einvoiceAttachAction, einvoiceLookupAction } from './hoa-don/sua-so.js';
 
 export const MODULES_DIR = process.env.KIOT_MODULES_DIR || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../modules');
@@ -130,6 +132,7 @@ export const KiotModule = {
       xuatDcBoiCanhAction, xuatDcHangAction, xuatDcListAction, xuatDcXemAction, xuatDcLapAction, xuatDcHuyAction, // phiếu xuất điều chỉnh
       keXemAction, keLuuAction, keNguonAction, keLayAction, // cấu hình kệ kiểm kho
       tonLoAction, sapHetHanAction, // lô và hạn dùng
+      einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
