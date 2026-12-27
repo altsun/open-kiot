@@ -18,7 +18,7 @@ import { completeSale, undoRedeem } from '../diem/ghi-doi-diem.js';
 import { paidByCustomer, releaseVouchers } from '../voucher/tren-don.js';
 import { saleOut } from './ban-hang-doc.js';
 
-const SALE_ID = z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/);
+export const SALE_ID = z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/);
 const BASE = '/api/v1/kiot/ban-hang/:sale_id';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 
@@ -55,7 +55,7 @@ async function publish(ctx: ActionContext, ref: string, s: Row, type: string, ex
 
 interface Received { sale_id: string; amount: string; payment_ref?: string; paid_at?: string; note?: string }
 /** Nhận tiền của phần QR: thêm dòng thu với mã đã cấp lúc bán, đơn thành hoàn tất. Đơn đã hoàn tất: gọi lại không đổi gì. */
-async function receive(ctx: ActionContext, i: Received, source: 'bank' | 'manual') {
+export async function receive(ctx: ActionContext, i: Received, source: 'bank' | 'manual') {
   const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, actor = source === 'bank' ? null : ctx.actor.id;
   const s = await lockSale(ctx, i.sale_id, source === 'manual');
   if (s.sale_status !== 'awaiting_payment' && s.sale_status !== 'voided') return readSale(tx, t, i.sale_id, actor);
