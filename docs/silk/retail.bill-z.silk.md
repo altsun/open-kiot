@@ -40,7 +40,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R06 | Sau khi bán, dòng 0đ của đơn đã hoàn tất chuyển được sang bill Z, một chiều, có vết người chuyển; tiền và tồn không đổi | `apps/api/src/ban-hang/bill-z.ts#moveLineToZ` |
 | R07 | Dòng vừa chuyển sang bill Z phát đúng một sự kiện cho bên gửi Kế toán, cùng giao dịch với việc chuyển; gọi lại, bị từ chối hay dòng đã ở bill Z từ lúc bán thì không phát; phiên bản đơn không đổi | `apps/api/src/actions/bill-z.ts#saleMoveToZAction` · `apps/api/src/ban-hang/bill-z.ts#moveLineToZ` |
 | R08 | Chứng từ sang Kế toán nêu mã các dòng không lên hoá đơn; dòng không lên hoá đơn mà có thu tiền thì cả tiền gồm thuế vào doanh thu, thuế 0; phiếu trả của dòng đó cũng thuế 0; tổng thanh toán không đổi | `apps/api/src/ke-toan/chung-tu.ts#toSaleDocument` · `apps/api/src/ke-toan/chung-tu.ts#toSaleReturnDocument` · `apps/api/src/ke-toan/nap-chung-tu.ts#loadDocument` |
-| R09 | Đơn đã gửi Kế toán rồi mới chuyển dòng sang bill Z thì gửi phiên bản kế tiếp của cùng chứng từ, có mã dòng, tiền không đổi; chưa gửi thì bản đầu tiên đã có mã dòng; sự kiện lặp không sinh bản thừa; trả lời muộn của bản cũ không chốt đè bản mới | `apps/api/src/ke-toan/ban-ke-tiep.ts#saleChanged` · `apps/api/src/ke-toan/ban-ke-tiep.ts#supersede` |
+| R09 | Đơn đã gửi Kế toán rồi mới chuyển dòng sang bill Z thì gửi phiên bản kế tiếp của cùng chứng từ, có mã dòng, tiền không đổi; chưa gửi thì bản đầu tiên đã có mã dòng; sự kiện lặp không sinh bản thừa; trả lời muộn của bản cũ không chốt đè bản mới | `apps/api/src/ke-toan/ban-ke-tiep.ts#contentChanged` · `apps/api/src/ke-toan/ban-ke-tiep.ts#supersede` |
 
 ## Khác biệt đã biết
 

@@ -4,7 +4,7 @@
 import type { stockVi } from './stock-vi';
 
 export const stockEn: Record<keyof typeof stockVi, string> = {
-  stock: 'Stock',
+  stock_screen: 'Stock',
   st_tab_ton: 'Stock report',
   st_tab_so: 'Stock ledger by item',
   st_tab_the: 'Stock card',
