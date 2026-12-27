@@ -7,6 +7,7 @@ import { getSetting, registerModuleSettings, registerSettingScopes, type Setting
 import { sql } from 'kysely';
 import type { StockPolicy } from './ghi.js';
 import { isCutoverState, type CutoverState } from '@open-kiot/retail-kernel';
+import { AUTHORITY_KEY, AXES } from '../lien-thong/quyen.js';
 
 export const STOCK_POLICY_KEY = 'bizcity.kiot.stock_policy';
 // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — trạng thái cắt chuyển của cửa hàng (một người ghi, ADR-0010); mặc định native = cửa hàng chưa từng dùng Open POS
@@ -24,7 +25,13 @@ const ENTRIES: SettingEntry[] = [{
   key: CUTOVER_KEY, label: 'Trạng thái chuyển từ Open POS sang Kiot', owner: 'kiot', scopes: ['tenant', QUAY_SCOPE],
   storage: 'tenants.settings.kiot.cutover', default: '"native"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(native|legacy|shadow|frozen|kiot|rollback)', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.cutover.set' }],
-}];
+},
+// [2026-12-27 09:39 AM Johnny Chu - Chu Hoàng Anh] SR-K2A — chủ quản từng trục (ADR-0009): app = Kiot cài một mình tự quản; erp = Open Kế toán cấp qua API đồng bộ. Chỉ đổi qua kiot.lien-thong.set
+...AXES.map((axis): SettingEntry => ({
+  key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],
+  storage: `tenants.settings.kiot.authority.${axis}`, default: '"app"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(app|erp)', usedBy: [{ kind: 'action', ref: 'kiot.lien-thong.set' }, { kind: 'action', ref: 'kiot.lien-thong.cap-quyen' }],
+}))];
 
 export const KIOT_SETTINGS = ENTRIES.map((e) => e.key);
 

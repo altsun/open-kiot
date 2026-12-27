@@ -22,7 +22,7 @@
           "note": "Kiot gắn bộ đăng nhập của lõi: đăng nhập bằng email + mật khẩu, me, quyền Kiot theo vai, đổi mật khẩu; máy dev 5/5, cả bộ 177/177 ngày 2026-12-26, chưa có run_id. Chưa có SSO từ WordPress (C-SR-1) nên chưa đạt \"không tạo lại tài khoản\""
         },
         {
-          "path": "docs/nghiem-thu/runs/20261226T170407447Z-736f9893e025f490.json",
+          "path": "docs/trust/bien-nhan/runs/20261226T170407447Z-736f9893e025f490/manifest.json",
           "sha": "4f940a41",
           "note": "lượt chạy bằng máy (bizcity-test, bizcity_verification_run@1): 18 tệp, 183/183, PASS, provenance machine. Chỉ chứng minh phía Kiot; mục vẫn partial vì phần Kế toán / lõi chưa có"
         }
@@ -53,7 +53,7 @@
           "note": "phía Kiot: phạm vi CN1 bị 403 BRANCH_OUT_OF_SCOPE ở quầy CN2; quầy đã gán người chặn người khác (QUAY_NOT_ASSIGNED); branchScope đặt thẳng trong khoá test vì lõi chưa điền từ gán vai (C-SR-4); máy dev 6/6, cả bộ 168/168 ngày 2026-12-26, chưa có run_id"
         },
         {
-          "path": "docs/nghiem-thu/runs/20261226T170407447Z-736f9893e025f490.json",
+          "path": "docs/trust/bien-nhan/runs/20261226T170407447Z-736f9893e025f490/manifest.json",
           "sha": "4f940a41",
           "note": "lượt chạy bằng máy (bizcity-test, bizcity_verification_run@1): 18 tệp, 183/183, PASS, provenance machine. Chỉ chứng minh phía Kiot; mục vẫn partial vì phần Kế toán / lõi chưa có"
         }
@@ -82,7 +82,7 @@
           "note": "phía Kiot: phạm vi CN1 bị 403 BRANCH_OUT_OF_SCOPE ở quầy CN2; quầy đã gán người chặn người khác (QUAY_NOT_ASSIGNED); branchScope đặt thẳng trong khoá test vì lõi chưa điền từ gán vai (C-SR-4); máy dev 6/6, cả bộ 168/168 ngày 2026-12-26, chưa có run_id"
         },
         {
-          "path": "docs/nghiem-thu/runs/20261226T170407447Z-736f9893e025f490.json",
+          "path": "docs/trust/bien-nhan/runs/20261226T170407447Z-736f9893e025f490/manifest.json",
           "sha": "4f940a41",
           "note": "lượt chạy bằng máy (bizcity-test, bizcity_verification_run@1): 18 tệp, 183/183, PASS, provenance machine. Chỉ chứng minh phía Kiot; mục vẫn partial vì phần Kế toán / lõi chưa có"
         }
@@ -111,7 +111,7 @@
           "note": "SR-K4B: một quầy legacy không bán trong khi quầy kia của cùng cửa hàng bán; cửa hàng legacy nhưng quầy đặt riêng chạy shadow (ledger hold); máy dev 11/11, cả bộ 172/172 ngày 2026-12-26, chưa có run_id"
         },
         {
-          "path": "docs/nghiem-thu/runs/20261226T170407447Z-736f9893e025f490.json",
+          "path": "docs/trust/bien-nhan/runs/20261226T170407447Z-736f9893e025f490/manifest.json",
           "sha": "4f940a41",
           "note": "lượt chạy bằng máy (bizcity-test, bizcity_verification_run@1): 18 tệp, 183/183, PASS, provenance machine. Chỉ chứng minh phía Kiot; mục vẫn partial vì phần Kế toán / lõi chưa có"
         }
@@ -140,7 +140,7 @@
           "note": "SR-K4B: một quầy legacy không bán trong khi quầy kia của cùng cửa hàng bán; cửa hàng legacy nhưng quầy đặt riêng chạy shadow (ledger hold); máy dev 11/11, cả bộ 172/172 ngày 2026-12-26, chưa có run_id"
         },
         {
-          "path": "docs/nghiem-thu/runs/20261226T170407447Z-736f9893e025f490.json",
+          "path": "docs/trust/bien-nhan/runs/20261226T170407447Z-736f9893e025f490/manifest.json",
           "sha": "4f940a41",
           "note": "lượt chạy bằng máy (bizcity-test, bizcity_verification_run@1): 18 tệp, 183/183, PASS, provenance machine. Chỉ chứng minh phía Kiot; mục vẫn partial vì phần Kế toán / lõi chưa có"
         }
@@ -193,7 +193,7 @@
           "note": "phía Kiot, bậc tenant: legacy/frozen/rollback chặn bán (CUTOVER_NO_SELL), shadow bán với ledger hold, vào kiot cần 3 điều kiện; máy dev 7/7 và cả bộ 162/162 ngày 2026-12-26, chưa có run_id. Chưa có phía Kế toán (K1/K2) nên chưa đạt"
         },
         {
-          "path": "docs/nghiem-thu/runs/20261226T170407447Z-736f9893e025f490.json",
+          "path": "docs/trust/bien-nhan/runs/20261226T170407447Z-736f9893e025f490/manifest.json",
           "sha": "4f940a41",
           "note": "lượt chạy bằng máy (bizcity-test, bizcity_verification_run@1): 18 tệp, 183/183, PASS, provenance machine. Chỉ chứng minh phía Kiot; mục vẫn partial vì phần Kế toán / lõi chưa có"
         }
@@ -216,7 +216,7 @@
           "note": "Kiot gắn bộ đăng nhập của lõi: đăng nhập bằng email + mật khẩu, me, quyền Kiot theo vai, đổi mật khẩu; máy dev 5/5, cả bộ 177/177 ngày 2026-12-26, chưa có run_id. Chưa có SSO từ WordPress (C-SR-1) nên chưa đạt \"không tạo lại tài khoản\""
         },
         {
-          "path": "docs/nghiem-thu/runs/20261226T170407447Z-736f9893e025f490.json",
+          "path": "docs/trust/bien-nhan/runs/20261226T170407447Z-736f9893e025f490/manifest.json",
           "sha": "4f940a41",
           "note": "lượt chạy bằng máy (bizcity-test, bizcity_verification_run@1): 18 tệp, 183/183, PASS, provenance machine. Chỉ chứng minh phía Kiot; mục vẫn partial vì phần Kế toán / lõi chưa có"
         }
@@ -354,7 +354,7 @@
           "note": "SR-K4B: một quầy legacy không bán trong khi quầy kia của cùng cửa hàng bán; cửa hàng legacy nhưng quầy đặt riêng chạy shadow (ledger hold); máy dev 11/11, cả bộ 172/172 ngày 2026-12-26, chưa có run_id"
         },
         {
-          "path": "docs/nghiem-thu/runs/20261226T170407447Z-736f9893e025f490.json",
+          "path": "docs/trust/bien-nhan/runs/20261226T170407447Z-736f9893e025f490/manifest.json",
           "sha": "4f940a41",
           "note": "lượt chạy bằng máy (bizcity-test, bizcity_verification_run@1): 18 tệp, 183/183, PASS, provenance machine. Chỉ chứng minh phía Kiot; mục vẫn partial vì phần Kế toán / lõi chưa có"
         }

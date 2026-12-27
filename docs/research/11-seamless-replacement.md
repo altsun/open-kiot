@@ -69,6 +69,7 @@ K1 khoá `retired_shops` ở module `pos` · K2 cổng nguồn theo chi nhánh c
 | # | Việc | Dùng gì của lõi |
 |---|---|---|
 | SR-K1 | Gắn `AUTH_ACTIONS` (+ `USER_ACTIONS`, `ROLE_ACTIONS`), bỏ `KIOT_DEV_AUTH` ở production (P1-9) | `createServer({ actions })` |
+| SR-K2A | <!-- [2026-12-27 09:47 AM Johnny Chu - Chu Hoàng Anh] SR-K2A --> Kiot cài một mình hoặc nối WP + Open Kế toán: chủ quản theo trục, cửa nhận lệnh cấp quyền idempotent theo (sub, version), chặn ghi tay khi trục giao cho Kế toán | cài đặt lõi `bizcity.kiot.authority.*`, bảng `kiot_erp_grant`, `revokeSessions` |
 | SR-K2 | Lô nhập người dùng POS hiện hữu: dòng `users` + `external_sub = wp:<id>` + gán vai theo bảng ánh xạ, có bằng chứng; không tạo tài khoản nghiệp vụ mới | `users`, `user_role_assignments`, evidence |
 | SR-K3 | `kiot_quay` có chi nhánh + kho (nối mã kho Kế toán / `cc_warehouses`) + danh sách người được đứng quầy; `branchOf` + kiểm quầy trên `kiot.sale.quote/confirm` | `branchOf`, `requireScope` (sau C-SR-3)  <!-- [2026-12-26 11:46 PM Johnny Chu - Chu Hoàng Anh] SR-K3 --> Đã làm phía Kiot ở 35a3cf9; chờ C-SR-4. |
 | SR-K4 | `kiot_cutover(shop, state, writer, effective_from)` theo ADR-0010 + cổng gửi: outbox không gửi khi cửa hàng chưa ở `kiot` | `setting_values` bậc branch hoặc bảng Kiot  <!-- [2026-12-26 11:38 PM Johnny Chu - Chu Hoàng Anh] SR-K4 --> Đã làm phần Kiot ở e89023d, bậc tenant (xem BACKLOG). |

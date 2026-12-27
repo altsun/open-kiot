@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "SR-K2A",
+  "ref": "ADR-0009",
+  "target_branch": "main",
+  "base_sha": "79fc0acd0209c8545de61e6adc3f36dcb64a8e80",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "App cài một mình hoặc nối Open Kế toán: nhận lệnh cấp quyền theo phiên bản, chặn ghi tay người dùng và vai khi trục giao cho ERP",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T02:47:48.479Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "App cài một mình hoặc nối Open Kế toán: nhận lệnh cấp quyền theo phiên bản, chặn ghi tay người dùng và vai khi trục giao cho ERP",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T02:47:48.479Z"
+    },
+    {
+      "op": "library.search",
+      "query": "App cài một mình hoặc nối Open Kế toán: nhận lệnh cấp quyền theo phiên bản, chặn ghi tay người dùng và vai khi trục giao cho ERP",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T02:47:48.479Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "identity.erp-authority-axis"
+    ]
+  }
+}
