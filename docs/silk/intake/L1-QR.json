@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-QR",
+  "ref": "L1-QR",
+  "target_branch": "main",
+  "base_sha": "21bc906927b3f3de8c160f98d3d4dd673c42499b",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Đơn chờ tiền chuyển khoản và huỷ đơn chờ",
+      "status": "OK",
+      "ids": [
+        "retail.awaiting-transfer",
+        "retail.sell-on-credit",
+        "retail.cash-book",
+        "retail.checkout-attempt",
+        "retail.line-money"
+      ],
+      "result_digest": "sha256:643a059498e8e938b5d817c0913d9796da583cb23375efebd3cf9c972d3f978a",
+      "at": "2026-12-27T05:33:55.777Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Đơn chờ tiền chuyển khoản và huỷ đơn chờ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:33:55.777Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Đơn chờ tiền chuyển khoản và huỷ đơn chờ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:33:55.777Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
