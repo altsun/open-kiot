@@ -24,7 +24,7 @@ const pool = z.object({ type: z.literal('pool_combo'), items, tiers: z.array(z.o
   .refine((r) => r.tiers.length > 0 || r.combo_pct !== undefined, 'Khai bậc giảm hoặc combo_pct');
 const voucher = z.object({ type: z.literal('voucher'), mode: z.enum(['percent', 'amount']), value: POS_MONEY, max_discount: MONEY.optional(), min_order: MONEY.optional(), total_qty: z.number().int().min(0).max(10_000_000).optional(), per_customer: z.number().int().min(0).max(100000).optional() })
   .refine((r) => r.mode === 'amount' || Number(r.value) <= 100, 'Không quá 100%');
-// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — một bộ combo: mỗi mã một lần, giá trọn bộ gồm VAT
+// [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — một bộ combo: mỗi mã một lần, giá trọn bộ gồm VAT
 const bundle = z.object({ type: z.literal('bundle'), code: z.string().trim().min(1).max(32), name: z.string().trim().min(1).max(120), items: z.array(z.object({ item_id: ITEM, unit, qty: QTY })).min(1).max(20), price: POS_MONEY, max_times: N.optional() })
   .refine((r) => new Set(r.items.map((i) => i.item_id)).size === r.items.length, 'Mỗi mặt hàng chỉ khai một lần trong bộ');
 export const ruleIn = z.union([fixedPrice, percent, buyGet, orderGift, cheapest, pool, bundle, voucher]);
@@ -36,6 +36,8 @@ const limitPart = z.object({ total: MAX_QTY.optional(), per_shop: MAX_QTY.option
 const HHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Giờ dạng HH:MM');
 export const optionsIn = z.object({
   weekdays: z.array(z.number().int().min(1).max(7)).max(7).optional(), time_start: HHMM.optional(), time_end: HHMM.optional(),
+  // [2026-12-27 03:02 PM Johnny Chu - Chu Hoàng Anh] L2-KSN — chương trình sinh nhật và loại đơn; quầy Kiot luôn bán lẻ (open-pos corePromotions.ts:109)
+  birthday: z.enum(['day', 'week', 'month']).optional(), order_types: z.array(z.enum(['retail', 'wholesale', 'so'])).max(3).optional(),
   min_order_total: MONEY.optional(), scope_items: z.array(ITEM).max(500).optional(),
   /** Kho quà dùng chung giữa các chương trình cùng khoá. */
   gift_pool: z.object({ shared: z.boolean(), key: z.string().min(1).max(64) }).optional(),
