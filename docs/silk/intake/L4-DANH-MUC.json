@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-DANH-MUC",
+  "ref": "L4-DANH-MUC",
+  "target_branch": "main",
+  "base_sha": "a136445f4dc2387ad108a0824541546bf6f18a4d",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tìm hàng ở quầy, mã vạch, đơn vị bán, hàng nội bộ giá 0đ, khai thuế",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T14:35:37.806Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tìm hàng ở quầy, mã vạch, đơn vị bán, hàng nội bộ giá 0đ, khai thuế",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T14:35:37.806Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tìm hàng ở quầy, mã vạch, đơn vị bán, hàng nội bộ giá 0đ, khai thuế",
+      "status": "LIBRARY_ONLY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price"
+      ],
+      "result_digest": "sha256:9fd080fbca0da1f95fc21a2fe583f95ed73d7befe69c2acd5aa865dd564a7867",
+      "at": "2026-12-27T14:35:37.806Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.counter-item"
+    ]
+  }
+}
