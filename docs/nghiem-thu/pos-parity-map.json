@@ -1,0 +1,213 @@
+{
+  "schema": "kiot_pos_parity_map@1",
+  "items": {
+    "POS-UIA-240": {
+      "tests": [
+        "packages/retail-kernel/test/quote.test.ts::G06 TM 230.000 (khách đưa 250.000) + QR 200.000 cho 430.000: thối 20.000",
+        "packages/retail-kernel/test/quote.test.ts::thiếu / thừa tiền, phương thức lạ, tiền khách đưa ở QR đều bị từ chối"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-248": {
+      "tests": [
+        "packages/retail-kernel/test/quote.test.ts::thiếu / thừa tiền, phương thức lạ, tiền khách đưa ở QR đều bị từ chối",
+        "apps/api/test/ban-hang.test.ts::thanh toán lệch tổng, giá đổi so với màn hình: từ chối, không ghi"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-053": {
+      "tests": [
+        "packages/retail-kernel/test/golden.test.ts::golden tests/golden/%s",
+        "packages/retail-kernel/test/golden.test.ts::trả vượt số đã bán ⇒ lỗi"
+      ],
+      "silk": [
+        "retail.line-money"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-068": {
+      "tests": [
+        "apps/api/test/ca-ban.test.ts::thu ngân mở ca; gửi lại cùng khoá ⇒ cùng ca; mở lần hai ⇒ 409 SHIFT_ALREADY_OPEN"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-069": {
+      "tests": [
+        "packages/retail-kernel/test/shift.test.ts::két phải có = đầu ca + tiền mặt bán − tiền mặt hoàn; đơn huỷ không tính",
+        "apps/api/test/ca-ban.test.ts::bán trong ca: két phải có = đầu ca + tiền mặt bán (đã trừ thối), QR không vào két"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-074": {
+      "tests": [
+        "packages/retail-kernel/test/shift.test.ts::két phải có = đầu ca + tiền mặt bán − tiền mặt hoàn; đơn huỷ không tính"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-075": {
+      "tests": [
+        "packages/retail-kernel/test/shift.test.ts::mệnh giá đúng bảng của open-pos (500k…1k)",
+        "packages/retail-kernel/test/shift.test.ts::Σ mệnh giá × số tờ + tiền lẻ khác"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-077": {
+      "tests": [
+        "packages/retail-kernel/test/shift.test.ts::chênh lệch = đếm được − phải có (âm = thiếu)",
+        "apps/api/test/ca-ban.test.ts::chốt ca đúng: thiếu 10.000 ⇒ chênh lệch −10.000"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-083": {
+      "tests": [
+        "apps/api/test/ca-ban.test.ts::chốt ca đúng: thiếu 10.000 ⇒ chênh lệch −10.000, biên bản lưu"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-084": {
+      "tests": [
+        "apps/api/test/ca-ban.test.ts::chốt ca: Σ mệnh giá lệch tiền đếm ⇒ 400 CASH_COUNT_MISMATCH"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-042": {
+      "tests": [
+        "apps/api/test/dang-nhap.test.ts::đổi mật khẩu ⇒ mật khẩu cũ hết hiệu lực, mới dùng được"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-180": {
+      "tests": [
+        "apps/api/test/ban-hang.test.ts::G01 ghi đủ: đơn, dòng, thanh toán, kho −1, đầu phiếu, phiên bản chứng từ, sự kiện outbox"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-296": {
+      "tests": [
+        "apps/api/test/dang-nhap.test.ts::sai mật khẩu ⇒ 401, không lộ tài khoản có hay không",
+        "apps/api/test/dang-nhap.test.ts::đúng mật khẩu ⇒ vé; me trả đúng vai"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-005": {
+      "tests": [
+        "packages/retail-kernel/test/golden.test.ts::golden tests/golden/%s"
+      ],
+      "silk": [
+        "retail.line-money"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-008": {
+      "tests": [
+        "packages/retail-kernel/test/golden.test.ts::golden tests/golden/%s",
+        "packages/retail-kernel/test/quote.test.ts::G01 một dòng VAT 8%: 430.000 = 398.148 + 31.852"
+      ],
+      "silk": [
+        "retail.line-money"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-009": {
+      "tests": [
+        "packages/retail-kernel/test/quote.test.ts::G01 một dòng VAT 8%: 430.000 = 398.148 + 31.852",
+        "packages/retail-kernel/test/golden.test.ts::mỗi dòng ra đúng amountBeforeTax + taxAmount, tổng khớp"
+      ],
+      "silk": [
+        "retail.line-money"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-010": {
+      "tests": [
+        "packages/retail-kernel/test/golden.test.ts::golden tests/golden/%s",
+        "apps/api/test/luoc-do-ban.test.ts::trước thuế + thuế phải = thành tiền"
+      ],
+      "silk": [
+        "retail.line-money"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-012": {
+      "tests": [
+        "packages/retail-kernel/test/quote.test.ts::G01 một dòng VAT 8%: 430.000 = 398.148 + 31.852",
+        "apps/api/test/luoc-do-ban.test.ts::đầu đơn: trước thuế + thuế phải = tổng"
+      ],
+      "silk": [
+        "retail.line-money"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-022": {
+      "tests": [
+        "apps/api/test/gia-thue.test.ts::giá công ty cho Lon, giá chi nhánh cho Lốc_6",
+        "apps/api/test/gia-thue.test.ts::báo giá theo DM14: hàng thường quy đổi giá chi nhánh"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-035": {
+      "tests": [
+        "packages/retail-kernel/test/quote.test.ts::quà tặng: 0 đồng, vẫn xuất kho",
+        "apps/api/test/luoc-do-ban.test.ts::dòng quà phải 0 đồng"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-036": {
+      "tests": [
+        "packages/retail-kernel/test/quote.test.ts::quà tặng: 0 đồng, vẫn xuất kho",
+        "apps/api/test/chinh-sach-ton.test.ts::mặc định block: tồn 1, bán 2 ⇒ STOCK_INSUFFICIENT"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-046": {
+      "tests": [
+        "packages/retail-kernel/test/quote.test.ts::lỗi nói đúng dòng: không giá, ĐVT lạ, SL 0"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-056": {
+      "tests": [
+        "packages/retail-kernel/test/quote.test.ts::thiếu / thừa tiền, phương thức lạ, tiền khách đưa ở QR đều bị từ chối",
+        "apps/api/test/ban-hang.test.ts::thanh toán lệch tổng"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-149": {
+      "tests": [
+        "packages/retail-kernel/test/shift.test.ts::mệnh giá đúng bảng của open-pos (500k…1k)",
+        "packages/retail-kernel/test/shift.test.ts::Σ mệnh giá × số tờ + tiền lẻ khác"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-150": {
+      "tests": [
+        "apps/api/test/ca-ban.test.ts::chốt ca: Σ mệnh giá lệch tiền đếm ⇒ 400 CASH_COUNT_MISMATCH"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    }
+  }
+}

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Thêm (bảng điểm so với OpenPOS)
+- 2026-12-27 — <!-- [2026-12-27 10:18 AM Johnny Chu - Chu Hoàng Anh] POS-PARITY --> Kiểm kê OpenPOS (`hoanganh8389/open-pos@104b3075`) thành 1.351 chức năng nhỏ nhất trong `docs/nghiem-thu/pos-inventory/` (giao diện bán, quản lý, máy chủ, luật). Bảng điểm `docs/nghiem-thu/POS-PARITY.md` + `pos-parity-summary.json` sinh bằng `node tools/diem-pos.mjs --write` từ ánh xạ `pos-parity-map.json` (chức năng ⇒ test Kiot ⇒ sợi Silk); chỉ tính là đạt khi test có thật, đã chạy khi nằm trong lượt PASS mới nhất. `npm run diem-pos` báo FAIL khi bảng cũ hoặc ánh xạ trỏ sai. Mốc đầu: 25/1.351 (1,9%). Ghi chú quyền và điểm yếu bảo mật của OpenPOS đã lược khỏi bản công khai.
+
 ### Thêm (ca bán và két)
 - 2026-12-27 — <!-- [2026-12-27 10:12 AM Johnny Chu - Chu Hoàng Anh] POS-CA --> Mở ca (`POST /api/v1/kiot/ca/mo`, tiền đầu ca), xem ca đang mở (`GET /api/v1/kiot/ca?quay=`), chốt ca (`POST /api/v1/kiot/ca/chot`) với đếm két theo mệnh giá 500.000…1.000 đ: tiền dự kiến = đầu ca + bán tiền mặt − hoàn tiền mặt; chênh lệch và báo cáo ca được lưu; đếm theo mệnh giá không khớp tổng ⇒ 400 CASH_COUNT_MISMATCH. Mỗi quầy chỉ một ca mở (chỉ mục duy nhất). Cài đặt `bizcity.kiot.require_shift` (mặc định off): bật thì xác nhận đơn khi quầy chưa mở ca ⇒ 409 SHIFT_REQUIRED. Quyền `kiot:ca-mo`, `kiot:ca-khoa`. Migration 0207 (`kiot_ca`). Sợi Silk `retail.shift-cash` 0.1.0.
 

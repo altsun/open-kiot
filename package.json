@@ -16,6 +16,7 @@
     "lint:opensilk": "node tools/kiem-lint.mjs",
     "selfcheck": "node tests/conformance/selfcheck.mjs",
     "kiem-loi": "node tools/kiem-loi.mjs",
+    "diem-pos": "node tools/diem-pos.mjs --check",
     "core:link": "node tools/loi-dev.mjs link",
     "core:unlink": "node tools/loi-dev.mjs unlink",
     "core:tim": "bizcity doctor --tim",
