@@ -4,10 +4,10 @@ id: retail.stock-transfer
 title: Chuyển kho giữa kho và chi nhánh của cửa hàng
 intent: Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho gửi giảm khi xuất, kho nhận chỉ tăng theo số thực nhận, phần chưa nhận nhìn thấy được là đang trên đường.
 keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thieu, de-nghi-dieu-chuyen, phieu-tra, bien-ban-chenh-lech, nhat-ky-chuyen-kho, stock-transfer]
-version: 0.8.0
+version: 0.9.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3fbc5ab6538131e71904e1b1514d394b138793bc
+commit: d5a3337f80fa85a6af6aaf9ef4ef2eb3cc1b7eb6
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -56,6 +56,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R16 | Form đề nghị: tổng các dòng cùng mã không quá tồn kho gửi, gõ quá thì kéo về mức còn lại và báo; chọn đơn vị lớn thì bỏ phần lẻ; sửa đề nghị thì hỏi lại tồn hiện tại | `apps/web/src/model/stock/request.ts#maxOf` · `apps/web/src/model/stock/request.ts#problemOf` |
 | R17 | Nhập đề nghị từ Excel: mỗi mã khớp đúng một mặt hàng theo mã hàng hoặc mã vạch, tổng cả lưới lẫn tệp không quá tồn; còn một lỗi thì không thêm dòng nào; gộp dòng trùng mã khi cùng lô | `apps/web/src/model/stock/request-import.ts#matchImport` · `apps/api/src/de-nghi-chuyen/doc.ts` |
 | R18 | Lưu đề nghị mà mất trả lời thì chỉ gửi lại được đúng nội dung và khoá đã gửi, kể cả sau khi tải lại trang; không ra đề nghị thứ hai | `apps/web/src/controller/stock/useRequestForm.ts#useRequestForm` · `apps/web/src/controller/useSend.ts#useSend` |
+| R19 | Báo cáo chuyển kho nội bộ: mỗi dòng hàng một dòng, chi nhánh đối ứng tính theo phía đang xem, bên nhận không thấy phiếu nháp; giá là giá bán đang dùng ở kho gửi; mỗi trang 50 phiếu, tổng là tổng của trang | `apps/api/src/chuyen-kho/bao-cao.ts#chuyenKhoBaoCaoAction` |
 
 ## Ghi công
 
@@ -73,6 +74,8 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 - 2026-12-27: 0.7.0, thêm R15 (chọn lô trên đề nghị và phiếu) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4.
 
 - 2026-12-27: 0.8.0, thêm R16 tới R18 cùng form đề nghị trên React, từ hoanganh8389/open-pos@104b3075.
+
+- 2026-12-27: 0.9.0, thêm R19 (báo cáo chuyển kho nội bộ); nhật ký R12 có tên người làm, lý do và dòng hàng, từ hoanganh8389/open-pos@104b3075.
 
 ## Kiểm chứng
 
@@ -131,9 +134,20 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R17 | positive | `apps/api/test/de-nghi-chuyen.test.ts` | tìm hàng theo danh sách mã: khớp đúng mã hoặc mã vạch, không phân biệt hoa thường, kèm giá từng ĐVT; mã gần giống không trả; thiếu cả chữ lẫn mã ⇒ 400 |
 | R17 | negative | `apps/web/test/request.test.ts` | mỗi mã đúng một mặt hàng (mã hoặc mã vạch, không phân biệt hoa thường); tổng cả lưới không quá tồn; tối đa 5 lỗi |
 | R18 | positive | `apps/web/e2e/de-nghi-nhap.e2e.ts` | máy chủ đã ghi mà mất trả lời: khoá sửa, đóng hộp, tải lại trang rồi mở lại vẫn đúng đề nghị đó; gửi lại chỉ có một đề nghị |
+| R12 | positive | `apps/web/e2e/chuyen-kho-nhat-ky.e2e.ts` | nhật ký: mới nhất trước, lọc theo chiều và cần chú ý; mở bản ghi thấy lý do, trước → sau, dòng hàng, bản ghi gốc sao chép được |
+| R12 | positive | `apps/web/test/transfer-log.test.ts` | trước → sau: dòng thêm chưa có số trước, dòng bỏ về 0, chữ trống hiện là trống, số theo kiểu Việt |
+| R19 | positive | `apps/api/test/chuyen-kho-bao-cao.test.ts` | mỗi dòng hàng một dòng: nơi đối ứng theo phía đang xem, giá bán × số lượng, ghi chú phiếu và dòng, tổng của trang; phiếu nháp bên nhận chưa thấy |
+| R19 | positive | `apps/api/test/chuyen-kho-bao-cao.test.ts` | lọc chiều và nhóm trạng thái: chờ = nháp, đang chuyển, đang nhận; duyệt = đã nhận đủ; huỷ = huỷ hoặc từ chối |
+| R19 | negative | `apps/api/test/chuyen-kho-bao-cao.test.ts` | khoảng ngày tính cả hai đầu; mỗi trang 50 phiếu, trang vượt quá thì về trang đầu; chi nhánh khác bị chặn |
+| R19 | positive | `apps/web/e2e/chuyen-kho-nhat-ky.e2e.ts` | báo cáo: từng dòng hàng có giá, tổng, lọc chiều và trạng thái, khoảng ngày sai thì chặn, Excel đúng dòng đang xem, bấm dòng mở phiếu |
 
 ## Nguồn
 
+- `apps/api/src/chuyen-kho/bao-cao.ts`
+- `apps/web/src/model/stock/transfer-log.ts`
+- `apps/web/src/view/stock/TransferLogTab.tsx`
+- `apps/web/src/view/stock/TransferReportTab.tsx`
+- Nguồn hai màn: `hoanganh8389/open-pos@104b3075:react/src/features/khoChuyen/TransferLogPage.tsx`, `hoanganh8389/open-pos@104b3075:react/src/features/khoChuyen/InternalTransferReportPage.tsx`
 - `apps/web/src/model/stock/request.ts`
 - `apps/web/src/model/stock/request-import.ts`
 - `apps/web/src/controller/stock/useRequestForm.ts`
@@ -172,4 +186,5 @@ Hai luật đó cũng giữ nguyên cho phiếu trả: phiếu trả là phiếu
 - OpenPOS bản PHP cũ đòi mật khẩu khi huỷ và cho khôi phục phiếu đã huỷ; đường React nối Kế toán đã bỏ cả hai, Kiot theo đường React và dùng quyền.
 - Kế toán bắt chọn Mục đích xuất cho phần mất vì cần tài khoản đối ứng; Kiot chỉ ghi nguyên nhân, nên biên bản mất hàng dừng ở hàng đợi với mã `MAP_LOSS_PURPOSE`. OpenPOS không có màn cho phiếu trả và biên bản.
 - Form đề nghị: gõ quá tồn thì Kiot kéo số về và nói rõ, OpenPOS kéo về không báo. Nhập Excel: OpenPOS gộp dòng trùng mã dù khác lô và bỏ qua hạn dùng không đọc được; Kiot giữ riêng theo lô và báo dòng lỗi.
+- Báo cáo: phiếu chuyển của Kiot không mang giá nên cột giá là giá bán hiện tại, không phải giá lúc chuyển. Nhật ký không có mục dấu vết HTsoft vì Kiot không ghi sang HTsoft.
 - Chưa có: tách Z / hoá đơn.

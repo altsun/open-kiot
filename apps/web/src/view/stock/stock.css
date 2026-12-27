@@ -58,3 +58,9 @@
 .st-lot > span { flex: 1; font-size: var(--fs-sm); }
 .ks .bz-panel:has(.st-two) { width: min(1280px, 100vw); max-width: none; }
 .st-form:has(.st-two) .st-table { overflow-x: auto; }
+.st-log { margin: 0; padding: 0; list-style: none; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); overflow: auto; }
+.st-log li { padding: var(--space-3); border-bottom: 1px solid var(--border); }
+.st-log h3, .st-log p { margin: 0 0 var(--space-1); }
+.st-log [data-tone='red'] h3 { color: var(--destructive); }
+.st-log [data-tone='amber'] h3 { color: var(--warning); }
+.st-raw { max-height: 220px; overflow: auto; padding: var(--space-2); background: var(--muted); font-size: var(--fs-sm); white-space: pre-wrap; overflow-wrap: anywhere; }
