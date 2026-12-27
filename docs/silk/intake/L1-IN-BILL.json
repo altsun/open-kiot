@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-IN-BILL",
+  "ref": "L1-IN-BILL",
+  "target_branch": "main",
+  "base_sha": "0b2678f77a140b00f0a65c5722e6cf3b0fd47ca1",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "in bill sau bán, in lại, không in hai lần, không mất lệnh in",
+      "status": "OK",
+      "ids": [
+        "retail.sale-receipt",
+        "retail.checkout-attempt",
+        "retail.stock-issue"
+      ],
+      "result_digest": "sha256:798fb6f2da787da8c2fdbc41b3312a8b1f9ecd71c613b68a39fa247a28d81cba",
+      "at": "2026-12-27T13:36:13.580Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "in bill sau bán, in lại, không in hai lần, không mất lệnh in",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:36:13.580Z"
+    },
+    {
+      "op": "library.search",
+      "query": "in bill sau bán, in lại, không in hai lần, không mất lệnh in",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T13:36:13.580Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}
