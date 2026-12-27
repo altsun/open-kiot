@@ -15,6 +15,9 @@ import { isOverviewHash } from '../model/report/overview';
 import { isTrainingHash } from '../model/training';
 import { isSettingsHash } from '../model/settings/doc-code';
 import { NotFound, ScreenGuard } from './shell/ScreenGuard';
+import { TabPane } from './shell/TabPane';
+import { PageTabsContext, usePageTabs } from '../controller/shell/usePageTabs';
+import { SALE_TAB } from '../model/page-tabs';
 import { vi } from '../i18n/vi';
 
 // [2026-12-27 07:41 PM Johnny Chu - Chu Hoàng Anh] L1-KHUNG — màn bán nằm sẵn trong gói chính; các màn khác tải khi mở. Tệp màn không tải được thì ScreenGuard lo.
@@ -56,6 +59,10 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isSettingsHash, SettingsPage],
 ];
 
+const screenOf = (hash: string) => SCREENS.find(([is]) => is(hash))?.[1];
+const isPage = (hash: string) => screenOf(hash) !== undefined;
+
+// [2026-12-27 07:55 PM Johnny Chu - Chu Hoàng Anh] L1-TAB — mỗi màn quầy đã mở là một tab còn sống (giữ bộ lọc); màn bán luôn dựng mới từ giỏ đã lưu, để giá, tồn, ca là số mới nhất.
 export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identity?: Identity; onSignedOut?: () => void }) {
   const [hash, setHash] = useState(() => location.hash);
   useEffect(() => {
@@ -63,14 +70,20 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
-  const Screen = SCREENS.find(([is]) => is(hash))?.[1];
+  const tabs = usePageTabs(call, hash, isPage);
+  const screen = (at: string, Screen = screenOf(at)) => (
+    <ScreenGuard at={at}>
+      <Suspense fallback={<div className="bz-state bz-loading" role="status">{vi.loadingScreen}</div>}>
+        {Screen ? <Screen call={call} identity={identity} hash={at} onSignedOut={onSignedOut} /> : isAdminHash(at) ? <App call={call} onSignedOut={onSignedOut} /> : <NotFound />}
+      </Suspense>
+    </ScreenGuard>
+  );
   return (
     <I18nProvider call={call}>
-      <ScreenGuard at={hash}>
-        <Suspense fallback={<div className="bz-state bz-loading" role="status">{vi.loadingScreen}</div>}>
-          {Screen ? <Screen call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} /> : isAdminHash(hash) ? <App call={call} onSignedOut={onSignedOut} /> : <NotFound />}
-        </Suspense>
-      </ScreenGuard>
+      <PageTabsContext.Provider value={tabs}>
+        {tabs.tabs.filter((x) => x.seen).map((x) => <TabPane key={`${x.key}:${x.gen}`} tab={x.key} shown={tabs.active === x.key}>{screen(x.hash)}</TabPane>)}
+        {tabs.active === null || tabs.active === SALE_TAB ? screen(hash) : null}
+      </PageTabsContext.Provider>
     </I18nProvider>
   );
 }

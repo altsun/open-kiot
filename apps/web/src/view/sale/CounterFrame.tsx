@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — VIEW khung chung của các màn quầy: đầu trang (chọn quầy, chuyển màn, thu ngân) và các trạng thái trước khi có quầy (tách từ SalePage).
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { LocaleSwitch } from '@bizcity/web-shell/i18n';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
@@ -9,6 +9,8 @@ import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import { useShopInfo } from '../../controller/print/shop-info'; // P5-GD
 import type { CounterState } from '../../controller/sale/useCounter';
+import { PageTabsContext, useTabShown } from '../../controller/shell/usePageTabs';
+import { tabKey } from '../../model/page-tabs';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
 import { TRAINING_HASH } from '../../model/training';
@@ -22,6 +24,7 @@ import { BANK_TXN_HASH } from '../../model/bank-txn/api';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import { AccountCard, type ShiftButton } from '../shell/AccountCard';
+import { TabStrip } from '../shell/TabStrip';
 import { AdminMenu } from '../shell/AdminMenu';
 import { CounterBell } from '../CounterBell'; // P5-NHAC
 import './sale.css';
@@ -52,12 +55,13 @@ interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCo
 export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
   const shop = useShopInfo(), theme = themeAt(shop, c.quay);
   const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting'); // P5-HDDT-CT
+  const tabs = useContext(PageTabsContext), shown = useTabShown();
   return (
     <div className="ks" data-giao-dien={theme}>
       <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}{accentCss(accentAt(shop, c.quay))}</style>
       <header className="ks-top">
         <b>{c.who?.tenantName ?? 'Open-Kiot'}</b>
-        <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
+        <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
             <select value={c.quay ?? ''} disabled={lockCounter} onChange={(e) => c.chooseCounter(e.target.value)}>
@@ -67,11 +71,12 @@ export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t
           </label>
         ) : null}
         <span className="ks-gap" />
-        {c.who ? <CounterBell call={call} /> : null}
+        {c.who && shown ? <CounterBell call={call} /> : null}{/* tab ẩn không hỏi máy chủ */}
         <LocaleSwitch className="ks-locale" />
         <AdminMenu call={call} t={t} />
         {c.who ? <AccountCard who={c.who} call={call} shift={shift} onSignedOut={onSignedOut} t={t} /> : null}
       </header>
+      <TabStrip t={t} labelOf={(key) => t(MENU.find(([, href]) => tabKey(href) === key)?.[2] ?? key)} />
       <Gate c={c} anyCounter={anyCounter} t={t} f={f}>{children}</Gate>
       {overlay}
     </div>
