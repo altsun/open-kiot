@@ -19,7 +19,7 @@ export interface SaleUnit { unit: string; ratio: string; price_gross: string | n
 export interface FoundItem {
   item_id: string; sku: string; barcodes: string[]; name: string; tax_code: string | null; qty_available: string; units: SaleUnit[]; exact?: boolean;
 }
-export interface CartLine { key: string; itemId: string; sku: string; name: string; unit: string; units: SaleUnit[]; qty: string; available: string; /** Giảm tay / quà tay luôn đi kèm lý do (manual.ts). */ discount?: ManualDiscount; gift?: true; reason?: string }
+export interface CartLine { key: string; itemId: string; sku: string; name: string; unit: string; units: SaleUnit[]; qty: string; available: string; /** Giảm tay / quà tay luôn đi kèm lý do (manual.ts). */ discount?: ManualDiscount; gift?: true; reason?: string; /** Giá máy chủ báo lần gần nhất, chỉ để báo mã vừa đổi giá (reprice.ts). */ seen?: { unit: string; price: string } }
 /** `payMethod`: ô "Hình thức TT" của hoá đơn; không có = chưa chọn (hoá đơn mới luôn trống, không mặc định Tiền mặt — cartLogic.ts:104). */
 export interface CartTab { id: string; no: number; lines: CartLine[]; touchedAt: number; payMethod?: PayChoice; customer?: CartCustomer; promo?: PromoPick; /** Ghi chú tổng, nguồn bán đã chọn (extras.ts). */ note?: string; source?: string; /** Hoá đơn đổi hàng: phần hàng trả đi cùng. */ exchange?: Exchange; attempt?: Attempt }
 export interface CartState { v: 1; tabs: CartTab[]; activeId: string }

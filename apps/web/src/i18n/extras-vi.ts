@@ -17,4 +17,6 @@ export const extrasVi = {
   sum_fold: 'Thu gọn',
   sum_unfold: 'Xem đủ',
   sum_items: '{n} mã hàng',
+  repriced: 'Đã cập nhật giá mới cho {n} mã trong giỏ: {skus}',
+  focus_on: 'Toàn cảnh', focus_off: 'Thoát toàn cảnh', focus_hint: 'Toàn cảnh: thu gọn phần đầu và giữ khu vực thanh toán',
 } as const;

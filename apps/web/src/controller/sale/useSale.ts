@@ -11,7 +11,6 @@ import { saleApi, type Identity, type SaleRule, type Shift } from '../../model/s
 import { activeTab, addItem, cartScope, choosePay, isLocked, tabById, tabOfLine, type FoundItem } from '../../model/sale/cart';
 import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { confirmAsk } from '../../model/sale/promo';
-import { commandOf } from '../../model/sale/shortcut';
 import type { PayChoice } from '../../model/sale/split';
 import { errorCode } from '../../model/sale/attempt';
 import { addBlock, type AddBlock } from '../../model/sale/stock-guard';
@@ -24,6 +23,8 @@ import { useExtras } from './useExtras';
 import { useNextCustomer } from './useNextCustomer';
 import { usePromo } from './usePromo';
 import { useQuote } from './useQuote';
+import { useReprice } from './useReprice';
+import { useSaleKeys } from './useSaleKeys';
 import { useSearch, type Target } from './useSearch';
 
 /** Vì sao nút Thanh toán đang tắt. */
@@ -71,6 +72,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const cart = useCart(scope);
   const tab = activeTab(cart.state);
   const { quote, requote } = useQuote(api, cart.phase === 'ready' ? quay : null, tab);
+  const { repriced, hideRepriced } = useReprice(cart, tab, quote);
   const promo = usePromo(cart, tab, quote);
   const swap = useExchange(cart, quay, tab, quote, setNotice);
   /** Hộp trả tiền thuộc về hoá đơn đã mở nó; sang hoá đơn khác là hết. Khuyến mại chưa xem thì bảng khuyến mại mở trước (SaleScreen.tsx:216 của OpenPOS). */
@@ -101,9 +103,9 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
       const no = at && !isLocked(at) ? addBlock(s, it, enforceStock.current) : null;
       if (no) setNotAdded(no);
       else if (!at || isLocked(at) || !apply((c, e) => addItem(c, it, e, to.id))) lost(it.name, to.no);
-      else { clearFailure(); setNotice(null); }
+      else { clearFailure(); setNotice(null); hideRepriced(); }
     }
-  }, [apply, current, clearFailure, lost]);
+  }, [apply, current, clearFailure, lost, hideRepriced]);
   const search = useSearch(api, quay, scope, targetNow, onPick, useCallback(() => setNotAdded(null), []));
   // Không thấy mã ⇒ chữ vẫn nằm trong ô và được bôi đen: gõ hoặc quét tiếp là thay luôn (useProductSearch.ts của OpenPOS)
   useEffect(() => { if (search.note?.kind === 'not-found') searchRef.current?.select(); }, [search.note]);
@@ -143,27 +145,18 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => { if (manual?.kind === 'discount' && !discounting) setManual(null); }, [manual, discounting]);
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
 
-  const onKey = useRef<(e: KeyboardEvent) => void>(() => {});
-  onKey.current = (e) => {
-    const c = commandOf(e);
-    if (!c || cart.phase !== 'ready') return;
-    e.preventDefault();
+  useSaleKeys((c) => {
     if (checkout.receipt || manual || shiftOpen || promo.open || extras.noteOpen) return;
     if (c.do === 'pay') payWith(c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
     else focusSearch();
-  };
-  useEffect(() => {
-    const on = (e: KeyboardEvent) => onKey.current(e);
-    addEventListener('keydown', on);
-    return () => removeEventListener('keydown', on);
-  }, []);
+  }, cart.phase === 'ready');
   useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !manual && !shiftOpen && !checkout.receipt) focusSearch(); }, [cart.phase, tab.id, tab.customer, dialog, promo.open, manual, shiftOpen, checkout.receipt, focusSearch]);
 
   return {
     ...counter, orders, shift, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
-    promo, ...swap, ...extras,
+    promo, repriced, ...swap, ...extras,
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },
     customer, canManual, manual, shiftOpen,

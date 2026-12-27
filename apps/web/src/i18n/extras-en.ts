@@ -19,4 +19,6 @@ export const extrasEn: Record<keyof typeof extrasVi, string> = {
   sum_fold: 'Collapse',
   sum_unfold: 'Show all',
   sum_items: '{n} items',
+  repriced: 'New prices applied to {n} item(s) in the cart: {skus}',
+  focus_on: 'Full view', focus_off: 'Exit full view', focus_hint: 'Full view: hide the top bar and keep the payment area',
 };

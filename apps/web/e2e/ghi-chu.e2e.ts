@@ -3,7 +3,7 @@
 // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — E2E ghi chú tổng, nguồn bán, đồng hồ, dòng tổng hợp trên API + PostgreSQL thật.
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
-import { HANG, client, dialog, loseReplies, open, receipt, scan, spyPrint } from './mau';
+import { HANG, client, confirm, dialog, loseReplies, open, receipt, scan, spyPrint } from './mau';
 
 const saved = (quay: string) => query(`SELECT s.note, s.source_code AS nguon, s.source_name AS ten, s.total::int AS total FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = $1 ORDER BY s.id`, [quay]);
 const note = (p: Page) => p.getByRole('textbox', { name: 'Ghi chú tổng', exact: true });
@@ -11,6 +11,7 @@ const source = (p: Page) => p.getByLabel('Nguồn bán');
 async function payCash(p: Page) {
   await p.keyboard.press('F7');
   await expect(dialog(p)).toContainText('Thanh toán tiền mặt');
+  await expect(confirm(p)).toBeEnabled();
   await p.keyboard.press('Enter');
 }
 
@@ -52,7 +53,7 @@ test('ghi chú tổng và nguồn bán đi vào đơn, ghi chú in trên bill; �
 });
 
 test('đơn đang chờ máy chủ trả lời: ghi chú chỉ đọc, nguồn bán khoá', async ({ page }) => {
-  await loseReplies(page, 9, true);
+  const net = await loseReplies(page, 9, true);
   await open(page, 'NGUON');
   await scan(page, HANG.khan.barcode);
   await note(page).fill('đang chờ');
@@ -61,6 +62,7 @@ test('đơn đang chờ máy chủ trả lời: ghi chú chỉ đọc, nguồn b
   await expect(note(page)).toHaveAttribute('readonly', '');
   await expect(note(page)).toHaveValue('đang chờ');
   await expect(source(page)).toBeDisabled();
+  await expect.poll(() => net.processed).toBe(1);
 });
 
 test('nguồn bán ngừng dùng giữa chừng: máy chủ từ chối, danh sách tải lại, bán lại với nguồn đang dùng', async ({ page }) => {

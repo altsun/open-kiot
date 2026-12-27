@@ -235,3 +235,4 @@
 .ks .ks-note-total textarea[readonly] { background: var(--muted); }
 .ks .ks-pay > .ks-fold { align-self: end; margin-top: auto; }
 .ks-pay dl { margin-top: 0; }
+.ks:has(.ks-focus[aria-pressed="true"]) > .ks-top { display: none; }
