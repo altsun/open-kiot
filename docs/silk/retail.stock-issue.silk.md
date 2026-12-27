@@ -7,7 +7,7 @@ keywords: [xuat-dieu-chinh, xuat-su-dung, huy-hang-hong, xuat-tang, ly-do-xuat, 
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: cb5aea2f148a87d246b5d875ecaa6acc4c04e622
+commit: 037eb4370aa45a5b0dd7b55c46b1d1b39ff2da1d
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -40,6 +40,7 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 | R07 | Cửa hàng đang để Open POS ghi thì Kiot không lập, không huỷ; mỗi bước một sự kiện mang lý do và ledger post hoặc hold, không mang giá vốn hay bút toán | `apps/api/src/chuyen-kho/nap.ts#khoLedger` · `apps/api/src/xuat-dieu-chinh/actions.ts` |
 | R08 | Danh sách lọc từng cột ở máy chủ theo đúng chữ hiện trên màn, ngày giờ theo giờ Việt Nam; đổi bộ lọc về trang 1; tệp Excel gồm mọi trang của bộ lọc | `apps/api/src/xuat-dieu-chinh/doc.ts#xuatDcListAction` · `apps/web/src/model/stock/issue-api.ts` |
 | R09 | Màn lập phiếu: thêm lại cùng mã thì cộng 1; tồn hiện theo ĐVT đang chọn, bỏ phần lẻ; số lượng gõ không đọc được thì báo mã, không lặng lẽ bỏ dòng; vượt tồn thì nói mã nào, còn bao nhiêu, xin bao nhiêu | `apps/web/src/model/stock/lines.ts` · `apps/web/src/model/stock/issue.ts` |
+| R10 | Chưa nhận được trả lời khi lập hoặc huỷ thì chỉ gửi lại đúng nội dung và đúng khoá đã gửi, kể cả sau khi đóng hộp hay tải lại trang; quá 6 ngày thì báo xem danh sách trước khi lập tiếp | `apps/web/src/view/stock/IssueSheets.tsx` · `apps/web/src/controller/useSend.ts#useSend` |
 
 ## Ghi công
 
@@ -47,7 +48,7 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 
 ## Lịch sử
 
-- 2026-12-27: L4-MAN-XDC thêm R08, R09 cùng màn React; R01, R02, R04, R05 có thêm bài kiểm trên màn.
+- 2026-12-27: L4-MAN-XDC thêm R08 tới R10 cùng màn React; R01, R02, R04, R05 có thêm bài kiểm trên màn.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -72,6 +73,8 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 | R09 | positive | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được |
 | R09 | negative | `apps/web/test/stock-issue.test.ts` | dòng gửi đi: 0 và trống bỏ qua, số lẻ giữ nguyên, gõ không ra số thì báo mã |
 | R01 | detects | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | mất trả lời lúc lưu rồi bấm lại vẫn một phiếu, trừ tồn một lần |
+| R10 | detects | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | máy chủ đã lưu nhưng mất trả lời, đóng hộp, tải lại trang, mở lại rồi gửi: vẫn một phiếu, trừ tồn một lần |
+| R10 | positive | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; quản lý huỷ phải có lý do, tồn cộng lại |
 | R02 | negative | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được |
 | R04 | positive | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; quản lý huỷ phải có lý do, tồn cộng lại |
 | R05 | negative | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; quản lý huỷ phải có lý do, tồn cộng lại |
@@ -89,6 +92,8 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 - `apps/api/src/xuat-dieu-chinh/doc.ts`
 - `apps/web/src/model/stock/lines.ts`
 - `apps/web/src/model/stock/issue-api.ts`
+- `apps/web/src/view/stock/IssueSheets.tsx`
+- `apps/web/src/controller/useSend.ts`
 - Màn: `hoanganh8389/open-pos@104b3075:react/src/features/khoTonXuat/AdjustmentExportPage.tsx`, `hoanganh8389/open-pos@104b3075:react/src/shared/ui/lineUnits.ts`
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-adjustment-export.php` (lý do, quy ĐVT, chặn vượt tồn, danh sách), `hoanganh8389/open-ketoan@e387cf7f4:modules/xuat-dieu-chinh/api/domain/phieu.ts` (cộng theo mã), `hoanganh8389/open-ketoan@e387cf7f4:modules/xuat-dieu-chinh/api/service.ts` (huỷ có lý do)
 
