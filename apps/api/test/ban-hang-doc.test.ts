@@ -75,7 +75,7 @@ describe('kiot.sale.search-items', () => {
     expect(r.statusCode, r.body).toBe(200);
     const items = r.json().data.items;
     expect(items.map((i: Hit) => [i.item_id, i.exact])).toEqual([[SUA, true], [LOC, false]]);
-    expect(items[0]).toEqual({ item_id: SUA, sku: `SUA${RUN}`, barcodes: [VACH], name: 'Sữa bột 900g', tax_code: 'R08', qty_available: '50', exact: true,
+    expect(items[0]).toEqual({ item_id: SUA, sku: `SUA${RUN}`, barcodes: [VACH], name: 'Sữa bột 900g', tax_code: 'R08', qty_available: '50', exact: true, not_for_sale: false,
       units: [{ unit: 'Lon', ratio: '1', price_gross: '430000', decimal: false }] });
   });
 
