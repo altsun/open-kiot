@@ -7,11 +7,13 @@ import { rateOfTaxCode } from '@open-kiot/retail-kernel';
 import type { OrderDetail } from '../orders/api';
 import type { QuotedLine, Receipt } from '../sale/api';
 import { billItems, type BillItem } from './bill-items';
+import { saleT } from '../../i18n/sale';
+import { voucherDay, voucherValue, withoutBrand } from '../sale/vouchers';
 import { showMoney, showQty, sign, sum, sumQty } from '../sale/money';
 
 export interface BillRow { label: string; value: string; strong?: boolean }
 export type { BillItem } from './bill-items';
-export interface BillModel { store: string; title: string; meta: BillRow[]; items: BillItem[]; summary: BillRow[]; payment: BillRow[]; footer: string[][]; /** Phiếu chốt ca: khối dòng thêm sau tiền và chỗ ký. */ extra?: BillRow[]; sign?: string[] }
+export interface BillModel { store: string; title: string; meta: BillRow[]; items: BillItem[]; summary: BillRow[]; payment: BillRow[]; footer: string[][]; /** Khối dòng thêm sau tiền (voucher của khách, số chốt ca) và chỗ ký. */ extra?: BillRow[]; sign?: string[] }
 /** Đơn vừa chốt chưa đọc lại được thì thiếu giờ lập và khách; phần còn lại vẫn đủ để in. */
 export type BillSource = Receipt & Partial<Pick<OrderDetail, 'created_at' | 'partner_phone'>>;
 export interface BillContext { store: string; counter?: string; cashier?: string }
@@ -40,16 +42,25 @@ function paymentRows(o: BillSource): BillRow[] {
   const offset = sign(o.offset) > 0 ? [{ label: 'Đối trừ hàng trả', value: vnd(o.offset) }] : [];
   const waiting = o.sale_status === 'awaiting_payment' && o.qr ? [{ label: 'Chờ chuyển khoản QR', value: vnd(o.qr.amount) }] : [];
   if (o.payments.length === 0 && offset.length === 0 && waiting.length === 0) return [{ label: 'Chưa thanh toán', value: vnd(o.totals.total) }];
-  const rows = [...offset, ...o.payments.map((p) => ({ label: METHOD_VI[p.method] ?? p.method, value: vnd(p.amount) }))];
-  if (cash || o.payments.length > 1) rows.push({ label: 'Khách thanh toán', value: vnd(sum(o.payments.map((p) => p.tendered ?? p.amount))) });
+  // voucher hãng trả thay: ghi theo mã và tên đợt; phần khách đưa không gồm khoản này
+  const used = o.vouchers?.used ?? [], paid = withoutBrand(o.payments, used);
+  const rows = [...offset, ...used.filter((u) => u.issuer === 'brand').map((u) => ({ label: `Voucher ${u.code} (${u.name})`, value: vnd(u.amount) })), ...paid.map((p) => ({ label: METHOD_VI[p.method] ?? p.method, value: vnd(p.amount) }))];
+  if (cash || paid.length > 1) rows.push({ label: 'Khách thanh toán', value: vnd(sum(paid.map((p) => p.tendered ?? p.amount))) });
   rows.push(...waiting);
   if (owed) rows.push({ label: 'Còn nợ', value: vnd(o.debt) });
   else if (cash) rows.push({ label: 'Tiền trả lại khách', value: vnd(o.change) });
   return rows;
 }
 
+/** Voucher cửa hàng đã trừ vào hàng, và mã phát cho lần mua sau (issuedVoucherLines của OpenPOS). */
+const voucherRows = (o: BillSource): BillRow[] => [
+  ...(o.vouchers?.used ?? []).filter((u) => u.issuer !== 'brand').map((u) => ({ label: `Voucher ${u.code} (${u.name})`, value: `−${vnd(u.amount)}` })),
+  ...(o.vouchers?.issued ?? []).map((v) => ({ label: `Voucher lần mua sau ${v.name}${v.expires_on ? ` (HSD ${voucherDay(v.expires_on)})` : ''}`, value: `${v.code} · ${voucherValue(v, saleT('vi'), VI)}` })),
+];
+
 /** Bill chính: mọi dòng trừ dòng đã sang bill Z. */
 export function buildBill(o: BillSource, ctx: BillContext): BillModel {
+  const extra = voucherRows(o);
   const lines = o.lines.filter((l) => !l.bill_z);
   const discount = sum(lines.map((l) => l.discount_gross));
   const date = o.created_at ? dateTime(o.created_at, VI) : o.business_date.split('-').reverse().join('/');
@@ -73,6 +84,7 @@ export function buildBill(o: BillSource, ctx: BillContext): BillModel {
       { label: 'TỔNG THANH TOÁN', value: vnd(o.totals.total), strong: true },
     ],
     payment: paymentRows(o),
+    ...(extra.length ? { extra } : {}),
     footer: [
       ['Giá trên đã bao gồm thuế GTGT', 'Phiếu bán hàng có giá trị xuất hóa đơn trong ngày.'],
       ['Quý khách vui lòng không đổi / trả.', 'Cảm ơn Quý khách và Hẹn gặp lại!'],
@@ -84,6 +96,6 @@ export function buildBill(o: BillSource, ctx: BillContext): BillModel {
 export function buildBills(o: BillSource, ctx: BillContext): BillModel[] {
   const main = buildBill(o, ctx), z = o.lines.filter((l) => l.bill_z);
   if (!o.z_code || !z.length) return [main];
-  return [main, { ...main, title: 'PHIẾU HÀNG TẶNG (BILL Z)', meta: [{ label: 'Số HĐ', value: o.z_code }, { label: 'Kèm phiếu bán', value: o.sale_no }, ...main.meta.slice(1)],
+  return [main, { ...main, extra: [], title: 'PHIẾU HÀNG TẶNG (BILL Z)', meta: [{ label: 'Số HĐ', value: o.z_code }, { label: 'Kèm phiếu bán', value: o.sale_no }, ...main.meta.slice(1)],
     items: billItems(z), summary: [{ label: 'Số lượng mặt hàng', value: showQty(sumQty(z.map((l) => l.qty)), VI) }], payment: [{ label: 'Hàng tặng kèm', value: 'Không thu tiền' }] }];
 }

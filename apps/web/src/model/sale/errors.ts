@@ -21,6 +21,8 @@ export function cashierError(err: unknown, lines: readonly CartLine[], t: ShellT
   const e = (err ?? {}) as ServerError;
   const code = errorCode(err);
   const d = e.details ?? {};
+  // voucher: câu máy chủ nêu đúng mã, đơn đã dùng, ngày; ở đây chỉ nối hướng xử lý (shopVoucher.ts:122 của OpenPOS)
+  if (code.startsWith('VOUCHER_') && e.message) { const own = t(`err.${code}.hint`); return { code, title: e.message, hint: own === `err.${code}.hint` ? t('err.VOUCHER.hint') : own, lineKeys: [] }; }
   if (!(KNOWN as readonly string[]).includes(code)) return { code, title: e.message || t('err.OTHER'), lineKeys: [] };
   const items = Array.isArray(d.items) ? (d.items as { item_id: string; available?: string; need?: string }[]) : [];
   const ids = new Set(items.map((i) => i.item_id));

@@ -5,7 +5,7 @@ import { expect, type APIRequestContext, type Locator, type Page, type Request }
 import { query } from './csdl';
 
 export const MAT_KHAU = 'Mat-khau-e2e-123!';
-export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN', 'KMGIAM', 'KMQUA', 'KMMA', 'KMDOI', 'KMENTER', 'TRAHANG', 'TRAMAT', 'TRACHAM', 'TRADS', 'TRAKH', 'TRAQUA', 'DOICAO', 'DOITHAP', 'DOINO', 'QUYA', 'QUYB', 'CTA', 'CKA', 'CKB', 'KHOA', 'KHOB', 'KETOAN', 'GHICHU', 'NGUON', 'DONGHO', 'TONGHOP', 'CAPGIA', 'NHACTT', 'DONGHD', 'MATGIA', 'GUILAI', 'KHACHDUA', 'CHIALAI', 'QRNGOAI', 'TOANCANH', 'BILLZ', 'QUATHUE', 'BILLBO', 'THUNO', 'SUAHT', 'KIEMTON', 'KIEMGIA', 'KIEMHET', 'KIEMMANG', 'KIEMTHEM', 'XDCA', 'MATQUY', 'MATNHAN', 'MATTRA', 'MATDOI', 'CTZ', 'CTKM', 'KQTHEM', 'KQSUA', 'KQNO', 'DDQUA', 'DDVOU', 'VATTU', 'VATMO', 'THUE', 'KEA', 'KEB'] as const;
+export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM', 'CA', 'CADO', 'CALECH', 'CABUOC', 'CHAM', 'CHAMDOI', 'KHMOI', 'KHMAN', 'KMGIAM', 'KMQUA', 'KMMA', 'KMDOI', 'KMENTER', 'TRAHANG', 'TRAMAT', 'TRACHAM', 'TRADS', 'TRAKH', 'TRAQUA', 'DOICAO', 'DOITHAP', 'DOINO', 'QUYA', 'QUYB', 'CTA', 'CKA', 'CKB', 'KHOA', 'KHOB', 'KETOAN', 'GHICHU', 'NGUON', 'DONGHO', 'TONGHOP', 'CAPGIA', 'NHACTT', 'DONGHD', 'MATGIA', 'GUILAI', 'KHACHDUA', 'CHIALAI', 'QRNGOAI', 'TOANCANH', 'BILLZ', 'QUATHUE', 'BILLBO', 'THUNO', 'SUAHT', 'KIEMTON', 'KIEMGIA', 'KIEMHET', 'KIEMMANG', 'KIEMTHEM', 'XDCA', 'MATQUY', 'MATNHAN', 'MATTRA', 'MATDOI', 'CTZ', 'CTKM', 'KQTHEM', 'KQSUA', 'KQNO', 'DDQUA', 'DDVOU', 'VATTU', 'VATMO', 'VCHANG', 'VCMA', 'THUE', 'KEA', 'KEB'] as const;
 export const KHACH = { code: 'KH-HOA', name: 'Chị Hoa', phone: '0900000111' } as const;
 export const HANG = {
   sua: { sku: 'SUA900', name: 'Sữa bột 900g', unit: 'Lon', barcode: '8930000000017', tax: 'R08', price: '430000', stock: '500' },
@@ -33,6 +33,7 @@ export const HANG_RIENG = {
   KIEMHET: { sku: 'THUNHUN', name: 'Thú nhún', unit: 'Con', barcode: '8930000000185', tax: 'R08', price: '60000', stock: '3' },
   MATGIA_THUE: { sku: 'GHEAN', name: 'Ghế ăn dặm', unit: 'Cái', barcode: '8930000000192', tax: 'R08', price: '60000', stock: '3' },
   MATGIA_GIA: { sku: 'CHAOTUOI', name: 'Cháo tươi', unit: 'Hộp', barcode: '8930000000208', tax: 'R08', price: '8000', stock: '10', loc: { unit: 'Lốc', ratio: 4, price: '30000' } },
+  VCMA: { sku: 'KHANSUA', name: 'Khăn sữa', unit: 'Gói', barcode: '8930000000222', tax: 'R08', price: '30000', stock: '500' },
   BILLZ: { sku: 'TATLEN', name: 'Tất len', unit: 'Đôi', barcode: '8930000000215', tax: 'R08', price: '40000', stock: '500' },
 } as const;
 

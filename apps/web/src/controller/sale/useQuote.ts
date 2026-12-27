@@ -8,6 +8,7 @@ import type { CartTab } from '../../model/sale/cart';
 import { partnerFields } from '../../model/sale/customer';
 import { redeemFields } from '../../model/sale/points';
 import { quoteAsk } from '../../model/sale/promo';
+import { voucherFields } from '../../model/sale/vouchers';
 
 export type QuoteState =
   | { status: 'empty' }
@@ -21,7 +22,7 @@ export function useQuote(api: SaleApi, quay: string | null, tab: CartTab): { quo
   const ask = useMemo<QuoteAsk | null>(() => {
     if (!quay || tab.lines.length === 0) return null;
     const promo = quoteAsk(tab), { partner_name: _name, ...who } = partnerFields(tab.customer);
-    return { quay, lines: saleLines(tab), promo, ...redeemFields(tab), ...who };
+    return { quay, lines: saleLines(tab), promo, ...redeemFields(tab), ...voucherFields(tab), ...who };
   }, [quay, tab]);
   const sig = ask ? JSON.stringify([turn, tab.id, ask]) : '';
   useEffect(() => {
