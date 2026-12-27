@@ -7,7 +7,7 @@ keywords: [bill, in lại bill, phiếu bán hàng, biên lai, receipt, thuế t
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 1f7adf1eac179381ec747d9b556dc891c9081aef
+commit: fed4cb7b4e3b6858a9c8be1a3ee615b2e5a2b269
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ related: [retail.line-money, retail.sell-on-credit]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L1-BILL); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 01:35 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đọc lại và ghim fed4cb7b4: R01, R03, R05 giữ nguyên: bill thêm dòng chờ chuyển khoản, tiêu đề đơn huỷ, tên người lập do máy chủ lưu -->
 
 # Silk — Bill bán hàng in từ đơn đã lưu
 
