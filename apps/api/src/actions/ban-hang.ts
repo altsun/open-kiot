@@ -18,6 +18,8 @@ import { asStockPolicy, STOCK_POLICY_KEY } from '../ban-hang/cai-dat.js';
 // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — cổng một người ghi theo cửa hàng
 import { cutoverAt } from '../ban-hang/cai-dat.js';
 import { capabilitiesOf } from '@open-kiot/retail-kernel';
+// [2026-12-27 10:02 AM Johnny Chu - Chu Hoàng Anh] POS-CA — bắt buộc mở ca
+import { openCaOf, requireShift } from './ca.js';
 
 const DEC = z.string().regex(/^\d+(\.\d+)?$/, 'Số thập phân dạng chuỗi, không âm');
 const lineIn = z.object({
@@ -118,6 +120,10 @@ export const saleConfirmAction = defineAction({
     if (!cap.sell) {
       throw Errors.conflict(`Quầy ${quay.code} đang ở trạng thái chuyển đổi "${cutover}": Kiot chưa được bán`,
         { code: 'CUTOVER_NO_SELL', state: cutover, quay: quay.code, hint: 'Bán bằng Open POS, hoặc nhờ quản trị chuyển trạng thái ở Cài đặt › Chuyển đổi' });
+    }
+    // [2026-12-27 10:02 AM Johnny Chu - Chu Hoàng Anh] POS-CA — cửa hàng bật "bắt buộc mở ca" mà quầy chưa mở ca ⇒ không bán (open-ketoan POS_SHIFT_REQUIRED)
+    if (await requireShift(tx as never, ctx.tenant.id) && !(await openCaOf(tx, ctx.tenant.id, quay.id))) {
+      throw Errors.conflict(`Quầy ${quay.code} chưa mở ca — mở ca rồi mới bán`, { code: 'SHIFT_REQUIRED', quay: quay.code, hint: 'Mở ca ở màn Ca bán, hoặc quản lý tắt "Bắt buộc mở ca" ở Cài đặt' });
     }
     if (input.expected_total !== undefined && input.expected_total !== quote.totals.total) {
       throw Errors.conflict('Giá đã đổi so với màn hình — báo giá lại', { code: 'PRICE_CHANGED', expected: input.expected_total, total: quote.totals.total });

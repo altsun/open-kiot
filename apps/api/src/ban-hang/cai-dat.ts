@@ -14,6 +14,8 @@ export const STOCK_POLICY_KEY = 'bizcity.kiot.stock_policy';
 export const CUTOVER_KEY = 'bizcity.kiot.cutover';
 // [2026-12-26 11:48 PM Johnny Chu - Chu Hoàng Anh] SR-K4B — bậc cài đặt "quầy" (app khai với lõi, giữa tenant và branch): trạng thái cắt chuyển đặt riêng một quầy; quầy không đặt ⇒ theo cửa hàng
 export const QUAY_SCOPE = 'kiot_quay';
+// [2026-12-27 10:02 AM Johnny Chu - Chu Hoàng Anh] POS-CA — bắt buộc mở ca trước khi bán (open-ketoan Cài đặt bán hàng "Bắt buộc mở ca trước khi bán"; mặc định tắt = ca theo ngày)
+export const REQUIRE_SHIFT_KEY = 'bizcity.kiot.require_shift';
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -27,6 +29,11 @@ const ENTRIES: SettingEntry[] = [{
   valueType: 'enum(native|legacy|shadow|frozen|kiot|rollback)', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.cutover.set' }],
 },
 // [2026-12-27 09:39 AM Johnny Chu - Chu Hoàng Anh] SR-K2A — chủ quản từng trục (ADR-0009): app = Kiot cài một mình tự quản; erp = Open Kế toán cấp qua API đồng bộ. Chỉ đổi qua kiot.lien-thong.set
+{
+  key: REQUIRE_SHIFT_KEY, label: 'Bắt buộc mở ca trước khi bán', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.require_shift', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.ca.rule.set' }],
+},
 ...AXES.map((axis): SettingEntry => ({
   key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],
   storage: `tenants.settings.kiot.authority.${axis}`, default: '"app"', class: 'B', permission: 'kiot:cau-hinh-sua',
