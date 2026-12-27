@@ -2,9 +2,9 @@
 // @bizcity-layer web
 // [2026-12-27 04:38 PM Johnny Chu - Chu Hoàng Anh] L2-MAN-TIEN — CONTROLLER một lần gửi ghi tiền: ý định nằm trên đĩa TRƯỚC khi rời máy. Chưa rõ kết quả thì chỉ gửi lại được đúng khoá và nội dung đó, kể cả sau khi đóng hộp, tải lại trang hay đăng nhập lại (open-pos CollectOrderDebtDialog.tsx:26, collectionId).
 import { useEffect, useRef, useState } from 'react';
-import { openLocalStore, type LocalStore } from '../../core-candidate/local-store';
-import { newId } from '../../model/http';
-import { countSend, newIntent, provesNothingSaved, reviveIntent, type Intent } from '../../model/debt/intent';
+import { openLocalStore, type LocalStore } from '../core-candidate/local-store';
+import { newId } from '../model/http';
+import { countSend, newIntent, provesNothingSaved, reviveIntent, type Intent } from '../model/intent';
 
 let store: LocalStore | null = null;
 const disk = () => (store ??= openLocalStore('open-kiot-tien', 'y-dinh'));

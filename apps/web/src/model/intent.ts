@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 04:38 PM Johnny Chu - Chu Hoàng Anh] L2-MAN-TIEN — MODEL thuần: một ý định ghi tiền (thu nợ, sửa hình thức) = một khoá + đúng nội dung đã gửi, giữ cho tới khi biết chắc máy chủ đã ghi hay chưa. Luật "chắc chưa ghi" dùng chung với màn bán: classify ở model/sale/attempt.ts.
-import { KEY_SAFE_MS, classify } from '../sale/attempt';
+import { KEY_SAFE_MS, classify } from './sale/attempt';
 
 export interface Intent<B> { key: string; body: B; startedAt: number; /** Số lần đã rời máy, tính cả lần đang gửi. */ sends: number }
 

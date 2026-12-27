@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
-import { useSend } from '../../controller/debt/useSend';
+import { useSend } from '../../controller/useSend';
 import { debtApi, DEBT_METHODS, FIX_METHODS, readCollect, readFix, type CollectBody, type FixRow, type MethodAmount, type OriginPart } from '../../model/debt/api';
 import type { KeyedCall } from '../../model/http';
 import type { OrderDetail } from '../../model/orders/api';

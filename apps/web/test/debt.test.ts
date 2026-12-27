@@ -3,7 +3,7 @@
 // [2026-12-27 04:18 PM Johnny Chu - Chu Hoàng Anh] L2-MAN-TIEN — phần tính của hộp thu nợ và hộp sửa hình thức.
 import { describe, expect, it } from 'vitest';
 import { byOrigin, readCollect, readFix } from '../src/model/debt/api';
-import { countSend, newIntent, provesNothingSaved, reviveIntent } from '../src/model/debt/intent';
+import { countSend, newIntent, provesNothingSaved, reviveIntent } from '../src/model/intent';
 import { KEY_SAFE_MS } from '../src/model/sale/attempt';
 import { debtEn } from '../src/i18n/debt-en';
 import { debtVi } from '../src/i18n/debt-vi';
