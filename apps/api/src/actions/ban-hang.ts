@@ -9,6 +9,7 @@ import { defineAction } from '@bizcity/platform/core/actions';
 import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { quayBranch, type Tx } from '../ban-hang/nap.js';
 import { confirmSale, price, viewLines, viewTotals } from '../ban-hang/lap-don.js';
+import { promoIn, promoOut, promoUses, viewPromo } from '../ban-hang/khuyen-mai.js';
 
 const DEC = z.string().regex(/^\d+(\.\d+)?$/, 'Số thập phân dạng chuỗi, không âm');
 const lineIn = z.object({
@@ -21,14 +22,14 @@ const lineIn = z.object({
   /** Lý do giảm tay / quà tay — bắt buộc khi xác nhận đơn (NT-BH-087). */
   manual_reason: z.string().trim().max(200).optional(),
 });
-export const quoteIn = z.object({ quay: z.string().regex(/^[A-Z0-9_.-]{1,20}$/), lines: z.array(lineIn).min(1).max(200) });
+// [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — `promo` = lựa chọn khuyến mại của thu ngân (gửi {} để máy tự chọn); khách cần cho mã giảm giá có hạn lượt mỗi khách
+export const quoteIn = z.object({ quay: z.string().regex(/^[A-Z0-9_.-]{1,20}$/), lines: z.array(lineIn).min(1).max(200), promo: promoIn.optional(),
+  partner_code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/).optional(), partner_phone: z.string().max(30).optional() });
 const payIn = z.object({ method: z.string().max(32), amount: DEC, tendered: DEC.optional(), reference: z.string().max(120).optional() });
 export const confirmIn = quoteIn.extend({
   // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — bán ghi nợ: Σ payments + debt = tổng; nợ hết thì payments rỗng
   payments: z.array(payIn).max(10),
   debt: DEC.optional(),
-  partner_phone: z.string().max(30).optional(),
-  partner_code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/).optional(),
   partner_name: z.string().max(200).optional(),
   /** true: phần QR chưa thấy tiền về ⇒ đơn chờ chuyển khoản (giữ hàng, chưa ghi thu phần QR). Không gửi: thu ngân đã thấy tiền mới bấm bán. */
   qr_wait: z.boolean().optional(),
@@ -41,10 +42,13 @@ const lineOut = z.object({
   unit_price_gross: z.string(), discount_gross: z.string(), tax_code: z.string(), gross: z.string(), net: z.string(), tax: z.string(), is_gift: z.boolean(),
 });
 const totalsOut = z.object({ before_tax: z.string(), tax: z.string(), total: z.string() });
-const quoteOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: totalsOut });
+const billOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: totalsOut });
+const quoteOut = billOut.extend({ promo: promoOut.nullable() });
 /** Phần QR của đơn: chờ tiền / đã về / đơn đã huỷ. */
 const qrOut = z.object({ amount: z.string(), status: z.string(), expires_at: z.string(), paid_at: z.string().nullable(), source: z.string(), payment_ref: z.string() });
-export const confirmOut = quoteOut.extend({
+export const confirmOut = billOut.extend({
+  /** Chương trình đã dùng ở từng dòng: khoản giảm, hoặc dòng quà. */
+  promotions: promoUses,
   sale_id: z.string(), sale_no: z.string(), business_date: z.string(), version: z.number(),
   paid_total: z.string(), debt: z.string(), offset: z.string(), change: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(), qr: qrOut.nullable(),
   payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable() })),
@@ -62,8 +66,8 @@ export const saleQuoteAction = defineAction({
   // [2026-12-26 11:45 PM Johnny Chu - Chu Hoàng Anh] SR-K3 — chi nhánh của quầy: lõi so với auth.branchScope, ngoài phạm vi ⇒ 403 BRANCH_OUT_OF_SCOPE
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
   async handler(ctx, input) {
-    const { quay, quote } = await price(ctx, input);
-    return { quay: quay.code, lines: viewLines(quote), totals: viewTotals(quote) };
+    const { quay, quote, promo } = await price(ctx, input);
+    return { quay: quay.code, lines: viewLines(quote), totals: viewTotals(quote), promo: promo && viewPromo(promo) };
   },
 });
 
