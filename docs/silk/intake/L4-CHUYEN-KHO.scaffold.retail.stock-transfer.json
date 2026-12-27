@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L4-CHUYEN-KHO",
+  "id": "retail.stock-transfer",
+  "tool": "silk.new",
+  "base_sha": "b3fc5c2f02f6237b84be181145dff600e2a7899e",
+  "rules": 7,
+  "digest": "sha256:bb6ebfa60d9886a28844366f0135a6aa8449df0695c8b480ad497256209c253c"
+}
