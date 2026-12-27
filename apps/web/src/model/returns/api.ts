@@ -11,7 +11,7 @@ export interface ReturnBody { quay: string; sale_no: string; lines: { line_key: 
 export interface ReturnDone { return_no: string; total: string; refund_method: string; sale_status: string }
 
 interface Prepared { sale_no: string; sale_status: string; deadline: string; late: boolean;
-  lines: { line_key: string; item_id: string; is_gift: boolean; sold_qty: string; returned_qty: string; returnable_qty: string; line_total: string; refunded_amount: string }[] }
+  lines: { line_key: string; item_id: string; is_gift: boolean; sold_qty: string; returned_qty: string; returnable_qty: string; line_total: string; refunded_amount: string; unit_ratio: string; gift: { program_id: string; program_name: string; main_items: string[] } | null }[] }
 const READ = { timeoutMs: 10_000 };
 /** Máy chủ trả tối đa ngần này phiếu một lần. */
 export const RETURNS_MAX = 2000;
@@ -32,7 +32,7 @@ export const returnsApi = (call: KeyedCall) => {
       const of = new Map(order?.lines.map((l) => [l.line_key, l]));
       return { saleNo: p.sale_no, status: p.sale_status, deadline: p.deadline, late: p.late, order, lines: p.lines.map((l) => ({
         key: l.line_key, itemId: l.item_id, name: of.get(l.line_key)?.name ?? `#${l.item_id}`, sku: of.get(l.line_key)?.sku ?? '', unit: of.get(l.line_key)?.unit ?? '',
-        gift: l.is_gift, sold: l.sold_qty, returned: l.returned_qty, left: l.returnable_qty, total: l.line_total, refunded: l.refunded_amount })) };
+        gift: l.is_gift, sold: l.sold_qty, returned: l.returned_qty, left: l.returnable_qty, total: l.line_total, refunded: l.refunded_amount, ratio: l.unit_ratio, ...(l.gift ? { program: { programId: l.gift.program_id, mainItems: l.gift.main_items } } : {}) })) };
     },
     create: (body: ReturnBody, key: string): Promise<ReturnDone> => call('kiot.return.create', { ...body }, { key, timeoutMs: 20_000 }),
     list: async (from: string, to: string): Promise<ReturnRow[]> => ((await call('kiot.return.list', { from, to }, READ)) as { items: ReturnRow[] }).items,

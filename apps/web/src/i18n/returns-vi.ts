@@ -10,5 +10,5 @@ export const returnsVi = {
   return_denied: 'Tài khoản này không lập được phiếu hoàn, nhờ quản lý.', return_late_denied: 'Đơn quá hạn đổi trả: nhờ người có quyền duyệt lập phiếu hoàn.', return_blocked_voided: 'Đơn đã huỷ, không hoàn hàng được.', return_blocked_awaiting_payment: 'Đơn còn chờ chuyển khoản, chưa hoàn hàng được.',
   'method.DOI_TRU': 'Đối trừ (đổi hàng)',
   'err.SALE_NOT_RETURNABLE': 'Đơn đã huỷ hoặc còn chờ tiền, không hoàn hàng được', 'err.RETURN_EXPIRED': 'Quá hạn đổi trả', 'err.RETURN_EXPIRED.hint': 'Nhờ người có quyền duyệt lập phiếu hoàn kèm lý do.', 'err.RETURN_APPROVAL_NOTE': 'Quá hạn đổi trả: ghi lý do duyệt',
-  'err.RETURN_REASON': 'Nhập lý do hoàn', 'err.RETURN_EMPTY': 'Chọn số lượng cần hoàn', 'err.RETURN_QTY': 'Số lượng hoàn vượt số còn trả được', 'err.RETURN_QTY.hint': 'Đơn có thể vừa được hoàn ở máy khác: đóng hộp rồi mở lại.', 'err.RETURN_GIFT_REQUIRED': 'Trả hết hàng mua thì phải trả kèm quà tặng',
+  'err.RETURN_REASON': 'Nhập lý do hoàn', 'err.RETURN_EMPTY': 'Chọn số lượng cần hoàn', 'err.RETURN_QTY': 'Số lượng hoàn vượt số còn trả được', 'err.RETURN_QTY.hint': 'Đơn có thể vừa được hoàn ở máy khác: đóng hộp rồi mở lại.', 'err.RETURN_GIFT_REQUIRED': 'Trả hàng mua thì phải trả kèm quà tặng theo hàng đó',
 } as const;

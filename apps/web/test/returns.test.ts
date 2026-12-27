@@ -39,6 +39,11 @@ describe('L1-TRA tiền hoàn', () => {
     expect(all.picked.map((x) => [x.line.key, x.qty, x.refund, x.forced])).toEqual([['a', '3', '100000', false], ['g', '2', '0', true]]);
     expect(all.total).toBe('100000');
   });
+  it('quà của chương trình trả theo tỉ lệ hàng mua của chương trình đó; hàng khác không đòi quà; quà tự trả thêm thì giữ số đã gõ', () => {
+    const lines = [line({ sold: '4', left: '4' }), line({ key: 'b', itemId: '2', sold: '5', left: '5' }), line({ key: 'g', itemId: '3', gift: true, sold: '2', left: '2', total: '0', ratio: '1', program: { programId: 'p', mainItems: ['1'] } })];
+    const gift = (typed: Record<string, string>) => planReturn(lines, typed).rows[2]!.qty;
+    expect([gift({ b: '5' }), gift({ a: '1' }), gift({ a: '2' }), gift({ a: '3' }), gift({ a: '4' }), gift({ g: '2' })]).toEqual(['0', '1', '1', '2', '2', '2']);
+  });
 });
 
 it('L1-TRA thiếu gì báo nấy: hàng, rồi lý do, rồi lý do duyệt khi quá hạn', () => {

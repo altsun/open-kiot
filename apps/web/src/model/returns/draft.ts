@@ -3,10 +3,10 @@
 // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L1-TRA — MODEL thuần: chọn hàng trả và tiền hoàn xem trước. Dùng thẳng luật của máy chủ (retail-kernel refundFor, requiredGiftReturns); số chính thức nằm ở phiếu máy chủ trả về.
 //   Theo open-pos@104b3075:react/src/features/returns/ReturnDialog.tsx (kẹp số lượng, quà trả theo).
 import { parseNum } from '@bizcity/web-shell/format';
-import { SCALE, fromScaled, refundFor, requiredGiftReturns, toScaled, type ReturnableLine } from '@open-kiot/retail-kernel';
+import { SCALE, fromScaled, refundFor, requiredGiftReturns, toScaled, type ProgramGift, type ReturnableLine } from '@open-kiot/retail-kernel';
 import type { Fmt } from '../sale/money';
 
-export interface ReturnLine { key: string; itemId: string; name: string; sku: string; unit: string; gift: boolean; sold: string; returned: string; /** Còn trả được. */ left: string; /** Tiền dòng đã trả. */ total: string; refunded: string }
+export interface ReturnLine { key: string; itemId: string; name: string; sku: string; unit: string; gift: boolean; sold: string; returned: string; /** Còn trả được. */ left: string; /** Tiền dòng đã trả. */ total: string; refunded: string; /** Tỉ lệ ĐVT bán ra ĐVT gốc. */ ratio?: string; /** Quà của chương trình nào; không có = quà tay. */ program?: ProgramGift }
 export interface Picked { line: ReturnLine; qty: string; refund: string; /** Quà phải trả theo hàng mua. */ forced: boolean }
 
 const Q = (v: string) => toScaled(v, SCALE.qty);
@@ -21,7 +21,7 @@ export function clampQty(text: string, l: ReturnLine, f: Fmt = {}): string {
   return fromScaled(Q(v.toFixed(3)), SCALE.qty);
 }
 
-const server = (l: ReturnLine): ReturnableLine => ({ lineKey: l.key, itemId: l.itemId, isGift: l.gift, soldQty: l.sold, returnedQty: l.returned, returnableQty: l.left, lineTotal: l.total, refundedAmount: l.refunded });
+const server = (l: ReturnLine): ReturnableLine => ({ lineKey: l.key, itemId: l.itemId, isGift: l.gift, soldQty: l.sold, returnedQty: l.returned, returnableQty: l.left, lineTotal: l.total, refundedAmount: l.refunded, ...(l.ratio ? { unitRatio: l.ratio } : {}), ...(l.program ? { gift: l.program } : {}) });
 
 /** Số trả của từng dòng (gồm quà phải trả theo) và tiền hoàn. */
 export function planReturn(lines: readonly ReturnLine[], typed: Readonly<Record<string, string>>): { rows: Picked[]; picked: Picked[]; total: string } {
