@@ -50,7 +50,7 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 | R07 | Đổi hàng không để đơn chờ: huỷ đơn sẽ bỏ mất tiền hàng trả đã đối trừ | `apps/api/src/ban-hang/lap-don.ts#confirmSale` |
 | R08 | Chứng từ bán gửi Kế toán chỉ khai tiền đã thu lúc bán, phần QR là công nợ mở, nội dung không đổi khi tiền về; tiền về thành đúng một phiếu thu mã cố định theo đơn, đối trừ đúng phiếu bán, gửi sau phiếu bán | `apps/api/src/ke-toan/nap-chung-tu.ts#loadDocument` · `apps/api/src/ke-toan/su-kien.ts#registerAccountingEvents` · `apps/api/src/ke-toan/thu-tien.ts#toCustomerPaymentDocument` |
 | R09 | Huỷ đơn chờ: chưa phiên bản nào gửi Kế toán thì rút khỏi hàng đợi; đã gửi bất kỳ phiên bản nào thì báo huỷ và không gửi lại đơn; chỉ là đã huỷ khi Kế toán xác nhận, đề xuất huỷ còn chờ duyệt thì vẫn là chờ; từ lúc báo huỷ tới khi có trả lời là chưa rõ, không còn được báo đã ghi sổ | `apps/api/src/ke-toan/hang-doi.ts#claim` · `apps/api/src/ke-toan/huy.ts#withdraw` · `apps/api/src/ke-toan/huy.ts#settleCancel` |
-| R10 | Cửa hàng nhận được QR thì màn bán ẩn Chuyển khoản, phần chênh dồn vào QR, rồi thẻ, rồi tiền mặt; chưa nhận được thì khoá QR kèm lý do, không lập đơn chờ; hỏi không được thì không khoá | `apps/web/src/model/sale/split.ts#payMethods` · `apps/web/src/model/sale/split.ts#balanceOf` · `apps/web/src/controller/sale/useShift.ts#useShift` |
+| R10 | Cửa hàng nhận được QR thì màn bán ẩn Chuyển khoản, phần chênh dồn vào QR, rồi thẻ, rồi tiền mặt; chưa nhận được thì khoá QR kèm lý do, không lập đơn chờ; hỏi không được thì không khoá; đơn đổi hàng không có QR nên giữ Chuyển khoản | `apps/web/src/model/sale/split.ts#payMethods` · `apps/web/src/model/sale/split.ts#balanceOf` · `apps/web/src/controller/sale/useShift.ts#useShift` |
 
 ## Khác với module `pos`
 
@@ -99,7 +99,7 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 | R09 | detects | `apps/api/test/ke-toan-huy-mat-tra-loi.test.ts` | mất trả lời: ghi là chưa rõ, vẫn giữ việc huỷ; mạng thông thì tự về đã huỷ, không cần người |
 | R10 | positive | `apps/web/e2e/khoa-qr.e2e.ts` | cửa hàng đã khai QR: không có dòng Chuyển khoản, F8 lập đơn chờ QR ngay; cấu hình bị trả lại giữa ca thì khoá, nêu lý do, không lập đơn |
 | R10 | negative | `apps/web/e2e/khoa-qr.e2e.ts` | cửa hàng chưa khai QR: dòng QR bị khoá kèm lý do, F8 là Chuyển khoản, hộp chia tiền không có QR và dồn phần chênh vào thẻ |
-| R10 | positive | `apps/web/test/sale-money.test.ts` | dòng cân bằng nhận phần chênh: QR rồi thẻ rồi tiền mặt; đổi hàng không có dòng QR |
+| R10 | positive | `apps/web/test/sale-money.test.ts` | dòng cân bằng nhận phần chênh: QR rồi thẻ rồi tiền mặt; đổi hàng không có dòng QR, giữ Chuyển khoản |
 
 ## Nguồn
 

@@ -13,17 +13,18 @@ export type PayChoice = PayMethod | 'SPLIT';
 export const PAY_CHOICES: readonly PayChoice[] = [...PAY_METHODS, 'SPLIT'];
 /** Cửa hàng nhận được chuyển khoản QR chưa; null = chưa biết (lỗi mạng): không khoá gì, máy chủ vẫn kiểm lúc lập mã. */
 export type QrReady = boolean | null;
-/** Có QR thì ẩn Chuyển khoản: cùng tài khoản nhận nhưng ghi hai tài khoản 112 khác nhau (salePayMethods, open-pos@104b3075:react/src/features/sale/payMethod.ts:48). QR chưa dùng được thì vẫn nêu tên, nhưng khoá. */
-export const payMethods = (qr: QrReady): PayMethod[] => PAY_METHODS.filter((m) => !(m === 'CK' && qr === true));
+/** Có QR thì ẩn Chuyển khoản: cùng tài khoản nhận nhưng ghi hai tài khoản 112 khác nhau (salePayMethods, open-pos@104b3075:react/src/features/sale/payMethod.ts:48). QR chưa dùng được thì vẫn nêu tên, nhưng khoá.
+ *  Đơn đổi hàng giữ Chuyển khoản: OpenPOS cho phần chênh đi QR trong Đa hình thức, còn ở đây đơn đổi không để chờ tiền nên khách chuyển trước rồi thu ngân ghi Chuyển khoản. */
+export const payMethods = (qr: QrReady, exchange = false): PayMethod[] => PAY_METHODS.filter((m) => !(m === 'CK' && qr === true && !exchange));
 export const payLocked = (c: PayChoice, qr: QrReady): boolean => c === 'QR' && qr === false;
 /** Hình thức của hoá đơn, chỉ khi còn trong ô và không bị khoá; không thì coi như chưa chọn (chosenPayOption, payMethod.ts:14). */
-export const chosenPay = (c: PayChoice | undefined, qr: QrReady): PayChoice | undefined => (c && (c === 'SPLIT' || payMethods(qr).includes(c)) && !payLocked(c, qr) ? c : undefined);
+export const chosenPay = (c: PayChoice | undefined, qr: QrReady, exchange = false): PayChoice | undefined => (c && (c === 'SPLIT' || payMethods(qr, exchange).includes(c)) && !payLocked(c, qr) ? c : undefined);
 /** F8 = Chuyển khoản / QR: dòng đầu tiên trong ô còn dùng được (payMethod.ts:43). */
-export const transferChoice = (qr: QrReady): PayMethod => (qr === true ? 'QR' : 'CK');
+export const transferChoice = (qr: QrReady, exchange = false): PayMethod => (qr === true && !exchange ? 'QR' : 'CK');
 /** Phím ghi kèm trong ô. */
-export const payKeyOf = (c: PayChoice, qr: QrReady): string | undefined => (c === 'TM' ? 'F7' : c === 'SPLIT' ? 'F9' : c === transferChoice(qr) ? 'F8' : undefined);
+export const payKeyOf = (c: PayChoice, qr: QrReady, exchange = false): string | undefined => (c === 'TM' ? 'F7' : c === 'SPLIT' ? 'F9' : c === transferChoice(qr, exchange) ? 'F8' : undefined);
 /** Các dòng của hộp chia tiền. Đổi hàng: phần QR phải thu xong mới lập đơn nên không có dòng đó. */
-export const splitMethods = (qr: QrReady, exchange: boolean): PayMethod[] => payMethods(qr).filter((m) => m !== 'QR' || (qr !== false && !exchange));
+export const splitMethods = (qr: QrReady, exchange: boolean): PayMethod[] => payMethods(qr, exchange).filter((m) => m !== 'QR' || (qr !== false && !exchange));
 /** Dòng nhận phần chênh: hình thức đã chọn; Đa hình thức ⇒ QR → thẻ → tiền mặt (balanceMethod, pos-core/src/split.ts:17). Chưa biết có QR không thì chưa dồn vào QR. */
 export const balanceOf = (c: PayChoice, methods: readonly PayMethod[], qr: QrReady): PayMethod =>
   c !== 'SPLIT' && methods.includes(c) ? c : qr === true && methods.includes('QR') ? 'QR' : methods.includes('POS') ? 'POS' : 'TM';

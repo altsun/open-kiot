@@ -132,7 +132,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   }, [payNext, search.waiting, search.note, payBlocked, notAdded, tab.id, verify]);
   /** Nút Thanh toán: chưa chọn hình thức ⇒ ô nháy đỏ và nhận con trỏ (SaleToolbar vẽ lại ô theo payMissing). */
   const pay = () => {
-    const c = chosenPay(tab.payMethod, qrReady);
+    const c = chosenPay(tab.payMethod, qrReady, Boolean(tab.exchange));
     if (c) return payWith(c);
     if (tab.payMethod && payLocked(tab.payMethod, qrReady)) setNotice({ kind: 'qr_off', no: '', refund: '0' }); // chọn QR rồi mới bị khoá: nói lý do
     setPayMissing((n) => n + 1);
@@ -151,7 +151,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
 
   useSaleKeys((c) => {
     if (document.querySelector('[data-shell-sheet]') || checkout.receipt || manual || care.ask || shiftOpen || promo.open || points.open || extras.noteOpen || gate.report) return;
-    if (c.do === 'pay') payWith(c.choice === 'CK' ? transferChoice(qrReady) : c.choice);
+    if (c.do === 'pay') payWith(c.choice === 'CK' ? transferChoice(qrReady, Boolean(tab.exchange)) : c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
     else focusSearch();
