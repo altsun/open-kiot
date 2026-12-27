@@ -15,6 +15,10 @@ export function useCustomers(call: KeyedCall, hash: string, known?: Identity) {
   const at = customersOf(hash);
   const [text, setText] = useState(at.q);
   const [turn, setTurn] = useState(0);
+  /** Cửa hàng cho sửa khách tại quầy; chưa đọc được ⇒ coi như tắt. */
+  const [canEdit, setCanEdit] = useState(false);
+  const [editing, setEditing] = useState<Customer | null>(null);
+  useEffect(() => { saleApi(call).saleRule().then((r) => setCanEdit(r.customer_edit === true), () => undefined); }, [call]);
   const [page, setPage] = useState({ code: at.code, n: 1 });
   const go = (q: string, code: string) => location.replace(customersHash(q, code));
   useEffect(() => {
@@ -26,7 +30,7 @@ export function useCustomers(call: KeyedCall, hash: string, known?: Identity) {
   const list = useLoaded<Customer[]>(JSON.stringify([at.q, turn]), () => api.search(at.q, LIST_MAX));
   const history = useLoaded<CustomerOrders>(at.code ? JSON.stringify([at.code, n, turn]) : null, () => api.orders(at.code, n));
   return {
-    ...counter, text, setText, list, history: history.got, code: at.code, page: n,
+    ...counter, api, canEdit, editing, setEditing, text, setText, list, history: history.got, code: at.code, page: n,
     /** Địa chỉ của chỗ đang xem, để mở một đơn rồi bấm quay lại vẫn đúng khách. */
     pick: (c: Customer) => go(at.q, c.code),
     toPage: (x: number) => setPage({ code: at.code, n: x }),

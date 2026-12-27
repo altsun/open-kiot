@@ -5,6 +5,7 @@
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Confirm, Sheet } from '@bizcity/web-shell/ui-kit';
+import { topOnly } from '../top-only';
 import { useQr, type QrEvents } from '../../controller/orders/useQr';
 import type { OrdersApi } from '../../model/orders/api';
 import type { Receipt } from '../../model/sale/api';
@@ -24,7 +25,7 @@ export function QrSheet({ api, order: first, canCancel, onClose, t, f, ...on }: 
   const e = q.error ? cashierError(q.error, [], t, f) : null;
   return (
     <div onClickCapture={(ev) => { if ((ev.target as HTMLElement).classList.contains('bz-overlay')) ev.stopPropagation(); }}>{/* bấm nhầm ra ngoài không đóng hộp đang chờ tiền (QrDialog.tsx của OpenPOS) */}
-      <Sheet open title={t('qr_title', { no: order.sale_no })} onClose={onClose} error={e ? [e.title, e.hint].filter(Boolean).join('. ') : null}
+      <Sheet open title={t('qr_title', { no: order.sale_no })} onClose={topOnly(onClose)} error={e ? [e.title, e.hint].filter(Boolean).join('. ') : null}
         footer={(
           <>
             <Btn tone="danger" disabled={!canCancel || q.busy !== null} title={canCancel ? undefined : t('qr_cancel_denied')} onClick={() => setAsking(true)}>{t('qr_cancel')}</Btn>
