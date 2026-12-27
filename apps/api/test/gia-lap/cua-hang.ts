@@ -3,9 +3,9 @@
 // [2026-12-27 11:43 AM Johnny Chu - Chu Hoàng Anh] P4-2 — dựng cửa hàng test có quầy, hàng, giá, tồn; bán / trả qua HTTP thật trên PostgreSQL. Dùng chung cho các tệp test giao chứng từ.
 import pg from 'pg';
 import { expect } from 'vitest';
+import { testDbUrl } from '../../../../tests/csdl-test.js';
 
-const url = process.env.TEST_DATABASE_URL ?? 'postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test';
-if (!/test/.test(new URL(url).pathname)) throw new Error(`Từ chối chạy test trên CSDL không phải test: ${url}`);
+const url = testDbUrl();
 Object.assign(process.env, { DATABASE_URL: url, KIOT_APP_ROLE: 'kiot_app', DB_SET_ROLE: 'kiot_app', BIZCITY_INSTANCE: 'kiot-test' });
 process.env.JWT_SECRET ??= 'kiot-test-secret-khong-dung-o-ban-that';
 

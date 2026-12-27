@@ -3,9 +3,9 @@
 // [2026-12-01 10:40 PM Johnny Chu - Chu Hoàng Anh] P1-3 — quyền gác ở MÁY CHỦ (G25): không khoá 401, thu ngân 403, quản lý 200; bizcity.authz.json khớp sổ đang chạy.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { testDbUrl } from '../../../tests/csdl-test.js';
 
-const url = process.env.TEST_DATABASE_URL ?? 'postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test';
-if (!/test/.test(new URL(url).pathname)) throw new Error(`Từ chối chạy test trên CSDL không phải test: ${url}`);
+const url = testDbUrl();
 process.env.DATABASE_URL = url;
 process.env.JWT_SECRET ??= 'kiot-test-secret-khong-dung-o-ban-that';
 

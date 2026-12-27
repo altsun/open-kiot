@@ -27,7 +27,7 @@ export function buildSlip(r: ShiftReport, ctx: SlipContext): BillModel {
       ...(sign(r.debt_sales) > 0 ? [{ label: `Ghi nợ (${r.debt_order_count} đơn)`, value: vnd(r.debt_sales) }] : []),
     ],
     payment: [
-      { label: 'Tiền đầu ca', value: vnd(r.opening_cash) }, { label: 'Tiền mặt bán', value: vnd(r.cash_sales) },
+      { label: 'Tiền đầu ca', value: vnd(r.opening_cash) }, { label: 'Tiền mặt bán', value: vnd(r.cash_sales) }, ...(sign(r.cash_debt_collected) > 0 ? [{ label: 'Thu nợ tiền mặt', value: vnd(r.cash_debt_collected) }] : []),
       { label: 'Két phải có', value: vnd(r.expected_cash), strong: true }, { label: 'Đếm được', value: vnd(r.counted_cash), strong: true }, { label: 'Chênh lệch', value: vnd(r.difference) },
     ],
     extra: [

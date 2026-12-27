@@ -7,7 +7,8 @@ import type { Tx } from '../ban-hang/nap.js';
 import { enqueue } from './hang-doi.js';
 import { withdraw } from './huy.js';
 import { onStockTransfer } from './chuyen-kho.js';
-import { enqueueVersion, saleChanged } from './ban-ke-tiep.js';
+import { contentChanged, enqueueVersion } from './ban-ke-tiep.js';
+import { receiptChanged } from './doi-hinh-thuc.js';
 import { shopConnection } from './ket-noi.js';
 import { RECEIPT_PREFIX } from './nap-chung-tu.js';
 
@@ -60,7 +61,16 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
     return;
   }
   // [2026-12-27 02:58 PM Johnny Chu - Chu Hoàng Anh] P4-3Z — dòng chuyển sang bill Z sau khi bán: Kế toán phải nhận bản kế tiếp có mã dòng đó
-  if (e.type === 'kiot.sale.line-moved-to-z') { await saleChanged(tx, ctx.tenantId, (e.data as { doc_ref: string }).doc_ref); return; }
+  if (e.type === 'kiot.sale.line-moved-to-z') { await contentChanged(tx, ctx.tenantId, (e.data as { doc_ref: string }).doc_ref); return; }
+  // [2026-12-27 04:24 PM Johnny Chu - Chu Hoàng Anh] P4-3HT — sửa hình thức của khoản đã thu; không cần đang nối, như dòng bill Z ở trên
+  if (e.type === 'kiot.debt.payment-method-changed') return receiptChanged(tx, ctx.tenantId, (e.data as { doc_ref: string }).doc_ref);
+  if (e.type === 'kiot.sale.payment-method-changed') {
+    const c = e.data as { doc_ref: string; origin_id: string };
+    const qr = (await sql`SELECT 1 FROM kiot_sale WHERE tenant_id = ${ctx.tenantId}::bigint AND doc_ref = ${c.doc_ref} AND qr_collection_id = ${c.origin_id} AND qr_total > 0`.execute(tx)).rows.length > 0; // phần QR về sau là phiếu thu riêng
+    if (qr) return receiptChanged(tx, ctx.tenantId, c.doc_ref.replace('kiot.sale:', RECEIPT_PREFIX));
+    await contentChanged(tx, ctx.tenantId, c.doc_ref);
+    return;
+  }
   const connected = Boolean((await shopConnection(tx, ctx.tenantId))?.enabled);
   if (e.type.startsWith('kiot.transfer.')) return onStockTransfer(tx, ctx.tenantId, e as never, connected);
   if (!connected) return; // cửa hàng chạy một mình: đơn giữ not_configured
@@ -90,6 +100,6 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
   await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale', ledger: 'post', dependsOn: ret ? [ret] : [], ...(orphan ? { blocked: true, code: 'OFFSET_NOT_IN_LEDGER' } : {}) });
 }
 
-const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created', 'kiot.cash-transfer.sent', 'kiot.debt.collected',
+const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created', 'kiot.cash-transfer.sent', 'kiot.debt.collected', 'kiot.sale.payment-method-changed', 'kiot.debt.payment-method-changed',
   'kiot.transfer.shipped', 'kiot.transfer.received', 'kiot.transfer.unreceived', 'kiot.transfer.settled', 'kiot.transfer.rejected', 'kiot.transfer.cancelled'], handle: onDocument });
 export const registerAccountingEvents = (): void => registerSubscribers([accountingQueue]);
