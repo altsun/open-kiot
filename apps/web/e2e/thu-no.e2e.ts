@@ -89,3 +89,77 @@ test('sửa hình thức: đổi và chia khoản đã thu, lệch thì không l
   await expect(page.getByTestId('shift-debt-methods')).toContainText('Chuyển khoản70.000');
   await expect(page.getByTestId('shift-debt')).toHaveText('100.000');
 });
+
+/** Lần đầu máy chủ ghi xong nhưng mất trả lời, rồi quá nhiều yêu cầu, rồi hết phiên (cả lần tự làm mới vé), sau đó bình thường. */
+async function matTraLoi(p: Page, path: string) {
+  const khoa: string[] = [], tu = (status: number, code: string) => ({ status, contentType: 'application/json', body: JSON.stringify({ error: { code, message: code } }) });
+  await p.route(`**${path}`, async (r) => {
+    khoa.push(r.request().headers()['idempotency-key'] ?? '');
+    if (khoa.length === 1) { await r.fetch(); return r.abort('connectionreset'); }
+    return khoa.length === 2 ? r.fulfill(tu(429, 'RATE_LIMITED')) : khoa.length <= 4 ? r.fulfill(tu(401, 'UNAUTHORIZED')) : r.continue();
+  });
+  return khoa;
+}
+const chuaRo = (p: Page) => expect(dialog(p).last()).toContainText('Bấm Gửi lại: phiếu không ghi hai lần');
+
+test('đã ghi mà mất trả lời, gửi lại gặp 429 rồi 401, đóng hộp và tải lại trang giữa chừng: vẫn đúng khoá, đúng một phiếu', async ({ page, request }) => {
+  const s = await don(request, 'THUNO', '2', '0', '200000');
+  await mo(page, s);
+  const khoa = await matTraLoi(page, '/api/v1/kiot/thu-no');
+  const tien = page.getByLabel('Số tiền thu');
+  await nut(page, 'Thu nợ đơn này').click();
+  await tien.fill('50000');
+  await page.getByTestId('collect').getByRole('radio', { name: 'Chuyển khoản' }).click();
+  await nut(page, 'Thu nợ').click();
+  await chuaRo(page);
+  await nut(page, 'Gửi lại').click();
+  await expect.poll(() => khoa.length).toBe(2);
+  await expect(nut(page, 'Gửi lại')).toBeEnabled();
+  await expect(tien).toBeDisabled();
+  await nut(page, 'Huỷ (Esc)').click(); // đóng hộp: đọc lại đơn, ý định vẫn còn
+  await expect(page.getByTestId('debt-remaining')).toHaveText('150.000');
+  await nut(page, 'Thu nợ đơn này').click();
+  await chuaRo(page);
+  await expect(tien).toHaveValue('50.000');
+  await nut(page, 'Gửi lại').click();
+  await expect.poll(() => khoa.length).toBe(4);
+  await page.reload();
+  await expect(page.getByTestId('debt-remaining')).toHaveText('150.000');
+  await nut(page, 'Thu nợ đơn này').click();
+  await chuaRo(page);
+  await expect(tien).toBeDisabled();
+  await nut(page, 'Gửi lại').click();
+  await expect(page.getByTestId('collect')).toHaveCount(0);
+  await expect(page.getByTestId('debt-remaining')).toHaveText('150.000');
+  expect([khoa.length, new Set(khoa).size]).toEqual([5, 1]);
+  expect(await phieu(s)).toEqual([{ method: 'CK', amount: 50000, reference: '' }]);
+  await nut(page, 'Thu nợ đơn này').click(); // đã rõ kết quả: lần thu sau là ý định mới
+  await expect(tien).toBeEnabled();
+  await expect(tien).toHaveValue('');
+});
+
+test('sửa hình thức mất trả lời rồi gặp 429, 401: giữ đúng khoá và nội dung, nhật ký một lần sửa', async ({ page, request }) => {
+  const s = await don(request, 'SUAHT', '1', '100000', '0');
+  await mo(page, s);
+  const khoa = await matTraLoi(page, '/api/v1/kiot/khoan-thu/hinh-thuc');
+  const mo2 = () => page.getByRole('button', { name: /^Sửa hình thức / }).first().click();
+  await mo2();
+  await page.getByLabel('Hình thức 1').selectOption('CK');
+  await nut(page, 'Lưu').click();
+  await chuaRo(page);
+  await nut(page, 'Gửi lại').click();
+  await expect.poll(() => khoa.length).toBe(2);
+  await expect(nut(page, 'Gửi lại')).toBeEnabled();
+  await expect(page.getByLabel('Hình thức 1')).toBeDisabled();
+  await nut(page, 'Gửi lại').click();
+  await expect.poll(() => khoa.length).toBe(4);
+  await page.reload();
+  await expect(page.getByTestId('paid-line')).toHaveText(/Chuyển khoản/);
+  await mo2();
+  await chuaRo(page);
+  await expect(page.getByLabel('Hình thức 1')).toHaveValue('CK');
+  await nut(page, 'Gửi lại').click();
+  await expect(page.getByTestId('fix')).toHaveCount(0);
+  expect([khoa.length, new Set(khoa).size]).toEqual([5, 1]);
+  expect(await query('SELECT count(*)::int AS n FROM kiot_payment_fix f JOIN kiot_sale_payment p ON p.collection_id = f.collection_id JOIN kiot_sale s ON s.id = p.sale_id WHERE s.doc_ref = $1', [s.sale_id])).toEqual([{ n: 1 }]);
+});

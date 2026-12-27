@@ -11,9 +11,9 @@ import type { OrderDetail } from '../../model/orders/api';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
 import { FixSheet } from './DebtSheets';
 
-interface Props { d: OrderDetail; call: KeyedCall; canSell: boolean; onChanged: () => void; t: ShellT; f: Fmt }
+interface Props { d: OrderDetail; call: KeyedCall; scope: string; canSell: boolean; onChanged: () => void; t: ShellT; f: Fmt }
 
-export function MoneyRows({ d, call, canSell, onChanged, t, f }: Props) {
+export function MoneyRows({ d, call, scope, canSell, onChanged, t, f }: Props) {
   const [fixing, setFixing] = useState<OriginPart | null>(null);
   const names = (x: readonly MethodAmount[]) => x.map((l) => `${t(`method.${l.method}`)} ${showMoney(l.amount, f)}`).join(' + ');
   const canFix = (origin: string) => canSell && d.sale_status !== 'voided' && !(d.qr?.source === 'bank' && d.qr.status === 'paid' && byOrigin(d.payments).at(-1)?.origin_id === origin);
@@ -42,7 +42,7 @@ export function MoneyRows({ d, call, canSell, onChanged, t, f }: Props) {
           {d.payment_edits.map((e, i) => <li key={i}><span>{dateTime(e.created_at, f)} · {e.created_by_name}: {names(e.before)} → {names(e.after)}{e.reason ? ` (${e.reason})` : ''}</span></li>)}
         </ul>
       ) : null}
-      {fixing ? <FixSheet call={call} part={fixing} onDone={() => { setFixing(null); onChanged(); }} onClose={() => setFixing(null)} t={t} f={f} /> : null}
+      {fixing ? <FixSheet call={call} scope={scope} part={fixing} onDone={() => { setFixing(null); onChanged(); }} onClose={() => setFixing(null)} t={t} f={f} /> : null}
     </>
   );
 }
