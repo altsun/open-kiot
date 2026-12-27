@@ -11,6 +11,7 @@ import { confirmSale, newSaleKey } from '../ban-hang/lap-don.js';
 import { createReturn } from '../ban-hang/lap-phieu-tra.js';
 import { quayBranch, type Tx } from '../ban-hang/nap.js';
 import { loadSale } from '../ban-hang/tra-hang-nap.js';
+import { lockVouchers } from '../voucher/tren-don.js';
 import { confirmIn, confirmOut } from './ban-hang.js';
 import { createIn, createOut } from './tra-hang.js';
 
@@ -34,6 +35,7 @@ export const exchangeCreateAction = defineAction({
     }
     const buyer = { code: s.partner_code, name: s.partner_name, phone: s.partner_phone };
     const key = newSaleKey();
+    await lockVouchers(ctx.data.tx as unknown as Tx, ctx.tenant.id, [...(input.order.vouchers ?? []), ...(input.order.promo?.coupons ?? [])]); // khoá mã trước kho, cùng thứ tự với bán
     const ret = await createReturn(ctx, { ...input.return, quay: input.quay, refund_method: 'DOI_TRU' },
       { saleDocRef: saleDocRef(key), itemIds: input.order.lines.map((l) => l.item_id) });
     const sale = await confirmSale(ctx, { ...input.order, quay: input.quay, partner_code: buyer.code, partner_name: buyer.name },

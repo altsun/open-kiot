@@ -15,7 +15,7 @@ const write = async (slot: string, i: Intent<unknown>) => { memory.set(slot, i);
 const drop = async (slot: string) => { memory.delete(slot); await disk().delete(slot).catch(() => undefined); };
 
 /** `slot` = đơn vị + người + việc + chứng từ: mỗi chỗ chỉ một ý định dở. */
-export function useSend<B>(slot: string, send: (body: B, key: string) => Promise<unknown>, onDone: () => void) {
+export function useSend<B, R = unknown>(slot: string, send: (body: B, key: string) => Promise<R>, onDone: (got: R, body: B) => void) {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -44,7 +44,8 @@ export function useSend<B>(slot: string, send: (body: B, key: string) => Promise
         if (!held && await load()) return; // cửa sổ khác vừa gửi cho chứng từ này: hiện ý định đó, không tạo khoản mới
         const i = countSend(held ?? newIntent(body, { now: Date.now(), id: newId }));
         await write(slot, i);
-        try { await send(i.body, i.key); } catch (e) {
+        let got: R;
+        try { got = await send(i.body, i.key); } catch (e) {
           const free = provesNothingSaved(e, i);
           if (free) await drop(slot);
           setHeld(free ? null : i);
@@ -53,7 +54,7 @@ export function useSend<B>(slot: string, send: (body: B, key: string) => Promise
         }
         await drop(slot);
         setHeld(null); setExpired(false); // màn không đóng sau khi lưu (kệ kiểm kho) còn gửi lần khác
-        onDone();
+        onDone(got, i.body);
       } finally { running.current = false; setBusy(false); }
     },
   };

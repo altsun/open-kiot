@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L2-VOUCHER",
+  "id": "retail.shop-voucher",
+  "tool": "silk.new",
+  "base_sha": "7fe4bfad5b8ea1c1b13f28091644b402645a10ff",
+  "rules": 7,
+  "digest": "sha256:07aa351a7e950eef85144cfa59c7e491813e2d882ed064ed9e995415a8038980"
+}
