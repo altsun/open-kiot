@@ -98,3 +98,25 @@ test('bảng tìm: bấm ra ngoài thì đóng, không thấy mã thì chữ đ�
   await expect(search(page)).toHaveValue('9999999999999');
   expect(await search(page).evaluate((e: HTMLInputElement) => [e.selectionStart, e.selectionEnd])).toEqual([0, 13]);
 });
+
+test('xem trước bill dùng đúng HTML và CSS của bản in; trình duyệt không báo đã in thì 60 giây sau khung in được dọn', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => undefined; }); // không bao giờ bắn afterprint
+  await open(page, 'BILLXEM');
+  await sell(page, '500000', HANG.sua.barcode);
+  const preview = page.getByTestId('bill-preview');
+  await expect(preview).toBeVisible();
+  await page.clock.install();
+  await page.keyboard.press('p');
+  const frame = page.locator('iframe[data-bill]');
+  await expect(frame).toHaveCount(1);
+  const [seen, printed] = await page.evaluate(() => {
+    const parts = (root: ParentNode) => ({ html: root.querySelector('.bill')!.outerHTML, css: [...root.querySelectorAll('style')].map((x) => x.textContent).join('\n') });
+    return [parts(document.querySelector('[data-testid="bill-preview"]')!), parts(document.querySelector<HTMLIFrameElement>('iframe[data-bill]')!.contentDocument!)];
+  });
+  expect(printed!.html).toBe(seen!.html);
+  expect(printed!.css).toContain(seen!.css.trim());
+  await page.clock.runFor(59_000);
+  await expect(frame).toHaveCount(1);
+  await page.clock.runFor(1_500);
+  await expect(frame).toHaveCount(0);
+});

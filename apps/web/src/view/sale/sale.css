@@ -129,3 +129,4 @@
 .ks-owe { display: grid; gap: var(--space-2); margin: 0; padding: var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
 .ks-owe label { display: grid; gap: var(--space-1); }
 @media (max-width: 860px) { .ks-customer { grid-template-columns: 1fr; } .ks-customer > .ks-field { display: none; } }
+.ks-owed { color: var(--destructive); }

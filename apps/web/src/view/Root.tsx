@@ -19,7 +19,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
   }, []);
   return (
     <I18nProvider call={call}>
-      {isSaleHash(hash) ? <SalePage call={call} identity={identity} onSignedOut={onSignedOut} />
+      {isSaleHash(hash) ? <SalePage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
         : isOrdersHash(hash) ? <OrdersPage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
         : <App call={call} onSignedOut={onSignedOut} />}
     </I18nProvider>

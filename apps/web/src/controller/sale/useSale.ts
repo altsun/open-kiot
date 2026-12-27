@@ -5,6 +5,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyedCall } from '../../model/http';
 import { ordersApi } from '../../model/orders/api';
+import { SALE_HASH } from '../../model/route';
+import { customerOf, setCustomer } from '../../model/sale/customer';
 import { saleApi, type Identity, type SaleRule, type Shift } from '../../model/sale/api';
 import { activeTab, addItem, cartScope, choosePay, isLocked, type FoundItem } from '../../model/sale/cart';
 import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
@@ -22,10 +24,10 @@ import { useSearch } from './useSearch';
 export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | null;
 
 /** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
-export type QrNotice = { kind: 'open' | 'cancelled'; no: string; refund: string };
+export type QrNotice = { kind: 'open' | 'cancelled' | 'busy'; no: string; refund: string };
 export type ManualAsk = { kind: 'gift' } | { kind: 'discount'; key: string; d: ManualDiscount };
 
-export function useSale(call: KeyedCall, known?: Identity) {
+export function useSale(call: KeyedCall, known?: Identity, nextFor: string | null = null) {
   const api = useMemo(() => saleApi(call), [call]);
   const orders = useMemo(() => ordersApi(call), [call]);
   const counter = useCounter(api, known);
@@ -59,6 +61,17 @@ export function useSale(call: KeyedCall, known?: Identity) {
   const checkout = useCheckout(api, quay, cart, requote);
   const { apply, current } = cart;
   const customer = useCustomer(api, cart);
+  // Bán tiếp từ màn Đơn hàng: gắn khách của đơn đó; hoá đơn đang chờ xác nhận thì giữ khách cũ (OrdersPage.tsx sellNext của OpenPOS)
+  useEffect(() => {
+    if (!nextFor || cart.phase !== 'ready') return;
+    let off = false;
+    orders.detail(nextFor).then((o) => {
+      if (off) return;
+      if (isLocked(activeTab(current()))) setNotice({ kind: 'busy', no: o.sale_no, refund: '0' });
+      else apply((s) => setCustomer(s, customerOf(o)));
+    }, () => undefined).then(() => { if (!off) location.replace(SALE_HASH); });
+    return () => { off = true; };
+  }, [nextFor, cart.phase, orders, current, apply]);
   const canManual = Boolean(rule?.manual_promo_all || who?.permissions?.includes('kiot:chiet-khau-sua'));
   const { clearFailure } = checkout;
   const onPick = useCallback((it: FoundItem) => {

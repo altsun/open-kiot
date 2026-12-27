@@ -18,6 +18,8 @@ export interface OrderPage { rows: OrderRow[]; truncated: boolean }
 const READ = { timeoutMs: 10_000 };
 const WRITE_MS = 20_000;
 /** Lấy hết đơn trong khoảng ngày rồi lọc ngay trên máy, tối đa 25 trang × 200 (open-pos@104b3075:react/src/api/hooks/backoffice.ts useAllOrders). */
+/** Bỏ trống ngày đầu = từ đơn cũ nhất; bỏ trống ngày cuối = tới hôm nay (mặc định của máy chủ). */
+const EARLIEST = '2000-01-01';
 export const PAGE = 200;
 export const MAX_PAGES = 25;
 
@@ -26,7 +28,7 @@ export const ordersApi = (call: KeyedCall) => ({
     const rows: OrderRow[] = [];
     let cursor: string | null = null;
     for (let n = 0; n < MAX_PAGES && !stopped(); n++) {
-      const r = (await call('kiot.sale.list', { quay, from, to, limit: PAGE, ...(status ? { status } : {}), ...(cursor ? { cursor } : {}) }, READ)) as { items: OrderRow[]; next_cursor: string | null };
+      const r = (await call('kiot.sale.list', { quay, from: from || EARLIEST, ...(to ? { to } : {}), limit: PAGE, ...(status ? { status } : {}), ...(cursor ? { cursor } : {}) }, READ)) as { items: OrderRow[]; next_cursor: string | null };
       rows.push(...r.items);
       cursor = r.next_cursor;
       if (!cursor) break;

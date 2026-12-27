@@ -9,7 +9,7 @@ import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { useOrders, type Orders } from '../../controller/orders/useOrders';
 import { useSaleT } from '../../i18n/sale';
 import { ORDER_STATES, stateOf, type OrderRow, type OrderState } from '../../model/orders/api';
-import { ORDERS_HASH, orderHash } from '../../model/route';
+import { ORDERS_HASH, orderHash, sellNextHash } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, showQty, sign, sum, sumQty, type Fmt } from '../../model/sale/money';
@@ -55,17 +55,20 @@ function Table({ o, t, f }: { o: Orders; t: ShellT; f: Fmt }) {
   if (rows.length === 0) return <State kind="empty" title={t('o_none')} />;
   const total = (r: OrderRow[], pick: (x: OrderRow) => string, id: string) => <b data-testid={id}>{showMoney(sum(r.map(pick)), f)}</b>; // cộng bằng bigint trên chuỗi của máy chủ
   const columns: Column<OrderRow>[] = [
-    { key: 'sale_no', header: t('o_code'), type: 'code', width: 140, footer: (r) => t('o_count', { n: r.length }) },
-    { key: 'sale_status', header: t('o_state'), width: 100, value: (r) => t(`state.${stateOf(r)}`) },
+    { key: 'stt', header: t('stt'), width: 45, value: (r) => rows.indexOf(r) + 1 },
+    { key: 'sale_no', header: t('o_code'), type: 'code', width: 185, value: (r) => (stateOf(r) === 'completed' ? r.sale_no : `${r.sale_no} (${t(`state.${stateOf(r)}`)})`), footer: (r) => t('o_count', { n: r.length }) },
     { key: 'partner_name', header: t('o_customer'), width: 140, value: (r) => r.partner_name || t('walk_in') },
-    { key: 'partner_phone', header: t('o_phone'), width: 110 },
-    { key: 'payments', header: t('o_status'), width: 170, value: (r) => paidBy(r, t) },
-    { key: 'total', header: t('o_total'), type: 'money', width: 110, value: (r) => Number(r.total), footer: (r) => total(r, (x) => x.total, 'orders-total') },
-    { key: 'paid_total', header: t('o_paid'), type: 'money', width: 110, value: (r) => Number(r.paid_total), footer: (r) => total(r, (x) => x.paid_total, 'orders-paid') },
-    { key: 'debt', header: t('o_unpaid'), type: 'money', width: 110, value: (r) => Number(unpaidOf(r)), footer: (r) => total(r, unpaidOf, 'orders-unpaid') },
-    { key: 'items', header: t('o_items'), type: 'number', width: 80, value: (r) => Number(r.items), footer: (r) => showQty(sumQty(r.map((x) => x.items)), f) },
+    { key: 'partner_phone', header: t('o_phone'), width: 105 },
+    { key: 'payments', header: t('o_status'), width: 160, value: (r) => paidBy(r, t) },
+    { key: 'total', header: t('o_total'), type: 'money', width: 95, value: (r) => Number(r.total), footer: (r) => total(r, (x) => x.total, 'orders-total') },
+    { key: 'paid_total', header: t('o_paid'), type: 'money', width: 95, value: (r) => Number(r.paid_total), render: (r) => showMoney(r.paid_total, f), footer: (r) => total(r, (x) => x.paid_total, 'orders-paid') },
+    { key: 'debt', header: t('o_unpaid'), type: 'money', width: 95, value: (r) => Number(unpaidOf(r)), render: (r) => <span className={sign(unpaidOf(r)) > 0 ? 'ks-owed' : undefined}>{showMoney(unpaidOf(r), f)}</span>, footer: (r) => total(r, unpaidOf, 'orders-unpaid') },
+    { key: 'items', header: t('o_items'), type: 'number', width: 65, value: (r) => Number(r.items), footer: (r) => showQty(sumQty(r.map((x) => x.items)), f) },
     { key: 'created_at', header: t('o_created'), width: 130, value: (r) => dateTime(r.created_at, f) },
-    { key: 'created_by_name', header: t('o_staff'), width: 110 },
+    { key: 'created_by_name', header: t('o_staff'), width: 90 },
+    { key: 'next', header: '', width: 90, render: (r) => (r.partner_phone
+      ? <Btn size="sm" title={t('next_sale_hint')} aria-label={t('next_sale_for', { name: r.partner_name })} onClick={(e) => { e.stopPropagation(); location.hash = sellNextHash(r.sale_id); }}>{t('next_sale')}</Btn>
+      : <span title={t('next_none')}>-</span>) },
   ];
   return (
     <>

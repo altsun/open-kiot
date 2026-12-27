@@ -4,6 +4,7 @@
 import { State } from '@bizcity/web-shell/ui-kit';
 import { useSale } from '../../controller/sale/useSale';
 import { useSaleT } from '../../i18n/sale';
+import { sellNextOf } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign } from '../../model/sale/money';
@@ -21,8 +22,8 @@ import { CustomerBlock } from './CustomerBlock';
 import { GiftSheet, ReasonSheet } from './ManualSheets';
 import { SplitSheet } from './SplitSheet';
 
-export function SalePage({ call, identity, onSignedOut }: CounterPageProps & { identity?: Identity }) {
-  const s = useSale(call, identity);
+export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
+  const s = useSale(call, identity, sellNextOf(hash));
   const { t, f } = useSaleT();
   return (
     <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} call={call} onSignedOut={onSignedOut} t={t} f={f}>
@@ -50,7 +51,7 @@ function Body({ s, t, f }: { s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f
       <div className="ks-body">
         <section className="ks-left">
           {s.cart.saved ? null : <p className="ks-warn" role="alert">{t('not_saved')}</p>}
-          {notice ? <p className="ks-warn" role="status">{t(notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f) })}</p> : null}
+          {notice ? <p className="ks-warn" role="status">{t(notice.kind === 'busy' ? 'next_busy' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f) })}</p> : null}
           <LinesTable s={s} bad={(failure ?? quoteError)?.lineKeys ?? []} t={t} f={f} />
           <CustomerBlock s={s} t={t} f={f} />
         </section>
