@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineModule, type ModuleManifestLike } from '@bizcity/module-sdk';
 import { KIOT_PERMISSIONS } from './authz.js'; // đứng TRƯỚC module nghiệp vụ: tự đăng ký quyền khi nạp
-import { ManQuay, ManQuayNguoi, ManVung, Quay, QuayNguoi, Vung } from '@open-kiot/module-quay';
+import { ManQuay, ManQuayNguoi, ManTaiKhoanThu, ManVung, Quay, QuayNguoi, TaiKhoanThu, Vung } from '@open-kiot/module-quay';
 import { Gia, HangBan, ManGia, ManHangBan, ManNhomChienLuoc, NhomChienLuoc } from '@open-kiot/module-ban-hang'; // loại chứng từ kiot.sale + quyền theo loại (P2-5); màn thuế / giá (P2-6)
 // [2026-12-15 02:21 PM Johnny Chu - Chu Hoàng Anh] P2-6 — validator máy chủ của màn thuế / giá
 import { registerPriceValidators } from './ban-hang/kiem-gia.js';
@@ -105,8 +105,8 @@ registerKiotSettings();
 export const KiotModule = {
   ...defineModule({
     manifest,
-    entities: [Quay, QuayNguoi, Vung, HangBan, Gia, NhomChienLuoc, AccountingQueue, AccountingConnection],
-    screens: [ManQuay, ManQuayNguoi, ManVung, ManHangBan, ManGia, ManNhomChienLuoc, AccountingQueueScreen, AccountingConnectionScreen],
+    entities: [Quay, QuayNguoi, Vung, TaiKhoanThu, HangBan, Gia, NhomChienLuoc, AccountingQueue, AccountingConnection],
+    screens: [ManQuay, ManQuayNguoi, ManVung, ManTaiKhoanThu, ManHangBan, ManGia, ManNhomChienLuoc, AccountingQueueScreen, AccountingConnectionScreen],
     settings: KIOT_SETTINGS,
     permissions: KIOT_PERMISSIONS.map((p) => p.key),
     actions: [ // mỗi nhóm một dòng: nhiều nhánh cùng thêm action mà không đụng nhau
@@ -140,7 +140,7 @@ export const KiotModule = {
       einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, under24ListAction, under24SetAction, bookCloseListAction, bookCloseSetAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
       tonCungVungAction, // tồn chi nhánh cùng vùng
-      ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), ...Object.values(NhomChienLuoc.actions), // màn quản trị
+      ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(TaiKhoanThu.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), ...Object.values(NhomChienLuoc.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),
   dir: MODULES_DIR,
