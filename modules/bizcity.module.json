@@ -167,6 +167,7 @@
     "kiot.promo.running",
     "kiot.stock.nearby",
     "kiot.training.list",
+    "kiot.training.drafts",
     "kiot.stock-diff.state",
     "kiot.stock-diff.note",
     "kiot.stock-diff.settle",

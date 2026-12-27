@@ -10,3 +10,11 @@
 .dt-text { white-space: pre-line; }
 .dt summary { cursor: pointer; padding: var(--space-2) 0; }
 @media (max-width: 720px) { .dt { flex-direction: column; } .dt > nav { flex-basis: auto; width: 100%; } }
+.dt > nav button[type='button']:not(.bz-btn) { padding: var(--space-2); border: 0; border-radius: var(--radius-sm); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.dt > nav button[aria-current]:not(.bz-btn) { background: var(--muted); font-weight: 600; }
+.dt-edit { flex: 1; min-width: 0; }
+.dt-edit :is(fieldset, section) { display: grid; gap: var(--space-3); min-width: 0; }
+.dt-edit label:not(.ks-check) { display: grid; gap: var(--space-1); font-weight: 600; }
+.dt-edit :is(input:not([type='checkbox']), textarea) { width: 100%; min-height: 44px; font: inherit; font-weight: 400; }
+.dt-lesson { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--space-3); }
+.dt-row { display: grid; gap: var(--space-2); padding-left: var(--space-3); border-left: 3px solid var(--border); }

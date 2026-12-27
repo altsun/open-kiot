@@ -34,6 +34,22 @@ describe('L4-DAO-TAO bài đào tạo nhân viên', () => {
     for (const x of sai) expect((await ghi(x)).statusCode, JSON.stringify(x)).toBe(400);
     expect(await doc()).toEqual(truoc);
   });
+  it('soạn bài: thấy cả bài đang ẩn với liên kết gốc; hai người cùng sửa thì người lưu sau bị báo, bài mới trùng mã cũng báo, không ghi đè; chỉ người sửa được cấu hình', async () => {
+    const soan = async (): Promise<Row[]> => (await k.ok(k.goi('ql', 'GET', `${P}/soan`))).items, mot = async (c: string) => (await soan()).find((x) => x.code === c)!;
+    await k.ok(ghi(bai('SOAN', { active: false, sort_order: 7, type: 'Nhóm', based_on: '' }, { youtube_url: 'https://youtu.be/abcDEF12345' })));
+    const cu = await mot('SOAN');
+    expect(cu).toMatchObject({ title: 'Bài SOAN', type: 'Nhóm', sort_order: 7, active: false, tabs: [{ title: 'Mở đầu', lessons: [{ title: 'Chào khách', youtube_url: 'https://youtu.be/abcDEF12345', faqs: [], resources: [] }] }] });
+    expect((await doc()).some((x) => x.code === 'SOAN')).toBe(false);
+    await k.ok(ghi(bai('SOAN', { title: 'Người thứ nhất', active: true, based_on: cu.version })));
+    const ma = async (body: Row) => { const r = await ghi(body); return [r.statusCode, r.json().error?.details?.code]; };
+    expect(await ma(bai('SOAN', { title: 'Người thứ hai', based_on: cu.version }))).toEqual([409, 'TRAINING_CHANGED']);
+    expect(await ma(bai('SOAN', { title: 'Trùng mã', based_on: '' }))).toEqual([409, 'TRAINING_EXISTS']);
+    const moi = await mot('SOAN');
+    expect([moi.title, moi.active, moi.version === cu.version]).toEqual(['Người thứ nhất', true, false]);
+    const dua = await Promise.all(['A1', 'A2'].map((title) => ma(bai('SOAN', { title, based_on: moi.version }))));
+    expect(dua.map((x) => x[0]).sort()).toEqual([200, 409]);
+    expect([(await k.goi('tn', 'GET', `${P}/soan`)).statusCode, (await k.goi('khac', 'GET', `${P}/soan`)).statusCode]).toEqual([403, 403]);
+  });
   it('thu ngân đọc được nhưng không ghi được; thiếu quyền xem thì 403; cửa hàng khác không thấy', async () => {
     expect([(await ghi(bai('A'), 'tn')).statusCode, (await k.goi('la', 'GET', P)).statusCode]).toEqual([403, 403]);
     expect(await doc('khac')).toEqual([]);
