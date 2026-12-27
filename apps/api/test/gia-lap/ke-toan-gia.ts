@@ -9,7 +9,7 @@ import { canonicalJson } from '@bizcity/platform/core/sync-wire'; // cột jsonb
 /** Kịch bản cho MỘT lần gọi. `*-sau` = đã ghi chứng từ rồi mới hỏng; `*-truoc` = hỏng khi chưa ghi. */
 export type Fault = 'ok' | 'chet-truoc' | 'chet-sau' | '500-truoc' | '500-sau' | '409' | '429' | '401' | 'cut' | 'thieu-dong' | 'cham' | 'cho-duyet';
 interface Doc { docKey: string; version: number; docType: string }
-interface Row { version: number; status: string; type: string }
+interface Row { version: number; status: string; type: string; cancelRequested?: boolean }
 
 export class FakeKetoan {
   readonly docs = new Map<string, Row>();
@@ -19,6 +19,12 @@ export class FakeKetoan {
   readonly bodies = new Map<string, Set<string>>();
   readonly keys = new Set<string>();
   faults: Fault[] = [];
+  /** Hỏng của riêng lời gọi huỷ. */
+  cancelFaults: Fault[] = [];
+  /** docKey của từng lời gọi huỷ đã tới. */
+  cancels: string[] = [];
+  /** Kế toán để chế độ chờ duyệt: huỷ chỉ là đề xuất (document.service.ts:380-398). */
+  approval = false;
   posts = 0;
   slowMs = 400;
   batchSizes: number[] = [];
@@ -34,7 +40,7 @@ export class FakeKetoan {
     return this;
   }
   stop(): Promise<void> { this.server.closeAllConnections(); return new Promise((r) => { this.server.close(() => r()); }); }
-  reset(): void { this.faults = []; this.posts = 0; this.batchSizes = []; this.poison.clear(); }
+  reset(): void { this.faults = []; this.cancelFaults = []; this.cancels = []; this.approval = false; this.posts = 0; this.batchSizes = []; this.poison.clear(); }
 
   private store(d: Doc, pending: boolean): { docKey: string; version: number; status: string; error?: object } {
     const id = `${d.docKey}@${d.version}`, old = this.docs.get(d.docKey);
@@ -47,6 +53,16 @@ export class FakeKetoan {
     return { docKey: d.docKey, version: d.version, status };
   }
 
+  private cancel(docKey: string): { requested: boolean; reversed: number; cancelled?: boolean } | null {
+    const d = this.docs.get(docKey);
+    if (!d) return null;
+    if (d.status === 'cancelled') return { requested: false, reversed: 0 };
+    if (!this.approval) { d.status = 'cancelled'; return { requested: true, reversed: 1, cancelled: true }; }
+    if (d.cancelRequested) return { requested: false, reversed: 0 };
+    d.status = 'pending'; d.cancelRequested = true;
+    return { requested: true, reversed: 0 };
+  }
+
   private async handle(q: IncomingMessage, s: ServerResponse): Promise<void> {
     this.keys.add(String(q.headers['x-api-key']));
     const send = (code: number, body: unknown) => { s.writeHead(code, { 'content-type': 'application/json' }); s.end(JSON.stringify(body)); };
@@ -57,6 +73,18 @@ export class FakeKetoan {
     if (q.method === 'GET') {
       const k = u.searchParams.get('search') ?? '', r = this.docs.get(k);
       return send(200, { data: r ? [{ docKey: k, version: r.version, status: r.status }] : [] });
+    }
+    if (u.pathname === '/api/v1/documents/cancel') {
+      const { docKey } = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { docKey: string };
+      this.cancels.push(docKey);
+      const f = this.cancelFaults.shift() ?? 'ok';
+      if (f === 'chet-truoc') { s.destroy(); return; }
+      if (f === '500-truoc') return send(500, { error: { code: 'INTERNAL', message: 'hỏng' } });
+      if (f === '409') return send(409, { error: { code: 'PERIOD_LOCKED', message: 'kỳ đã khoá' } });
+      if (f === '401') return send(401, { error: { code: 'UNAUTHORIZED', message: 'khoá sai' } });
+      const r = this.cancel(docKey);
+      if (f === 'chet-sau') { s.destroy(); return; }
+      return r ? send(200, { data: r }) : send(404, { error: { code: 'NOT_FOUND', message: `Không tìm thấy chứng từ ${docKey}` } });
     }
     this.posts++;
     const f = this.faults.shift() ?? 'ok';

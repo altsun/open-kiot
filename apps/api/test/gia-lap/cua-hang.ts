@@ -16,7 +16,9 @@ export async function q<T = Record<string, unknown>>(text: string, p: unknown[] 
   try { return (await c.query(text, p)).rows as T[]; } finally { await c.end(); }
 }
 
-export interface Shop { tenant: string; quay: string; key: string; item: string; sell(qty?: string, extra?: object): Promise<{ status: number; ref: string; no: string }>; giveBack(saleNo: string, qty: string): Promise<string>; exchange(saleNo: string, back: string, take: string): Promise<{ ret: string; sale: string }> }
+export interface Shop { tenant: string; quay: string; key: string; item: string; sell(qty?: string, extra?: object): Promise<{ status: number; ref: string; no: string }>; giveBack(saleNo: string, qty: string): Promise<string>; exchange(saleNo: string, back: string, take: string): Promise<{ ret: string; sale: string }>;
+  /** Đơn chờ tiền: `cash` tiền mặt, phần còn lại chờ chuyển khoản QR. */
+  sellQr(cash?: string): Promise<{ ref: string; no: string; waiting: string }>; qrPaid(ref: string, amount: string, by?: 'bank' | 'manual', extra?: object): Promise<void>; voidSale(ref: string, reason?: string): Promise<void> }
 
 export async function openShops(prefix: string, ids: readonly number[], branch = '00000') {
   const { migrateInstance } = await import('../../src/migrate.js');
@@ -26,7 +28,7 @@ export async function openShops(prefix: string, ids: readonly number[], branch =
   const server = await createKiotServer();
   const { registerApiKeyResolver, rolePermissions } = await import('@bizcity/platform/core/auth');
   const keyOf = (id: number) => `${prefix}_ql_${id}_0000000000`;
-  const perms = new Set([...rolePermissions('kiot_quan_ly'), 'kiot:cau-hinh-sua', 'kiot:ke-toan-xem', 'kiot:ke-toan-gui']);
+  const perms = new Set([...rolePermissions('kiot_quan_ly'), 'kiot:cau-hinh-sua', 'kiot:ke-toan-xem', 'kiot:ke-toan-gui', 'kiot:qr-bao-co']);
   registerApiKeyResolver({ prefix: `${prefix}_`, async resolve(_r, k) {
     const id = ids.find((x) => keyOf(x) === k);
     return id ? ({ tenantId: String(id), actor: `user:${k}`, actorName: 'quản lý', kind: 'user', role: 'kiot_quan_ly', permissions: perms } as never) : null;
@@ -61,6 +63,21 @@ export async function openShops(prefix: string, ids: readonly number[], branch =
           order: { lines: [{ line_key: '1', item_id: item, qty: take }], payments: [{ method: 'TM', amount: String(108000 * (Number(take) - Number(back))) }] } });
         expect(s.statusCode, s.body).toBe(201);
         return { ret: s.json().data.return.return_id, sale: s.json().data.sale.sale_id };
+      },
+      async sellQr(cash = '0') {
+        const waiting = String(108000 - Number(cash));
+        const s = await req('POST', '/api/v1/kiot/ban-hang', key, { quay, qr_wait: true, lines: [{ line_key: '1', item_id: item, qty: '1' }],
+          payments: [...(Number(cash) ? [{ method: 'TM', amount: cash }] : []), { method: 'QR', amount: waiting }] });
+        expect(s.statusCode, s.body).toBe(201);
+        return { ref: s.json().data.sale_id, no: s.json().data.sale_no, waiting };
+      },
+      async qrPaid(ref, amount, by = 'manual', extra) {
+        const s = await req('POST', `/api/v1/kiot/ban-hang/${ref}/qr/${by === 'bank' ? 'bao-co' : 'xac-nhan'}`, key, { amount, ...extra });
+        expect(s.statusCode, s.body).toBeLessThan(300);
+      },
+      async voidSale(ref, reason) {
+        const s = await req('POST', `/api/v1/kiot/ban-hang/${ref}/huy`, key, reason ? { reason } : {});
+        expect(s.statusCode, s.body).toBeLessThan(300);
       } });
   }
   return { server, req, shops };

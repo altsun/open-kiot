@@ -128,4 +128,36 @@ describe('Kiot ⇄ Open Kế toán thật', () => {
     const sum = async (a: string) => { let n = 0; for (const d of docs) n += await balance(d, a); return n; };
     expect([await sum('111'), await sum('131')]).toEqual([324000, 0]);
   });
+
+  it('đơn chờ tiền QR: 131 mở phần QR, tiền về thì phiếu thu đối trừ đúng đơn, 131 về 0', async () => {
+    const s = await shop.sellQr('8000');
+    await round();
+    const d = (await docsOf(s.ref))[0]!;
+    await approve(d); await round();
+    expect([await balance(d, '111'), await balance(d, '131')]).toEqual([8000, 100000]);
+    await shop.qrPaid(s.ref, s.waiting, 'bank', { payment_ref: `FT${Date.now()}` });
+    await round(2);
+    const ref = s.ref.replace('kiot.sale:', 'kiot.qr_receipt:'), rc = (await docsOf(ref))[0]!;
+    expect(rc).toMatchObject({ docType: 'customer_payment', total: 100000, version: 1 });
+    await approve(rc); await round();
+    expect(await deliveryOf(shop.tenant, ref)).toMatchObject({ status: 'posted' });
+    expect((await docsOf(s.ref))[0]).toMatchObject({ version: 1, status: 'posted' });
+    expect([await balance(rc, '11'), await balance(d, '131') + await balance(rc, '131')]).toEqual([100000, 0]);
+  });
+
+  it('huỷ đơn chờ tiền đã gửi: thành đề xuất huỷ, người ở Kế toán duyệt thì đảo hết bút toán; huỷ lặp và mất trả lời không huỷ hai lần', async () => {
+    const s = await shop.sellQr();
+    await round();
+    const d = (await docsOf(s.ref))[0]!;
+    await approve(d); await round();
+    expect(await balance(d, '131')).toBe(108000);
+    await shop.voidSale(s.ref, 'Khách không chuyển tiền');
+    cut = 1;
+    await round(3);
+    expect(await deliveryOf(shop.tenant, s.ref)).toMatchObject({ status: 'pending', next_step: 'lookup', code: 'CANCEL_PENDING' });
+    await approve(d); await round();
+    expect(await deliveryOf(shop.tenant, s.ref)).toMatchObject({ status: 'cancelled', next_step: 'none', sent_count: 1 });
+    expect((await docsOf(s.ref)).map((x) => x.status)).toEqual(['cancelled']);
+    expect([await balance(d, '131'), await balance(d, '511')]).toEqual([0, 0]);
+  });
 });

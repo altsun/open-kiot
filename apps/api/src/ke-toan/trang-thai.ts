@@ -12,13 +12,15 @@ export type DeliveryOutcome =
   | { kind: 'result'; status: 'posted' | 'pending' | 'unchanged' | 'error'; code?: string; message?: string; intakeId?: string }
   /** Tra theo docKey: missing = Kế toán không có chứng từ. */
   | { kind: 'lookup'; status: 'posted' | 'pending' | 'error' | 'cancelled' | 'missing'; code?: string; message?: string }
+  /** Trả lời của lời báo huỷ: requested = đề xuất đã nằm ở Kế toán (hoặc đã huỷ từ trước), phải tra lại; missing = Kế toán không có chứng từ. */
+  | { kind: 'cancel'; status: 'cancelled' | 'requested' | 'missing'; message?: string }
   /** HTTP không phải 2xx của cả lần gọi. */
-  | { kind: 'http'; status: number; code?: string; message?: string; call: 'submit' | 'lookup' }
+  | { kind: 'http'; status: number; code?: string; message?: string; call: 'submit' | 'lookup' | 'cancel' }
   /** Không có trả lời; `sent` = có thể đầu kia đã nhận. */
-  | { kind: 'network'; sent: boolean; message?: string; call: 'submit' | 'lookup' };
+  | { kind: 'network'; sent: boolean; message?: string; call: 'submit' | 'lookup' | 'cancel' };
 
-/** Việc tiếp theo: gửi (lại) cùng docKey + version · tra trạng thái · chờ người. */
-export type NextStep = 'send' | 'lookup' | 'none';
+/** Việc tiếp theo: gửi (lại) cùng docKey + version · tra trạng thái · báo huỷ · chờ người. */
+export type NextStep = 'send' | 'lookup' | 'cancel' | 'none';
 
 export interface Settlement {
   status: DeliveryStatus;
@@ -35,10 +37,10 @@ export interface Settlement {
 
 const isStoreDayHold = (o: { code?: string; message?: string }) => o.code === 'SD-HOLD' || (o.message ?? '').includes('SD-HOLD');
 /** Sai cấu hình kết nối, không phải lỗi của chứng từ. */
-const isConfigStatus = (s: number) => s === 401 || s === 403 || s === 404 || s === 405 || (s >= 300 && s < 400);
-const isTransient = (s: number) => s >= 500 || s === 408 || s === 425 || s === 429;
+export const isConfigStatus = (s: number) => s === 401 || s === 403 || s === 404 || s === 405 || (s >= 300 && s < 400);
+export const isTransient = (s: number) => s >= 500 || s === 408 || s === 425 || s === 429;
 
-export function settle(current: DeliveryStatus, o: DeliveryOutcome): Settlement {
+export function settle(current: DeliveryStatus, o: Exclude<DeliveryOutcome, { kind: 'cancel' }>): Settlement {
   const to = (status: DeliveryStatus, next: NextStep, x: Partial<Settlement> = {}): Settlement =>
     ({ status, next, backoff: false, pauseShop: false, shopFailure: false, code: '', message: ('message' in o ? o.message : '') ?? '', ...x });
   const known: DeliveryStatus = current === 'sending' ? 'unknown_timeout' : current;
