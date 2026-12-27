@@ -62,7 +62,7 @@
 - **Tự kiểm** (`pnpm kiot:selfcheck [mã cửa hàng]`, hoặc `POST …/tu-kiem`): đơn vị, giờ hai máy, quyền đọc, chi nhánh của quầy, thử 5 đơn gần nhất, tuổi hàng đợi, sự kiện kẹt. Có mục hỏng thì lệnh thoát mã 1.
 - **Đối soát ngày** (`GET …/doi-soat?date=`): so từng chứng từ theo `docKey`, tiền tính bằng số nguyên; phiếu thu QR đếm riêng, đơn huỷ không tính vào doanh số.
 
-<!-- [undefined Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT -->
+<!-- [2026-12-28 02:30 AM Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT -->
 - **Tiền ship thu hộ: hai điều kiện ở Kế toán** trước khi cửa hàng đang nối bật công tắc "Thu hộ tiền ship cùng đơn":
   1. Có lý do `POS-SHIP-THU-HO` loại phiếu kế toán, đủ hai tài khoản Nợ 1311 / Có 33888 (đơn vị không có 33888 thì 3388). Migration 0230 của Kế toán chỉ tự thêm cho đơn vị đã có lúc nâng cấp và đủ hai tài khoản; đơn vị khác phải khai tay. Tự kiểm báo dòng `SHIP_REASON`.
   2. Khoá API có quyền `ke-toan:journal-entry-create` và `ke-toan:journal-entry-cancel` (thêm `ke-toan:journal-entry-read` để đối soát ngày thấy phiếu). Khoá không cho hỏi trước quyền này.

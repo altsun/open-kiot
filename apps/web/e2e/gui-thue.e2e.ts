@@ -31,7 +31,7 @@ test('gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà 
   await box(page).getByLabel('Tên người mua').fill('Công ty Mẫu');
   const send = dialog(page).getByRole('button', { name: 'Gửi thuế', exact: true }), truoc = page.getByTestId('einvoice-preview');
   await box(page).getByLabel('Số điện thoại').fill('0900000001');
-  for (const chu of ['Công ty Mẫu', '0000000000', '0900000001', HANG.ao.name]) await expect(truoc).toContainText(chu); // [undefined Johnny Chu - Chu Hoàng Anh] P5-QUET
+  for (const chu of ['Công ty Mẫu', '0000000000', '0900000001', HANG.ao.name]) await expect(truoc).toContainText(chu); // [2026-12-28 12:44 AM Johnny Chu - Chu Hoàng Anh] P5-QUET
   await expect(truoc).not.toContainText(HANG.mu.name);
   await expect(truoc.getByRole('row')).toContainText([HANG.ao.name, /Tiền hàng chưa thuế[\s\S]*92\.593/, /Thuế GTGT[\s\S]*7\.407/, /Tổng thanh toán[\s\S]*100\.000/]);
   await send.click();

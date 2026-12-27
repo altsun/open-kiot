@@ -17,7 +17,7 @@ describe('P5-HDDT-MAN mô hình', () => {
       .toEqual(['ei_err_network', 'ei_err_not_found', 'ei_err_rate', 'ei_err_buyer', 'ei_err_original', null]);
     expect([buyerFault({ state: 'issue_error', code: 'BUYER_TAX_CODE', message: 'x' }), buyerFault({ state: 'cqt_error', code: 'BUYER_TAX_CODE', message: 'x' })]).toEqual([true, false]);
   });
-  // [undefined Johnny Chu - Chu Hoàng Anh] P5-QUET
+  // [2026-12-28 12:44 AM Johnny Chu - Chu Hoàng Anh] P5-QUET
   it('đủ các loại lỗi của hệ cũ ra câu dễ hiểu: hoá đơn gốc, không tìm thấy, mã số thuế, thuế suất, mất kết nối, quá chậm, tài khoản, trùng, máy chủ hỏng, không có quyền, dữ liệu sai', () => {
     const vi = saleT('vi'), cau = (m: string) => { const k = friendlyKey('', m); return k ? vi(k).split(':')[0] : m; };
     expect(['Hóa đơn gốc chưa được CQT chấp nhận', 'Không tìm thấy hóa đơn', 'TAX_CODE sai', 'taxPercentage trống', 'cURL error 35: TLS', 'Operation timed out', 'HTTP 401', 'Transaction đã tồn tại', 'HTTP 502', 'HTTP 403 Forbidden', 'HTTP 400'].map(cau)).toEqual([

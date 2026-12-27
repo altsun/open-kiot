@@ -40,7 +40,7 @@ export async function checkCashCatalog(reader: LedgerReader): Promise<CheckLine>
   return { code: 'CASH_CATALOG', level: 'ok', message: `Kéo được ${sum}` };
 }
 
-// [undefined Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — tiền ship thu hộ cần lý do loại journal có đủ hai tài khoản; Kế toán chỉ tự thêm cho đơn vị có sẵn lúc nâng cấp (open-ketoan db/migrations/0230)
+// [2026-12-28 02:30 AM Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — tiền ship thu hộ cần lý do loại journal có đủ hai tài khoản; Kế toán chỉ tự thêm cho đơn vị có sẵn lúc nâng cấp (open-ketoan db/migrations/0230)
 /** Quyền gửi phiếu kế toán không hỏi trước được qua khoá API: thiếu thì chứng từ báo LEDGER_PERMISSION ở hàng đợi. */
 export async function checkShipReason(reader: LedgerReader): Promise<CheckLine> {
   const r = (await reader.list('/api/v1/posting/reasons')).find((x) => x.code === SHIP_REASON);
