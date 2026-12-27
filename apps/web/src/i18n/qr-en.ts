@@ -15,4 +15,6 @@ export const qrEn: Record<keyof typeof qrVi, string> = {
   'state.completed': 'Completed', 'state.awaiting_payment': 'Awaiting QR', 'state.cancelled': 'Cancelled',
   'err.QR_EXPIRED': 'The sale date of this order has passed', 'err.QR_EXPIRED.hint': 'Cancel the order and sell again; late money is reported by the gateway.', 'err.SALE_VOIDED': 'This order was cancelled', 'err.CANCEL_COMPLETED': 'A paid order cannot be cancelled', 'err.CANCEL_COMPLETED.hint': 'Create a return instead.',
   qr_not_set: '(QR account not set up)', qr_off_pay: '{why}. Pick another method or open "QR and receipt setup".',
+  clock_slow: 'The server clock is {n} min behind this computer: ask support to fix the clock (NTP). QR codes expire by server time.',
+  clock_fast: 'The server clock is {n} min ahead of this computer: ask support to fix the clock (NTP). QR codes expire by server time.',
 };

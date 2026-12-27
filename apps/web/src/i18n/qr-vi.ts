@@ -13,4 +13,6 @@ export const qrVi = {
   'state.completed': 'Hoàn tất', 'state.awaiting_payment': 'Chờ QR', 'state.cancelled': 'Đã huỷ',
   'err.QR_EXPIRED': 'Đã qua ngày bán của đơn này', 'err.QR_EXPIRED.hint': 'Huỷ đơn rồi bán lại; tiền về sau thì cổng thanh toán báo.', 'err.SALE_VOIDED': 'Đơn đã huỷ', 'err.CANCEL_COMPLETED': 'Đơn đã thu tiền xong, không huỷ được', 'err.CANCEL_COMPLETED.hint': 'Khách trả hàng thì lập phiếu trả hàng.',
   qr_not_set: '(chưa khai tài khoản QR)', qr_off_pay: '{why}. Chọn hình thức khác hoặc vào "Cấu hình QR và bill bán hàng".',
+  clock_slow: 'Giờ máy chủ chậm {n} phút so với giờ máy này: báo kỹ thuật chỉnh giờ (NTP). Hạn mã QR tính theo giờ máy chủ.',
+  clock_fast: 'Giờ máy chủ nhanh {n} phút so với giờ máy này: báo kỹ thuật chỉnh giờ (NTP). Hạn mã QR tính theo giờ máy chủ.',
 } as const;

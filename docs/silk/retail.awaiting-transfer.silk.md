@@ -4,7 +4,7 @@ id: retail.awaiting-transfer
 title: Đơn chờ tiền chuyển khoản và huỷ đơn chờ
 intent: Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu phần QR; tiền về thì hoàn tất, khách không trả thì huỷ và hàng về kho. Đơn đã thu xong không huỷ, phải lập phiếu trả.
 keywords: [QR, chuyển khoản, chờ tiền, awaiting payment, huỷ đơn, cancel order, báo có]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 98d08dd14f7deb2547df0b8ce3a576d3c2f082c1
@@ -53,6 +53,7 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 | R08 | Chứng từ bán gửi Kế toán chỉ khai tiền đã thu lúc bán, phần QR là công nợ mở, nội dung không đổi khi tiền về; tiền về thành đúng một phiếu thu mã cố định theo đơn, đối trừ đúng phiếu bán, gửi sau phiếu bán | `apps/api/src/ke-toan/nap-chung-tu.ts#loadDocument` · `apps/api/src/ke-toan/su-kien.ts#registerAccountingEvents` · `apps/api/src/ke-toan/thu-tien.ts#toCustomerPaymentDocument` |
 | R09 | Huỷ đơn chờ: chưa phiên bản nào gửi Kế toán thì rút khỏi hàng đợi; đã gửi bất kỳ phiên bản nào thì báo huỷ và không gửi lại đơn; chỉ là đã huỷ khi Kế toán xác nhận, đề xuất huỷ còn chờ duyệt thì vẫn là chờ; từ lúc báo huỷ tới khi có trả lời là chưa rõ, không còn được báo đã ghi sổ | `apps/api/src/ke-toan/hang-doi.ts#claim` · `apps/api/src/ke-toan/huy.ts#withdraw` · `apps/api/src/ke-toan/huy.ts#settleCancel` |
 | R10 | Cửa hàng nhận được QR thì màn bán ẩn Chuyển khoản, phần chênh dồn vào QR, rồi thẻ, rồi tiền mặt; chưa nhận được thì khoá QR kèm lý do, không lập đơn chờ; hỏi không được thì không khoá; đơn đổi hàng không có QR nên giữ Chuyển khoản | `apps/web/src/model/sale/split.ts#payMethods` · `apps/web/src/model/sale/split.ts#balanceOf` · `apps/web/src/controller/sale/useShift.ts#useShift` |
+| R11 | Hạn mã đếm theo giờ máy chủ, đo bằng header Date của mỗi trả lời (mốc giữa lúc gửi và lúc nhận); máy bán lệch quá 1 phút thì cảnh báo ở màn bán và hộp chờ chuyển khoản | `apps/web/src/model/clock.ts#measureSkew` · `apps/web/src/controller/orders/useQr.ts#useQr` |
 
 ## Khác với module `pos`
 
@@ -68,6 +69,7 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 
 ## Lịch sử
 
+- 2026-12-28: 0.4.0, thêm R11 — đếm hạn mã theo giờ máy chủ (L1-LECH-GIO).
 - 2026-12-28: 0.3.0, thêm R10 — hình thức thanh toán ở màn bán theo cấu hình QR của cửa hàng (L1-KHOA-QR).
 - 2026-12-27: 0.2.2, R09 nói rõ trường hợp bản cũ đã gửi, bản thay thế chưa gửi: vẫn phải báo huỷ (P4-3, lỗi thấy khi viết gửi lại).
 - 2026-12-27: 0.2.1, R09 nói rõ khoảng từ lúc báo huỷ tới khi có trả lời (bản 0.2.0 vẫn báo `posted` khi mất trả lời). Lỗi do Kiot tự tìm ra bằng test ngẫu nhiên.

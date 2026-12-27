@@ -16,6 +16,7 @@ import { AfterSale } from './AfterSale';
 import { useIssuer } from '../../controller/sale/useAfterSale';
 import { einvoiceApi } from '../../model/einvoice/api';
 import type { KeyedCall } from '../../model/http';
+import { ClockWarning } from '../ClockWarning';
 import { CashSheet } from './CashSheet';
 import { CounterFrame, type CounterPageProps } from './CounterFrame';
 import { LinesTable } from './LinesTable';
@@ -61,6 +62,7 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
   return (
     <>
       <SaleToolbar s={s} t={t} f={f} />
+      <ClockWarning t={t} />
       <SaleTabs s={s} t={t} focus={focus} onFocus={() => setFocus((x) => !x)} />
       <div className="ks-body">
         <section className="ks-left">
