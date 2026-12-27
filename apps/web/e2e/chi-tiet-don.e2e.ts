@@ -3,7 +3,7 @@
 // [2026-12-27 06:07 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ-DON — E2E chi tiết đơn: chuyển dòng 0đ sang bill Z (hỏi lại, một chiều, mất trả lời không ghi hai lần), ghi chú, khuyến mại từng dòng và cả đơn, tiền đã hoàn. API + PostgreSQL thật.
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
-import { HANG, client, dialog, itemId, open, spyPrint } from './mau';
+import { HANG, HANG_RIENG, client, dialog, itemId, open, spyPrint } from './mau';
 
 const don = (p: Page) => p.getByTestId('order-detail');
 const dong = (p: Page, name: string) => p.getByTestId('order-lines').locator('tbody tr').filter({ hasText: name });
@@ -63,13 +63,13 @@ test('dòng 0đ sang bill Z: hỏi lại trước, chỉ dòng 0đ có nút, m�
 });
 
 test('khuyến mại của đơn: tiền giảm từng dòng theo chương trình, danh sách có mã giảm giá và số quà; trả một phần thì hiện Đã hoàn; màn hẹp vẫn thấy tên hàng', async ({ page, request }) => {
-  const post = await client(request), [ao, mu] = [await itemId(HANG.ao.sku), await itemId(HANG.mu.sku)], ids: string[] = [];
+  const post = await client(request), [mua, tang] = [await itemId(HANG_RIENG.CTKM_1.sku), await itemId(HANG_RIENG.CTKM_2.sku)], ids: string[] = [];
   const km = async (code: string, kind: string, name: string, rules: object[]) => { ids.push((await post('/api/v1/kiot/khuyen-mai', { code, name, kind, rules, active: true, allow_stack: true })).id!); };
   try {
-    await km('CTAO10', 'percent', 'Áo giảm 10%', [{ type: 'percent', item_id: ao, pct: '10' }]);
-    await km('CTTANG', 'buy_get', 'Mua áo tặng mũ', [{ type: 'buy_get', buy: [{ item_id: ao, qty: '1' }], gifts: [{ item_id: mu, qty: 1 }] }]);
+    await km('CTAO10', 'percent', 'Bồn giảm 10%', [{ type: 'percent', item_id: mua, pct: '10' }]);
+    await km('CTTANG', 'buy_get', 'Mua bồn tặng vịt', [{ type: 'buy_get', buy: [{ item_id: mua, qty: '1' }], gifts: [{ item_id: tang, qty: 1 }] }]);
     await km('CTMA15', 'voucher', 'Giảm 15.000', [{ type: 'voucher', mode: 'amount', value: '15000' }]);
-    const gio = { quay: 'CTKM', lines: [{ line_key: 'a', item_id: ao, unit: 'Cái', qty: '2' }] };
+    const gio = { quay: 'CTKM', lines: [{ line_key: 'a', item_id: mua, unit: 'Cái', qty: '2' }] };
     const gia = await post('/api/v1/kiot/ban-hang/bao-gia', { ...gio, promo: { coupons: ['CTMA15'] } }) as unknown as { promo: { rows: { key: string; code: string }[] } };
     const promo = { coupons: ['CTMA15'], auto_select: false, selected: gia.promo.rows.filter((r) => ['CTAO10', 'CTTANG'].includes(r.code)).map((r) => r.key) };
     const lai = await post('/api/v1/kiot/ban-hang/bao-gia', { ...gio, promo }) as unknown as { totals: { total: string } };
@@ -77,9 +77,9 @@ test('khuyến mại của đơn: tiền giảm từng dòng theo chương trìn
     const s = await post('/api/v1/kiot/ban-hang', { ...gio, promo, payments: [{ method: 'TM', amount: '165000' }] });
     await open(page, 'CTKM');
     await page.goto(`/#/don-hang/${s.sale_id}`);
-    await expect(dong(page, HANG.ao.name)).toContainText('Áo giảm 10%: −20.000');
-    await expect(dong(page, HANG.ao.name)).toContainText('Giảm 15.000: −15.000');
-    await expect(dong(page, HANG.mu.name)).toContainText('Quà');
+    await expect(dong(page, HANG_RIENG.CTKM_1.name)).toContainText('Bồn giảm 10%: −20.000');
+    await expect(dong(page, HANG_RIENG.CTKM_1.name)).toContainText('Giảm 15.000: −15.000');
+    await expect(dong(page, HANG_RIENG.CTKM_2.name)).toContainText('Quà');
     const list = don(page).getByRole('list', { name: 'Chương trình khuyến mại của đơn' }).getByRole('listitem');
     await expect(list).toHaveCount(3);
     await expect(list.filter({ hasText: 'CTAO10' })).toHaveText(/^CTAO10 −20\.000$/);
@@ -91,6 +91,6 @@ test('khuyến mại của đơn: tiền giảm từng dòng theo chương trìn
     await page.reload();
     await expect(don(page).locator('p').filter({ hasText: 'Đã hoàn' }).locator('b')).toHaveText(`−${Number(tra.total).toLocaleString('vi-VN')}`);
     await page.setViewportSize({ width: 390, height: 800 });
-    await expect(dong(page, HANG.ao.name).locator('td').first()).toBeVisible();
+    await expect(dong(page, HANG_RIENG.CTKM_1.name).locator('td').first()).toBeVisible();
   } finally { for (const id of ids) await post(`/api/v1/kiot/khuyen-mai/${id}/luu-tru`, {}); }
 });
