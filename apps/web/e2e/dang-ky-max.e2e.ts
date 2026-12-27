@@ -8,7 +8,6 @@ import { query } from './csdl';
 import { xlsxOf } from '../test/xlsx-mau';
 
 const id: Record<string, string> = {}, CO = 'Đăng ký max hàng có sẵn', MOI = 'Đăng ký max hàng mới';
-let sep: Awaited<ReturnType<typeof client>>;
 const vao = (p: Page, tab: string) => kho(p, tab, 'DMA', 'CNX');
 const phieu = (p: Page, co: string) => p.getByRole('table', { name: 'Phiếu đăng ký' }).locator('tbody tr').filter({ hasText: co });
 const dong = (p: Page, co: string) => p.getByRole('table', { name: 'Dòng hàng của phiếu' }).locator('tbody tr').filter({ hasText: co });
@@ -20,7 +19,7 @@ const db = async (sku: string) => (await query("SELECT trim_scale(max_qty)::text
 
 test.describe.configure({ mode: 'serial' });
 test.beforeAll(async ({ request }) => {
-  sep = await client(request);
+  const sep = await client(request);
   for (const [sku, name] of [['0DM1', 'Sữa bột một'], ['0DM2', 'Sữa bột hai'], ['0DM3', 'Sữa bột ba']] as const) {
     const d = await sep('/api/v1/catalog/item', { code: sku, name, uom: 'Lon' });
     id[sku] = String(d.item_id ?? d.id);
@@ -32,7 +31,8 @@ test.beforeAll(async ({ request }) => {
   await query("INSERT INTO kiot_dinh_muc (tenant_id, kho, item_id, max_qty, doc_ref, updated_by) VALUES (9001, 'KX', $1, 10, 'E2E', 'e2e')", [id['0DM2']]);
 });
 
-test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng dòng, gõ ở bảng xổ, lưu nháp, sửa, gửi, công ty duyệt thì tồn max đổi', async ({ page }) => {
+test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng dòng, gõ ở bảng xổ, lưu nháp, sửa, gửi, công ty duyệt thì tồn max đổi', async ({ page, request }) => {
+  const sep = await client(request);
   await open(page, 'DMA');
   await page.goto('/#/kho/max');
   await expect(page.getByText('Chọn chi nhánh muốn xem')).toBeVisible();
@@ -56,7 +56,7 @@ test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng d
   await max(page, '0DM2').fill('12');
   await expect(dong(page, '0DM2')).toContainText('Sẽ đề nghị: 10 → 12');
   const tim = page.getByLabel('Tìm mã hàng để thêm'), xo = page.getByRole('region', { name: 'Kết quả tìm mã hàng' });
-  await tim.fill('sữa bột');
+  await tim.fill('0dm');
   await expect(xo.locator('tbody tr')).toHaveCount(3);
   await expect(xo.getByLabel('Max mới 0DM1')).toHaveValue('20');
   await tim.press('ArrowDown');
@@ -89,7 +89,7 @@ test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng d
   await sep('/api/v1/kiot/ton-max/duyet', { doc_ref: p!.doc_ref, version: p!.version, cells: [{ line_key: id['0DM1'], chi_nhanh: 'CNX', max: '22' }] });
   expect([await db('0DM1'), await db('0DM3'), await db('0DM2')]).toEqual(['22', '6', '10']);
   await btn(page, 'Phiếu đăng ký').click();
-  await btn(page, 'Lấy mới').click();
+  await btn(page, 'Làm mới').click();
   await expect(phieu(page, 'Max tháng này')).toContainText('Đã duyệt');
   await expect(phieu(page, 'Max tháng này')).toContainText(`${p!.doc_no} · Hàng có sẵn · 2 dòng`);
   await page.getByLabel(`Mở phiếu ${p!.doc_no}`).click();
@@ -99,7 +99,8 @@ test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng d
   expect(f.rows.slice(4)).toEqual([['0DM1', 'Sữa bột một', 'Lon', '0', '14', '2', '22', '', 'x'], ['0DM3', 'Sữa bột ba', 'Lon', '0', '0', '0', '6', 'hàng tết', 'x']]);
 });
 
-test('hàng mới: thêm dòng, chặn dòng thiếu, lưu nháp rồi huỷ; nháp của người khác chỉ xem; tìm, lọc trạng thái, xuất danh sách', async ({ page }) => {
+test('hàng mới: thêm dòng, chặn dòng thiếu, lưu nháp rồi huỷ; nháp của người khác chỉ xem; tìm, lọc trạng thái, xuất danh sách', async ({ page, request }) => {
+  const sep = await client(request);
   await sep('/api/v1/kiot/ton-max/phieu', { kind: 'new_item', chi_nhanh: 'CNX', title: 'Nháp của sếp', submit: false, lines: [{ line_key: 'a', name: 'Bỉm sếp', max: '2' }] });
   await vao(page, MOI);
   await btn(page, 'Tạo phiếu').click();
