@@ -38,12 +38,14 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R06 | Sau khi bán, dòng 0đ của đơn đã hoàn tất chuyển được sang bill Z, một chiều, có vết người chuyển; tiền và tồn không đổi | `apps/api/src/ban-hang/bill-z.ts#moveLineToZ` |
 | R07 | Dòng vừa chuyển sang bill Z phát đúng một sự kiện cho bên gửi Kế toán, cùng giao dịch với việc chuyển; gọi lại, bị từ chối hay dòng đã ở bill Z từ lúc bán thì không phát; phiên bản đơn không đổi | `apps/api/src/actions/bill-z.ts#saleMoveToZAction` · `apps/api/src/ban-hang/bill-z.ts#moveLineToZ` |
 | R08 | Chứng từ sang Kế toán nêu mã các dòng không lên hoá đơn; dòng không lên hoá đơn mà có thu tiền thì cả tiền gồm thuế vào doanh thu, thuế 0; phiếu trả của dòng đó cũng thuế 0; tổng thanh toán không đổi | `apps/api/src/ke-toan/chung-tu.ts#toSaleDocument` · `apps/api/src/ke-toan/chung-tu.ts#toSaleReturnDocument` · `apps/api/src/ke-toan/nap-chung-tu.ts#loadDocument` |
+| R09 | Đơn đã gửi Kế toán rồi mới chuyển dòng sang bill Z thì gửi phiên bản kế tiếp của cùng chứng từ, có mã dòng, tiền không đổi; chưa gửi thì bản đầu tiên đã có mã dòng; sự kiện lặp không sinh bản thừa; trả lời muộn của bản cũ không chốt đè bản mới | `apps/api/src/ke-toan/ban-ke-tiep.ts#saleChanged` · `apps/api/src/ke-toan/ban-ke-tiep.ts#supersede` |
 
 ## Khác biệt đã biết
 
 <!-- [2026-12-27 01:57 PM Johnny Chu - Chu Hoàng Anh] L2-Z -->
 - Module `pos` có chế độ `any` cho dòng thu tiền vào bill Z. Kiot không có: dòng đã thu tiền luôn ở bill chính.
-- Module `pos` gửi Kế toán bản mới của chứng từ khi chuyển dòng sang bill Z (`extra.zLines`). Kiot đã gửi mã dòng khi đơn chưa đi lúc chuyển; đơn đã gửi rồi mới chuyển thì chưa có bản mới, vì việc chuyển chưa phát sự kiện.
+- R09: module `pos` ghi sổ ngay trong lần chuyển, sổ không ghi được thì huỷ cả lần chuyển (`open-ketoan@e387cf7f4:modules/pos/api/actions/order-move-to-z.ts:73-82`). Kiot xếp hàng gửi sau, quầy không chờ Kế toán; kỳ đã khoá thì dòng vẫn chuyển và bản gửi báo lỗi ở màn hàng đợi.
+- R09: cửa hàng đã trả quyền ghi sổ cho hệ khác, hoặc bản cũ đang chờ người sửa, thì không tự xếp bản mới. Bấm Gửi lại sẽ dựng lại nội dung.
 - R08: module `pos` gửi phiếu trả của dòng không lên hoá đơn với thuế khác 0 (`open-ketoan@e387cf7f4:modules/pos/api/domain/returns.ts:478-482`), nên Kế toán ghi giảm 33311 dù lúc bán không ghi. Kiot gửi thuế 0.
 - Chưa có: chương trình khuyến mại tự đánh dấu quà đi bill Z (Xuất VAT của chương trình); quà của hàng dưới 24 tháng tuổi; hoá đơn điện tử.
 - Tài liệu cũ của POS đọc đuôi Z của mã hàng; mã nguồn POS đang chạy chỉ đọc cờ. Kiot theo mã nguồn.
@@ -51,11 +53,11 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
-- gh:H-Joyy — làm ra R07 trong hoanganh8389/open-ketoan@e387cf7f4
+- gh:H-Joyy — làm ra R07, R08, R09 trong hoanganh8389/open-ketoan@e387cf7f4
 
 ## Lịch sử
 
-- 2026-12-27: 0.3.0, thêm R08 — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705 (`sales.no-invoice-lines` R01, R05); không tính là bằng chứng native (UIU-05b).
+- 2026-12-27: 0.3.0, thêm R08, R09 — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705 (`sales.no-invoice-lines` R01, R05; `actions/order-move-to-z.ts`); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0, thêm R07 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `f5c0aecf2`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
 
@@ -87,4 +89,5 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 - `apps/api/src/ban-hang/bill-z.ts`
 - `apps/api/src/actions/bill-z.ts`
 - `apps/api/src/ke-toan/chung-tu.ts`
+- `apps/api/src/ke-toan/ban-ke-tiep.ts`
 - `apps/api/src/ke-toan/nap-chung-tu.ts`
