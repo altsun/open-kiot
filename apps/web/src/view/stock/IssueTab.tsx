@@ -33,6 +33,8 @@ export function IssueTab({ v, t, f }: TabProps) {
   if (!see) return <Waiting error={r.error} title="st_issue_failed" retry={r.again} t={t} f={f} />;
   const canWrite = Boolean(v.who?.permissions?.includes('kiot:xuat-dc-lap')), when = (x: string) => dateTime(x, f);
   const done = (text: string) => { setOpen(null); setNote({ text }); r.again(); };
+  /** Đóng khi chưa rõ kết quả thì phiếu có thể đã nằm ở máy chủ: đọc lại danh sách. */
+  const shut = () => { setOpen(null); r.again(); };
   const excel = async () => {
     setExporting(true); setNote(null);
     try {
@@ -66,8 +68,8 @@ export function IssueTab({ v, t, f }: TabProps) {
         </tbody>
       </table></div>
       <nav className="st-pages" aria-label={t('st_paging')}><span>{t('st_page', { total: see.total, page: see.page, pages: see.pages })}</span><Btn size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>{t('st_prev')}</Btn><Btn size="sm" disabled={page >= see.pages} onClick={() => setPage(page + 1)}>{t('st_next')}</Btn></nav>
-      {open === 'form' ? <IssueForm v={v} api={api} onDone={(no) => done(t('st_issue_done', { code: no }))} onClose={() => setOpen(null)} t={t} f={f} />
-        : open ? <IssueDetail v={v} api={api} of={open.of} onCancelled={(no) => done(t('st_issue_cancelled', { code: no }))} onClose={() => setOpen(null)} t={t} f={f} /> : null}
+      {open === 'form' ? <IssueForm v={v} api={api} onDone={(no) => done(t('st_issue_done', { code: no }))} onClose={shut} t={t} f={f} />
+        : open ? <IssueDetail v={v} api={api} of={open.of} onCancelled={(no) => done(t('st_issue_cancelled', { code: no }))} onClose={shut} t={t} f={f} /> : null}
     </>
   );
 }

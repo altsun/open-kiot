@@ -36,3 +36,4 @@
 .st-pages { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 .ks .st-sl { width: 96px; }
 .st-form .st-table { overflow: visible; }
+.st-plain { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }

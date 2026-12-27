@@ -18,7 +18,7 @@ export function useStock(call: KeyedCall, known?: Identity) {
   const gate = useFresh(counter.quay ? `chi-nhanh:${branch}` : null, () => api.find(branch, ''));
   const mustPick = gate.error !== null && branchesToPick(gate.error) !== null;
   useEffect(() => { if (gate.error) learn(gate.error); }, [gate.error, learn]);
-  return { ...counter, call, api, branch, branches, pick, mustPick, ready: gate.data !== null, error: mustPick ? null : gate.error, retry: gate.again };
+  return { ...counter, /** Đơn vị và người đang đăng nhập: chỗ giữ ý định gửi dở. */ scope: `${counter.who?.tenantId}:${counter.who?.userId}`, call, api, branch, branches, pick, mustPick, ready: gate.data !== null, error: mustPick ? null : gate.error, retry: gate.again };
 }
 export type StockView = ReturnType<typeof useStock>;
 
