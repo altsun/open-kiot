@@ -279,3 +279,8 @@
 .ks-menu-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-4); width: min(640px, calc(100vw - 48px)); }
 .ks-menu-cols section { display: grid; align-content: start; gap: var(--space-1); }
 .ks-menu-panel a { padding: var(--space-1) 0; }
+/* ô nhập khoá lại khi còn lần gửi chưa rõ kết quả */
+.ks-held { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }
+/* L1-IN-BILL: bill chưa in được, nổi trên mọi hộp để bấm in lại ngay */
+.ks-unprinted { position: fixed; left: 50%; bottom: var(--space-4); z-index: 1000; translate: -50% 0; max-width: calc(100vw - 16px); padding: var(--space-2) var(--space-3); border: 1px solid var(--destructive); border-radius: var(--radius-sm); background: var(--card); box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); }
+.ks-unprinted p { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-1) 0; }

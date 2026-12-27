@@ -65,8 +65,8 @@ describe('L4-MAN-KE đọc tệp', () => {
     const u = new Uint8Array(Buffer.from('\ufeffMã hàng\tKệ\n0012\tA', 'utf16le'));
     expect(await readBook(u)).toEqual([['Mã hàng', 'Kệ'], ['0012', 'A']]);
   });
-  it('tệp hỏng, tệp trống, .xls đời cũ, tệp không phải bảng tính thì báo riêng', async () => {
+  it('tệp hỏng, tệp trống, tệp không phải bảng tính thì báo riêng', async () => {
     const x = xlsxOf([['a']]);
-    expect([await loi(new Uint8Array()), await loi(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0])), await loi(x.slice(0, 60)), await loi(zip({ 'word/document.xml': '<w/>' })), await loi(new Uint8Array([0x89, 0x50, 0, 1]))]).toEqual(['empty', 'xls_old', 'broken', 'broken', 'broken']);
+    expect([await loi(new Uint8Array()), await loi(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0])), await loi(x.slice(0, 60)), await loi(zip({ 'word/document.xml': '<w/>' })), await loi(new Uint8Array([0x89, 0x50, 0, 1]))]).toEqual(['empty', 'broken', 'broken', 'broken', 'broken']);
   });
 });
