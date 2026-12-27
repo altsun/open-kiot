@@ -48,3 +48,20 @@ Cửa hàng biết ngay trong ngày còn đơn bán hay phiếu trả nào chưa
 
 - `apps/api/src/hoa-don/doc.ts`
 - `apps/api/src/hoa-don/nhac.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cron-api.php:185` (đếm một cửa hàng, một ngày; 15 phút chờ), `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cron-api.php:326` (chỉ trong ngày, gom cửa hàng còn thiếu), `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cron-api.php:117` (khung 08:00 tới 22:30)
+
+## Khác hệ cũ
+
+- OpenPOS chờ một dịch vụ hẹn giờ bên ngoài gọi vào địa chỉ công khai bằng khoá. Kiot dùng đồng hồ của lõi, không mở địa chỉ nào.
+- OpenPOS nhắc 30 phút một lần qua nhóm Zalo của cửa hàng. Kiot nhắc mỗi giờ ở chuông của máy bán. Chưa gửi ra Zalo hay email.
+- Cửa hàng giao Kế toán phát hành hoá đơn thì Kiot không nhắc, vì Kiot không biết Kế toán đã phát hành hay chưa.
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/hoa-don-nhac.test.ts` | đếm đơn chưa gửi, đơn lỗi và phiếu trả chờ điều chỉnh theo chi nhánh; đơn đã có số thì thôi; mỗi giờ một lần |
+| R02 | negative | `apps/api/test/hoa-don-nhac.test.ts` | cửa hàng không tự xuất hoá đơn, đơn vừa lập trong 15 phút, ngoài 8 tới 22 giờ, lượt của ngày khác: không nhắc |
+| R03 | limit | `apps/api/test/hoa-don-nhac.test.ts` | đồng hồ của lõi giao tới: 11 giờ có thêm một lần nhắc, cùng giờ gõ lại không thêm |
+| R03 | negative | `apps/api/test/hoa-don-nhac.test.ts` | câu báo: gom số lỗi và chưa gửi, từng chi nhánh, quá năm chi nhánh thì gộp; không có gì thì không báo |
+| R04 | positive | `apps/api/test/hoa-don-nhac.test.ts` | đếm đơn chưa gửi, đơn lỗi và phiếu trả chờ điều chỉnh theo chi nhánh; đơn đã có số thì thôi; mỗi giờ một lần |
