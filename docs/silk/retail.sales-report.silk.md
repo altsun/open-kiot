@@ -4,10 +4,10 @@ id: retail.sales-report
 title: Báo cáo bán hàng của chi nhánh
 intent: Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên số khớp nhau: hàng trả trừ lại đúng dấu, đơn chưa thu tiền và đơn đã huỷ không lọt vào, người xem chỉ thấy chi nhánh của mình và không thấy giá vốn.
 keywords: [bao-cao-ban-hang, doanh-thu, thu-tien, danh-muc, doanh-so-theo-ngay, sales-report]
-version: 0.4.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 69c00dda13811973e2296f74d1f74dcd5bf6c58c
+commit: 84ec7c0cd4d2644af64d777aea8066d55a77eb57
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -52,6 +52,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R19 | Kỳ so cùng tháng trước hoặc năm trước giữ ngày cuối tháng; kỳ liền trước dài đúng bằng kỳ đang xem | `apps/web/src/model/report/overview.ts#compareRange` |
 | R20 | Giờ cao điểm theo giờ cửa hàng: giờ nhiều đơn nhất, bằng nhau thì giờ nhiều tiền hơn; không có đơn thì không có giờ cao điểm | `apps/web/src/model/report/overview.ts#peakHour` |
 | R21 | Điều kiện lô, kênh bán và thông tin khách bắt buộc của chương trình hiện đủ ở màn chính sách; nhiều điều kiện lô thì lô phải khớp cả | `apps/web/src/model/report/policy.ts#lotsText` · `apps/web/src/model/report/policy.ts#channelsOf` |
+| R22 | Cột Ngân hàng ở báo cáo thu tiền là tài khoản đang khai cho hình thức đó: khai của chi nhánh trước, rồi khai chung; riêng QR chưa khai thì lấy tài khoản ở Cấu hình QR đã duyệt; tiền mặt để trống | `apps/api/src/bao-cao/tai-khoan-thu.ts#taiKhoanThu` · `db/migrations/0267_kiot_tai_khoan_thu.sql` |
 
 ## Ghi công
 
@@ -59,6 +60,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 
 ## Lịch sử
 
+- 2026-12-27: 0.5.0 thêm R22: cột Ngân hàng của báo cáo thu tiền (L4-NH), từ hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/sales-report.ts.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0 thêm R10–R12 của năm màn báo cáo (L4-BCB-2).
 - 2026-12-27: 0.3.0 thêm R13–R16 của sổ chăm sóc khách hàng và chính sách bán hàng (L4-BCB-3).
@@ -103,6 +105,8 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R20 | positive | `apps/api/test/tong-quan.test.ts` | theo giờ cửa hàng, theo kênh, theo chương trình kèm số quà, 10 mặt hàng bán chạy theo tiền |
 | R21 | positive | `apps/web/test/report-policy.test.ts` | điều kiện lô, kênh bán, thông tin khách bắt buộc đều hiện; khai nhiều điều kiện lô thì ghi đủ; kênh lạ ghi mã |
 | R21 | positive | `apps/api/test/chinh-sach-cskh.test.ts` | điều kiện lô, kênh bán và thông tin khách bắt buộc tới màn nguyên vẹn |
+| R22 | positive | `apps/api/test/bao-cao-ban.test.ts` | cột Ngân hàng: tài khoản khai cho chi nhánh, chưa khai thì theo khai chung; tiền mặt để trống; QR chưa khai thì lấy cấu hình QR đã duyệt; khai trùng bị từ chối |
+| R22 | positive | `apps/web/e2e/bao-cao-ban.e2e.ts` | thu tiền bán hàng: tiền thu lúc bán và thu nợ, tổng từng hình thức, bấm để lọc; Excel; bấm dòng xem đơn |
 
 ## Nguồn
 
@@ -120,6 +124,8 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - `apps/api/src/bao-cao/tong-quan.ts`
 - `apps/web/src/model/report/overview.ts`
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/reports/salesFacts.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/sales-report.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/backoffice/policyRows.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/overview/overview.ts`
+- `apps/api/src/bao-cao/tai-khoan-thu.ts`
+- `modules/quay/tai-khoan-thu.ts`
 
 ## Khác hệ cũ
 
@@ -127,6 +133,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - Báo cáo thu tiền của màn React chỉ có tiền thu lúc bán; Kiot thêm phiếu thu nợ vào ngày thu.
 - Đơn chờ tiền chuyển khoản chưa về không tính vào báo cáo.
 - Doanh số theo ngày hỏi thẳng một khoảng ngày thay vì từng tháng.
-- Chưa có cột Ngân hàng ở báo cáo thu tiền: Kiot chưa gắn tài khoản ngân hàng cho hình thức thu. Chưa có giá vốn.
+- Tài khoản ngân hàng của hình thức thu: OpenPOS lấy ở danh mục hình thức thanh toán của Kế toán; Kiot khai ở màn Tài khoản nhận tiền, có thể khác nhau theo chi nhánh. Cả hai đều theo khai báo hiện tại, không lưu theo từng lần thu.
+- Chưa có giá vốn.
 - Màn Chính sách bán hàng đọc chương trình khuyến mại của Kiot, không đọc từ kế toán; Excel có số bản nhưng không có mã băm nội dung vì Kiot không lưu băm.
 - Màn Tổng quan: OpenPOS bản React trừ toàn bộ tiền hàng trả vào tiền thực nhận, kể cả đơn đổi hàng; Kiot theo bản PHP, chỉ trừ tiền thật đã trả khách. Kiot đọc thẳng sổ bán, không nhớ đệm và không có số phiên bản đệm.
