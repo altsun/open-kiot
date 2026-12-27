@@ -91,10 +91,8 @@ test('hàng có sẵn: chọn chi nhánh trước, tải gợi ý, câu từng d
   await expect(phieu(page, 'Max tháng này')).toContainText(`${p!.doc_no} · Hàng có sẵn · 2 dòng`);
   await page.getByLabel(`Mở phiếu ${p!.doc_no}`).click();
   await expect(page.getByText('Đã ghi tồn max.')).toBeVisible();
-  const ghi = page.waitForResponse((r) => r.url().endsWith('/api/v1/kiot/nhat-ky') && (r.request().postData() ?? '').includes('stock_max_export')); // P5-QUET: xuất định mức có dòng nhật ký riêng
-  const f = await file(page, 'Xuất Excel');
-  expect((await ghi).status()).toBe(200);
-  expect(f.name).toBe(`${p!.doc_no}.xls`);
+  const ghi = page.waitForResponse((r) => r.url().endsWith('/api/v1/kiot/nhat-ky') && (r.request().postData() ?? '').includes('stock_max_export')), f = await file(page, 'Xuất Excel'); // P5-QUET: xuất định mức có dòng nhật ký riêng
+  expect([(await ghi).status(), f.name]).toEqual([200, `${p!.doc_no}.xls`]);
   expect(f.rows.slice(4)).toEqual([['0DM1', 'Sữa bột một', 'Lon', '0', '14', '2', '22', '', 'x'], ['0DM3', 'Sữa bột ba', 'Lon', '0', '0', '0', '6', 'hàng tết', 'x']]);
 });
 
