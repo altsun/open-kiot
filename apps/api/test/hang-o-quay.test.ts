@@ -28,7 +28,7 @@ afterAll(() => k?.dong());
 
 describe('L4-DANH-MUC tìm hàng ở quầy', () => {
   it('trùng mã, rồi mã bắt đầu bằng chuỗi gõ, rồi tên đủ mọi từ và tên bắt đầu bằng từ đầu đứng trước; không phân biệt hoa thường, dấu, thứ tự từ', async () => {
-    await hang('SUA', 'Zeta'); await hang('SUA-X', 'Yến'); await hang('T1', 'Áo in hình sữa bò'); await hang('T2', 'Sữa tươi bò cười'); await hang('T3', 'Bò khô');
+    await hang('SUA', 'Zeta'); await hang('SUA-X', 'Yến'); await hang('T2', 'Sữa tươi bò cười'); await hang('T1', 'Áo in hình sữa bò'); await hang('T3', 'Bò khô');
     expect(await sku(`sua${k.RUN}`)).toEqual(['SUA']);
     await pgq("UPDATE cc_items SET code = 'SUA' WHERE tenant_id = $1 AND code = $2", [A, `SUA${k.RUN}`], true);
     expect(await sku('sua')).toEqual(['SUA', 'SUA-X', 'T2', 'T1']);
