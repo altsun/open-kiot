@@ -60,6 +60,8 @@
     "kiot.einvoice-rule.set",
     "kiot.under24.list",
     "kiot.under24.set",
+    "kiot.decimal-qty.get",
+    "kiot.decimal-qty.set",
     "kiot.book-close.list",
     "kiot.book-close.set",
     "kiot.einvoice-adjustment.get",

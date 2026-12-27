@@ -6,13 +6,16 @@ import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { dateTime } from '@bizcity/web-shell/format';
 import type { Sale } from '../../controller/sale/useSale';
 import type { Fmt } from '../../model/sale/money';
-import { PAY_CHOICES, PAY_KEY, type PayChoice } from '../../model/sale/split';
+import { chosenPay, payKeyOf, payLocked, payMethods, type PayChoice } from '../../model/sale/split';
 import { SearchBox } from './SearchBox';
 
 export function SaleToolbar({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(i); }, []);
-  const label = (c: PayChoice) => (PAY_KEY[c] ? `${t(`method.${c}`)} (${PAY_KEY[c]})` : t(`method.${c}`));
+  const qr = s.qrReady, swap = Boolean(s.tab.exchange), picked = s.tab.payMethod;
+  const label = (c: PayChoice) => { const k = payKeyOf(c, qr, swap); return payLocked(c, qr) ? `${t(`method.${c}`)} ${t('qr_not_set')}` : k ? `${t(`method.${c}`)} (${k})` : t(`method.${c}`); };
+  // hoá đơn đã gửi: ô chỉ đọc, giữ đúng hình thức đã gửi dù cấu hình QR vừa đổi
+  const value = s.tab.attempt ? picked : chosenPay(picked, qr, swap), choices: PayChoice[] = [...payMethods(qr, swap), 'SPLIT'];
   const missing = s.payMissing > 0;
   return (
     <div className="ks-toolbar">
@@ -24,10 +27,10 @@ export function SaleToolbar({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
           value={s.shift === undefined ? '…' : s.shift === null ? t('shift_none') : t(now.getHours() < 12 ? 'shift_am' : 'shift_pm')} />
       </label>
       <label className="ks-field"><span>{t('pay_method')}</span>
-        <select key={s.payMissing} autoFocus={missing} data-missing={missing || undefined} aria-invalid={missing || undefined} value={s.tab.payMethod ?? ''}
+        <select key={s.payMissing} autoFocus={missing} data-missing={missing || undefined} aria-invalid={missing || undefined} value={value ?? ''} title={s.qrOff ?? undefined}
           disabled={Boolean(s.tab.attempt)} onChange={(e) => s.choose(e.target.value as PayChoice)}>
           <option value="" disabled>{t('pay_method_pick')}</option>
-          {PAY_CHOICES.map((c) => <option key={c} value={c}>{label(c)}</option>)}
+          {(value && !choices.includes(value) ? [value, ...choices] : choices).map((c) => <option key={c} value={c} disabled={payLocked(c, qr)}>{label(c)}</option>)}
         </select>
         {missing ? <em role="alert">{t('pay_method_required')}</em> : null}
       </label>

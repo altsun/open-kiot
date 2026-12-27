@@ -51,7 +51,7 @@ describe('L4-DANH-MUC tìm hàng ở quầy', () => {
 describe('L4-DANH-MUC giá và thuế của mặt hàng', () => {
   it('ĐVT bán được gồm ĐVT gốc và các ĐVT đã khai kèm giá riêng; chưa khai ĐVT nào thì chỉ có ĐVT gốc theo giá niêm yết', async () => {
     await hang('MOT', 'Một đơn vị', { gia: '10000' }); await hang('HAI', 'Hai đơn vị', { gia: '10000', loc: '110000' });
-    expect((await tim('Một đơn vị'))[0]!.units).toEqual([{ unit: 'Hộp', ratio: '1', price_gross: '10000' }]);
+    expect((await tim('Một đơn vị'))[0]!.units).toEqual([{ unit: 'Hộp', ratio: '1', price_gross: '10000', decimal: false }]);
     expect((await tim('Hai đơn vị'))[0]!.units).toMatchObject([{ unit: 'Hộp', ratio: '1' }, { unit: 'Thùng', ratio: '12.000000', price_gross: '110000' }]);
   });
   it('ĐVT xếp theo tỉ lệ tăng dần, ĐVT bán chính đứng đầu; ĐVT chưa có giá vẫn có trong danh sách; thêm lại cùng tên là sửa, không thành hai dòng', async () => {
