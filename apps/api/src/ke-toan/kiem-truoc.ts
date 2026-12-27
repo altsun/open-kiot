@@ -28,8 +28,8 @@ export function assertSendable(doc: LedgerDocument, opts: CheckOptions = {}): vo
   if (long >= 0) block('PV5_LENGTH', `Mã dòng dài quá ${LIMITS.lineKey} ký tự`, `lines[${long}].lineKey`);
 
   if (doc.docType === 'transfer' || doc.docType === 'stock_adjustment') return assertSameContent(doc, opts.sent); // chỉ có số lượng, không có tiền để cộng
-  if (doc.docType === 'customer_payment') {
-    if (sum(doc.lines.map((l) => l.amount)) !== cents(doc.totals.total)) block('PV1_LINE_SUM', 'Tổng phân bổ khác số tiền thu', 'lines');
+  if (doc.docType === 'customer_payment' || doc.docType === 'manual_journal') {
+    if (sum(doc.lines.map((l) => l.amount)) !== cents(doc.totals.total)) block('PV1_LINE_SUM', 'Tổng các dòng khác tổng chứng từ', 'lines');
     return assertSameContent(doc, opts.sent);
   }
   const { beforeTax, tax, total } = doc.totals;

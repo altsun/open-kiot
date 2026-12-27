@@ -15,7 +15,7 @@ export type DeliveryOutcome =
   /** Trả lời của lời báo huỷ: requested = đề xuất đã nằm ở Kế toán (hoặc đã huỷ từ trước), phải tra lại; missing = Kế toán không có chứng từ. */
   | { kind: 'cancel'; status: 'cancelled' | 'requested' | 'missing'; message?: string }
   /** HTTP không phải 2xx của cả lần gọi. */
-  | { kind: 'http'; status: number; code?: string; message?: string; call: 'submit' | 'lookup' | 'cancel' }
+  | { kind: 'http'; status: number; code?: string; message?: string; call: 'submit' | 'lookup' | 'cancel'; /** 403 của riêng loại chứng từ này, khoá vẫn dùng được cho loại khác. */ typeOnly?: boolean }
   /** Không có trả lời; `sent` = có thể đầu kia đã nhận. */
   | { kind: 'network'; sent: boolean; message?: string; call: 'submit' | 'lookup' | 'cancel' };
 
@@ -56,6 +56,8 @@ export function settle(current: DeliveryStatus, o: Exclude<DeliveryOutcome, { ki
       // khoá thiếu documents:read: vẫn gửi được, chỉ không tra được ⇒ giữ trạng thái, không dừng cửa hàng
       return to(known, 'lookup', { backoff: true, shopFailure: isTransient(o.status), code });
     }
+    // [2026-12-28 02:20 AM Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — Kế toán gác quyền theo loại chứng từ (open-ketoan document.routes.ts:337-352): thiếu quyền của loại phụ thì chỉ chứng từ đó dừng, đơn bán vẫn gửi
+    if (o.status === 403 && o.typeOnly) return to('rejected_blocked', 'none', { code: 'LEDGER_PERMISSION' });
     if (isConfigStatus(o.status)) return to('queued', 'send', { pauseShop: true, code });
     if (isTransient(o.status)) return to('rejected_retryable', 'send', { backoff: true, shopFailure: true, code });
     return to('rejected_blocked', 'none', { code });
