@@ -1,0 +1,46 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-KHONG-GIA",
+  "ref": "L1-KHONG-GIA",
+  "target_branch": "main",
+  "base_sha": "1fab55e0dac35ab121bc86c67e5d7eb9c960c0ff",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "giá bán theo ĐVT của cửa hàng, chưa khai giá thì không bán",
+      "status": "OK",
+      "ids": [
+        "retail.counter-item",
+        "retail.sales-report",
+        "retail.e-invoice",
+        "retail.document-number",
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:021c29fafc39c638113bd4ce9bb572da05a560f10bc9b017f24d3d0474db28ed",
+      "at": "2026-12-27T21:06:22.202Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "giá bán theo ĐVT của cửa hàng, chưa khai giá thì không bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T21:06:22.202Z"
+    },
+    {
+      "op": "library.search",
+      "query": "giá bán theo ĐVT của cửa hàng, chưa khai giá thì không bán",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price",
+        "hoanganh8389/open-ketoan:sales.pos-line-money"
+      ],
+      "result_digest": "sha256:5c1d37f932fba61881ae7d2111268c429a81715ceaa0992f0f0a4a5c44e01f12",
+      "at": "2026-12-27T21:06:22.202Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}
