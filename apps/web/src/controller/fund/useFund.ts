@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyedCall } from '../../model/http';
 import { fundApi, type Fund } from '../../model/fund/api';
-import { branchesToPick, fixRange, type FundRange } from '../../model/fund/rules';
+import { branchesToPick, fixRange, fundOff, type FundRange } from '../../model/fund/rules';
 import { saleApi, type Identity } from '../../model/sale/api';
 import { useCounter } from '../sale/useCounter';
 import { useLoaded } from '../useLoaded';
@@ -42,6 +42,10 @@ export function useFund(call: KeyedCall, known?: Identity) {
   if (got && 'data' in got) last.current = { view, fund: got.data };
   const fund = got && 'data' in got ? got.data : last.current?.view === view ? last.current.fund : null;
   const error = got && 'error' in got ? got.error : null;
+  // sổ đang tắt: bỏ số cũ trên màn, giữ câu báo trong lúc hỏi lại mỗi phút
+  const shut = useRef<{ branch: string | null; of: string } | null>(null), offNow = fundOff(error);
+  if (offNow !== null) { shut.current = { branch, of: offNow }; last.current = null; } else if (got && 'data' in got) shut.current = null;
+  const off = shut.current?.branch === branch ? shut.current.of : null;
   const mustPick = error !== null && branchesToPick(error) !== null;
   useEffect(() => { if (error) learn(error); }, [error, learn]);
   const refresh = useCallback(() => setTurn((n) => n + 1), []);
@@ -49,7 +53,7 @@ export function useFund(call: KeyedCall, known?: Identity) {
     const i = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, REFRESH_MS);
     return () => clearInterval(i);
   }, [refresh]);
-  return { ...counter, api, fund, busy, error: mustPick ? null : error, mustPick: mustPick && !busy, branch, branches, pick, refresh,
+  return { ...counter, api, fund: off === null ? fund : null, off, busy, error: mustPick ? null : error, mustPick: mustPick && !busy, branch, branches, pick, refresh,
     setRange: (r: FundRange) => setRange(fixRange(r)) };
 }
 export type FundView = ReturnType<typeof useFund>;

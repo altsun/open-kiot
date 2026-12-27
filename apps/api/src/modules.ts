@@ -65,6 +65,7 @@ import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, l
 import { ledgerCheckAction, ledgerConnectAction, ledgerPauseAction, ledgerQueueAction, ledgerReconcileAction, ledgerResendAction, ledgerResumeAction, ledgerStateAction } from './actions/ke-toan.js'; // [2026-12-27 12:23 PM Johnny Chu - Chu Hoàng Anh] P4-3, P4-4
 import { AccountingConnection, AccountingConnectionScreen, AccountingQueue, AccountingQueueScreen, ledgerResendRowAction } from './ke-toan/man-hinh.js';
 import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
+import { quyBatTatAction } from './quy/bat-tat.js';
 import { chuyenTienFormAction, chuyenTienLapAction, chuyenTienListAction, chuyenTienSuaAction } from './quy/chuyen-tien.js';
 import { chuyenTienXacNhanAction, danhMucAction } from './quy/chuyen-tien-ke-toan.js';
 import { chuyenKhoBoNhanAction, chuyenKhoHuyAction, chuyenKhoLapAction, chuyenKhoNhanAction, chuyenKhoSuaAction, chuyenKhoTuChoiAction, chuyenKhoXuatAction } from './chuyen-kho/actions.js';
@@ -133,7 +134,7 @@ export const KiotModule = {
       returnRequestCreateAction, returnRequestDecideAction, returnRequestListAction, returnRuleListAction, returnRuleSetAction, // [2026-12-28 12:11 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET — duyệt trả, luật nhận trả
       returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, paymentFixAction, // khách tại quầy
-      quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
+      quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, quyBatTatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoBoXuatAction, chuyenKhoKhoiPhucAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho
       ledgerStateAction, ledgerConnectAction, ledgerQueueAction, ledgerResendAction, ledgerPauseAction, ledgerResumeAction, ledgerCheckAction, ledgerReconcileAction, ledgerResendRowAction, ...Object.values(AccountingQueue.actions), ...Object.values(AccountingConnection.actions), // gửi Kế toán

@@ -9,7 +9,7 @@
 // [2026-12-27 04:20 PM Johnny Chu - Chu Hoàng Anh] L4-QUY-NO — đọc hình thức đang có hiệu lực (kiot_sale_payment_hl, kiot_debt_receipt_hl): khoản sửa từ tiền mặt sang hình thức khác rời sổ quỹ, vẫn thuộc ngày thu gốc
 //   như ca đang mở (open-pos class-tgs-pos-ajax-receipt-method.php:394 update, 580 split; sổ quỹ đọc thẳng hình thức đã sửa).
 import { sql } from 'kysely';
-import { Errors } from '@bizcity/platform/core/errors';
+import { AppError, Errors } from '@bizcity/platform/core/errors';
 import { capabilitiesOf, fromScaled, SCALE, toScaled, type CutoverState, type ManualEntry } from '@open-kiot/retail-kernel';
 import { cutoverAt } from '../ban-hang/cai-dat.js';
 import type { Tx } from '../ban-hang/nap.js';
@@ -52,7 +52,14 @@ export async function openSo(tx: Tx, t: string, cn: string, actor: string): Prom
     ON CONFLICT (tenant_id, chi_nhanh) DO NOTHING`.execute(tx);
   const r = await sql<SoQuy>`SELECT to_char(open_date, 'YYYY-MM-DD') AS open_date, alert_amount::text, alert_days
     FROM kiot_quy_so WHERE tenant_id = ${t}::bigint AND chi_nhanh = ${cn}`.execute(tx);
+  await chanTat(tx, t, cn);
   return { ...r.rows[0]!, alert_amount: money(r.rows[0]!.alert_amount) };
+}
+
+/** Sổ đang tắt ⇒ 403 ở mọi đường của sổ quỹ như open-pos@104b3075:includes/class-tgs-pos-quy-rest.php:117 fund_guard; phiếu chuyển tiền không qua đây. */
+export async function chanTat(tx: Tx, t: string, cn: string): Promise<void> {
+  const r = await sql<{ bat: boolean }>`SELECT bat FROM kiot_quy_so WHERE tenant_id = ${t}::bigint AND chi_nhanh = ${cn}`.execute(tx);
+  if (r.rows[0]?.bat === false) throw new AppError('FORBIDDEN', 'Sổ quỹ của chi nhánh đang tắt. Số liệu cũ còn nguyên, bật lại là xem tiếp', 403, { code: 'FUND_OFF', chi_nhanh: cn });
 }
 
 export interface Khoan { entry_ref: string; entry_code: string; entry_type: string; direction: string; amount: string; entry_date: string; note: string; created_by: string; created_at: string }

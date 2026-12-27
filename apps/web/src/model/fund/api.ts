@@ -26,6 +26,7 @@ export const fundApi = (call: KeyedCall) => ({
   add: (branch: string, e: NewEntry, key: string): Promise<FundEntry> => call('kiot.quy.ghi', { chi_nhanh: branch, ...e }, { key, timeoutMs: 20_000 }),
   remove: (entry_ref: string, key: string): Promise<unknown> => call('kiot.quy.xoa', { entry_ref }, { key, timeoutMs: 20_000 }),
   settings: (branch: string, s: FundSettings, key: string): Promise<unknown> => call('kiot.quy.cai-dat', { chi_nhanh: branch, ...s }, { key, timeoutMs: 20_000 }),
+  turn: (branch: string, on: boolean, key: string): Promise<unknown> => call('kiot.quy.bat-tat', { chi_nhanh: branch, on }, { key, timeoutMs: 20_000 }),
   file: (branch: string, r: FundRange): Promise<{ filename: string; content_type: string; content: string }> => call('kiot.quy.xuat', { chi_nhanh: branch, from: r.from, to: r.to }, READ),
 });
 export type FundApi = ReturnType<typeof fundApi>;
