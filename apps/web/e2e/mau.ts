@@ -4,13 +4,15 @@
 import { expect, type Page, type Request } from '@playwright/test';
 
 export const MAT_KHAU = 'Mat-khau-e2e-123!';
-export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN'] as const;
+export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI'] as const;
 export const HANG = {
   sua: { sku: 'SUA900', name: 'Sữa bột 900g', unit: 'Lon', barcode: '8930000000017', tax: 'R08', price: '430000', stock: '500' },
   ta: { sku: 'TAM40', name: 'Tã dán M40', unit: 'Gói', barcode: '8930000000024', tax: 'R10', price: '215000', stock: '500' },
   khan: { sku: 'KHAN100', name: 'Khăn ướt 100 tờ', unit: 'Gói', barcode: '8930000000031', tax: 'R08', price: '35000', stock: '500' },
   binh: { sku: 'BINH240', name: 'Bình sữa 240ml', unit: 'Cái', barcode: '8930000000048', tax: 'R10', price: '189000', stock: '500' },
   cuoi: { sku: 'XEDAY', name: 'Xe đẩy', unit: 'Cái', barcode: '8930000000055', tax: 'R10', price: '1850000', stock: '2' },
+  loc: { sku: 'SUATUOI', name: 'Sữa tươi 180ml', unit: 'Hộp', barcode: '8930000000086', tax: 'R08', price: '8000', stock: '10', loc: { unit: 'Lốc', ratio: 4, price: '30000' } },
+  het: { sku: 'HETHANG', name: 'Bỉm hết hàng', unit: 'Gói', barcode: '8930000000093', tax: 'R08', price: '99000', stock: '0' },
   chuaThue: { sku: 'MOI01', name: 'Hàng mới chưa khai thuế', unit: 'Cái', barcode: '8930000000062', tax: '', price: '10000', stock: '5' },
   chuaGia: { sku: 'MOI02', name: 'Hàng mới chưa có giá', unit: 'Cái', barcode: '8930000000079', tax: 'R08', price: '', stock: '5' },
 } as const;

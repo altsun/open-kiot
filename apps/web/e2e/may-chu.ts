@@ -36,6 +36,10 @@ async function main() {
     if (x.barcode) await post(`/api/v1/catalog/item/${id}/codes`, { kind: 'barcode', code: x.barcode });
     if (x.tax) await post('/api/v1/kiot/hang-ban', { item_id: id, tax_code: x.tax });
     if (x.price) await post('/api/v1/kiot/gia', { item_id: id, unit: x.unit, kho: '', gia: x.price });
+    if ('loc' in x) {
+      await post(`/api/v1/catalog/item/${id}/units`, { item_id: id, unit: x.loc.unit, ratio: x.loc.ratio });
+      await post('/api/v1/kiot/gia', { item_id: id, unit: x.loc.unit, kho: '', gia: x.loc.price });
+    }
     await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KE2E', lines: [{ item_id: id, counted: x.stock }] });
   }
   for (const sig of ['SIGTERM', 'SIGINT'] as const) process.once(sig, () => { void server.close().then(() => process.exit(0), () => process.exit(1)); });

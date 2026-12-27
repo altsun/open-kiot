@@ -36,6 +36,8 @@ test('chưa chọn hình thức thì nút Thanh toán nhắc chọn, không mở
   await page.getByRole('button', { name: 'Thanh toán', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Chọn hình thức thanh toán');
   await expect(page.getByLabel('Hình thức TT')).toBeFocused();
+  await expect(page.getByLabel('Hình thức TT')).toHaveAttribute('aria-invalid', 'true');
+  await expect(page.getByLabel('Hình thức TT')).toHaveCSS('animation-name', 'ks-missing');
   await expect(dialog(page)).toHaveCount(0);
 });
 
@@ -158,7 +160,7 @@ test('giá đổi giữa lúc thu tiền: báo tổng mới, không tạo đơn;
 test('thiếu tồn: máy bán chặn khi giỏ đã lấy hết; máy chủ chặn khi quầy khác bán trước', async ({ page }) => {
   await open(page, 'THIEUTON');
   await scan(page, HANG.cuoi.barcode, HANG.cuoi.barcode, HANG.cuoi.barcode);
-  await expect(page.getByRole('alert').filter({ hasText: 'Đã lấy hết tồn Xe đẩy vào giỏ (tồn 2)' })).toBeVisible();
+  await expect(page.getByRole('alert').filter({ hasText: 'Đã lấy hết tồn Xe đẩy vào giỏ (tồn 2): Hoá đơn 1 đang giữ 2.' })).toBeVisible();
   await expect(row(page, HANG.cuoi.name).getByLabel(/^Số lượng/)).toHaveValue('2');
   await query('UPDATE kiot_stock_balance SET qty_base = 1 WHERE item_id = (SELECT id FROM cc_items WHERE code = $1)', [HANG.cuoi.sku]);
   await page.keyboard.press('F7');
