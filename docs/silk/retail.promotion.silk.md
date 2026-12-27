@@ -38,6 +38,13 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R06 | Số quà = số nhỏ nhất trong mức chương trình cho, số thu ngân hạ tay, phần kho quà chung còn lại và tồn sau khi trừ hàng cùng mã đang bán | `packages/retail-kernel/src/promo/gifts.ts#buildGifts` · `packages/retail-kernel/src/promo/pool.ts#allocatePool` |
 | R07 | Mã giảm giá phải nhập mới áp, kiểm hết lượt của chương trình và của khách; mã nhập tay thắng dòng tự áp của cùng chương trình nên không giảm hai lần | `packages/retail-kernel/src/promo/compute.ts#computePromotions` |
 
+## Khác biệt đã biết
+
+<!-- [2026-12-27 12:43 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 -->
+- POS tính bằng số thực: khoản giảm đúng nửa đồng có lúc tròn xuống (thiếu 1 đồng, 14/100.000 giỏ khi dò). Kiot tính bằng bigint nên luôn tròn lên.
+- Dòng cân lẻ tiền (4,25 kg × 110.727) giảm 100%: POS ghi giảm 470.590, lớn hơn tiền dòng 0,25 đồng; Kiot giảm đúng 470.589,75. Tổng phải trả như nhau.
+- Chưa port: giá theo lô, lọc theo hạn dùng, hạng thành viên, hạn mức số lượng, combo giá cố định theo bộ. Chưa nối vào báo giá và chốt đơn.
+
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
@@ -45,6 +52,25 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 ## Lịch sử
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | negative | `packages/retail-kernel/test/promo-giam-gia.test.ts` | trong thời gian, đúng cửa hàng, đang bật mới áp |
+| R01 | positive | `packages/retail-kernel/test/promo-giam-gia.test.ts` | khung giờ tính cả hai đầu và chạy được qua đêm |
+| R02 | positive | `packages/retail-kernel/test/promo-giam-gia.test.ts` | chia tiền voucher theo thành tiền, dư 1 đồng vào mã nhỏ trước, tổng đúng bằng tiền voucher |
+| R02 | negative | `packages/retail-kernel/test/promo-giam-gia.test.ts` | giảm tiền mỗi bộ không quá tiền dòng |
+| R03 | positive | `packages/retail-kernel/test/promo-giam-gia.test.ts` | nhiều bậc %: lấy bậc số lượng cao nhất đạt được |
+| R03 | negative | `packages/retail-kernel/test/promo-giam-gia.test.ts` | dòng giảm tay không nhận khuyến mại nhưng vẫn tính vào tổng đơn |
+| R04 | negative | `packages/retail-kernel/test/promo-giam-gia.test.ts` | hai chương trình trùng mã chỉ cùng áp khi cả hai cho cộng dồn |
+| R05 | positive | `packages/retail-kernel/test/promo-giam-gia.test.ts` | một mã có hai chương trình giảm: tự chọn chương trình tạo sau, chương trình kia bị khoá |
+| R05 | negative | `packages/retail-kernel/test/promo-giam-gia.test.ts` | giữ lựa chọn của thu ngân; bỏ chọn rồi thì không tự chọn lại |
+| R06 | negative | `packages/retail-kernel/test/promo-qua.test.ts` | thu ngân hạ được số quà, không vượt mức chương trình |
+| R06 | detects | `packages/retail-kernel/test/promo-qua.test.ts` | quà không vượt tồn; hàng cùng mã đang bán dùng trước |
+| R06 | positive | `packages/retail-kernel/test/promo-qua.test.ts` | kho quà chung: doanh thu của đơn chỉ được tính cho một lần quà, chương trình nào cũng tiêu từ đó |
+| R07 | negative | `packages/retail-kernel/test/promo-giam-gia.test.ts` | mỗi lý do từ chối có mã riêng |
+| R07 | detects | `packages/retail-kernel/test/promo-giam-gia.test.ts` | mã nhập tay thắng dòng tự áp của cùng chương trình: không giảm hai lần |
 
 ## Nguồn
 
