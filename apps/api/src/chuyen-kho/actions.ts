@@ -86,14 +86,21 @@ async function xuatPhieu(ctx: ActionContext, v: Viec, transferRef: string, moi: 
   await xong(ctx, v, transferRef, 'received', 'in', { receipt: n });
 }
 
+/** [2026-12-27 01:00 PM Johnny Chu - Chu Hoàng Anh] L4-DE-NGHI — chèn phiếu nháp, chưa lưu bản chứng từ. `by`: phiếu đứng tên người khác (người đề nghị), để người duyệt đề nghị không thành người lập phiếu. */
+export async function lapPhieu(ctx: ActionContext, h: { from: Dau; to: Dau; note: string; by?: string }, lines: Dong[]): Promise<string> {
+  const v = await viec(ctx), date = today(), id = `kiot.transfer:${ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)))}`;
+  await chenPhieu({ ...v, actor: h.by ?? v.actor }, { ref: id, no: await ctx.documents.nextNumber('CK', { date }), date, from: h.from, to: h.to, note: h.note }, lines);
+  return id;
+}
+export const luuPhieu = async (ctx: ActionContext, transferRef: string) => xong(ctx, await viec(ctx), transferRef, null, 'out');
+
 export const chuyenKhoLapAction = defineAction({
   id: 'kiot.transfer.create', title: 'Lập phiếu chuyển kho (mặc định xuất luôn)', permission: 'kiot:chuyen-kho-lap', ...ghi,
   input: body.extend({ mode: z.enum(['ship', 'draft']).default('ship') }), expose: post('', 201),
   async handler(ctx, i) {
     const v = await viec(ctx), { from, to, lines } = await kiem(ctx, v, i);
     if (i.mode === 'ship' && !cungChiNhanh(from, to) && !ctx.can(PERM_SHIP)) throw Errors.forbidden(`Không có quyền "Duyệt xuất" (${PERM_SHIP}). Lưu nháp rồi nhờ người có quyền duyệt xuất`);
-    const date = today(), id = `kiot.transfer:${ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)))}`;
-    await chenPhieu(v, { ref: id, no: await ctx.documents.nextNumber('CK', { date }), date, from, to, note: i.note }, lines);
+    const id = await lapPhieu(ctx, { from, to, note: i.note }, lines);
     if (i.mode === 'draft') return xong(ctx, v, id, null, 'out');
     await xuatPhieu(ctx, v, id, true);
     return viewPhieu(await loadPhieu(v.tx, v.t, id), 'out');

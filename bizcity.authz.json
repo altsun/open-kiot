@@ -107,6 +107,24 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:de-nghi-chuyen-duyet",
+      "label": "Duyệt, từ chối đề nghị điều chuyển và lập phiếu chuyển kho nháp",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:de-nghi-chuyen-lap",
+      "label": "Lập, sửa, huỷ đề nghị điều chuyển của chi nhánh",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:de-nghi-chuyen-xem",
+      "label": "Xem đề nghị điều chuyển",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:don-huy",
       "label": "Huỷ đơn đang chờ tiền chuyển khoản",
       "risk": "high",
@@ -223,6 +241,9 @@
         "kiot:chuyen-kho-nhan",
         "kiot:chuyen-kho-xem",
         "kiot:danh-muc-sua",
+        "kiot:de-nghi-chuyen-duyet",
+        "kiot:de-nghi-chuyen-lap",
+        "kiot:de-nghi-chuyen-xem",
         "kiot:don-huy",
         "kiot:gia-sua",
         "kiot:ke-toan-xem",
@@ -250,6 +271,8 @@
         "kiot:chuyen-kho-lap",
         "kiot:chuyen-kho-nhan",
         "kiot:chuyen-kho-xem",
+        "kiot:de-nghi-chuyen-lap",
+        "kiot:de-nghi-chuyen-xem",
         "kiot:quy-ghi",
         "kiot:quy-xem",
         "kiot:ton-kho-xem",
