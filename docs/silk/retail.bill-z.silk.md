@@ -4,10 +4,10 @@ id: retail.bill-z
 title: Bill Z: hàng tặng không lên hoá đơn thuế
 intent: Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kèm đơn, để hoá đơn thuế chỉ có hàng khách mua và tồn thuế không lệch.
 keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, tồn thuế]
-version: 0.3.0
+version: 0.3.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e303bb5dc97c2d2404c0b01e0d8fe87450033b62
+commit: 7a5777ce21ffd6bb844d9dec2f1e5906180e7586
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,8 @@ contributors: [gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc L2-Z); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 05:06 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim e043d189c: loadDocument thêm nhánh phiếu thu nợ (#136), không đụng mã dòng không lên hoá đơn của R08; gắn ca màn hình cho R04, R05. -->
+
+<!-- [2026-12-27 06:20 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ-DON — đọc lại và ghim 7a5777ce2: luật không đổi; thêm màn gọi moveLineToZ, gắn ca màn hình cho R06. -->
 
 # Silk — Bill Z: hàng tặng không lên hoá đơn thuế
 
@@ -59,6 +61,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 
 ## Lịch sử
 
+- 2026-12-27: 0.3.1, R06 có màn: nút Sang bill Z ở chi tiết đơn (L1-BILLZ-DON). Luật không đổi.
 - 2026-12-27: 0.3.0, thêm R08, R09 — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705 (`sales.no-invoice-lines` R01, R05; hành động chuyển dòng của module `pos`); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0, thêm R07 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `f5c0aecf2`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
@@ -89,6 +92,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R09 | negative | `apps/api/test/ke-toan-z-sau-gui.test.ts` | worker mới nhận việc, chưa gửi: thu lại việc, bản đầu tiên đã đúng nên không có bản thừa |
 | R04 | positive | `apps/web/e2e/bill-z.e2e.ts` | quà không gửi thuế: màn kết quả báo bill Z, xem trước hai phiếu, P in cả hai trong một lượt, in lại cũng đủ hai |
 | R05 | positive | `apps/web/e2e/bill-z.e2e.ts` | tặng mã còn gửi thuế: vẫn ra đơn, không có bill Z, báo đúng mã cho thu ngân |
+| R06 | positive | `apps/web/e2e/chi-tiet-don.e2e.ts` | dòng 0đ sang bill Z: hỏi lại trước, chỉ dòng 0đ có nút, mất trả lời thì gửi lại đúng một lần, bill in thành hai phiếu |
 
 ## Nguồn
 
