@@ -22,6 +22,7 @@ import { useCustomerCare } from './useCustomerCare';
 import { useExchange } from './useExchange';
 import { useExtras } from './useExtras';
 import { useNextCustomer } from './useNextCustomer';
+import { usePoints } from './usePoints';
 import { usePromo } from './usePromo';
 import { useQuote } from './useQuote';
 import { useReprice } from './useReprice';
@@ -30,7 +31,7 @@ import { useSearch, type Target } from './useSearch';
 import { useVerify } from './useVerify';
 
 /** Vì sao nút Thanh toán đang tắt. */
-export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | 'verifying' | null;
+export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | 'redeem' | 'verifying' | null;
 
 /** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
 export type QrNotice = { kind: 'open' | 'cancelled' | 'busy' | 'exchange' | 'exchange_full' | 'exchange_qr'; no: string; refund: string };
@@ -93,6 +94,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const targetNow = useCallback((): Target => { const { id, no } = activeTab(current()); return { id, no }; }, [current]);
   const customer = useCustomer(customers, cart, lost);
   const care = useCustomerCare(customers, cart, { credit: rule?.sell_on_credit === true, edit: rule?.customer_edit === true, sold: checkout.receipt?.receipt.sale_id ?? null, lost });
+  const points = usePoints(customers, cart, tab, quote, care.code, checkout.receipt?.receipt.sale_id ?? null);
   useNextCustomer(cart, orders, customers, nextFor, nextCode, useCallback((no) => setNotice({ kind: 'busy', no, refund: '0' }), []));
   const canManual = Boolean(rule?.manual_promo_all || who?.permissions?.includes('kiot:chiet-khau-sua'));
   const { clearFailure, failure } = checkout;
@@ -116,7 +118,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => { setNotAdded((x) => (x?.code === 'gone' ? x : null)); setPayMissing(0); }, [tab.id]);
 
   const payBlocked: PayBlocked = isLocked(tab) ? 'pending' : quote.status === 'empty' ? 'empty' : quote.status === 'error' ? 'no_quote'
-    : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : swap.low ? 'exchange_low' : gate.verifying ? 'verifying' : null;
+    : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : swap.low ? 'exchange_low' : points.problems.length ? 'redeem' : gate.verifying ? 'verifying' : null;
   const choose = useCallback((c: PayChoice) => { setPayMissing(0); apply((s) => choosePay(s, c)); }, [apply]);
   /** F7 / F8 / F9: chọn thẳng hình thức rồi mở hộp thanh toán. Quét xong bấm liền tay thì chờ mã vừa quét vào giỏ đã. */
   const payWith = (c: PayChoice) => {
@@ -150,20 +152,22 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
 
   useSaleKeys((c) => {
-    if (checkout.receipt || manual || care.ask || shiftOpen || promo.open || extras.noteOpen || gate.report) return;
+    if (checkout.receipt || manual || care.ask || shiftOpen || promo.open || points.open || extras.noteOpen || gate.report) return;
     if (c.do === 'pay') payWith(c.choice);
     else if (dialog) return;
     else if (c.do === 'customer') customer.ref.current?.focus();
     else focusSearch();
   }, cart.phase === 'ready');
-  useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !manual && !care.ask && !shiftOpen && !gate.report && !checkout.receipt) focusSearch(); }, [cart.phase, care.ask, gate.report, tab.id, tab.customer, dialog, promo.open, manual, shiftOpen, checkout.receipt, focusSearch]);
+  useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !points.open && !manual && !care.ask && !shiftOpen && !gate.report && !checkout.receipt) focusSearch(); }, [cart.phase, care.ask, gate.report, tab.id, tab.customer, dialog, promo.open, points.open, manual, shiftOpen, checkout.receipt, focusSearch]);
 
   return {
     ...counter, orders, shift, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
     promo, repriced, ...swap, ...extras, ...gate,
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },
-    customer, care, customers, canManual, manual, shiftOpen,
+    customer, care, points, customers,
+    /** Dòng quà đổi điểm máy chủ thêm vào báo giá. */
+    redeemLines: (quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined)?.lines.filter((l) => l.line_key.startsWith('lp-')) ?? [], canManual, manual, shiftOpen,
     openShift: () => setShiftOpen(true),
     closeShift: useCallback(() => setShiftOpen(false), []),
     refreshShift: useCallback(() => setShiftTurn((n) => n + 1), []),

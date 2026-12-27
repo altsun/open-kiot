@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:08 AM Johnny Chu - Chu Hoàng Anh] P3-2 — hợp đồng máy chủ màn bán dùng (mã action + hình trả về). Tiền, số lượng là chuỗi thập phân.
+import type { PointsPreview, RedeemQuote } from './points';
 import type { PromoAsk, PromoQuote } from './promo';
 import type { KeyedCall } from '../http';
 import type { ReturnPart } from './exchange';
@@ -17,9 +18,9 @@ export interface QuotedLine {
 /** Phần của một dòng thuộc bộ combo (hay phần dư ngoài bộ), máy chủ chia sẵn. */
 export interface BundlePart { line_key: string; qty: string; gross: string; total: string }
 export interface Bundles { groups: { program_id: string; code: string; name: string; times: number; parts: BundlePart[] }[]; rest: BundlePart[] }
-/** Khách chỉ gửi khi có mã giảm giá (đếm lượt theo khách). */
-export interface QuoteAsk { quay: string; lines: ConfirmBody['lines']; promo: PromoAsk; partner_code?: string; partner_phone?: string }
-export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string }; promo?: PromoQuote | null }
+/** Khách đi cùng báo giá: lượt khuyến mại, hạng, điểm và voucher tính theo khách. */
+export interface QuoteAsk { quay: string; lines: ConfirmBody['lines']; promo: PromoAsk; redeem?: string[]; partner_code?: string; partner_phone?: string }
+export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string }; promo?: PromoQuote | null; points?: PointsPreview | null; redeem?: RedeemQuote | null }
 /** Phần chuyển khoản QR của đơn: waiting | paid | cancelled. */
 export interface QrPart { amount: string; status: string; expires_at: string; paid_at: string | null; source: string; payment_ref: string }
 export interface Receipt extends Quote {

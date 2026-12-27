@@ -16,9 +16,12 @@ export function CustomerSheet({ api, ask, canEdit, onDone, onClose, t, f }: Prop
   const phone = found ? found.phone || found.code : '';
   const e = x.error ? cashierError(x.error, [], t, f) : null;
   const fields: CustomerField[] = [...(ask.edit ? [] : ['phone'] as const), 'name', ...(found ? ['email'] as const : []), 'address', 'tax_code'];
+  /** Hộp của lõi đặt con trỏ vào ô đầu; đã có SĐT thì ô cần gõ là tên. */
+  const name = useRef<HTMLInputElement>(null);
+  useEffect(() => { name.current?.form?.querySelector('input')?.value && name.current.focus(); }, []);
   const field = (k: CustomerField) => (
     <label key={k}>{t(`cf_${k}`)}
-      <input autoComplete="off" autoFocus={k === (x.values.phone ? 'name' : 'phone')} inputMode={k === 'phone' ? 'tel' : k === 'tax_code' ? 'numeric' : k === 'email' ? 'email' : undefined}
+      <input autoComplete="off" ref={k === 'name' ? name : undefined} inputMode={k === 'phone' ? 'tel' : k === 'tax_code' ? 'numeric' : k === 'email' ? 'email' : undefined}
         placeholder={k === 'phone' ? '0xxxxxxxxx' : k === 'tax_code' ? t('cf_tax_ph') : undefined} aria-invalid={x.badField === k || undefined} value={x.values[k]} disabled={x.busy} readOnly={k !== 'phone' && x.readOnly} onChange={(ev) => x.set(k, ev.target.value)} />
     </label>
   );

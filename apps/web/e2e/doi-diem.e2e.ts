@@ -1,0 +1,137 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 06:37 PM Johnny Chu - Chu Hoàng Anh] L1-DIEM — E2E điểm thành viên ở màn bán trên API + PostgreSQL thật: điểm sẽ tích, hạng, điểm sắp hết hạn, đổi quà, đổi voucher rồi dùng voucher.
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+import { query } from './csdl';
+import { HANG, client, confirm, dialog, itemId, open, receipt, scan } from './mau';
+
+const BA = { phone: '0944000001', name: 'Chị Ba Điểm' }, TU = { phone: '0944000002', name: 'Anh Tư Điểm' };
+const total = (p: Page) => p.getByTestId('total');
+const khung = (p: Page) => p.getByRole('region', { name: 'Điểm thành viên' });
+const dong = (p: Page) => p.getByTestId('points-line');
+const hop = (p: Page) => dialog(p).filter({ has: p.getByTestId('redeem') });
+const o = (p: Page) => p.getByRole('combobox', { name: 'Khách hàng' });
+const chon = async (p: Page, k: { phone: string; name: string }) => { await o(p).fill(k.phone); await p.getByRole('option', { name: k.name }).click(); };
+const mo = (p: Page) => p.getByRole('button', { name: /^Khuyến mãi \(/ }).click();
+const thu = async (p: Page) => { await p.keyboard.press('F7'); await expect(confirm(p)).toBeEnabled(); await p.keyboard.press('Enter'); await expect(receipt(p)).toBeVisible(); };
+const so = (code: string) => query('SELECT kind, points::float AS points FROM kiot_point_entry WHERE partner_code = $1 ORDER BY id', [code]);
+
+const TAT = { earn: false, redeem: false, tier_multiplier: false, label: 'điểm' };
+async function chuongTrinh(request: APIRequestContext, them: object = {}) {
+  const post = await client(request), gau = await itemId(HANG.mu.sku);
+  const luu = async (settings: object, on = true) => {
+    const v = Number((await query('SELECT coalesce(max(version), 0)::int AS v FROM kiot_point_program'))[0]!.v);
+    await post('/api/v1/kiot/diem/chuong-trinh', { base_version: v, settings, tiers: [{ key: 'moi', name: 'Mới', min_points: 0 }, { key: 'vang', name: 'Vàng', min_points: 400, multiplier: '2' }],
+      policies: [{ code: 'TIEN', title: 'Tích', kind: 'amount', active: on, keep_days: 20 },
+        { code: 'DOI', title: 'Đổi quà', kind: 'gift', active: on, rewards: [{ code: 'MU', name: 'Mũ len tặng', points: 150, item_id: gau, qty: 2 }, { code: 'MU2', name: 'Mũ len lẻ', points: 100, item_id: gau, qty: 1 }] },
+        { code: 'PV', title: 'Đổi voucher', kind: 'voucher', active: on, rewards: [{ code: 'V30', name: 'Giảm 30.000', points: 200, qty: 1, discount_type: 'amount', discount_value: '30000', min_order: '100000', use_days: 30 }] }] });
+  };
+  await luu({ ...TAT, earn: true, redeem: true, tier_multiplier: true, ...them });
+  tat = () => luu(TAT, false);
+  return { post };
+}
+let tat: () => Promise<void> = async () => undefined;
+test.afterEach(async () => { await tat(); tat = async () => undefined; });
+
+test('khách lẻ thấy điểm dự kiến và lời mời; chọn khách thấy hạng, điểm đang có, điểm sắp hết hạn; đổi quà thành dòng 0đ, không đổi tổng, trừ điểm và trừ tồn', async ({ page, request }) => {
+  const { post } = await chuongTrinh(request), ao = await itemId(HANG.ao.sku), mu = await itemId(HANG.mu.sku);
+  await post('/api/v1/kiot/khach', BA);
+  await post('/api/v1/kiot/ban-hang', { quay: 'DDQUA', partner_code: BA.phone, partner_name: BA.name, partner_phone: BA.phone, lines: [{ line_key: '1', item_id: ao, qty: '3' }], payments: [{ method: 'TM', amount: '300000' }] });
+  await open(page, 'DDQUA');
+  await scan(page, HANG.ao.barcode);
+  await mo(page);
+  await expect(khung(page)).toContainText('Đơn này dự kiến tích +100 điểm');
+  await expect(khung(page)).toContainText('Chưa chọn khách — chọn khách hàng (SĐT) để được cộng điểm và đổi quà.');
+  await expect(dong(page)).toHaveCount(0);
+  await chon(page, BA);
+  await expect(dong(page)).toHaveText('Mới · Có 300 điểm · đơn này +100');
+  await expect(khung(page)).toContainText('còn 100 lên Vàng');
+  await expect(khung(page)).toContainText('300 điểm hết hạn ngày');
+  await expect(khung(page)).toContainText('Đơn này tích +100 điểm');
+  await khung(page).getByRole('button', { name: 'Đổi điểm (3 quà đủ điểm)' }).click();
+  await expect(hop(page)).toContainText('Chị Ba Điểm có 300 điểm · còn lại sau khi đổi: 300');
+  await hop(page).getByRole('checkbox', { name: 'Mũ len tặng' }).check();
+  await expect(hop(page)).toContainText('còn lại sau khi đổi: 150');
+  await expect(hop(page).getByRole('checkbox', { name: 'Giảm 30.000' })).toBeDisabled(); // cần 200, chỉ còn 150
+  await expect(hop(page).getByRole('checkbox', { name: 'Mũ len lẻ' })).toBeEnabled();
+  await hop(page).getByRole('checkbox', { name: 'Mũ len lẻ' }).check();
+  await hop(page).getByRole('checkbox', { name: 'Mũ len lẻ' }).uncheck();
+  await hop(page).getByRole('button', { name: 'Xong' }).click();
+  await expect(khung(page)).toContainText('Đổi: Mũ len tặng (−150 điểm)');
+  const qua = page.getByTestId('redeem-gift');
+  await expect(qua).toHaveCount(1);
+  await expect(qua).toContainText('Mũ len');
+  await expect(qua).toContainText('Quà đổi điểm');
+  await expect(page.getByTestId('qty-total')).toHaveText('3');
+  await expect(total(page)).toHaveText('100.000');
+  const ton = async () => Number((await query(`SELECT qty_base::float AS q FROM kiot_stock_balance WHERE item_id = $1 AND kho = 'KE2E'`, [mu]))[0]!.q);
+  const truoc = await ton();
+  await thu(page);
+  await expect(page.getByTestId('receipt-total')).toHaveText('100.000');
+  expect(await so(BA.phone)).toEqual([{ kind: 'earn', points: 300 }, { kind: 'redeem', points: -150 }, { kind: 'earn', points: 100 }]);
+  expect(truoc - (await ton())).toBe(2);
+  // Lên hạng Vàng: hệ số ×2 hiện ngay cho đơn kế, điểm đọc lại sau khi bán
+  await page.keyboard.press('Enter');
+  await scan(page, HANG.ao.barcode);
+  await chon(page, BA);
+  await expect(dong(page)).toHaveText('Vàng · Có 250 điểm · đơn này +200');
+  await expect(khung(page)).toContainText('(×2 hạng Vàng)');
+});
+
+test('đổi voucher rồi dùng ở đơn sau như mã giảm giá: chưa đủ đơn tối thiểu thì báo lý do; quà đã chọn mà khách hết điểm thì không cho thanh toán; đổi khách thì bỏ', async ({ page, request }) => {
+  const { post } = await chuongTrinh(request), ao = await itemId(HANG.ao.sku);
+  await post('/api/v1/kiot/khach', TU);
+  const ban = (qty: string, tien: string, them: object = {}) => post('/api/v1/kiot/ban-hang', { quay: 'DDVOU', partner_code: TU.phone, partner_name: TU.name, partner_phone: TU.phone, lines: [{ line_key: '1', item_id: ao, qty }], payments: [{ method: 'TM', amount: tien }], ...them });
+  await ban('3', '300000');
+  await open(page, 'DDVOU');
+  await scan(page, HANG.ao.barcode);
+  await chon(page, TU);
+  await mo(page);
+  await khung(page).getByRole('button', { name: 'Đổi điểm (3 quà đủ điểm)' }).click();
+  await hop(page).getByRole('checkbox', { name: 'Giảm 30.000' }).check();
+  await hop(page).getByRole('button', { name: 'Xong' }).click();
+  await expect(khung(page)).toContainText('Đổi: Giảm 30.000 (−200 điểm)');
+  await expect(total(page)).toHaveText('100.000'); // voucher để dùng lần sau
+  await thu(page);
+  await page.keyboard.press('Enter');
+  const [v] = await query('SELECT code FROM kiot_point_voucher WHERE partner_code = $1', [TU.phone]);
+  const ma = String(v!.code);
+  await scan(page, HANG.khan.barcode); // 35.000
+  await chon(page, TU);
+  const the = khung(page).getByTestId('point-voucher');
+  await expect(the).toContainText(ma);
+  await expect(the).toContainText('đơn từ 100.000');
+  const dung = page.getByRole('button', { name: `Dùng voucher ${ma}` });
+  await expect(dung).toHaveText('Dùng');
+  await dung.click();
+  await expect(dung).toHaveText('Đang dùng');
+  await expect(dung).toBeDisabled();
+  const coupon = page.getByTestId('coupon').filter({ hasText: ma });
+  await expect(coupon).toHaveAttribute('data-bad', 'true');
+  await expect(coupon).toContainText('Đơn chưa đạt 100.000đ');
+  await expect(total(page)).toHaveText('35.000');
+  await scan(page, HANG.ao.barcode);
+  await expect(coupon).toContainText('−30.000');
+  await expect(total(page)).toHaveText('105.000');
+  // Quầy khác đổi hết điểm của khách trong lúc quà đang chọn ở đây
+  await khung(page).getByRole('button', { name: /^Đổi điểm/ }).click();
+  await hop(page).getByRole('checkbox', { name: 'Mũ len tặng' }).check();
+  await hop(page).getByRole('button', { name: 'Xong' }).click();
+  await expect(page.getByTestId('redeem-gift')).toHaveCount(1);
+  await ban('1', '35000', { redeem: ['DOI.MU'], lines: [{ line_key: '1', item_id: await itemId(HANG.khan.sku), qty: '1' }] });
+  await page.keyboard.press('F7');
+  await expect(confirm(page)).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert').filter({ hasText: 'Khách không đủ điểm để đổi' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alert').filter({ hasText: 'Không đủ điểm: cần 150' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Thanh toán', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Bỏ quà đổi điểm' }).click();
+  await expect(page.getByTestId('redeem-gift')).toHaveCount(0);
+  await expect(total(page)).toHaveText('105.000');
+  await thu(page);
+  await expect(receipt(page).getByText('Khách', { exact: true }).locator('..')).toHaveText(`Khách${TU.name}`);
+  await expect(page.getByTestId('receipt-total')).toHaveText('105.000');
+  expect(await query('SELECT status FROM kiot_point_voucher WHERE partner_code = $1', [TU.phone])).toEqual([{ status: 'used' }]);
+  expect(await query(`SELECT l.discount_gross::int AS d FROM kiot_sale_line l JOIN kiot_sale s ON s.id = l.sale_id JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = 'DDVOU' AND l.discount_gross > 0 ORDER BY d`)).toEqual([{ d: 7777 }, { d: 22223 }]);
+});

@@ -11,10 +11,13 @@ export const fullPhone = (raw: string): string | null => { const p = normalizePh
 /** Đủ để ghi nợ: có tên và SĐT. */
 export const canOwe = (c: CartCustomer | undefined): boolean => Boolean(c && c.name.trim() && fullPhone(c.phone));
 
+/** Điểm thuộc về khách: đổi khách thì bỏ phần đổi điểm đã chọn (cartLogic.ts:431). */
+const sameBuyer = (a: CartCustomer | undefined, b: CartCustomer): boolean => a !== undefined && (a.code ?? a.phone) === (b.code ?? b.phone);
+
 export function setCustomer(s: CartState, c: CartCustomer | undefined, tabId?: string): CartState {
   const t = tabId === undefined ? activeTab(s) : tabById(s, tabId);
   if (!t || isLocked(t)) return s;
-  return { ...s, tabs: s.tabs.map((x) => { if (x.id !== t.id) return x; const { customer: _old, ...rest } = x; return c ? { ...rest, customer: c } : rest; }) };
+  return { ...s, tabs: s.tabs.map((x) => { if (x.id !== t.id) return x; const { customer: old, redeem, ...rest } = x; if (redeem && c && sameBuyer(old, c)) return { ...rest, redeem, customer: c }; return c ? { ...rest, customer: c } : rest; }) };
 }
 
 export interface PartnerFields { partner_code?: string; partner_name?: string; partner_phone?: string }
@@ -24,9 +27,9 @@ export function partnerFields(c: CartCustomer | undefined): PartnerFields {
   const phone = fullPhone(c.phone);
   return { ...(c.code ? { partner_code: c.code } : {}), ...(c.name.trim() ? { partner_name: c.name.trim() } : {}), ...(phone ? { partner_phone: phone } : {}) };
 }
-/** Khách tìm được ở máy chủ ⇒ khách của hoá đơn; chưa vào danh mục thì đi cùng đơn bằng tên + SĐT. */
-export const cartCustomerOf = (c: { code: string; name: string; phone: string; in_catalog: boolean; order_count?: number; address?: string; tax_code?: string; email?: string }): CartCustomer =>
-  ({ ...(c.in_catalog ? { code: c.code } : {}), name: c.name, phone: c.phone || (fullPhone(c.code) ?? ''), ...(c.in_catalog || c.order_count ? { saved: true as const } : {}),
+/** Khách máy chủ trả về ⇒ khách của hoá đơn; `isNew` = máy chủ mới kiểm SĐT, chưa lưu ai. Chưa vào danh mục thì đi cùng đơn bằng tên + SĐT. */
+export const cartCustomerOf = (c: { isNew?: boolean;  code: string; name: string; phone: string; in_catalog: boolean; address?: string; tax_code?: string; email?: string }): CartCustomer =>
+  ({ ...(c.in_catalog ? { code: c.code } : {}), name: c.name, phone: c.phone || (fullPhone(c.code) ?? ''), ...(c.isNew ? {} : { saved: true as const }),
     ...(c.address ? { address: c.address } : {}), ...(c.tax_code ? { taxCode: c.tax_code } : {}), ...(c.email ? { email: c.email } : {}) });
 /** Khách của một đơn đã lưu. Mã trùng SĐT thì chỉ mang tên + SĐT: khách đó có thể chưa vào danh mục. */
 export const customerOf = (o: { partner_code: string; partner_name: string; partner_phone: string }): CartCustomer | undefined =>
