@@ -44,7 +44,7 @@ Open-Kiot does not stand alone. It is designed to run with the other open-source
 
 ### What developers get
 
-- **No rebuilding the foundation.** Sign-in, permissions, per-tenant data isolation, documents and catalogs come from the [OpenSilk](https://github.com/hoanganh8389/open-silk) core.
+- **No rebuilding the foundation.** Sign-in, permissions, per-tenant data isolation, documents and catalogs come from the [Open Backend](https://github.com/hoanganh8389/open-silk) core.
 - **Business rules already written and tested.** Line money, returns and exchanges, shifts and the cash drawer are written as Silk Threads and checked by tests on real PostgreSQL.
 - **Accounting through a contract.** You do not write a ledger: Open Kế toán is the only place that posts, and Kiot sends documents through a queue with retries and reconciliation.
 - **AI development on a foundation.** Claude Code, Cursor and Codex read AGENTS.md and the Silks before writing code, so they guess less, rework less and spend fewer tokens.
@@ -123,7 +123,7 @@ No code needed. Paste into ChatGPT or Claude: *"https://github.com/hoanganh8389/
 
 AI can build a sales app very fast. But an app that runs is not necessarily correct about stock, debt, cost of goods and profit.
 
-| Technical Trust · OpenSilk Core | Business Trust · Business Specs + Open-Kế Toán |
+| Technical Trust · Open Backend Core | Business Trust · Business Specs + Open-Kế Toán |
 | --- | --- |
 | Security | Business standards |
 | Data integrity | Correct stock figures |
@@ -137,7 +137,7 @@ AI can build a sales app very fast. But an app that runs is not necessarily corr
 
 A POS is where money touches software most often in a day, so Open-Kiot splits the work clearly:
 
-- **Technical side** comes from the Open Silk core: roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection with `Idempotency-Key`, catalog, documents, and the core version pinned by sha256.
+- **Technical side** comes from the Open Backend core: roles and permissions, per-tenant isolation with row-level security, duplicate-submit protection with `Idempotency-Key`, catalog, documents, and the core version pinned by sha256.
 - **Business side:** Kiot owns the till's sales; **Open-Kế Toán is the only place that posts to the ledger**. Money never uses floats, rounding is per line, and tax codes and payment methods follow Open-Kế Toán's shapes from day one, so connecting accounting later does not mean redoing tables.
 
 
@@ -145,7 +145,7 @@ A POS is where money touches software most often in a day, so Open-Kiot splits t
 
 Time to a first working version of the main workflow (real persistence, acceptance tests passing):
 
-| Software | From scratch (estimate) | OpenSilk, no skill (target) | OpenSilk + skill (target) |
+| Software | From scratch (estimate) | Open Backend, no skill (target) | Open Backend + skill (target) |
 | --- | --- | --- | --- |
 | Business accounting | 4–8 weeks | 1–2 weeks | 1–3 days |
 | Inventory management | 2–4 weeks | 3–5 days | 4–8 hours |
@@ -157,7 +157,7 @@ Time to a first working version of the main workflow (real persistence, acceptan
 
 Not included: staff training, initial data entry, bank/tax/shipping integrations, accountant review, server deployment, safety controls before real operations.
 
-Targets for the first working version of the main workflow, Open Silk's "90%" included. Method and runs: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
+Targets for the first working version of the main workflow, Open Backend's "90%" included. Method and runs: [opensilk-benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks).
 
 Recorded on 2026-12-27: **437/1,351 OpenPOS capabilities have tests included in the latest passing runs (32.3%)**, with 360 mapped to Silk (26.6%). This is parity evidence, not production readiness. Source: [POS-PARITY](docs/nghiem-thu/POS-PARITY.md).
 
@@ -209,7 +209,7 @@ To open the API and the sales screen in a browser, see [Run the API and web](#ru
 | Inventory | Stock views, stock ledger, stock counts, transfers; batches/expiry and FEFO are API-only, accounting batch sync incomplete |
 | Shifts and cash | Open/close shifts, cash counts, cash book, bank deposits, discrepancies |
 | Accounting integration | Document mapping and delivery queue, retries, daily reconciliation; this is not yet full Store Day posting acceptance |
-| Management and permissions | OpenSilk, tenant isolation, ERP user/role authority; cross-app workspace scope is a next target |
+| Management and permissions | Open Backend, tenant isolation, ERP user/role authority; cross-app workspace scope is a next target |
 | CRM, electronic invoices, financial reports | Integration roadmap; financial ledger and reports belong to Open Kế toán |
 
 Sources: [CHANGELOG](CHANGELOG.md) · [OpenPOS scoreboard](docs/nghiem-thu/POS-PARITY.md) · [Roadmap](docs/phases/ROADMAP.md) · [Authority-axis Silk](docs/silk/identity.erp-authority-axis.silk.md).
@@ -220,10 +220,10 @@ If you want to build a POS system with Claude Code (or Cursor, Codex, Gemini CLI
 
 | Skill | Use it when | Command / sample prompt |
 | --- | --- | --- |
-| [opensilk-erp-kit](https://github.com/hoanganh8389/opensilk-erp-kit) | you build sales, stock or purchasing tied to accounting and want the agent to reuse what exists | `node tools/opensilk.mjs install-skill --project ../my-pos`, then ask: "Plan how to reuse OpenSilk's catalog, documents and permissions for my store POS" |
-| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | you want the agent to know what Open Silk has before it writes code | `npx skills add hoanganh8389/opensilk-skills --skill opensilk-start` |
+| [opensilk-erp-kit](https://github.com/hoanganh8389/opensilk-erp-kit) | you build sales, stock or purchasing tied to accounting and want the agent to reuse what exists | `node tools/opensilk.mjs install-skill --project ../my-pos`, then ask: "Plan how to reuse Open Backend's catalog, documents and permissions for my store POS" |
+| [opensilk-skills](https://github.com/hoanganh8389/opensilk-skills) | you want the agent to know what Open Backend has before it writes code | `npx skills add hoanganh8389/opensilk-skills --skill opensilk-start` |
 | [Excel to Anything](https://github.com/hoanganh8389/excel-to-anything) | your items, prices and stock live in Excel | `npx -y github:hoanganh8389/excel-to-anything extract items.xlsx --out .excel-to-anything` |
-| [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) | you have screenshots of the POS you use today and want to rebuild its screens | `npx skills add hoanganh8389/screenshot-to-anything`, then: "Rebuild this checkout screen on OpenSilk from the screenshot" |
+| [Screenshot to Anything](https://github.com/hoanganh8389/screenshot-to-anything) | you have screenshots of the POS you use today and want to rebuild its screens | `npx skills add hoanganh8389/screenshot-to-anything`, then: "Rebuild this checkout screen on Open Backend from the screenshot" |
 | [Clone Everything](https://github.com/hoanganh8389/clone-everything) | you have one page describing how your store sells | `npx skills add hoanganh8389/clone-everything`, then: "Build the app from the business document docs/sales.md" |
 
 ## Related repositories
@@ -234,10 +234,10 @@ If you want to build a POS system with Claude Code (or Cursor, Codex, Gemini CLI
 | [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) | Management accounting, documents, receivables, cost of goods, authoritative ledger and reporting |
 | [Open Cake](https://github.com/hoanganh8389/open-cake) / [Open CRM](https://github.com/hoanganh8389/open-crm) | CRM, customer care, conversations and orders; web and WordPress variants; the WordPress plugin has separate license terms |
 | Open Invoice (planned) | Issue, adjust and track electronic invoices against source documents |
-| [OpenSilk](https://github.com/hoanganh8389/open-silk) | Shared technical foundation, permissions, documents, synchronization, testing and workspaces |
+| [Open Backend](https://github.com/hoanganh8389/open-silk) | Shared technical foundation, permissions, documents, synchronization, testing and workspaces |
 | [Open BA](https://github.com/hoanganh8389/open-ba) | Reusable business knowledge, Silk Threads and implementation experience |
 | [Open Setup](https://github.com/hoanganh8389/bizcity-open-setup) | Provision and operate self-owned systems |
-| [OpenSilk ERP Kit](https://github.com/hoanganh8389/opensilk-erp-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | AI development skills and efficiency evidence |
+| [Open Backend ERP Kit](https://github.com/hoanganh8389/opensilk-erp-kit) · [Benchmarks](https://github.com/hoanganh8389/opensilk-benchmarks) | AI development skills and efficiency evidence |
 
 **Own more than a POS. Own your entire business software, data and financial numbers.**
 
@@ -253,7 +253,7 @@ To try the project, contribute business knowledge or develop a feature, [open an
 2. **No sale is lost or duplicated.** The dedup key follows the cashier's intent; `docKey@version` is stable; a document received (`pending`) is not the same as posted (`posted`).
 3. **Money never uses floats.** `numeric(18,2)` in the database, bigint / decimal strings in code, rounding per line ([ADR-0011](docs/adr/ADR-0011-dong-co-tien.md)).
 4. **Every piece of data has one owner.** No cross-database reads; the catalog is `local` or `ketoan` per tenant.
-5. **Core first.** Use what OpenSilk already has; contribute to the core when it is missing.
+5. **Core first.** Use what Open Backend already has; contribute to the core when it is missing.
 
 ### Read first (documents are in Vietnamese)
 
@@ -262,7 +262,7 @@ To try the project, contribute business knowledge or develop a feature, [open an
 | [docs/brief/](docs/brief/) | original task brief |
 | [docs/research/00-SOURCE-INDEX.md](docs/research/00-SOURCE-INDEX.md) | sources, commits, limits of the evidence |
 | [docs/research/02-retail-business-canon.md](docs/research/02-retail-business-canon.md) | retail business rules, with evidence |
-| [docs/research/04-gap-analysis.md](docs/research/04-gap-analysis.md) | what OpenSilk / Ketoan / Cake / Setup already cover |
+| [docs/research/04-gap-analysis.md](docs/research/04-gap-analysis.md) | what Open Backend / Ketoan / Cake / Setup already cover |
 | [docs/adr/](docs/adr/) | ADR-0001…0011 (accepted 2026-12-01) |
 | [docs/phases/ROADMAP.md](docs/phases/ROADMAP.md) · [BACKLOG.md](docs/phases/BACKLOG.md) | roadmap P0–P8, PR by PR |
 | [docs/HUONG-DAN-DEV.md](docs/HUONG-DAN-DEV.md) | developer handbook |
