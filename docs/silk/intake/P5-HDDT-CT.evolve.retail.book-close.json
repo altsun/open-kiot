@@ -1,0 +1,14 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "P5-HDDT-CT",
+  "id": "retail.book-close",
+  "tool": "silk.evolve",
+  "base_sha": "30b76dadd47a0b49aa397d805e47b3481eb880b7",
+  "before_version": "0.1.0",
+  "after_version": "0.2.0",
+  "rules_added": [
+    "R08"
+  ],
+  "origin": "native",
+  "digest": "sha256:d117e16f031aa997ef26cee7dc5fdefc6449b6db860b8fc99348598f48961f6c"
+}
