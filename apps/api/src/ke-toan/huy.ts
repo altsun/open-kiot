@@ -14,17 +14,21 @@ const MISSING_TRIES = 3;
 export async function withdraw(tx: Tx, tenantId: string, docRef: string, reason: string): Promise<boolean> {
   const { rows } = await sql<{ id: string; sent_count: number; cancelling: boolean; status: DeliveryStatus }>`SELECT id::text, sent_count, cancel_requested_at IS NOT NULL AS cancelling, status
     FROM kiot_accounting_delivery WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef} ORDER BY id FOR UPDATE`.execute(tx);
+  // bản cũ từng gửi, bản thay thế chưa gửi: Kế toán có thể đang giữ bản cũ nên vẫn phải báo huỷ
+  const everSent = rows.some((d) => d.sent_count > 0);
   for (const d of rows) {
     if (d.cancelling || d.status === 'cancelled') continue;
-    if (d.sent_count === 0) {
+    if (!everSent) {
       // bỏ luôn khoá việc: worker đang chuẩn bị đơn này sẽ thấy mất việc ở markSending và không gửi
       await sql`UPDATE kiot_accounting_delivery SET status = 'cancelled', next_step = 'none', code = 'VOIDED_BEFORE_SEND', message = ${reason.slice(0, 500)}, settled_at = now(), lease_token = NULL, lease_until = NULL, updated_at = now()
         WHERE id = ${d.id}::bigint`.execute(tx);
       await mirrorSaleStatus(tx, tenantId, docRef, 'cancelled');
     } else {
       // lần gửi đang đi vẫn giữ khoá: chỉ báo huỷ sau khi nó chốt hoặc hết hạn khoá
-      await sql`UPDATE kiot_accounting_delivery SET cancel_requested_at = now(), cancel_reason = ${reason.slice(0, 500)}, next_step = 'cancel', next_at = now(), attempts = 0, updated_at = now()
-        WHERE id = ${d.id}::bigint`.execute(tx);
+      await sql`UPDATE kiot_accounting_delivery SET cancel_requested_at = now(), cancel_reason = ${reason.slice(0, 500)}, next_step = 'cancel', next_at = now(), attempts = 0,
+          lease_token = CASE WHEN sent_count > 0 THEN lease_token END, lease_until = CASE WHEN sent_count > 0 THEN lease_until END, updated_at = now()
+         WHERE id = ${d.id}::bigint`.execute(tx);
+      if (d.status === 'posted') await mirrorSaleStatus(tx, tenantId, docRef, d.status);
     }
   }
   return rows.length > 0;

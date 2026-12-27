@@ -31,11 +31,13 @@ export async function enqueue(tx: Tx, tenantId: string, d: NewDelivery): Promise
   return added;
 }
 
+// [2026-12-27 02:32 PM Johnny Chu - Chu Hoàng Anh] P4-3 — đơn đã huỷ mà Kế toán chưa huỷ xong: trên đơn là `pending` (chờ Kế toán), không là `posted` như đơn thường
 /** Cột trạng thái trên đơn chỉ là bản sao để đọc nhanh; nguồn là hàng đợi. */
 export async function mirrorSaleStatus(tx: Tx, tenantId: string, docRef: string, status: DeliveryStatus): Promise<void> {
   if (!docRef.startsWith('kiot.sale:')) return;
-  await sql`UPDATE kiot_sale SET accounting_status = ${status}, updated_at = now()
-    WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef} AND accounting_status <> ${status}`.execute(tx);
+  const shown = status === 'posted' && (await sql`SELECT 1 FROM kiot_accounting_delivery WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef} AND cancel_requested_at IS NOT NULL AND status <> 'cancelled' LIMIT 1`.execute(tx)).rows.length ? 'pending' : status;
+  await sql`UPDATE kiot_sale SET accounting_status = ${shown}, updated_at = now()
+    WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef} AND accounting_status <> ${shown}`.execute(tx);
 }
 
 /** Cửa hàng có việc đến hạn và đang được phép gọi. Chạy ngoài ngữ cảnh cửa hàng (việc nền đọc mọi cửa hàng). */
