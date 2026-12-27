@@ -43,6 +43,9 @@ export type { RequestStatus, RequestStep, AskedLine } from './de-nghi-chuyen.js'
 // [2026-12-27 01:26 PM Johnny Chu - Chu Hoàng Anh] L4-TRA-THIEU — phiếu trả, biên bản chênh lệch của chuyển kho
 export { SETTLE_LABEL, backToSender, planReturn, planSettle } from './chuyen-kho.js';
 export type { SettleCause } from './chuyen-kho.js';
+// [2026-12-27 02:08 PM Johnny Chu - Chu Hoàng Anh] L4-NHAT-KY — nhật ký phiếu chuyển kho
+export { transferDiff, transferEvent, diffSummary } from './nhat-ky-chuyen.js';
+export type { TransferShot, TransferChange, TransferChangeKind, TransferLogEvent, TransferLogTone } from './nhat-ky-chuyen.js';
 // [2026-12-27 12:31 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuyến mại tự động, mã giảm giá, quà (thuần)
 export { computePromotions } from './promo/compute.js';
 export { promoOrderLines } from './promo/lines.js';

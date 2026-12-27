@@ -7,7 +7,7 @@ import { defineAction } from '@bizcity/platform/core/actions';
 import { canStep, transferLabel, type TransferStatus } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { fundBranch } from '../quy/nap.js';
-import { assertSide, dauGui, dauNhan, loadPhieu, qty, viewPhieu } from './nap.js';
+import { loadPhieu, phiaXem, qty, viewPhieu } from './nap.js';
 
 const TT = z.enum(['draft', 'shipped', 'receiving', 'received', 'rejected', 'cancelled']);
 const dong = z.object({ line_key: z.string(), item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty_base: z.string(), note: z.string(), received: z.string(), settled: z.string(), returned: z.string(), pending: z.string() });
@@ -53,10 +53,7 @@ export const chuyenKhoXemAction = defineAction({
   input: z.object({ transfer_ref: z.string().regex(/^kiot\.transfer:[0-9A-HJKMNP-TV-Z]{26}$/) }), output: phieuOut,
   expose: { http: { method: 'GET', path: '/api/v1/kiot/chuyen-kho/phieu/:transfer_ref' }, mcp: true, ai: 'read' },
   async handler(ctx, i) {
-    const p = await loadPhieu(ctx.data.tx as unknown as Tx, ctx.tenant.id, i.transfer_ref), scope = ctx.branchScope, lam = (b: string | null) => scope === null || (b !== null && (b === '' || scope.includes(b)));
-    // mở xem: chỉ cần làm việc ở một trong hai phía; bên nhận chưa thấy phiếu nháp
-    const nhan = p.status !== 'draft' && !lam(p.from_branch) && lam(p.to_branch);
-    assertSide(scope, nhan ? dauNhan(p) : dauGui(p));
-    return viewPhieu(p, nhan ? 'in' : 'out');
+    const p = await loadPhieu(ctx.data.tx as unknown as Tx, ctx.tenant.id, i.transfer_ref);
+    return viewPhieu(p, phiaXem(p, ctx.branchScope));
   },
 });
