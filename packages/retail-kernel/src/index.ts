@@ -42,7 +42,7 @@ export type { MaxStatus, MaxStep } from './dinh-muc-ton.js';
 export { REQUEST_STATUS_LABEL, requestStepBlocked, requestDayBlocked, keepLines, overStock, stockFirst } from './de-nghi-chuyen.js';
 export type { RequestStatus, RequestStep, AskedLine } from './de-nghi-chuyen.js';
 // [2026-12-27 02:18 PM Johnny Chu - Chu Hoàng Anh] L4-XUAT-DC — phiếu xuất điều chỉnh
-export { EXPORT_REASONS, exportReasonLabel, reasonsMatching, toBaseQty } from './xuat-dieu-chinh.js';
+export { boDau, EXPORT_REASONS, exportReasonLabel, reasonsMatching, toBaseQty } from './xuat-dieu-chinh.js';
 export type { ExportReason, BaseQty } from './xuat-dieu-chinh.js';
 // [2026-12-27 02:31 PM Johnny Chu - Chu Hoàng Anh] L4-KE — cấu hình kệ kiểm kho
 export { cleanShelves, shelfSkuCount, MAX_SHELF_SKUS } from './ke-kiem.js';
