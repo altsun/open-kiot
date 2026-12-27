@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L2-NB",
+  "id": "retail.sale-source",
+  "tool": "silk.new",
+  "base_sha": "835e381040894cea2183ddc5006784287c8f12ef",
+  "rules": 5,
+  "digest": "sha256:05b5e5a39b143574e09245d0f79b769ef3acf8eb1722c936b40e292ae8d9b33b"
+}
