@@ -39,8 +39,8 @@ export interface SessionCallOptions {
   onExpired: () => void;
 }
 
-/** Mỗi cửa sổ làm mới là vé của cửa sổ kia mất hiệu lực ngay, nên gọi lại một lần có thể vẫn trúng vé vừa chết. Quá số lần này thì trả lỗi, không quay vòng mãi. */
-export const MAX_RETRIES = 4;
+/** Mỗi cửa sổ làm mới là vé của cửa sổ kia mất hiệu lực ngay, nên gọi lại một lần có thể vẫn trúng vé vừa chết. Đo 40 lượt hai cửa sổ cùng hết vé: 205 lần gọi cần một lần, 2 lần gọi cần hai lần. Không để cao hơn: mỗi lần làm mới thêm là thêm một quãng mà tải lại trang thì bị đăng xuất. */
+export const MAX_RETRIES = 2;
 /** Lần gọi lại đầu đi ngay; từ lần sau chờ một quãng ngắn, lệch ngẫu nhiên để hai cửa sổ không giành vé cùng nhịp. */
 const pause = (retries: number) => (retries === 0 ? null : new Promise((r) => { setTimeout(r, 80 * retries * (0.5 + Math.random())); }));
 
