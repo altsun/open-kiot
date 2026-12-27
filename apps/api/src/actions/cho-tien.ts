@@ -14,6 +14,7 @@ import { cutoverAt } from '../ban-hang/cai-dat.js';
 import { money, readSale, saleBranch } from '../ban-hang/doc.js';
 import { putBackSale } from '../ban-hang/ghi.js';
 import { assertCounterStaff, type Tx } from '../ban-hang/nap.js';
+import { earnForSale } from '../diem/so-diem.js';
 import { saleOut } from './ban-hang-doc.js';
 
 const SALE_ID = z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/);
@@ -64,6 +65,7 @@ async function receive(ctx: ActionContext, i: Received, source: 'bank' | 'manual
   await sql`UPDATE kiot_sale SET sale_status = 'confirmed', qr_status = 'paid', qr_paid_at = ${at}, qr_source = ${source}, qr_confirmed_by = ${ctx.actor.id}, qr_note = ${i.note ?? ''},
       paid_total = paid_total + qr_total, payment_status = CASE WHEN debt_total = 0 THEN 'paid' ELSE 'partially_paid' END, updated_at = now()
     WHERE tenant_id = ${t}::bigint AND id = ${s.id}::bigint`.execute(tx);
+  await earnForSale(tx, t, i.sale_id, ctx.actor.id); // L2-DIEM — đơn hoàn tất lúc này mới tích điểm
   return publish(ctx, i.sale_id, s, 'kiot.sale.transfer-received', { method: QR_METHOD, amount: money(s.qr_total), collection_id: s.qr_collection_id, source,
     payment_ref: i.payment_ref ?? '', received_at: at.toISOString() }, actor);
 }

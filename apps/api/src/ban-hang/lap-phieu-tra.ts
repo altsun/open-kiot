@@ -12,6 +12,7 @@ import { capabilitiesOf, computeReturn, returnDeadline, returnableLines, daysSin
 import { RETURN_DOC_TYPE, SALE_DOC_TYPE, returnDocRef } from '@open-kiot/module-ban-hang';
 import { openCaOf, requireShift } from '../actions/ca.js';
 import type { createIn } from '../actions/tra-hang.js';
+import { reverseForReturn } from '../diem/so-diem.js';
 import { cutoverAt } from './cai-dat.js';
 import { phanLo } from '../ton-kho/lo.js';
 import { lockStock } from './ghi.js';
@@ -97,6 +98,7 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
   const after = await loadLines(tx, t, s.id);
   const all = returnableLines(after.sold, after.done).every((l) => /^0(\.0+)?$/.test(l.returnableQty));
   const saleStatus = all ? 'returned' : 'partially_returned';
+  await reverseForReturn(tx, t, { saleId: s.id, returnId, docRef, refund: r.refund, by: ctx.actor.id }); // L2-DIEM
   await sql`UPDATE kiot_sale SET sale_status = ${saleStatus}, updated_at = now() WHERE tenant_id = ${t}::bigint AND id = ${s.id}::bigint`.execute(tx);
   await documentSpine.mirror(ctx.data.tx, t, SALE_DOC_TYPE, { key: s.doc_ref.split(':')[1]!, status: saleStatus, docNo: s.sale_no, date: s.business_date,
     title: `Đơn bán ${s.sale_no}` }, ctx.actor.id);
