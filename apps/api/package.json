@@ -10,6 +10,8 @@
     "migrate": "tsx src/migrate.ts",
     "seed": "tsx src/seed-dev.ts",
     "start": "node --conditions=kiot-dist dist/main.js",
+    "selfcheck": "tsx src/ke-toan/lenh-tu-kiem.ts",
+    "selfcheck:dist": "node --conditions=kiot-dist dist/ke-toan/lenh-tu-kiem.js",
     "migrate:dist": "node --conditions=kiot-dist dist/migrate.js"
   },
   "dependencies": {

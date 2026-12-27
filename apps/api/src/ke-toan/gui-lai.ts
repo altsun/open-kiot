@@ -62,13 +62,13 @@ export async function resend(tx: Tx, tenantId: string, docRef: string): Promise<
   if (d.busy) return say('refused', 'IN_PROGRESS', 'Đang gửi, chờ lượt này xong');
   if (d.cancelling && d.status !== 'cancelled') { // đơn đã huỷ: chỉ báo huỷ lại hoặc tra lại, không bao giờ gửi đơn
     const asked = d.status === 'pending';
-    await sql`UPDATE kiot_accounting_delivery SET next_step = ${asked ? 'lookup' : 'cancel'}, status = ${d.status === 'rejected_blocked' ? 'unknown_timeout' : d.status}, next_at = now(), attempts = 0, settled_at = NULL, updated_at = now()
+    await sql`UPDATE kiot_accounting_delivery SET next_step = ${asked ? 'lookup' : 'cancel'}, status = ${d.status === 'rejected_blocked' ? 'unknown_timeout' : d.status}, next_at = now(), attempts = 0, settled_at = NULL, code = '', message = '', updated_at = now()
       WHERE id = ${d.id}::bigint`.execute(tx);
     return say(asked ? 'checking' : 'queued', '', asked ? 'Chờ Kế toán duyệt huỷ' : 'Báo Kế toán huỷ lại');
   }
   if (d.ledger === 'hold') return say('refused', 'ON_HOLD', 'Chứng từ thuộc giai đoạn hệ khác ghi sổ, không gửi');
   if (d.status === 'posted' || d.status === 'cancelled') return say('refused', 'SETTLED', d.status === 'posted' ? 'Kế toán đã ghi sổ' : 'Chứng từ đã huỷ');
-  const go = (step: 'send' | 'lookup', status: DeliveryStatus) => sql`UPDATE kiot_accounting_delivery SET next_step = ${step}, status = ${status}, next_at = now(), attempts = 0, settled_at = NULL, updated_at = now()
+  const go = (step: 'send' | 'lookup', status: DeliveryStatus) => sql`UPDATE kiot_accounting_delivery SET next_step = ${step}, status = ${status}, next_at = now(), attempts = 0, settled_at = NULL, code = '', message = '', updated_at = now()
     WHERE id = ${d.id}::bigint`.execute(tx);
   if (d.status === 'pending') { await go('lookup', 'pending'); return say('checking'); }
   if (!NEEDS_PERSON.includes(d.status)) { // đang tự thử lại: chỉ kéo giờ hẹn về bây giờ

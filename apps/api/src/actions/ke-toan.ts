@@ -97,7 +97,7 @@ export const ledgerResendAction = defineAction({
 const needConnection = async (ctx: ActionContext) => { if (!await shopConnection(txOf(ctx), ctx.tenant.id)) throw Errors.conflict('Cửa hàng chưa nối Open Kế toán', { code: 'NOT_CONNECTED' }); };
 export const ledgerPauseAction = defineAction({
   id: 'kiot.ke-toan.tam-dung', title: 'Tạm dừng gửi chứng từ sang Open Kế toán',
-  permission: 'kiot:ke-toan-gui', effect: 'write', idempotency: 'natural', sideEffects: ['settings'], input: z.object({ reason: z.string().trim().min(3).max(250) }), output: stateOut,
+  permission: 'kiot:ke-toan-gui', effect: 'write', idempotency: 'natural', sideEffects: ['settings'], input: z.object({ reason: z.string().trim().min(3).max(250).default('Tạm dừng từ màn quản trị') }), output: stateOut,
   expose: { http: { method: 'POST', path: `${BASE}/tam-dung` }, mcp: false, ai: 'deny' },
   async handler(ctx, input) { await needConnection(ctx); await pauseShop(txOf(ctx), ctx.tenant.id, input.reason, ctx.actor.id); return state(ctx); },
 });
