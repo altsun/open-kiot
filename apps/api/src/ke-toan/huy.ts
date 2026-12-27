@@ -27,7 +27,8 @@ export async function withdraw(tx: Tx, tenantId: string, docRef: string, reason:
       // lần gửi đang đi vẫn giữ khoá: chỉ báo huỷ sau khi nó chốt hoặc hết hạn khoá
       await sql`UPDATE kiot_accounting_delivery SET cancel_requested_at = now(), cancel_reason = ${reason.slice(0, 500)}, next_step = 'cancel', next_at = now(), attempts = 0,
           lease_token = CASE WHEN sent_count > 0 THEN lease_token END, lease_until = CASE WHEN sent_count > 0 THEN lease_until END, updated_at = now()
-        WHERE id = ${d.id}::bigint`.execute(tx);
+         WHERE id = ${d.id}::bigint`.execute(tx);
+      if (d.status === 'posted') await mirrorSaleStatus(tx, tenantId, docRef, d.status);
     }
   }
   return rows.length > 0;
@@ -40,7 +41,8 @@ export async function withdrawIfVoided(tx: Tx, tenantId: string, c: { doc_ref: s
   return rows[0] ? withdraw(tx, tenantId, c.doc_ref, rows[0].reason) : false;
 }
 
-/** Chốt một chứng từ đang huỷ, từ trả lời của lời báo huỷ hoặc lần tra sau đó. Chỉ `cancelled` khi Kế toán nói đã huỷ, hoặc nhiều lần nói không có. */
+/** Chốt một chứng từ đang huỷ, từ trả lời của lời báo huỷ hoặc lần tra sau đó. Chỉ `cancelled` khi Kế toán nói đã huỷ, hoặc nhiều lần nói không có.
+ *  `current` của lời báo huỷ luôn là `unknown_timeout` (claim ghi trước khi gọi): chưa có trả lời thì giữ nguyên là chưa rõ, không quay về `posted`. */
 export function settleCancel(current: DeliveryStatus, attempts: number, o: DeliveryOutcome): Settlement {
   const to = (status: DeliveryStatus, next: NextStep, x: Partial<Settlement> = {}): Settlement =>
     ({ status, next, backoff: false, pauseShop: false, shopFailure: false, code: '', message: ('message' in o ? o.message : '') ?? '', ...x });

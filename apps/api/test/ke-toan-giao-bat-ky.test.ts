@@ -36,6 +36,10 @@ async function invariants(where: string): Promise<void> {
   for (const [id, n] of fake.created) expect(n, `${where}: ${id} tạo ${n} lần`).toBe(1);
   for (const [id, b] of fake.bodies) expect(b.size, `${where}: ${id} có ${b.size} nội dung`).toBe(1);
   for (const d of await deliveries(A.tenant)) if (d.status === 'posted') expect(fake.docs.get(d.doc_ref)?.status, `${where}: ${d.doc_ref} báo posted`).toBe('posted');
+  // còn đang huỷ thì phải còn việc: không dòng nào được nằm im khi chưa biết Kế toán đã huỷ hay chưa
+  for (const d of await deliveries(A.tenant)) if (d.cancel_requested_at && d.status !== 'cancelled') expect(['cancel', 'lookup'], `${where}: ${d.doc_ref} đang huỷ mà hết việc`).toContain(d.next_step);
+  // bản sao trên đơn cũng không được nói khác hàng đợi
+  for (const s of await q<{ doc_ref: string }>(`SELECT doc_ref FROM kiot_sale WHERE tenant_id = $1 AND accounting_status = 'posted'`, [A.tenant])) expect(fake.docs.get(s.doc_ref)?.status, `${where}: đơn ${s.doc_ref} hiện posted`).toBe('posted');
 }
 
 describe('P4-2 tính chất: gửi lặp không ghi trùng', () => {

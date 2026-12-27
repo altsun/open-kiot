@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
-// [2026-12-27 01:36 PM Johnny Chu - Chu Hoàng Anh] P4-3 — màn quản trị "Gửi Kế toán" và "Kết nối Kế toán": lõi vẽ danh sách, lọc, xuất, chi tiết (defineEntity + defineScreen trên khung nhìn 0231).
+// [2026-12-27 01:36 PM Johnny Chu - Chu Hoàng Anh] P4-3 — màn quản trị "Gửi Kế toán" và "Kết nối Kế toán": lõi vẽ danh sách, lọc, xuất, chi tiết (defineEntity + defineScreen trên khung nhìn 0232).
 //   Chỉ đọc; nút ở màn chi tiết gọi action đã có. Nhập khoá API không nằm ở đây: form sinh tự động sẽ trả giá trị vừa nhập ra màn.
 import { z } from 'zod';
 import { sql } from 'kysely';
@@ -13,9 +13,11 @@ import { ledgerPauseAction, ledgerResumeAction } from '../actions/ke-toan.js';
 import { resend } from './gui-lai.js';
 import { DELIVERY_STATUSES, type DeliveryStatus } from './trang-thai.js';
 
-const STATUS_LABELS: Record<DeliveryStatus, string> = {
+/** Trạng thái hiện ở màn: thêm `cancelling` (khung nhìn 0232) cho đơn đã huỷ mà Kế toán chưa xác nhận. */
+const SHOWN = [...DELIVERY_STATUSES, 'cancelling'] as const;
+const STATUS_LABELS: Record<DeliveryStatus | 'cancelling', string> = {
   not_configured: 'Không gửi (hệ khác ghi sổ)', queued: 'Chờ gửi', sending: 'Đang gửi', pending: 'Chờ Kế toán duyệt', posted: 'Đã ghi sổ', accepted_error: 'Kế toán giữ bản lỗi',
-  rejected_retryable: 'Lỗi tạm, sẽ tự gửi lại', rejected_blocked: 'Bị chặn, cần sửa', unknown_timeout: 'Chưa rõ, đang tra lại', cancelled: 'Đã huỷ',
+  rejected_retryable: 'Lỗi tạm, sẽ tự gửi lại', rejected_blocked: 'Bị chặn, cần sửa', unknown_timeout: 'Chưa rõ, đang tra lại', cancelled: 'Đã huỷ', cancelling: 'Đang huỷ ở Kế toán',
 };
 
 export const AccountingQueue = defineEntity({
@@ -25,10 +27,9 @@ export const AccountingQueue = defineEntity({
     name: field.text('Số chứng từ', { search: true }),
     doc_type: field.enum('Loại', ['sale', 'sale_return', 'customer_payment'], { valueLabels: { sale: 'Đơn bán', sale_return: 'Phiếu trả', customer_payment: 'Phiếu thu' } }),
     business_date: field.date('Ngày bán'),
-    status: field.enum('Trạng thái', DELIVERY_STATUSES, { valueLabels: STATUS_LABELS }),
+    status: field.enum('Trạng thái', SHOWN, { valueLabels: STATUS_LABELS }),
     error_code: field.text('Mã lỗi'),
     message: field.text('Lời báo'),
-    cancelling: field.bool('Đang báo huỷ'),
     priority: field.number('Ưu tiên (1 = cần xử lý)'),
     version: field.number('Phiên bản'),
     attempts: field.number('Lần thử'),

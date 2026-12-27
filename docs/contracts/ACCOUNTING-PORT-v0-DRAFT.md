@@ -101,6 +101,7 @@ Thang Kiot (KI:`0202…sql:24-25`): `not_configured, queued, sending, pending, p
 | HTTP 5xx / mạng trước khi gửi xong | `rejected_retryable` | lùi luỹ thừa (§7) |
 | Hết giờ sau khi đã gửi | `unknown_timeout` | gửi lại **cùng** `docKey` + `version` |
 | Tra: `cancelled` | `cancelled` | — |
+| Báo huỷ: đang gọi, mất trả lời, 5xx, 401 | `unknown_timeout` | ghi trước khi gọi, vì Kế toán huỷ ngay lúc nhận (KT:`document.service.ts:380-396`); báo huỷ lại, không quay về `posted` |
 | Báo huỷ: `cancelled: true` | `cancelled` | — |
 | Báo huỷ: nhận đề xuất, chờ duyệt | `pending` + `CANCEL_PENDING` | tra lại tới khi `cancelled`; không gửi lại đơn |
 | Báo huỷ: 404 và tra cũng không thấy | giữ nguyên; lần thứ ba ⇒ `cancelled` + `LEDGER_MISSING` | báo huỷ lại |

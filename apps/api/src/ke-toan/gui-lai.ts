@@ -15,13 +15,13 @@ export const NEEDS_PERSON: readonly DeliveryStatus[] = ['rejected_blocked', 'acc
 
 export interface QueueRow {
   id: string; doc_ref: string; doc_type: string; doc_no: string; version: number; business_date: string; ledger: 'post' | 'hold'; status: DeliveryStatus;
-  next_step: NextStep; next_at: Date; attempts: number; sent_count: number; code: string; message: string; created_at: Date; settled_at: Date | null;
+  next_step: NextStep; /** Đơn đã huỷ, Kế toán chưa xác nhận. */ cancelling: boolean; next_at: Date; attempts: number; sent_count: number; code: string; message: string; created_at: Date; settled_at: Date | null;
 }
 export interface QueueFilter { status?: DeliveryStatus; attention?: boolean; date?: string; beforeId?: string; limit: number }
 
 export async function listQueue(tx: Tx, tenantId: string, f: QueueFilter): Promise<QueueRow[]> {
   return (await sql<QueueRow>`SELECT d.id::text, d.doc_ref, d.doc_type, coalesce(s.sale_no, r.return_no, '') AS doc_no, d.version, to_char(d.business_date, 'YYYY-MM-DD') AS business_date,
-      d.ledger, d.status, d.next_step, d.next_at, d.attempts, d.sent_count, d.code, d.message, d.created_at, d.settled_at
+      d.ledger, d.status, d.next_step, (d.cancel_requested_at IS NOT NULL AND d.status <> 'cancelled') AS cancelling, d.next_at, d.attempts, d.sent_count, d.code, d.message, d.created_at, d.settled_at
     FROM kiot_accounting_delivery d
     LEFT JOIN kiot_sale s ON s.tenant_id = d.tenant_id AND s.doc_ref = replace(d.doc_ref, 'kiot.qr_receipt:', 'kiot.sale:')
     LEFT JOIN kiot_return r ON r.tenant_id = d.tenant_id AND r.doc_ref = d.doc_ref

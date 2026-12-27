@@ -66,7 +66,7 @@ export const ledgerConnectAction = defineAction({
 });
 
 const queueRow = z.object({ id: z.string(), doc_ref: z.string(), doc_type: z.string(), doc_no: z.string(), version: z.number(), business_date: z.string(), ledger: z.enum(['post', 'hold']), status: z.enum(DELIVERY_STATUSES),
-  next_step: z.enum(['send', 'lookup', 'cancel', 'none']), next_at: z.string().nullable(), attempts: z.number(), sent_count: z.number(), code: z.string(), message: z.string(), created_at: z.string(), settled_at: z.string().nullable() });
+  next_step: z.enum(['send', 'lookup', 'cancel', 'none']), cancelling: z.boolean().describe('đơn đã huỷ, Kế toán chưa xác nhận huỷ'), next_at: z.string().nullable(), attempts: z.number(), sent_count: z.number(), code: z.string(), message: z.string(), created_at: z.string(), settled_at: z.string().nullable() });
 export const ledgerQueueAction = defineAction({
   id: 'kiot.ke-toan.hang-doi', title: 'Danh sách chứng từ gửi Open Kế toán',
   permission: 'kiot:ke-toan-xem', effect: 'read', idempotency: 'natural',

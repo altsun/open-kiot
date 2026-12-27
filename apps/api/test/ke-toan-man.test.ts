@@ -61,6 +61,17 @@ describe('màn Gửi Kế toán', () => {
     const settled = await press(A.key, await idOf(A, good.ref));
     expect([settled.status, settled.body.includes('Kế toán đã ghi sổ')]).toEqual([409, true]);
   });
+  it('đơn đã huỷ mà Kế toán chưa xác nhận: danh sách, lọc và API nói đang huỷ, không nói đã ghi sổ; xong thì là đã huỷ', async () => {
+    const s = await A.sellQr(); await sync(A);
+    await A.voidSale(s.ref); await pump(A.tenant);
+    const row = async () => (await rows()).find((r: { doc_ref: string }) => r.doc_ref === s.ref);
+    const api = async () => (await call(A.key, 'GET', '/api/v1/kiot/ke-toan/hang-doi')).data.items.find((r: { doc_ref: string }) => r.doc_ref === s.ref);
+    expect([(await row()).status, (await api()).cancelling]).toEqual(['cancelling', true]);
+    expect((await rows('?f.status.in=posted')).map((r: { doc_ref: string }) => r.doc_ref)).not.toContain(s.ref);
+    expect((await rows('?f.status.in=cancelling')).map((r: { doc_ref: string }) => r.doc_ref)).toEqual([s.ref]);
+    await sync(A);
+    expect([(await row()).status, (await api()).cancelling]).toEqual(['cancelled', false]);
+  });
   it('kết nối: thấy đơn vị, địa chỉ, tình trạng, không có khoá; nút tạm dừng / tiếp tục chạy với đúng dữ liệu màn gửi', async () => {
     const id = A.tenant, get = async () => (await call(A.key, 'GET', `${SHOP}/${id}`)).data;
     expect(await get()).toMatchObject({ name: 'gia', base_url: fake.url, state: 'sending' });
