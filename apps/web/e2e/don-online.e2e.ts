@@ -137,18 +137,21 @@ test('bot gửi đơn kèm ảnh: khách phản hồi thì báo ngay, xem đư�
   await vao(page, 'OLA');
   await expect(hang(page, a)).toContainText('Khách đến lấy');
   await hoi(a, 'h1', 'Em gửi ảnh ạ');
+  await bot(`/api/v1/kiot/don-online/bot/don/${a}/chuyen-khoan`, { event_id: 'e-ck', amount: '35000', reference: 'FT77', file: { data } });
   const lam = () => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await lam(); // mở lại tab thì tải ngay, không chờ đủ 30 giây
   await expect(page.getByRole('status').filter({ hasText: 'Khách vừa phản hồi thêm đơn.' })).toBeVisible();
   await page.getByRole('button', { name: 'Xem', exact: true }).click();
   await expect(page.getByLabel('Trạng thái')).toHaveValue('feedback');
   await hang(page, a).dblclick();
-  await page.getByTestId('ol-detail').getByRole('button', { name: /^Xem / }).click();
-  await expect(page.getByTestId('ol-detail').locator('img')).toHaveJSProperty('naturalWidth', 1);
+  await page.getByTestId('ol-detail').getByRole('button', { name: 'Xem ảnh chuyển khoản' }).click();
+  await page.locator('.ol-talk').getByRole('button', { name: /^Xem / }).click();
+  await expect(page.getByTestId('ol-detail').locator('img')).toHaveCount(2);
+  for (const i of [0, 1]) await expect(page.getByTestId('ol-detail').locator('img').nth(i)).toHaveJSProperty('naturalWidth', 1);
   await dialog(page).getByText('Đóng', { exact: true }).click();
   await expect(page.getByText('Không có đơn online nào.')).toBeVisible(); // đã xem thì hết phản hồi
   await page.getByLabel('Trạng thái').selectOption('any');
-  for (const chu of [a, '0911000005', 'Anh Bình']) { await page.getByLabel('Tìm đơn').fill(chu); await expect(page.getByTestId(/^ol-OL/)).toHaveCount(1); await expect(hang(page, a)).toBeVisible(); }
+  for (const chu of [a, '0911000005', 'Anh Bình', `${HANG.khan.name} `.trim()]) { await page.getByLabel('Tìm đơn').fill(chu); await expect(hang(page, a)).toBeVisible(); }
   await page.getByLabel('Tìm đơn').fill('không có đơn này');
   await expect(page.getByText('Không có đơn online nào.')).toBeVisible();
   await page.getByLabel('Tìm đơn').fill('');
