@@ -42,6 +42,7 @@ async function main() {
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNG', kho = 'KG' WHERE tenant_id = $1 AND code = 'DNA'`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'NKA' THEN 'CNL' ELSE 'CNM' END, kho = CASE code WHEN 'NKA' THEN 'KL' ELSE 'KM' END WHERE tenant_id = $1 AND code IN ('NKA', 'NKB')`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNDM', kho = 'KDM' WHERE tenant_id = $1 AND code = 'DMA'`, [TENANT]);
+  await query(`UPDATE kiot_quay SET chi_nhanh = 'CN' || code, kho = 'K' || code WHERE tenant_id = $1 AND code IN ('TONA', 'TONB', 'TONC')`, [TENANT]);
   // hai quầy hai kho của một chi nhánh riêng để xem các màn Kho
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNK', kho = CASE code WHEN 'KHOA' THEN 'KKA' ELSE 'KKB' END WHERE tenant_id = $1 AND code IN ('KHOA', 'KHOB')`, [TENANT]);
   // hai chi nhánh riêng cho các ca mất trả lời (quỹ, chuyển tiền, chuyển kho)

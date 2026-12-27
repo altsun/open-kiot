@@ -2,6 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW bảng hàng của hoá đơn. ADAPT open-pos@104b3075:react/src/features/sale/legacy/LegacyCartTable.tsx (thứ tự cột, dòng tổng hợp, không bớt dưới 1).
 //   Đơn giá, thuế, chiết khấu, thành tiền là số máy chủ báo giá; chưa có báo giá của đúng giỏ này thì hiện mờ số cũ hoặc "…". Bỏ cột HSD, Ghi chú: chưa có nguồn số ở máy chủ.
+// [2026-12-28 01:26 AM Johnny Chu - Chu Hoàng Anh] L1-TON-GIO — bấm số tồn mở hộp Tồn cửa hàng cùng vùng (LegacyCartTable.tsx:165 của OpenPOS).
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { State } from '@bizcity/web-shell/ui-kit';
@@ -13,11 +14,14 @@ import { validDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { readMoney, readQty, showMoney, showQty, sign, sumQty, type Fmt } from '../../model/sale/money';
 import { RedeemRows } from './PointsPanel';
 import { GiftRows } from './PromoPanel';
+import { StockElsewhere } from '../stock/StockElsewhere';
+import '../stock/stock.css';
+import type { KeyedCall } from '../../model/http';
 import { sellable } from '../../model/sale/stock-guard';
 
-interface Props { s: Sale; bad: string[]; t: ShellT; f: Fmt }
+interface Props { call: KeyedCall; quay: string; s: Sale; bad: string[]; t: ShellT; f: Fmt }
 
-export function LinesTable({ s, bad, t, f }: Props) {
+export function LinesTable({ call, quay, s, bad, t, f }: Props) {
   const { tab, quote } = s;
   const { apply } = s.cart;
   if (tab.lines.length === 0) return <div className="ks-empty"><State kind="empty" title={t('empty')} desc={t('empty_hint')} /></div>;
@@ -46,7 +50,7 @@ export function LinesTable({ s, bad, t, f }: Props) {
                   : l.unit}</td>
                 <td className="ks-num">{p ? showMoney(p.unit_price_gross, f) : '…'}</td>
                 <td className="ks-num" data-out={stock.over || undefined} title={sign(stock.heldElsewhere) > 0 ? t('held_elsewhere', { qty: showQty(stock.heldElsewhere, f) }) : undefined}>
-                  {showQty(stock.qty, f)}{sign(stock.heldElsewhere) > 0 ? <small>(−{showQty(stock.heldElsewhere, f)})</small> : null}
+                  <StockElsewhere call={call} quay={quay} item={{ item_id: l.itemId, sku: l.sku, name: l.name, unit: baseUnit(l) }}>{showQty(stock.qty, f)}</StockElsewhere>{sign(stock.heldElsewhere) > 0 ? <small>(−{showQty(stock.heldElsewhere, f)})</small> : null}
                 </td>
                 <td className="ks-num">{p ? taxLabel(p.tax_code) : '…'}</td>
                 {l.gift ? <><td /><td /></> : (['percent', 'amount'] as const).map((kind) => (
@@ -70,6 +74,8 @@ export function LinesTable({ s, bad, t, f }: Props) {
   );
 }
 
+/** ĐVT nhỏ nhất của mặt hàng: máy chủ trả tồn theo ĐVT này. */
+export const baseUnit = (l: Pick<CartLine, 'unit' | 'units'>): string => l.units.find((u) => Number(u.ratio) === 1)?.unit ?? l.unit;
 /** R08 ⇒ 8%; mã không phải thuế suất (không chịu thuế…) ⇒ giữ mã. */
 export const taxLabel = (code: string) => { const m = /^R0*(\d+)$/.exec(code); return m ? `${m[1]}%` : code; };
 
