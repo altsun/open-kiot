@@ -7,7 +7,7 @@ import type { ReportsView } from '../../controller/report/useReport';
 import { useFresh } from '../../controller/useFresh';
 import { branchesToPick } from '../../model/fund/rules';
 import type { Words } from '../../model/report/grid';
-import { datesOf, expiryOf, kindLabel, minOrder, namesOf, policySheet, scopeOf, searchPolicies, viewOf, whenOf, whoOf, type Item, type Names, type Policy } from '../../model/report/policy';
+import { channelsOf, datesOf, expiryOf, kindLabel, minOrder, namesOf, policySheet, scopeOf, searchPolicies, viewOf, whenOf, whoOf, type Item, type Names, type Policy } from '../../model/report/policy';
 import { showMoney, sign } from '../../model/sale/money';
 import { fileStamp, sheetFile } from '../../model/stock/sheet';
 import { BranchPick, BranchSelect } from '../fund/FundPage';
@@ -42,8 +42,8 @@ export function PoliciesTab({ v, w }: { v: ReportsView; w: Words }) {
   );
 }
 function Facts({ p, at, w: { t, f } }: { p: Policy; at: string; w: Words }) {
-  const e = expiryOf(p.to, at, t), when = whenOf(p, t), who = whoOf(p, t);
-  return <ul className="bc-facts"><li>{e.text} {e.soon ? <Badge tone="danger">{t('cs_soon')}</Badge> : null}</li>{sign(minOrder(p)) > 0 ? <li>{t('cs_order_from', { min: showMoney(minOrder(p), f) })}</li> : null}{when ? <li>{when}</li> : null}{who ? <li>{who}</li> : null}<li>{t(p.allow_stack ? 'cs_together' : 'cs_alone')}</li></ul>;
+  const e = expiryOf(p.to, at, t), when = whenOf(p, t), who = whoOf(p, t), channel = channelsOf(p, t);
+  return <ul className="bc-facts"><li>{e.text} {e.soon ? <Badge tone="danger">{t('cs_soon')}</Badge> : null}</li>{sign(minOrder(p)) > 0 ? <li>{t('cs_order_from', { min: showMoney(minOrder(p), f) })}</li> : null}{when ? <li>{when}</li> : null}{who ? <li>{who}</li> : null}{channel ? <li>{channel}</li> : null}<li>{t(p.allow_stack ? 'cs_together' : 'cs_alone')}</li></ul>;
 }
 const Items = ({ xs, sep }: { xs: readonly Item[]; sep: string }) => <>{xs.map((x, i) => <span key={x.item_id}>{i ? sep : ''}<b>{x.qty}{x.unit ? ` ${x.unit}` : ''} × </b>{x.name || x.sku} {x.name ? <small>{x.sku}</small> : null}</span>)}</>;
 function Body({ p, names, w, full }: { p: Policy; names: Names; w: Words; full?: boolean }) {

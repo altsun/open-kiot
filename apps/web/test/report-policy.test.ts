@@ -3,7 +3,7 @@
 // [2026-12-27 08:35 PM Johnny Chu - Chu Hoàng Anh] L4-BCB-3 — MODEL thuần của màn Chính sách bán hàng: nội dung theo từng loại, hạn, điều kiện, tìm, bảng Excel.
 import { describe, expect, it } from 'vitest';
 import { saleT } from '../src/i18n/sale';
-import { datesOf, expiryOf, kindLabel, minOrder, namesOf, policySheet, scopeOf, searchPolicies, textOf, viewOf, whenOf, whoOf, type Policy, type Rule } from '../src/model/report/policy';
+import { channelsOf, datesOf, expiryOf, kindLabel, minOrder, namesOf, policySheet, scopeOf, searchPolicies, textOf, viewOf, whenOf, whoOf, type Policy, type Rule } from '../src/model/report/policy';
 import { num } from '../src/model/stock/sheet';
 
 const w = { t: saleT('vi'), f: { locale: 'vi-VN' } }, names = namesOf({ products: [{ item_id: 'a', sku: 'A1', name: 'Áo len' }, { item_id: 'b', sku: 'B1', name: 'Bút bi' }, { item_id: 'c', sku: 'C1', name: 'Cốc sứ' }] });
@@ -42,6 +42,14 @@ describe('L4-BCB nội dung chính sách bán hàng', () => {
     const x = p('voucher', [], { branches: ['CN1', 'CN2'], options: { weekdays: [1, 7], time_start: '08:00', time_end: '12:00', birthday: 'month', min_order_total: '0.00' } });
     expect([whenOf(x, w.t), whoOf(x, w.t), scopeOf(x, w.t), minOrder(x)]).toEqual(['08:00–12:00 · T2, CN', 'Khách trong tháng sinh nhật · Khách cần đưa mã giảm giá', 'Chi nhánh CN1, CN2', '0']);
     const y = p('percent', []); expect([whenOf(y, w.t), whoOf(y, w.t), scopeOf(y, w.t)]).toEqual(['', '', 'Mọi chi nhánh']);
+  });
+  it('điều kiện lô, kênh bán, thông tin khách bắt buộc đều hiện; khai nhiều điều kiện lô thì ghi đủ; kênh lạ ghi mã', () => {
+    const x = p('percent', [{ type: 'percent', item_id: 'a', pct: '10', lots: { exp_within_days: 30, lot_nos: ['L1', 'L2'] } }, { type: 'percent', item_id: 'b', pct: '5' }], { options: { channels: ['ZALO', 'RIENG'], channel_kinds: ['online'], require_customer: ['phone', 'birthday'] } });
+    expect(chu(x)).toBe('A1: −10% · lô còn hạn tối đa 30 ngày, lô số L1, L2; B1: −5%');
+    expect([whoOf(x, w.t), scopeOf(x, w.t), channelsOf(x, w.t)]).toEqual(['Đơn phải có SĐT, ngày sinh của khách', 'Mọi chi nhánh · Kênh Zalo, RIENG · Bán online', 'Kênh Zalo, RIENG · Bán online']);
+    const mua = (lots: object): Rule => ({ type: 'buy_get', buy: [{ item_id: 'a', qty: '2' }], gifts: [{ item_id: 'b', qty: 1 }], lots });
+    expect(chu(p('buy_get', [mua({ exp_month: '2027-02' }), mua({ exp_month: '2027-02' })]))).toBe('Chỉ tính hàng thuộc lô hạn dùng 02/2027; Mua 2 A1 → Tặng 1 B1; Mua 2 A1 → Tặng 1 B1');
+    expect(chu(p('order_gift', [{ type: 'order_gift', gifts: [{ item_id: 'b', qty: 1 }], lots: { exp_year: '2027', exp_within_days: 0 } }]))).toBe('Chỉ tính hàng thuộc lô còn hạn tối đa 0 ngày, lô hạn dùng 2027; Đơn từ 0 → Tặng 1 B1');
   });
   it('tìm bỏ dấu theo mã, tên, loại, nội dung, tên và mã sản phẩm kể cả quà, chi nhánh', () => {
     const x = p('buy_get', [{ type: 'buy_get', buy: [{ item_id: 'a', qty: '2' }], gifts: [{ item_id: 'b', qty: 1 }] }], { branches: ['CN9'] }), y = p('percent', [{ type: 'percent', item_id: 'c', pct: '5' }], { code: 'KM2', name: 'Cuối năm' });
