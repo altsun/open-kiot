@@ -161,3 +161,26 @@ test('chương trình đổi sau khi báo giá: đơn bị từ chối, không b
   await expect(receipt(page)).toBeVisible();
   expect(await salesOf('KMDOI')).toMatchObject([{ total: '70000.00' }]);
 });
+
+// [2026-12-27 03:12 PM Johnny Chu - Chu Hoàng Anh] L1-QUY — phím Enter còn đang giữ từ ô quét không được bấm luôn "Tiến hành thanh toán" (PromotionDialog.tsx:139 của OpenPOS)
+test('Enter trong nửa giây đầu của bảng khuyến mại bị bỏ qua; đủ nửa giây thì Enter là Tiến hành thanh toán', async ({ page, request }) => {
+  const save = await programs(request);
+  await save('ENTER10', 'percent', 'Áo giảm 10%', [{ type: 'percent', item_id: await itemId(HANG.ao.sku), pct: '10' }]);
+  await page.clock.install();
+  await open(page, 'KMENTER');
+  await scan(page, HANG.ao.barcode);
+  await expect(total(page)).toHaveText('90.000');
+  await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now()) + 1_000));
+  await page.keyboard.press('F7');
+  await expect(go(page)).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(499);
+  await page.keyboard.press('Enter');
+  await expect(table(page)).toBeVisible();
+  await expect(confirm(page)).toHaveCount(0);
+  await page.clock.runFor(1);
+  await page.keyboard.press('Enter');
+  await expect(table(page)).toHaveCount(0);
+  await expect(confirm(page)).toBeVisible();
+  await expect(dialog(page).locator('.ks-due b')).toHaveText('90.000');
+});

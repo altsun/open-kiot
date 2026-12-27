@@ -22,6 +22,8 @@ async function main() {
     await query('INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) VALUES ($1, $2, $3, $4, $5, now())', [TENANT, email, name, h, role]);
   }
   for (const code of QUAY) await query(`INSERT INTO kiot_quay (tenant_id, code, name, kho, created_by) VALUES ($1, $2, $3, 'KE2E', 'e2e')`, [TENANT, code, `Quầy ${code}`]);
+  // hai quầy của chi nhánh riêng để xem sổ quỹ không lẫn tiền của các ca khác
+  await query(`UPDATE kiot_quay SET chi_nhanh = 'CNQ' WHERE tenant_id = $1 AND code IN ('QUYA', 'QUYB')`, [TENANT]);
   const login = await server.app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: 'quan-ly@vi-du.test', password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
   const token = login.json().data.accessToken as string;
   let n = 0;

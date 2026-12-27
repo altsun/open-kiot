@@ -45,6 +45,9 @@ export const RETURNS_HASH = '#/hoan-hang';
 export const isReturnsHash = (hash: string): boolean => /^#\/?hoan-hang(\/|\?|$)/.test(hash);
 export const returnHash = (saleNo: string, saleId?: string): string => `${RETURNS_HASH}?${new URLSearchParams({ don: saleNo, ...(saleId ? { ma: saleId } : {}) })}`;
 export const returnOf = (hash: string): { no: string; id: string | null } | null => { const p = new URLSearchParams(hash.split('?')[1] ?? ''), no = p.get('don'); return no ? { no, id: p.get('ma') } : null; };
+/** Màn Quản lý quỹ két. */
+export const FUND_HASH = '#/quy';
+export const isFundHash = (hash: string): boolean => /^#\/?quy(\/|\?|$)/.test(hash);
 export const orderHash = (saleId: string): string => `${ORDERS_HASH}/${encodeURIComponent(saleId)}`;
 export const orderOf = (hash: string): string | null => { const m = /^#\/?don-hang\/([^?/]+)/.exec(hash); return m ? decodeURIComponent(m[1]!) : null; };
 export const isSaleHash = (hash: string): boolean => /^#\/?ban-hang(\/|\?|$)/.test(hash);
