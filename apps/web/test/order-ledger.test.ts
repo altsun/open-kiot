@@ -18,6 +18,7 @@ describe('L2-BH10 phiếu kế toán trong danh sách đơn', () => {
   it('chỉ hỏi phiếu kế toán khi trạng thái là mọi hoặc Hoàn tất và nguồn là mọi hoặc Kế toán; nguồn Kế toán thì không hỏi đơn quầy', () => {
     const at = (state: Parameters<typeof wantsLedger>[0]['state'], source: string) => [wantsLedger({ state, source }), wantsSales({ state, source })];
     expect([at('', ''), at('completed', ''), at('cancelled', ''), at('awaiting_payment', 'ke-toan'), at('', 'ZALO'), at('', 'ke-toan')]).toEqual([[true, true], [true, true], [false, true], [false, false], [false, true], [true, false]]);
+    expect(wantsLedger({ state: '', source: '', printed: 'no' })).toBe(false); // dấu in bill chỉ có ở đơn của quầy
   });
   it('gộp mới nhất trước; dòng kế toán có đã thu, nợ, nguồn riêng; mã mở chi tiết không lẫn với đơn quầy', () => {
     const k = ledgerRow(item(), t), rows = mergeRows([sale('2026-12-28T06:00:00.000Z'), sale('2026-12-28T04:00:00.000Z')], [k]);

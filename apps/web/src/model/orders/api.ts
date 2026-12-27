@@ -7,7 +7,7 @@ import type { Receipt } from '../sale/api';
 
 export interface OrderRow { sale_id: string; sale_no: string; business_date: string; quay: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
   partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; /** Phần QR chưa về. */ qr_waiting: string; items: string; created_at: string; created_by_name: string;
-  /** Nợ còn lại sau các lần thu. */ debt_remaining: string; source_name: string; /** Mã bill Z, trống = không có. */ z_code: string;
+  /** Nợ còn lại sau các lần thu. */ debt_remaining: string; source_name: string; /** Mã bill Z, trống = không có. */ z_code: string; /** Số lần đã in bill. */ print_count?: number
   /** Phiếu kế toán lập (L2-BH10): chỉ xem, không cộng; mã khách trống = không bán tiếp được. */ ledger?: { partner_code: string } }
 /** Bộ lọc trạng thái của máy chủ; bỏ trống = mọi đơn. */
 export type OrderState = 'completed' | 'awaiting_payment' | 'cancelled';
@@ -18,6 +18,8 @@ export interface PromoUse { line_key: string; program_id: string; code: string; 
 export interface OrderDetail extends Receipt, DebtPart { payments: (Receipt['payments'][number] & PaidLine)[]; partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_by_name: string; created_at: string; void_reason: string; source_name: string; promotions: PromoUse[]; /** Tổng các phiếu trả hàng của đơn. */ returned_total: string }
 /** Đơn vừa huỷ; refund_due = phần đã thu bằng hình thức khác, phải trả lại khách. */
 export type Cancelled = OrderDetail & { refund_due?: string }
+/** Lọc theo dấu đã in bill; trống = mọi đơn. */
+export type Printed = '' | 'yes' | 'no';
 export interface OrderPage { rows: OrderRow[]; truncated: boolean; /** Số đơn của cả bộ lọc, kể cả phần chưa tải. */ total: number }
 
 const READ = { timeoutMs: 10_000 };
@@ -30,14 +32,14 @@ export const MAX_PAGES = 25;
 
 /** Mã VietQR của đơn chờ chuyển khoản; `payload` là chuỗi để vẽ mã. */
 export interface QrCode { sale_no: string; amount: string; content: string; payload: string; account: { bank_bin: string; bank_code: string; bank_name: string; account_number: string; account_holder: string }; expires_at: string | null; auto_check: boolean }
-export interface QrCheck { state: 'off' | 'none' | 'mismatch' | 'match' | 'paid' | 'closed'; message: string; txn: { number: string; amount: string; time: string } | null }
+export interface QrCheck { state: 'off' | /** ngân hàng chưa trả lời kịp */ 'checking' | 'none' | 'mismatch' | 'match' | 'paid' | 'closed'; message: string; txn: { number: string; amount: string; time: string } | null }
 
 export const ordersApi = (call: KeyedCall) => ({
-  async list(quay: string, from: string, to: string, status: OrderState | '' = '', stopped: () => boolean = () => false, source = ''): Promise<OrderPage> {
+  async list(quay: string, from: string, to: string, status: OrderState | '' = '', stopped: () => boolean = () => false, source = '', printed: Printed = ''): Promise<OrderPage> {
     const rows: OrderRow[] = [];
     let cursor: string | null = null, total = 0;
     for (let n = 0; n < MAX_PAGES && !stopped(); n++) {
-      const r = (await call('kiot.sale.list', { quay, from: from || EARLIEST, ...(to ? { to } : {}), limit: PAGE, ...(status ? { status } : {}), ...(source ? { source } : {}), ...(cursor ? { cursor } : {}) }, READ)) as { items: OrderRow[]; next_cursor: string | null; total: number };
+      const r = (await call('kiot.sale.list', { quay, from: from || EARLIEST, ...(to ? { to } : {}), limit: PAGE, ...(status ? { status } : {}), ...(source ? { source } : {}), ...(printed ? { printed } : {}), ...(cursor ? { cursor } : {}) }, READ)) as { items: OrderRow[]; next_cursor: string | null; total: number };
       if (n === 0) total = r.total;
       rows.push(...r.items);
       cursor = r.next_cursor;
@@ -54,6 +56,9 @@ export const ordersApi = (call: KeyedCall) => ({
   qrStatus: (saleId: string): Promise<QrCheck> => call('kiot.sale.qr-status', { sale_id: saleId }, { timeoutMs: 12_000 }),
   qrCheck: (saleId: string, key: string): Promise<{ check: QrCheck; sale: OrderDetail | null }> => call('kiot.sale.qr-check', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),
   qrRenew: (saleId: string, key: string): Promise<OrderDetail> => call('kiot.sale.qr-renew', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),
+  setNote: (saleId: string, note: string, key: string): Promise<{ note: string }> => call('kiot.sale.note-set', { sale_id: saleId, note }, { key, timeoutMs: WRITE_MS }),
+  /** Dấu đã in: hỏng thì thôi, không làm phiền người đang in. */
+  printed: (saleId: string, key: string): Promise<void> => call('kiot.sale.printed', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }).then(() => undefined, () => undefined),
   moveToZ: (saleId: string, lineKey: string, key: string): Promise<OrderDetail> => call('kiot.sale.move-to-z', { sale_id: saleId, line_key: lineKey }, { key, timeoutMs: WRITE_MS }),
   cancel: (saleId: string, key: string): Promise<Cancelled> => call('kiot.sale.cancel', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),
 });

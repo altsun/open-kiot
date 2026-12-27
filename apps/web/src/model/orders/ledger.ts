@@ -3,7 +3,7 @@
 // [2026-12-28 01:13 AM Johnny Chu - Chu Hoàng Anh] L2-BH10 — MODEL phiếu bán lẻ kế toán lập (BH10) trong danh sách đơn: chỉ xem, không cộng vào tiền quầy. ADAPT open-pos@104b3075:react/src/api/ketoanOrders.ts (ketoanToOrder, wantsKetoan, wantsPos, mergeOrders).
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import type { KeyedCall } from '../http';
-import type { OrderRow, OrderState } from './api';
+import type { OrderRow, OrderState, Printed } from './api';
 
 /** Mã ở ô lọc Nguồn bán; chữ thường nên không trùng mã nguồn bán của cửa hàng. */
 export const LEDGER_SOURCE = 'ke-toan';
@@ -28,9 +28,9 @@ export const ledgerRow = (x: LedgerItem, t: ShellT): OrderRow => ({
 });
 export const isLedger = (r: Pick<OrderRow, 'ledger'>): boolean => r.ledger !== undefined;
 
-export interface OrderFilter { state: OrderState | ''; source: string }
+export interface OrderFilter { state: OrderState | ''; source: string; printed?: Printed }
 /** Phiếu kế toán luôn là phiếu đã duyệt, tức Hoàn tất. */
-export const wantsLedger = (f: OrderFilter): boolean => (f.state === '' || f.state === 'completed') && (f.source === '' || f.source === LEDGER_SOURCE);
+export const wantsLedger = (f: OrderFilter): boolean => (f.state === '' || f.state === 'completed') && (f.source === '' || f.source === LEDGER_SOURCE) && !f.printed; // lọc theo dấu in bill thì chỉ có đơn của quầy
 export const wantsSales = (f: OrderFilter): boolean => f.source !== LEDGER_SOURCE;
 /** Mới nhất trước. */
 export const mergeRows = (sales: readonly OrderRow[], ledger: readonly OrderRow[]): OrderRow[] =>

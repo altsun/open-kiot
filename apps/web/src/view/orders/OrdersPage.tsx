@@ -10,7 +10,7 @@ import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { isLedger, LEDGER_SOURCE } from '../../model/orders/ledger'; // L2-BH10
 import { useOrders, type Orders } from '../../controller/orders/useOrders';
 import { useSaleT } from '../../i18n/sale';
-import { ORDER_STATES, type OrderRow, type OrderState } from '../../model/orders/api';
+import { ORDER_STATES, type OrderRow, type OrderState, type Printed } from '../../model/orders/api';
 import { ORDERS_HASH, orderHash, sellNextHash, sellToHash } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
@@ -50,6 +50,7 @@ export function OrdersPage({ call, identity, hash, onSignedOut }: CounterPagePro
             <DateRange from={o.range.from} to={o.range.to} remember={false} onChange={o.setRange} />
             <label className="bz-field">{t('o_state')}<select value={o.state} onChange={(e) => o.setState(e.target.value as OrderState | '')}><option value="">{t('o_status_all')}</option>{ORDER_STATES.map((x) => <option key={x} value={x}>{t(`state.${x}`)}</option>)}</select></label>
             <label className="bz-field">{t('source')}<select value={o.source} onChange={(e) => o.setSource(e.target.value)}><option value="">{t('ol_source_all')}</option>{o.sources.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}{o.ledger.linked || o.source === LEDGER_SOURCE ? <option value={LEDGER_SOURCE}>{t('ol_kt.source')}</option> : null}</select></label>
+            <label className="bz-field">{t('ol_printed')}<select value={o.printed} onChange={(e) => o.setPrinted(e.target.value as Printed)}>{(['', 'yes', 'no'] as const).map((x) => <option key={x} value={x}>{t(`ol_printed.${x || 'all'}`)}</option>)}</select></label>
             <Btn disabled={o.list.busy} onClick={o.refresh}>{t(o.list.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
             <Btn disabled={o.list.busy} onClick={exportRows}>{t('ol_export')}</Btn>
           </div>
@@ -85,6 +86,7 @@ function Table({ o, shown, t, f }: { o: Orders; shown: { current: OrderRow[] }; 
     { key: 'created_at', header: t('o_created'), width: 130, value: (r) => dateTime(r.created_at, f) },
     { key: 'created_by_name', header: t('o_staff'), width: 90 },
     { key: 'source_name', header: t('source'), width: 100 },
+    { key: 'print_count', header: t('ol_printed'), width: 80, value: (r) => (r.ledger ? '' : r.print_count ? t('ol_printed.times', { n: r.print_count }) : t('ol_printed.no')) },
     { key: 'next', header: '', width: 90, render: (r) => (r.partner_phone && r.ledger?.partner_code !== ''
       ? <Btn size="sm" title={t('next_sale_hint')} aria-label={t('next_sale_for', { name: r.partner_name })} onClick={(e) => { e.stopPropagation(); location.hash = r.ledger ? sellToHash(r.ledger.partner_code) : sellNextHash(r.sale_id); }}>{t('next_sale')}</Btn>
       : <span title={t('next_none')}>-</span>) },
