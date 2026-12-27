@@ -26,7 +26,7 @@ export async function counterForRead(tx: Tx, tenantId: string, code: string, act
   return rows[0];
 }
 
-export interface ItemHit { id: string; exact: boolean; barcodes: string[]; qty: string }
+export interface ItemHit { id: string; exact: boolean; barcodes: string[]; qty: string; /** Có khi chữ tìm là mã vạch dán theo lô; tồn của lô ở kho đang bán. */ lot?: { lot_no: string; exp_date: string | null; qty: string } | null }
 // [2026-12-27 09:36 PM Johnny Chu - Chu Hoàng Anh] L4-DANH-MUC — thứ tự của open-pos@104b3075:react/src/features/catalog/searchCatalog.ts; tên so từng từ, bỏ dấu; một ô mã vạch ghi nhiều mã cách nhau "/" thì mã nào cũng quét được
 /** Mặt hàng khớp chuỗi tìm: mã vạch / SKU trùng tuyệt đối đứng đầu, rồi mã bắt đầu bằng, rồi tên đủ mọi từ (tên bắt đầu bằng từ đầu trước), sau cùng là chứa trong mã. */
 export async function findItems(tx: Tx, tenantId: string, kho: string, q: string, limit: number, xuatDc = false): Promise<ItemHit[]> {
@@ -36,14 +36,16 @@ export async function findItems(tx: Tx, tenantId: string, kho: string, q: string
       SELECT i.id, i.code,
              ${ten} AS ten, ${ten} LIKE ${like(words[0] ?? '').slice(1)} AS dau,
              upper(i.code) = upper(${q}) OR EXISTS (SELECT 1 FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id AND c.kind IN ('sku', 'barcode')
-               AND c.valid_to IS NULL AND ${q} = ANY(string_to_array(c.code, '/'))) AS exact
-        FROM cc_items i
+               AND c.valid_to IS NULL AND ${q} = ANY(string_to_array(c.code, '/'))) OR v.id IS NOT NULL AS exact, v.id AS vach
+        FROM cc_items i LEFT JOIN kiot_ma_vach_lo v ON v.tenant_id = i.tenant_id AND v.item_id = i.id AND v.ma = ${q} AND v.dang_dung
        WHERE i.tenant_id = ${tenantId}::bigint AND i.status <> 'retired'
          AND (NOT ${xuatDc}::boolean OR NOT EXISTS (SELECT 1 FROM kiot_hang_ban h WHERE h.tenant_id = i.tenant_id AND h.item_id = i.id AND NOT h.cho_xuat_dc AND NOT h.khong_ban))
          AND (${ten} LIKE ALL (${names}::text[]) OR i.code ILIKE ${p} OR EXISTS (SELECT 1 FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id
-               AND c.kind IN ('barcode', 'alias') AND c.valid_to IS NULL AND c.code ILIKE ${p})))
+               AND c.kind IN ('barcode', 'alias') AND c.valid_to IS NULL AND c.code ILIKE ${p}) OR v.id IS NOT NULL))
     SELECT m.id, m.exact, coalesce(b.qty_base, 0)::text AS qty,
-           ARRAY(SELECT c.code FROM cc_item_codes c WHERE c.tenant_id = ${tenantId}::bigint AND c.item_id = m.id AND c.kind = 'barcode' AND c.valid_to IS NULL ORDER BY c.id) AS barcodes
+           ARRAY(SELECT c.code FROM cc_item_codes c WHERE c.tenant_id = ${tenantId}::bigint AND c.item_id = m.id AND c.kind = 'barcode' AND c.valid_to IS NULL ORDER BY c.id) AS barcodes,
+           (SELECT json_build_object('lot_no', v.so_lo, 'exp_date', to_char(v.han, 'YYYY-MM-DD'), 'qty', coalesce((SELECT sum(x.qty_base) FROM kiot_lot l JOIN kiot_lot_move x ON x.tenant_id = l.tenant_id AND x.lot_id = l.id
+              WHERE l.tenant_id = v.tenant_id AND l.item_id = v.item_id AND upper(l.lot_no) = upper(v.so_lo) AND l.exp_date IS NOT DISTINCT FROM v.han AND x.kho = ${kho}), 0)::text) FROM kiot_ma_vach_lo v WHERE v.id = m.vach) AS lot
       FROM m LEFT JOIN kiot_stock_balance b ON b.tenant_id = ${tenantId}::bigint AND b.item_id = m.id AND b.kho = ${kho}
      ORDER BY m.exact DESC, (m.code ILIKE ${p.slice(1)}) DESC, m.dau DESC, m.ten, m.id LIMIT ${limit}`.execute(tx)).rows;
 }
