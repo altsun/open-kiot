@@ -19,7 +19,8 @@ import { loadLines, loadSale, returnDays, type SaleRow } from './tra-hang-nap.js
 
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 const notReturnable = (s: SaleRow) => {
-  if (s.sale_status === 'voided') throw Errors.conflict(`Đơn ${s.sale_no} đã huỷ, không trả hàng được`, { code: 'SALE_NOT_RETURNABLE', status: s.sale_status });
+  // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR chưa hoàn tất: không trả hàng (open-ketoan return-service.ts:159 NOT_COMPLETED)
+  if (s.sale_status === 'voided' || s.sale_status === 'awaiting_payment') throw Errors.conflict(`Đơn ${s.sale_no} ${s.sale_status === 'voided' ? 'đã huỷ' : 'còn chờ trả tiền'}, không trả hàng được`, { code: 'SALE_NOT_RETURNABLE', status: s.sale_status });
 };
 
 

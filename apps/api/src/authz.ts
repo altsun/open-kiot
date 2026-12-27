@@ -14,7 +14,9 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   { key: 'kiot:ban-hang-lap', label: 'Bán hàng, thu tiền tại quầy', risk: 'low' },
   { key: 'kiot:gia-sua', label: 'Sửa giá bán tại quầy', risk: 'high' },
   { key: 'kiot:chiet-khau-sua', label: 'Sửa chiết khấu (giảm giá tay) trên đơn', risk: 'high' },
-  { key: 'kiot:don-huy', label: 'Huỷ đơn đã xác nhận (trong ca, trước khi gửi kế toán)', risk: 'high' },
+  { key: 'kiot:don-huy', label: 'Huỷ đơn đang chờ tiền chuyển khoản', risk: 'high' },
+  // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — ngân hàng báo có: chỉ khoá máy của cổng thanh toán, không vai nào của cửa hàng có (ở module pos ai bán được cũng khai được "ngân hàng báo có")
+  { key: 'kiot:qr-bao-co', label: 'Báo tiền chuyển khoản đã về (khoá máy của cổng thanh toán)', risk: 'low' },
   { key: 'kiot:tra-hang-lap', label: 'Nhận trả / đổi hàng, hoàn tiền', risk: 'high' },
   // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — duyệt trả quá hạn (OpenPOS: kế toán trưởng / bộ phận kinh doanh duyệt, POS-RULE-116)
   { key: 'kiot:tra-hang-duyet', label: 'Duyệt trả hàng quá hạn', risk: 'high' },
