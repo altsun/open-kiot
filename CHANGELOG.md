@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+- 2026-12-27 — <!-- [2026-12-27 11:10 PM Johnny Chu - Chu Hoàng Anh] OBM-1 --> Tài liệu: tên hiển thị OpenSilk → **Open Backend** (trước đây là OpenSilk) trong README và AGENTS; khối README sinh lại từ opensilk-growth. Định danh, URL ghim lõi và lịch sử không đổi.
+
+### Đổi hành vi khi nâng cấp
+- 2026-12-27 — <!-- [2026-12-27 10:37 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-9 --> **Khung giờ bán 06:30–22:15 và đơn tối thiểu 1.000đ** (#178), theo mặc định của OpenPOS: ngoài khung giờ hoặc dưới mức này thì không ra đơn. Đổi trong Thiết lập; đơn tối thiểu đặt 0 là tắt.
+
+### Thêm (chuyển kho, tồn max, thiết lập, hoá đơn điều chỉnh)
+- **Đề nghị điều chuyển** (#182): lập, sửa, chọn lô, nhập từ Excel. **Nhật ký và báo cáo chuyển kho** (#183).
+- **Đăng ký và duyệt tồn max** (#184, #185).
+- **Thiết lập cửa hàng** (#178): kiểu mã phiếu, khung giờ bán, đơn tối thiểu, thông tin và logo in trên phiếu, người dùng quầy, giao diện, nhật ký hoạt động. Migration 0238–0242.
+- **Hoá đơn điều chỉnh cho phiếu trả; tra, gắn, sửa số hoá đơn** (#177). Migration 0236, 0237. Vẫn chỉ có nhà cung cấp giả lập.
+- **Nhắc chứng từ chưa có hoá đơn, chuông ở máy bán** (#179).
+
+### Sửa
+- Đóng hộp kết quả trước khi bill tải xong vẫn in đúng một bản; in hỏng thì báo và cho in lại (#181).
+
 ### Thêm (khuyến mại theo lô, khách và điểm ở quầy)
 - 2026-12-27 — <!-- [2026-12-27 09:36 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-8 --> **Khuyến mại theo lô, hạn dùng, kênh bán, bắt buộc thông tin khách** (#167). Mới có phần máy chủ: quầy chưa gửi nguồn bán khi báo giá, trang khai chương trình chưa có các ô này.
 - **Chi tiết đơn** (#174): khối bill Z, nút Sang bill Z, khuyến mại của đơn, số đã hoàn.
