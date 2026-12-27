@@ -41,6 +41,7 @@ Bill in lúc bán và in lại sau này cùng một nội dung, lấy từ số 
 | R03 | Đơn ghi nợ in phần đã trả và Còn nợ, không in tiền trả lại; hàng trả đối trừ là một dòng riêng; chỉ ghi Chưa thanh toán khi không thu và không đối trừ gì | `apps/web/src/model/print/bill.ts#buildBill` |
 | R04 | Số điện thoại khách trên bill chỉ hiện 4 số cuối | `apps/web/src/model/print/bill.ts#maskPhone` |
 | R05 | Tên thu ngân trên bill in lại là người đã lập đơn; không biết chắc thì bỏ dòng, không ghi tên người đang in | `apps/web/src/controller/print/useBill.ts#cashierOf` |
+| R06 | Lệnh in sau bán không gắn với hộp kết quả: đóng hộp trước khi bill về vẫn in đúng đơn đã bấm, đang chờ thì bấm nữa không in thêm bản; in hỏng thì báo số đơn và cho in lại | `apps/web/src/controller/print/print-jobs.ts#printJobs` · `apps/web/src/controller/print/useBill.ts#useBill` |
 
 ## Kiểm chứng
 
@@ -60,6 +61,7 @@ Bill in lúc bán và in lại sau này cùng một nội dung, lấy từ số 
 
 - `apps/web/src/model/print/bill.ts`
 - `apps/web/src/controller/print/useBill.ts`
+- `apps/web/src/controller/print/print-jobs.ts`
 
 ## Phạm vi và chỗ dùng lại
 
