@@ -20,7 +20,7 @@ export function SaleToolbar({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
       <label className="ks-field"><span>{t('sale_no')}</span><input readOnly tabIndex={-1} value={t('sale_no_later')} /></label>
       <label className="ks-field"><span>{t('sale_date')}</span><input readOnly tabIndex={-1} value={dateTime(now, f)} /></label>
       <label className="ks-field"><span>{t('shift')}</span>
-        <input readOnly tabIndex={-1} data-testid="shift" data-attention={s.shift === null || undefined} title={s.shift ? t('shift_since', { time: dateTime(s.shift.opened_at, f) }) : undefined}
+        <input readOnly className="ks-click" data-testid="shift" onClick={s.openShift} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); s.openShift(); } }} data-attention={s.shift === null || undefined} title={s.shift ? `${t('shift_since', { time: dateTime(s.shift.opened_at, f) })}. ${t('shift_click')}` : t('shift_click')}
           value={s.shift === undefined ? '…' : s.shift === null ? t('shift_none') : t(now.getHours() < 12 ? 'shift_am' : 'shift_pm')} />
       </label>
       <label className="ks-field"><span>{t('pay_method')}</span>

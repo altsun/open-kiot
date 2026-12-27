@@ -3,21 +3,8 @@
 // [2026-12-27 11:56 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — E2E bill và đơn hàng trên API + PostgreSQL thật: in bill bằng phím P, in lại từ đơn đã lưu khi giá đã đổi, danh sách theo quầy, tải lại trang vẫn đúng đơn. Chỉ hộp in của trình duyệt được thay bằng bộ ghi.
 import { expect, test, type Page } from '@playwright/test';
 import { query, salesOf } from './csdl';
-import { HANG, confirm, dialog, open, receipt, scan, search, signIn } from './mau';
+import { HANG, confirm, dialog, open, receipt, scan, search, signIn, spyPrint } from './mau';
 
-/** Ghi lại trang in thay cho hộp in của trình duyệt (chạy trong cả khung ẩn). */
-async function spyPrint(p: Page) {
-  const printed: { page: string; text: string; width: number }[] = [];
-  await p.exposeFunction('ghiTrangIn', (x: (typeof printed)[number]) => { printed.push(x); });
-  await p.addInitScript(() => {
-    window.print = function print(this: Window) {
-      const w = this ?? window, d = w.document;
-      void (window.top as unknown as { ghiTrangIn: (x: unknown) => void }).ghiTrangIn({ page: d.getElementById('bill-page')?.textContent ?? '', text: d.body.innerText || d.body.textContent || '', width: d.querySelector('.bill')?.getBoundingClientRect().width ?? 0 });
-      w.dispatchEvent(new Event('afterprint'));
-    };
-  });
-  return printed;
-}
 async function sell(p: Page, given: string, ...codes: string[]) {
   await scan(p, ...codes);
   await p.keyboard.press('F7');
