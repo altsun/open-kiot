@@ -12,6 +12,9 @@
   "actions": [
     "kiot.system.info",
     "kiot.sale.quote",
+    "kiot.promo.list",
+    "kiot.promo.save",
+    "kiot.promo.archive",
     "kiot.sale.confirm",
     "kiot.sale.search-items",
     "kiot.sale.list",

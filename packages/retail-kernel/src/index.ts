@@ -39,4 +39,6 @@ export { DEFAULT_WINDOW_DAYS, DEFAULT_COVER_DAYS, avgPerDay, suggestMax, needQty
 export type { MaxStatus, MaxStep } from './dinh-muc-ton.js';
 // [2026-12-27 12:31 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuyến mại tự động, mã giảm giá, quà (thuần)
 export { computePromotions } from './promo/compute.js';
+export { promoOrderLines } from './promo/lines.js';
+export type { PromoUse, PromoLineBase } from './promo/lines.js';
 export type { PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
