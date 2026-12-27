@@ -23,7 +23,7 @@ const legs = async (p: Phieu) => Object.fromEntries((await deliveries(T)).filter
 
 beforeAll(async () => {
   (await import('@bizcity/platform/core/secrets')).useSecretsMasterKey(randomBytes(32).toString('hex'));
-  k = await khung('kiotkck', { ql: { tenant: ID, role: 'kiot_quan_ly', them: ['kiot:ke-toan-xem', 'kiot:ke-toan-gui', 'kiot:chuyen-kho-chenh-lech', 'kiot:chuyen-kho-huy'] } });
+  k = await khung('kiotkck', { ql: { tenant: ID, role: 'kiot_quan_ly', them: ['kiot:cau-hinh-sua', 'kiot:ke-toan-xem', 'kiot:ke-toan-gui', 'kiot:chuyen-kho-chenh-lech', 'kiot:chuyen-kho-huy'] } });
   [K1, K2, KT] = ['K1', 'K2', 'KT'].map((x) => x + k.RUN) as [string, string, string];
   await k.quay(ID, `A${k.RUN}`, K1, 'CN1'); await k.quay(ID, `B${k.RUN}`, K2, 'CN2');
   X = await k.hang('ql', `X${k.RUN}`, K1, '1000');
@@ -47,6 +47,17 @@ describe('phiếu chuyển kho sang Kế toán', () => {
     expect(await by(':nhan:1')).toMatchObject({ docType: 'transfer', leg: 'in', branchCode: 'CN2', fromBranchCode: 'CN1', docNo: p.transfer_no, lines: [{ ...line, qty: 4, warehouseCode: K2 }], totals: { total: 0 } });
     expect(await by('')).not.toHaveProperty('fromBranchCode');
     expect(await by(':nhan:1')).not.toHaveProperty('toBranchCode');
+  });
+
+  it('đầu xuất chưa tới Kế toán thì lần nhận chưa đi; sửa xong gửi lại thì đi đủ cả hai', async () => {
+    fake.unknownBranch = 'CN1';
+    const p = await ship();
+    await receive(p, '10'); await sync(2);
+    expect(await legs(p)).toEqual({ out: [1, 'rejected_blocked', 10], ':nhan:1': [1, 'queued', undefined] });
+    fake.unknownBranch = '';
+    await k.ok(k.goi('ql', 'POST', '/kiot/ke-toan/gui-lai', { doc_refs: [p.transfer_ref] }));
+    await sync(2);
+    expect(await legs(p)).toEqual({ out: [1, 'posted', 10], ':nhan:1': [1, 'posted', 10] });
   });
 
   it('bỏ nhận rồi nhận lại: huỷ đúng lần nhận đó, lần sau mã mới, đầu xuất không đụng', async () => {
@@ -94,20 +105,15 @@ describe('phiếu chuyển kho sang Kế toán', () => {
     expect(fake.cancels).toEqual([]);
   });
 
-  it('sự kiện tới lặp hoặc sai thứ tự: bỏ nhận chờ lần nhận vào trước, không chứng từ nào bị gửi thừa', async () => {
+  it('lần nhận đã bỏ trước khi kịp xếp thì không gửi, kể cả khi mọi sự kiện được phát lại nhiều lần', async () => {
     const p = await ship();
     await receive(p, '10'); await step('bo-nhan', p);
-    await pump(T);
-    const ev = await q<{ id: string; type: string }>('SELECT id, type FROM event_outbox WHERE subject = $1 ORDER BY seq', [p.transfer_ref]);
-    expect(ev.map((e) => e.type)).toEqual(['kiot.transfer.shipped', 'kiot.transfer.received', 'kiot.transfer.unreceived']);
-    await q('DELETE FROM kiot_accounting_delivery WHERE tenant_id = $1 AND starts_with(doc_ref, $2)', [ID, p.transfer_ref]);
-    const again = (id: string, wait: string) => q(`UPDATE event_deliveries SET status = 'pending', next_at = now() + $2::interval, done_at = NULL, consumed_at = NULL WHERE consumer = 'kiot.accounting-queue' AND event_id = $1`, [id, wait]);
-    await again(ev[0]!.id, '-1 second'); await again(ev[1]!.id, '1 hour'); await again(ev[2]!.id, '-1 second');
-    await sync();
-    expect(await legs(p)).toEqual({ out: [1, 'posted', 10] }); // bỏ nhận còn chờ
-    for (let i = 0; i < 2; i++) { for (const e of ev) await again(e.id, '-1 second'); await sync(); }
-    expect(await legs(p)).toEqual({ out: [1, 'posted', 10], ':nhan:1': [1, 'cancelled', undefined] });
-    expect(fake.docs.has(`${p.transfer_ref}:nhan:1`)).toBe(false);
+    for (let i = 0; i < 3; i++) {
+      await sync(2);
+      await q("UPDATE event_deliveries SET status = 'pending', next_at = now() - interval '1 second', done_at = NULL, consumed_at = NULL WHERE consumer = 'kiot.accounting-queue' AND event_id IN (SELECT id FROM event_outbox WHERE subject = $1)", [p.transfer_ref]);
+    }
+    expect(await legs(p)).toEqual({ out: [1, 'posted', 10] });
+    expect([...fake.created.keys()].filter((x) => x.startsWith(p.transfer_ref))).toEqual([`${p.transfer_ref}@1`]);
   });
 
   it('kho tổng không có chi nhánh: chặn trước khi gửi; phiếu xuất trước khi nối Kế toán thì lần nhận sau cũng không gửi', async () => {
@@ -130,5 +136,21 @@ describe('phiếu chuyển kho sang Kế toán', () => {
     expect(diff.filter((d) => d.doc_ref.startsWith(p.transfer_ref) || d.result === 'only_in_ledger')).toEqual([]);
     // còn lại đúng hai việc thật: phiếu kho tổng bị chặn, phiếu xuất trước khi nối
     expect(diff.map((d) => d.result).sort()).toEqual(['not_queued', 'not_queued', 'not_sent']);
+  });
+
+  it('một kho chưa được Kiot ghi sổ thì cả phiếu giữ lại, kể cả phiếu xếp lúc còn được ghi', async () => {
+    const p = await ship();
+    await pump(T);
+    const move = (from: string, to: string, facts?: object) => k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/cat-chuyen', { from, to, reason: 'thử P4-3CK', quay: `B${k.RUN}`, ...(facts ? { facts } : {}) }));
+    await move('native', 'legacy'); await move('legacy', 'shadow');
+    await sync();
+    expect((await deliveries(T)).find((d) => d.doc_ref === p.transfer_ref)).toMatchObject({ ledger: 'hold', status: 'not_configured', sent_count: 0 });
+    await receive(p, '4'); await sync();
+    // Kiot được ghi sổ trở lại: đầu xuất không ở Kế toán thì lần nhận sau đó cũng không gửi lẻ
+    await move('shadow', 'frozen'); await move('frozen', 'kiot', { pos_shifts_closed: true, pos_pending_posting: 0, reconciliation_run_id: 'run-p4-3ck' });
+    await receive(p, '6'); await sync();
+    const leg = async (n: number) => (await deliveries(T)).find((d) => d.doc_ref === `${p.transfer_ref}:nhan:${n}`);
+    expect(await leg(1)).toMatchObject({ ledger: 'hold', code: 'CUTOVER_NO_POST', sent_count: 0 });
+    expect(await leg(2)).toMatchObject({ ledger: 'hold', code: 'ORIGINAL_ON_HOLD', sent_count: 0 });
   });
 });

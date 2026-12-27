@@ -58,18 +58,16 @@ export async function loadStockTransfer(tx: Tx, tenantId: string, r: DocumentReq
   return toStockTransferDocument(p, r.version, m[2] ? Number(m[3]) : undefined);
 }
 
-interface TransferEvent { id: string; type: string; subject: string; data: { transfer_ref: string; transfer_no: string; version: number; doc_date: string; ledger?: string; receipt?: number; reason?: string } }
+interface TransferEvent { type: string; data: { transfer_ref: string; transfer_no: string; version: number; doc_date: string; ledger?: string; receipt?: number; reason?: string } }
 
-/** Các bước của một phiếu phải vào hàng đợi đúng thứ tự: bỏ nhận tới trước lần nhận thì lần nhận sẽ bị gửi nhầm. Còn bước trước chưa xử lý ⇒ ném, outbox giao lại sau. */
-async function inOrder(tx: Tx, tenantId: string, e: TransferEvent): Promise<void> {
-  const r = await sql`SELECT 1 FROM event_deliveries d JOIN event_outbox o ON o.id = d.event_id
-    WHERE d.consumer = 'kiot.accounting-queue' AND d.status IN ('pending', 'dead') AND o.tenant_id = ${tenantId}::bigint AND o.subject = ${e.subject}
-      AND o.seq < (SELECT seq FROM event_outbox WHERE id = ${e.id}::uuid) LIMIT 1`.execute(tx);
-  if (r.rows.length) throw new Error(`Phiếu ${e.subject}: còn bước trước chưa vào hàng đợi — chờ lượt sau`);
+/** Lần nhận đã bị bỏ trước khi kịp xếp (hoặc sự kiện hỏng được phát lại về sau): không gửi nữa. */
+async function undone(tx: Tx, tenantId: string, ref: string, n: number): Promise<boolean> {
+  return (await sql`SELECT 1 FROM kiot_chuyen_kho_nhan r JOIN kiot_chuyen_kho c ON c.tenant_id = r.tenant_id AND c.id = r.transfer_id
+    WHERE c.tenant_id = ${tenantId}::bigint AND c.transfer_ref = ${ref} AND r.n = ${n} AND r.cancelled_at IS NOT NULL LIMIT 1`.execute(tx)).rows.length > 0;
 }
 
+/** Lõi giao các sự kiện của cùng một phiếu đúng thứ tự, bước trước chưa xong thì bước sau chờ (R-OUTBOX-5): bỏ nhận không bao giờ tới trước lần nhận. */
 export async function onStockTransfer(tx: Tx, t: string, e: TransferEvent, connected: boolean): Promise<void> {
-  await inOrder(tx, t, e);
   const d = e.data, ref = d.transfer_ref, step = e.type.slice('kiot.transfer.'.length);
   const out = (await sql<{ ledger: 'post' | 'hold' }>`SELECT ledger FROM kiot_accounting_delivery WHERE tenant_id = ${t}::bigint AND doc_ref = ${ref} ORDER BY version DESC LIMIT 1`.execute(tx)).rows[0];
   const add = (docRef: string, businessDate: string, dependsOn: string[] = []) => enqueueVersion(tx, t, { docRef, docNo: d.transfer_no, docType: 'transfer', sourceVersion: d.version, businessDate, dependsOn,
@@ -83,7 +81,7 @@ export async function onStockTransfer(tx: Tx, t: string, e: TransferEvent, conne
   }
   const n = d.receipt!, p = await loadSnapshot(tx, t, ref, d.version), at = p.receipts.find((r) => r.n === n)!;
   if (at.kind === 'receipt') {
-    if (step === 'received') await add(`${ref}:nhan:${n}`, vnDate(at.received_at), [ref]);
+    if (step === 'received') { if (!(await undone(tx, t, ref, n))) await add(`${ref}:nhan:${n}`, vnDate(at.received_at), [ref]); }
     else await withdraw(tx, t, `${ref}:nhan:${n}`, `Bỏ lần nhận ${n} của phiếu ${d.transfer_no}`);
     return;
   }

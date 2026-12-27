@@ -4,7 +4,7 @@ id: retail.stock-transfer
 title: Chuyển kho giữa kho và chi nhánh của cửa hàng
 intent: Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho gửi giảm khi xuất, kho nhận chỉ tăng theo số thực nhận, phần chưa nhận nhìn thấy được là đang trên đường.
 keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thieu, de-nghi-dieu-chuyen, phieu-tra, bien-ban-chenh-lech, nhat-ky-chuyen-kho, stock-transfer]
-version: 0.4.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 50f0cb675acc578bd63abe7c319069dc81b9e2aa
@@ -44,6 +44,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R10 | Phần chưa về đóng bằng biên bản chênh lệch của quản lý bên nhận, không quá số còn chờ, có nguyên nhân và nội dung: giao thiếu hoặc quay về thì cộng lại kho gửi; mất, quy trách nhiệm, hao hụt thì không vào tồn kho nào; cả phiếu quay về thì phải từ chối phiếu | `packages/retail-kernel/src/chuyen-kho.ts#planSettle` · `apps/api/src/chuyen-kho/ghi.ts#lapBienBan` |
 | R11 | Ghi chú phiếu và ghi chú từng dòng sửa được ở cả hai phía cho tới khi phiếu đóng, kể cả sau khi xuất và nhận; không đổi mặt hàng, số lượng, tồn, không phát sự kiện, không tính là người sửa cuối khi duyệt xuất | `apps/api/src/chuyen-kho/ghi-chu.ts#chuyenKhoGhiChuAction` · `db/migrations/0257_kiot_chuyen_kho_ghi_chu.sql` |
 | R12 | Nhật ký thay đổi đọc từ các bản chứng từ đã lưu trong 10 ngày, mới nhất trước: việc gì, ai làm, trước và sau; bên nhận không thấy việc làm trên phiếu nháp | `packages/retail-kernel/src/nhat-ky-chuyen.ts#transferDiff` · `apps/api/src/chuyen-kho/ghi-chu.ts#chuyenKhoNhatKyAction` |
+| R13 | Sang Kế toán mỗi đầu một chứng từ, chỉ có lượng: đầu xuất dùng mã phiếu, mỗi lần nhận một mã riêng theo số thực nhận và chờ đầu xuất; bỏ nhận, từ chối, huỷ thì huỷ đúng chứng từ đó; hàng chưa rời hoặc đã về kho gửi thì đầu xuất có bản kế tiếp; phần mất chờ người chọn mục đích xuất ở Kế toán, không tự đặt | `apps/api/src/ke-toan/chuyen-kho.ts#toStockTransferDocument` · `apps/api/src/ke-toan/chuyen-kho.ts#onStockTransfer` |
 
 ## Ghi công
 
@@ -51,6 +52,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 
 ## Lịch sử
 
+- 2026-12-27: 0.5.0, thêm R13 (gửi từng đầu sang Kế toán) — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0, thêm R08 (phiếu lập từ đề nghị điều chuyển) từ hoanganh8389/open-ketoan@e387cf7f4.
 - 2026-12-27: 0.3.0, thêm R09 (phiếu trả), R10 (biên bản chênh lệch), R01 tính cả phần mất, từ hoanganh8389/open-ketoan@e387cf7f4.
@@ -98,6 +100,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 - `apps/api/src/chuyen-kho/tra-thieu.ts`
 - `db/migrations/0256_kiot_chuyen_kho_tra_thieu.sql`
 - `apps/api/src/chuyen-kho/ghi-chu.ts`
+- `apps/api/src/ke-toan/chuyen-kho.ts`
 - `packages/retail-kernel/src/nhat-ky-chuyen.ts`
 - `db/migrations/0257_kiot_chuyen_kho_ghi_chu.sql`
 - Nguồn luật ghi chú và nhật ký: `hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-internal-transfer.php`
@@ -113,8 +116,8 @@ Hai luật đó cũng giữ nguyên cho phiếu trả: phiếu trả là phiếu
 
 ## Khác hệ cũ
 
-- Phiếu đọc và ghi trên tồn của Kiot (`kiot_stock_move`, `kiot_stock_balance`); Kế toán nhận sự kiện, chưa nối thật.
+- Phiếu đọc và ghi trên tồn của Kiot (`kiot_stock_move`, `kiot_stock_balance`). Chứng từ sang Kế toán (R13) mới kiểm với đầu Kế toán giả lập. Mã kho ở Kiot phải trùng mã kho ở Kế toán; chưa có bước tự đối chiếu danh mục kho. Lô và hạn dùng chưa gửi.
 - Màn OpenPOS không có chữ cho phiếu nhận một phần và hiện "Đã huỷ"; Kiot hiện "Đang nhận".
 - OpenPOS bản PHP cũ đòi mật khẩu khi huỷ và cho khôi phục phiếu đã huỷ; đường React nối Kế toán đã bỏ cả hai, Kiot theo đường React và dùng quyền.
-- Kế toán bắt chọn Mục đích xuất cho phần mất vì cần tài khoản đối ứng; Kiot chỉ ghi nguyên nhân và phát sự kiện. OpenPOS không có màn cho phiếu trả và biên bản.
+- Kế toán bắt chọn Mục đích xuất cho phần mất vì cần tài khoản đối ứng; Kiot chỉ ghi nguyên nhân, nên biên bản mất hàng dừng ở hàng đợi với mã `MAP_LOSS_PURPOSE`. OpenPOS không có màn cho phiếu trả và biên bản.
 - Chưa có: lô và hạn dùng (kể cả trên đề nghị), tách Z / hoá đơn.

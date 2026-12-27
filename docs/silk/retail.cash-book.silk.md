@@ -4,7 +4,7 @@ id: retail.cash-book
 title: Sổ quỹ két của cửa hàng
 intent: Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.
 keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, phieu-chuyen-tien]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 50f0cb675acc578bd63abe7c319069dc81b9e2aa
@@ -44,6 +44,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R11 | Chỉ bên gửi sửa, trong ngày lập, khi Kế toán chưa xác nhận; sửa giữ mã và số, tăng version, mỗi version một sự kiện | `apps/api/src/quy/chuyen-tien.ts#chuyenTienSuaAction` · `db/migrations/0251_kiot_quy_chuyen_tien.sql#kiot_quy_chuyen_khoa` |
 | R12 | Xác nhận đã nhận tiền là việc của Kế toán, không vai nào của cửa hàng có; đúng version mới nhận; khi đó két bên nhận tiền mặt mới tăng và phiếu khoá; bỏ xác nhận thì trừ lại | `apps/api/src/quy/chuyen-tien-ke-toan.ts#chuyenTienXacNhanAction` · `apps/api/src/quy/chuyen-tien-nap.ts#cashIn` |
 | R13 | Tệp Excel sổ quỹ lấy cùng số với màn sổ quỹ, cùng kỳ, cùng phạm vi chi nhánh; chữ người dùng gõ không thành thẻ HTML hay công thức | `apps/api/src/quy/xuat-excel.ts#quyXuatAction` |
+| R14 | Mỗi phiên bản phiếu chuyển tiền vào hàng đợi gửi Kế toán một lần, đúng nội dung của phiên bản đó, trạng thái luôn là đã gửi chứ không phải đã nhận; bản mới thay bản cũ dưới cùng mã, sự kiện lặp hay ngược thứ tự không đưa bản cũ đi; phiếu lập khi Kiot chưa được ghi sổ thì không gửi bù, kể cả bản sửa | `apps/api/src/ke-toan/chuyen-tien.ts#toCashTransferDocument` · `apps/api/src/ke-toan/ban-ke-tiep.ts#enqueueVersion` |
 
 ## Ghi công
 
@@ -51,6 +52,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 
 ## Lịch sử
 
+- 2026-12-27: 0.4.0, thêm R14 (gửi phiếu chuyển tiền sang Kế toán) — hồi cứu từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.3.0 thêm R13 xuất Excel từ hoanganh8389/open-pos@104b3075.
 - 2026-12-27: 0.2.0 thêm R09–R12 phiếu chuyển tiền / nộp ngân hàng (L4-CHUYEN-TIEN), từ OpenPOS, không phải bằng chứng native.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@6c155449 (sổ quỹ), hoanganh8389/open-pos@0cbfaaa8 (màn React); không tính là bằng chứng native (UIU-05b).
@@ -95,6 +97,8 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 - `apps/api/src/quy/chuyen-tien-ke-toan.ts`
 - `db/migrations/0251_kiot_quy_chuyen_tien.sql`
 - `apps/api/src/quy/xuat-excel.ts`
+- `apps/api/src/ke-toan/chuyen-tien.ts`
+- `apps/api/src/ke-toan/ban-ke-tiep.ts`
 - Nguồn luật phiếu chuyển tiền: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-transfer-service.php`, `hoanganh8389/open-pos@104b3075:react/src/features/quy/ketoanQuy.ts`
 - Nguồn luật ở hệ cũ: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-cash-fund-service.php`
 - Tham khảo, chưa có trong thư viện (declared): `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.internal-transfer.silk.md` (tiền rời két đi ngân hàng / chi nhánh khác), `hoanganh8389/open-ketoan@e387cf7f4:docs/silk/cash.one-collection-one-entry.silk.md` (một lần thu ghi một lần)
@@ -104,4 +108,6 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 - OpenPOS một site một sổ; Kiot một chi nhánh một sổ. Cửa hàng một chi nhánh cho cùng số: `apps/api/test/quy-mot-cua-hang.test.ts`.
 - R08 phần "một người ghi" là luật mới của Kiot (`docs/adr/ADR-0010-chuyen-doi-tung-shop.md`), không có ở OpenPOS.
 - Hai đường của OpenPOS khác nhau: máy chủ cũ không cộng tiền nhận vào quỹ, đường React nối Kế toán có cộng (`transferIn`). Kiot theo đường React.
+- Khoản thu, chi ghi tay (`kiot.fund.entry.*`) không gửi Kế toán: máy bán OpenPOS nối Kế toán không lập loại này, thu chi tiền mặt khác lập phiếu ở Kế toán (`open-pos@104b3075:react/src/features/quy/ketoanQuy.ts:14-17`). Kế toán chưa có khuôn nhận qua cửa này nên Kiot không tự đặt.
+- Xác nhận đã nhận tiền và danh mục chi nhánh, ngân hàng, lý do: Kiot có cửa nhận nhưng chưa tự lấy từ Kế toán.
 - OpenPOS đường React không kiểm bản đang sửa; Kiot trả 409 khi phiếu vừa được sửa ở nơi khác. OpenPOS cũ lập phiếu thay cho chi nhánh khác; Kiot chỉ cho chi nhánh trong phạm vi của người lập.
