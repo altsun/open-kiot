@@ -1,0 +1,77 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:08 AM Johnny Chu - Chu Hoàng Anh] P3-2 — CONTROLLER trả tiền: pay() lập ý định (khoá + nội dung) rồi gửi; resend() gửi lại nguyên ý định đã lưu.
+//   Ý định nằm trong IndexedDB TRƯỚC khi yêu cầu rời máy (FR05): tắt trình duyệt lúc đang gửi thì lần mở sau vẫn có đúng khoá để hỏi máy chủ.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { newId } from '../../model/http';
+import type { Receipt, SaleApi } from '../../model/sale/api';
+import { RETRY_WAITS_MS, classify, isExpired, markSent, newAttempt, type PaymentPart } from '../../model/sale/attempt';
+import { activeTab, isLocked, putAttempt, resetTab } from '../../model/sale/cart';
+import type { CartHandle } from './useCart';
+
+export interface Failure { tabId: string; error: unknown }
+
+export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle, onRejected: () => void) {
+  const { apply, current, flush } = cart;
+  /** tab ⇒ lượt gửi đang chạy (1 = lần đầu). */
+  const [sending, setSending] = useState<Record<string, number>>({});
+  const [failure, setFailure] = useState<Failure | null>(null);
+  const [receipts, setReceipts] = useState<{ receipt: Receipt; sends: number }[]>([]);
+  const busy = useRef(new Set<string>());
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+
+  const send = useCallback(async (tabId: string) => {
+    if (busy.current.has(tabId)) return;
+    busy.current.add(tabId);
+    setFailure((f) => (f?.tabId === tabId ? null : f));
+    try {
+      for (let n = 1; alive.current; n++) {
+        const a = current().tabs.find((t) => t.id === tabId)?.attempt;
+        if (!a || isExpired(a, Date.now())) return;
+        const sent = markSent(a);
+        setSending((s) => ({ ...s, [tabId]: n }));
+        apply((s) => putAttempt(s, tabId, sent));
+        await flush();
+        try {
+          const r = await api.confirm(sent.body, sent.key);
+          apply((s, e) => resetTab(s, tabId, e));
+          await flush();
+          setReceipts((x) => [...x, { receipt: r, sends: sent.sends }]);
+          return;
+        } catch (error) {
+          if (classify(error, sent.sends) === 'rejected') {
+            apply((s) => putAttempt(s, tabId, undefined));
+            await flush();
+            setFailure({ tabId, error });
+            onRejected();
+            return;
+          }
+          const wait = RETRY_WAITS_MS[n - 1];
+          if (wait === undefined) { setFailure({ tabId, error }); return; }
+          await new Promise((r) => setTimeout(r, wait));
+        }
+      }
+    } finally {
+      busy.current.delete(tabId);
+      setSending(({ [tabId]: _done, ...rest }) => rest);
+    }
+  }, [api, apply, current, flush, onRejected]);
+
+  /** Một lần bấm = một ý định. Đọc giỏ từ ref: bấm đôi thì lần hai thấy tab đã khoá và không làm gì. */
+  const pay = useCallback((parts: PaymentPart[], total: string) => {
+    const tab = activeTab(current());
+    if (!quay || isLocked(tab) || tab.lines.length === 0) return;
+    const a = newAttempt(quay, tab, parts, total, { now: Date.now(), id: newId });
+    apply((s) => putAttempt(s, tab.id, a));
+    void send(tab.id);
+  }, [quay, current, apply, send]);
+
+  return {
+    pay, resend: send, sending, failure, receipt: receipts[0] ?? null,
+    nextReceipt: useCallback(() => setReceipts((x) => x.slice(1)), []),
+    clearFailure: useCallback(() => setFailure(null), []),
+    /** Bỏ một ý định đã quá hạn khoá, sau khi người đã tra đơn. */
+    drop: useCallback((tabId: string) => apply((s) => putAttempt(s, tabId, undefined)), [apply]),
+  };
+}

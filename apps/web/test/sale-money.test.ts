@@ -1,0 +1,98 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] P3-2 — đọc / hiện tiền, gợi ý tiền khách đưa, chia tiền (đối chiếu settlePayments của máy chủ), câu lỗi thu ngân, phím tắt, đủ chữ vi / en.
+import { describe, expect, it } from 'vitest';
+import { settlePayments } from '@open-kiot/retail-kernel';
+import { saleT } from '../src/i18n/sale';
+import { saleEn } from '../src/i18n/sale-en';
+import { saleVi } from '../src/i18n/sale-vi';
+import { KNOWN, cashierError } from '../src/model/sale/errors';
+import { minus, quickCash, readMoney, readQty, showMoney, sum } from '../src/model/sale/money';
+import { commandOf } from '../src/model/sale/shortcut';
+import { balanceOf, cashParts, initialSplit, remaining, setAmount, splitIssue, splitParts, toggleRow, type SplitRow } from '../src/model/sale/split';
+
+const vi = { locale: 'vi' };
+const VND = '430000';
+
+describe('P3-2 tiền trên màn', () => {
+  it('đọc số người dùng gõ; chữ và số âm không đọc', () => {
+    expect(readMoney('500.000', vi)).toBe('500000');
+    expect(readMoney('500000', vi)).toBe('500000');
+    for (const x of ['', 'abc', '-5']) expect(readMoney(x, vi)).toBeNull();
+    expect(showMoney('430000', vi)).toContain('430.000');
+  });
+  it('số lượng là số nguyên dương', () => {
+    expect(readQty('12', vi)).toBe('12');
+    for (const x of ['0', '1,5', '-2', '']) expect(readQty(x, vi)).toBeNull();
+  });
+  it('số lớn và số lẻ không trôi (bigint)', () => {
+    expect(minus('9007199254740993.01', '0.02')).toBe('9007199254740992.99');
+    expect(sum(['0.1', '0.2'])).toBe('0.3');
+  });
+  it('gợi ý tiền khách đưa: tối đa 5 mức, không mức nào dưới tổng', () => {
+    // open-pos@104b3075:react/src/features/checkout/checkout.ts:175 — bậc 10k, 50k, 100k, 200k, 500k
+    expect(quickCash('432500')).toEqual(['432500', '440000', '450000', '500000', '600000']);
+    expect(quickCash('430000')).toEqual(['430000', '450000', '500000', '600000']);
+    expect(quickCash('0')).toEqual([]);
+  });
+});
+
+describe('P3-2 chia tiền', () => {
+  const at = (rows: SplitRow[], m: string) => rows.findIndex((r) => r.method === m);
+  it('phần còn lại tự dồn về dòng cân bằng; máy chủ nhận đúng các phần đó', () => {
+    let rows = initialSplit(VND, balanceOf('SPLIT'));
+    expect(rows.find((r) => r.active)).toMatchObject({ method: 'CK', amount: VND });
+    rows = setAmount(rows, at(rows, 'TM'), '230000', VND, 'CK');
+    expect(splitIssue(rows, VND, '250000')).toBeNull();
+    const parts = splitParts(rows, '250000');
+    expect(parts).toEqual([{ method: 'TM', amount: '230000', tendered: '250000' }, { method: 'CK', amount: '200000' }]);
+    expect(settlePayments(VND, parts as never)).toMatchObject({ change: '20000' });
+  });
+  it('mọi dãy thao tác: báo khớp ⇔ tổng các phần đúng bằng tổng đơn', () => {
+    let x = 7;
+    const rnd = (k: number) => (x = (x * 1103515245 + 12345) % 2147483648) % k;
+    for (let run = 0; run < 300; run++) {
+      const total = String(1 + rnd(5_000_000));
+      let rows = initialSplit(total, 'CK');
+      for (let step = 0; step < 6; step++) rows = rnd(2) ? toggleRow(rows, rnd(3), total, 'CK') : setAmount(rows, rnd(3), String(rnd(6_000_000)), total, 'CK');
+      const parts = splitParts(rows, null);
+      if (splitIssue(rows, total, null) === null) expect(sum(parts.map((p) => p.amount))).toBe(total);
+      else expect(parts.length === 0 || parts.some((p) => p.amount === '0') || remaining(rows, total) !== '0').toBe(true);
+    }
+  });
+  it('chưa nhập đủ / khách đưa thiếu ⇒ chưa xác nhận được', () => {
+    const rows = initialSplit(VND, 'TM');
+    expect(splitIssue(setAmount(rows, 0, '1000', VND, 'TM'), VND, null)).toEqual({ code: 'short', amount: '429000' });
+    expect(splitIssue(rows, VND, '400000')).toEqual({ code: 'tendered' });
+    expect(splitIssue(toggleRow(rows, 0, VND, 'TM'), VND, null)).toEqual({ code: 'none' });
+    expect(cashParts(VND, null)).toEqual([{ method: 'TM', amount: VND, tendered: VND }]);
+  });
+});
+
+describe('P3-2 câu cho thu ngân', () => {
+  const t = saleT('vi');
+  const lines = [{ key: 'd1', itemId: 'sua', sku: 'SUA', name: 'Sữa', unit: 'Hộp', units: [], qty: '3', available: '1' }];
+  it('thiếu tồn: nêu tên, cần, tồn và chỉ đúng dòng', () => {
+    const e = cashierError({ status: 409, code: 'CONFLICT', message: 'x', details: { code: 'STOCK_INSUFFICIENT', items: [{ item_id: 'sua', need: '3', available: '1' }] } }, lines, t, vi);
+    expect(e).toMatchObject({ code: 'STOCK_INSUFFICIENT', title: 'Không đủ tồn: Sữa cần 3, tồn 1', lineKeys: ['d1'] });
+    expect(e.hint).toBe('Giảm số lượng hoặc bỏ dòng rồi thanh toán lại.');
+  });
+  it('mã lạ ⇒ giữ câu của máy chủ', () => expect(cashierError({ code: 'CONFLICT', message: 'Câu riêng', details: { code: 'MA_LA' } }, [], t)).toMatchObject({ code: 'MA_LA', title: 'Câu riêng' }));
+  it('mọi mã đã biết có câu ở cả hai ngôn ngữ; hai bộ chữ cùng khoá, cùng chỗ điền', () => {
+    for (const c of KNOWN) expect(saleVi).toHaveProperty([`err.${c}`]);
+    expect(Object.keys(saleEn).sort()).toEqual(Object.keys(saleVi).sort());
+    const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort();
+    for (const k of Object.keys(saleVi) as (keyof typeof saleVi)[]) expect(holes(saleEn[k]), k).toEqual(holes(saleVi[k]));
+  });
+});
+
+describe('P3-2 phím tắt', () => {
+  const k = (key: string, x = {}) => commandOf({ key, altKey: false, ctrlKey: false, metaKey: false, ...x });
+  it('F2 tìm hàng; F7 tiền mặt, F8 chuyển khoản, F9 đa hình thức', () => {
+    expect(k('F2')).toEqual({ do: 'search' });
+    expect(['F7', 'F8', 'F9'].map((x) => k(x))).toEqual(['TM', 'CK', 'SPLIT'].map((choice) => ({ do: 'pay', choice })));
+    expect(k('F7', { ctrlKey: true })).toBeNull();
+    expect(k('F7', { repeat: true })).toBeNull();
+    expect(k('a')).toBeNull();
+  });
+});

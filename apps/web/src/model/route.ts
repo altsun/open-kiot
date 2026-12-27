@@ -27,3 +27,7 @@ export function hashOf(screen: string, r: ScreenRoute): string {
 export function shouldReplace(from: Location, toScreen: string, to: ScreenRoute): boolean {
   return to.view === 'list' && from.route.view === 'list' && from.screen === toScreen;
 }
+
+// [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — màn bán là màn chuyên dụng ngoài ScreenRenderer (ADR-0006): #/ban-hang
+export const SALE_HASH = '#/ban-hang';
+export const isSaleHash = (hash: string): boolean => /^#\/?ban-hang(\/|\?|$)/.test(hash);

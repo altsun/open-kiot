@@ -1,0 +1,48 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] P3-2 — máy chủ E2E: dựng lại CSDL kiot_test_e2e, migrate, gieo cửa hàng mẫu (dữ liệu giả) qua API thật, rồi mở cổng.
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { E2E_URL, query, recreate } from './csdl';
+
+Object.assign(process.env, { DATABASE_URL: E2E_URL, KIOT_APP_ROLE: 'kiot_app', DB_SET_ROLE: 'kiot_app', BIZCITY_INSTANCE: 'kiot-e2e', JWT_SECRET: 'kiot-e2e-secret-khong-dung-o-ban-that' });
+export const TENANT = 9001;
+
+async function main() {
+  await recreate();
+  const { migrateInstance } = await import('../../api/src/migrate');
+  await migrateInstance(() => {});
+  const { createKiotServer } = await import('../../api/src/server');
+  const { hashPassword } = await import(pathToFileURL(path.resolve('apps/api/node_modules/@bizcity/platform/dist/core/security/password.js')).href) as { hashPassword: (p: string) => Promise<string> };
+  const { MAT_KHAU, QUAY, HANG } = await import('./mau');
+  const server = await createKiotServer();
+  await query('INSERT INTO tenants (id, code, name) VALUES ($1, $2, $3)', [TENANT, 'e2e', 'Cửa hàng E2E']);
+  const h = await hashPassword(MAT_KHAU);
+  for (const [email, name, role] of [['lan@vi-du.test', 'Lan', 'kiot_thu_ngan'], ['minh@vi-du.test', 'Minh', 'kiot_thu_ngan'], ['quan-ly@vi-du.test', 'Quản lý', 'kiot_quan_ly']]) {
+    await query('INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) VALUES ($1, $2, $3, $4, $5, now())', [TENANT, email, name, h, role]);
+  }
+  for (const code of QUAY) await query(`INSERT INTO kiot_quay (tenant_id, code, name, kho, created_by) VALUES ($1, $2, $3, 'KE2E', 'e2e')`, [TENANT, code, `Quầy ${code}`]);
+  const login = await server.app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: 'quan-ly@vi-du.test', password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
+  const token = login.json().data.accessToken as string;
+  let n = 0;
+  const post = async (url: string, payload: object) => {
+    const r = await server.app.inject({ method: 'POST', url, payload, headers: { authorization: `Bearer ${token}`, 'idempotency-key': `e2e-gieo-${++n}` } });
+    if (r.statusCode >= 300) throw new Error(`Gieo dữ liệu hỏng ${url}: ${r.statusCode} ${r.body}`);
+    return r.json().data as Record<string, unknown>;
+  };
+  for (const x of Object.values(HANG)) {
+    const d = await post('/api/v1/catalog/item', { code: x.sku, name: x.name, uom: x.unit });
+    const id = String(d.item_id ?? d.id);
+    if (x.barcode) await post(`/api/v1/catalog/item/${id}/codes`, { kind: 'barcode', code: x.barcode });
+    if (x.tax) await post('/api/v1/kiot/hang-ban', { item_id: id, tax_code: x.tax });
+    if (x.price) await post('/api/v1/kiot/gia', { item_id: id, unit: x.unit, kho: '', gia: x.price });
+    if ('loc' in x) {
+      await post(`/api/v1/catalog/item/${id}/units`, { item_id: id, unit: x.loc.unit, ratio: x.loc.ratio });
+      await post('/api/v1/kiot/gia', { item_id: id, unit: x.loc.unit, kho: '', gia: x.loc.price });
+    }
+    await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KE2E', lines: [{ item_id: id, counted: x.stock }] });
+  }
+  for (const sig of ['SIGTERM', 'SIGINT'] as const) process.once(sig, () => { void server.close().then(() => process.exit(0), () => process.exit(1)); });
+  await server.start({ port: Number(process.env.PORT ?? 8161), host: '127.0.0.1' });
+}
+main().catch((e: unknown) => { console.error(e); process.exit(1); });

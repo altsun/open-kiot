@@ -10,7 +10,7 @@ import { ScreenStyles } from '@bizcity/web-shell/screen-css';
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import { useShell } from '../controller/useShell';
-import { hashOf } from '../model/route';
+import { hashOf, SALE_HASH } from '../model/route';
 import { vi } from '../i18n/vi';
 
 // [2026-12-26 11:59 PM Johnny Chu - Chu Hoàng Anh] SR-K1B — onSignedOut: có khi đăng nhập thật ⇒ nút Đăng xuất của lõi (thu hồi phiên ở máy chủ trước)
@@ -23,6 +23,7 @@ export function App({ call, onSignedOut }: { call: Call; onSignedOut?: () => voi
       <ScreenStyles />
       <header className="kiot-top"><b>{vi.appName}</b> <span className="kiot-sub">{vi.adminSubtitle}</span>{onSignedOut ? <SignOutButton call={call} onSignedOut={onSignedOut} /> : null}</header>
       <nav className="kiot-nav" aria-label={vi.menu}>
+        {/* [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 */}<a href={SALE_HASH}>{vi.sale}</a>
         {menu === null ? <span className="bz-hint">{vi.loading}</span>
           : menu.map((g) => (
             <div key={g.group}>
