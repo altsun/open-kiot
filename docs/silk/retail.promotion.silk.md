@@ -4,10 +4,10 @@ id: retail.promotion
 title: Khuyến mại, combo và mã giảm giá tại quầy
 intent: Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.
 keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặng, mua X tặng Y]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 58b0b27e6eb2132007c904b6af91131ec0b95144
+commit: 9244fe25250fae33e2a8cfde457ead3e1c4fbc26
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -40,6 +40,10 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R08 | Chốt đơn tính lại khuyến mại ở máy chủ từ lựa chọn của thu ngân, không tự chọn thêm; lựa chọn không còn đúng, mã hỏng hoặc kết quả khác màn hình thì từ chối cả đơn | `apps/api/src/ban-hang/khuyen-mai.ts#promote` · `apps/api/src/ban-hang/lap-don.ts#confirmSale` |
 | R09 | Lượt dùng của mã giảm giá đếm từ các đơn chưa huỷ, nên huỷ đơn là trả lại lượt; hai quầy cùng dùng lượt cuối thì chỉ một đơn được | `apps/api/src/khuyen-mai/nap.ts#loadPrograms` |
 | R10 | Quà vào đơn thành dòng giá 0 và trừ tồn; món rẻ nhất tách khỏi chính dòng bán nên tổng số lượng không đổi, và khoản giảm không quá tiền phần còn bán; đơn chụp mã và tên chương trình lúc bán | `packages/retail-kernel/src/promo/lines.ts#promoOrderLines` · `apps/api/src/ban-hang/khuyen-mai.ts#insertPromoUses` |
+| R11 | Combo giá cố định bán theo bộ: đủ số lượng từng mã mới thành bộ, bộ xét theo thứ tự khai và hàng đã vào bộ trước không dùng lại; khách trả giá trọn bộ, phần dư bán giá thường | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` |
+| R12 | Giảm của bộ không quá trần phần trăm tính trên giá lẻ cả bộ (mặc định 50, chương trình miễn trần thì bỏ); tiền giảm chia về dòng theo tỉ lệ tiền, đồng dư cho dòng tiền lớn nhất | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` |
+| R13 | Bộ chưa thành thì báo thiếu gì, bao nhiêu, hoặc hàng đã vào bộ nào | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` · `packages/retail-kernel/src/promo/evaluate.ts#bundleReasons` |
+| R14 | Combo không phải mặt hàng: đơn và tồn đi theo từng dòng hàng, mỗi dòng chụp phần thuộc từng bộ; bill gom theo bộ, cộng các phần đúng bằng tiền dòng | `packages/retail-kernel/src/promo/lines.ts#promoOrderLines` · `packages/retail-kernel/src/promo/bundle-bill.ts#bundleGroups` |
 
 ## Khác biệt đã biết
 
@@ -55,9 +59,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R08–R10 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+- gh:H-Joyy — làm ra R11–R14 trong hoanganh8389/open-ketoan@e387cf7f4
 
 ## Lịch sử
 
+- 2026-12-27: 0.3.0, thêm R11–R14 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `9244fe252`.
 - 2026-12-27: 0.2.0, thêm R08–R10 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `a47fe3f2f`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
 
@@ -100,3 +106,5 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - `apps/api/src/ban-hang/lap-don.ts`
 - `apps/api/src/khuyen-mai/nap.ts`
 - `packages/retail-kernel/src/promo/lines.ts`
+- `packages/retail-kernel/src/promo/bundle.ts`
+- `packages/retail-kernel/src/promo/bundle-bill.ts`
