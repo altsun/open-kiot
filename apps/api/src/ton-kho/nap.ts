@@ -63,14 +63,17 @@ export async function dongThe(tx: Tx, v: PhamVi, item: string, from: string, to:
   return rows.map(({ luc, ...r }) => ({ ...r, ngay: luc.toISOString(), qty: qty(r.qty) }));
 }
 
-export interface Hang { id: string; sku: string; name: string; unit: string }
+// [2026-12-27 04:22 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-TON — thêm mã phụ (alias) và nhóm hàng của danh mục cho màn Báo cáo tồn
+export interface Hang { id: string; sku: string; name: string; unit: string; alias: string; group: string }
 /** Mọi mặt hàng, kể cả đã ngừng dùng: tồn còn thì báo cáo phải còn. */
 export async function tenHang(tx: Tx, t: string, ids: readonly string[]): Promise<Map<string, Hang>> {
-  const { rows } = await sql<Hang>`SELECT id, code AS sku, name, uom AS unit FROM cc_items WHERE tenant_id = ${t}::bigint AND id = ANY(${[...new Set(ids)]}::text[])`.execute(tx);
+  const { rows } = await sql<Hang>`SELECT i.id, i.code AS sku, i.name, i.uom AS unit, coalesce(g.name, '') AS "group",
+      coalesce((SELECT string_agg(c.code, ', ' ORDER BY c.code) FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id AND c.kind = 'alias' AND c.valid_to IS NULL), '') AS alias
+    FROM cc_items i LEFT JOIN cc_categories g ON g.tenant_id = i.tenant_id AND g.id = i.category_id WHERE i.tenant_id = ${t}::bigint AND i.id = ANY(${[...new Set(ids)]}::text[])`.execute(tx);
   return new Map(rows.map((r) => [r.id, r]));
 }
-export async function timMotHang(tx: Tx, t: string, sku: string): Promise<Hang> {
-  const { rows } = await sql<Hang>`SELECT id, code AS sku, name, uom AS unit FROM cc_items WHERE tenant_id = ${t}::bigint AND code = ${sku}`.execute(tx);
+export async function timMotHang(tx: Tx, t: string, sku: string): Promise<Omit<Hang, 'alias' | 'group'>> {
+  const { rows } = await sql<Omit<Hang, 'alias' | 'group'>>`SELECT id, code AS sku, name, uom AS unit FROM cc_items WHERE tenant_id = ${t}::bigint AND code = ${sku}`.execute(tx);
   if (!rows[0]) throw Errors.notFound(`mặt hàng ${sku}`);
   return rows[0];
 }

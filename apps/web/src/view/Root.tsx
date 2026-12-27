@@ -14,6 +14,8 @@ import { OrdersPage } from './orders/OrdersPage';
 import { ReturnsPage } from './returns/ReturnsPage';
 import { SalePage } from './sale/SalePage';
 import { ShiftPage } from './shift/ShiftPage';
+import { isStockHash } from '../model/stock/route';
+import { StockPage } from './stock/StockPage';
 import { StockTransferPage } from './stock/StockTransferPage';
 
 export interface ScreenProps { call: KeyedCall; identity?: Identity; hash: string; onSignedOut?: () => void }
@@ -25,6 +27,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isReturnsHash, ReturnsPage],
   [isFundHash, FundPage],
   [isTransferHash, TransferPage],
+  [isStockHash, StockPage],
   [isStockMoveHash, StockTransferPage],
   [isShiftHash, ShiftPage],
 ];
