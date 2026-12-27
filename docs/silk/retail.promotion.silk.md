@@ -30,7 +30,7 @@ contributors: [gh:H-Joyy]
 
 <!-- [2026-12-28 03:50 AM Johnny Chu - Chu Hoàng Anh] L1-LY-DO-QUA — đọc lại và ghim d44b20500: thêm R29 và mã giữ luật; các luật khác không đổi -->
 
-<!-- [2026-12-28 04:28 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — đọc lại và ghim 3f9da9fb8: thêm R27, R28; tách điều kiện đầu chương trình, luật cũ không đổi -->
+<!-- [2026-12-28 04:28 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — đọc lại và ghim 3f9da9fb8: thêm R30, R31; tách điều kiện đầu chương trình, luật cũ không đổi -->
 
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
@@ -67,9 +67,9 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R23 | Chương trình khai kênh bán hoặc loại kênh chỉ áp cho đơn từ kênh đó; không biết kênh thì không áp | `packages/retail-kernel/src/promo/gate.ts#headerMatches` |
 | R24 | Chương trình bắt buộc thông tin khách mà khách trên đơn còn thiếu thì báo giá nêu trường thiếu và máy chủ không chốt đơn; bỏ chọn chương trình thì bán được | `packages/retail-kernel/src/promo/lots.ts#missingCustomer` · `apps/api/src/khuyen-mai/dieu-kien.ts#needCustomer` · `apps/api/src/khuyen-mai/dieu-kien.ts#assertCustomer` |
 | R25 | Đổi hàng tính khuyến mại, voucher và tổng tiền một lần, trước phiếu trả, đúng như lúc báo giá; điểm hoặc voucher mà phiếu trả lấy lại thì không dùng được cho đơn mới, cả giao dịch lùi | `apps/api/src/actions/doi-hang.ts` · `apps/api/src/ban-hang/lap-don.ts#confirmSale` · `apps/api/src/voucher/tren-don.ts#recordVouchers` |
-| R26 | Đơn tặng ít hơn mức chương trình thì lưu mức cho, số thực tặng và lý do; thu ngân tự hạ quà phải gõ lý do 1–200 ký tự, thiếu thì không ra đơn; máy tự hạ vì hết hạn mức, tồn hoặc kho quà chung thì tự ghi | `packages/retail-kernel/src/promo/shortfall.ts#giftShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#checkShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#insertShortfalls` |
-| R27 | Báo giá nêu mọi chương trình đang chạy ở cửa hàng, đúng kênh, mà giỏ không áp được, kèm một lý do; chương trình của cửa hàng hay kênh khác và mã phải nhập thì không nêu. Màn bán ẩn sẵn phần này, bấm mới hiện | `packages/retail-kernel/src/promo/skipped.ts#skippedPrograms` · `apps/web/src/view/sale/PromoSheet.tsx#PromoSheet` |
-| R28 | Quà thu ngân đang chọn mà vừa hết tồn thì chưa thu tiền được cho tới khi thu ngân tự bỏ dòng đó | `apps/web/src/model/sale/promo.ts#goneGifts` |
+| R29 | Đơn tặng ít hơn mức chương trình thì lưu mức cho, số thực tặng và lý do; thu ngân tự hạ quà phải gõ lý do 1–200 ký tự, thiếu thì không ra đơn; máy tự hạ vì hết hạn mức, tồn hoặc kho quà chung thì tự ghi | `packages/retail-kernel/src/promo/shortfall.ts#giftShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#checkShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#insertShortfalls` |
+| R30 | Báo giá nêu mọi chương trình đang chạy ở cửa hàng, đúng kênh, mà giỏ không áp được, kèm một lý do; chương trình của cửa hàng hay kênh khác và mã phải nhập thì không nêu. Màn bán ẩn sẵn phần này, bấm mới hiện | `packages/retail-kernel/src/promo/skipped.ts#skippedPrograms` · `apps/web/src/view/sale/PromoSheet.tsx#PromoSheet` |
+| R31 | Quà thu ngân đang chọn mà vừa hết tồn thì chưa thu tiền được cho tới khi thu ngân tự bỏ dòng đó | `apps/web/src/model/sale/promo.ts#goneGifts` |
 
 ## Khác biệt đã biết
 
@@ -93,12 +93,12 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - gh:H-Joyy — làm ra R15–R19 trong hoanganh8389/open-ketoan@e387cf7f4
 - gh:H-Joyy — làm ra R20 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R21–R24 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
-- gh:H-Joyy — làm ra R26 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+- gh:H-Joyy — làm ra R29 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 
 ## Lịch sử
 
-- 2026-12-28: 0.7.0, thêm R26 (L1-LY-DO-QUA) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586.
-- 2026-12-28: 0.8.0, thêm R27, R28 (L1-BANG-KM) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586.
+- 2026-12-28: 0.7.0, thêm R29 (L1-LY-DO-QUA) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586.
+- 2026-12-28: 0.8.0, thêm R30, R31 (L1-BANG-KM) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586.
 - 2026-12-27: 0.6.0, thêm R21–R25 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `098c0df18`.
 - 2026-12-27: 0.5.0, thêm R20 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `d8b6d6807`.
 - 2026-12-27: 0.4.0, thêm R15–R19 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `e74c4bf30`.
@@ -177,15 +177,15 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R16 | positive | `apps/web/e2e/han-muc.e2e.ts` | quà hết hạn mức: dòng quà hạ về phần còn lại và nói lý do; đơn lưu đúng số quà thật tặng |
 | R18 | negative | `apps/web/e2e/han-muc.e2e.ts` | hàng được giảm hết hạn mức: báo còn giảm bao nhiêu, phần dư bán giá thường; quầy khác lấy mất phần cuối lúc hộp tiền đang mở thì đơn không tạo, tính lại, nói rõ chương trình |
 | R17 | positive | `apps/web/e2e/han-muc.e2e.ts` | combo hết hạn mức: giữ trọn một bộ, bill in một bộ, món dư in dòng thường |
-| R26 | positive | `apps/web/e2e/ha-qua.e2e.ts` | hạ quà về 0 phải ghi lý do; nâng đủ mức thì bỏ lý do; đơn lưu mức cho, số tặng, lý do và chi tiết đơn hiện lại |
-| R26 | negative | `apps/web/e2e/ha-qua.e2e.ts` | giỏ lưu từ trước có quà đã hạ mà thiếu lý do: không mở thanh toán, nói cần sửa gì; ghi lý do rồi bán được |
-| R26 | detects | `packages/retail-kernel/test/promo-tang-thieu.test.ts` | vừa hạ tay vừa bị cắt: hết hạn mức thì không hỏi, thiếu tồn thì vẫn hỏi; số hạ tay không dưới mức cho thì không tính là hạ |
-| R26 | positive | `packages/retail-kernel/test/promo-tang-thieu.test.ts` | máy tự hạ vì hết hạn mức, tồn hay kho quà chung thì tự ghi lý do, không hỏi thu ngân |
-| R27 | positive | `packages/retail-kernel/test/promo-bang.test.ts` | nêu đúng lý do đầu tiên: lịch, sinh nhật, tổng đơn, dòng giảm tay, chưa đủ hàng |
-| R27 | negative | `packages/retail-kernel/test/promo-bang.test.ts` | chương trình đang áp được, của cửa hàng khác, kênh khác, đã tắt, hết hạn hoặc phải nhập mã thì không nêu |
-| R27 | positive | `apps/api/test/khuyen-mai-quan-ly.test.ts` | báo giá kèm giá trước và sau giảm, tồn quà, và lý do các chương trình không áp |
-| R27 | positive | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
-| R28 | negative | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
+| R29 | positive | `apps/web/e2e/ha-qua.e2e.ts` | hạ quà về 0 phải ghi lý do; nâng đủ mức thì bỏ lý do; đơn lưu mức cho, số tặng, lý do và chi tiết đơn hiện lại |
+| R29 | negative | `apps/web/e2e/ha-qua.e2e.ts` | giỏ lưu từ trước có quà đã hạ mà thiếu lý do: không mở thanh toán, nói cần sửa gì; ghi lý do rồi bán được |
+| R29 | detects | `packages/retail-kernel/test/promo-tang-thieu.test.ts` | vừa hạ tay vừa bị cắt: hết hạn mức thì không hỏi, thiếu tồn thì vẫn hỏi; số hạ tay không dưới mức cho thì không tính là hạ |
+| R29 | positive | `packages/retail-kernel/test/promo-tang-thieu.test.ts` | máy tự hạ vì hết hạn mức, tồn hay kho quà chung thì tự ghi lý do, không hỏi thu ngân |
+| R30 | positive | `packages/retail-kernel/test/promo-bang.test.ts` | nêu đúng lý do đầu tiên: lịch, sinh nhật, tổng đơn, dòng giảm tay, chưa đủ hàng |
+| R30 | negative | `packages/retail-kernel/test/promo-bang.test.ts` | chương trình đang áp được, của cửa hàng khác, kênh khác, đã tắt, hết hạn hoặc phải nhập mã thì không nêu |
+| R30 | positive | `apps/api/test/khuyen-mai-quan-ly.test.ts` | báo giá kèm giá trước và sau giảm, tồn quà, và lý do các chương trình không áp |
+| R30 | positive | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
+| R31 | negative | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
 
 ## Nguồn
 
