@@ -63,6 +63,8 @@ export type { TransferShot, TransferChange, TransferChangeKind, TransferLogEvent
 // [2026-12-27 12:31 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuyến mại tự động, mã giảm giá, quà (thuần)
 export { computePromotions } from './promo/compute.js';
 export { promoOrderLines } from './promo/lines.js';
+export { CUSTOMER_FIELDS, CUSTOMER_FIELD_LABEL, lotMatches, matchedQty, missingCustomer, projectLots, shareLots } from './promo/lots.js';
+export type { CustomerField, LineLot, LotFilter } from './promo/lots.js';
 export type { PromoUse, PromoLineBase } from './promo/lines.js';
 export { applyPromoLimits, budgetLevel, countsAsGift, limitNote, remainingOf, type LimitCut, type PromoLimits, type Remaining } from './promo/limits.js';
 export { bundleGroups, type BundleGroup, type BillPart, type UseBundle } from './promo/bundle-bill.js';
@@ -92,3 +94,5 @@ export type { BillZLine, GiftTaxItem } from './bill-z.js';
 // [2026-12-27 05:08 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT — số khai hoá đơn, người mua, dòng gửi thuế
 export { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuyerError, isPlaceholderBuyer, reviewLine, taxDigits, validEmail } from './hoa-don.js';
 export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, LineReview, ReviewLine } from './hoa-don.js';
+export { autoCampaigns, keepsVoucher, planShopVouchers, qualifyingQty, shopVoucherBlock, voucherExpiry } from './shop-voucher.js';
+export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode, VoucherOrder, VoucherPlan, VoucherUse } from './shop-voucher.js';

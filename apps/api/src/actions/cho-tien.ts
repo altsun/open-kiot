@@ -15,6 +15,7 @@ import { money, readSale, saleBranch } from '../ban-hang/doc.js';
 import { putBackSale } from '../ban-hang/ghi.js';
 import { assertCounterStaff, type Tx } from '../ban-hang/nap.js';
 import { completeSale, undoRedeem } from '../diem/ghi-doi-diem.js';
+import { paidByCustomer, releaseVouchers } from '../voucher/tren-don.js';
 import { saleOut } from './ban-hang-doc.js';
 
 const SALE_ID = z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/);
@@ -112,12 +113,13 @@ export const saleCancelAction = defineAction({
   expose: { http: { method: 'POST', path: `${BASE}/huy` }, mcp: false, ai: 'deny' },
   evidence: { objectType: SALE_DOC_TYPE, objectId: (i) => i.sale_id },
   async handler(ctx, i) {
-    const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, s = await lockSale(ctx, i.sale_id, true), refund_due = money(s.paid);
+    const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, s = await lockSale(ctx, i.sale_id, true), refund_due = money(await paidByCustomer(tx, t, s.id, s.paid));
     refuse(refuseCancel(s.sale_status));
     if (s.sale_status === 'voided') return { ...(await readSale(tx, t, i.sale_id, ctx.actor.id)), refund_due };
     const reason = i.reason || 'Huỷ đơn chờ thanh toán từ máy bán';
     await putBackSale(tx, t, i.sale_id, ctx.actor.id);
     await undoRedeem(tx, t, i.sale_id, ctx.actor.id); // L2-DOI-DIEM
+    await releaseVouchers(tx, t, i.sale_id, ctx.actor.id); // L2-VOUCHER
     await sql`UPDATE kiot_sale SET sale_status = 'voided', qr_status = 'cancelled', voided_at = now(), voided_by = ${ctx.actor.id}, void_reason = ${reason}, updated_at = now()
       WHERE tenant_id = ${t}::bigint AND id = ${s.id}::bigint`.execute(tx);
     return { ...(await publish(ctx, i.sale_id, s, 'kiot.sale.voided', { reason, refund_due }, ctx.actor.id)), refund_due };

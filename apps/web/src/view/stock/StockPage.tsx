@@ -11,6 +11,8 @@ import { STOCK_TABS, stockHash, stockOf } from '../../model/stock/route';
 import { BranchPick } from '../fund/FundPage';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { CardTab } from './CardTab';
+import { ExpiryTab } from './ExpiryTab';
+import { MaxTab } from './MaxTab';
 import { IssueTab } from './IssueTab';
 import { LedgerTab } from './LedgerTab';
 import { Waiting } from './parts';
@@ -33,7 +35,7 @@ export function StockPage({ call, identity, hash, onSignedOut }: CounterPageProp
           <nav className="st-tabs" aria-label={t('stock_screen')}>{STOCK_TABS.map((x) => <a key={x} href={stockHash(x)} aria-current={x === tab ? 'page' : undefined}>{t(`st_tab_${x}`)}</a>)}</nav>
           {v.mustPick ? <BranchPick v={v} t={t} />
             : !v.ready ? <Waiting error={v.error} title="st_failed" retry={v.retry} t={t} f={f} />
-            : tab === 'so' ? <LedgerTab {...p} /> : tab === 'the' ? <CardTab {...p} sku={sku} /> : tab === 'dc' ? <IssueTab {...p} /> : tab === 'ke' ? <ShelfTab {...p} /> : <ReportTab {...p} />}
+            : tab === 'so' ? <LedgerTab {...p} /> : tab === 'the' ? <CardTab {...p} sku={sku} /> : tab === 'dc' ? <IssueTab {...p} /> : tab === 'ke' ? <ShelfTab {...p} /> : tab === 'han' ? <ExpiryTab {...p} /> : tab === 'max' || tab === 'max-moi' ? <MaxTab key={tab} {...p} kind={tab === 'max' ? 'existing' : 'new_item'} /> : <ReportTab {...p} />}
         </main>
       )}
     </CounterFrame>

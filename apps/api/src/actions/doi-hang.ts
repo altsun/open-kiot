@@ -7,10 +7,11 @@ import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { SALE_DOC_TYPE, saleDocRef } from '@open-kiot/module-ban-hang';
-import { confirmSale, newSaleKey } from '../ban-hang/lap-don.js';
+import { confirmSale, newSaleKey, price } from '../ban-hang/lap-don.js';
 import { createReturn } from '../ban-hang/lap-phieu-tra.js';
 import { quayBranch, type Tx } from '../ban-hang/nap.js';
 import { loadSale } from '../ban-hang/tra-hang-nap.js';
+import { lockVouchers } from '../voucher/tren-don.js';
 import { confirmIn, confirmOut } from './ban-hang.js';
 import { createIn, createOut } from './tra-hang.js';
 
@@ -34,10 +35,14 @@ export const exchangeCreateAction = defineAction({
     }
     const buyer = { code: s.partner_code, name: s.partner_name, phone: s.partner_phone };
     const key = newSaleKey();
+    await lockVouchers(ctx.data.tx as unknown as Tx, ctx.tenant.id, [...(input.order.vouchers ?? []), ...(input.order.promo?.coupons ?? [])], s.id); // khoá mã trước kho, cùng thứ tự với bán
+    // [2026-12-27 07:35 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — tính tiền TRƯỚC phiếu trả, cùng tồn kho, lô và hạn mức với lúc báo giá; tính sau thì hàng vừa trả làm khuyến mại đổi, báo giá lại bao nhiêu lần cũng lệch.
+    //   Điểm bị trừ lại, voucher bị thu hồi vì phiếu trả thì bước ghi (recordRedeem, recordVouchers) kiểm lại và từ chối cả giao dịch.
+    const order = { ...input.order, quay: input.quay, partner_code: buyer.code, partner_name: buyer.name }, priced = await price(ctx, order, true);
     const ret = await createReturn(ctx, { ...input.return, quay: input.quay, refund_method: 'DOI_TRU' },
-      { saleDocRef: saleDocRef(key), itemIds: input.order.lines.map((l) => l.item_id) });
-    const sale = await confirmSale(ctx, { ...input.order, quay: input.quay, partner_code: buyer.code, partner_name: buyer.name },
-      { key, credit: ret.out.total, returnId: ret.id, returnDocRef: ret.out.return_id, buyer });
+      { saleDocRef: saleDocRef(key), itemIds: priced.quote.lines.map((l) => l.itemId) });
+    const sale = await confirmSale(ctx, order,
+      { key, credit: ret.out.total, returnId: ret.id, returnDocRef: ret.out.return_id, buyer }, priced);
     return { return: ret.out, sale };
   },
 });

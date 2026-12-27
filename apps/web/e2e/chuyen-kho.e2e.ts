@@ -31,12 +31,12 @@ test('đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu 
   await screen(page, 'CNY');
   await page.getByRole('button', { name: 'Cần xử lý' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Cần xử lý (mọi ngày): 1 dòng' })).toBeVisible();
-  await expect(row(page, no).locator('td')).toHaveText([no, '', 'CNX → CNY (KY)', /./, '14 / 2 dòng', 'Chờ duyệt']);
+  await expect(row(page, no).locator('td')).toHaveText([no, '', 'CNX → CNY (KY)', /./, '14 / 2 dòng', 'Chờ duyệt', '']);
   await row(page, no).click();
   const req = page.getByRole('region', { name: 'Đề nghị điều chuyển' });
   for (const x of [no, 'CNX', 'CNY (KY)', 'Lan', 'Chờ duyệt', 'Xuất chuyển kho', 'bên này bán chậm']) await expect(req).toContainText(x);
-  await expect(req.locator('tbody tr').first().locator('td')).toHaveText([ao.sku, ao.name, ao.unit, '10', '']);
-  await expect(req.locator('th')).toHaveText(['Mã hàng', 'Tên hàng', 'ĐVT', 'Số lượng', 'Ghi chú dòng']); // không có cột tồn của bên gửi
+  await expect(req.locator('tbody tr').first().locator('td')).toHaveText([ao.sku, ao.name, ao.unit, '10', '', 'Tự động', '']);
+  await expect(req.locator('th')).toHaveText(['Mã hàng', 'Tên hàng', 'ĐVT', 'Số lượng', 'Ghi chú dòng', 'Số lô', 'Hạn dùng']); // không có cột tồn của bên gửi
   const down = page.waitForEvent('download');
   await req.getByRole('button', { name: 'Xuất Excel' }).click();
   const file = await down, text = fs.readFileSync((await file.path())!, 'utf8');
@@ -53,7 +53,7 @@ test('đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu 
   await expect(page.locator('.ks-fund')).toContainText('Cần xử lý (mọi ngày): 0 dòng');
   await page.getByRole('button', { name: 'Xem tất cả' }).click();
   await branch(page, 'CNX');
-  await expect(row(page, no).locator('td')).toHaveText([no, ckNo, 'CNX → CNY (KY)', /./, '14 / 2 dòng', 'Nháp']);
+  await expect(row(page, no).locator('td')).toHaveText([no, ckNo, 'CNX → CNY (KY)', /./, '14 / 2 dòng', 'Nháp', '']);
   await row(page, no).click();
   await slip.getByRole('button', { name: 'Duyệt xuất hàng' }).click();
   await expect(dialog(page).last()).toContainText('hàng bị trừ khỏi tồn kho bên gửi');
@@ -85,9 +85,9 @@ test('đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu 
   await expect(dialog(page).last()).toContainText(`Nhận THIẾU 1 dòng: ${ao.sku} 8/10.`);
   await dialog(page).last().getByLabel('Ghi chú nhận hàng').fill('thiếu hai cái');
   await button(page, 'Duyệt nhận hàng').click();
-  await expect(dialog(page).last()).toContainText('Mất kết nối');
+  await expect(dialog(page).last()).toContainText('Chưa nhận được trả lời của máy chủ');
   expect(lost).toBe(200);
-  await button(page, 'Duyệt nhận hàng').click();
+  await button(page, 'Gửi lại').click();
   await expect(page.getByTestId('ck-status')).toHaveText('Đang nhận');
   expect(await stock('KY')).toEqual({ [ao.sku]: 8, [khan.sku]: 4 });
   await expect(got).toHaveValue('2');

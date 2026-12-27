@@ -9,10 +9,11 @@ import { defineAction } from '@bizcity/platform/core/actions';
 import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { quayBranch, type Tx } from '../ban-hang/nap.js';
 import { giftTaxWarnings } from '../ban-hang/bill-z.js';
-import { confirmSale, price, viewLines, viewTotals } from '../ban-hang/lap-don.js';
+import { confirmSale, dueOf, price, viewLines, viewTotals } from '../ban-hang/lap-don.js';
 import { bundlesOut, customerCode, promoIn, promoOut, quoteBundles, promoUses, viewPromo } from '../ban-hang/khuyen-mai.js';
 import { redeemIn, redeemOut, viewRedeem } from '../diem/doi-diem.js';
 import { saleLoyaltyOut } from '../diem/ghi-doi-diem.js';
+import { saleVouchersOut, shopVouchersOut, vouchersIn, viewVouchers } from '../voucher/tren-don.js';
 import { previewPoints } from '../diem/so-diem.js';
 
 const DEC = z.string().regex(/^\d+(\.\d+)?$/, 'Số thập phân dạng chuỗi, không âm');
@@ -32,18 +33,20 @@ const lineIn = z.object({
 export const quoteIn = z.object({ quay: z.string().regex(/^[A-Z0-9_.-]{1,20}$/), lines: z.array(lineIn).min(1).max(200), promo: promoIn.optional(),
   /** Phần thưởng khách đổi bằng điểm (`redeem.choices[].key`), đổi hai lần thì gửi hai lần. Mã voucher đổi điểm nhập chung ô mã giảm giá (`promo.coupons`). */
   redeem: redeemIn.optional(),
-  partner_code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/).optional(), partner_phone: z.string().max(30).optional() });
+  // [2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — mã voucher của cửa hàng / của hãng khách dùng ở đơn này
+  vouchers: vouchersIn.optional(),
+  partner_code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/).optional(), partner_phone: z.string().max(30).optional(), partner_name: z.string().max(200).optional(),
+  /** Nguồn bán theo mã, không gửi ⇒ Gần shop; chương trình theo kênh bán xét theo nguồn này. */
+  source: z.string().max(100).optional() });
 const payIn = z.object({ method: z.string().max(32), amount: DEC, tendered: DEC.optional(), reference: z.string().max(120).optional() });
 export const confirmIn = quoteIn.extend({
   // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — bán ghi nợ: Σ payments + debt = tổng; nợ hết thì payments rỗng
   payments: z.array(payIn).max(10),
   debt: DEC.optional(),
-  partner_name: z.string().max(200).optional(),
   /** true: phần QR chưa thấy tiền về ⇒ đơn chờ chuyển khoản (giữ hàng, chưa ghi thu phần QR). Không gửi: thu ngân đã thấy tiền mới bấm bán. */
   qr_wait: z.boolean().optional(),
   // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — ghi chú hoá đơn (đầu cuối bỏ khoảng trắng); nguồn bán theo mã, không gửi ⇒ Gần shop
   note: z.string().trim().max(1000).optional(),
-  source: z.string().max(100).optional(),
   /** Tổng màn hình đang hiện; lệch tổng máy chủ ⇒ PRICE_CHANGED, thu ngân báo giá lại. */
   expected_total: DEC.optional(),
 });
@@ -60,7 +63,9 @@ const billOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: to
   gift_tax_warnings: z.array(z.object({ sku: z.string(), name: z.string(), qty: z.string() })) });
 // [2026-12-27 04:36 PM Johnny Chu - Chu Hoàng Anh] L2-DIEM — điểm đơn này sẽ tích (khách chưa có mã: theo hạng thấp nhất); null = cửa hàng chưa bật tích điểm
 const pointsPreview = z.object({ earn: z.number(), label: z.string(), tier: z.string(), multiplier: z.string(), details: z.array(z.object({ code: z.string(), title: z.string(), points: z.number() })) });
-const quoteOut = billOut.extend({ promo: promoOut.nullable(), points: pointsPreview.nullable(), redeem: redeemOut.nullable() });
+const quoteOut = billOut.extend({ promo: promoOut.nullable(), points: pointsPreview.nullable(), redeem: redeemOut.nullable(),
+  /** Voucher cửa hàng / hãng: khách đang có, đang dùng, mã không dùng được; null = không có gì để hiện. */
+  vouchers: shopVouchersOut.nullable() });
 /** Phần QR của đơn: chờ tiền / đã về / đơn đã huỷ. */
 const qrOut = z.object({ amount: z.string(), status: z.string(), expires_at: z.string(), paid_at: z.string().nullable(), source: z.string(), payment_ref: z.string() });
 export const confirmOut = billOut.extend({
@@ -70,6 +75,8 @@ export const confirmOut = billOut.extend({
   points_earned: z.string(),
   /** Điểm khách đã đổi, voucher đã dùng, voucher phát cho khách (đơn chờ tiền QR: phát khi tiền về). */
   loyalty: saleLoyaltyOut,
+  /** Voucher cửa hàng / hãng đã dùng, voucher lần mua sau phát cho khách. */
+  vouchers: saleVouchersOut,
   note: z.string(), source_code: z.string(), source_name: z.string(),
   /** Mã bill Z (mã đơn + "Z"); rỗng = không có bill Z. */
   z_code: z.string(),
@@ -90,11 +97,12 @@ export const saleQuoteAction = defineAction({
   // [2026-12-26 11:45 PM Johnny Chu - Chu Hoàng Anh] SR-K3 — chi nhánh của quầy: lõi so với auth.branchScope, ngoài phạm vi ⇒ 403 BRANCH_OUT_OF_SCOPE
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
   async handler(ctx, input) {
-    const { quay, quote, promo, redeem } = await price(ctx, input);
+    const { quay, quote, promo, redeem, vouchers } = await price(ctx, input);
     const lines = viewLines(quote);
     const p = await previewPoints(ctx.data.tx as unknown as Tx, ctx.tenant.id, { branch: quay.chiNhanh, total: quote.totals.total, code: customerCode(input), items: quote.lines.filter((l) => !l.isGift), now: Date.now() });
     return { quay: quay.code, lines, totals: viewTotals(quote), bundles: quoteBundles(quote, promo), gift_tax_warnings: giftTaxWarnings(lines), promo: promo && viewPromo(promo),
-      points: p && { earn: p.points, label: p.label, tier: p.tier.name, multiplier: p.multiplier, details: p.details }, redeem: redeem && viewRedeem(redeem) };
+      points: p && { earn: p.points, label: p.label, tier: p.tier.name, multiplier: p.multiplier, details: p.details }, redeem: redeem && viewRedeem(redeem),
+      vouchers: vouchers && viewVouchers(vouchers, dueOf(quote, vouchers)) };
   },
 });
 
