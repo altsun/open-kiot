@@ -37,6 +37,12 @@ export class FakeKetoan {
     return { arrived: seen, release };
   }
   batchSizes: number[] = [];
+  /** Danh mục theo đường dẫn; thiếu quyền thì đặt `denied`. */
+  lists: Record<string, Record<string, unknown>[]> = {};
+  denied = '';
+  /** Xác nhận đã nhận tiền theo docKey (cửa receipt-confirmations chỉ trả phiếu CÓ xác nhận). */
+  confirmations = new Map<string, { confirmedBy: string; confirmedAt: string; valid: boolean }>();
+  asked: string[][] = [];
   /** docKey mà gặp trong lô thì cả lô bị 400 (khuôn sai). */
   poison = new Set<string>();
   tenant = 'gia';
@@ -52,7 +58,7 @@ export class FakeKetoan {
     return this;
   }
   stop(): Promise<void> { this.server.closeAllConnections(); return new Promise((r) => { this.server.close(() => r()); }); }
-  reset(): void { this.faults = []; this.cancelFaults = []; this.cancels = []; this.approval = false; this.posts = 0; this.batchSizes = []; this.poison.clear(); this.unknownBranch = ''; this.tenant = 'gia'; }
+  reset(): void { this.faults = []; this.cancelFaults = []; this.cancels = []; this.approval = false; this.posts = 0; this.batchSizes = []; this.poison.clear(); this.unknownBranch = ''; this.tenant = 'gia'; this.denied = ''; this.asked = []; }
 
   private store(d: Doc, pending: boolean): { docKey: string; version: number; status: string; error?: object } {
     const id = `${d.docKey}@${d.version}`, old = this.docs.get(d.docKey);
@@ -82,6 +88,13 @@ export class FakeKetoan {
     for await (const c of q) chunks.push(c as Buffer);
     const u = new URL(q.url ?? '/', 'http://x');
     if (u.pathname === '/api/v1/tenant') return send(200, { data: { code: this.tenant, name: 'Kế toán giả' } });
+    if (q.method === 'GET' && this.denied && u.pathname === this.denied) return send(403, { error: { code: 'FORBIDDEN', message: 'Khoá thiếu quyền' } });
+    if (q.method === 'GET' && !u.pathname.startsWith('/api/v1/documents')) return send(200, { data: this.lists[u.pathname] ?? [] });
+    if (u.pathname.endsWith('/receipt-confirmations')) {
+      const keys = (u.searchParams.get('docKeys') ?? '').split(',').filter(Boolean);
+      this.asked.push(keys);
+      return send(200, { data: keys.flatMap((docKey) => (this.confirmations.has(docKey) ? [{ docKey, amount: 0, ...this.confirmations.get(docKey) }] : [])) });
+    }
     if (q.method === 'GET' && u.searchParams.has('sourceSystem')) {
       const size = Number(u.searchParams.get('pageSize')), page = Number(u.searchParams.get('page')), day = u.searchParams.get('from');
       const rows = [...this.docs].filter(([, r]) => r.date === day).map(([docKey, r]) => ({ docKey, docNo: r.docNo, status: r.status, total: r.total, version: r.version }));

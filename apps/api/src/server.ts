@@ -22,6 +22,7 @@ import { authorities } from './actions/lien-thong.js';
 // [2026-12-27 11:33 AM Johnny Chu - Chu Hoàng Anh] P4-2 — hàng đợi giao chứng từ sang Open Kế toán chạy trên outbox + vòng nền của lõi
 import { registerAccountingEvents } from './ke-toan/su-kien.js';
 import { accountingLoop } from './ke-toan/gui.js';
+import { accountingPullLoop } from './ke-toan/keo-ve.js';
 
 // [2026-12-27 09:39 AM Johnny Chu - Chu Hoàng Anh] SR-K2A — trục đã giao cho Open Kế toán (Connected ERP) ⇒ ghi tay người dùng / gán vai ở Kiot bị chặn 409 AXIS_MANAGED_BY_ERP.
 //   Kiot cài một mình (mặc định app) ⇒ action của lõi chạy nguyên. Đọc, đổi mật khẩu, cứu hộ (reset-password, clear-lockout) không chặn.
@@ -55,7 +56,7 @@ export async function createKiotServer(opts: { logger?: boolean } = {}): Promise
   const server = await createServer({
     service: APP_ID, version: APP_VERSION, logger: opts.logger ?? false,
     modules: MODULES, actions: [...setupCatalog().module.actions, ...IDENTITY_ACTIONS], migrations: APP_MIGRATIONS,
-    events: true, loops: [accountingLoop], // chỉ chạy sau server.start(); test gọi thẳng dispatchOnce / deliverShop
+    events: true, loops: [accountingLoop, accountingPullLoop], // chỉ chạy sau server.start(); test gọi thẳng dispatchOnce / deliverShop
     healthInfo: () => ({ app: APP_ID, version: APP_VERSION }),
     observability: { metricsRoute: Boolean(process.env.METRICS_TOKEN) }, // /metrics chỉ mở khi có khoá — trước đây Kiot không có đường này
     extend: (app) => { app.get('/api/v1/system/core-routes', { config: { public: true } }, async () => routeTable()); },
