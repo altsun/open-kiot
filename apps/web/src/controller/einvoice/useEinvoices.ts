@@ -4,8 +4,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
-import { einvoiceApi, running, type Buyer, type Einvoice, type EinvoiceApi, type EinvoiceList, type EinvoiceLog, type Group, type Issuer } from '../../model/einvoice/api';
-import { einvoiceOf } from '../../model/route';
+import { einvoiceApi, running, type Adjustment, type Buyer, type Einvoice, type EinvoiceApi, type EinvoiceList, type EinvoiceLog, type Group, type Issuer } from '../../model/einvoice/api';
+import { adjustmentOf, einvoiceOf } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
 import { useCounter } from '../sale/useCounter';
 import { useLoaded } from '../useLoaded';
@@ -20,38 +20,45 @@ export function useEinvoices(call: KeyedCall, hash: string, known?: Identity) {
   const refresh = () => setTurn((n) => n + 1);
   return {
     ...counter, api, range, setRange: (from: string, to: string) => { if (from && to) setRange({ from, to }); }, today: () => { const d = todayIso(); setRange({ from: d, to: d }); refresh(); },
-    group, setGroup, list, openId: einvoiceOf(hash), refresh, canSetIssuer: Boolean(counter.who?.permissions?.includes('kiot:cau-hinh-sua')),
+    group, setGroup, list, openId: einvoiceOf(hash), openReturn: adjustmentOf(hash), refresh, canSetIssuer: Boolean(counter.who?.permissions?.includes('kiot:cau-hinh-sua')),
     setIssuer: async (i: Issuer, reason: string) => { await api.setIssuer(i, reason); refresh(); },
   };
 }
 export type Einvoices = ReturnType<typeof useEinvoices>;
 
 const POLL_MS = 1_500, POLLS = 40;
-export function useEinvoice(api: EinvoiceApi, saleId: string, onChanged: () => void) {
-  const [x, setX] = useState<Einvoice | null>(null);
+/** Một tờ hoá đơn đang mở: đọc, hỏi lại khi còn chạy ngầm, nhật ký, và việc ghi (trả về bản mới). */
+function useOpenInvoice<T extends { state: Parameters<typeof running>[0] }>(load: () => Promise<T>, loadLog: (x: T) => Promise<EinvoiceLog[]>, id: string, onChanged: () => void) {
+  const [x, setX] = useState<T | null>(null);
   const [log, setLog] = useState<EinvoiceLog[] | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [busy, setBusy] = useState(true);
   const [polls, setPolls] = useState(0);
-  const run = async (f: () => Promise<Einvoice>) => {
+  const run = async (f: () => Promise<T>) => {
     setBusy(true); setError(null); setLog(null);
     try { setX(await f()); setPolls(0); return true; } catch (e) { setError(e); return false; } finally { setBusy(false); }
   };
-  useEffect(() => { void run(() => api.get(saleId)); }, [api, saleId]); // eslint-disable-line react-hooks/exhaustive-deps -- run không đổi theo dữ liệu
+  useEffect(() => { void run(load); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- run không đổi theo dữ liệu
   const waiting = x !== null && running(x.state);
   useEffect(() => {
     if (!waiting || polls >= POLLS) return;
     let off = false;
     const t = setTimeout(() => {
-      api.get(saleId).then((next) => { if (off) return; setX(next); setPolls((n) => n + 1); if (!running(next.state)) onChanged(); }, () => { if (!off) setPolls((n) => n + 1); }); // nuot-loi: mất mạng một nhịp thì hỏi lại nhịp sau
+      load().then((next) => { if (off) return; setX(next); setPolls((n) => n + 1); if (!running(next.state)) onChanged(); }, () => { if (!off) setPolls((n) => n + 1); }); // nuot-loi: mất mạng một nhịp thì hỏi lại nhịp sau
     }, POLL_MS);
     return () => { off = true; clearTimeout(t); };
-  }, [waiting, polls, api, saleId]); // eslint-disable-line react-hooks/exhaustive-deps -- onChanged đổi mỗi lần vẽ
+  }, [waiting, polls, id]); // eslint-disable-line react-hooks/exhaustive-deps -- load, onChanged đổi mỗi lần vẽ
   return {
-    x, log, error, busy, reload: () => run(() => api.get(saleId)),
-    issue: async (b: Buyer, skip: string[]) => { if (busy) return; if (await run(() => api.issue(saleId, b, skip))) onChanged(); },
-    retry: async () => { if (busy) return; if (await run(() => api.retry(saleId))) onChanged(); },
-    showLog: async () => { try { setLog(await api.log(saleId)); } catch (e) { setError(e); } },
+    x, log, error, busy, reload: () => run(load), write: async (f: () => Promise<T>) => { if (busy) return; if (await run(f)) onChanged(); },
+    showLog: async () => { if (!x) return; try { setLog(await loadLog(x)); } catch (e) { setError(e); } },
   };
+}
+export function useEinvoice(api: EinvoiceApi, saleId: string, onChanged: () => void) {
+  const o = useOpenInvoice<Einvoice>(() => api.get(saleId), () => api.log(saleId), saleId, onChanged);
+  return { ...o, issue: (b: Buyer, skip: string[]) => o.write(() => api.issue(saleId, b, skip)), retry: () => o.write(() => api.retry(saleId)) };
+}
+export function useAdjustment(api: EinvoiceApi, returnNo: string, onChanged: () => void) {
+  const o = useOpenInvoice<Adjustment>(() => api.adjustment(returnNo), (x) => api.log(x.sale_id, returnNo), returnNo, onChanged);
+  return { ...o, send: () => o.write(() => api.adjust(returnNo)) };
 }
 export type EinvoiceForm = ReturnType<typeof useEinvoice>;

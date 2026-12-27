@@ -100,7 +100,7 @@ function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<strin
   );
 }
 
-function Log({ e, t, f }: { e: EinvoiceForm; t: ShellT; f: Fmt }) {
+export function Log({ e, t, f }: { e: Pick<EinvoiceForm, 'log'>; t: ShellT; f: Fmt }) {
   if (!e.log) return null;
   return (
     <ul className="ks-ei-log" aria-label={t('ei_log')}>
