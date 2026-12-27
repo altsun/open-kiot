@@ -9,11 +9,11 @@ if (!/test/.test(new URL(url).pathname)) throw new Error(`Từ chối chạy tes
 Object.assign(process.env, { DATABASE_URL: url, KIOT_APP_ROLE: 'kiot_app', DB_SET_ROLE: 'kiot_app', BIZCITY_INSTANCE: 'kiot-test' });
 process.env.JWT_SECRET ??= 'kiot-test-secret-khong-dung-o-ban-that';
 
+/** Dùng lại kết nối: mở / đóng pg.Client hàng trăm lần làm worker của Node 24 trên Windows hay chết hơn (L-189). */
+const pool = new pg.Pool({ connectionString: url, max: 3, allowExitOnIdle: true });
 /** Truy vấn bằng vai chủ CSDL (bỏ qua RLS) — chỉ để soi và chỉnh giờ trong test. */
 export async function q<T = Record<string, unknown>>(text: string, p: unknown[] = []): Promise<T[]> {
-  const c = new pg.Client({ connectionString: url });
-  await c.connect();
-  try { return (await c.query(text, p)).rows as T[]; } finally { await c.end(); }
+  return (await pool.query(text, p)).rows as T[];
 }
 
 export interface Shop { tenant: string; quay: string; key: string; item: string; sell(qty?: string, extra?: object): Promise<{ status: number; ref: string; no: string }>; giveBack(saleNo: string, qty: string): Promise<string>; exchange(saleNo: string, back: string, take: string): Promise<{ ret: string; sale: string }>;
