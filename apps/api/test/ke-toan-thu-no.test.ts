@@ -108,4 +108,13 @@ describe('phiếu thu nợ sang Kế toán', () => {
     await send(); await send();
     for (const r of [r1, r2]) expect(await row(r!.receipt_id)).toMatchObject({ ledger: 'hold', code: 'CUTOVER_NO_POST', sent_count: 0 });
   });
+  it('đơn đang bị giữ: quầy được ghi sổ trở lại rồi mới thu nợ thì phiếu thu vẫn giữ theo đơn', async () => {
+    const p = khach(), s = await no(p); await sync(); // bán lúc chạy thử
+    expect(await row(s.sale_id)).toMatchObject({ ledger: 'hold', code: 'CUTOVER_NO_POST' });
+    await cutover('shadow', 'frozen'); await cutover('frozen', 'kiot', { pos_shifts_closed: true, pos_pending_posting: 0, reconciliation_run_id: 'run-p4-3tn' });
+    const [r] = await thu(p, [{ method: 'TM', amount: '100000' }]);
+    await sync(); await send();
+    expect(await row(r!.receipt_id)).toMatchObject({ ledger: 'hold', code: 'ORIGINAL_ON_HOLD', sent_count: 0 });
+    expect(fake.docs.has(r!.receipt_id)).toBe(false);
+  });
 });
