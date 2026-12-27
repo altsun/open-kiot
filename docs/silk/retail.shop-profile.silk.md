@@ -53,3 +53,27 @@ Phiếu đưa cho khách mang đúng tên, địa chỉ và số gọi của nơ
 - `apps/web/src/controller/print/print-bill.ts`
 - `apps/api/src/cua-hang/giao-dien.ts`
 - `apps/web/src/model/settings/theme.ts`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-backoffice-rest.php:245` (năm ô, giới hạn độ dài), `hoanganh8389/open-pos@104b3075:react/src/core/receipt.ts:196` (đầu và cuối phiếu), `hoanganh8389/open-pos@104b3075:react/src/features/receipt/printReceipt.ts:80` (chờ logo), `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-shop-theme.php:88` (chín giao diện)
+
+## Khác hệ cũ
+
+- OpenPOS điền sẵn số hotline, giờ mở cửa và website của một công ty. Kiot để trống vì phần mềm dùng cho nhiều cửa hàng.
+- OpenPOS lưu mỗi website một bộ. Kiot có bộ chung và bộ riêng từng chi nhánh, kèm địa chỉ.
+- OpenPOS tải lại cả trang khi đổi giao diện. Kiot đổi ngay.
+- Chưa có: ảnh nền và hiệu ứng động theo dịp, báo cáo chi nhánh nào dùng giao diện nào, chọn kiểu bày đơn giản hay nhiều thông tin.
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/web/test/shop-info.test.ts` | tên và địa chỉ theo chi nhánh của quầy; ô chi nhánh bỏ trống thì theo cả cửa hàng |
+| R01 | positive | `apps/web/e2e/thiet-lap-cua-hang.e2e.ts` | lưu thông tin chung và riêng chi nhánh: bill xem trước và bill in có đủ; chờ logo tải xong mới in |
+| R02 | negative | `apps/web/test/shop-info.test.ts` | tên trống thì là tên đã đăng ký; ô trống không in và không có số mẫu |
+| R03 | negative | `apps/api/test/thong-tin-in.test.ts` | dài quá, logo không phải https, chi nhánh lạ, người không có quyền: từ chối, không đổi gì |
+| R03 | negative | `apps/web/test/shop-info.test.ts` | phiếu có logo khi đã khai; chữ do người dùng nhập được thoát ký tự |
+| R04 | positive | `apps/web/e2e/thiet-lap-cua-hang.e2e.ts` | lưu thông tin chung và riêng chi nhánh: bill xem trước và bill in có đủ; chờ logo tải xong mới in |
+| R04 | negative | `apps/web/e2e/thiet-lap-cua-hang.e2e.ts` | logo không tải được thì bill vẫn in, không có ảnh; người chỉ xem không sửa được |
+| R05 | positive | `apps/web/e2e/thiet-lap-giao-dien.e2e.ts` | đổi giao diện: hỏi lại, đổi ngay, giỏ còn nguyên, mở lại vẫn giữ, về mặc định được |
+| R05 | positive | `apps/api/test/thong-tin-in.test.ts` | giao diện: người bán hàng ở chi nhánh đổi được, không đụng thông tin in; khoá lạ, bản tự bật theo khổ màn và chi nhánh lạ bị từ chối |
+| R05 | limit | `apps/web/test/theme.test.ts` | chữ thường, chữ xám, chữ màu nhấn và chữ trên nút đạt tương phản 4,5 ở mọi giao diện |
+| R06 | negative | `apps/web/test/theme.test.ts` | theo chi nhánh của quầy; chưa đọc được, chưa chọn hay khoá lạ thì mặc định và không thêm màu nào |
