@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-2",
+  "ref": "BACKLOG P4-2 (hàng đợi giao + adapter HTTP)",
+  "target_branch": "main",
+  "base_sha": "dbef005b67f595a00493e30c3a2f8015383011e1",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Ghi sổ qua Accounting Kernel đúng một lần",
+      "status": "OK",
+      "ids": [
+        "retail.store-cutover",
+        "identity.erp-authority-axis",
+        "retail.sale-return"
+      ],
+      "result_digest": "sha256:efda4666d3775817efe9280acbae5a6c4f5f9f8670d3f14015acc30d1da575b0",
+      "at": "2026-12-27T04:31:30.666Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Ghi sổ qua Accounting Kernel đúng một lần",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:31:30.666Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Ghi sổ qua Accounting Kernel đúng một lần",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:accounting.posting-traceability"
+      ],
+      "result_digest": "sha256:f182f2d040bb8aa11c2f8648dfa97372c937a49ab695e9626fbd15f6b0a2765b",
+      "at": "2026-12-27T04:31:30.666Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "hoanganh8389/open-ketoan:accounting.posting-traceability"
+    ]
+  }
+}
