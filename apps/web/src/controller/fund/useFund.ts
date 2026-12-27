@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 03:00 PM Johnny Chu - Chu Hoàng Anh] L1-QUY — CONTROLLER màn Quản lý quỹ: chi nhánh, khoảng ngày, tự tải lại mỗi phút khi màn đang hiện (wpQuy.ts:16 của OpenPOS), ghi / xoá / cài đặt.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { newId, type KeyedCall } from '../../model/http';
+import type { KeyedCall } from '../../model/http';
 import { fundApi, type Fund } from '../../model/fund/api';
 import { branchesToPick, fixRange, type FundRange } from '../../model/fund/rules';
 import { saleApi, type Identity } from '../../model/sale/api';
@@ -53,17 +53,3 @@ export function useFund(call: KeyedCall, known?: Identity) {
     setRange: (r: FundRange) => setRange(fixRange(r)) };
 }
 export type FundView = ReturnType<typeof useFund>;
-
-/** Một hộp ghi = một khoá: gửi lại sau lỗi mạng không thành hai khoản. */
-export function useSend(done: () => void) {
-  const key = useRef(newId());
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const send = async (f: (key: string) => Promise<unknown>) => {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try { await f(key.current); done(); } catch (e) { setError(e); setBusy(false); }
-  };
-  return { busy, error, send };
-}

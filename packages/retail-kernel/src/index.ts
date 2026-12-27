@@ -90,3 +90,5 @@ export type { BillZLine, GiftTaxItem } from './bill-z.js';
 // [2026-12-27 05:08 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT — số khai hoá đơn, người mua, dòng gửi thuế
 export { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuyerError, isPlaceholderBuyer, reviewLine, taxDigits, validEmail } from './hoa-don.js';
 export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, LineReview, ReviewLine } from './hoa-don.js';
+export { autoCampaigns, keepsVoucher, planShopVouchers, qualifyingQty, shopVoucherBlock, voucherExpiry } from './shop-voucher.js';
+export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode, VoucherOrder, VoucherPlan, VoucherUse } from './shop-voucher.js';

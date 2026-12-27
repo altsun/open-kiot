@@ -24,7 +24,7 @@ export const transferApi = (call: KeyedCall) => ({
   list: (branch: string | null): Promise<TransferList> => call('kiot.quy.chuyen-tien.list', at(branch), READ),
   form: (branch: string | null, ref: string | null): Promise<TransferForm> => call('kiot.quy.chuyen-tien.form', { ...at(branch), ...(ref ? { transfer_ref: ref } : {}) }, READ),
   /** Có phiếu đang sửa ⇒ sửa đúng bản đã xem; không ⇒ lập phiếu mới. */
-  save: (body: TransferBody, editing: Transfer | null, key: string): Promise<Transfer> =>
+  save: (body: TransferBody, editing: Pick<Transfer, 'transfer_ref' | 'version'> | null, key: string): Promise<Transfer> =>
     editing ? call('kiot.quy.chuyen-tien.sua', { ...body, transfer_ref: editing.transfer_ref, version: editing.version }, { key, timeoutMs: 20_000 })
       : call('kiot.quy.chuyen-tien.lap', { ...body }, { key, timeoutMs: 20_000 }),
 });
