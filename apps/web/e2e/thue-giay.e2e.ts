@@ -74,7 +74,7 @@ test('hoá đơn xong: tự gửi email, xem và tải PDF, gửi thêm cho nhi�
   await page.getByLabel('Mã đơn').fill(sale.sale_no);
   await page.getByRole('button', { name: 'Hoàn / đổi' }).click();
   await page.getByLabel(`Hoàn ${HANG.ao.name}`).fill('1');
-  await page.getByLabel('Lý do').fill('Khách đổi ý');
+  await page.getByTestId('return').getByLabel('Lý do').fill('Khách đổi ý');
   await nut(page, 'Xác nhận hoàn').click();
   await expect(page.getByTestId('return-total')).toBeVisible();
   await nut(page, 'Gửi hoá đơn điều chỉnh').click();

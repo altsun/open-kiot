@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-26 11:59 PM Johnny Chu - Chu Hoàng Anh] SR-K1B — phiên web Kiot: khung sau đăng nhập, gắn vé, 401 ⇒ làm mới một lần, làm mới hỏng ⇒ hết phiên, core.auth.* không tự làm mới.
 import { describe, expect, it } from 'vitest';
-import { createSessionCall, restore, stageAfter } from '../src/model/session';
+import { createSessionCall, inTurn, restore, stageAfter } from '../src/model/session';
 
 const login = (t: string, must = false) => ({ accessToken: t, user: { id: '1', email: 'a@vi-du.test' }, mustChangePassword: must });
 const unauth = Object.assign(new Error('401'), { status: 401, code: 'UNAUTHORIZED' });
@@ -12,7 +12,7 @@ function harness(opts: { refreshTo?: string | null; failWith?: unknown } = {}) {
   const seen: (string | null)[] = [];
   let expired = 0, refreshed = 0;
   const call = createSessionCall({
-    makeCall: (t) => async (id) => { seen.push(t); if (t === 'cu' && id !== 'core.auth.me') throw opts.failWith ?? unauth; if (id === 'core.auth.me') throw unauth; return { ok: t }; },
+    makeCall: (t) => async (id) => { seen.push(t); if (t === 'cu') throw opts.failWith ?? unauth; return { ok: t }; },
     getToken: () => token,
     refresh: async () => { refreshed++; return opts.refreshTo ? login(opts.refreshTo) : null; },
     onToken: (r) => { token = r.accessToken; },
@@ -47,10 +47,49 @@ describe('SR-K1B phiên web', () => {
     expect(h.get().refreshed).toBe(0);
   });
 
-  it('core.auth.* bị 401 không tự làm mới (không vòng lặp)', async () => {
+  it('đăng nhập và làm mới bị 401 thì không làm mới (không vòng lặp); me, đăng xuất, đổi mật khẩu hết vé thì có', async () => {
+    for (const id of ['core.auth.login', 'core.auth.refresh']) {
+      const h = harness({ refreshTo: 'moi' });
+      await expect(h.call(id, {})).rejects.toBe(unauth);
+      expect(h.get().refreshed).toBe(0);
+    }
+    for (const id of ['core.auth.me', 'core.auth.logout', 'core.auth.change-password']) {
+      const h = harness({ refreshTo: 'moi' });
+      expect(await h.call(id, {})).toEqual({ ok: 'moi' });
+      expect(h.get().refreshed).toBe(1);
+    }
+  });
+
+  it('sai mật khẩu hiện tại là câu trả lời, không phải hết vé', async () => {
+    const wrong = Object.assign(new Error('401'), { status: 401, code: 'UNAUTHORIZED', details: { reason: 'AUTH_INVALID_CREDENTIALS' } });
+    const h = harness({ refreshTo: 'moi', failWith: wrong });
+    await expect(h.call('core.auth.change-password', {})).rejects.toBe(wrong);
+    expect(h.get()).toMatchObject({ refreshed: 0, expired: 0 });
+  });
+
+  it('nhiều lần gọi cùng hết vé ⇒ làm mới đúng một lần, lần nào cũng xong', async () => {
     const h = harness({ refreshTo: 'moi' });
-    await expect(h.call('core.auth.me', {})).rejects.toBe(unauth);
-    expect(h.get().refreshed).toBe(0);
+    expect(await Promise.all(['a', 'b', 'core.auth.me'].map((id) => h.call(id, {})))).toEqual([{ ok: 'moi' }, { ok: 'moi' }, { ok: 'moi' }]);
+    expect(h.get()).toMatchObject({ refreshed: 1, expired: 0 });
+  });
+
+  it('câu 401 về trễ, sau khi vé đã mới ⇒ gọi lại bằng vé mới, không làm mới thêm', async () => {
+    let token = 'cu', refreshed = 0;
+    const call = createSessionCall({
+      makeCall: (t) => async () => { if (t === 'cu') { token = 'moi'; throw unauth; } return { ok: t }; },
+      getToken: () => token, refresh: async () => { refreshed++; return login('khac'); }, onToken: () => {}, onExpired: () => {},
+    });
+    expect(await call('kiot.quay.list', {})).toEqual({ ok: 'moi' });
+    expect(refreshed).toBe(0);
+  });
+
+  it('làm mới vé xếp hàng giữa các cửa sổ khi trình duyệt có khoá', async () => {
+    const log: string[] = [];
+    let tail = Promise.resolve();
+    const locks = { request: (_: string, work: () => Promise<unknown>) => { const p = tail.then(work); tail = p.then(() => undefined); return p; } } as unknown as LockManager;
+    const job = (n: string) => () => { log.push(`+${n}`); return Promise.resolve().then(() => { log.push(`-${n}`); }); };
+    await Promise.all([inTurn(job('1'), locks), inTurn(job('2'), locks)]);
+    expect(log).toEqual(['+1', '-1', '+2', '-2']);
   });
 
   it('khôi phục: cookie còn ⇒ kết quả đăng nhập; không ⇒ null', async () => {

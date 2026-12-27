@@ -9,8 +9,7 @@ import { buildBills, type BillModel } from '../../model/print/bill';
 import { billShop } from '../../model/print/shop'; // P5-TC
 import { collectOf, orderOf } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
-import { cashierOf } from '../print/useBill';
-import { printBill } from '../print/print-bill';
+import { bills, cashierOf } from '../print/useBill';
 import { useShopInfo } from '../print/shop-info';
 import { useCounter } from '../sale/useCounter';
 import { useLoaded } from '../useLoaded';
@@ -43,7 +42,7 @@ export function useOrders(call: KeyedCall, hash: string, known?: Identity) {
     ...counter, range, list, openId, detail: detail.got, bill,
     setRange: (from: string, to: string) => setRange({ from, to }),
     refresh: () => setTurn((n) => n + 1),
-    reprint: () => { if (bill) printBill(bill); },
+    reprint: () => { if (bill && order) void bills.run({ id: order.sale_id, no: order.sale_no, make: () => Promise.resolve(bill) }); },
   };
 }
 export type Orders = ReturnType<typeof useOrders>;

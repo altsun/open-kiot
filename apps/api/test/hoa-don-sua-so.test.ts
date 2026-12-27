@@ -99,4 +99,37 @@ describe('P5-HDDT-SS sửa số hoá đơn', () => {
     for (const viec of ['tra-so', 'gan-so', 'sua-so']) expect([viec, (await goi(t, viec, { invoice_no: 'ABC1', reason: 'thử xem' }, 'tn2')).statusCode, (await goi(t, viec, { invoice_no: 'ABC1', reason: 'thử xem' }, 'khac')).statusCode]).toEqual([viec, 403, 404]);
     expect((await xem(t)).state).toBe('issue_error');
   });
+
+  // [2026-12-27 09:09 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-SS — số tự ghi nhầm trùng số nhà cung cấp cấp cho đơn khác
+  const soSau = async () => `GIALAP${String(Number((await lapTay('1')).slice(6)) + 1).padStart(7, '0')}`;
+  const ghiNham = (a: Row, so: string) => goi(a, 'sua-so', { invoice_no: so, reason: 'Ghi nhầm số' }, 'ql');
+
+  it('nhà cung cấp cấp đúng số đã ghi nhầm ở đơn khác: dừng ở lỗi nói rõ số và đơn đang giữ, đơn sau vẫn chạy, gửi lại không phát hành thêm; sửa đơn kia xong thì lấy được số', async () => {
+    const a = await xuatXong(), so = await soSau();
+    await k.ok(ghiNham(a, so));
+    const b = await ban(), c = await ban();
+    for (const s of [b, c]) await k.ok(goi(s, 'phat-hanh', { buyer: { name: '' } }));
+    await chay();
+    const vuong = { state: 'issue_error', code: 'INVOICE_NO_USED', invoice_no: '', can_issue: false, can_retry: true };
+    expect(await xem(b)).toMatchObject(vuong);
+    expect((await xem(b)).message).toContain(so); expect((await xem(b)).message).toContain(a.sale_no);
+    expect((await xem(c)).state).toBe('done');
+    for (const viec of ['gui-lai', 'tra-so']) { await k.ok(goi(b, viec)); await chay({ issue: cam }); expect(await xem(b)).toMatchObject(vuong); }
+    expect(await loi(goi(b, 'phat-hanh', { buyer: { name: '' } }))).toEqual([409, 'EINVOICE_UNCERTAIN']);
+    await k.ok(ghiNham(a, `DUNG${k.RUN}`));
+    await k.ok(goi(b, 'gui-lai')); await chay({ issue: cam });
+    expect(await xem(b)).toMatchObject({ state: 'done', invoice_no: so, code: '' });
+  });
+
+  it('tự ghi số và nhà cung cấp trả số cùng lúc: chỉ một đơn giữ số, không lượt nào hỏng', async () => {
+    const goc = NCC.simulatedProvider(String(A));
+    for (let i = 0; i < 6; i++) {
+      const a = await xuatXong(), b = await ban();
+      await k.ok(goi(b, 'phat-hanh', { buyer: { name: '' } }));
+      let ghi: ReturnType<typeof ghiNham> | undefined, so = '';
+      await chay({ issue: async (r) => { const x = await goc.issue(r); so = x.invoiceNo; ghi = ghiNham(a, so).then((r) => r); /* gửi đi ngay, không đợi lúc await */ await new Promise((d) => setTimeout(d, i * 4)); return x; } });
+      const ma = (await ghi!).statusCode, giu = [await xem(a), await xem(b)].filter((x) => x.invoice_no === so).length;
+      expect([giu, ma === 200 ? (await xem(b)).code : ma]).toEqual([1, ma === 200 ? 'INVOICE_NO_USED' : 409]);
+    }
+  });
 });

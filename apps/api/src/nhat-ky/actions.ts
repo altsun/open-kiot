@@ -4,9 +4,10 @@
 import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { ACTIVITY, activityBand, activityBoard, dayGoal, daysBetween, summarizeActivity, vnDate } from '@open-kiot/retail-kernel';
+import { ACTIVITY, activityBand, dayGoal, daysBetween, rankBranches, summarizeBuckets, vnDate } from '@open-kiot/retail-kernel';
 import { loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
-import { describe, labelOf, loadActivity, TRACK_ID, TRACKED, type Tracked } from './nap.js';
+import { activityTotals, addDays } from './gop.js';
+import { describe, labelOf, TRACK_ID, TRACKED, type Tracked } from './nap.js';
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/), int = z.number().int(), LIMIT = 200;
 
@@ -33,17 +34,14 @@ export const activityReportAction = defineAction({
   expose: { http: { method: 'GET', path: '/api/v1/kiot/nhat-ky' }, mcp: false, ai: 'read' }, branchOf: async (ctx, i) => (await quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, i.quay)) || null,
   async handler(ctx, i) {
     const branch = (await loadQuay(ctx.data.tx as unknown as Tx, ctx.tenant.id, i.quay)).chiNhanh;
-    const now = Math.floor(Date.now() / 1000), today = vnDate(now), yesterday = vnDate(now - 86_400), to = i.to ?? today, back = shift(to, 1 - ACTIVITY.maxDays);
+    const now = Math.floor(Date.now() / 1000), today = vnDate(now), yesterday = vnDate(now - 86_400), to = i.to ?? today, back = addDays(to, 1 - ACTIVITY.maxDays);
     if (i.from && i.from > to) throw Errors.validation('Ngày đầu phải trước ngày cuối', { code: 'DATE_RANGE' });
     const from = i.from && i.from > back ? i.from : back; // mỗi lần xem tối đa 31 ngày, giữ các ngày gần nhất
-    const all = await loadActivity(ctx, from, to), mine = all.filter((e) => e.branch === branch), board = activityBoard(all), s = summarizeActivity(mine, daysBetween(from, to));
-    const two = (from <= yesterday && to >= today ? mine : (await loadActivity(ctx, yesterday, today)).filter((e) => e.branch === branch)).filter((e) => e.order), orders = (d: string) => two.filter((e) => vnDate(e.at) === d).length;
-    const counts = new Map<string, number>(); for (const e of mine) counts.set(e.action, (counts.get(e.action) ?? 0) + 1);
-    const picked = mine.filter((e) => !i.act || e.action === i.act).sort((a, b) => b.at - a.at || (BigInt(b.id) > BigInt(a.id) ? 1 : -1));
+    const all = await activityTotals(ctx, { branch, from, to, act: i.act, limit: LIMIT }), board = rankBranches(all.board), s = summarizeBuckets(all.buckets, all.minutes, daysBetween(from, to));
+    const two = (from <= yesterday && to >= today ? all : await activityTotals(ctx, { branch, from: yesterday, to: today, limit: 0 })).buckets, orders = (d: string) => two.filter((b) => b.date === d).reduce((n, b) => n + b.orders, 0);
     return { branch, from, to, max_days: ACTIVITY.maxDays, shift: { start: ACTIVITY.shiftStart, end: ACTIVITY.shiftEnd }, band: activityBand(board, branch),
       summary: { ...s, last_order_at: s.last_order_at === null ? null : new Date(s.last_order_at * 1000).toISOString(), by_day: s.by_day.reverse() }, goal: dayGoal(orders(today), orders(yesterday)),
-      board: board.map((r) => ({ ...r, mine: r.branch === branch })), unplaced: all.filter((e) => e.branch === null).length,
-      log: { total: picked.length, counts: [...counts].sort((a, b) => b[1] - a[1]).map(([action, count]) => ({ action, label: labelOf(action), count })), rows: await describe(ctx, picked.slice(0, LIMIT)) } };
+      board: board.map((r) => ({ ...r, mine: r.branch === branch })), unplaced: all.unplaced,
+      log: { total: i.act ? all.counts.get(i.act) ?? 0 : s.events, counts: [...all.counts].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([action, count]) => ({ action, label: labelOf(action), count })), rows: await describe(ctx, all.rows) } };
   },
 });
-const shift = (d: string, n: number): string => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
