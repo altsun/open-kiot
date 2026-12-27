@@ -7,7 +7,7 @@ keywords: [voucher, phiếu giảm giá, voucher hãng, gift voucher, coupon m�
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: dd5eea9c5283d077e5501745e9175fca9a644a2a
+commit: 63272f37eba0477a8c3c26846205dc3e54c0a91e
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-VOUCHER); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 07:29 PM Johnny Chu - Chu Hoàng Anh] L1-VOUCHER — đọc lại và ghim 63272f37e: màn bán dùng R01 đến R04, R06; luật không đổi -->
 
 # Silk — Voucher của cửa hàng và của hãng tại quầy
 
