@@ -44,7 +44,8 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 - Kế toán đánh dấu mã đã dùng và phát mã khi nhận sự kiện đơn, đơn chờ tiền không giữ mã; Kiot ghi trong giao dịch của đơn và giữ mã từ lúc lập đơn chờ, nên một mã không vào hai đơn.
 - Phạm vi áp dụng khai theo mặt hàng; Kiot chưa có nhãn hàng nên không khai được theo nhãn.
 - Trả hàng của đơn có voucher hãng: hoàn đủ tiền dòng hàng như POS, kể cả phần hãng trả thay.
-- Chưa có màn chọn voucher ở quầy và màn quản lý đợt phát.
+- Mã không dùng được thì màn bán báo lý do, đơn bán tiếp không có mã đó, như POS cũ.
+- Chưa có màn quản lý đợt phát.
 
 ## Ghi công
 
@@ -71,6 +72,11 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 | R07 | positive | `apps/api/test/voucher.test.ts` | đơn chờ tiền QR giữ mã, phần voucher hãng tính là đã thu; huỷ đơn thì mã dùng lại được |
 | R04 | positive | `apps/api/test/ke-toan-voucher-hang.test.ts` | hai voucher hãng khai hai mã khác nhau, một dòng VOUCHER thu ngân nhập và tiền mặt: chứng từ gửi đi có đúng bốn khoản, đúng mã; sửa hình thức tiền mặt rồi gửi lại vẫn đúng |
 | R04 | detects | `apps/api/test/ke-toan-voucher-hang.test.ts` | gõ lại mã voucher hãng thành dòng thanh toán VOUCHER thì không chốt được đơn |
+| R01 | negative | `apps/web/e2e/voucher.e2e.ts` | nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau |
+| R02 | positive | `apps/web/e2e/voucher.e2e.ts` | voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền |
+| R03 | positive | `apps/web/e2e/voucher.e2e.ts` | nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau |
+| R04 | positive | `apps/web/e2e/voucher.e2e.ts` | voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền |
+| R06 | positive | `apps/web/e2e/voucher.e2e.ts` | nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau |
 
 ## Nguồn
 
