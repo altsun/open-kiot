@@ -77,7 +77,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   const key = ex?.key ?? newSaleKey();
   const docRef = saleDocRef(key);
   const saleNo = await ctx.documents.nextNumber('HD', { date: businessDate });
-  await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id,
+  await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id, actorName: ctx.actor.name,
     reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])) },
     quote, pay, input.payments, ex?.returnId, qr);
   await documentSpine.mirror(ctx.data.tx, ctx.tenant.id, SALE_DOC_TYPE,

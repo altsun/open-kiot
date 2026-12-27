@@ -41,13 +41,20 @@ export async function findItems(tx: Tx, tenantId: string, kho: string, q: string
 
 export interface SaleListRow {
   id: string; sale_id: string; sale_no: string; business_date: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
+  // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — cột của màn Đơn hàng (open-pos orders/orderRows.ts:52-76)
+  partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; qr_waiting: string; items: string; created_at: Date; created_by_name: string;
 }
 // [2026-12-27 11:24 AM Johnny Chu - Chu Hoàng Anh] L-85 (sổ lỗi open-silk) — sắp theo cột của bảng, không theo tên đầu ra: `id::text` ở SELECT che cột số, "9" đứng trước "10" và trang sau sót đơn
 /** Đơn của một quầy, mới nhất trước; con trỏ là mốc id nên đơn mới chen vào không làm lặp / sót trang sau. Lấy dư một dòng để biết còn trang. */
 export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { from: string; to: string; q: string; status?: string; cursor?: string; limit: number }): Promise<SaleListRow[]> {
   const p = like(f.q);
   return (await sql<SaleListRow>`
-    SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, sale_status, accounting_status
+    SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, sale_status, accounting_status, partner_phone, created_at, created_by_name,
+           coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id) FROM kiot_sale_payment p
+                      WHERE p.tenant_id = kiot_sale.tenant_id AND p.sale_id = kiot_sale.id), '[]'::json) AS payments,
+           CASE WHEN sale_status = 'voided' THEN 0 ELSE paid_total END::text AS paid_total, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total END::text AS debt, offset_total::text AS "offset",
+           CASE WHEN qr_status = 'waiting' THEN qr_total ELSE 0 END::text AS qr_waiting,
+           (SELECT coalesce(sum(l.unit_qty), 0)::text FROM kiot_sale_line l WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id) AS items
       FROM kiot_sale
      WHERE tenant_id = ${tenantId}::bigint AND quay_id = ${quayId}::bigint AND business_date BETWEEN ${f.from}::date AND ${f.to}::date
        AND (${f.cursor ?? null}::bigint IS NULL OR id < ${f.cursor ?? null}::bigint)
@@ -65,14 +72,14 @@ export async function saleBranch(tx: Tx, tenantId: string, docRef: string): Prom
 
 interface HeadRow {
   id: string; sale_no: string; quay: string; business_date: string; version: number; before_tax: string; tax: string; total: string; paid_total: string; debt_total: string; offset_total: string; exchange_return_no: string | null; partner_phone: string;
-  payment_status: string; accounting_status: string; partner_code: string; partner_name: string; created_by: string; created_at: Date;
+  payment_status: string; accounting_status: string; partner_code: string; partner_name: string; created_by: string; created_by_name: string; created_at: Date;
   sale_status: string; void_reason: string; qr_status: string; qr_total: string; qr_expires_at: Date | null; qr_paid_at: Date | null; qr_source: string; qr_ref: string | null;
 }
 /** Một đơn đọc lại từ sổ bán, cùng hình với biên nhận lúc xác nhận + khách, người bán, chuyển động kho. */
 export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: string | null) {
   const h = (await sql<HeadRow>`
     SELECT s.id::text, s.sale_no, q.code AS quay, to_char(s.business_date, 'YYYY-MM-DD') AS business_date, s.version, s.before_tax::text, s.tax::text, s.total::text,
-           s.paid_total::text, s.debt_total::text, s.offset_total::text, (SELECT r.return_no FROM kiot_return r WHERE r.id = s.exchange_return_id AND r.tenant_id = s.tenant_id) AS exchange_return_no, s.partner_phone, s.payment_status, s.accounting_status, s.partner_code, s.partner_name, s.created_by, s.created_at,
+           s.paid_total::text, s.debt_total::text, s.offset_total::text, (SELECT r.return_no FROM kiot_return r WHERE r.id = s.exchange_return_id AND r.tenant_id = s.tenant_id) AS exchange_return_no, s.partner_phone, s.payment_status, s.accounting_status, s.partner_code, s.partner_name, s.created_by, s.created_by_name, s.created_at,
            s.sale_status, s.void_reason, s.qr_status, s.qr_total::text, s.qr_expires_at, s.qr_paid_at, s.qr_source,
            (SELECT p.reference FROM kiot_sale_payment p WHERE p.tenant_id = s.tenant_id AND p.sale_id = s.id AND p.collection_id = s.qr_collection_id) AS qr_ref
       FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
@@ -97,7 +104,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
     qr: h.qr_status === '' ? null : { amount: money(h.qr_total), status: h.qr_status, expires_at: h.qr_expires_at!.toISOString(), paid_at: h.qr_paid_at?.toISOString() ?? null, source: h.qr_source, payment_ref: h.qr_ref ?? '' },
     payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered) })),
-    partner_code: h.partner_code, partner_name: h.partner_name, partner_phone: h.partner_phone, exchange_return_no: h.exchange_return_no, void_reason: h.void_reason, created_by: h.created_by, created_at: h.created_at.toISOString(),
+    partner_code: h.partner_code, partner_name: h.partner_name, partner_phone: h.partner_phone, exchange_return_no: h.exchange_return_no, void_reason: h.void_reason, created_by: h.created_by, created_by_name: h.created_by_name, created_at: h.created_at.toISOString(),
     moves: moves.map((m) => ({ ...m, qty_base: qty(m.qty_base) })),
   };
 }
