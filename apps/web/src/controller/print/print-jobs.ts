@@ -5,7 +5,7 @@ import type { BillModel } from '../../model/print/bill';
 
 export interface PrintJob { id: string; no: string; make: () => Promise<BillModel[]> }
 
-export function printJobs(print: (bill: BillModel[]) => void) {
+export function printJobs(print: (bill: BillModel[]) => void | Promise<void>) {
   const running = new Set<string>(), on = new Set<() => void>();
   let failed: readonly PrintJob[] = [];
   const put = (next: readonly PrintJob[]) => { failed = next; on.forEach((f) => f()); };
@@ -14,7 +14,7 @@ export function printJobs(print: (bill: BillModel[]) => void) {
     async run(job: PrintJob): Promise<void> {
       if (running.has(job.id)) return;
       running.add(job.id);
-      try { print(await job.make()); drop(job.id); } catch { put([...failed.filter((j) => j.id !== job.id), job]); } finally { running.delete(job.id); }
+      try { await print(await job.make()); drop(job.id); } catch { put([...failed.filter((j) => j.id !== job.id), job]); } finally { running.delete(job.id); }
     },
     drop,
     failed: () => failed,

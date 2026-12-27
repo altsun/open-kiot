@@ -14,7 +14,7 @@ export default defineConfig({
   workers: 1, retries: 0, timeout: 45_000, expect: { timeout: 8_000 },
   use: { baseURL: `http://127.0.0.1:${WEB}`, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh', viewport: { width: 1366, height: 768 }, trace: 'retain-on-failure' },
   webServer: [
-    { command: 'npx tsx apps/web/e2e/may-chu.ts', cwd: '../../..', url: `http://127.0.0.1:${API}/api/v1/system/core-routes`, timeout: 180_000, reuseExistingServer: false, stdout: 'ignore', stderr: 'pipe', env: { PORT: String(API), DATABASE_URL } },
+    { command: 'npx tsx apps/web/e2e/may-chu.ts', cwd: '../../..', url: `http://127.0.0.1:${API}/api/v1/system/core-routes`, timeout: 180_000, reuseExistingServer: false, stdout: 'ignore', stderr: 'pipe', env: { PORT: String(API), DATABASE_URL, KIOT_BAN_CA_NGAY: '1' } },
     { command: `npx vite build --outDir ../../output/e2e-web --emptyOutDir && npx vite preview --outDir ../../output/e2e-web --host 127.0.0.1 --port ${WEB} --strictPort`, cwd: '..', stdout: 'ignore', stderr: 'pipe', url: `http://127.0.0.1:${WEB}`, timeout: 60_000, reuseExistingServer: false, env: { KIOT_WEB_PORT: String(WEB), KIOT_API_ORIGIN: `http://127.0.0.1:${API}`, VITE_KIOT_TENANT: 'e2e', VITE_KIOT_DEV_KEY: '' } },
   ],
 });
