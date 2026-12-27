@@ -46,6 +46,7 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
         </div>
       ) : null}
       {s.sourceGone && s.source ? <p className="ks-warn" role="alert">{t('source_gone', { name: s.sourceGone, to: s.sources.find((x) => x.code === s.source)?.name ?? s.source })}</p> : null}
+      {s.untaxed.size > 0 ? <p className="ks-warn" role="status">{t('untaxed_n', { n: s.untaxed.size })}</p> : null}
       <NeedCustomer s={s} t={t} />
       <Btn tone="primary" className="ks-submit" disabled={s.payBlocked !== null} title={why} onClick={s.pay}>{t('pay')}</Btn>
       <small className="ks-why" role="status">{checkout.sending[tab.id] ? '' : why ?? ''}</small>

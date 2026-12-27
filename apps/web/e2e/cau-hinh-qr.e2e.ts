@@ -84,8 +84,11 @@ test('cửa hàng gửi cấu hình QR, quản trị yêu cầu gửi lại rồ
   await gui(page, 'Gửi lại');
   await expect(page.getByTestId('qc-state')).toContainText('đang chờ duyệt');
   await page.getByRole('link', { name: 'QR các cửa hàng' }).click();
+  // [2026-12-28 03:03 AM Johnny Chu - Chu Hoàng Anh] DP — ca khác cũng khai chi nhánh đã duyệt QR trong cùng CSDL: so với số trước khi bấm, không so số tuyệt đối
+  await expect(hang).toBeVisible();
+  const daDuyet = Number.parseInt(await page.getByTestId('qc-n-approved').innerText(), 10);
   await hang.getByRole('button', { name: 'Đồng ý' }).click();
-  await expect(page.getByTestId('qc-n-approved')).toContainText('1');
+  await expect(page.getByTestId('qc-n-approved')).toHaveText(new RegExp(`^${daDuyet + 1}\\D`));
   expect(await dong()).toMatchObject([{ status: 'approved', submit_count: 2, qr: true, bill: true }]);
 });
 

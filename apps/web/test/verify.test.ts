@@ -90,3 +90,19 @@ describe('L1-KIEM-GIO kiểm giỏ', () => {
     }
   });
 });
+
+describe('L1-SO-LE kiểm giỏ có dòng số lẻ', () => {
+  const RAU = (stock: string, decimal = true): FoundItem => ({ item_id: 'rau', sku: 'RAU', barcodes: [], name: 'Rau', tax_code: 'R08', qty_available: stock, units: [{ unit: 'Gam', ratio: '1', price_gross: '25', decimal }, { unit: 'Kg', ratio: '1000', price_gross: '25000', decimal }] });
+  const kg = (qty: string) => { const s = addItem(emptyCart(env), RAU('9000'), env), k = activeTab(s).lines[0]!.key; return setQty(setUnit(s, k, 'Kg', env), k, qty, env); };
+  it('kẹp theo tồn tới 3 chữ số lẻ, không hạ ĐVT; dòng số nguyên vẫn hạ ĐVT như cũ', () => {
+    expect(run(kg('0.3'), [RAU('250')])).toEqual({ lines: [['Kg', '0.25']], changes: [['qty_down', { from: '0.3', to: '0.25', unit: 'Kg', stock: '250' }]], blockers: [] });
+    expect(run(kg('2.5'), [RAU('1234.9')]).lines).toEqual([['Kg', '1.234']]); // làm tròn xuống, không vượt tồn
+    expect(run(kg('1'), [RAU('250')])).toMatchObject({ lines: [['Gam', '250']], changes: [['unit_down', {}]] });
+    expect(run(kg('0.3'), [RAU('0.4')])).toMatchObject({ changes: [], blockers: [['short', { stock: '0.4', unit: 'Kg' }]] });
+  });
+  it('cửa hàng vừa tắt bán số lẻ thì dòng đang lẻ về số nguyên, tối thiểu 1, và báo cho thu ngân', () => {
+    expect(run(kg('2.7'), [RAU('9000', false)])).toEqual({ lines: [['Kg', '2']], changes: [['whole', { from: '2.7', to: '2', unit: 'Kg' }]], blockers: [] });
+    expect(run(kg('0.3'), [RAU('9000', false)]).lines).toEqual([['Kg', '1']]);
+    expect(run(kg('0.3'), [RAU('9000')])).toEqual({ lines: [['Kg', '0.3']], changes: [], blockers: [] });
+  });
+});

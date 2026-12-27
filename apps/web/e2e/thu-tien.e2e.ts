@@ -43,22 +43,22 @@ test('chia tiền: tick và bỏ tick mọi hình thức bày sẵn; mở lại 
   await expect(page.getByTestId('total')).toContainText('430.000');
   await page.keyboard.press('F9');
   const box = (name: string) => dialog(page).getByRole('checkbox', { name, exact: true }), amount = (name: string) => dialog(page).getByLabel(`Số tiền ${name}`, { exact: true });
-  await expect(dialog(page).locator('.ks-split label')).toHaveText([/Tiền mặt/, /Chuyển khoản/, /Thẻ/, /Chuyển khoản QR/]);
-  await expect(box('Chuyển khoản')).toBeChecked();
+  await expect(dialog(page).locator('.ks-split label')).toHaveText([/Tiền mặt/, /Chuyển khoản/, /Thẻ/]);
+  await expect(box('Thẻ')).toBeChecked(); // cửa hàng chưa khai QR: phần chênh dồn vào thẻ
   await amount('Tiền mặt').fill('100000');
-  await box('Thẻ').check();
-  await amount('Thẻ').fill('30000');
-  await expect(amount('Chuyển khoản')).toHaveValue(/300\.000/);
+  await box('Chuyển khoản').check();
+  await amount('Chuyển khoản').fill('30000');
+  await expect(amount('Thẻ')).toHaveValue(/300\.000/);
   await box('Tiền mặt').uncheck();
   await expect(amount('Tiền mặt')).toHaveValue('');
-  await expect(amount('Chuyển khoản')).toHaveValue(/400\.000/);
+  await expect(amount('Thẻ')).toHaveValue(/400\.000/);
   await expect(dialog(page).getByText('Đã khớp')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toHaveCount(0);
   await page.keyboard.press('F9');
-  await expect(box('Chuyển khoản')).toBeChecked();
-  await expect(amount('Chuyển khoản')).toHaveValue(/430\.000/);
-  for (const m of ['Tiền mặt', 'Thẻ', 'Chuyển khoản QR']) { await expect(box(m)).not.toBeChecked(); await expect(amount(m)).toHaveValue(''); }
+  await expect(box('Thẻ')).toBeChecked();
+  await expect(amount('Thẻ')).toHaveValue(/430\.000/);
+  for (const m of ['Tiền mặt', 'Chuyển khoản']) { await expect(box(m)).not.toBeChecked(); await expect(amount(m)).toHaveValue(''); }
 });
 
 test('hộp QR: bấm ra ngoài không đóng; mã hết hạn vẫn bấm được Đã thanh toán khi tiền đã về', async ({ page }) => {

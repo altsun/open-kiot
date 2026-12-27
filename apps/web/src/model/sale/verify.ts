@@ -3,10 +3,11 @@
 // [2026-12-27 04:44 PM Johnny Chu - Chu Hoàng Anh] L1-KIEM-GIO — MODEL thuần: kiểm giỏ trước khi mở hộp trả tiền. PORT open-pos@104b3075:react/packages/pos-core/src/verify.ts và react/src/features/checkout/verifyCart.ts:
 //   tự sửa những gì sửa được (ĐVT, số lượng, giá, thuế) rồi báo một lượt; chỉ chặn khi thật sự không bán được. Số lượng tính bằng số nguyên theo thang của kernel, không dùng số thực.
 //   Khác OpenPOS: hàng chưa khai thuế, chưa có giá hoặc đã ngừng bán thì chặn ngay ở đây vì máy chủ của Kiot không nhận.
-import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
+import { SCALE, floorQty, fromScaled, isWholeQty, QTY_DECIMALS, qtyDecimalsOf, qtyForUnit, toScaled } from '@open-kiot/retail-kernel';
+// [2026-12-28 02:09 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — dòng đang lẻ thì kẹp theo tồn tới 3 chữ số lẻ và không hạ ĐVT (verify.ts:97-115 của OpenPOS). Khác OpenPOS: ĐVT vừa thôi bán số lẻ thì bỏ phần lẻ ngay ở đây, vì máy chủ không nhận.
 import { defaultUnit, isLocked, tabById, type CartLine, type CartState, type FoundItem, type SaleUnit } from './cart';
 
-export type IssueCode = 'unit_gone' | 'unit_down' | 'qty_down' | 'price' | 'tax' | 'gone' | 'no_tax' | 'no_price' | 'out' | 'held_tabs' | 'held_same' | 'short';
+export type IssueCode = 'unit_gone' | 'whole' | 'unit_down' | 'qty_down' | 'price' | 'tax' | 'gone' | 'no_tax' | 'no_price' | 'out' | 'held_tabs' | 'held_same' | 'short';
 export interface Issue { code: IssueCode; key: string; sku: string; name: string; params: Record<string, string> }
 export interface VerifyReport { changes: Issue[]; blockers: Issue[] }
 
@@ -16,9 +17,8 @@ const q = (v: bigint) => fromScaled(v, SCALE.qty);
 const inBase = (qty: string, u: Pick<SaleUnit, 'ratio'>) => (Q(qty) * R(u.ratio)) / ONE;
 const unitOf = (l: CartLine, units = l.units) => units.find((u) => u.unit === l.unit);
 const baseOf = (l: CartLine) => inBase(l.qty, unitOf(l) ?? { ratio: '1' });
-/** Bao nhiêu ĐVT nguyên nằm trong một lượng gốc. */
-const fits = (base: bigint, u: SaleUnit) => (base * ONE) / R(u.ratio) / Q('1');
-const whole = (n: bigint) => q(n * Q('1'));
+/** Bao nhiêu ĐVT nằm trong một lượng gốc, làm tròn xuống tới số chữ số lẻ cho phép. */
+const fits = (base: bigint, u: SaleUnit, decimals = 0) => floorQty(q((base * ONE) / R(u.ratio)), decimals);
 
 export function verifyCart(s: CartState, tabId: string, fresh: readonly FoundItem[], enforceStock: boolean): { state: CartState; report: VerifyReport } {
   const tab = tabById(s, tabId), report: VerifyReport = { changes: [], blockers: [] };
@@ -42,22 +42,28 @@ export function verifyCart(s: CartState, tabId: string, fresh: readonly FoundIte
     let u = unitOf(l);
     if (!u) {
       u = f.units.find((x) => x.unit === defaultUnit(f.units))!;
-      const n = fits(want, u);
-      l.qty = whole(n > 0n ? n : 1n); l.unit = u.unit;
+      const n = fits(want, u, isWholeQty(old.qty) ? 0 : qtyDecimalsOf(u.decimal));
+      l.qty = n === '0' ? '1' : n; l.unit = u.unit;
       say(report.changes, 'unit_gone', { from: old.unit, qty: l.qty, to: u.unit });
     }
-    const max = () => fits(free, u!);
-    if (enforceStock && inBase('1', u) > free) { // không đủ một thùng ⇒ xuống ĐVT lớn nhất còn bán được
+    if (qtyForUnit(l.qty, u.decimal) !== l.qty) {
+      const n = qtyForUnit(l.qty, u.decimal);
+      say(report.changes, 'whole', { from: l.qty, to: n, unit: u.unit });
+      l.qty = n;
+    }
+    const odd = !isWholeQty(l.qty), max = () => fits(free, u!, odd ? QTY_DECIMALS : 0);
+    if (enforceStock && !odd && inBase('1', u) > free) { // không đủ một thùng ⇒ xuống ĐVT lớn nhất còn bán được
       const less = f.units.filter((x) => (l.gift || x.price_gross !== null) && inBase('1', x) <= free).sort((a, b) => (R(b.ratio) > R(a.ratio) ? 1 : -1))[0];
       if (!less) return stop('short', { stock: q(free), unit: u.unit });
       say(report.changes, 'unit_down', { stock: q(free), from: u.unit, to: less.unit });
       const before = want < free ? want : free;
-      u = less; l.unit = less.unit; l.qty = whole(fits(before, less));
+      u = less; l.unit = less.unit; l.qty = fits(before, less);
     }
     if (u.price_gross === null && !l.gift) return stop('no_price', { unit: u.unit });
     if (enforceStock && inBase(l.qty, u) > free) {
-      say(report.changes, 'qty_down', { from: l.qty, to: whole(max()), unit: u.unit, stock: q(free) });
-      l.qty = whole(max());
+      if (max() === '0') return stop('short', { stock: q(free), unit: u.unit });
+      say(report.changes, 'qty_down', { from: l.qty, to: max(), unit: u.unit, stock: q(free) });
+      l.qty = max();
     }
     if (l.gift || !old.seen) return l;
     if (old.seen.unit === u.unit && old.seen.price !== u.price_gross) say(report.changes, 'price', { from: old.seen.price, to: u.price_gross!, unit: u.unit });
