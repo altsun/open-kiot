@@ -38,6 +38,7 @@
     "kiot.customer.update",
     "kiot.customer.debt",
     "kiot.debt.collect",
+    "kiot.payment.fix-method",
     "kiot.stock.count",
     "kiot.stock-policy.get",
     "kiot.stock-policy.set",
