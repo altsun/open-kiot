@@ -11,6 +11,9 @@ export type LedgerDocument = Extract<IngestDocument, { docType: 'sale' | 'sale_r
 /** Kết quả của một chứng từ trong lần gọi, khoá theo docKey. */
 export type SubmitResult = ReadonlyMap<string, DeliveryOutcome>;
 
+/** Khoá + phiên bản đang hỏi: bản cũ hơn ở Kế toán không phải câu trả lời cho bản này. */
+export interface DocumentKey { docKey: string; version: number }
+
 export interface PreflightResult {
   ok: boolean;
   findings: { code: string; path: string; message: string; blocking: boolean }[];
@@ -24,7 +27,9 @@ export interface AccountingPort {
   /** Gửi một lô; mọi docKey trong lô đều có kết quả (không ném vì lỗi mạng / HTTP). */
   submit(docs: readonly LedgerDocument[]): Promise<SubmitResult>;
   /** Tra trạng thái thật theo docKey; dùng sau `unchanged`, hết giờ và cho chứng từ `pending`. */
-  status(docKeys: readonly string[]): Promise<SubmitResult>;
+  status(keys: readonly DocumentKey[]): Promise<SubmitResult>;
+  /** Báo huỷ chứng từ đã gửi. Kế toán tự động thì huỷ luôn, chờ duyệt thì thành đề xuất huỷ; gọi lặp không huỷ hai lần. */
+  cancel(items: readonly { docKey: string; reason: string }[]): Promise<SubmitResult>;
   /** Tenant ở đầu kia, để so với cấu hình trước khi bật gửi. */
   tenantInfo(): Promise<TenantInfo>;
 }

@@ -26,7 +26,7 @@ sequenceDiagram
     API->>DB: documentSpine.mirror + saveVersion + outbox kiot.sale.confirmed (dedupeKey docRef@version) [CODE]
     API->>DB: COMMIT (accounting_status = not_configured, cứng) [CODE]
     API-->>U: biên nhận (cùng khoá gửi lại ⇒ cùng biên nhận) [CODE]
-    Note over W: từ đây trở xuống: chưa có mã (P4-1, P4-2)
+    Note over W: từ đây trở xuống [CODE] trừ preflight tự động và màn hàng đợi
     W->>DB: đọc outbox theo tenant, đặt queued → sending
     W->>W: mapper kiot.sale → sale; kiểm PV1…PV6
     W->>KT: POST /api/v1/intake/preflight {save:false} (chứng từ đầu / sau đổi mapper)
@@ -75,4 +75,4 @@ stateDiagram-v2
 
 `unchanged` không phải một trạng thái: giữ trạng thái đã biết; nếu trạng thái đã biết là `sending` hay `unknown_timeout` thì phải tra lại, không suy ra `posted` (open-ketoan@f17bb61:`packages/kernel/src/modules/documents/document.service.ts:517-518`).
 
-Hai mũi tên "bổ sung" (`not_configured → queued` chỉ cho đơn sau mốc nối; `sending → queued` khi 401/403) chưa có trong ADR-0008: cần ghi vào ADR khi P4-1 làm (PROPOSED). Câu hỏi đơn bán trước mốc nối có gửi bù không gắn với một người ghi (ADR-0010): đơn ở trạng thái `legacy` / `shadow` **không** được gửi.
+Hai mũi tên "bổ sung" (`not_configured → queued` chỉ cho đơn sau mốc nối; `sending → queued` khi 401/403) đã ghi ở mục Bổ sung của ADR-0008. Câu hỏi đơn bán trước mốc nối có gửi bù không gắn với một người ghi (ADR-0010): đơn ở trạng thái `legacy` / `shadow` **không** được gửi.
