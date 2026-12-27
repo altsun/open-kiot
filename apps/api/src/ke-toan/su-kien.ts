@@ -6,6 +6,7 @@ import { defineSubscriber, registerSubscribers, type EventEnvelope, type Subscri
 import type { Tx } from '../ban-hang/nap.js';
 import { enqueue } from './hang-doi.js';
 import { withdraw } from './huy.js';
+import { saleChanged } from './ban-ke-tiep.js';
 import { shopConnection } from './ket-noi.js';
 import { RECEIPT_PREFIX } from './nap-chung-tu.js';
 
@@ -44,6 +45,8 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
     if ((await followed(tx, ctx.tenantId, v.doc_ref)) !== 'absent') await withdraw(tx, ctx.tenantId, v.doc_ref, v.reason || 'Huỷ đơn chờ thanh toán');
     return;
   }
+  // [2026-12-27 02:58 PM Johnny Chu - Chu Hoàng Anh] P4-3Z — dòng chuyển sang bill Z sau khi bán: Kế toán phải nhận bản kế tiếp có mã dòng đó
+  if (e.type === 'kiot.sale.line-moved-to-z') { await saleChanged(tx, ctx.tenantId, (e.data as { doc_ref: string }).doc_ref); return; }
   if (!(await shopConnection(tx, ctx.tenantId))?.enabled) return; // cửa hàng chạy một mình: đơn giữ not_configured
   const d = e.data as { doc_ref: string; version: number; business_date: string; ledger?: string; sale_doc_ref?: string };
   if (e.type === 'kiot.sale.transfer-received') return onTransfer(tx, ctx.tenantId, e.data as never);
@@ -64,5 +67,5 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
   await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale', ledger: 'post', dependsOn: ret ? [ret] : [], ...(orphan ? { blocked: true, code: 'OFFSET_NOT_IN_LEDGER' } : {}) });
 }
 
-const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.return.created'], handle: onDocument });
+const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created'], handle: onDocument });
 export const registerAccountingEvents = (): void => registerSubscribers([accountingQueue]);

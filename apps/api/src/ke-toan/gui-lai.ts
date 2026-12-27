@@ -8,10 +8,8 @@ import { LedgerBlockedError } from './loi.js';
 import { assertSendable } from './kiem-truoc.js';
 import { documentHash } from './so.js';
 import { loadDocument } from './nap-chung-tu.js';
-import type { DeliveryStatus, NextStep } from './trang-thai.js';
-
-/** Việc cần người: gửi lại sau khi sửa. */
-export const NEEDS_PERSON: readonly DeliveryStatus[] = ['rejected_blocked', 'accepted_error'];
+import { NEEDS_PERSON, type DeliveryStatus, type NextStep } from './trang-thai.js';
+import { supersede } from './ban-ke-tiep.js';
 
 export interface QueueRow {
   id: string; doc_ref: string; doc_type: string; doc_no: string; version: number; business_date: string; ledger: 'post' | 'hold'; status: DeliveryStatus;
@@ -95,8 +93,6 @@ export async function resend(tx: Tx, tenantId: string, docRef: string): Promise<
     return say('queued');
   }
   const next = d.version + 1;
-  await sql`UPDATE kiot_accounting_delivery SET status = 'cancelled', next_step = 'none', code = 'SUPERSEDED', message = ${`Thay bằng phiên bản ${next}`}, updated_at = now() WHERE id = ${d.id}::bigint`.execute(tx);
-  await sql`INSERT INTO kiot_accounting_delivery (tenant_id, doc_ref, doc_type, version, source_version, business_date, ledger, status, next_step, depends_on)
-    SELECT tenant_id, doc_ref, doc_type, ${next}, source_version, business_date, 'post', 'queued', 'send', depends_on FROM kiot_accounting_delivery WHERE id = ${d.id}::bigint`.execute(tx);
+  await supersede(tx, d.id, next, d.source_version);
   return say('new_version', '', '', next);
 }
