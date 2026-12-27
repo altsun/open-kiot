@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — chữ màn đơn hàng và bill, tiếng Việt (gộp vào vùng kiot-sale; tiếng Anh ở orders-en.ts phải đủ khoá).
 export const ordersVi = {
-  screens: 'Màn hình', print: 'In bill (P)', reprint: 'In lại bill', bill_wait: 'Đang lấy bill…',
+  screens: 'Màn hình', print: 'In bill (P)', reprint: 'In lại bill', print_failed: 'Chưa in được bill của đơn {no}.', print_drop: 'Bỏ qua', bill_wait: 'Đang lấy bill…',
   o_loading: 'Đang tải danh sách đơn…', o_none: 'Không có đơn nào trong khoảng lọc.', o_failed: 'Không tải được danh sách đơn',
   o_cut: 'Khoảng ngày có nhiều đơn, mới tải {n} đơn gần nhất. Thu hẹp khoảng ngày để lọc đủ.', o_refresh: 'Làm mới', o_refreshing: 'Đang tải…',
   o_code: 'Mã đơn', o_customer: 'Khách hàng', o_total: 'Tổng tiền', o_status: 'Thanh toán', o_date: 'Ngày bán', o_count: '{n} đơn',

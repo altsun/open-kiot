@@ -24,7 +24,7 @@ test('Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì i
   await hop(page).getByLabel('Mã số thuế / căn cước').fill('0000000000');
   await hop(page).getByLabel('Tên người mua').fill('Công ty Mẫu');
   await hop(page).getByLabel('Địa chỉ').fill('1 phố Mẫu');
-  await nut(page, 'Gửi thuế').click();
+  await nut(page, 'Gửi thuế & in bill').click();
   await expect.poll(() => printed.length).toBe(1);
   await expect(receipt(page)).toBeVisible();
   await expect(hop(page)).toBeVisible({ timeout: 15_000 }); // nhà cung cấp từ chối người mua
@@ -45,8 +45,16 @@ test('Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì i
   await expect(page.getByTestId('order-detail')).toBeVisible();
 });
 
-test('bỏ qua hộp thì mở lại bằng nút Hoá đơn VAT; Kế toán phát hành thì vẫn hỏi người mua nhưng màn kết quả không có nút; chưa bật thì không hỏi gì', async ({ page }) => {
+const quaHop = async (p: Page) => { // thu tiền xong hộp hiện, chưa bán đơn mới được
+  await scan(p, HANG.ao.barcode);
+  await thu(p);
+  await expect(nut(p, 'Gửi thuế & in bill')).toBeVisible();
+};
+const HOI = '**/api/v1/kiot/hoa-don/don/*', GUI = '**/phat-hanh';
+
+test('không bỏ qua được hộp ngay sau thu tiền: Esc, bấm ra ngoài, giữ Enter; người mua sai thì ở lại; lúc sau mở lại bằng nút Hoá đơn VAT thì đóng được', async ({ page }) => {
   await noi('kiot');
+  const printed = await spyPrint(page);
   await open(page, 'VATMO');
   await scan(page, HANG.ao.barcode);
   await page.keyboard.press('F7');
@@ -56,31 +64,118 @@ test('bỏ qua hộp thì mở lại bằng nút Hoá đơn VAT; Kế toán phá
   for (let i = 0; i < 3; i++) await page.keyboard.down('Enter'); // vẫn giữ phím Enter của hộp tiền
   await page.keyboard.up('Enter');
   await expect(hop(page)).toHaveAttribute('data-state', 'none');
-  await nut(page, 'Đóng').last().click();
-  await expect(vat(page)).toContainText('Chưa gửi');
-  await nut(page, 'Hoá đơn VAT').click();
-  await expect(hop(page)).toHaveAttribute('data-state', 'none');
+  await page.keyboard.press('Escape');
+  await page.mouse.click(5, 300);
+  await expect(nut(page, 'Gửi thuế & in bill')).toBeVisible();
+  await expect(nut(page, 'Đóng')).toBeDisabled();
   await hop(page).getByLabel('Tên người mua').fill('pp'); // phím P trong ô không được in bill
+  await hop(page).getByLabel('Mã số thuế / căn cước').fill('0101243150');
+  await nut(page, 'Gửi thuế & in bill').click();
+  await expect(hop(page).getByRole('alert')).toContainText('phải');
+  await expect(nut(page, 'In bill & đóng')).toHaveCount(0);
+  expect(printed).toHaveLength(0);
+  await hop(page).getByLabel('Mã số thuế / căn cước').fill('');
+  await hop(page).getByLabel('Tên người mua').fill('Chị Mẫu');
+  await page.keyboard.press('Enter');
+  await expect(receipt(page)).toBeVisible();
+  await expect.poll(() => printed.length).toBe(1);
+  await expect(vat(page)).toContainText('Thành công · ', { timeout: 15_000 });
+  await nut(page, 'Hoá đơn VAT').click();
+  await expect(hop(page)).toHaveAttribute('data-state', 'done');
   await nut(page, 'Đóng').last().click();
   await expect(receipt(page)).toBeVisible();
+  expect(printed).toHaveLength(1);
+});
+
+test('máy chủ lỗi 500, mất mạng hoặc treo quá 5 giây: thu ngân luôn có lối ra, bill in đúng một bản, màn kết quả nhắc gửi lại', async ({ page }) => {
+  await noi('kiot');
+  const printed = await spyPrint(page);
+  await open(page, 'VATLOI');
+  await page.route(HOI, (r) => r.fulfill({ status: 500, body: '{}' }));
+  await scan(page, HANG.ao.barcode);
+  await thu(page);
+  await expect(nut(page, 'In bill & đóng')).toBeFocused(); // không đọc được hoá đơn
+  await page.unroute(HOI);
+  await nut(page, 'Thử lại').click();
+  await expect(nut(page, 'Gửi thuế & in bill')).toBeVisible();
+  await page.route(GUI, (r) => r.abort());
+  await nut(page, 'Gửi thuế & in bill').click();
+  await expect(dialog(page)).toContainText('Chưa gửi thuế được do lỗi kỹ thuật');
+  await page.unroute(GUI);
+  await page.route(GUI, () => undefined); // treo
+  await nut(page, 'Gửi thuế & in bill').click();
+  await expect(nut(page, 'Đang chờ máy chủ…')).toBeVisible();
+  await nut(page, 'In bill & đóng').click({ timeout: 8_000 });
+  await expect(receipt(page)).toBeVisible();
+  const no = String((await salesOf('VATLOI'))[0]!.sale_no);
+  await expect(receipt(page).getByRole('alert')).toContainText(`Đơn ${no}: chưa phát hành được hoá đơn do lỗi kỹ thuật.`);
+  await expect(vat(page)).toContainText('Chưa gửi');
+  await expect.poll(() => printed.length).toBe(1);
+  expect(printed[0]!.text).toContain(no);
   await page.keyboard.press('Enter');
   await expect(receipt(page)).toHaveCount(0);
-
-  await noi('accounting');
+  // mạng chậm ngay từ lúc đọc hoá đơn: chờ trong hộp, quá 5 giây thì có lối ra
+  await page.route(HOI, () => undefined);
   await scan(page, HANG.ao.barcode);
   await thu(page);
-  await expect(hop(page)).toBeVisible();
+  await expect(nut(page, 'Đang chờ máy chủ…')).toBeVisible();
+  await expect(receipt(page)).toHaveCount(0);
+  await nut(page, 'In bill & đóng').click({ timeout: 8_000 });
+  await expect(receipt(page)).toBeVisible();
+  await expect.poll(() => printed.length).toBe(2);
+});
+
+test('máy chủ đã nhận lệnh gửi mà mất trả lời: bấm lại thì in bill và đóng, không gửi hai lần, không nhắc gửi lại', async ({ page }) => {
+  await noi('kiot');
+  const printed = await spyPrint(page);
+  await open(page, 'VATNHAN');
+  await quaHop(page);
+  await page.route(GUI, async (r) => { await r.fetch(); await r.abort(); });
+  await nut(page, 'Gửi thuế & in bill').click();
+  await expect(nut(page, 'In bill & đóng')).toBeVisible();
+  await page.unroute(GUI);
+  await nut(page, 'Gửi thuế & in bill').click();
+  await expect(nut(page, 'Gửi thuế & in bill')).toHaveCount(0);
+  await nut(page, 'In bill & đóng').click(); // máy chủ báo đơn đang gửi
+  await expect(receipt(page)).toBeVisible();
+  await expect.poll(() => printed.length).toBe(1);
+  await expect(vat(page)).toContainText('Thành công · ', { timeout: 15_000 });
+  await expect(receipt(page).getByRole('alert')).toHaveCount(0);
+  expect(await query(`SELECT count(*)::int AS n FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = 'VATNHAN'`)).toEqual([{ n: 1 }]);
+});
+
+test('Kế toán phát hành thì vẫn hỏi người mua nhưng màn kết quả không có nút; chưa bật hoặc chưa đọc được nơi phát hành thì không hỏi gì, in bill bình thường', async ({ page }) => {
+  await noi('accounting');
+  const printed = await spyPrint(page);
+  await open(page, 'VATMO');
+  await scan(page, HANG.ao.barcode);
+  await thu(page);
   await hop(page).getByLabel('Tên người mua').fill('Chị Mẫu');
-  await nut(page, 'Lưu người mua').click();
+  await nut(page, 'Lưu người mua & in bill').click();
   await expect(vat(page)).toContainText('Chờ kế toán');
   await expect(nut(page, 'Hoá đơn VAT')).toHaveCount(0);
+  await expect.poll(() => printed.length).toBe(1);
   await page.keyboard.press('Enter');
+  expect(await query(`SELECT e.state, e.buyer->>'name' AS ten FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = 'VATMO' ORDER BY e.id DESC LIMIT 1`)).toEqual([{ state: 'accounting', ten: 'Chị Mẫu' }]);
 
+  let hoi = 0;
+  page.on('request', (r) => { if (/\/hoa-don\/don\//.test(r.url())) hoi++; });
+  const thuong = async (soBill: number) => {
+    await page.reload();
+    await expect(page.getByRole('combobox', { name: 'Tìm sản phẩm' })).toBeFocused();
+    await scan(page, HANG.ao.barcode);
+    await thu(page);
+    await expect(receipt(page)).toBeVisible();
+    await expect(hop(page)).toHaveCount(0);
+    await expect(vat(page)).toHaveCount(0);
+    await page.keyboard.press('p');
+    await expect.poll(() => printed.length).toBe(soBill);
+    await page.keyboard.press('Enter');
+  };
   await noi('none');
-  await scan(page, HANG.ao.barcode);
-  await thu(page);
-  await expect(receipt(page)).toBeVisible();
-  await expect(vat(page)).toHaveCount(0);
-  await expect(hop(page)).toHaveCount(0);
-  expect(await query(`SELECT e.state, e.buyer->>'name' AS ten FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = 'VATMO'`)).toEqual([{ state: 'accounting', ten: 'Chị Mẫu' }]);
+  await thuong(2);
+  await noi('kiot');
+  await page.route('**/api/v1/kiot/cai-dat/hoa-don', (r) => r.abort());
+  await thuong(3);
+  expect(hoi).toBe(0);
 });

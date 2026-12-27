@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-MAN-HAN",
+  "ref": "L4-MAN-HAN",
+  "target_branch": "main",
+  "base_sha": "8ef2f2669f0c1a0a7a5580317ac6a096e61f1da6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn hàng sắp hết hạn dùng theo lô",
+      "status": "OK",
+      "ids": [
+        "retail.stock-lot",
+        "retail.loyalty-points"
+      ],
+      "result_digest": "sha256:ddc17ea7f8ce3a096c002661a64ac88822310bbb83d316df7433fc901973f750",
+      "at": "2026-12-27T11:03:21.925Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn hàng sắp hết hạn dùng theo lô",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T11:03:21.925Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn hàng sắp hết hạn dùng theo lô",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.fefo-picking"
+      ],
+      "result_digest": "sha256:82e8fdc97a9443bb544edff380a0e642cb732d5236e289bd3b8d0747f96b781f",
+      "at": "2026-12-27T11:03:21.925Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-lot"
+    ]
+  }
+}

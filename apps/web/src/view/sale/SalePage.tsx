@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:13 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW màn bán: đầu trang, thanh tab, ô tìm, bảng dòng, khung thanh toán. Chỉ nhận dữ liệu từ useSale, không fetch.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { useSale } from '../../controller/sale/useSale';
 import { useSaleT } from '../../i18n/sale';
@@ -11,8 +11,11 @@ import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign } from '../../model/sale/money';
 import { isWaiting } from '../../model/sale/qr';
 import { balanceOf } from '../../model/sale/split';
+import { PrintNotice } from '../print/PrintNotice';
 import { QrSheet } from '../orders/QrSheet';
 import { AfterSale } from './AfterSale';
+import { useIssuer } from '../../controller/sale/useAfterSale';
+import { einvoiceApi } from '../../model/einvoice/api';
 import type { KeyedCall } from '../../model/http';
 import { CashSheet } from './CashSheet';
 import { CounterFrame, type CounterPageProps } from './CounterFrame';
@@ -34,6 +37,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
     <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} call={call} onSignedOut={onSignedOut} t={t} f={f}>
       {(quay) => (
         <>
+          <PrintNotice t={t} />
           <Body call={call} s={s} t={t} f={f} />
           {s.shiftOpen ? <ShiftSheet key={quay} call={call} quay={quay} who={s.who} counter={s.counterName ?? quay} onChange={s.refreshShift} onClose={s.closeShift} t={t} f={f} /> : null}
         </>
@@ -46,6 +50,7 @@ type Tr = ReturnType<typeof useSaleT>;
 
 function Body({ call, s, t, f }: { call: KeyedCall; s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f'>) {
   const [focus, setFocus] = useState(false); // Toàn cảnh: thu gọn phần đầu, giữ khu thanh toán (LegacyInvoiceTabs của OpenPOS)
+  const api = useMemo(() => einvoiceApi(call), [call]), issuer = useIssuer(api, s.tab.id);
   if (s.cart.phase === 'waiting') return <State kind="empty" title={t('other_window')} desc={t('other_window_hint')} />;
   if (s.cart.phase === 'loading') return <State kind="loading" />;
   const asked = s.discounting;
@@ -80,7 +85,7 @@ function Body({ call, s, t, f }: { call: KeyedCall; s: ReturnType<typeof useSale
         <QrSheet key={waiting.sale_id} api={s.orders} order={waiting} canCancel={Boolean(s.who?.permissions?.includes('kiot:don-huy'))} onPaid={s.checkout.settled}
           onCancelled={(o) => s.leaveQr({ kind: 'cancelled', no: o.sale_no, refund: o.refund_due ?? o.paid_total })} onClose={() => s.leaveQr({ kind: 'open', no: waiting.sale_no, refund: '0' })} t={t} f={f} />
       ) : null}
-      {done && !waiting ? <AfterSale key={done.receipt.sale_id} call={call} s={s} receipt={done.receipt} sends={done.sends} t={t} f={f} /> : null}
+      {done && !waiting ? <AfterSale key={done.receipt.sale_id} api={api} issuer={issuer} s={s} receipt={done.receipt} sends={done.sends} t={t} f={f} /> : null}
     </>
   );
 }
