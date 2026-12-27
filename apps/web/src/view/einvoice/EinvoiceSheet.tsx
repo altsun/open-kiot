@@ -7,8 +7,9 @@ import { date, dateTime } from '@bizcity/web-shell/format';
 import { Badge, Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
 import { buyerProblem } from '@open-kiot/retail-kernel';
 import { useEinvoice, type EinvoiceForm } from '../../controller/einvoice/useEinvoices';
-import { buyerFault, friendlyKey, running, stateKey, type Buyer, type Einvoice, type EinvoiceApi } from '../../model/einvoice/api';
+import { buyerFault, friendlyKey, running, stateKey, youngSkus, type Buyer, type Einvoice, type EinvoiceApi } from '../../model/einvoice/api';
 import { boxExits, PATIENCE_MS, type BoxExit } from '../../model/einvoice/after-pay-box';
+import { errorCode } from '../../model/sale/attempt';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, showQty, sum, type Fmt } from '../../model/sale/money';
 import { useTaxpayer } from '../../controller/einvoice/useTaxpayer';
@@ -35,6 +36,11 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f 
   const [skip, setSkip] = useState<ReadonlySet<string>>(new Set());
   const [bad, setBad] = useState<{ field: keyof Buyer; message: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  // [2026-12-27 09:48 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-24 — đơn có hàng dưới 24 tháng: lần đầu chỉ nhắc xem lại, bấm lần nữa mới gửi; sửa gì thì hỏi lại từ đầu
+  const young = x ? youngSkus(x) : [], [warned, setWarned] = useState(false);
+  useEffect(() => { setWarned(false); }, [x, buyer, skip, bad]);
+  useEffect(() => { if (e.error && errorCode(e.error) === 'UNDER24_CONFIRM') setWarned(true); }, [e.error]); // mã vừa được khai sau lúc mở hộp
+  const askYoung = () => { if (!young.length || warned) return false; setWarned(true); return true; };
   // máy chủ trả bản mới ⇒ ô điền theo bản đó (nhà cung cấp từ chối người mua thì bản đó chính là chữ đã gõ)
   useEffect(() => { if (x) { setBuyer(x.buyer); setSkip(new Set(x.lines.filter((l) => !l.send && l.lock === null).map((l) => l.line_key))); } }, [x]);
   useEffect(() => { if (bad) form.current?.querySelector<HTMLInputElement>(`[name="${bad.field}"]`)?.focus(); }, [bad]);
@@ -47,7 +53,7 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f 
     if (!buyer) return;
     const p = buyerProblem({ taxCode: buyer.tax_code, name: buyer.name, address: buyer.address, email: buyer.email });
     setBad(p ? { field: FIELD[p.field], message: p.message } : null);
-    if (!p) void e.issue(buyer, [...skip]);
+    if (!p && !askYoung()) void e.issue(buyer, [...skip], warned);
   };
   const [slow, setSlow] = useState(false);
   useEffect(() => { setSlow(false); if (!afterPay || !e.busy) return; const id = setTimeout(() => setSlow(true), PATIENCE_MS); return () => clearTimeout(id); }, [e.busy]); // eslint-disable-line react-hooks/exhaustive-deps -- afterPay là đối tượng mới mỗi lần vẽ
@@ -57,7 +63,7 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f 
     <>
       {x.state === 'none' ? null : <Btn onClick={() => void e.showLog()}>{t('ei_log')}</Btn>}
       <Btn onClick={onClose}>{t('o_close')}</Btn>
-      {x.can_retry && !buyerFault(x) ? <Btn tone={x.can_issue ? undefined : 'primary'} disabled={e.busy} onClick={() => void e.retry()}>{t(x.invoice_no ? 'ei_retry_tax' : 'ei_retry')}</Btn> : null}
+      {x.can_retry && !buyerFault(x) ? <Btn tone={x.can_issue ? undefined : 'primary'} disabled={e.busy} onClick={() => { if (!askYoung()) void e.retry(); }}>{t(x.invoice_no ? 'ei_retry_tax' : 'ei_retry')}</Btn> : null}
       {x.can_issue ? <Btn tone="primary" disabled={e.busy} onClick={() => void submit()}>{t(x.issuer === 'accounting' ? 'ei_save_buyer' : 'ei_issue')}</Btn> : null}
     </>
   ) : <Btn onClick={onClose}>{t('o_close')}</Btn>;
@@ -69,6 +75,7 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f 
           {exits.includes('fail') ? <p className="ks-warn" role="alert">{t('ei_after_fail')}</p> : null}
           <BuyerForm form={form} buyer={buyer} readOnly={!x.can_issue} bad={bad?.field ?? null} tax={tax} onChange={(k, v) => { setBuyer({ ...buyer, [k]: v }); setBad(null); }} onSubmit={() => void submit()} t={t} />
           {bad ? <p className="ks-warn" role="alert">{bad.message}</p> : null}
+          {warned ? <p className="ks-warn" role="alert">{t(young.length ? 'ei_young_ask' : 'ei_young_again', { list: young.join(', ') })}</p> : null}
           <Lines x={x} skip={skip} onSkip={(k) => setSkip((s) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n; })} t={t} f={f} />
           {x.invoice_no && x.issuer === 'kiot' ? <EinvoicePaper key={x.invoice_no} api={api} saleId={saleId} canMail={x.state === 'done'} mail={x.mail} firstEmail={x.buyer.email} onMailed={() => void e.reload()} t={t} f={f} /> : null}
           <EinvoiceFix key={`${x.state}${x.invoice_no}${x.invoice_date}`} e={e} x={x} t={t} />
@@ -101,6 +108,7 @@ function Status({ x, t, f }: { x: Einvoice; t: ShellT; f: Fmt }) {
       {x.message ? <p className="ks-warn">{key ? t(key) : x.message}{key ? <small>{x.message}</small> : null}</p> : null}
       {running(x.state) ? <small>{t('ei_running')}</small> : null}
       {x.issuer === 'none' ? <small>{t('ei_issuer.none')}</small> : null}
+      {x.book_closed && x.code !== 'BOOK_CLOSED' ? <p className="ks-warn" role="alert">{x.book_closed}</p> : null}
       {x.all_z ? <p className="ks-warn">{t('ei_all_z')}</p> : x.z_code ? <small>{t('ei_z_split', { z: x.z_code })}</small> : null}
     </div>
   );
@@ -118,7 +126,7 @@ function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<strin
             {x.lines.map((l) => (
               <tr key={l.line_key}>
                 <td><input type="checkbox" checked={on(l)} disabled={l.lock !== null || !x.can_issue} title={l.lock ? t(`ei_lock.${l.lock}`) : undefined} aria-label={t('ei_send_line', { name: l.name })} onChange={() => onSkip(l.line_key)} /></td>
-                <td>{l.name} {l.is_gift ? <em>{t('o_gift')}</em> : null}<small>{l.sku} · {l.unit}</small></td>
+                <td>{l.name} {l.is_gift ? <em>{t('o_gift')}</em> : null}{l.under24 ? <em>{t('ei_young')}</em> : null}<small>{l.sku} · {l.unit}</small></td>
                 <td className="ks-num">{showQty(l.qty, f)}</td><td className="ks-num">{showMoney(l.unit_price, f)}</td><td className="ks-num">{showMoney(l.net, f)}</td><td className="ks-num">{showMoney(l.tax, f)}</td><td className="ks-num">{showMoney(l.gross, f)}</td>
               </tr>
             ))}
