@@ -7,7 +7,7 @@ keywords: [ca-ban, shift, dem-ket, cash-count, pos]
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0
+commit: 10d5b1774920e20d26b759c6823653c42469bc38
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -19,6 +19,10 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc POS-CA); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 01:08 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đọc lại và ghim f5ecd0495: R05 confirmSale chỉ thêm tên người lập đơn, chặn SHIFT_REQUIRED không đổi; R01–R07 giữ nguyên, thêm ca kiểm ở màn -->
+
+<!-- [2026-12-27 01:36 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đọc lại và ghim 10d5b1774: luật và mã máy chủ không đổi từ lần ghim ở main; thêm ca kiểm ở màn cho R01, R02, R03, R05, R06, R07 -->
 
 # Silk — Ca bán theo quầy và đếm két
 
@@ -40,6 +44,7 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 
 ## Lịch sử
 
+- 2026-12-27: đọc lại ở 0.3.0 sau khi nguồn đổi (`lap-don.ts` thêm tên người lập); luật không đổi. Ghim lại `3eaf2afb7`.
 - 2026-12-27: 0.3.0, thêm R07 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `9483c1c8a`; đã đọc lại R01–R06, R05 trỏ sang `lap-don.ts` nơi mã đang nằm.
 - 2026-12-27: 0.2.0, thêm R06 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81; không tính là bằng chứng native (UIU-05b). Ghim lại `449e96c31`.
 
@@ -55,6 +60,13 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 | R06 | positive | `apps/api/test/ban-no.test.ts` | ca: phần nợ không vào két phải có, hiện riêng số tiền và số đơn ghi nợ |
 | R07 | positive | `packages/retail-kernel/test/awaiting.test.ts` | số liệu ca: đơn chờ không vào doanh thu, két, ghi nợ; là việc dở của ca |
 | R07 | negative | `apps/api/test/cho-tien.test.ts` | chốt ca khi còn đơn chờ: bị chặn; chốt bất chấp phải ghi lý do; huỷ đơn sau khi ca đã chốt không sửa biên bản |
+| R01 | positive | `apps/web/e2e/ca.e2e.ts` | ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới |
+| R06 | positive | `apps/web/e2e/ca.e2e.ts` | ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới |
+| R02 | negative | `apps/web/e2e/ca.e2e.ts` | máy chủ báo lệch bảng đếm thì ca vẫn mở; mất phản hồi lúc chốt rồi bấm lại vẫn một biên bản |
+| R03 | positive | `apps/web/e2e/ca.e2e.ts` | máy chủ báo lệch bảng đếm thì ca vẫn mở; mất phản hồi lúc chốt rồi bấm lại vẫn một biên bản |
+| R05 | negative | `apps/web/e2e/ca.e2e.ts` | cửa hàng bắt buộc mở ca: bán khi chưa mở thì hộp Mở ca bật lên, giỏ còn nguyên, mở xong bán được; đơn chưa rõ kết quả phải có lý do mới chốt |
+| R07 | negative | `apps/web/e2e/ca.e2e.ts` | còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị chặn, giữ số đã đếm, vẫn chốt phải có lý do; hoá đơn giữ chỉ nhắc |
+| R02 | positive | `apps/web/test/shift.test.ts` | mệnh giá 500k đến 1k, cộng tiền lẻ, chỉ giữ dòng có tờ; tổng bằng tổng máy chủ tự tính |
 
 ## Nguồn
 

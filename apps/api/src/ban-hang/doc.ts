@@ -95,11 +95,16 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
   const moves = (await sql<{ line_key: string; item_id: string; kho: string; qty_base: string }>`
     SELECT source_line_key AS line_key, item_id, kho, qty_base::text FROM kiot_stock_move
      WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} ORDER BY id`.execute(tx)).rows;
+  // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — chương trình khuyến mại đã dùng ở từng dòng
+  const promos = (await sql<{ line_key: string; program_id: string; code: string; name: string; via_coupon: boolean; discount: string; gift: boolean }>`
+    SELECT line_key, program_id, program_code AS code, program_name AS name, via_coupon, discount::text, gift_key <> '' AS gift FROM kiot_sale_khuyen_mai
+     WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY kiot_sale_khuyen_mai.id`.execute(tx)).rows;
   const change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), 0n);
   return {
     sale_id: docRef, sale_no: h.sale_no, business_date: h.business_date, quay: h.quay, version: h.version,
     lines: lines.map((l) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
       gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
+    promotions: promos.map((p) => ({ ...p, discount: money(p.discount) })),
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
     qr: h.qr_status === '' ? null : { amount: money(h.qr_total), status: h.qr_status, expires_at: h.qr_expires_at!.toISOString(), paid_at: h.qr_paid_at?.toISOString() ?? null, source: h.qr_source, payment_ref: h.qr_ref ?? '' },

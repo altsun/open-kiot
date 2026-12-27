@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 12:09 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH — MODEL thuần: khách của hoá đơn. Mã khách = SĐT; khách mới chỉ cần tên + SĐT, máy chủ gắn mã khi chốt đơn (retail.sell-on-credit R03).
 import { normalizePhone } from '@open-kiot/retail-kernel';
-import { activeTab, isLocked, type CartState } from './cart';
+import { activeTab, isLocked, tabById, type CartState } from './cart';
 
 /** `code` có khi khách đã nằm trong danh mục. */
 export interface CartCustomer { code?: string; name: string; phone: string }
@@ -13,9 +13,9 @@ export const fullPhone = (raw: string): string | null => { const p = normalizePh
 /** Đủ để ghi nợ: có tên và SĐT. */
 export const canOwe = (c: CartCustomer | undefined): boolean => Boolean(c && c.name.trim() && fullPhone(c.phone));
 
-export function setCustomer(s: CartState, c: CartCustomer | undefined): CartState {
-  const t = activeTab(s);
-  if (isLocked(t)) return s;
+export function setCustomer(s: CartState, c: CartCustomer | undefined, tabId?: string): CartState {
+  const t = tabId === undefined ? activeTab(s) : tabById(s, tabId);
+  if (!t || isLocked(t)) return s;
   return { ...s, tabs: s.tabs.map((x) => { if (x.id !== t.id) return x; const { customer: _old, ...rest } = x; return c ? { ...rest, customer: c } : rest; }) };
 }
 

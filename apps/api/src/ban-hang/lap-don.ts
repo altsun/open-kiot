@@ -13,13 +13,15 @@ import { openCaOf, requireShift } from '../actions/ca.js';
 import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
 import { collectionIds, insertSale, takeStock } from './ghi.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
+import { customerCode, insertPromoUses, promote, viewUses, type PromoResult } from './khuyen-mai.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
 
 type In = z.infer<typeof quoteIn>;
 type Ctx = ActionContext;
 
+// [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — có `promo` ⇒ tính khuyến mại rồi báo giá lại trên các dòng đã giảm / tách quà; không gửi ⇒ như trước
 /** Báo giá dùng chung cho quote và confirm: luật bán sai ⇒ VALIDATION_ERROR có mã + dòng. */
-export async function price(ctx: Ctx, input: In): Promise<{ quay: Awaited<ReturnType<typeof loadQuay>>; quote: Quote }> {
+export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ quay: Awaited<ReturnType<typeof loadQuay>>; quote: Quote; promo: PromoResult | null }> {
   const tx = ctx.data.tx as unknown as Tx;
   await assertManualRight(ctx, input.lines);
   const quay = await loadQuay(tx, ctx.tenant.id, input.quay);
@@ -27,7 +29,12 @@ export async function price(ctx: Ctx, input: In): Promise<{ quay: Awaited<Return
   await assertCounterStaff(tx, ctx.tenant.id, quay.code, ctx.actor.id);
   const items = await loadItems(tx, ctx.tenant.id, input.lines.map((l) => l.item_id), quay.kho);
   const lines: QuoteLineInput[] = input.lines.map((l) => ({ lineKey: l.line_key, itemId: l.item_id, unit: l.unit, qty: l.qty, discountGross: l.discount_gross, isGift: l.is_gift }));
-  try { return { quay, quote: quoteSale(lines, items) }; } catch (e) { throw saleRuleError(e); }
+  try {
+    const quote = quoteSale(lines, items);
+    if (!input.promo) return { quay, quote, promo: null };
+    const promo = await promote(ctx, quay, input.promo, lines, quote, items, customerCode(input), confirm);
+    return { quay, quote: quoteSale(promo.lines, promo.items), promo };
+  } catch (e) { throw saleRuleError(e); }
 }
 
 export const viewLines = (q: Quote) => q.lines.map((l) => ({
@@ -44,7 +51,7 @@ export interface ExchangeCredit { key: string; credit: string; returnId: string;
 /** Ghi một đơn: kiểm quyền, cổng cắt chuyển, ca, giá, tiền, khách ⇒ trừ kho ⇒ đơn + chứng từ + sự kiện. */
 export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit) {
   const tx = ctx.data.tx as unknown as Tx;
-  const { quay, quote } = await price(ctx, input);
+  const { quay, quote, promo } = await price(ctx, input, true);
   assertManualReasons(input.lines);
   // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — cửa hàng đang để Open POS ghi (legacy / frozen / rollback) ⇒ Kiot không bán thật; shadow bán nhưng không gửi sổ
   // [2026-12-26 11:48 PM Johnny Chu - Chu Hoàng Anh] SR-K4B — đọc ở bậc quầy (quầy đặt riêng thắng, không thì cửa hàng); báo giá chỉ đọc nên chạy trước để biết quầy
@@ -80,10 +87,11 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id, actorName: ctx.actor.name,
     reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])) },
     quote, pay, input.payments, ex?.returnId, qr);
+  if (promo) await insertPromoUses(tx, ctx.tenant.id, docRef, promo);
   await documentSpine.mirror(ctx.data.tx, ctx.tenant.id, SALE_DOC_TYPE,
     { key, status: qr ? 'awaiting_payment' : 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
   const out = {
-    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines: viewLines(quote), totals: viewTotals(quote),
+    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines: viewLines(quote), totals: viewTotals(quote), promotions: viewUses(promo?.uses ?? []),
     paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
     qr: qr ? { amount: qr.amount, status: 'waiting', expires_at: qr.expiresAt.toISOString(), paid_at: null, source: '', payment_ref: '' } : null, accounting_status: 'not_configured',
     payments: input.payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null })),

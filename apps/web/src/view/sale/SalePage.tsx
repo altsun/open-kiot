@@ -21,13 +21,19 @@ import { SaleToolbar } from './SaleToolbar';
 import { CustomerBlock } from './CustomerBlock';
 import { GiftSheet, ReasonSheet } from './ManualSheets';
 import { SplitSheet } from './SplitSheet';
+import { ShiftSheet } from '../shift/ShiftPage';
 
 export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const s = useSale(call, identity, sellNextOf(hash));
   const { t, f } = useSaleT();
   return (
     <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} call={call} onSignedOut={onSignedOut} t={t} f={f}>
-      {() => <Body s={s} t={t} f={f} />}
+      {(quay) => (
+        <>
+          <Body s={s} t={t} f={f} />
+          {s.shiftOpen ? <ShiftSheet key={quay} call={call} quay={quay} who={s.who} counter={s.counterName ?? quay} onChange={s.refreshShift} onClose={s.closeShift} t={t} f={f} /> : null}
+        </>
+      )}
     </CounterFrame>
   );
 }
@@ -37,8 +43,7 @@ type Tr = ReturnType<typeof useSaleT>;
 function Body({ s, t, f }: { s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f'>) {
   if (s.cart.phase === 'waiting') return <State kind="empty" title={t('other_window')} desc={t('other_window_hint')} />;
   if (s.cart.phase === 'loading') return <State kind="loading" />;
-  const { manual } = s;
-  const asked = manual?.kind === 'discount' ? s.tab.lines.find((l) => l.key === manual.key) : undefined;
+  const asked = s.discounting;
   const failure = s.checkout.failure?.tabId === s.tab.id ? cashierError(s.checkout.failure.error, s.tab.lines, t, f) : null;
   const quoteError = s.quote.status === 'error' ? cashierError(s.quote.error, s.tab.lines, t, f) : null;
   const done = s.checkout.receipt;

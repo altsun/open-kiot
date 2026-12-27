@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-CA",
+  "ref": "L1-CA",
+  "target_branch": "main",
+  "base_sha": "e168026e6696854ba79a96c81a5a50e4d3475d4f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Ca bán, đếm két và chốt ca tại quầy",
+      "status": "OK",
+      "ids": [
+        "retail.shift-cash",
+        "retail.sell-on-credit",
+        "retail.promotion",
+        "retail.checkout-attempt"
+      ],
+      "result_digest": "sha256:368cf279a9f83faf7fb584b4395d5b1b5e1960969423f511a14fc1b58b81d70b",
+      "at": "2026-12-27T05:58:51.144Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Ca bán, đếm két và chốt ca tại quầy",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:58:51.144Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Ca bán, đếm két và chốt ca tại quầy",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:sales.pos-line-money"
+      ],
+      "result_digest": "sha256:d6c5f82f0626cf58843a847cbe165b3ecdbe3241794db01f09ebcd184d35e07f",
+      "at": "2026-12-27T05:58:51.144Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

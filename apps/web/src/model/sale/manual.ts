@@ -3,7 +3,7 @@
 // [2026-12-27 12:09 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH — MODEL thuần: giảm tay và quà tay của một dòng, theo open-pos@104b3075:react/src/features/cart/cartLogic.ts (cleanReason, setDiscount, addManualGift).
 //   Giảm là số thu ngân NHẬP (% hoặc tiền) đổi ra tiền gồm thuế của dòng; thành tiền, thuế vẫn do máy chủ tính. Quyền và lý do máy chủ kiểm lại (retail.counter-scope R05).
 import { SCALE, divRound, fromScaled, toScaled } from '@open-kiot/retail-kernel';
-import { activeTab, isLocked, validQty, type CartLine, type CartState, type Env, type FoundItem } from './cart';
+import { activeTab, isLocked, tabById, tabOfLine, validQty, type CartLine, type CartState, type Env, type FoundItem } from './cart';
 
 export interface ManualDiscount { kind: 'percent' | 'amount'; value: string }
 export const REASON_MAX = 200;
@@ -29,8 +29,8 @@ export function discountOf(l: CartLine): string {
 }
 
 function editLine(s: CartState, key: string, env: Env, f: (l: CartLine) => CartLine): CartState {
-  const t = activeTab(s);
-  if (isLocked(t) || !t.lines.some((l) => l.key === key)) return s;
+  const t = tabOfLine(s, key);
+  if (!t || isLocked(t)) return s;
   return { ...s, tabs: s.tabs.map((x) => (x.id === t.id ? { ...x, touchedAt: env.now, lines: x.lines.map((l) => (l.key === key ? f(l) : l)) } : x)) };
 }
 
@@ -43,7 +43,7 @@ export function validDiscount(l: CartLine, d: ManualDiscount): boolean {
 
 /** Đặt giảm tay kèm lý do; `null` = bỏ giảm và lý do. Thiếu lý do hoặc số sai ⇒ giữ nguyên. */
 export function setDiscount(s: CartState, key: string, d: ManualDiscount | null, reason: string | undefined, env: Env): CartState {
-  const cur = activeTab(s).lines.find((l) => l.key === key);
+  const cur = tabOfLine(s, key)?.lines.find((l) => l.key === key);
   if (!cur || cur.gift) return s;
   if (!d) return cur.discount ? editLine(s, key, env, ({ discount: _d, reason: _r, ...l }) => l) : s;
   const r = cleanReason(reason);
@@ -51,9 +51,9 @@ export function setDiscount(s: CartState, key: string, d: ManualDiscount | null,
 }
 
 /** Quà ngoài chương trình: dòng riêng 0đ, không gộp với dòng bán cùng mã. */
-export function addGift(s: CartState, it: FoundItem, g: { unit: string; qty: string; reason: string }, env: Env): CartState {
-  const t = activeTab(s), r = cleanReason(g.reason);
-  if (isLocked(t) || !r || !validQty(g.qty) || !it.units.some((u) => u.unit === g.unit)) return s;
+export function addGift(s: CartState, it: FoundItem, g: { unit: string; qty: string; reason: string }, env: Env, tabId?: string): CartState {
+  const t = tabId === undefined ? activeTab(s) : tabById(s, tabId), r = cleanReason(g.reason);
+  if (!t || isLocked(t) || !r || !validQty(g.qty) || !it.units.some((u) => u.unit === g.unit)) return s;
   const line: CartLine = { key: env.id(), itemId: it.item_id, sku: it.sku, name: it.name, unit: g.unit, units: it.units, qty: g.qty, available: it.qty_available, gift: true, reason: r };
   return { ...s, tabs: s.tabs.map((x) => (x.id === t.id ? { ...x, lines: [...x.lines, line], touchedAt: env.now } : x)) };
 }

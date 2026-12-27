@@ -33,6 +33,8 @@ export const SALE_HASH = '#/ban-hang';
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — màn Đơn hàng: #/don-hang, mở một đơn: #/don-hang/<sale_id> (F5 vẫn đúng đơn)
 export const ORDERS_HASH = '#/don-hang';
 export const isOrdersHash = (hash: string): boolean => /^#\/?don-hang(\/|\?|$)/.test(hash);
+export const SHIFT_HASH = '#/ca';
+export const isShiftHash = (hash: string): boolean => /^#\/?ca(\/|\?|$)/.test(hash);
 export const orderHash = (saleId: string): string => `${ORDERS_HASH}/${encodeURIComponent(saleId)}`;
 export const orderOf = (hash: string): string | null => { const m = /^#\/?don-hang\/([^?/]+)/.exec(hash); return m ? decodeURIComponent(m[1]!) : null; };
 export const isSaleHash = (hash: string): boolean => /^#\/?ban-hang(\/|\?|$)/.test(hash);

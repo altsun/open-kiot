@@ -1,0 +1,101 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer app
+// [2026-12-27 01:09 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — khuyến mại trong báo giá và chốt đơn: nạp chương trình, tính bằng retail-kernel, ghi phần đã dùng. Máy khách chỉ gửi lựa chọn (dòng chọn, mã nhập, số quà hạ tay); tiền giảm và số quà luôn do máy chủ tính lại.
+import { createHash } from 'node:crypto';
+import { sql } from 'kysely';
+import { z } from 'zod';
+import type { ActionContext } from '@bizcity/platform/core/actions';
+import { Errors } from '@bizcity/platform/core/errors';
+import { computePromotions, normalizePhone, promoOrderLines, WALK_IN, type PromoOutcome, type PromoUse, type Quote, type QuoteLineInput, type SaleItem } from '@open-kiot/retail-kernel';
+import { loadPrograms, type LoadedPrograms } from '../khuyen-mai/nap.js';
+import { loadItems, type QuayBan, type Tx } from './nap.js';
+
+const KEY = z.string().min(1).max(200);
+export const promoIn = z.object({
+  /** Khoá các dòng khuyến mại đang chọn (`promo.rows[].key` của lần báo giá trước). */
+  selected: z.array(KEY).max(200).default([]),
+  /** Báo giá: cho máy tự chọn chương trình giảm giá. Tắt khi thu ngân vừa bỏ chọn. Chốt đơn không tự chọn. */
+  auto_select: z.boolean().default(true),
+  coupons: z.array(z.string().trim().max(40)).max(10).default([]),
+  gift_qty: z.record(KEY, z.number().int().min(0).max(1_000_000)).default({}),
+  /** Dấu của lần báo giá đang hiện; khuyến mại tính lại khác đi ⇒ PROMO_CHANGED. */
+  fingerprint: z.string().max(64).optional(),
+});
+export type PromoIn = z.infer<typeof promoIn>;
+const use = z.object({ line_key: z.string(), program_id: z.string(), code: z.string(), name: z.string(), via_coupon: z.boolean(), discount: z.string(), gift: z.boolean() });
+export const promoUses = z.array(use);
+export const promoOut = z.object({
+  rows: z.array(z.object({ key: z.string(), program_id: z.string(), code: z.string(), name: z.string(), type: z.enum(['discount', 'gift', 'cheapest']), sku: z.string(), item_name: z.string(), unit: z.string(), gift_qty: z.string(),
+    choice_group: z.string().nullable(), selected: z.boolean(), blocked: z.enum(['', 'out_of_stock', 'conflict']) })),
+  selected: z.array(z.string()),
+  applied: z.array(z.object({ program_id: z.string(), code: z.string(), name: z.string(), via_coupon: z.boolean(), discount: z.string() })),
+  coupon_errors: z.array(z.object({ coupon: z.string(), code: z.string(), message: z.string() })),
+  gifts: z.array(z.object({ key: z.string(), line_key: z.string().nullable(), program_id: z.string(), sku: z.string(), item_name: z.string(), unit: z.string(), qty: z.string(), entitled: z.string(), cut: z.enum(['', 'stock', 'pool']) })),
+  fingerprint: z.string(),
+});
+
+const vn = (o: Intl.DateTimeFormatOptions, d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh', ...o }).format(d);
+/** Giờ của cửa hàng cho lịch chương trình. */
+export function shopNow(d = new Date()): { ms: number; weekday: number; time: string; date: string } {
+  const date = vn({}, d);
+  return { ms: d.getTime(), date, weekday: new Date(`${date}T00:00:00Z`).getUTCDay() || 7, time: vn({ hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, d) };
+}
+
+/** Khách để đếm lượt mã giảm giá: mã khách, hoặc SĐT sẽ thành mã khách. */
+export function customerCode(i: { partner_code?: string; partner_phone?: string }): string | undefined {
+  if (i.partner_code !== undefined && i.partner_code !== WALK_IN) return i.partner_code;
+  const phone = normalizePhone(i.partner_phone ?? '');
+  return /^0\d{9}$/.test(phone) ? phone : undefined;
+}
+
+export interface PromoResult { lines: QuoteLineInput[]; uses: PromoUse[]; outcome: PromoOutcome; items: Map<string, SaleItem>; loaded: LoadedPrograms; fingerprint: string }
+
+/** `base` = báo giá chưa khuyến mại của chính các dòng này. `confirm` = khoá mã giảm giá, không tự chọn, lựa chọn không còn đúng thì từ chối. */
+export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn, lines: readonly QuoteLineInput[], base: Quote, cartItems: ReadonlyMap<string, SaleItem>, customer: string | undefined, confirm: boolean): Promise<PromoResult> {
+  const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, now = shopNow();
+  const loaded = await loadPrograms(tx, t, new Date(now.ms), input.coupons, customer, confirm);
+  const extra = await loadItems(tx, t, loaded.giftItems.filter((i) => !cartItems.has(i)), quay.kho);
+  const items = new Map<string, SaleItem>([...cartItems, ...extra]), bySku = new Map([...items.values()].map((i) => [i.sku, i]));
+  const stock = new Map((await sql<{ item_id: string; q: string }>`SELECT item_id, qty_base::text AS q FROM kiot_stock_balance WHERE tenant_id = ${t}::bigint AND kho = ${quay.kho} AND item_id = ANY(${[...items.keys()]}::text[])`.execute(tx)).rows.map((r) => [r.item_id, r.q]));
+  const priced = new Map(base.lines.map((l) => [l.lineKey, l]));
+  const outcome = computePromotions({
+    programs: loaded.programs((id) => items.get(id)?.sku ?? id), now, branch: quay.chiNhanh, ...(customer === undefined ? {} : { customer: { code: customer } }),
+    lines: base.lines.map((l) => ({ key: l.lineKey, sku: l.sku, unit: l.unit, unitRatio: l.unitRatio, unitPrice: l.unitPriceGross, qty: l.unitQty, excluded: l.isGift || /[1-9]/.test(l.discountGross) })),
+    selected: input.selected, autoSelect: !confirm && input.auto_select, coupons: input.coupons, giftQty: input.gift_qty,
+    lookups: {
+      unitRatio: (sku, unit) => (unit === undefined ? bySku.get(sku)?.units[0]?.ratio : bySku.get(sku)?.units.find((u) => u.unit === unit)?.ratio) ?? null,
+      stock: (sku) => { const i = bySku.get(sku); return i && (stock.get(i.itemId) ?? '0'); },
+      used: (id) => loaded.used.get(id) ?? { total: 0, byCustomer: 0 },
+    },
+  });
+  const r = promoOrderLines(lines, priced, outcome, (sku) => bySku.get(sku)!.itemId);
+  const fingerprint = createHash('sha256').update(JSON.stringify([r.lines.map((l) => [l.lineKey, l.itemId, l.unit ?? '', l.qty, l.discountGross ?? '0', l.isGift ?? false]), r.uses])).digest('hex').slice(0, 32);
+  if (confirm) {
+    const lost = input.selected.filter((k) => !outcome.selected.includes(k)), errors = Object.values(outcome.couponErrors);
+    if (lost.length || errors.length || (input.fingerprint !== undefined && input.fingerprint !== fingerprint)) {
+      throw Errors.conflict(errors[0]?.message ?? 'Khuyến mại đã đổi so với màn hình: báo giá lại', { code: 'PROMO_CHANGED', lost, coupon_errors: outcome.couponErrors });
+    }
+  }
+  return { ...r, outcome, items, loaded, fingerprint };
+}
+
+export const viewUses = (uses: readonly PromoUse[]) => uses.map((u) => ({ line_key: u.lineKey, program_id: u.programId, code: u.code, name: u.name, via_coupon: u.viaCoupon, discount: u.discount, gift: u.giftKey !== '' }));
+export function viewPromo(p: PromoResult): z.infer<typeof promoOut> {
+  const name = new Map([...p.items.values()].map((i) => [i.sku, i.name])), o = p.outcome, lineOf = new Map(p.uses.filter((u) => u.giftKey !== '').map((u) => [u.giftKey, u.lineKey]));
+  return {
+    rows: o.rows.map((r) => ({ key: r.key, program_id: r.programId, code: r.code, name: r.name, type: r.type, sku: r.sku, item_name: name.get(r.sku) ?? '', unit: r.unit, gift_qty: r.giftQty, choice_group: r.choiceGroup ?? null, selected: r.selected, blocked: r.blocked })),
+    selected: o.selected, applied: o.applied.map((a) => ({ program_id: a.programId, code: a.code, name: a.name, via_coupon: a.viaCoupon, discount: a.discount })),
+    coupon_errors: Object.entries(o.couponErrors).map(([coupon, e]) => ({ coupon, code: e.code, message: e.message })),
+    gifts: o.gifts.map((g) => ({ key: g.key, line_key: lineOf.get(g.key) ?? null, program_id: g.programId, sku: g.sku, item_name: name.get(g.sku) ?? '', unit: g.unit, qty: g.qty, entitled: g.entitled, cut: g.cut ?? '' })),
+    fingerprint: p.fingerprint,
+  };
+}
+
+/** Ghi phần khuyến mại của đơn; hàng mua làm phát sinh quà chụp theo item_id để trả hàng tính quà phải trả kèm. */
+export async function insertPromoUses(tx: Tx, tenantId: string, docRef: string, p: PromoResult): Promise<void> {
+  for (const u of p.uses) {
+    await sql`INSERT INTO kiot_sale_khuyen_mai (tenant_id, sale_id, line_key, program_id, program_code, program_name, via_coupon, discount, gift_key, main_items)
+      SELECT tenant_id, id, ${u.lineKey}, ${u.programId}, ${u.code}, ${u.name}, ${u.viaCoupon}, ${u.discount}::numeric, ${u.giftKey}, ${u.giftKey === '' ? [] : p.loaded.mainItems(u.programId)}::text[]
+        FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef}`.execute(tx);
+  }
+}

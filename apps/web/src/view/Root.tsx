@@ -5,10 +5,11 @@ import { useEffect, useState } from 'react';
 import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
-import { isOrdersHash, isSaleHash } from '../model/route';
+import { isOrdersHash, isSaleHash, isShiftHash } from '../model/route';
 import { App } from './App';
 import { OrdersPage } from './orders/OrdersPage';
 import { SalePage } from './sale/SalePage';
+import { ShiftPage } from './shift/ShiftPage';
 
 export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identity?: Identity; onSignedOut?: () => void }) {
   const [hash, setHash] = useState(() => location.hash);
@@ -21,6 +22,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
     <I18nProvider call={call}>
       {isSaleHash(hash) ? <SalePage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
         : isOrdersHash(hash) ? <OrdersPage call={call} identity={identity} hash={hash} onSignedOut={onSignedOut} />
+        : isShiftHash(hash) ? <ShiftPage call={call} identity={identity} onSignedOut={onSignedOut} />
         : <App call={call} onSignedOut={onSignedOut} />}
     </I18nProvider>
   );

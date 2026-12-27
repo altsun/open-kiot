@@ -38,13 +38,13 @@ const base = { docRef: 'kiot.sale:S1', docNo: 'HD26-000001', businessDate: '2026
     { lineKey: 'l2', sku: 'TA01', name: 'Tã quần L', unit: 'Gói', unitQty: '1', unitRatio: '1', qtyBase: l2.qtyBase, unitPriceGross: '215000', taxCode: 'R10', net: l2.net, tax: l2.tax, isGift: false },
   ] };
 const pay = (...p: [string, string, boolean?][]): LedgerPayment[] => p.map(([method, amount, awaiting], i) => ({ method, amount, collectionId: `kiot:S1:${i + 1}`, ...(awaiting ? { awaiting } : {}) }));
-const SALES: Record<string, Pick<SaleLedgerSource, 'payments' | 'offsets' | 'partner'>> = {
+const SALES: Record<string, Pick<SaleLedgerSource, 'payments' | 'offsets' | 'partner' | 'debt'>> = {
   'tien-mat': { payments: pay(['TM', '798200']) },
   'chia-tm-ck': { partner: KH, payments: pay(['TM', '300000'], ['CK', '498200']) },
   'chia-tm-qr': { partner: KH, payments: pay(['TM', '300000'], ['QR', '498200', true]) },
   'tron-qr': { partner: KH, payments: pay(['QR', '798200', true]) },
-  'ghi-no': { partner: KH, payments: pay(['TM', '200000'], ['CONGNO', '598200']) },
-  'doi-hang': { partner: KH, payments: pay(['DOI_TRU', '291600'], ['TM', '506600']), offsets: [{ docRef: 'kiot.return:R1', amount: '291600' }] },
+  'ghi-no': { partner: KH, debt: '598200', payments: pay(['TM', '200000']) },
+  'doi-hang': { partner: KH, payments: pay(['TM', '506600']), offsets: [{ docRef: 'kiot.return:R1', amount: '291600' }] },
 };
 
 describe('đơn bán: Kiot = module pos', () => {
