@@ -7,7 +7,7 @@ keywords: [dang-nhap, dang-xuat, phien, khung-quan-tri, thu-ngan, may-ban]
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 1ddcf0f44cca006431719b0f0832b90e4154fe25
+commit: d22710b3b7d8860fe6cd8dd6dbf1f962105d1bf3
 updated: 2026-12-28
 origin: native
 spec: proposed
@@ -31,7 +31,7 @@ Người đứng quầy mở máy là bán được ngay: đăng nhập xong ở
 
 | ID | Quy tắc | Nguồn |
 |---|---|---|
-| R01 | Người không có quyền quản trị nào thì địa chỉ trống hay địa chỉ của khung quản trị đều về máy bán; người quản lý, người xem kế toán vẫn vào khung quản trị; máy chủ vẫn chặn từng việc theo quyền | `apps/web/src/model/admin-access.ts#canUseAdmin` · `apps/web/src/view/AdminGate.tsx#AdminGate` |
+| R01 | Đăng nhập ở địa chỉ trống là vào máy bán; người không có quyền quản trị nào mở khung quản trị thì cũng về máy bán, người quản lý và người xem kế toán mở được; máy chủ vẫn chặn từng việc theo quyền | `apps/web/src/model/admin-access.ts#canUseAdmin` · `apps/web/src/view/AdminGate.tsx#AdminGate` |
 | R02 | Đăng xuất ở máy bán thì về màn đăng nhập; tải lại hay bấm lùi vẫn ở đó | `apps/web/src/view/AuthGate.tsx#AuthGate` |
 | R03 | Máy dùng mỗi ngày giữ phiên tới 30 ngày; bỏ máy quá 14 ngày thì phải đăng nhập lại | `apps/web/src/controller/useSession.ts` |
 | R04 | Cửa hàng nào cũng có sẵn vai Thu ngân với đủ quyền bán, không có quyền cấu hình | `apps/api/src/authz.ts` |
@@ -46,7 +46,7 @@ Người đứng quầy mở máy là bán được ngay: đăng nhập xong ở
 |---|---|---|---|
 | R01 | positive | `apps/web/e2e/vao-may-ban.e2e.ts` | thu ngân đăng nhập ở địa chỉ trống hay địa chỉ quản trị đều về máy bán; đang bán mà gõ địa chỉ quản trị cũng về |
 | R01 | negative | `apps/web/test/admin-access.test.ts` | người chỉ có quyền bán thì không ở khung quản trị, kể cả khi xem được giá và mặt hàng; quản lý, người xem kế toán thì được |
-| R01 | positive | `apps/web/e2e/vao-may-ban.e2e.ts` | quản lý vẫn vào khung quản trị ở địa chỉ trống |
+| R01 | positive | `apps/web/e2e/vao-may-ban.e2e.ts` | quản lý đăng nhập cũng vào máy bán, và vẫn mở được khung quản trị |
 | R02 | positive | `apps/web/e2e/vao-may-ban.e2e.ts` | đăng xuất ở máy bán thì về màn đăng nhập; tải lại hay bấm lùi vẫn ở đó, đăng nhập lại thì vào máy bán |
 | R03 | positive | `apps/api/test/phien-ca-ban.test.ts` | mở máy mỗi ngày trong 29 ngày thì không phải đăng nhập lại; bỏ máy quá 14 ngày thì phải |
 | R03 | negative | `apps/api/test/phien-ca-ban.test.ts` | mở máy mỗi ngày trong 29 ngày thì không phải đăng nhập lại; bỏ máy quá 14 ngày thì phải |

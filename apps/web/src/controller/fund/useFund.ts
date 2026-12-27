@@ -55,8 +55,6 @@ export function useFund(call: KeyedCall, known?: Identity) {
     const i = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, REFRESH_MS);
     return () => clearInterval(i);
   }, [refresh, shown]);
-  return { ...counter, api, fund, busy, error: mustPick ? null : error, mustPick: mustPick && !busy, branch, branches, pick, refresh,
-  }, [refresh]);
   return { ...counter, api, fund: off === null ? fund : null, off, busy, error: mustPick ? null : error, mustPick: mustPick && !busy, branch, branches, pick, refresh,
     setRange: (r: FundRange) => setRange(fixRange(r)) };
 }

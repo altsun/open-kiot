@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-12-28 02:48 AM Johnny Chu - Chu Hoàng Anh] L4-VAO-MAY-BAN — VIEW cổng khung quản trị: người bán đăng nhập ở địa chỉ trống hay gõ địa chỉ quản trị thì về màn bán. Máy chủ vẫn chặn từng việc theo quyền.
+// [2026-12-28 02:48 AM Johnny Chu - Chu Hoàng Anh] L4-VAO-MAY-BAN — VIEW cổng khung quản trị: người bán gõ địa chỉ quản trị thì về màn bán. Máy chủ vẫn chặn từng việc theo quyền.
 import { useEffect, useMemo, useState } from 'react';
 import { canUseAdmin } from '../model/admin-access';
 import type { KeyedCall } from '../model/http';
