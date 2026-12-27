@@ -101,6 +101,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:lien-thong-nhan",
+      "label": "Nhận lệnh cấp quyền từ Open Kế toán (khoá máy liên thông)",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:ton-kho-sua",
       "label": "Nhập tồn đầu kỳ, điều chỉnh tồn sau kiểm kê",
       "risk": "high",

@@ -15,8 +15,28 @@ import { setupCatalog } from './catalog.js';
 import { AUTH_ACTIONS, USER_ACTIONS } from '@bizcity/platform/core/auth-actions';
 import { ROLE_ACTIONS } from '@bizcity/platform/core/role-actions';
 
-/** Bộ action danh tính của lõi mà Kiot gắn. */
-export const IDENTITY_ACTIONS = [...AUTH_ACTIONS, ...USER_ACTIONS, ...ROLE_ACTIONS];
+import { Errors } from '@bizcity/platform/core/errors';
+import type { AnyActionDef } from '@bizcity/platform/core/actions';
+import { axisOfAction } from './lien-thong/quyen.js';
+import { authorities } from './actions/lien-thong.js';
+
+// [2026-12-27 09:39 AM Johnny Chu - Chu Hoàng Anh] SR-K2A — trục đã giao cho Open Kế toán (Connected ERP) ⇒ ghi tay người dùng / gán vai ở Kiot bị chặn 409 AXIS_MANAGED_BY_ERP.
+//   Kiot cài một mình (mặc định app) ⇒ action của lõi chạy nguyên. Đọc, đổi mật khẩu, cứu hộ (reset-password, clear-lockout) không chặn.
+const guardAxis = (a: AnyActionDef): AnyActionDef => {
+  const axis = axisOfAction(a.id);
+  if (!axis) return a;
+  return { ...a, async handler(ctx, input) {
+    const now = await authorities(ctx.data.tx as never, ctx.tenant.id);
+    if (now[axis] === 'erp') {
+      throw Errors.conflict(axis === 'users' ? 'Tài khoản người dùng do Open Kế toán quản' : 'Vai người dùng do Open Kế toán gán',
+        { code: 'AXIS_MANAGED_BY_ERP', axis, hint: 'Đổi ở Open Kế toán; Kiot nhận lại qua liên thông' });
+    }
+    return a.handler(ctx, input);
+  } } as AnyActionDef;
+};
+
+/** Bộ action danh tính của lõi mà Kiot gắn (trục quản trị có chặn theo chủ quản). */
+export const IDENTITY_ACTIONS = [...AUTH_ACTIONS, ...USER_ACTIONS, ...ROLE_ACTIONS].map(guardAxis);
 
 export const APP_ID = 'open-kiot';
 export const APP_VERSION = '0.0.0';

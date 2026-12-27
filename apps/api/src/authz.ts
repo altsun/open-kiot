@@ -25,6 +25,8 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   { key: 'kiot:cau-hinh-sua', label: 'Sửa cấu hình cửa hàng, quầy, kết nối', risk: 'high' },
   { key: 'kiot:ke-toan-xem', label: 'Xem trạng thái gửi chứng từ kế toán', risk: 'low' },
   { key: 'kiot:ke-toan-gui', label: 'Gửi lại, tạm dừng, tiếp tục gửi chứng từ kế toán', risk: 'high' },
+  // [2026-12-27 09:39 AM Johnny Chu - Chu Hoàng Anh] SR-K2A — chỉ khoá máy của Open Kế toán giữ quyền này (rủi ro "low" vì lõi không cấp quyền rủi ro cao cho khoá API); chỉ có tác dụng khi trục đã giao cho Kế toán
+  { key: 'kiot:lien-thong-nhan', label: 'Nhận lệnh cấp quyền từ Open Kế toán (khoá máy liên thông)', risk: 'low' },
 ];
 
 // [2026-12-02 01:05 AM Johnny Chu - Chu Hoàng Anh] P2-2a — thu ngân xem danh mục (tìm hàng khi bán); quản lý sửa danh mục cục bộ (catalog:write).
