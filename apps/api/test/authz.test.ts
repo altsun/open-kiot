@@ -53,7 +53,7 @@ describe('P1-3 quyền kiot:*', () => {
     expect(r.statusCode).toBe(200);
     const data = r.json().data;
     expect(data.openSilk).toBe('0.9.15'); // [2026-12-07 12:50 AM Johnny Chu - Chu Hoàng Anh] CLL-06 — lõi 0.8.0-beta.8 · [2026-12-07 05:26 PM Johnny Chu - Chu Hoàng Anh] CLL-06 (cll:0002) — lõi 0.8.0-beta.10 · [2026-12-14 08:43 PM Johnny Chu - Chu Hoàng Anh] CLL-06 — lõi 0.8.1 · [2026-12-16 12:41 PM Johnny Chu - Chu Hoàng Anh] UIU-08 — lõi 0.9.0 · [2026-12-26 10:42 PM Johnny Chu - Chu Hoàng Anh] P1-R — lõi 0.9.15
-    expect(data.permissions).toHaveLength(19); // [2026-12-27 11:38 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-TIEN — thêm kiot:quy-ke-toan · [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — thêm kiot:quy-xem, kiot:quy-ghi · [2026-12-15 02:18 PM Johnny Chu - Chu Hoàng Anh] P3-1c — thêm kiot:ton-kho-sua · [2026-12-27 09:47 AM Johnny Chu - Chu Hoàng Anh] SR-K2A — thêm kiot:lien-thong-nhan · [2026-12-27 10:39 AM Johnny Chu - Chu Hoàng Anh] POS-TR — thêm kiot:tra-hang-duyet
+    expect(data.permissions).toHaveLength(24); // [2026-12-27 11:50 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — thêm năm quyền kiot:chuyen-kho-* · [2026-12-27 11:38 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-TIEN — thêm kiot:quy-ke-toan · [2026-12-27 11:20 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — thêm kiot:quy-xem, kiot:quy-ghi · [2026-12-15 02:18 PM Johnny Chu - Chu Hoàng Anh] P3-1c — thêm kiot:ton-kho-sua · [2026-12-27 09:47 AM Johnny Chu - Chu Hoàng Anh] SR-K2A — thêm kiot:lien-thong-nhan · [2026-12-27 10:39 AM Johnny Chu - Chu Hoàng Anh] POS-TR — thêm kiot:tra-hang-duyet
     expect(data.permissions.every((p: { key: string }) => /^kiot:[a-z][a-z0-9-]*$/.test(p.key))).toBe(true);
   });
 

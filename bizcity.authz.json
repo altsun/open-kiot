@@ -71,6 +71,36 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:chuyen-kho-duyet",
+      "label": "Duyệt xuất phiếu chuyển kho sang chi nhánh khác",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:chuyen-kho-huy",
+      "label": "Huỷ phiếu chuyển kho",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:chuyen-kho-lap",
+      "label": "Lập, sửa nháp phiếu chuyển kho; chuyển giữa hai kho cùng chi nhánh",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:chuyen-kho-nhan",
+      "label": "Nhận, bỏ nhận, từ chối hàng chuyển đến",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:chuyen-kho-xem",
+      "label": "Xem phiếu chuyển kho",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:danh-muc-sua",
       "label": "Sửa danh mục hàng, bảng giá của cửa hàng",
       "risk": "high",
@@ -157,6 +187,11 @@
         "kiot:ca-mo",
         "kiot:cau-hinh-xem",
         "kiot:chiet-khau-sua",
+        "kiot:chuyen-kho-duyet",
+        "kiot:chuyen-kho-huy",
+        "kiot:chuyen-kho-lap",
+        "kiot:chuyen-kho-nhan",
+        "kiot:chuyen-kho-xem",
         "kiot:danh-muc-sua",
         "kiot:don-huy",
         "kiot:gia-sua",
@@ -178,6 +213,9 @@
         "kiot:ban-hang-xem",
         "kiot:ca-khoa",
         "kiot:ca-mo",
+        "kiot:chuyen-kho-lap",
+        "kiot:chuyen-kho-nhan",
+        "kiot:chuyen-kho-xem",
         "kiot:quy-ghi",
         "kiot:quy-xem"
       ]
