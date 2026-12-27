@@ -82,6 +82,7 @@ export type { EarnInput, EarnKind, EarnResult, PointPolicy, PointProgram, PointT
 export { availablePoints, expiredPointLots, pointExpiry, reversePoints, takePoints, usablePointLots } from './point-ledger.js';
 export type { PointLot, PointTake, ReversePlan } from './point-ledger.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán của đơn
+export { DEFAULT_SALE_WINDOW, inSaleWindow, normTime, type SaleWindow } from './sale-window.js'; // P5-KG
 export { DEFAULT_SALE_SOURCE, SEED_SALE_SOURCES, matchSaleSource } from './sale-source.js';
 export type { SaleSource, SaleSourceKind, SaleSourceMatch } from './sale-source.js';
 // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z, quà mã không gửi thuế

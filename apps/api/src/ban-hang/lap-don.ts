@@ -20,6 +20,7 @@ import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js
 import { sourceOfSale } from './nguon-ban.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
 import { nextSaleNo } from '../ma-phieu/cap-so.js';
+import { assertSaleWindow } from '../khung-gio/luat.js';
 
 type In = z.infer<typeof quoteIn>;
 type Ctx = ActionContext;
@@ -62,6 +63,7 @@ export interface ExchangeCredit { key: string; credit: string; returnId: string;
 export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit) {
   const tx = ctx.data.tx as unknown as Tx;
   const { quay, quote, promo, redeem } = await price(ctx, input, true);
+  await assertSaleWindow(ctx, quay); // P5-KG — ngoài khung giờ thì không ra đơn
   assertManualReasons(input.lines);
   // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z chỉ nhận quà 0đ và phải đi kèm hàng mua; quà mã còn gửi thuế thì chặn nếu cửa hàng bật
   try { await checkBillZ(tx, ctx.tenant.id, quote, new Set(input.lines.filter((l) => l.bill_z).map((l) => l.line_key))); } catch (e) { throw saleRuleError(e); }

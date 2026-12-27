@@ -9,4 +9,5 @@ export const settingsEn: Record<keyof typeof settingsVi, string> = {
   'dc_style.kiot': 'By year', 'dc_style.bt': 'By shop', 'dc_style.htsoft': 'Continue from the old software',
   'dc_hint.kiot': 'Example HD-2026-0001', 'dc_hint.bt': 'Example 26001BT10000, return 26001.B00001', 'dc_hint.htsoft': 'Example 26001AA20505, return 26001.A00269',
   'dc_f.shop_code': 'Shop code in the number', 'dc_f.last_sale': 'Last sale number used', 'dc_f.last_return': 'Last return number used', dc_start_hint: 'The shop code is up to 5 letters and digits. Leave both numbers empty to continue from the current ones. The next receipt is the number you enter plus 1.',
+  sw_title: 'Sale hours', sw_intro: 'Outside these hours the counter cannot create sales or exchanges. Returns, debt collection and incoming transfers still work.', 'sw_f.open': 'Opens', 'sw_f.close': 'Closes', sw_all_day: 'All day', sw_custom: 'Custom', sw_default: 'Default', sw_edit_title: 'Sale hours for {branch}', sw_hint: 'Use the form 06:30. Equal times mean all day; leave both empty to return to the default.',
 };

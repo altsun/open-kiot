@@ -68,6 +68,8 @@
     "kiot.ca.rule.set",
     "kiot.doc-code.list",
     "kiot.doc-code.set",
+    "kiot.sale-window.list",
+    "kiot.sale-window.set",
     "kiot.return.prepare",
     "kiot.return.create",
     "kiot.return.list",

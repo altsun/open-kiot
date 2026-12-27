@@ -12,10 +12,12 @@ import type { Fmt } from '../../model/sale/money';
 import { SETTINGS_HASH, SETTINGS_READ, SETTINGS_WRITE } from '../../model/settings/doc-code';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { DocCodeSection } from './DocCodeSection';
+import { SaleWindowSection } from './SaleWindowSection';
 
 export interface SectionProps { call: KeyedCall; canEdit: boolean; t: ShellT; f: Fmt }
 const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>])[] = [
   ['ma-phieu', 'dc_title', DocCodeSection],
+  ['khung-gio', 'sw_title', SaleWindowSection],
 ];
 
 export function SettingsPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {

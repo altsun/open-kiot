@@ -2,7 +2,9 @@
 // @bizcity-layer web
 // [2026-12-27 06:25 PM Johnny Chu - Chu Hoàng Anh] P5-MP — ô nhập mã phiếu và địa chỉ màn Thiết lập.
 import { describe, expect, it } from 'vitest';
+import { cashierError } from '../src/model/sale/errors';
 import { docCodeApi, isSettingsHash, problemOf, type DocCodeForm } from '../src/model/settings/doc-code';
+import { windowProblem } from '../src/model/settings/sale-window';
 
 const f = (x: Partial<DocCodeForm>): DocCodeForm => ({ style: 'bt', shop_code: '26001', last_sale: '', last_return: '', ...x });
 describe('P5-MP mục Mã phiếu', () => {
@@ -15,4 +17,15 @@ describe('P5-MP mục Mã phiếu', () => {
     expect(sent).toEqual([{ branch: 'CN1', style: 'bt', shop_code: '26001' }, { branch: 'CN1', style: 'htsoft', shop_code: '26001', last_sale: 20504, last_return: 0 }, { branch: 'CN1', style: 'kiot', shop_code: '26001' }]);
   });
   it('địa chỉ màn', () => { expect(['#/thiet-lap', '#/thiet-lap/ma-phieu', '#/thiet-lap-khac'].map(isSettingsHash)).toEqual([true, true, false]); });
+});
+
+describe('P5-KG mục Khung giờ bán', () => {
+  it('kiểm ô giờ: bỏ trống cả hai là về mặc định, thiếu một ô hoặc sai giờ thì báo ô đó', () => {
+    expect([['06:30', '22:15'], ['', ' '], ['7:5', '23:00'], ['', '22:00'], ['08:00', '24:00']].map(([open, close]) => windowProblem({ open: open!, close: close! }))).toEqual([null, null, null, 'open', 'close']);
+  });
+  it('ngoài giờ: câu báo nêu khung giờ và giờ hiện tại', () => {
+    const t = ((k: string, p?: object) => `${k}${JSON.stringify(p ?? {})}`) as never;
+    const e = cashierError(Object.assign(new Error('x'), { code: 'FORBIDDEN', status: 403, details: { code: 'SALE_WINDOW_CLOSED', open: '06:30', close: '22:15', now: '23:01' } }), [], t, {} as never);
+    expect(`${e.title}${e.hint}`).toMatch(/SALE_WINDOW_CLOSED.*06:30.*22:15/);
+  });
 });
