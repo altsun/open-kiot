@@ -106,6 +106,10 @@
     "kiot.stock-issue.list",
     "kiot.stock-issue.get",
     "kiot.stock-issue.create",
-    "kiot.stock-issue.cancel"
+    "kiot.stock-issue.cancel",
+    "kiot.shelf-layout.get",
+    "kiot.shelf-layout.save",
+    "kiot.shelf-layout.sources",
+    "kiot.shelf-layout.from"
   ]
 }

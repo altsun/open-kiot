@@ -143,6 +143,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:ke-kiem-sua",
+      "label": "Sắp xếp kệ kiểm kho của chi nhánh",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:ke-toan-gui",
       "label": "Gửi lại, tạm dừng, tiếp tục gửi chứng từ kế toán",
       "risk": "high",
@@ -271,6 +277,7 @@
         "kiot:de-nghi-chuyen-xem",
         "kiot:don-huy",
         "kiot:gia-sua",
+        "kiot:ke-kiem-sua",
         "kiot:ke-toan-xem",
         "kiot:quy-ghi",
         "kiot:quy-xem",
@@ -301,6 +308,7 @@
         "kiot:chuyen-kho-xem",
         "kiot:de-nghi-chuyen-lap",
         "kiot:de-nghi-chuyen-xem",
+        "kiot:ke-kiem-sua",
         "kiot:quy-ghi",
         "kiot:quy-xem",
         "kiot:ton-kho-xem",
