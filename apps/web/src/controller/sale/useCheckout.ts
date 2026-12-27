@@ -70,6 +70,8 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
   return {
     pay, resend: send, sending, failure, receipt: receipts[0] ?? null,
     nextReceipt: useCallback(() => setReceipts((x) => x.slice(1)), []),
+    /** Đơn chờ chuyển khoản đã nhận tiền ⇒ hiện kết quả với số mới. */
+    settled: useCallback((r: Receipt) => setReceipts((x) => x.map((e) => (e.receipt.sale_id === r.sale_id ? { ...e, receipt: r } : e))), []),
     clearFailure: useCallback(() => setFailure(null), []),
     /** Bỏ một ý định đã quá hạn khoá, sau khi người đã tra đơn. */
     drop: useCallback((tabId: string) => apply((s) => putAttempt(s, tabId, undefined)), [apply]),

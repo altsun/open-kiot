@@ -1,0 +1,136 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer kernel
+// [2026-12-27 12:29 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuôn chương trình khuyến mại của Kiot. Luật lấy theo open-pos react/packages/pos-core/src/promo (engine, selection, apply); bỏ các định dạng luật cũ của PHP.
+//   Tiền, giá, số lượng là chuỗi thập phân; mã hàng so nguyên văn. Chưa port: giá theo lô (loại 4), lọc HSD, hạng VIP (loại 7) — Kiot chưa có lô và hạng.
+
+export type PromoKind = 'fixed_price' | 'percent' | 'mixed' | 'buy_get' | 'order_gift' | 'cheapest_free' | 'pool_combo' | 'voucher';
+
+/** Mã + ĐVT của luật; không nêu ĐVT ⇒ ĐVT mặc định của mặt hàng. */
+export interface UnitRef { sku: string; unit?: string }
+export interface FixedPriceRule extends UnitRef { type: 'fixed_price'; price: string; minQty?: number }
+export interface PercentRule extends UnitRef {
+  type: 'percent';
+  pct?: string;
+  /** Giảm tiền cố định cho mỗi ĐVT của luật; có thì thay cho `pct`. */
+  amount?: string;
+  minQty?: number;
+  maxDiscount?: string;
+  /** Trần áp cho cả dòng mã hàng (mặc định) hoặc cho mỗi sản phẩm. */
+  maxMode?: 'line' | 'unit';
+}
+export interface BuyRef extends UnitRef { qty: string }
+export interface GiftRef extends UnitRef { qty: number }
+export interface BuyGetRule { type: 'buy_get'; buy: readonly BuyRef[]; gifts: readonly GiftRef[] }
+export interface OrderGiftRule { type: 'order_gift'; gifts: readonly GiftRef[] }
+export interface CheapestFreeRule { type: 'cheapest_free'; skus: readonly string[]; required: number; giftQty: number }
+export interface PoolComboRule { type: 'pool_combo'; skus: readonly string[]; tiers: readonly { minQty: number; pct: string }[]; comboPct?: string; minDistinct?: number }
+export interface VoucherRule { type: 'voucher'; mode: 'percent' | 'amount'; value: string; maxDiscount?: string; minOrder?: string; totalQty?: number; perCustomer?: number }
+export type PromoRule = FixedPriceRule | PercentRule | BuyGetRule | OrderGiftRule | CheapestFreeRule | PoolComboRule | VoucherRule;
+
+export interface PromoProgram {
+  /** So chuỗi: lớn hơn = tạo sau. */
+  id: string;
+  code: string;
+  name: string;
+  kind: PromoKind;
+  active: boolean;
+  autoApply: boolean;
+  /** Nhỏ xét trước. */
+  priority: number;
+  /** Mốc thời gian (ms); null = không giới hạn. */
+  startAt: number | null;
+  endAt: number | null;
+  /** Trống = mọi cửa hàng. */
+  branches: readonly string[];
+  allowStack: boolean;
+  schedule?: { weekdays?: readonly number[]; timeStart?: string; timeEnd?: string };
+  conditions?: { minOrderTotal?: string; orderTypes?: readonly string[]; birthday?: 'day' | 'week' | 'month' };
+  /** Giỏ phải có ít nhất một mã trong đây (trống = không xét). */
+  scopeSkus?: readonly string[];
+  /** Kho quà chung giữa các chương trình cùng khoá. Quà theo tổng đơn mặc định dùng chung. */
+  giftPool?: { shared: boolean; key: string };
+  rules: readonly PromoRule[];
+}
+
+export interface PromoLine {
+  key: string;
+  sku: string;
+  unit: string;
+  unitRatio: string;
+  /** Giá gồm VAT của một ĐVT bán. */
+  unitPrice: string;
+  qty: string;
+  /** Dòng giảm tay / quà tay: vẫn tính vào tổng đơn nhưng không nhận khuyến mại. */
+  excluded?: boolean;
+}
+
+export interface PromoLookups {
+  /** Tỉ lệ của ĐVT; không nêu ⇒ ĐVT mặc định; không có mã / ĐVT ⇒ null (luật bị bỏ qua). */
+  unitRatio: (sku: string, unit?: string) => string | null;
+  /** Tồn theo ĐVT nhỏ nhất; undefined = không biết, không kẹp. */
+  stock: (sku: string) => string | undefined;
+  /** Lượt đã dùng của mã giảm giá: cả chương trình và của khách trên đơn. */
+  used?: (programId: string) => { total: number; byCustomer: number };
+}
+
+export interface PromoInput {
+  programs: readonly PromoProgram[];
+  lookups: PromoLookups;
+  /** Giờ của cửa hàng: thứ 1 = thứ Hai … 7 = Chủ nhật, 'HH:MM', 'YYYY-MM-DD'. */
+  now: { ms: number; weekday: number; time: string; date: string };
+  branch: string;
+  orderType?: string;
+  customer?: { code: string; birthday?: string | null };
+  lines: readonly PromoLine[];
+  /** Khoá các dòng khuyến mại đang chọn. */
+  selected?: readonly string[];
+  /** Tự chọn chương trình đổi giá cho mã chưa có lựa chọn (mặc định có). Tắt khi thu ngân vừa bỏ chọn, và khi chốt đơn. */
+  autoSelect?: boolean;
+  coupons?: readonly string[];
+  /** Số quà thu ngân hạ tay, theo khoá suất quà. */
+  giftQty?: Readonly<Record<string, number>>;
+}
+
+export type CouponErrorCode = 'COUPON_EMPTY' | 'COUPON_UNKNOWN' | 'COUPON_WRONG_BRANCH' | 'COUPON_OFF_SCHEDULE' | 'COUPON_USED_UP' | 'COUPON_CUSTOMER_USED' | 'COUPON_NOT_ELIGIBLE';
+export interface CouponError { code: CouponErrorCode; message: string }
+
+export interface PromoRow {
+  key: string;
+  programId: string;
+  code: string;
+  name: string;
+  type: 'discount' | 'gift' | 'cheapest';
+  /** Mã được giảm, hoặc mã quà; trống ở dòng "món rẻ nhất". */
+  sku: string;
+  unit: string;
+  giftQty: string;
+  /** Nhóm "chọn 1 trong": các dòng cùng khoá chỉ chọn được một. */
+  choiceGroup?: string;
+  selected: boolean;
+  blocked: '' | 'out_of_stock' | 'conflict';
+}
+export interface PromoGift {
+  key: string;
+  programId: string;
+  sku: string;
+  unit: string;
+  unitRatio: string;
+  qty: string;
+  /** Mức chương trình cho, trước khi hạ tay / chia kho quà / kẹp tồn. */
+  entitled: string;
+  /** Mã hàng mua làm phát sinh quà; trống nếu quà theo tổng đơn. */
+  buySku: string;
+  /** Quà "món rẻ nhất" tách từ chính dòng bán này. */
+  sourceLineKey?: string;
+  cut?: 'stock' | 'pool';
+}
+export interface LineDiscount { total: string; programs: { programId: string; amount: string }[] }
+export interface PromoOutcome {
+  rows: PromoRow[];
+  selected: string[];
+  /** Chương trình được áp: theo dòng chọn và theo mã đã nhập. */
+  applied: { programId: string; code: string; name: string; viaCoupon: boolean; discount: string }[];
+  couponErrors: Record<string, CouponError>;
+  lineDiscounts: Record<string, LineDiscount>;
+  gifts: PromoGift[];
+}

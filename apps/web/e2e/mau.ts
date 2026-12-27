@@ -4,7 +4,7 @@
 import { expect, type Page, type Request } from '@playwright/test';
 
 export const MAT_KHAU = 'Mat-khau-e2e-123!';
-export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA'] as const;
+export const QUAY = ['TIEN', 'BAMDOI', 'TAILAI', 'MATMANG', 'CHIA', 'GIO', 'GIADOI', 'THIEUTON', 'CHUABAN', 'HOADON', 'DONG', 'BANG', 'DUTMAI', 'BILL', 'DON', 'TRONG', 'KHACH', 'NO', 'GIAM', 'QUA', 'QR', 'QRCHIA', 'QRHUY', 'DSACH', 'BILLXEM'] as const;
 export const KHACH = { code: 'KH-HOA', name: 'Chị Hoa', phone: '0900000111' } as const;
 export const HANG = {
   sua: { sku: 'SUA900', name: 'Sữa bột 900g', unit: 'Lon', barcode: '8930000000017', tax: 'R08', price: '430000', stock: '500' },

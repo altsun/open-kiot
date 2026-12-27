@@ -74,7 +74,7 @@ describe('L1-BILL danh sách đơn', () => {
     const big = await server(MAX_PAGES + 1).api.list('Q1', 'a', 'b');
     expect([big.rows.length, big.truncated]).toEqual([MAX_PAGES, true]);
     const { seen, api } = server(9);
-    await api.list('Q1', 'a', 'b', () => seen.length >= 2);
+    await api.list('Q1', 'a', 'b', '', () => seen.length >= 2);
     expect(seen).toHaveLength(2);
   });
   it('địa chỉ mở một đơn đi về đúng mã đơn', () => {

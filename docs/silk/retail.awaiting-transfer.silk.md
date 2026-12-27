@@ -21,6 +21,10 @@ contributors: [gh:H-Joyy]
 
 <!-- sinh bằng silk.mjs new (việc L2-HUY); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
+<!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L1-QR — đọc lại và ghim 0500c9a41: R06 chỉ thêm quyền chuyển kho, R07 chỉ thêm tên người lập đơn -->
+
+<!-- [2026-12-27 12:49 PM Johnny Chu - Chu Hoàng Anh] L1-QR — đọc lại và ghim a3a86967b: R06 không đổi, authz chỉ thêm quyền khác -->
+
 # Silk — Đơn chờ tiền chuyển khoản và huỷ đơn chờ
 
 ## Ý định
@@ -76,6 +80,10 @@ Bán bằng QR khi tiền chưa về: đơn giữ hàng nhưng chưa ghi thu ph�
 | R08 | negative | `apps/api/test/ke-toan-giao-qr.test.ts` | gửi rồi tiền mới về: phiếu bán không gửi lại, phiếu thu mang ngày tiền về (giờ VN) và mã giao dịch ngân hàng |
 | R09 | positive | `apps/api/test/ke-toan-giao-qr.test.ts` | gửi rồi mới huỷ: báo Kế toán huỷ đúng chứng từ; mất trả lời thì báo lại, không gửi lại đơn |
 | R09 | negative | `apps/api/test/ke-toan-giao-qr.test.ts` | Kế toán chờ duyệt: huỷ là đề xuất, giữ pending tới khi người ở Kế toán duyệt huỷ |
+| R01 | positive | `apps/web/e2e/qr.e2e.ts` | chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại ở màn Đơn hàng; tiền được xác nhận ở máy khác thì hộp tự chốt |
+| R02 | positive | `apps/web/e2e/qr.e2e.ts` | QR: lập đơn chờ, hết hạn, gia hạn, xác nhận đã nhận tiền kèm ghi chú; bấm đôi vẫn một khoản thu |
+| R05 | positive | `apps/web/e2e/qr.e2e.ts` | huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu |
+| R06 | negative | `apps/web/e2e/qr.e2e.ts` | huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu |
 
 ## Nguồn
 

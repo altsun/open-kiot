@@ -37,9 +37,11 @@ function paymentRows(o: BillSource): BillRow[] {
   const owed = sign(o.debt) > 0;
   const cash = o.payments.some((p) => p.method === 'TM');
   const offset = sign(o.offset) > 0 ? [{ label: 'Đối trừ hàng trả', value: vnd(o.offset) }] : [];
-  if (o.payments.length === 0 && offset.length === 0) return [{ label: 'Chưa thanh toán', value: vnd(o.totals.total) }];
+  const waiting = o.sale_status === 'awaiting_payment' && o.qr ? [{ label: 'Chờ chuyển khoản QR', value: vnd(o.qr.amount) }] : [];
+  if (o.payments.length === 0 && offset.length === 0 && waiting.length === 0) return [{ label: 'Chưa thanh toán', value: vnd(o.totals.total) }];
   const rows = [...offset, ...o.payments.map((p) => ({ label: METHOD[p.method] ?? p.method, value: vnd(p.amount) }))];
   if (cash || o.payments.length > 1) rows.push({ label: 'Khách thanh toán', value: vnd(sum(o.payments.map((p) => p.tendered ?? p.amount))) });
+  rows.push(...waiting);
   if (owed) rows.push({ label: 'Còn nợ', value: vnd(o.debt) });
   else if (cash) rows.push({ label: 'Tiền trả lại khách', value: vnd(o.change) });
   return rows;
@@ -50,7 +52,7 @@ export function buildBill(o: BillSource, ctx: BillContext): BillModel {
   const date = o.created_at ? dateTime(o.created_at, VI) : o.business_date.split('-').reverse().join('/');
   return {
     store: ctx.store,
-    title: 'PHIẾU BÁN HÀNG',
+    title: o.sale_status === 'voided' ? 'PHIẾU BÁN HÀNG (ĐÃ HUỶ)' : 'PHIẾU BÁN HÀNG',
     meta: [
       { label: 'Số HĐ', value: o.sale_no }, { label: 'Ngày', value: date },
       ...(ctx.counter ? [{ label: 'Quầy', value: ctx.counter }] : []),

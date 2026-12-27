@@ -5,8 +5,8 @@
 import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
 import type { PaymentPart } from './attempt';
 
-/** Hình thức thu tại quầy. QR động, voucher, bán nợ chưa mở (việc riêng); chưa có QR thì giữ dòng Chuyển khoản (OpenPOS payMethod.ts salePayMethods). */
-export const PAY_METHODS = ['TM', 'CK', 'POS'] as const;
+/** Hình thức thu tại quầy. CK = thu ngân đã thấy tiền; QR = đơn chờ tiền về. OpenPOS có cổng QR thì ẩn Chuyển khoản; Kiot chưa nối cổng nên giữ cả hai. */
+export const PAY_METHODS = ['TM', 'CK', 'POS', 'QR'] as const;
 export type PayMethod = (typeof PAY_METHODS)[number];
 /** Giá trị ô "Hình thức TT": một hình thức hoặc SPLIT = Đa hình thức. */
 export type PayChoice = PayMethod | 'SPLIT';

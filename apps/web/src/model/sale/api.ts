@@ -13,8 +13,10 @@ export interface QuotedLine {
   tax_code: string; gross: string; net: string; tax: string; is_gift: boolean;
 }
 export interface Quote { quay: string; lines: QuotedLine[]; totals: { before_tax: string; tax: string; total: string } }
+/** Phần chuyển khoản QR của đơn: waiting | paid | cancelled. */
+export interface QrPart { amount: string; status: string; expires_at: string; paid_at: string | null; source: string; payment_ref: string }
 export interface Receipt extends Quote {
-  sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; payment_status: string; accounting_status: string;
+  sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null;
   payments: { method: string; amount: string; tendered: string | null }[];
 }
 

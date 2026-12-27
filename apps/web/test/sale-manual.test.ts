@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { quoteSale, resolveBuyer, settlePayments, type SaleItem } from '@open-kiot/retail-kernel';
 import { activeTab, addItem, emptyCart, putAttempt, resetTab, setQty, type CartState, type FoundItem } from '../src/model/sale/cart';
 import { newAttempt, saleLines } from '../src/model/sale/attempt';
-import { canOwe, fullPhone, partnerFields, setCustomer } from '../src/model/sale/customer';
+import { canOwe, customerOf, fullPhone, partnerFields, setCustomer } from '../src/model/sale/customer';
 import { addGift, cleanReason, discountOf, setDiscount } from '../src/model/sale/manual';
 import { owedCashParts } from '../src/model/sale/split';
 
@@ -70,6 +70,11 @@ describe('L1-KHACH khách và ghi nợ', () => {
     expect(a.body).toMatchObject({ debt: '200000', partner_name: 'Hoa', partner_phone: '0900000123', payments: [{ method: 'TM', amount: '15000' }] });
     expect(settlePayments('215000', a.body.payments, a.body.debt)).toMatchObject({ paidTotal: '15000', debt: '200000', change: '0' });
     expect(settlePayments('215000', owedCashParts('0'), '215000')).toMatchObject({ paidTotal: '0', paymentStatus: 'unpaid' });
+  });
+  it('bán tiếp: khách mã trùng SĐT chỉ mang tên + SĐT, khách danh mục giữ mã, khách lẻ không mang gì', () => {
+    expect(customerOf({ partner_code: '0900000222', partner_name: 'Tư', partner_phone: '0900000222' })).toEqual({ name: 'Tư', phone: '0900000222' });
+    expect(customerOf({ partner_code: 'KH-HOA', partner_name: 'Hoa', partner_phone: '0900000111' })).toEqual({ code: 'KH-HOA', name: 'Hoa', phone: '0900000111' });
+    expect(customerOf({ partner_code: 'KHACH-LE', partner_name: '', partner_phone: '' })).toBeUndefined();
   });
   it('hoá đơn chờ xác nhận không đổi khách được; bán xong hoá đơn mới về khách lẻ', () => {
     const s = setCustomer(start(), { name: 'Hoa', phone: '0900000123' });
