@@ -7,7 +7,7 @@ keywords: [voucher, phiếu giảm giá, voucher hãng, gift voucher, coupon m�
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3168acba4d7ef964a32e3ab0f4e09cf95c0bde90
+commit: 1b3238ab1d6fd1e8791177072130bfd5c278272c
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
