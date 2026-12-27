@@ -64,7 +64,7 @@ export const saleGetAction = defineAction({
   id: 'kiot.sale.get', title: 'Xem một đơn bán',
   permission: 'kiot:ban-hang-xem', effect: 'read', idempotency: 'natural',
   input: z.object({ sale_id: z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/) }),
-  output: confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), created_by: z.string(), created_at: z.string(),
+  output: confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), exchange_return_no: z.string().nullable(), created_by: z.string(), created_at: z.string(),
     moves: z.array(z.object({ line_key: z.string(), item_id: z.string(), kho: z.string(), qty_base: z.string() })) }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang/:sale_id' }, mcp: true, ai: 'read' },
   branchOf: (ctx, input) => saleBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.sale_id),

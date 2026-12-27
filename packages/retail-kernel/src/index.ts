@@ -22,3 +22,6 @@ export type { SoldLine, ReturnedSoFar, ReturnableLine, ReturnRequestLine, Return
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
 export { FUND_ENTRY_TYPES, CASH_STEP, DEFAULT_ALERT_AMOUNT, DEFAULT_ALERT_DAYS, FundRuleError, isFundEntryType, checkFundEntry, fundRange, cashBook, fundStatus } from './quy.js';
 export type { FundDirection, FundEntryType, ManualEntry, CashBookInput, CashBookRow, FundStatus, FundStatusCode } from './quy.js';
+// [2026-12-27 11:39 AM Johnny Chu - Chu Hoàng Anh] L2-DH — đổi hàng: đối trừ tiền hàng trả vào đơn mới
+export { settleExchange } from './exchange.js';
+export type { ExchangeSettlement } from './exchange.js';

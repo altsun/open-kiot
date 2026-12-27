@@ -9,6 +9,14 @@ import type { QuayBan, Tx } from './nap.js';
 
 export type StockPolicy = 'block' | 'allow_negative';
 
+/** Khoá số dư nhiều mặt hàng theo thứ tự item_id, tạo dòng 0 nếu chưa có. */
+export async function lockStock(tx: Tx, tenantId: string, kho: string, itemIds: readonly string[]): Promise<void> {
+  const ids = [...new Set(itemIds)].sort();
+  await sql`INSERT INTO kiot_stock_balance (tenant_id, item_id, kho, qty_base)
+    SELECT ${tenantId}::bigint, x, ${kho}, 0 FROM unnest(${ids}::text[]) AS x ORDER BY x ON CONFLICT DO NOTHING`.execute(tx);
+  await sql`SELECT 1 FROM kiot_stock_balance WHERE tenant_id = ${tenantId}::bigint AND kho = ${kho} AND item_id = ANY(${ids}::text[]) ORDER BY item_id FOR UPDATE`.execute(tx);
+}
+
 /** Khoá số dư các mặt hàng (tạo dòng 0 nếu chưa có), kiểm đủ tồn theo chính sách, trừ số dư. */
 export async function takeStock(tx: Tx, tenantId: string, kho: string, needs: ReadonlyMap<string, string>, policy: StockPolicy): Promise<void> {
   const ids = [...needs.keys()].sort();
@@ -43,13 +51,13 @@ export interface SaleHeader {
 export const collectionIds = (docRef: string, count: number): string[] => Array.from({ length: count }, (_, i) => `kiot:${docRef.split(':')[1]}:${i + 1}`);
 
 /** Ghi đầu đơn + dòng + thanh toán + chuyển động kho. Trả id đơn trong CSDL. */
-export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlement, payments: readonly PaymentInput[]): Promise<string> {
+export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlement & { offset: string }, payments: readonly PaymentInput[], returnId?: string): Promise<string> {
   const t = h.tenantId;
   const { rows } = await sql<{ id: string }>`
     INSERT INTO kiot_sale (tenant_id, doc_ref, sale_no, quay_id, business_date, partner_code, partner_name, partner_phone, payment_status,
-                           before_tax, tax, total, paid_total, debt_total, created_by)
+                           before_tax, tax, total, paid_total, debt_total, offset_total, exchange_return_id, created_by)
     VALUES (${t}::bigint, ${h.docRef}, ${h.saleNo}, ${h.quay.id}::bigint, ${h.businessDate}::date, ${h.buyer.code}, ${h.buyer.name}, ${h.buyer.phone}, ${pay.paymentStatus},
-            ${q.totals.beforeTax}::numeric, ${q.totals.tax}::numeric, ${q.totals.total}::numeric, ${pay.paidTotal}::numeric, ${pay.debt}::numeric, ${h.actor})
+            ${q.totals.beforeTax}::numeric, ${q.totals.tax}::numeric, ${q.totals.total}::numeric, ${pay.paidTotal}::numeric, ${pay.debt}::numeric, ${pay.offset}::numeric, ${returnId ?? null}::bigint, ${h.actor})
     RETURNING id::text`.execute(tx);
   const saleId = rows[0]!.id;
   for (const l of q.lines) {

@@ -33,16 +33,16 @@ export function assertManualReasons(lines: readonly ManualLine[]): void {
 }
 
 /** Khách của đơn. Có nợ ⇒ cửa hàng phải bật bán ghi nợ và khách đủ tên + SĐT; không cần quyền riêng (POS: pos:sell). */
-export async function buyerOf(ctx: ActionContext, input: { partner_code?: string; partner_name?: string; partner_phone?: string; debt?: string }): Promise<Buyer> {
+export async function buyerOf(ctx: ActionContext, input: { partner_code?: string; partner_name?: string; partner_phone?: string; debt?: string }, original?: Buyer): Promise<Buyer> {
   const tx = ctx.data.tx as unknown as Tx, debt = input.debt ?? '0';
   try {
     if (toScaled(debt, 2) > 0n && !(await switchOn(tx as never, ctx.tenant.id, SELL_ON_CREDIT_KEY))) {
       throw new SaleRuleError('DEBT_OFF', 'Cửa hàng chưa bật bán ghi nợ tại máy bán — khách phải trả đủ');
     }
-    let known: Buyer | null = null;
+    let known: Buyer | null = original ?? null; // đổi hàng: khách của đơn gốc, kể cả khách lẻ có SĐT chưa vào danh mục
     if (input.partner_code !== undefined && input.partner_code !== WALK_IN) {
       known = (await sql<Buyer>`SELECT code, name, phone FROM cc_partners WHERE tenant_id = ${ctx.tenant.id}::bigint AND code = ${input.partner_code}
-        AND kind IN ('customer', 'both') AND archived_at IS NULL`.execute(tx)).rows[0] ?? null;
+        AND kind IN ('customer', 'both') AND archived_at IS NULL`.execute(tx)).rows[0] ?? known;
     }
     return resolveBuyer({ code: input.partner_code, name: input.partner_name, phone: input.partner_phone, debt }, known);
   } catch (e) { throw saleRuleError(e); }
