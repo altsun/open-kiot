@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-KHO-QUA",
+  "ref": "L4-KHO-QUA",
+  "target_branch": "main",
+  "base_sha": "964735bd74834a084db4d2d72caa1c5c229d8288",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "quà khuyến mại trừ kho quà riêng, chuyển hàng từ kho bán sang kho quà",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:47784946c51931fbf6ea353f5be09a6e861c3d19f4b658251321a508830e02c7",
+      "at": "2026-12-27T18:41:48.979Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "quà khuyến mại trừ kho quà riêng, chuyển hàng từ kho bán sang kho quà",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:41:48.979Z"
+    },
+    {
+      "op": "library.search",
+      "query": "quà khuyến mại trừ kho quà riêng, chuyển hàng từ kho bán sang kho quà",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:41:48.979Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.gift-stock"
+    ]
+  }
+}
