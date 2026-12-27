@@ -28,3 +28,6 @@ export type { ExchangeSettlement } from './exchange.js';
 // [2026-12-27 11:48 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — phiếu chuyển kho (Lane 4)
 export { TransferRuleError, canStep, assertStep, shipBlockedFor, pendingQty, statusOf, planReceipt, transferLabel } from './chuyen-kho.js';
 export type { TransferStatus, TransferStep, QtyLine } from './chuyen-kho.js';
+// [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR, huỷ đơn chờ
+export { QR_HOLD_MS, QR_METHOD, splitWaiting, refuseReceived, refuseRenew, refuseCancel } from './awaiting.js';
+export type { WaitingSplit, AwaitingRefusal } from './awaiting.js';

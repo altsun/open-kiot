@@ -4,10 +4,10 @@ id: retail.counter-scope
 title: Quầy bán theo chi nhánh và người đứng quầy
 intent: Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc và ở quầy mình được gán; phạm vi lấy từ lớp phân quyền ở máy chủ, không tin chi nhánh hay quầy do máy khách tự khai.
 keywords: [quay, counter, branch, chi-nhanh, scope]
-version: 0.3.0
+version: 0.3.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 449e96c317b9c11e5fee880a2ed02c31ef91ea81
+commit: 9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -31,13 +31,15 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 | ID | Quy tắc | Nguồn |
 |---|---|---|
 | R01 | Đơn bán khai chi nhánh của quầy cho lõi so với phạm vi chi nhánh của người gọi; ngoài phạm vi bị từ chối BRANCH_OUT_OF_SCOPE; phạm vi rỗng nghĩa là mọi chi nhánh | `apps/api/src/ban-hang/nap.ts#quayBranch` · `apps/api/src/actions/ban-hang.ts#saleConfirmAction` |
-| R02 | Quầy đã gán người thì chỉ người trong danh sách được bán, người khác bị từ chối QUAY_NOT_ASSIGNED; quầy chưa gán ai thì mọi người có quyền bán | `apps/api/src/ban-hang/nap.ts#assertCounterStaff` |
+| R02 | Quầy đã gán người thì chỉ người trong danh sách được bán, người khác bị từ chối QUAY_NOT_ASSIGNED; quầy chưa gán ai thì mọi người có quyền bán | `apps/api/src/ban-hang/nap.ts#assertCounterStaff` · `apps/api/src/ban-hang/lap-don.ts#price` |
 | R03 | Gán người đứng quầy cần quyền kiot:cau-hinh-sua; thu ngân không tự gán | `modules/quay/module.ts#QuayNguoi` |
 | R04 | Đọc cũng qua cùng cửa với bán: tìm hàng, danh sách đơn, xem đơn theo chi nhánh của quầy và người đứng quầy; đơn của quầy đã lưu trữ vẫn so theo chi nhánh quầy đó; quầy của tôi chỉ gồm quầy đang bán mà người gọi đứng được | `apps/api/src/ban-hang/doc.ts#counterForRead` · `apps/api/src/ban-hang/doc.ts#saleBranch` · `apps/api/src/ban-hang/doc.ts#countersOf` |
-| R05 | Giảm tay và quà tay: máy chủ kiểm quyền kiot:chiet-khau-sua hoặc công tắc của cửa hàng cho mọi nhân viên (mặc định tắt); chốt đơn thì mỗi dòng phải có lý do 1–200 ký tự, lưu ở dòng đơn | `apps/api/src/ban-hang/khach-va-quyen.ts#assertManualRight` · `apps/api/src/ban-hang/khach-va-quyen.ts#assertManualReasons` |
+| R05 | Giảm tay và quà tay: máy chủ kiểm quyền kiot:chiet-khau-sua hoặc công tắc của cửa hàng cho mọi nhân viên (mặc định tắt); chốt đơn thì mỗi dòng phải có lý do 1–200 ký tự, lưu ở dòng đơn | `apps/api/src/ban-hang/khach-va-quyen.ts#assertManualRight` · `apps/api/src/ban-hang/khach-va-quyen.ts#assertManualReasons` · `apps/api/src/ban-hang/lap-don.ts#confirmSale` |
 
 ## Lịch sử
 
+<!-- [2026-12-27 12:10 PM Johnny Chu - Chu Hoàng Anh] L2-HUY -->
+- 2026-12-27: 0.3.1, đọc lại R01–R05 sau khi mã bán chuyển sang `lap-don.ts`; luật không đổi, thêm nguồn cho R02 và R05. Ghim lại `9483c1c8a`.
 - 2026-12-27: 0.3.0, thêm R05 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@721e9631a5c955a7b2b56de2747e8f1542f068d4; không tính là bằng chứng native (UIU-05b). Ghim lại `449e96c31`.
 
 ## Ghi công
@@ -58,3 +60,4 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 - `apps/api/src/ban-hang/doc.ts`
 - `modules/quay/module.ts`
 - `apps/api/src/ban-hang/khach-va-quyen.ts`
+- `apps/api/src/ban-hang/lap-don.ts`
