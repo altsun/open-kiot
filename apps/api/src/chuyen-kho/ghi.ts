@@ -9,6 +9,7 @@ import { backToSender, pendingQty, type QtyLine, type SettleCause } from '@open-
 import type { StockPolicy } from '../ban-hang/ghi.js';
 import { takeStock } from '../ban-hang/ghi.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { phanLo } from '../ton-kho/lo.js';
 import { daNhan, dongQty, sumQty, veKhoGui, type Dau, type Dong, type Phieu } from './nap.js';
 
 export interface Viec { tx: Tx; t: string; actor: string; policy: StockPolicy }
@@ -34,6 +35,7 @@ async function ghiMove(v: Viec, ref: string, kho: string, reason: Reason, ds: re
   if (!ds.length) return;
   await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
     SELECT ${v.t}::bigint, i, ${kho}, q, ${reason}, ${ref}, k, ${v.actor} FROM unnest(${ds.map((d) => d.item)}::text[], ${ds.map((d) => dau + d.qty)}::numeric[], ${ds.map((d) => d.key)}::text[]) AS u(i, q, k)`.execute(v.tx);
+  await phanLo(v.tx, v.t, { ref, reason, keys: ds.map((d) => d.key) });
 }
 export async function tru(v: Viec, ref: string, kho: string, reason: Reason, ds: readonly Dich[]) {
   try { await takeStock(v.tx, v.t, kho, gop(ds), v.policy); } catch (e) {
