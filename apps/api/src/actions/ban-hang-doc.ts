@@ -89,6 +89,7 @@ export const saleListAction = defineAction({
 // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — tách saleOut: huỷ / nhận tiền trả cùng hình với xem đơn, thêm lý do huỷ
 const methodAmount = z.object({ method: z.string(), amount: z.string() });
 export const saleOut = confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), exchange_return_no: z.string().nullable(), created_by: z.string(), created_by_name: z.string(), created_at: z.string(),
+  /** Bản chương trình khuyến mại đã dùng để tính đơn. */ policy_refs: z.array(z.object({ key: z.string(), version: z.number(), hash: z.string() })),
   void_reason: z.string(), /** Tổng tiền các phiếu trả hàng của đơn. */ returned_total: z.string(),
   // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — từng khoản thu theo hình thức đang có hiệu lực; origin_id là mã để sửa hình thức (kiot.payment.fix-method)
   payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable(), collection_id: z.string(), origin_id: z.string() })),

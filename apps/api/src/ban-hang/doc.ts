@@ -133,6 +133,9 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
   const promos = (await sql<{ line_key: string; program_id: string; code: string; name: string; via_coupon: boolean; discount: string; gift: boolean; bundles: UseBundle[] }>`
     SELECT line_key, program_id, program_code AS code, program_name AS name, via_coupon, discount::text, gift_key <> '' AS gift, bundles FROM kiot_sale_khuyen_mai
      WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY kiot_sale_khuyen_mai.id`.execute(tx)).rows;
+  // [2026-12-28 01:53 AM Johnny Chu - Chu Hoàng Anh] L3-BAN-CHUONG-TRINH — open-pos react/packages/pos-core/src/promo/policyRefs.ts:21-45: mỗi chương trình một lần, theo thứ tự gặp; đơn cũ chưa chụp bản thì không có
+  const refs = (await sql<{ key: string; version: number; hash: string }>`SELECT program_code AS key, program_version AS version, program_hash AS hash FROM kiot_sale_khuyen_mai
+     WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint AND program_version IS NOT NULL GROUP BY program_id, 1, 2, 3 ORDER BY min(id)`.execute(tx)).rows;
   const collections = await collectionsOf(tx, tenantId, h.id), collected = sumAmounts(collections.map((c) => money(c.amount)));
   const change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), 0n);
   return {
@@ -141,7 +144,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
       gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
     z_code: zCodeOf(h.sale_no, lines), gift_tax_warnings: giftTaxWarnings(lines),
     points_earned: money(h.points_earned), loyalty: await saleLoyalty(tx, tenantId, docRef), vouchers: await saleVouchers(tx, tenantId, docRef),
-    promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
+    policy_refs: refs, promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
     bundles: viewBundles(lines.map((l) => ({ lineKey: l.line_key, unitQty: l.qty, unitRatio: l.unit_ratio, unitPriceGross: l.unit_price_gross, total: l.gross })), promos.map((p) => ({ lineKey: p.line_key, programId: p.program_id, bundles: p.bundles }))), note: h.note, source_code: h.source_code, source_name: h.source_name,
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), returned_total: money(h.returned_total), debt_collected: collected,

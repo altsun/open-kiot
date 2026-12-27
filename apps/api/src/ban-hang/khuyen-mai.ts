@@ -131,8 +131,9 @@ export function viewPromo(p: PromoResult): z.infer<typeof promoOut> {
 /** Ghi phần khuyến mại của đơn; hàng mua làm phát sinh quà chụp theo item_id để trả hàng tính quà phải trả kèm. */
 export async function insertPromoUses(tx: Tx, tenantId: string, docRef: string, p: PromoResult): Promise<void> {
   for (const u of p.uses) {
-    await sql`INSERT INTO kiot_sale_khuyen_mai (tenant_id, sale_id, line_key, program_id, program_code, program_name, via_coupon, discount, gift_key, main_items, qty_base, bundles)
-      SELECT tenant_id, id, ${u.lineKey}, ${u.programId}, ${u.code}, ${u.name}, ${u.viaCoupon}, ${u.discount}::numeric, ${u.giftKey}, ${u.giftKey === '' ? [] : p.loaded.mainItems(u.programId)}::text[], ${u.qtyBase}::numeric, ${JSON.stringify(u.bundles)}::jsonb
+    const ban = p.loaded.versionOf(u.programId);
+    await sql`INSERT INTO kiot_sale_khuyen_mai (tenant_id, sale_id, line_key, program_id, program_code, program_name, via_coupon, discount, gift_key, main_items, qty_base, bundles, program_version, program_hash)
+      SELECT tenant_id, id, ${u.lineKey}, ${u.programId}, ${u.code}, ${u.name}, ${u.viaCoupon}, ${u.discount}::numeric, ${u.giftKey}, ${u.giftKey === '' ? [] : p.loaded.mainItems(u.programId)}::text[], ${u.qtyBase}::numeric, ${JSON.stringify(u.bundles)}::jsonb, ${ban.version}, ${ban.hash}
         FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef}`.execute(tx);
   }
 }

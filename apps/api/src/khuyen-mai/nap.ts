@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
 // [2026-12-27 01:09 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — nạp chương trình khuyến mại đang bật cho một lần báo giá / chốt đơn, kèm số lượt đã dùng của mã giảm giá.
+import { createHash } from 'node:crypto';
 import { sql } from 'kysely';
 import { remainingOf, type CustomerField, type PromoKind, type PromoProgram, type Remaining } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
@@ -24,7 +25,14 @@ export function toKernel(r: ProgramRow, skuOf: (itemId: string) => string): Prom
   };
 }
 
+// [2026-12-28 01:53 AM Johnny Chu - Chu Hoàng Anh] L3-BAN-CHUONG-TRINH — mã băm phần nội dung quyết định tiền và quà (không gồm tên, người sửa); khoá xếp theo chữ cái vì jsonb không giữ thứ tự
+const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, sorted(x)])) : v);
+export const programHash = (r: ProgramRow): string => createHash('sha256').update(JSON.stringify(sorted({ kind: r.kind, auto_apply: r.auto_apply, priority: r.priority, start_at: r.start_at?.toISOString() ?? null, end_at: r.end_at?.toISOString() ?? null,
+  branches: r.chi_nhanh, allow_stack: r.allow_stack, options: r.options, rules: r.rules }))).digest('hex');
+
 export interface LoadedPrograms {
+  /** Bản chương trình đang dùng để tính, chụp vào đơn. */
+  versionOf: (programId: string) => { version: number; hash: string };
   /** Có chương trình theo ngày sinh: cần đọc hồ sơ khách. */
   needsBirthday: boolean;
   /** Có ưu đãi hoặc điều kiện theo hạng: cần biết hạng thành viên của khách. */
@@ -74,6 +82,7 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: s
      WHERE k.tenant_id = ${tenantId}::bigint AND k.program_id = ANY(${limited}::text[]) AND ${COUNTED} GROUP BY k.program_id`.execute(tx)).rows;
   const byId = new Map(rows.map((r) => [r.id, r]));
   return {
+    versionOf: (id) => { const r = byId.get(id)!; return { version: r.version, hash: programHash(r) }; },
     needsBirthday: rows.some((r) => r.options.birthday !== undefined),
     needsTier: rows.some((r) => r.kind === 'member_tier' || (r.options.member_tiers?.length ?? 0) > 0),
     lotItems: (cart) => { const l = rows.map((r) => lotItems(r.rules)); return [...new Set(l.some((x) => x.all) ? cart : l.flatMap((x) => x.items))]; },
