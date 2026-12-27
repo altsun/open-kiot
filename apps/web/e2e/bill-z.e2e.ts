@@ -69,12 +69,12 @@ test('tặng mã còn gửi thuế: vẫn ra đơn, không có bill Z, báo đú
 });
 
 test('combo giá cố định: bill gom món dưới tên bộ, giá lẻ và số giảm ở cuối bộ, phần dư in dòng thường', async ({ page, request }) => {
-  const post = await client(request), [khan, binh] = [await itemId(HANG.khan.sku), await itemId(HANG.binh.sku)];
-  const km = await post('/api/v1/kiot/khuyen-mai', { code: 'BOBINH', name: 'Combo bình sữa', kind: 'bundle_combo', active: true, allow_stack: false,
-    rules: [{ type: 'bundle', code: 'BO1', name: 'Bộ khăn + bình', items: [{ item_id: khan, qty: '1' }, { item_id: binh, qty: '1' }], price: '200000' }] });
+  const post = await client(request), [bot, may] = [await itemId(HANG_RIENG.BILLBO_1.sku), await itemId(HANG_RIENG.BILLBO_2.sku)];
+  const km = await post('/api/v1/kiot/khuyen-mai', { code: 'BOBINH', name: 'Combo giặt sấy', kind: 'bundle_combo', active: true, allow_stack: false,
+    rules: [{ type: 'bundle', code: 'BO1', name: 'Bộ giặt sấy', items: [{ item_id: bot, qty: '1' }, { item_id: may, qty: '1' }], price: '200000' }] });
   try {
     await open(page, 'BILLBO');
-    await scan(page, HANG.khan.barcode, HANG.khan.barcode, HANG.khan.barcode, HANG.binh.barcode, HANG.binh.barcode);
+    await scan(page, HANG_RIENG.BILLBO_1.barcode, HANG_RIENG.BILLBO_1.barcode, HANG_RIENG.BILLBO_1.barcode, HANG_RIENG.BILLBO_2.barcode, HANG_RIENG.BILLBO_2.barcode);
     await expect(page.getByTestId('total')).toContainText('435.000');
     await page.keyboard.press('F7');
     await dialog(page).getByRole('button', { name: 'Tiến hành thanh toán' }).click();
@@ -83,7 +83,7 @@ test('combo giá cố định: bill gom món dưới tên bộ, giá lẻ và s�
     await expect(receipt(page)).toBeVisible();
     // bill đọc lại từ đơn đã lưu nên hiện sau màn kết quả một nhịp
     const rows = async () => (await bills(page).locator('tbody tr').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
-    await expect.poll(rows).toEqual(['Bộ khăn + bình × 2', 'Khăn ướt 100 tờ KHAN100 · Gói 2 70.000', 'Bình sữa 240ml BINH240 · Cái 2 378.000', 'Giá lẻ 448.000 - giảm 48.000', 'Khăn ướt 100 tờ KHAN100 · Gói 1 35.000 0 35.000']);
+    await expect.poll(rows).toEqual(['Bộ giặt sấy × 2', 'Bột giặt BOTGIAT · Gói 2 70.000', 'Máy sấy MAYSAY · Cái 2 378.000', 'Giá lẻ 448.000 - giảm 48.000', 'Bột giặt BOTGIAT · Gói 1 35.000 0 35.000']);
     await expect(bills(page).locator('.b-row').filter({ hasText: 'TỔNG THANH TOÁN' })).toContainText('435.000');
     await expect(bills(page).locator('.b-row').filter({ hasText: 'Tổng giảm giá' })).toContainText('-48.000');
   } finally { await post(`/api/v1/kiot/khuyen-mai/${km.id}/luu-tru`, {}); }
