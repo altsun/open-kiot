@@ -1,0 +1,14 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "L2-HUY",
+  "id": "retail.shift-cash",
+  "tool": "silk.evolve",
+  "base_sha": "862856e3506572449cbef3d8d5008e764789fd94",
+  "before_version": "0.2.0",
+  "after_version": "0.3.0",
+  "rules_added": [
+    "R07"
+  ],
+  "origin": "retrospective",
+  "digest": "sha256:acd5e22595ebc1bcaff62d7be5baf0b19477834770681c5350b61f475e14e0dd"
+}
