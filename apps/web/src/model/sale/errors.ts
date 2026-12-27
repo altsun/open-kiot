@@ -10,7 +10,7 @@ export interface CashierError { code: string; title: string; hint?: string; line
 
 /** Mã có câu riêng trong bộ chữ kiot-sale (err.<MÃ> và err.<MÃ>.hint). */
 export const KNOWN = [
-  'PRICE_CHANGED', 'PROMO_CHANGED', 'STOCK_INSUFFICIENT', 'SHIFT_REQUIRED', 'CUTOVER_NO_SELL', 'QUAY_NOT_ASSIGNED', 'QUAY_OFF', 'QUAY_NO_KHO', 'BRANCH_OUT_OF_SCOPE',
+  'PRICE_CHANGED', 'PROMO_CHANGED', 'PROMO_NEED_CUSTOMER', 'STOCK_INSUFFICIENT', 'SHIFT_REQUIRED', 'CUTOVER_NO_SELL', 'QUAY_NOT_ASSIGNED', 'QUAY_OFF', 'QUAY_NO_KHO', 'BRANCH_OUT_OF_SCOPE',
   'PRICE_MISSING', 'ITEM_NOT_SELLABLE', 'UNIT_INVALID', 'QTY_INVALID', 'PAYMENT_MISMATCH', 'TENDERED_TOO_LOW', 'NETWORK_ERROR', 'INTERNAL_ERROR',
   'BAD_PHONE', 'PARTNER_UNUSABLE', 'MISSING_NAME', 'UNKNOWN_CUSTOMER', 'DEBT_OFF', 'DEBT_NEED_CUSTOMER', 'MANUAL_REASON_REQUIRED', 'LINE_AMOUNT_INVALID', 'QR_EXPIRED', 'SALE_VOIDED', 'CANCEL_COMPLETED',
   'UNAUTHORIZED', 'FORBIDDEN', 'IDEMPOTENCY_CONFLICT', 'SHIFT_ALREADY_OPEN', 'SHIFT_CLOSED', 'SHIFT_BLOCKED', 'CASH_COUNT_INVALID', 'CASH_COUNT_MISMATCH', 'RATE_LIMITED',
@@ -21,6 +21,8 @@ export function cashierError(err: unknown, lines: readonly CartLine[], t: ShellT
   const e = (err ?? {}) as ServerError;
   const code = errorCode(err);
   const d = e.details ?? {};
+  // voucher: câu máy chủ nêu đúng mã, đơn đã dùng, ngày; ở đây chỉ nối hướng xử lý (shopVoucher.ts:122 của OpenPOS)
+  if (code.startsWith('VOUCHER_') && e.message) { const own = t(`err.${code}.hint`); return { code, title: e.message, hint: own === `err.${code}.hint` ? t('err.VOUCHER.hint') : own, lineKeys: [] }; }
   if (!(KNOWN as readonly string[]).includes(code)) return { code, title: e.message || t('err.OTHER'), lineKeys: [] };
   const items = Array.isArray(d.items) ? (d.items as { item_id: string; available?: string; need?: string }[]) : [];
   const ids = new Set(items.map((i) => i.item_id));

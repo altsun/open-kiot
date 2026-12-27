@@ -4,16 +4,16 @@
 import { fullPhone } from '../sale/customer';
 import type { Customer } from './api';
 
-export type CustomerField = 'phone' | 'name' | 'address' | 'tax_code' | 'email';
+export type CustomerField = 'phone' | 'name' | 'address' | 'tax_code' | 'email' | 'birthday';
 export type CustomerForm = Record<CustomerField, string>;
 export interface FormIssue { field: CustomerField; issue: 'name' | 'name_long' | 'phone' | 'address' | 'tax' | 'email' }
 
 /** Chữ đang gõ ở ô tìm: trông như SĐT thì điền ô SĐT, không thì điền ô tên. */
 export function firstForm(typed: string): CustomerForm {
   const x = typed.trim(), isPhone = /^[\d\s+().-]{6,}$/.test(x);
-  return { phone: isPhone ? x : '', name: isPhone ? '' : x, address: '', tax_code: '', email: '' };
+  return { phone: isPhone ? x : '', name: isPhone ? '' : x, address: '', tax_code: '', email: '', birthday: '' };
 }
-export const formOf = (c: Customer): CustomerForm => ({ phone: c.phone || c.code, name: c.name, address: c.address, tax_code: c.tax_code, email: c.email });
+export const formOf = (c: Customer): CustomerForm => ({ phone: c.phone || c.code, name: c.name, address: c.address, tax_code: c.tax_code, email: c.email, birthday: c.birthday ?? '' });
 
 export function checkForm(v: CustomerForm, adding: boolean): FormIssue | null {
   const name = v.name.trim(), tax = v.tax_code.trim(), email = v.email.trim();
@@ -29,5 +29,5 @@ export function checkForm(v: CustomerForm, adding: boolean): FormIssue | null {
 export function fieldOf(error: unknown): CustomerField | null {
   const d = ((error ?? {}) as { details?: { field?: string; code?: string } }).details;
   if (d?.code === 'PARTNER_UNUSABLE' || d?.code === 'BAD_PHONE') return 'phone';
-  return (['phone', 'name', 'address', 'tax_code', 'email'] as const).find((f) => f === d?.field) ?? null;
+  return (['phone', 'name', 'address', 'tax_code', 'email', 'birthday'] as const).find((f) => f === d?.field) ?? null;
 }
