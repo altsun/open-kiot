@@ -20,5 +20,7 @@ export const extrasEn: Record<keyof typeof extrasVi, string> = {
   sum_unfold: 'Show all',
   sum_items: '{n} items',
   repriced: 'New prices applied to {n} item(s) in the cart: {skus}',
+  send_unsure: 'No answer from the server yet. Press Send again: it is never recorded twice.', send_again: 'Send again',
+  send_expired: 'The last attempt has no known result and is too old to send again. Check the list before recording a new one.',
   focus_on: 'Full view', focus_off: 'Exit full view', focus_hint: 'Full view: hide the top bar and keep the payment area',
 };
