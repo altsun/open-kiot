@@ -44,6 +44,6 @@ export async function loadAll<R>(load: (page: number) => Promise<Got<R>>): Promi
     const g = await load(page);
     if (g.total > EXPORT_MAX) return { tooMany: g.total };
     rows.push(...g.items);
-    if (g.size === 0 || g.items.length < g.size || rows.length >= g.total) return { rows };
+    if (g.items.length < g.size || rows.length >= g.total) return { rows };
   }
 }
