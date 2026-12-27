@@ -68,13 +68,13 @@ describe('L4-NHAT-KY ghi chú, nhật ký chuyển kho, xuất sổ quỹ', () =
   });
 
   it('xuất sổ quỹ ra Excel: ba bảng khớp số trên màn, chữ người dùng gõ không thành thẻ HTML hay công thức', async () => {
-    const ghi = (ten: string, entry_type: string, amount: string, note: string) => k.ok(k.goi(ten, 'POST', '/kiot/quy/khoan', { entry_type, amount, note, chi_nhanh: 'CN1' }));
-    await ghi('ql1', 'company_float', '1500000', '=HYPERLINK("http://x")'); await ghi('ql1', 'other_out', '200000', '<b>mua đá</b>');
+    const ghi = (ten: string, entry_type: string, amount: string, note: string, entry_date = day(0)) => k.ok(k.goi(ten, 'POST', '/kiot/quy/khoan', { entry_type, amount, note, entry_date, chi_nhanh: 'CN1' }));
+    await ghi('ql1', 'company_float', '1500000', '=HYPERLINK("http://x")', day(-1)); await ghi('ql1', 'other_out', '200000', '<b>mua đá</b>');
     const f = await k.ok(k.goi('ql1', 'GET', `/kiot/quy/xuat-excel?chi_nhanh=CN1&from=${day(-6)}&to=${day(0)}`)), vn = (d: string) => d.split('-').reverse().join('/'), dong = (s: string) => [...s.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1]!.matchAll(/<t[dh][^>]*>(.*?)<\/t[dh]>/g)].map((x) => x[1]));
     expect(f).toMatchObject({ content_type: 'application/vnd.ms-excel; charset=utf-8', filename: `so-quy-kiotnk-test-${A}-cn1-${day(-6).replaceAll('-', '')}-${day(0).replaceAll('-', '')}.xls` });
     const c = f.content as string, [b1, b2, b3] = c.split('<h4>').slice(1);
     expect(c).toContain(`Kỳ: ${vn(day(-6))} đến ${vn(day(0))}`); expect(c).toContain('Tiền mặt đang giữ trong két: 1.300.000đ'); expect(c).toContain('Xuất lúc');
-    expect(dong(b1!).slice(0, 2)).toEqual([['Ngày', 'Tồn đầu ngày', 'Doanh thu tiền mặt', 'Thu tiền thủ công', 'Hoàn tiền khách', 'Nộp tiền ngân hàng', 'Chi tiền thủ công', 'Tồn cuối ngày'], [vn(day(0)), '0', '0', '1.500.000', '0', '0', '200.000', '1.300.000']]);
+    expect(dong(b1!)).toEqual([['Ngày', 'Tồn đầu ngày', 'Doanh thu tiền mặt', 'Thu tiền thủ công', 'Hoàn tiền khách', 'Nộp tiền ngân hàng', 'Chi tiền thủ công', 'Tồn cuối ngày'], [vn(day(0)), '1.500.000', '0', '0', '0', '0', '200.000', '1.300.000'], [vn(day(-1)), '0', '0', '1.500.000', '0', '0', '0', '1.500.000']]);
     expect(dong(b2!).slice(1).map((r) => r.slice(2, 6))).toEqual([['Chi khác', '', '200.000', '&#60;b&#62;mua đá&#60;/b&#62;'], ['Công ty cấp quỹ', '1.500.000', '', '=HYPERLINK(&#34;http://x&#34;)']]);
     expect(b2).toContain(`mso-number-format:'\\@'">=HYPERLINK`); expect(dong(b3!)).toEqual([['Mã phiếu', 'Ngày', 'Số tiền', 'Diễn giải']]);
     expect((await k.goi('tn2', 'GET', '/kiot/quy/xuat-excel?chi_nhanh=CN1')).statusCode).toBe(403);
