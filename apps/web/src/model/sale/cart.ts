@@ -5,6 +5,8 @@
 //   Tab đang có ý định trả tiền (`attempt`) bị khoá: sửa giỏ lúc chưa rõ kết quả là mất đường gửi lại đúng nội dung.
 import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
 import type { Attempt } from './attempt';
+import type { CartCustomer } from './customer';
+import type { ManualDiscount } from './manual';
 import type { PayChoice } from './split';
 
 export const MAX_TABS = 10;
@@ -15,9 +17,9 @@ export interface SaleUnit { unit: string; ratio: string; price_gross: string | n
 export interface FoundItem {
   item_id: string; sku: string; barcodes: string[]; name: string; tax_code: string | null; qty_available: string; units: SaleUnit[]; exact?: boolean;
 }
-export interface CartLine { key: string; itemId: string; sku: string; name: string; unit: string; units: SaleUnit[]; qty: string; available: string }
+export interface CartLine { key: string; itemId: string; sku: string; name: string; unit: string; units: SaleUnit[]; qty: string; available: string; /** Giảm tay / quà tay luôn đi kèm lý do (manual.ts). */ discount?: ManualDiscount; gift?: true; reason?: string }
 /** `payMethod`: ô "Hình thức TT" của hoá đơn; không có = chưa chọn (hoá đơn mới luôn trống, không mặc định Tiền mặt — cartLogic.ts:104). */
-export interface CartTab { id: string; no: number; lines: CartLine[]; touchedAt: number; payMethod?: PayChoice; attempt?: Attempt }
+export interface CartTab { id: string; no: number; lines: CartLine[]; touchedAt: number; payMethod?: PayChoice; customer?: CartCustomer; attempt?: Attempt }
 export interface CartState { v: 1; tabs: CartTab[]; activeId: string }
 
 export interface Env { now: number; id: () => string }
@@ -70,12 +72,13 @@ export function validQty(q: string): boolean {
 /** ĐVT chọn sẵn: ĐVT đầu có giá, không thì ĐVT gốc. */
 export const defaultUnit = (units: readonly SaleUnit[]): string => (units.find((u) => u.price_gross !== null) ?? units[0])?.unit ?? '';
 
-/** Thêm hàng: cùng mặt hàng cùng ĐVT thì cộng 1, không thì thêm dòng cuối. */
+/** Thêm hàng: cùng mặt hàng cùng ĐVT thì cộng 1, không thì thêm dòng cuối. Dòng giảm tay và dòng quà không cộng dồn (cartLogic.ts:452). */
 export function addItem(s: CartState, it: FoundItem, env: Env): CartState {
   const unit = defaultUnit(it.units);
+  const same = (l: CartLine) => l.itemId === it.item_id && l.unit === unit && !l.discount && !l.gift;
   return editLines(s, env, (lines) => {
-    if (lines.some((l) => l.itemId === it.item_id && l.unit === unit)) {
-      return lines.map((l) => (l.itemId === it.item_id && l.unit === unit ? { ...l, qty: plus(l.qty, '1'), available: it.qty_available } : l));
+    if (lines.some(same)) {
+      return lines.map((l) => (same(l) ? { ...l, qty: plus(l.qty, '1'), available: it.qty_available } : l));
     }
     return [...lines, { key: env.id(), itemId: it.item_id, sku: it.sku, name: it.name, unit, units: it.units, qty: '1', available: it.qty_available }];
   });

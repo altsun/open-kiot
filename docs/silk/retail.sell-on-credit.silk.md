@@ -7,7 +7,7 @@ keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu
 version: 0.2.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0
+commit: e3ecaae18889713a66f98754f4f39c63f184b4bb
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -20,6 +20,7 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-NO); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+<!-- [2026-12-27 12:26 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại e3ecaae18: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
 
 # Silk — Thu tiền và bán ghi nợ tại quầy
 
@@ -80,6 +81,9 @@ Số dư, đối trừ và thu nợ của khách: `accounting.debt-reconciliatio
 | R03 | negative | `apps/api/test/ban-no.test.ts` | không biết ai nợ ⇒ từ chối: khách lẻ, thiếu tên, mã lạ, mã nhà cung cấp |
 | R04 | positive | `apps/api/test/ma-khoan-thu.test.ts` | 0209 trên dữ liệu cũ: điền cùng công thức, không đổi cột khác, trigger chỉ thêm còn hiệu lực |
 | R04 | negative | `apps/api/test/luoc-do-ban.test.ts` | mã khoản thu: thiếu ⇒ từ chối; trùng trong cùng cửa hàng ⇒ từ chối |
+| R01 | positive | `apps/web/e2e/khach-no.e2e.ts` | ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ |
+| R02 | limit | `apps/web/e2e/khach-no.e2e.ts` | ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ |
+| R03 | positive | `apps/web/e2e/khach-no.e2e.ts` | khách mới: gõ SĐT chưa có, tạo ngay tại quầy, đơn lưu SĐT làm mã |
 
 ## Nguồn
 

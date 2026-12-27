@@ -7,7 +7,8 @@ import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Chip, Sheet } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { abs, minus, quickCash, readMoney, showMoney, sign, type Fmt } from '../../model/sale/money';
-import { cashParts } from '../../model/sale/split';
+import { canOwe, fullPhone, type CartCustomer } from '../../model/sale/customer';
+import { cashParts, owedCashParts } from '../../model/sale/split';
 
 export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const [text, setText] = useState('');
@@ -15,15 +16,22 @@ export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const given = text.trim() === '' ? total : readMoney(text, f);
   const change = total !== null && given !== null ? minus(given, total) : null;
   const short = change !== null && sign(change) < 0;
-  const ok = change !== null && !short && sign(total!) > 0;
+  // Ghi nợ phần còn thiếu: khách đang gắn đủ tên + SĐT thì dùng luôn, không thì nhập ngay ở đây (retail.sell-on-credit)
+  const [owing, setOwing] = useState(false);
+  const [typed, setTyped] = useState({ name: '', phone: '' });
+  const known = canOwe(s.tab.customer) ? s.tab.customer : undefined;
+  const debtor: CartCustomer = known ?? { ...(s.tab.customer?.code ? { code: s.tab.customer.code } : {}), ...typed };
+  const owe = owing && short && s.sellOnCredit;
+  const ok = change !== null && sign(total!) > 0 && (!short || (owe && canOwe(debtor)));
   const submit = () => {
     if (!ok || total === null) return;
     s.closePay();
-    s.checkout.pay(cashParts(total, given), total);
+    if (owe && given !== null) s.checkout.pay(owedCashParts(given), total, { amount: abs(change!), customer: debtor });
+    else s.checkout.pay(cashParts(total, given), total);
   };
   return (
     <Sheet open title={t('cash_title')} onClose={s.closePay} error={text.trim() && given === null ? t('bad_amount') : null}
-      footer={<><Btn onClick={s.closePay}>{t('cancel')}</Btn><Btn onClick={() => s.payWith('SPLIT')}>{t('to_split')}</Btn><Btn type="submit" form="ks-cash" tone="primary" disabled={!ok}>{t('confirm')}</Btn></>}>
+      footer={<><Btn onClick={s.closePay}>{t('cancel')}</Btn><Btn onClick={() => s.payWith('SPLIT')}>{t('to_split')}</Btn><Btn type="submit" form="ks-cash" tone="primary" disabled={!ok}>{t(owe ? 'owe_confirm' : 'confirm')}</Btn></>}>
       <form id="ks-cash" className="ks-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <small>{t('tendered_hint')}</small>
         <p className="ks-due"><span>{t('due')}</span><b>{total === null ? t('quoting') : showMoney(total, f)}</b></p>
@@ -33,6 +41,20 @@ export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
         </label>
         <div className="ks-chips">{total === null ? null : quickCash(total).map((v) => <Chip key={v} type="button" on={given === v} onClick={() => setText(showMoney(v, f))}>{showMoney(v, f)}</Chip>)}</div>
         <p className="ks-change" data-short={short || undefined}><span>{t(short ? 'short' : 'change')}</span><b data-testid="change">{change === null ? '…' : showMoney(abs(change), f)}</b></p>
+        {short && s.sellOnCredit && !owing ? <Btn onClick={() => { setOwing(true); setTyped({ name: s.tab.customer?.name ?? '', phone: s.tab.customer?.phone ?? '' }); }}>{t('owe_rest', { amount: showMoney(abs(change!), f) })}</Btn> : null}
+        {owe ? (
+          <fieldset className="ks-owe">
+            <legend>{t('owe_title', { amount: showMoney(abs(change!), f) })}</legend>
+            {known ? <p>{t('owe_who')}: <b>{known.name}</b> · {known.phone}</p> : (
+              <>
+                <label>{t('owe_name')}<input autoFocus value={typed.name} maxLength={200} onChange={(e) => setTyped((x) => ({ ...x, name: e.target.value }))} /></label>
+                <label>{t('owe_phone')}<input inputMode="tel" value={typed.phone} onChange={(e) => setTyped((x) => ({ ...x, phone: e.target.value }))} /></label>
+                {typed.phone.trim() && !fullPhone(typed.phone) ? <p role="alert" className="ks-warn">{t('err.BAD_PHONE')}</p> : null}
+              </>
+            )}
+            <small>{t('owe_note', { amount: showMoney(given, f) })}</small>
+          </fieldset>
+        ) : null}
       </form>
     </Sheet>
   );

@@ -4,13 +4,19 @@
 import { describe, expect, it } from 'vitest';
 import { settlePayments } from '@open-kiot/retail-kernel';
 import { saleT } from '../src/i18n/sale';
-import { saleEn } from '../src/i18n/sale-en';
-import { saleVi } from '../src/i18n/sale-vi';
+import * as en from '../src/i18n/sale-en';
+import * as vn from '../src/i18n/sale-vi';
+import { manualEn } from '../src/i18n/manual-en';
+import { manualVi } from '../src/i18n/manual-vi';
+import { ordersEn } from '../src/i18n/orders-en';
+import { ordersVi } from '../src/i18n/orders-vi';
 import { KNOWN, cashierError } from '../src/model/sale/errors';
 import { minus, quickCash, readMoney, readQty, showMoney, sum } from '../src/model/sale/money';
 import { commandOf } from '../src/model/sale/shortcut';
 import { balanceOf, cashParts, initialSplit, remaining, setAmount, splitIssue, splitParts, toggleRow, type SplitRow } from '../src/model/sale/split';
 
+const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi };
+const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn };
 const vi = { locale: 'vi' };
 const VND = '430000';
 

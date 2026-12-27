@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-KHACH",
+  "ref": "L1-KHACH",
+  "target_branch": "main",
+  "base_sha": "688d6970d02fe6e371be27b1f0d011b12c6917ac",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Màn bán gắn khách vào hoá đơn, ghi nợ phần còn thiếu với tên và số điện thoại, giảm tay và quà tay kèm lý do",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:08:16.803Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Màn bán gắn khách vào hoá đơn, ghi nợ phần còn thiếu với tên và số điện thoại, giảm tay và quà tay kèm lý do",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:08:16.803Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Màn bán gắn khách vào hoá đơn, ghi nợ phần còn thiếu với tên và số điện thoại, giảm tay và quà tay kèm lý do",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:08:16.803Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "retail.sell-on-credit",
+      "retail.counter-scope"
+    ]
+  }
+}

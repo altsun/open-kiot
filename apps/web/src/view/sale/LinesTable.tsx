@@ -1,14 +1,15 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW bảng hàng của hoá đơn. ADAPT open-pos@104b3075:react/src/features/sale/legacy/LegacyCartTable.tsx (thứ tự cột, dòng tổng hợp, không bớt dưới 1).
-//   Đơn giá, thuế, chiết khấu, thành tiền là số máy chủ báo giá; chưa có báo giá của đúng giỏ này thì hiện mờ số cũ hoặc "…". Bỏ cột CK(%), HSD, Ghi chú: chưa có nguồn số ở máy chủ.
+//   Đơn giá, thuế, chiết khấu, thành tiền là số máy chủ báo giá; chưa có báo giá của đúng giỏ này thì hiện mờ số cũ hoặc "…". Bỏ cột HSD, Ghi chú: chưa có nguồn số ở máy chủ.
 import { useEffect, useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { State } from '@bizcity/web-shell/ui-kit';
 import type { CartHandle } from '../../controller/sale/useCart';
 import type { Sale } from '../../controller/sale/useSale';
 import { isLocked, removeLine, setQty, setUnit, stepQty, type CartLine } from '../../model/sale/cart';
-import { readQty, showMoney, showQty, sign, sumQty, type Fmt } from '../../model/sale/money';
+import { validDiscount, type ManualDiscount } from '../../model/sale/manual';
+import { readMoney, readQty, showMoney, showQty, sign, sumQty, type Fmt } from '../../model/sale/money';
 import { sellable } from '../../model/sale/stock-guard';
 
 interface Props { s: Sale; bad: string[]; t: ShellT; f: Fmt }
@@ -25,7 +26,7 @@ export function LinesTable({ s, bad, t, f }: Props) {
       <table>
         <thead><tr>
           <th>{t('stt')}</th><th>{t('sku')}</th><th>{t('item')}</th><th>{t('qty')}</th><th>{t('unit')}</th><th className="ks-num">{t('price')}</th><th className="ks-num">{t('stock')}</th>
-          <th className="ks-num">{t('tax_col')}</th><th className="ks-num">{t('discount')}</th><th className="ks-num">{t('amount')}</th><th />
+          <th className="ks-num">{t('tax_col')}</th><th className="ks-num">{t('discount_pct')}</th><th className="ks-num">{t('discount')}</th><th className="ks-num">{t('amount')}</th><th />
         </tr></thead>
         <tbody data-stale={quote.status !== 'ok' || undefined}>
           {tab.lines.map((l, i) => {
@@ -35,7 +36,7 @@ export function LinesTable({ s, bad, t, f }: Props) {
               <tr key={l.key} data-bad={bad.includes(l.key) || stock.over || undefined}>
                 <td>{i + 1}</td>
                 <td>{l.sku}</td>
-                <td><b>{l.name}</b></td>
+                <td>{l.gift ? <span className="ks-tag" title={l.reason}>{t('tag_gift')}</span> : l.discount ? <span className="ks-tag" title={l.reason}>{t('tag_manual')}{p ? ` −${showMoney(p.discount_gross, f)}` : ''}</span> : null}<b>{l.name}</b></td>
                 <td><Qty line={l} locked={locked} apply={apply} t={t} f={f} /></td>
                 <td>{l.units.length > 1
                   ? <select aria-label={t('unit_of', { name: l.name })} value={l.unit} disabled={locked} onChange={(e) => apply((c, env) => setUnit(c, l.key, e.target.value, env))}>{l.units.map((u) => <option key={u.unit}>{u.unit}</option>)}</select>
@@ -45,7 +46,9 @@ export function LinesTable({ s, bad, t, f }: Props) {
                   {showQty(stock.qty, f)}{sign(stock.heldElsewhere) > 0 ? <small>(−{showQty(stock.heldElsewhere, f)})</small> : null}
                 </td>
                 <td className="ks-num">{p ? taxLabel(p.tax_code) : '…'}</td>
-                <td className="ks-num">{p && sign(p.discount_gross) > 0 ? showMoney(p.discount_gross, f) : ''}</td>
+                {l.gift ? <><td /><td /></> : (['percent', 'amount'] as const).map((kind) => (
+                  <td key={kind} className="ks-num"><Discount kind={kind} line={l} shown={kind === 'amount' ? (p && sign(p.discount_gross) > 0 ? showMoney(p.discount_gross, f) : '') : l.discount?.kind === 'percent' ? showQty(l.discount.value, f) : ''} s={s} locked={locked} t={t} f={f} /></td>
+                ))}
                 <td className="ks-num"><b>{p ? showMoney(p.gross, f) : '…'}</b></td>
                 <td><button type="button" className="ks-x" disabled={locked} title={t('remove_line')} aria-label={t('remove', { name: l.name })} onClick={() => apply((c, e) => removeLine(c, l.key, e))}>×</button></td>
               </tr>
@@ -53,7 +56,7 @@ export function LinesTable({ s, bad, t, f }: Props) {
           })}
         </tbody>
         <tfoot><tr>
-          <td colSpan={3}>{t('sum_row')}</td><td className="ks-mid" data-testid="qty-total">{showQty(sumQty(tab.lines.map((l) => l.qty)), f)}</td><td colSpan={5} />
+          <td colSpan={3}>{t('sum_row')}</td><td className="ks-mid" data-testid="qty-total">{showQty(sumQty(tab.lines.map((l) => l.qty)), f)}</td><td colSpan={6} />
           <td className="ks-num">{q ? showMoney(q.totals.total, f) : '…'}</td><td />
         </tr></tfoot>
       </table>
@@ -63,6 +66,23 @@ export function LinesTable({ s, bad, t, f }: Props) {
 
 /** R08 ⇒ 8%; mã không phải thuế suất (không chịu thuế…) ⇒ giữ mã. */
 const taxLabel = (code: string) => { const m = /^R0*(\d+)$/.exec(code); return m ? `${m[1]}%` : code; };
+
+/** Ô chiết khấu tay: gõ rồi Enter hoặc rời ô ⇒ hỏi lý do; để trống ⇒ bỏ giảm. Không có quyền ⇒ chỉ đọc. */
+function Discount({ kind, line: l, shown, s, locked, t, f }: { kind: ManualDiscount['kind']; line: CartLine; shown: string; s: Sale; locked: boolean } & Pick<Props, 't' | 'f'>) {
+  const [text, setText] = useState<string | null>(null);
+  if (!s.canManual || locked) return <span title={s.canManual ? undefined : t('manual_denied')}>{shown}</span>;
+  const commit = () => {
+    if (text === null) return;
+    setText(null);
+    if (text.trim() === shown) return;
+    const v = readMoney(text, f);
+    if (text.trim() === '' || (v !== null && sign(v) === 0)) { if (l.discount?.kind === kind) s.discount(l.key, null); } else if (v !== null && validDiscount(l, { kind, value: v })) s.discount(l.key, { kind, value: v });
+  };
+  return (
+    <input className="ks-discount" data-kind={kind} inputMode="decimal" aria-label={t(kind === 'percent' ? 'discount_pct_of' : 'discount_of', { name: l.name })} title={l.reason} value={text ?? shown}
+      onFocus={(e) => e.target.select()} onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
+  );
+}
 
 function Qty({ line: l, locked, apply, t, f }: { line: CartLine; locked: boolean; apply: CartHandle['apply'] } & Pick<Props, 't' | 'f'>) {
   const shown = showQty(l.qty, f);
