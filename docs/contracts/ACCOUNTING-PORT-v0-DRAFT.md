@@ -71,6 +71,21 @@ QR đã xác nhận mà nằm ở cả hai nơi là ghi tiền hai lần: cờ "
 
 Khuôn: OS:`documents.ts:232-241`. `docKey` = **`kiot.return:<ULID>`** (mã thật: `apps/api/src/actions/tra-hang.ts`, sự kiện `kiot.return.created`). ADR-0008 §3 ghi `kiot.sale_return:` — ADR lệch mã, cần sửa ADR; không đổi khoá đã phát hành. `originalDocKey` = `doc_ref` của đơn gốc; tiền chưa thuế / thuế lấy đúng số đã lưu ở phiếu trả. `payments` = tiền trả khách thật; hoàn bằng `DOI_TRU` ⇒ `payments` trống, số tiền nằm ở `offsets` của đơn mới. Khuôn `sale_return` không có `offsets`.
 
+<!-- [2026-12-27 03:17 PM Johnny Chu - Chu Hoàng Anh] P4-3CT, P4-3CK -->
+## 4b. Phiếu chuyển tiền, chuyển kho và loại chưa gửi
+
+| Ở Kiot | Chứng từ Kế toán | Ghi chú |
+|---|---|---|
+| `kiot.cash-transfer.sent` | `cash_transfer`, `status: 'sent'`, `docKey` = mã phiếu; mỗi lần sửa `version` + 1 | Như máy bán OpenPOS (`open-pos@104b3075:react/src/features/quy/ketoanQuy.ts:171-187`). Bên nhận chỉ lên sổ khi người ở Kế toán xác nhận đã nhận tiền |
+| `kiot.transfer.shipped` | `transfer`, `leg: 'out'`, `docKey` = mã phiếu | Như KHO01 (KT:`apps/api/src/phan-he/kho/phieu-chuyen-kho.ts:396-440`); giá trị 0, Kế toán tính giá vốn |
+| `kiot.transfer.received` | `transfer`, `leg: 'in'`, `docKey` = mã phiếu + `:nhan:<n>` | Lượng thực nhận; gửi sau đầu xuất |
+| `kiot.transfer.unreceived`, `.rejected`, `.cancelled` | huỷ chứng từ tương ứng | Chưa gửi thì rút khỏi hàng đợi |
+| `kiot.transfer.settled`, hàng chưa rời hoặc về kho gửi | `leg: 'out'` `version` + 1 với lượng còn lại | KT cùng tệp, `:943-985` |
+| `kiot.transfer.settled`, hàng mất | **chưa gửi**, chặn `MAP_LOSS_PURPOSE` | Kế toán đòi mục đích xuất, Kiot không hỏi: lập biên bản ở Kế toán |
+| `kiot.fund.entry.*` (thu chi ghi tay) | **không gửi** | Máy bán OpenPOS nối Kế toán không lập loại này; thu chi khác lập phiếu ở Kế toán (`ketoanQuy.ts:14-17`) |
+| Thu nợ khách | `customer_payment`, đã có ánh xạ (`ke-toan/thu-tien.ts`) | **Chưa gửi**: Kiot chưa có lệnh thu nợ nào phát sự kiện |
+| Chênh lệch két khi chốt ca | **chưa gửi** | Module `pos` gửi `manual_journal` với mã lý do do cửa hàng khai (KT:`modules/pos/api/domain/shifts.ts:186-213`) |
+
 ## 5. Kiểm trước khi gửi (ADR-0008 §5, mã PV)
 
 | Mã | Điều kiện | Khi trượt |

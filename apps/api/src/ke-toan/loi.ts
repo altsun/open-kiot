@@ -4,7 +4,7 @@
 
 export type BlockCode =
   | 'PV1_LINE_SUM' | 'PV2_TOTAL' | 'PV3_PAYMENT' | 'PV4_NUMBER' | 'PV5_LENGTH' | 'PV6_CONTENT_CHANGED'
-  | 'MAP_BRANCH_MISSING' | 'MAP_METHOD_UNKNOWN' | 'MAP_OFFSET_INVALID' | 'MAP_DEBT_NO_CUSTOMER' | 'MAP_COLLECTION_MISSING' | 'MAP_SCHEMA';
+  | 'MAP_BRANCH_MISSING' | 'MAP_METHOD_UNKNOWN' | 'MAP_OFFSET_INVALID' | 'MAP_DEBT_NO_CUSTOMER' | 'MAP_COLLECTION_MISSING' | 'MAP_SCHEMA' | 'MAP_LOSS_PURPOSE';
 
 /** Chứng từ không được gửi; hàng đợi đặt `rejected_blocked` kèm mã này. */
 export class LedgerBlockedError extends Error {
