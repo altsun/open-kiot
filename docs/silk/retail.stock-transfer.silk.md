@@ -7,7 +7,7 @@ keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thie
 version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e80aa793b21804ba9c4d8ac148b7f27ab84e151b
+commit: 79a29bdc162c505b787a05e9ffafebd4dc9ff8f4
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,8 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L4-CHUYEN-KHO); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 03:57 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — đọc lại và ghim 79a29bdc1: chỉ gắn ca màn hình, mã máy chủ không đổi -->
 
 # Silk — Chuyển kho giữa kho và chi nhánh của cửa hàng
 
@@ -86,6 +88,11 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R11 | negative | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | ghi chú: chi nhánh khác 403, bên nhận chưa thấy phiếu nháp, dòng lạ 400, phiếu đã đóng 409; CSDL vẫn không cho đổi số lượng sau khi xuất |
 | R12 | positive | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | nhật ký: mới nhất trước, đủ mọi việc kèm người làm, trước → sau, lý do; bên nhận không thấy việc trên phiếu nháp |
 | R12 | negative | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | nhật ký chỉ giữ 10 ngày và theo số dòng xin |
+| R02 | positive | `apps/web/e2e/chuyen-kho.e2e.ts` | đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước |
+| R08 | positive | `apps/web/e2e/chuyen-kho.e2e.ts` | đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước |
+| R06 | positive | `apps/web/e2e/chuyen-kho.e2e.ts` | từ chối: đề nghị phải ghi lý do đủ 5 ký tự; phiếu về từ chối nhận thì hàng quay lại kho gửi; huỷ phiếu phải có lý do |
+| R11 | positive | `apps/web/e2e/chuyen-kho.e2e.ts` | thu ngân: ghi chú phiếu và từng dòng, bộ lọc nhanh, tìm, khoảng ngày sai thì báo, Excel đúng các dòng đang lọc; không có nút duyệt xuất hay huỷ |
+| R02 | negative | `apps/web/test/stock-move.test.ts` | trống, vượt số chờ, hoặc mọi dòng bằng 0 thì chưa nhận được |
 
 ## Nguồn
 
