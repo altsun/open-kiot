@@ -50,6 +50,12 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 - 2026-12-27: R01, R02 thôi chép lại câu luật, trỏ về sợi nguồn; mã và số tiền không đổi.
 - 2026-12-27: 0.2.0, thêm R07–R08 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@d49c93631e28b02179dcfc5dbef044dd0b0569a1; không tính là bằng chứng native (UIU-05b). Ghim lại `8b5227e84`.
 
+## Khác biệt đã biết
+
+<!-- [2026-12-27 02:22 PM Johnny Chu - Chu Hoàng Anh] L2-TQ -->
+- POS chia tỉ lệ theo số lượng ĐVT bán. Kiot đếm hàng mua theo ĐVT gốc nên bán lẫn hộp và gói lẻ vẫn đúng tỉ lệ; bán một loại ĐVT thì hai bên cùng số.
+- Chưa có quà đổi điểm (POS không cho trả loại quà này).
+
 ## Ghi công
 
 - gh:H-Joyy — làm ra R07–R08 trong hoanganh8389/open-ketoan@d49c93631e28b02179dcfc5dbef044dd0b0569a1
@@ -66,6 +72,10 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 | R07 | negative | `apps/api/test/doi-hang.test.ts` | một bên lỗi thì không ghi gì: đơn mới rẻ hơn, thu lệch phần chênh, chỉ trả QR, trả quá số còn lại, thiếu tồn |
 | R08 | positive | `apps/api/test/doi-hang.test.ts` | phiếu trả thường có mã khoản hoàn; phiếu của đổi hàng thì không; một phiếu trả chỉ đối trừ một đơn |
 | R08 | negative | `packages/retail-kernel/test/exchange.test.ts` | ca: phiếu trả của đổi hàng không phải tiền chi ra khỏi két |
+| R09 | positive | `packages/retail-kernel/test/tra-qua.test.ts` | mua 2 tặng 1, đã mua 4: giữ 3 còn 1 suất, giữ 2 còn 1 suất, trả hết thì trả hết quà; hàng ngoài chương trình không đòi quà |
+| R09 | negative | `apps/api/test/tra-qua.test.ts` | mua 4 tặng 2: màn trả thấy quà của chương trình nào; trả 1 phải kèm 1 quà, trả tiếp 2 kèm quà còn lại; tiền hoàn chỉ của hàng mua, quà về kho |
+| R10 | positive | `apps/api/test/tra-qua.test.ts` | quà theo tổng đơn: chương trình có phạm vi mã thì chỉ xét các mã đó, không có thì xét cả đơn |
+| R10 | detects | `apps/api/test/tra-qua.test.ts` | chương trình sửa sau khi bán không đổi luật trả của đơn cũ |
 
 ## Nguồn
 
