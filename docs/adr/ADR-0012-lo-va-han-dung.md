@@ -1,10 +1,10 @@
 # ADR-0012 — Lô và hạn dùng trong sổ kho của Kiot
 
-<!-- [2026-12-27 02:40 PM Johnny Chu - Chu Hoàng Anh] L4-LO — đề xuất, trước khi viết mã. -->
+<!-- [2026-12-27 02:40 PM Johnny Chu - Chu Hoàng Anh] L4-LO — đề xuất, trước khi viết mã; trạng thái và bảng lát sửa ở L4-LO-1. -->
 
 | | |
 |---|---|
-| Trạng thái | **Đề xuất** — chờ chủ dự án duyệt |
+| Trạng thái | Điều phối chấp nhận 2026-12-27 theo uỷ quyền kế thừa nghiệp vụ; chủ dự án chưa xem riêng, đổi lại được trước khi cửa hàng thật dùng lô |
 | Dựa trên | [ADR-0009](ADR-0009-tham-quyen-ton-kho.md) §3 (lô chính thức thuộc Kế toán) · [ADR-0010](ADR-0010-chuyen-doi-tung-shop.md) §1 (một người ghi mỗi cửa hàng) |
 | Mở khoá cho | hàng sắp hết hạn (POS-SRV-145), chọn lô ở đề nghị điều chuyển (POS-UIB-289, 310), khuyến mại theo lô / hạn (POS-UIA-444, POS-RULE-067, 072, 075, 076) |
 
@@ -22,8 +22,8 @@ Kiot chỉ biết tồn theo (kho, mặt hàng). Hai nguồn đang làm khác nh
 
 ## Quyết định
 
-1. **Theo mô hình của Kế toán** (số lô + hạn dùng + số lượng). Không đưa sang mã định danh từng đơn vị; POS-SRV-214, 217, 218 vì vậy không coi là đạt nhờ ADR này.
-2. **Sổ lô chính thức vẫn ở Kế toán.** Kiot chỉ giữ **phân lô vận hành**: mỗi chuyển động kho của Kiot lấy từ lô nào. Kiot không ghi `item_lots`, `inventory_lot_moves` của Kế toán. Phân lô chỉ sinh ra cùng chuyển động kho, nên theo đúng cổng một người ghi của các phiếu bán, trả, chuyển, xuất điều chỉnh. Kiểm kê (`kiot.stock.count`) hiện chưa qua cổng này; lát L4-LO-1 phải chặn đếm theo lô khi hệ cũ đang ghi, trừ lần đếm đầu kỳ làm trước khi cắt chuyển.
+1. **Theo mô hình của Kế toán** (số lô + hạn dùng + số lượng). Không đưa sang mã định danh từng đơn vị; POS-SRV-214, 217, 218 vì vậy vẫn là chưa đạt và vẫn nằm trong danh sách phải làm.
+2. **Sổ lô chính thức vẫn ở Kế toán.** Kiot chỉ giữ **phân lô vận hành**: mỗi chuyển động kho của Kiot lấy từ lô nào. Kiot không ghi `item_lots`, `inventory_lot_moves` của Kế toán. Phân lô chỉ sinh ra cùng chuyển động kho, nên theo đúng cổng một người ghi của các phiếu bán, trả, chuyển, xuất điều chỉnh. Kiểm kê (`kiot.stock.count`) trước đây không qua cổng này; từ L4-LO-1, đếm theo lô bị chặn khi hệ cũ đang ghi, trừ lần đếm đầu kỳ làm trước khi cắt chuyển. Đếm tổng chưa qua cổng, giữ như cũ.
 3. **Hai bảng, một hàm ghi.** `kiot_lot` (mặt hàng, số lô, hạn dùng — duy nhất theo bộ ba) và `kiot_lot_move` (chuyển động kho, lô, số lượng có dấu, cách chọn), chỉ thêm. Mọi nơi ghi `kiot_stock_move` gọi cùng một hàm phân lô, trong cùng giao dịch và sau khi đã khoá dòng `kiot_stock_balance`. Khoá đó đã nối đuôi các phiếu cùng kho, cùng mặt hàng, nên hai phiếu không cùng lấy một lô. Một test quét mã nguồn báo khi có nơi ghi kho mới mà không phân lô.
 4. **Không lưu "lô không số".** Phần không lô = số dư kho − tổng các lô. Không có con số thứ hai để lệch, và không cần chuyển dữ liệu cũ.
 5. **Cửa hàng không quản lô không đổi hành vi.** Không có công tắc: mặt hàng chưa từng có lô thì hàm không ghi dòng nào, toàn bộ tồn là phần không lô. Kết quả bán, trả, chuyển, đếm và chứng từ gửi Kế toán giữ nguyên từng chữ; đây là điều kiện nghiệm thu của lát đầu, chạy trên bộ test hiện có.
@@ -49,12 +49,12 @@ Kiot chỉ biết tồn theo (kho, mặt hàng). Hai nguồn đang làm khác nh
 - Mặt hàng chỉ còn lô quá hạn vẫn bán được và phần không lô thành âm, giống Kế toán hiện nay. Màn hình phải báo.
 - Khác Kế toán một điểm: lô có số nhưng không hạn được lấy trước phần không lô; Kế toán xếp hai loại này theo ngày nhập.
 
-## Lát thực hiện (sau khi duyệt)
+## Lát thực hiện
 
 | Lát | Việc | Chủ |
 |---|---|---|
-| L4-LO-1 | bảng, luật chọn lô ở lõi, đếm tồn có lô, chuyển kho mang lô, xuất điều chỉnh, tồn theo lô, hàng sắp hết hạn | Lane 4 |
-| L4-LO-2 | bán, huỷ, trả, đổi gọi hàm phân lô (`ban-hang/ghi.ts`, `lap-phieu-tra.ts`) | cần chủ các tệp bán hàng đồng ý |
+| L4-LO-1 | bảng, luật chọn lô ở lõi, đếm tồn có lô, chuyển kho mang lô, xuất điều chỉnh, tồn theo lô; hàng sắp hết hạn và chọn lô ở đề nghị điều chuyển làm ở PR sau | Lane 4 |
+| L4-LO-2 | bán, huỷ, trả, đổi gọi hàm phân lô (`ban-hang/ghi.ts`, `lap-phieu-tra.ts`) | Lane 4, chỉ thêm lời gọi; cùng PR với L4-LO-1 |
 | L4-LO-3 | ảnh tồn lô lúc cắt chuyển; gửi `lotNo`, `expDate` | Lane 3 |
 | L4-LO-4 | khuyến mại theo lô / hạn | Lane 2 |
 

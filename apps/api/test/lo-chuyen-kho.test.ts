@@ -44,6 +44,14 @@ describe('L4-LO chuyển kho mang lô', () => {
     await k.ok(buoc('huy', t1)); expect(await o(K2)).toEqual({ A: 5, B: 1, C: 1 });
   });
 
+  it('kho có thêm lô khác giữa chừng: bỏ biên bản lấy lại đúng lô đã quay về; phiếu trả sau trừ phần lô phiếu trả trước đã lấy', async () => {
+    const dem = (kho: string, item: string, counted: string, lots: object[]) => k.ok(k.goi('ql', 'POST', '/kiot/ton-kho/kiem-ke', { kho, lines: [{ item_id: item, counted, lots }] }));
+    const X = await hang('6', [lo('A', day(10), '3'), lo('B', day(20), '3')]), r = await xuat(X, '5'); await k.ok(nhan(r, '4')); await k.ok(bb(r, 'sender_short', '1')); expect(await o(K1)).toEqual({ B: 2 });
+    await dem(K1, X, '4', [lo('Z', day(2), '2'), lo('B', day(20), '2')]); await k.ok(buoc('bo-nhan', r)); expect(await o(K1)).toEqual({ Z: 2, B: 1 });
+    const Y = await hang('4', [lo('B', day(20), '2'), lo('C', day(30), '2')]), g = await xuat(Y, '4'); await k.ok(nhan(g, '4')); const tra = async (qty: string) => k.ok(buoc('duyet-xuat', (await k.ok(k.goi('ql', 'POST', `${P}/tra`, { transfer_ref: g, lines: [{ line_key: 'a', qty }] }))).transfer_ref));
+    await tra('1'); await dem(K2, Y, '4', [lo('B', day(20), '2'), lo('C', day(30), '2')]); await tra('2'); expect(await o(K2)).toEqual({ B: 1, C: 1 });
+  });
+
   it('lô đã nhận bị bán mất rồi mới bỏ nhận: lấy lô khác đang có, không lô nào âm', async () => {
     const X = await hang('2', [lo('A', day(5), '2')]); await k.ok(k.goi('ql', 'POST', '/kiot/ton-kho/kiem-ke', { kho: K2, lines: [{ item_id: X, counted: '3', lots: [lo('B', day(50), '3')] }] }));
     const r = await xuat(X, '2'); await k.ok(nhan(r, '2')); await k.ok(k.goi('tn', 'POST', '/kiot/ban-hang', { quay: `B${k.RUN}`, lines: [{ line_key: '1', item_id: X, qty: '1' }], payments: [{ method: 'TM', amount: '100000' }] }));
