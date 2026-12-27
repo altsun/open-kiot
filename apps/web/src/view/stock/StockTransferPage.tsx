@@ -18,6 +18,7 @@ import { BranchPick, BranchSelect } from '../fund/FundPage';
 import { saveFile } from '../save-file';
 import { sheet } from '../sheet';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { RequestForm } from './RequestForm';
 import { TransferDetail } from './TransferDetail';
 
 export function StockTransferPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
@@ -35,6 +36,9 @@ function Page({ v, t, f }: { v: StockTransfers; t: ShellT; f: Fmt }) {
   const [stage, setStage] = useState<'all' | Stage>('all');
   const [text, setText] = useState('');
   const [empty, setEmpty] = useState(false);
+  /** Hộp đề nghị đang mở; `of` null = lập mới. */
+  const [form, setForm] = useState<{ of: string | null } | null>(null);
+  const [said, setSaid] = useState('');
   if (v.mustPick) return <BranchPick v={v} t={t} />;
   const all = v.focus ? v.flows.filter(needsAction) : v.flows, rows = filterFlow(all, v.focus ? 'all' : stage, text), counts = stageCounts(v.flows), bad = badDays(draft);
   const excel = () => {
@@ -43,6 +47,9 @@ function Page({ v, t, f }: { v: StockTransfers; t: ShellT; f: Fmt }) {
       rows.map((r, i) => [String(i + 1), r.requestNo || '—', r.transferNo || '—', r.from, r.to, date(r.date, f), String(r.lines), showQty(r.qty, f), r.label])));
   };
   const reset = () => { const d = nearDays(v.today); setDraft(d); v.filterDays(d); };
+  const edit = v.who?.permissions?.includes('kiot:de-nghi-chuyen-lap') ? (of: string | null) => { setSaid(''); setForm({ of }); } : null;
+  // đóng khi chưa rõ kết quả thì đề nghị có thể đã nằm ở máy chủ: đọc lại danh sách
+  const shut = () => { setForm(null); v.refresh(); };
   const pick = (s: 'all' | Stage) => { setStage(s); if (v.focus) reset(); };
   return (
     <>
@@ -56,6 +63,7 @@ function Page({ v, t, f }: { v: StockTransfers; t: ShellT; f: Fmt }) {
         <Btn aria-pressed={v.focus} onClick={() => (v.focus ? reset() : v.setFocus(true))}>{t(v.focus ? 'ck_see_all' : 'ck_focus')}</Btn>
         <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
         <Btn disabled={!v.data} onClick={excel}>{t('fund_excel')}</Btn>
+        {edit ? <Btn tone="primary" disabled={!v.data} onClick={() => edit(null)}>{t('dn_add')}</Btn> : null}
       </div>
       {bad ? <p className="ks-warn" role="alert">{t('ck_bad_days')}</p> : null}
       {empty && rows.length === 0 ? <p className="ks-warn" role="alert">{t('ck_nothing_out')}</p> : null}
@@ -64,13 +72,15 @@ function Page({ v, t, f }: { v: StockTransfers; t: ShellT; f: Fmt }) {
         {STAGES.map((s) => <Btn key={s} aria-pressed={!v.focus && stage === s} data-hot={(s === 'cho-nhan' && counts[s] > 0) || undefined} onClick={() => pick(s)}>{t(`ck_stage_${s}`)} <b>{v.data ? counts[s] : '–'}</b></Btn>)}
       </div>
       {v.data?.cut ? <p className="ks-warn" role="alert">{t('ck_cut')}</p> : null}
-      <List v={v} rows={rows} t={t} f={f} />
-      {v.open ? <TransferDetail key={v.open.request ?? v.open.ticket} v={v} onClose={() => { location.hash = STOCK_MOVE_HASH; }} t={t} f={f} /> : null}
+      {said ? <p className="st-note" role="status">{said}</p> : null}
+      <List v={v} rows={rows} onEdit={edit} t={t} f={f} />
+      {form ? <RequestForm v={v} of={form.of} onDone={(no) => { setSaid(t(form.of ? 'dn_edited' : 'dn_done', { no })); shut(); }} onClose={shut} t={t} f={f} /> : null}
+      {v.open && !form ? <TransferDetail key={v.open.request ?? v.open.ticket} v={v} onEdit={edit} onClose={() => { location.hash = STOCK_MOVE_HASH; }} t={t} f={f} /> : null}
     </>
   );
 }
 
-function List({ v, rows, t, f }: { v: StockTransfers; rows: Flow[]; t: ShellT; f: Fmt }) {
+function List({ v, rows, onEdit, t, f }: { v: StockTransfers; rows: Flow[]; onEdit: ((of: string) => void) | null; t: ShellT; f: Fmt }) {
   if (v.error) {
     const e = cashierError(v.error, [], t, f);
     return <State kind="error" error={{ message: t('ck_failed'), hint: e.title, code: e.code }} action={<Btn tone="primary" onClick={v.refresh}>{t('retry')}</Btn>} />;
@@ -84,6 +94,7 @@ function List({ v, rows, t, f }: { v: StockTransfers; rows: Flow[]; t: ShellT; f
     { key: 'date', header: t('ck_date'), width: 110, value: (r) => date(r.date, f) },
     { key: 'qty', header: t('ck_qty_lines'), width: 130, value: (r) => t('ck_qty_of', { qty: showQty(r.qty, f), n: r.lines }) },
     { key: 'label', header: t('ct_status'), width: 130, render: (r) => <b data-tone={r.tone}>{r.label}</b> },
+    ...(onEdit ? [{ key: 'edit', header: '', width: 80, render: (r: Flow) => (r.editable && r.requestRef ? <Btn size="sm" aria-label={t('dn_edit_of', { no: r.requestNo })} onClick={(e) => { e.stopPropagation(); onEdit(r.requestRef!); }}>{t('dn_edit')}</Btn> : null) }] : []),
   ];
   return <DataGrid rows={rows} columns={columns} rowKey={(r) => r.key} storageKey="kiot.chuyen-kho" format={f} onRowClick={(r) => { location.hash = stockMoveHash(r.requestRef, r.transferRef); }} />;
 }
