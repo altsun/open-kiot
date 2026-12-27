@@ -50,3 +50,19 @@ Chủ cửa hàng chọn được ai dùng máy bán ở quầy nào, đổi là
 - `apps/api/src/cua-hang/nguoi-quay.ts`
 - `apps/web/src/view/settings/CounterUsersSection.tsx`
 - `apps/web/src/view/sale/CounterFrame.tsx`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-site-permission.php:35` (kiểm khi mở máy bán), `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-site-permission.php:363` (danh sách người dùng), `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-site-permission.php:424` (cấp, thu hồi), `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-site-permission.php:477` (công tắc)
+
+## Khác hệ cũ
+
+- OpenPOS phân quyền theo từng website và chỉ quản trị cả mạng sửa được. Kiot theo từng quầy, cần quyền sửa cấu hình của cửa hàng.
+- OpenPOS bật được khi danh sách trống, lúc đó không ai vào được máy bán. Kiot không cho bật, và không cho thu hồi người cuối cùng.
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/nguoi-quay.test.ts` | tắt rồi bật lại: danh sách giữ nguyên, người đã thu hồi không quay lại |
+| R01 | limit | `apps/api/test/nguoi-quay.test.ts` | chưa chọn ai thì không bật được; chọn người lúc đang mở thì chưa khoá ai |
+| R02 | negative | `apps/api/test/nguoi-quay.test.ts` | bật: chỉ người có tên dùng được quầy đó, kể cả chủ cửa hàng; quầy khác và cửa hàng khác không đổi |
+| R03 | negative | `apps/api/test/nguoi-quay.test.ts` | thu hồi có hiệu lực ngay; không thu hồi được người cuối cùng; hai người thu hồi cùng lúc vẫn còn một |
+| R04 | positive | `apps/web/e2e/thiet-lap-nguoi-quay.e2e.ts` | chọn Lan rồi bật giới hạn: Minh và chủ không còn thấy quầy để bán, Lan vẫn bán; tắt thì ai cũng thấy lại |

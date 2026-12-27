@@ -30,6 +30,13 @@ test('chọn Lan rồi bật giới hạn: Minh và chủ không còn thấy qu�
   await cho('Lan').click(); // người cuối cùng
   await expect(page.getByRole('alert')).toContainText('Đây là người cuối cùng');
   await expect(cho('Lan')).toBeChecked();
+  await page.getByLabel('Tìm theo tên hoặc email').fill('');
+  await page.keyboard.press('Enter');
+  await cho('Minh').click(); // cấp thêm rồi thu hồi
+  await expect(page.getByText('Chỉ 2 người trong danh sách dùng được quầy này.')).toBeVisible();
+  await cho('Minh').click();
+  await expect(page.getByText('Chỉ 1 người trong danh sách dùng được quầy này.')).toBeVisible();
+  await expect(cho('Minh')).not.toBeChecked();
 
   const khac = await browser.newContext(), minh = await khac.newPage();
   await signIn(minh, 'minh@vi-du.test');
