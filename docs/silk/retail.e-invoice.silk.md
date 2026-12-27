@@ -4,7 +4,7 @@ id: retail.e-invoice
 title: Hoá đơn điện tử của đơn bán tại cửa hàng
 intent: Hoá đơn khai đúng số khách đã trả, đúng người mua, và không khai hàng không gửi thuế; thiếu thông tin thì báo đúng ô phải sửa trước khi phát hành.
 keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số khai, e-invoice, bill Z]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 5575a7074382d9d571970053e65dfa4b07ba4c36
@@ -42,12 +42,16 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R09 | Nhà cung cấp giả lập không bao giờ dùng ở bản chạy thật | `apps/api/src/hoa-don/nha-cung-cap.ts#defaultProvider` |
 | R10 | Khách trả hàng thì hoá đơn điều chỉnh giảm đúng tiền hoàn của phiếu đó; phiếu làm khách nhận lại đủ số đã trả thì nhận hết phần còn lại của dòng, nên trả hết hàng là hoá đơn về 0 cả tiền hàng lẫn thuế. Phiếu nào gửi trước cũng ra cùng số | `packages/retail-kernel/src/hoa-don-dieu-chinh.ts#invoiceReductions` |
 | R11 | Trả hàng không chờ và không tự gửi hoá đơn: người dùng xem trước rồi bấm. Mỗi phiếu trả một hoá đơn điều chỉnh; hoá đơn gốc được cơ quan thuế nhận rồi mới gửi được; đơn gốc chưa xuất hoá đơn hoặc hàng trả không có trên hoá đơn thì không điều chỉnh | `apps/api/src/hoa-don/dieu-chinh.ts#einvoiceAdjustmentIssueAction` |
+| R12 | Hoá đơn đã lập tay bên nhà cung cấp: tra số đó có thật mới gắn vào đơn, không gửi lại; khác tổng tiền thì gắn và nhắc. Tra theo mã giao dịch chỉ đọc, không bao giờ phát hành | `apps/api/src/hoa-don/gui.ts#searchStep` |
+| R13 | Một số hoá đơn chỉ thuộc một chứng từ của cửa hàng | `apps/api/src/hoa-don/ghi.ts#numberTaken` |
+| R14 | Tự ghi số thay thế hoặc sửa ngày cần quyền riêng và lý do; nhật ký giữ số cũ, số mới; ngày bán của đơn không đổi | `apps/api/src/hoa-don/sua-so.ts#einvoiceAmendAction` |
 
 ## Khác biệt đã biết
 
 - POS cũ tính số thực rồi bù sai số; Kiot tính số nguyên. 3.000 dòng do mã PHP của hệ cũ tính ra cùng số.
 - Hàng không gửi thuế mà có thu tiền cũng không lên hoá đơn (như `hoanganh8389/open-ketoan:sales.no-invoice-lines`); POS cũ chỉ cho mã này đi với giá 0 đồng.
-- Mới có nhà cung cấp giả lập, chưa nối nhà cung cấp thật nào. Chưa có: hoá đơn thay thế, PDF, email. Mặt hàng chưa có trường nhóm tuổi nên máy chủ chưa biết hàng dưới 24 tháng.
+- Mới có nhà cung cấp giả lập, chưa nối nhà cung cấp thật nào. Chưa có: PDF, email. Mặt hàng chưa có trường nhóm tuổi nên máy chủ chưa biết hàng dưới 24 tháng.
+- Hệ cũ hỏi một mật khẩu chung khi nhập hoá đơn thay thế hoặc sửa ngày; Kiot dùng quyền `kiot:hoa-don-sua` và bắt ghi lý do.
 - Ở hệ cũ tra theo mã giao dịch là một nút riêng do người bấm; Kiot tự tra trước mỗi lần gửi lại.
 - Cửa hàng đổi nơi phát hành sang Kế toán sau khi Kiot đã phát hành thì Kế toán chưa được báo là đơn đã có hoá đơn.
 
@@ -57,6 +61,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 ## Lịch sử
 
+- 0.4.0 (2026-12-27): thêm R12–R14, tra số, gắn số, sửa số và ngày.
 - 0.3.0 (2026-12-27): thêm R10, R11, hoá đơn điều chỉnh của phiếu trả.
 - 0.2.1 (2026-12-27): R08 thêm hạn chờ lời gọi nhà cung cấp.
 - 0.2.0 (2026-12-27): thêm R05–R09, phát hành ở máy chủ.
@@ -92,6 +97,11 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R10 | positive | `apps/api/test/hoa-don-dieu-chinh.test.ts` | trả một phần rồi trả nốt: mỗi phiếu một hoá đơn điều chỉnh, giảm đúng tiền hoàn; cộng lại đúng bằng hoá đơn gốc |
 | R11 | negative | `apps/api/test/hoa-don-dieu-chinh.test.ts` | hoá đơn gốc chưa xong thì chờ; đơn chưa xuất hoá đơn hoặc trả hàng không gửi thuế thì không điều chỉnh |
 | R11 | negative | `apps/api/test/hoa-don-dieu-chinh.test.ts` | hai người cùng bấm: một hoá đơn; mất trả lời thì tra lại, không phát hành lần hai; bị từ chối thì gửi lại được |
+| R12 | positive | `apps/api/test/hoa-don-sua-so.test.ts` | tra số theo mã giao dịch: có thì lấy số đó, chưa có thì báo; không bao giờ phát hành |
+| R12 | positive | `apps/api/test/hoa-don-sua-so.test.ts` | gắn số đã lập bên nhà cung cấp: tra có thật mới gắn, không gửi lại; đơn chưa từng gửi cũng gắn được; khác tổng tiền thì nhắc |
+| R12 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | chưa liên lạc được khi gắn số: lần trước chưa rõ kết quả thì vẫn giữ là chưa rõ, không cho sửa nội dung rồi phát hành |
+| R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | gắn số đã lập bên nhà cung cấp: tra có thật mới gắn, không gửi lại; đơn chưa từng gửi cũng gắn được; khác tổng tiền thì nhắc |
+| R14 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | hoá đơn thay thế, sửa ngày: quản lý, có lý do, không ngày tương lai, không trùng số; nhật ký ghi số cũ và số mới |
 
 ## Nguồn
 
