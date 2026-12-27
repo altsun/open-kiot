@@ -10,6 +10,6 @@ export const shiftVi = {
   shift_must_count: 'Đếm tiền trong két theo mệnh giá (két trống thì ghi 0 ở Tiền lẻ khác).', shift_blocked: 'Còn {n} việc chưa xong trong ca:', shift_blocked_hint: 'Nên xử lý xong rồi mới chốt. Vẫn chốt thì ghi lý do bên dưới.',
   shift_unsure: 'Còn {n} đơn đã gửi mà chưa rõ kết quả (tổng {total}). Số liệu ca có thể thiếu các đơn đó: về màn Bán hàng bấm Gửi lại trước, vẫn chốt thì ghi lý do bên dưới.',
   shift_carry: 'Việc chuyển ca sau (không chặn chốt ca):', shift_held: 'Còn {n} hoá đơn đang giữ trên máy này (chưa thanh toán)', shift_note: 'Ghi chú', shift_reason: 'Lý do vẫn chốt (bắt buộc)', shift_need_reason: 'Còn việc dở trong ca: ghi lý do vẫn chốt.',
-  shift_close: 'Chốt ca', shift_force: 'Vẫn chốt ca', shift_closed: 'Đã chốt ca lúc {time}.', shift_forced: 'Chốt khi còn việc dở: {note}', shift_noted: 'Ghi chú: {note}', shift_print: 'In phiếu chốt ca', shift_new: 'Mở ca mới',
+  shift_close: 'Chốt ca', shift_force: 'Vẫn chốt ca', shift_closed: 'Đã chốt ca lúc {time}.', shift_forced: 'Chốt khi còn việc dở: {note}', shift_noted: 'Ghi chú: {note}', shift_print: 'In phiếu chốt ca', shift_print_failed: 'Chưa in được phiếu chốt ca. Kiểm tra máy in rồi bấm in lại.', shift_new: 'Mở ca mới',
   'err.SHIFT_BLOCKED': 'Còn việc dở trong ca', 'err.SHIFT_BLOCKED.hint': 'Xử lý xong, hoặc ghi lý do rồi chốt.', 'err.CASH_COUNT_INVALID': 'Bảng đếm két có số không hợp lệ',
 } as const;

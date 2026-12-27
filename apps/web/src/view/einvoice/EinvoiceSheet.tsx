@@ -11,6 +11,7 @@ import { buyerFault, BUYER_FIELDS, friendlyKey, running, stateKey, type Buyer, t
 import { boxExits, PATIENCE_MS, type BoxExit } from '../../model/einvoice/after-pay-box';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, showQty, sum, type Fmt } from '../../model/sale/money';
+import { EinvoiceFix } from './EinvoiceFix';
 import { toneOf } from './EinvoicesPage';
 
 const FIELD = { taxCode: 'tax_code', name: 'name', address: 'address', email: 'email' } as const;
@@ -69,6 +70,7 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f 
           </form>
           {bad ? <p className="ks-warn" role="alert">{bad.message}</p> : null}
           <Lines x={x} skip={skip} onSkip={(k) => setSkip((s) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n; })} t={t} f={f} />
+          <EinvoiceFix key={`${x.state}${x.invoice_no}${x.invoice_date}`} e={e} x={x} t={t} />
           <Log e={e} t={t} f={f} />
         </div>
       )}
@@ -128,7 +130,7 @@ function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<strin
   );
 }
 
-function Log({ e, t, f }: { e: EinvoiceForm; t: ShellT; f: Fmt }) {
+export function Log({ e, t, f }: { e: Pick<EinvoiceForm, 'log'>; t: ShellT; f: Fmt }) {
   if (!e.log) return null;
   return (
     <ul className="ks-ei-log" aria-label={t('ei_log')}>

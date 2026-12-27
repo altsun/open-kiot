@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-HDDT-SS",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "f122c52623e46fb0b45ddb4128b85356fbb6f3d6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Tra số hoá đơn, gắn số đã lập bù, hoá đơn thay thế, sửa ngày hoá đơn",
+      "status": "OK",
+      "ids": [
+        "retail.e-invoice"
+      ],
+      "result_digest": "sha256:d2225a6da27c56aecf990a10a9558400e4a248043d8a050888072932f789af45",
+      "at": "2026-12-27T10:50:47.052Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Tra số hoá đơn, gắn số đã lập bù, hoá đơn thay thế, sửa ngày hoá đơn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:50:47.052Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Tra số hoá đơn, gắn số đã lập bù, hoá đơn thay thế, sửa ngày hoá đơn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:50:47.052Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.e-invoice"
+    ]
+  }
+}
