@@ -7,7 +7,7 @@ keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thie
 version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e00a2f7eafc55539ba2b8703faec0bc50e47c337
+commit: ef6d5ba6c98fcbc47b6880bf03c6c6e1a688df42
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -25,6 +25,8 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 <!-- [2026-12-27 03:57 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — đọc lại và ghim 79a29bdc1: chỉ gắn ca màn hình, mã máy chủ không đổi -->
 
 <!-- [2026-12-27 03:59 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — đọc lại và ghim e00a2f7ea: gộp R13 (phiếu mang lô) từ main, luật và mã máy chủ không đổi so với bản 0.5.0 -->
+
+<!-- [2026-12-27 04:13 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — đọc lại và ghim ef6d5ba6c: gộp main; R14 (sang Kế toán từng đầu) khớp mã, luật không đổi -->
 
 # Silk — Chuyển kho giữa kho và chi nhánh của cửa hàng
 
