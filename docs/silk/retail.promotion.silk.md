@@ -7,7 +7,7 @@ keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặ
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9244fe25250fae33e2a8cfde457ead3e1c4fbc26
+commit: e663d941188e82360d5f3e754e695e3112f1eac0
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,8 @@ contributors: [gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc L2-KM1); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 02:04 PM Johnny Chu - Chu Hoàng Anh] L1-KM — đọc lại và ghim 7423bd96e: luật và mã máy chủ không đổi từ lần ghim trước; thêm ca kiểm ở màn bán cho R05–R08 -->
+
+<!-- [2026-12-27 03:06 PM Johnny Chu - Chu Hoàng Anh] L1-QUY — đọc lại và ghim e663d9411: sau khi main gộp #105 và #106, commit ghim cũ chưa có test màn bán; nap.ts chỉ đổi hàng mua của quà theo tổng đơn (#103), R09 không đổi -->
 
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
