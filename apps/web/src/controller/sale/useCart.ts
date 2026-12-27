@@ -19,7 +19,8 @@ export interface CartHandle {
   state: CartState;
   saved: boolean;
   current: () => CartState;
-  apply: (f: (s: CartState, e: Env) => CartState) => void;
+  /** false = giỏ không còn thuộc màn này (đang đổi quầy, đã đăng xuất): không có gì được ghi. */
+  apply: (f: (s: CartState, e: Env) => CartState) => boolean;
   /** Xong khi mọi thay đổi trước đó đã nằm trên đĩa (hoặc trình duyệt không cho lưu ⇒ `saved` = false). */
   flush: () => Promise<void>;
 }
@@ -56,12 +57,13 @@ export function useCart(scope: string | null): CartHandle {
 
   const apply = useCallback<CartHandle['apply']>((f) => {
     const key = owner.current;
-    if (!key) return; // đã rời màn: ý định còn trên đĩa, lần mở sau gửi lại cùng khoá
+    if (!key) return false; // đã rời màn: ý định còn trên đĩa, lần mở sau gửi lại cùng khoá
     const next = f(ref.current, env());
-    if (next === ref.current) return;
+    if (next === ref.current) return true;
     ref.current = next;
     setState(next);
     queue.current = queue.current.then(() => cartStore().set(key, next)).then(() => setSaved(true), () => setSaved(false));
+    return true;
   }, []);
 
   return { phase, state, saved, current: useCallback(() => ref.current, []), apply, flush: useCallback(() => queue.current, []) };

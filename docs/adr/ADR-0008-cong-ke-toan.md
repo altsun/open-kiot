@@ -31,3 +31,23 @@
 
 - Chế độ ghi sổ mặc định của Ketoan là `approve`, nên UI Kiot coi `pending` là bình thường, chỉ cảnh báo khi > 24 giờ.
 - G06, G12–G16 là test bắt buộc của P4.
+
+## Bổ sung (P4-1, P4-2)
+
+<!-- [2026-12-27 11:50 AM Johnny Chu - Chu Hoàng Anh] P4-2 — ghi chỗ mã khác bản chốt; phần "Quyết định" phía trên giữ nguyên để tra. Mục nào khác thì theo mục này. -->
+
+- **§1 — chỗ đặt cổng:** `AccountingPort` nằm ở `apps/api/src/ke-toan/port.ts`, không ở `packages/retail-kernel`. Cổng nói bằng khuôn `IngestDocument` của `@bizcity/contracts`, còn retail-kernel là gói thuần không phụ thuộc lõi. Mã bán hàng vẫn không biết cổng này. `status` nhận `{docKey, version}`: bản cũ hơn ở Kế toán không phải câu trả lời cho bản đang hỏi.
+- **§3 — khoá phiếu trả:** `kiot.return:<ULID>`, không phải `kiot.sale_return:`. Mã trả hàng đã phát hành khoá này; đổi là ghi trùng.
+- **§6 — thêm vào máy trạng thái:**
+  - `not_configured → queued` chỉ cho chứng từ phát sinh **sau** khi cửa hàng nối Kế toán. Đơn cũ không tự gửi bù.
+  - 401 / 403 / 404 / 405 / 3xx khi gửi: chứng từ về `queued`, cửa hàng tạm dừng tới khi lưu lại kết nối hoặc có người mở.
+  - `unchanged` khi chưa biết trạng thái ⇒ `unknown_timeout` và tra lại, không suy ra `posted`.
+  - Xung đột phiên bản trong lô là HTTP 200 kèm `CONFLICT` của từng chứng từ, không phải 409 cho cả lô.
+- **Cắt chuyển xét lúc gửi (ADR-0010):** trạng thái không cho ghi sổ ⇒ dòng thành `hold`, không gửi và không tự gửi bù khi đổi lại. Bản **đã từng gửi** thì chỉ còn được tra. Phiếu trả theo số phận đơn gốc.
+- **Nội dung đã gửi thì đóng băng** (CSDL chặn đổi): lần gửi lại nào cũng đúng bản đó, dù danh mục đã đổi. Muốn đổi nội dung phải tăng phiên bản.
+- **Không dùng kênh giao ra ngoài của lõi** (`registerOutboundChannel`, v0.9.15): ngắt mạch theo kênh chứ không theo cửa hàng, không hoãn được lúc chuẩn bị, không gửi theo lô, không kéo trạng thái. Hàng đợi vẫn đứng trên outbox và vòng nền của lõi. §8 giữ nguyên.
+<!-- [2026-12-27 12:42 PM Johnny Chu - Chu Hoàng Anh] P4-2 — ghép với đơn chờ tiền (#84) -->
+- **Đơn chờ tiền QR (0212), theo module `pos`** (open-ketoan@e387cf7f4): phiếu bán gửi ngay lúc bán, phần QR không ở `payments` nên 131 còn mở (`modules/pos/api/domain/qr-receipt.ts:3-5`). Nội dung này **không đổi khi tiền về**, nên không có phiên bản mới của phiếu bán. Tiền về là một `customer_payment` riêng, `docKey` = `kiot.qr_receipt:<ULID đơn>`, phiên bản 1, ngày chứng từ là ngày tiền về giờ VN, đối trừ đúng phiếu bán (`qr-receipt.ts:21-44`, `actions/order-qr-confirm.ts:47-55`).
+- **Huỷ đơn chờ** (`actions/order-cancel.ts:41`, `ghi-so.ts:101-113`): chưa gửi thì dòng thành `cancelled` (`VOIDED_BEFORE_SEND`), không gọi mạng. Đã gửi thì thêm bước `cancel`: `POST /api/v1/documents/cancel`, gọi lại được. Kế toán tự động ghi sổ thì huỷ luôn; chờ duyệt thì `pending` + `CANCEL_PENDING` tới khi người ở Kế toán duyệt huỷ. Kế toán nói không có chứng từ ba lần liền thì coi là đã huỷ (`LEDGER_MISSING`). Kỳ đã khoá hoặc thiếu quyền huỷ thì `rejected_blocked` + `CANCEL_…`, chờ người.
+- **Báo huỷ không xét trạng thái cắt chuyển:** nó chỉ rút chứng từ do chính Kiot gửi, không ghi thêm gì. Giữ lại thì sổ còn doanh thu của một đơn không có thật.
+- **Khác module `pos`:** `pos` gửi phiếu thu trước rồi mới chuyển đơn sang hoàn tất, sổ hỏng thì quầy không xác nhận được. Kiot xác nhận xong mới xếp hàng, quầy không chờ Kế toán.

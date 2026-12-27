@@ -7,7 +7,7 @@ keywords: [ca-ban, shift, dem-ket, cash-count, pos]
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: f5ecd049567df8a02d596e9c3bb174b60b16391c
+commit: 3eaf2afb7c58f194ea6eea4d1905206808e13beb
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -42,6 +42,7 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 
 ## Lịch sử
 
+- 2026-12-27: đọc lại ở 0.3.0 sau khi nguồn đổi (`lap-don.ts` thêm tên người lập); luật không đổi. Ghim lại `3eaf2afb7`.
 - 2026-12-27: 0.3.0, thêm R07 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `9483c1c8a`; đã đọc lại R01–R06, R05 trỏ sang `lap-don.ts` nơi mã đang nằm.
 - 2026-12-27: 0.2.0, thêm R06 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@c9513eb9dae48f766b0a032d4a9c14f342322d81; không tính là bằng chứng native (UIU-05b). Ghim lại `449e96c31`.
 

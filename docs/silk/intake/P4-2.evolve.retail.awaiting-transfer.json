@@ -1,0 +1,15 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "P4-2",
+  "id": "retail.awaiting-transfer",
+  "tool": "silk.evolve",
+  "base_sha": "25043c3b5b9a9b5c3007e6d097d03b4b7f2ad74e",
+  "before_version": "0.1.0",
+  "after_version": "0.2.0",
+  "rules_added": [
+    "R08",
+    "R09"
+  ],
+  "origin": "retrospective",
+  "digest": "sha256:0e9e7980bca19c14e2be22f8d7578401ec4a70d888dc8f7536e0965430173bbd"
+}

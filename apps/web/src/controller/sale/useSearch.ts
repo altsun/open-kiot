@@ -1,15 +1,18 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-27 01:17 PM Johnny Chu - Chu Hoàng Anh] L1-QUET — mỗi mã trong hàng đợi mang theo hoá đơn lúc bấm Enter: máy chủ trả lời chậm thì món vẫn vào đúng hoá đơn đó.
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — CONTROLLER tìm / quét. Gõ ⇒ bảng gợi ý (↑ ↓ di chuyển, Enter thêm dòng đang trỏ, bấm dòng để chọn nhiều mã — LegacyProductSearch.tsx của OpenPOS).
 //   Enter khi bảng chưa kịp trả đúng chuỗi đang gõ (máy quét) ⇒ vào hàng đợi rồi xoá ô ngay: quét liền tay nhiều mã không mất mã nào, không thêm nhầm dòng của lần tìm trước.
 import { useEffect, useRef, useState } from 'react';
 import type { SaleApi } from '../../model/sale/api';
 import type { FoundItem } from '../../model/sale/cart';
 
-export type SearchNote = { kind: 'not-found'; q: string } | { kind: 'error'; error: unknown };
+/** Hoá đơn nhận hàng, ghi lúc ra lệnh. */
+export interface Target { id: string; no: number }
+export type SearchNote = { kind: 'not-found'; q: string } | { kind: 'many'; q: string; no: number } | { kind: 'error'; error: unknown };
 const LIMIT = 20;
 
-export function useSearch(api: SaleApi, quay: string | null, onPick: (it: FoundItem) => void) {
+export function useSearch(api: SaleApi, quay: string | null, targetNow: () => Target, onPick: (list: FoundItem[], to: Target) => void, onFresh: () => void) {
   const [text, setTextState] = useState('');
   /** Kết quả kèm chuỗi đã hỏi: chỉ dùng khi đúng chuỗi đang gõ. */
   const [found, setFound] = useState<{ q: string; items: FoundItem[] } | null>(null);
@@ -18,8 +21,10 @@ export function useSearch(api: SaleApi, quay: string | null, onPick: (it: FoundI
   const [waiting, setWaiting] = useState(0);
   const [note, setNote] = useState<SearchNote | null>(null);
   const typed = useRef('');
-  const queue = useRef<string[]>([]);
+  const queue = useRef<{ code: string; to: Target }[]>([]);
   const running = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   const q = text.trim();
   const items = found?.q === q && q ? found.items : null;
@@ -27,7 +32,7 @@ export function useSearch(api: SaleApi, quay: string | null, onPick: (it: FoundI
   const setText = (v: string) => { typed.current = v; setTextState(v); setNote(null); };
   const clear = () => { setText(''); show(null); };
   /** Không thấy mã: trả chữ về ô để sửa, trừ khi thu ngân đã gõ hay quét tiếp. */
-  const missed = (code: string) => { if (typed.current === '') { setText(code); show({ q: code, items: [] }); } setNote({ kind: 'not-found', q: code }); };
+  const missed = (code: string, to: Target) => { if (typed.current === '' && targetNow().id === to.id) { setText(code); show({ q: code, items: [] }); } setNote({ kind: 'not-found', q: code }); };
 
   useEffect(() => {
     if (!quay || !q || found?.q === q) return;
@@ -38,18 +43,22 @@ export function useSearch(api: SaleApi, quay: string | null, onPick: (it: FoundI
     return () => { off = true; clearTimeout(timer); };
   }, [q, quay, api]); // eslint-disable-line react-hooks/exhaustive-deps -- found chỉ để khỏi hỏi lại danh sách vừa có
 
+  useEffect(() => { show(null); }, [quay]); // giá và tồn trong bảng là của quầy cũ
+
   async function drain() {
     if (running.current || !quay) return;
     running.current = true;
-    while (queue.current.length) {
-      const code = queue.current[0]!;
+    while (alive.current && queue.current.length) {
+      const { code, to } = queue.current[0]!;
       setWaiting(queue.current.length);
       try {
         const r = await api.search(quay, code, LIMIT);
+        if (!alive.current) return;
         const exact = r.filter((x) => x.exact);
         const hit = exact.length === 1 ? exact[0] : r.length === 1 ? r[0] : undefined;
-        if (hit) { onPick(hit); setNote(null); } else if (r.length === 0) missed(code);
-        else if (typed.current === '') { setText(code); show({ q: code, items: r }); }
+        if (hit) onPick([hit], to); else if (r.length === 0) missed(code, to);
+        else if (typed.current === '' && targetNow().id === to.id) { setText(code); show({ q: code, items: r }); }
+        else setNote({ kind: 'many', q: code, no: to.no });
       } catch (error) { setNote({ kind: 'error', error }); }
       queue.current.shift();
     }
@@ -57,14 +66,15 @@ export function useSearch(api: SaleApi, quay: string | null, onPick: (it: FoundI
     setWaiting(0);
   }
 
-  const add = (list: FoundItem[], keepOpen = false) => { list.forEach(onPick); if (keepOpen) setPicked([]); else clear(); };
+  const add = (list: FoundItem[], keepOpen = false) => { onFresh(); setNote(null); onPick(list, targetNow()); if (keepOpen) setPicked([]); else clear(); };
   const enter = () => {
     const it = items?.[cursor];
     if (it) return add([it]);
     if (!q) return;
     if (items) return setNote({ kind: 'not-found', q });
     clear();
-    queue.current.push(q);
+    if (!running.current) onFresh(); // câu báo của mã trước còn nguyên khi các mã quét liền nhau chưa xong
+    queue.current.push({ code: q, to: targetNow() });
     void drain();
   };
   return {

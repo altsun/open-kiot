@@ -21,17 +21,20 @@ export async function phamVi(tx: Tx, t: string, scope: readonly string[] | null,
   return { t, khos: rows.map((r) => r.kho) };
 }
 
-/** Số tồn khác 0 và hàng đang đi tới từng kho. */
+/** Số tồn khác 0, hàng đang đi tới, và mã có định mức > 0 dù đã hết hàng (open-pos khoKetoan.ts:74) của từng kho. */
+// [2026-12-27 12:43 PM Johnny Chu - Chu Hoàng Anh] L4-DINH-MUC — thêm định mức tồn vào báo cáo
 export async function tonHienTai(tx: Tx, v: PhamVi) {
-  const { rows } = await sql<{ kho: string; item_id: string; qty: string; di_duong: string }>`
+  const { rows } = await sql<{ kho: string; item_id: string; qty: string; di_duong: string; max: string | null }>`
     WITH di AS (SELECT c.to_kho AS kho, d.item_id, sum(d.qty_base - coalesce((SELECT sum(n.qty_base) FROM kiot_chuyen_kho_nhan n
                     WHERE n.tenant_id = d.tenant_id AND n.transfer_id = d.transfer_id AND n.line_key = d.line_key AND n.cancelled_at IS NULL), 0)) AS q
                   FROM kiot_chuyen_kho c JOIN kiot_chuyen_kho_dong d ON d.tenant_id = c.tenant_id AND d.transfer_id = c.id
                  WHERE c.tenant_id = ${v.t}::bigint AND c.status IN ('shipped', 'receiving') AND c.to_kho = ANY(${v.khos}::text[]) GROUP BY 1, 2),
-         ton AS (SELECT kho, item_id, qty_base FROM kiot_stock_balance WHERE tenant_id = ${v.t}::bigint AND kho = ANY(${v.khos}::text[]) AND qty_base <> 0)
-    SELECT kho, item_id, coalesce(ton.qty_base, 0)::text AS qty, coalesce(di.q, 0)::text AS di_duong FROM ton FULL JOIN di USING (kho, item_id)
-     WHERE coalesce(ton.qty_base, 0) <> 0 OR coalesce(di.q, 0) <> 0`.execute(tx);
-  return rows.map((r) => ({ ...r, qty: qty(r.qty), di_duong: qty(r.di_duong) }));
+         ton AS (SELECT kho, item_id, qty_base FROM kiot_stock_balance WHERE tenant_id = ${v.t}::bigint AND kho = ANY(${v.khos}::text[]) AND qty_base <> 0),
+         dm AS (SELECT kho, item_id, max_qty FROM kiot_dinh_muc WHERE tenant_id = ${v.t}::bigint AND kho = ANY(${v.khos}::text[]))
+    SELECT kho, item_id, coalesce(ton.qty_base, 0)::text AS qty, coalesce(di.q, 0)::text AS di_duong, dm.max_qty::text AS max
+      FROM ton FULL JOIN di USING (kho, item_id) FULL JOIN dm USING (kho, item_id)
+     WHERE coalesce(ton.qty_base, 0) <> 0 OR coalesce(di.q, 0) <> 0 OR coalesce(dm.max_qty, 0) > 0`.execute(tx);
+  return rows.map((r) => ({ ...r, qty: qty(r.qty), di_duong: qty(r.di_duong), max: r.max === null ? null : qty(r.max) }));
 }
 
 const NGAY = sql`(m.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date`;

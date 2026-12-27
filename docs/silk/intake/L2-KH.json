@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-KH",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "ad74c6e11fbf62dd0728a7017c02b1e56104b8d6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tìm khách theo số điện thoại; khách trùng số điện thoại; lịch sử mua của khách; tạo khách tại quầy",
+      "status": "OK",
+      "ids": [
+        "retail.sale-receipt"
+      ],
+      "result_digest": "sha256:0668e209bfca4fa96e35ed23948ae96ab50b16a8dee7f5988f04b2318e8bcfa4",
+      "at": "2026-12-27T05:49:59.069Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tìm khách theo số điện thoại; khách trùng số điện thoại; lịch sử mua của khách; tạo khách tại quầy",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:49:59.069Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tìm khách theo số điện thoại; khách trùng số điện thoại; lịch sử mua của khách; tạo khách tại quầy",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:49:59.069Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.customer"
+    ]
+  }
+}
