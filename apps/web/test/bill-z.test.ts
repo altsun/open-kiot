@@ -37,5 +37,7 @@ describe('L1-BILLZ', () => {
     expect(renderBill(b!)).toContain('&lt;b&gt;Bộ&lt;/b&gt; × 2');
     const thieu = buildBills(don({ lines: [lines[0]!], z_code: '', bundles: { groups: [g], rest: [] } }), C);
     expect(thieu[0]!.items).toMatchObject([{ sku: 'SUA', qty: '3', total: '280.000' }]); // thiếu món của bộ thì in từng dòng, không in bộ sai
+    const du = { ...g, code: 'D', parts: [g.parts[0]!] }, hai = buildBills(don({ lines: [lines[0]!], z_code: '', bundles: { groups: [du, g], rest: [] } }), C);
+    expect(hai[0]!.items).toMatchObject([{ sku: 'SUA', qty: '3', total: '280.000' }]); // một trong hai bộ thiếu món cũng vậy, để cộng các phần vẫn bằng tiền dòng
   });
 });
