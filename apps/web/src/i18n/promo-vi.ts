@@ -11,4 +11,8 @@ export const promoVi = {
   promo_filter: 'Lọc khuyến mãi', promo_filter_ph: 'Lọc theo mã hàng hoặc tên hàng...', promo_pick: 'Chọn', promo_pick_of: 'Chọn {name}, {item}', promo_kind: 'Loại', promo_qty: 'SL tặng', promo_one_of: 'chọn 1 trong nhóm',
   promo_nothing: 'Không có lựa chọn khuyến mãi cần xác nhận.', promo_no_match: 'Không có dòng nào khớp "{text}".', promo_pending: 'Cần chọn đủ quà (mỗi nhóm "chọn 1 trong" một quà) thì mới cho thanh toán.',
   'err.PROMO_CHANGED': 'Khuyến mãi vừa thay đổi', 'err.PROMO_CHANGED.hint': 'Đơn chưa được tạo. Đã tính lại, xem khuyến mãi và tổng tiền rồi thanh toán lại.',
+  need_title: 'Chương trình yêu cầu đủ thông tin khách', need_of: '{name} cần {fields}', need_f_phone: 'SĐT', need_f_name: 'Tên khách', need_f_address: 'Địa chỉ', need_f_tax_code: 'MST', need_f_email: 'Email', need_f_birthday: 'Ngày sinh',
+  need_pick: 'Chọn khách (F4)', need_pick_hint: 'Chọn khách rồi thanh toán lại.', need_edit: 'Bổ sung thông tin khách', need_edit_hint: 'Bổ sung cho khách này rồi thanh toán lại.', need_add: 'Bổ sung thông tin khách', need_add_hint: 'Bổ sung cho khách này rồi thanh toán lại.',
+  need_other: 'Chọn khách khác', need_other_hint: 'Không bổ sung được cho khách này ở quầy: chọn khách khác, hoặc bỏ chọn chương trình.', need_off: 'Không đổi được khách của hoá đơn này: bỏ chọn chương trình để bán giá thường.',
+  'err.PROMO_NEED_CUSTOMER': 'Chương trình khuyến mãi cần thêm thông tin khách', 'err.PROMO_NEED_CUSTOMER.hint': 'Đơn chưa được tạo. Bổ sung khách hoặc bỏ chọn chương trình rồi thanh toán lại.',
 } as const;

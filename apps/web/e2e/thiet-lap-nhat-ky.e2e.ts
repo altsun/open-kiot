@@ -57,6 +57,7 @@ test('thu ngân bán, in, mở lại đơn, tìm khách: nhật ký của chi nh
 
 test('đăng nhập và đăng xuất đều có dòng nhật ký', async ({ page }) => {
   await open(page, 'QUYA');
+  await page.getByRole('button', { name: 'Nhân viên phụ trách' }).click();
   await page.getByRole('button', { name: /Đăng xuất/ }).click();
   await expect(page.getByLabel('Mật khẩu')).toBeVisible();
   await open(page, 'QUYA', 'quan-ly@vi-du.test');

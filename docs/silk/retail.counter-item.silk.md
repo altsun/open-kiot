@@ -7,7 +7,7 @@ keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: bdaa7df3d89fc54d04c51b59c1a34657c2017abd
+commit: 5e013888f22080e36a166807c55e83610bf81c3b
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
