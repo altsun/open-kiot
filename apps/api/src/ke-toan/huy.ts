@@ -37,7 +37,8 @@ export async function withdrawIfVoided(tx: Tx, tenantId: string, c: { doc_ref: s
   return rows[0] ? withdraw(tx, tenantId, c.doc_ref, rows[0].reason) : false;
 }
 
-/** Chốt một chứng từ đang huỷ, từ trả lời của lời báo huỷ hoặc lần tra sau đó. Chỉ `cancelled` khi Kế toán nói đã huỷ, hoặc nhiều lần nói không có. */
+/** Chốt một chứng từ đang huỷ, từ trả lời của lời báo huỷ hoặc lần tra sau đó. Chỉ `cancelled` khi Kế toán nói đã huỷ, hoặc nhiều lần nói không có.
+ *  `current` của lời báo huỷ luôn là `unknown_timeout` (claim ghi trước khi gọi): chưa có trả lời thì giữ nguyên là chưa rõ, không quay về `posted`. */
 export function settleCancel(current: DeliveryStatus, attempts: number, o: DeliveryOutcome): Settlement {
   const to = (status: DeliveryStatus, next: NextStep, x: Partial<Settlement> = {}): Settlement =>
     ({ status, next, backoff: false, pauseShop: false, shopFailure: false, code: '', message: ('message' in o ? o.message : '') ?? '', ...x });
