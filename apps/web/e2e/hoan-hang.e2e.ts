@@ -109,7 +109,6 @@ test('quá hạn: quản lý phải ghi lý do duyệt; đơn huỷ không hoàn
   await page.goto('/#/hoan-hang?don=KHONG-CO');
   await expect(dialog(page)).toContainText('Không tìm thấy đơn này');
 });
-
 test('danh sách phiếu hoàn: lọc theo khoảng ngày, lọc cột, dòng cộng theo phiếu đang lọc, làm mới thấy phiếu vừa lập ở máy khác', async ({ page, request }) => {
   const post = await client(request);
   const id = await itemId(HANG.khan.sku);
@@ -132,6 +131,7 @@ test('danh sách phiếu hoàn: lọc theo khoảng ngày, lọc cột, dòng c�
   await expect(rows).toHaveCount(2);
   await expect(page.getByTestId('returns-total')).toHaveText('105.000');
   await expect(page.locator('.ks-orders tfoot')).toContainText('2 phiếu');
+  await expect(page.locator('.ks-orders tfoot td').nth(5)).toHaveText('2');
   await col('Mã hoàn').fill(b.return_no!);
   await expect(rows).toHaveCount(1);
   await expect(page.getByTestId('returns-total')).toHaveText('70.000');

@@ -9,7 +9,7 @@ import { abs, minus, readMoney, showMoney, sign, type Fmt } from '../../model/sa
 import { initialSplit, remaining, setAmount, splitIssue, splitParts, toggleRow, type PayMethod, type SplitRow } from '../../model/sale/split';
 
 export function SplitSheet({ s, balance, t, f }: { s: Sale; balance: PayMethod; t: ShellT; f: Fmt }) {
-  const total = s.quote.status === 'ok' ? s.quote.quote.totals.total : null;
+  const total = s.due;
   return (
     total === null
       ? <Sheet open title={t('split_title')} onClose={s.closePay}><p role="status">{t('quoting')}</p></Sheet>
@@ -18,7 +18,7 @@ export function SplitSheet({ s, balance, t, f }: { s: Sale; balance: PayMethod; 
 }
 
 function SplitForm({ total, s, balance, t, f }: { total: string; s: Sale; balance: PayMethod; t: ShellT; f: Fmt }) {
-  const [rows, setRows] = useState<SplitRow[]>(() => initialSplit(total, balance));
+  const [rows, setRows] = useState<SplitRow[]>(() => initialSplit(total, balance).filter((r) => r.method !== 'QR' || !s.exchange)); // đổi hàng: phần QR phải thu xong mới lập đơn
   const [cashText, setCashText] = useState('');
   const cash = rows.find((r) => r.method === 'TM' && r.active);
   const given = cash && cashText.trim() ? readMoney(cashText, f) : null;
