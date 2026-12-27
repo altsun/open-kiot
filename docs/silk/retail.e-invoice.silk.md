@@ -4,10 +4,10 @@ id: retail.e-invoice
 title: Hoá đơn điện tử của đơn bán tại cửa hàng
 intent: Hoá đơn khai đúng số khách đã trả, đúng người mua, và không khai hàng không gửi thuế; thiếu thông tin thì báo đúng ô phải sửa trước khi phát hành.
 keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số khai, e-invoice, bill Z]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 2e90742aa73b4fe2c9021fbbc2ea86d011ccb4e0
+commit: b78fbcd54a24364da64c28bd755565f7caf35cad
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -40,12 +40,14 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R07 | Một cửa hàng chỉ một nơi phát hành: Kiot, Kế toán, hoặc chưa dùng. Kế toán phát hành thì Kiot chỉ lưu người mua và dòng bỏ. Xét lại đúng lúc sắp phát hành | `apps/api/src/hoa-don/gui.ts#stopReason` |
 | R08 | Bấm phát hành trả về ngay, phần gọi nhà cung cấp chạy ngầm; đơn không còn dòng phải khai thì không gửi; dòng có tiền không bỏ được | `apps/api/src/hoa-don/actions.ts#einvoiceIssueAction` |
 | R09 | Nhà cung cấp giả lập không bao giờ dùng ở bản chạy thật | `apps/api/src/hoa-don/nha-cung-cap.ts#defaultProvider` |
+| R10 | Khách trả hàng thì hoá đơn điều chỉnh giảm đúng tiền hoàn của phiếu đó; phiếu làm khách nhận lại đủ số đã trả thì nhận hết phần còn lại của dòng, nên trả hết hàng là hoá đơn về 0 cả tiền hàng lẫn thuế. Phiếu nào gửi trước cũng ra cùng số | `packages/retail-kernel/src/hoa-don-dieu-chinh.ts#invoiceReductions` |
+| R11 | Trả hàng không chờ và không tự gửi hoá đơn: người dùng xem trước rồi bấm. Mỗi phiếu trả một hoá đơn điều chỉnh; hoá đơn gốc được cơ quan thuế nhận rồi mới gửi được; đơn gốc chưa xuất hoá đơn hoặc hàng trả không có trên hoá đơn thì không điều chỉnh | `apps/api/src/hoa-don/dieu-chinh.ts#einvoiceAdjustmentIssueAction` |
 
 ## Khác biệt đã biết
 
 - POS cũ tính số thực rồi bù sai số; Kiot tính số nguyên. 3.000 dòng do mã PHP của hệ cũ tính ra cùng số.
 - Hàng không gửi thuế mà có thu tiền cũng không lên hoá đơn (như `hoanganh8389/open-ketoan:sales.no-invoice-lines`); POS cũ chỉ cho mã này đi với giá 0 đồng.
-- Mới có nhà cung cấp giả lập, chưa nối nhà cung cấp thật nào. Chưa có: hoá đơn điều chỉnh khi trả hàng, hoá đơn thay thế, PDF, email. Mặt hàng chưa có trường nhóm tuổi nên máy chủ chưa biết hàng dưới 24 tháng.
+- Mới có nhà cung cấp giả lập, chưa nối nhà cung cấp thật nào. Chưa có: hoá đơn thay thế, PDF, email. Mặt hàng chưa có trường nhóm tuổi nên máy chủ chưa biết hàng dưới 24 tháng.
 - Ở hệ cũ tra theo mã giao dịch là một nút riêng do người bấm; Kiot tự tra trước mỗi lần gửi lại.
 - Cửa hàng đổi nơi phát hành sang Kế toán sau khi Kiot đã phát hành thì Kế toán chưa được báo là đơn đã có hoá đơn.
 
@@ -55,6 +57,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 ## Lịch sử
 
+- 0.3.0 (2026-12-27): thêm R10, R11, hoá đơn điều chỉnh của phiếu trả.
 - 0.2.0 (2026-12-27): thêm R05–R09, phát hành ở máy chủ.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
@@ -81,8 +84,14 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R08 | positive | `apps/api/test/hoa-don.test.ts` | cửa hàng chưa bật thì không phát hành; bật rồi thì bấm xong trả về ngay, chạy ngầm ra số và gửi thuế |
 | R08 | negative | `apps/api/test/hoa-don.test.ts` | dòng có tiền không bỏ được; quà 0đ thì bỏ được và được nhớ; đơn không còn dòng phải khai thì không gửi |
 | R09 | negative | `apps/api/test/hoa-don.test.ts` | quầy còn chạy hệ thống cũ thì Kiot không phát hành; bản chạy thật không dùng nhà cung cấp giả lập |
+| R10 | positive | `packages/retail-kernel/test/hoa-don-dieu-chinh.test.ts` | trả một phần: giảm đúng tiền hoàn, tách thuế theo thuế suất; trả nốt thì nhận phần còn lại, tổng về đúng hoá đơn gốc |
+| R10 | negative | `packages/retail-kernel/test/hoa-don-dieu-chinh.test.ts` | hoàn vượt số khách đã trả hoặc số âm thì báo lỗi, không khai |
+| R10 | positive | `packages/retail-kernel/test/hoa-don-dieu-chinh.test.ts` | 20.000 cách chia ngẫu nhiên: mỗi lần tiền hàng cộng thuế bằng tổng, không số nào âm; trả đủ thì hết hoá đơn |
+| R10 | positive | `apps/api/test/hoa-don-dieu-chinh.test.ts` | trả một phần rồi trả nốt: mỗi phiếu một hoá đơn điều chỉnh, giảm đúng tiền hoàn; cộng lại đúng bằng hoá đơn gốc |
+| R11 | negative | `apps/api/test/hoa-don-dieu-chinh.test.ts` | hoá đơn gốc chưa xong thì chờ; đơn chưa xuất hoá đơn hoặc trả hàng không gửi thuế thì không điều chỉnh |
+| R11 | negative | `apps/api/test/hoa-don-dieu-chinh.test.ts` | hai người cùng bấm: một hoá đơn; mất trả lời thì tra lại, không phát hành lần hai; bị từ chối thì gửi lại được |
 
 ## Nguồn
 
-- `packages/retail-kernel/src/hoa-don.ts`, `apps/api/src/hoa-don/`
+- `packages/retail-kernel/src/hoa-don.ts`, `packages/retail-kernel/src/hoa-don-dieu-chinh.ts`, `apps/api/src/hoa-don/`
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/tax.ts` (số khai), `hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/einvoice.ts` (người mua, dòng gửi thuế), `hoanganh8389/open-pos@104b3075:react/scripts/spike-thue/php-results.json` (số đối chứng)
