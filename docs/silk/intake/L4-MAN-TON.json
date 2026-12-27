@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-MAN-TON",
+  "ref": "L4-MAN-TON",
+  "target_branch": "main",
+  "base_sha": "70fefb69f6de1d1f198db423b62f53d06039ee45",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn báo cáo tồn kho sổ kho thẻ kho",
+      "status": "OK",
+      "ids": [
+        "retail.stock-report",
+        "retail.stock-max"
+      ],
+      "result_digest": "sha256:35c298a94ef87b5b54db685cc82395ded80c62d228788887d8363fe31be07e1d",
+      "at": "2026-12-27T09:13:10.943Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn báo cáo tồn kho sổ kho thẻ kho",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:13:10.943Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn báo cáo tồn kho sổ kho thẻ kho",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T09:13:10.943Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-report"
+    ]
+  }
+}
