@@ -4,10 +4,10 @@ id: retail.sales-report
 title: Báo cáo bán hàng của chi nhánh
 intent: Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên số khớp nhau: hàng trả trừ lại đúng dấu, đơn chưa thu tiền và đơn đã huỷ không lọt vào, người xem chỉ thấy chi nhánh của mình và không thấy giá vốn.
 keywords: [bao-cao-ban-hang, doanh-thu, thu-tien, danh-muc, doanh-so-theo-ngay, sales-report]
-version: 0.3.0
+version: 0.3.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 40b8e68aa722ac18004f23ababcaefca1e2469ad
+commit: 60a039eee2f1b706604d4c6981f3a2cbba0de91f
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -47,6 +47,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R14 | Chính sách đang chạy là chương trình bật, áp ở chi nhánh, còn hiệu lực trong hôm nay theo giờ cửa hàng và có áp cho đơn lẻ; ngày cuối là ngày còn áp dụng | `apps/api/src/bao-cao/chinh-sach.ts` |
 | R15 | Chương trình có luật không đọc được hoặc nêu mặt hàng không còn trong danh mục vẫn hiện, kèm câu báo lỗi, không làm hỏng cả màn | `apps/api/src/bao-cao/chinh-sach.ts` |
 | R16 | Còn từ 3 ngày trở xuống là sắp hết hạn; chương trình không có ngày cuối là không thời hạn | `apps/web/src/model/report/policy.ts#expiryOf` |
+| R21 | Điều kiện lô, kênh bán và thông tin khách bắt buộc của chương trình hiện đủ ở màn chính sách; nhiều điều kiện lô thì lô phải khớp cả | `apps/web/src/model/report/policy.ts#lotsText` · `apps/web/src/model/report/policy.ts#channelsOf` |
 
 ## Ghi công
 
@@ -57,6 +58,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0 thêm R10–R12 của năm màn báo cáo (L4-BCB-2).
 - 2026-12-27: 0.3.0 thêm R13–R16 của sổ chăm sóc khách hàng và chính sách bán hàng (L4-BCB-3).
+- 2026-12-27: 0.3.1 thêm R21: màn chính sách ghi điều kiện lô, kênh bán, thông tin khách bắt buộc (L4-BCB-3).
 
 ## Kiểm chứng
 
@@ -87,6 +89,8 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R14 | negative | `apps/api/test/chinh-sach-cskh.test.ts` | chi nhánh khác 403, thiếu quyền 403, cửa hàng khác không thấy gì |
 | R15 | negative | `apps/api/test/chinh-sach-cskh.test.ts` | luật không đọc được hoặc mặt hàng không còn trong danh mục thì vẫn hiện chương trình kèm mã lỗi, không ném lỗi |
 | R16 | positive | `apps/web/test/report-policy.test.ts` | hạn: còn từ 3 ngày trở xuống là sắp hết; ngày cuối ghi hết hôm nay; không có ngày cuối là không thời hạn |
+| R21 | positive | `apps/web/test/report-policy.test.ts` | điều kiện lô, kênh bán, thông tin khách bắt buộc đều hiện; khai nhiều điều kiện lô thì ghi đủ; kênh lạ ghi mã |
+| R21 | positive | `apps/api/test/chinh-sach-cskh.test.ts` | điều kiện lô, kênh bán và thông tin khách bắt buộc tới màn nguyên vẹn |
 
 ## Nguồn
 
