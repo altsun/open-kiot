@@ -435,7 +435,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f7bf8a830c5671e930e0938b98866d7e3e65d584",
+      "commit": "6a5d59b62b4e0fe9f83ad18649d05003b8179a49",
       "path": "docs/silk/retail.sale-return.silk.md",
       "relations": {
         "requires": [],
@@ -510,14 +510,14 @@
         "sell on credit",
         "POS"
       ],
-      "version": "0.4.0",
+      "version": "0.5.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f7bf8a830c5671e930e0938b98866d7e3e65d584",
+      "commit": "6a5d59b62b4e0fe9f83ad18649d05003b8179a49",
       "path": "docs/silk/retail.sell-on-credit.silk.md",
       "relations": {
         "requires": [],
@@ -601,7 +601,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "95a83cdc7eb13bd1ca6049571bc394fe6552b478",
+      "commit": "6a5d59b62b4e0fe9f83ad18649d05003b8179a49",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -643,7 +643,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "e80aa793b21804ba9c4d8ac148b7f27ab84e151b",
+      "commit": "6a5d59b62b4e0fe9f83ad18649d05003b8179a49",
       "path": "docs/silk/retail.stock-issue.silk.md",
       "relations": {
         "requires": [],
@@ -824,7 +824,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "f7bf8a830c5671e930e0938b98866d7e3e65d584",
+      "commit": "6a5d59b62b4e0fe9f83ad18649d05003b8179a49",
       "path": "docs/silk/retail.stock-transfer.silk.md",
       "relations": {
         "requires": [],
