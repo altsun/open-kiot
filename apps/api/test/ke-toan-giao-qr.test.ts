@@ -113,13 +113,15 @@ describe('P4-2 đơn chờ tiền QR (đầu Kế toán giả)', () => {
   it('huỷ khi lần gửi còn đang đi: chờ biết kết quả rồi huỷ; lần gửi không tới thì không gửi lại đơn đã huỷ', async () => {
     const s = await A.sellQr();
     await pump(A.tenant); await skipWait(A.tenant);
-    fake.faults = ['cham']; fake.slowMs = 700;
+    const reply = fake.holdNext();
     const flying = deliver(A.tenant);
-    await expect.poll(async () => (await deliveryOf(A.tenant, s.ref))?.sent_count).toBe(1);
+    await reply.arrived;
     await A.voidSale(s.ref);
     await pump(A.tenant);
-    expect(fake.cancels).toEqual([]); // khoá việc còn hạn: chưa báo huỷ chừng nào lần gửi chưa chốt
-    await flying;
+    // khoá việc còn hạn: worker khác cũng chưa báo huỷ chừng nào lần gửi chưa chốt
+    await deliver(A.tenant);
+    expect(fake.cancels).toEqual([]);
+    reply.release(); await flying;
     await round();
     expect(await deliveryOf(A.tenant, s.ref)).toMatchObject({ status: 'cancelled', next_step: 'none', sent_count: 1 });
     expect(fake.cancels).toEqual([s.ref]);

@@ -27,6 +27,14 @@ export class FakeKetoan {
   approval = false;
   posts = 0;
   slowMs = 400;
+  /** Giữ trả lời của lần nhận kế tiếp tới khi test cho đi: không dựa vào đồng hồ. */
+  private gate?: { arrived: () => void; released: Promise<void> };
+  holdNext(): { arrived: Promise<void>; release: () => void } {
+    let arrived!: () => void, release!: () => void;
+    const seen = new Promise<void>((r) => { arrived = r; });
+    this.gate = { arrived, released: new Promise<void>((r) => { release = r; }) };
+    return { arrived: seen, release };
+  }
   batchSizes: number[] = [];
   /** docKey mà gặp trong lô thì cả lô bị 400 (khuôn sai). */
   poison = new Set<string>();
@@ -98,6 +106,8 @@ export class FakeKetoan {
     if (f === '401') return send(401, { error: { code: 'UNAUTHORIZED', message: `khoá ${String(q.headers['x-api-key'])} sai` } });
     if (documents.some((d) => this.poison.has(d.docKey))) return send(400, { error: { code: 'VALIDATION_ERROR', message: 'khuôn sai' } });
     const rows = documents.map((d) => this.store(d, f === 'cho-duyet'));
+    const g = this.gate; this.gate = undefined;
+    if (g) { g.arrived(); await g.released; }
     if (f === 'chet-sau') { s.destroy(); return; }
     if (f === '500-sau') return send(500, { error: { code: 'INTERNAL', message: 'hỏng sau khi ghi' } });
     if (f === 'cut') { s.writeHead(200, { 'content-type': 'application/json' }); s.end('{"data":[{"docKey":'); return; }
