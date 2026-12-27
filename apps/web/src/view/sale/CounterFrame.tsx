@@ -20,6 +20,7 @@ import { STOCK_HASH } from '../../model/stock/route';
 import { SETTINGS_HASH } from '../../model/settings/doc-code';
 import { accentAt, accentCss, themeAt, themeCss } from '../../model/settings/theme';
 import { QR_SETUP_HASH } from '../../model/qr-config/api';
+import { BANK_TXN_HASH } from '../../model/bank-txn/api';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import { AccountCard, type ShiftButton } from '../shell/AccountCard';
@@ -46,6 +47,7 @@ const MENU = [
   ['einvoices', EINVOICES_HASH, 'einvoices'],
   ['settings', SETTINGS_HASH, 'settings'],
   ['qr-config', QR_SETUP_HASH, 'qc_title'],
+  ['bank-txn', BANK_TXN_HASH, 'bt_title'],
   ['training', TRAINING_HASH, 'dao_title'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
