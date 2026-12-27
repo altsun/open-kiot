@@ -7,7 +7,7 @@ keywords: [xuat-dieu-chinh, xuat-su-dung, huy-hang-hong, xuat-tang, ly-do-xuat, 
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3a43685d16cf4f3fa15831b248123011912ea5ab
+commit: 6dc28c344d1341ca16e9ccb2ce40a3243521cdb3
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
