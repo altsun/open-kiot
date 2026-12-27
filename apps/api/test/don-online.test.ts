@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { khung, pgq } from './quy-khung.js';
 
-const A = 1_250_000 + (Date.now() % 9000), B = A + 10_000, kho = mkdtempSync(join(tmpdir(), 'kiot-ol-'));
+const A = 1_440_000 + (Date.now() % 9000), B = A + 10_000, kho = mkdtempSync(join(tmpdir(), 'kiot-ol-'));
 process.env.DATA_DIR = kho;
 type Row = Record<string, any>;
 let k: Awaited<ReturnType<typeof khung>>, Q = '', Q2 = '', QB = '', AO = '', SKU = '', n = 0;
