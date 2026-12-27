@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-28 02:37 AM Johnny Chu - Chu Hoàng Anh] L1-DUONG-CU — E2E: từng địa chỉ OpenPOS (open-pos@104b3075:react/src/app/router.tsx) mở đúng màn trên API thật; tải lại vẫn ở đó; địa chỉ lạ báo 404.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { dialog, HANG, KHACH, open, search, vaoChiNhanh } from './mau';
+import { test } from './may-tinh';
 
 const muc = (p: Page) => p.locator('.ks-top nav a[aria-current="page"]');
 const con = (p: Page) => p.locator('main nav a[aria-current="page"]');
@@ -80,4 +81,16 @@ test('menu đầu trang mở màn tra cứu khách và Giao dịch thanh toán',
     await expect(muc(page)).toHaveText(ten);
     expect(new URL(page.url()).hash).toBe(dia);
   }
+});
+
+test('máy chủ web: mọi đường /pos/ trả cùng một trang, tệp mã thiếu thì 404, /api tới API', async ({ request }) => {
+  const trang = await (await request.get('/')).text();
+  expect(trang).toContain('<title>Open-Kiot</title>');
+  for (const d of ['/pos', '/pos/', '/pos/orders', '/pos/stock-card?sku=SUA900', '/pos/dev/api']) {
+    const r = await request.get(d);
+    expect([d, r.status(), await r.text()]).toEqual([d, 200, trang]);
+  }
+  expect((await request.get(/src="([^"]+)"/.exec(trang)![1]!)).status()).toBe(200);
+  expect((await request.get('/assets/OrdersPage-ban-cu.js')).status()).toBe(404);
+  expect(await (await request.get('/api/v1/system/core-routes')).json()).toBeTruthy();
 });
