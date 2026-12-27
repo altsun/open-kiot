@@ -110,12 +110,12 @@ test('hoá đơn từ chi tiết đơn: gửi, người mua sai thì sửa ngay 
   await send.click();
   await expect(box).toContainText('Thông tin người mua hoặc mã số thuế chưa đúng', { timeout: 15_000 });
   await expect(box.getByLabel('Địa chỉ')).toHaveValue('1 phố Mẫu');
-  await hoaDon(page).getByRole('button', { name: 'Đóng', exact: true }).click();
+  await hoaDon(page).getByRole('button', { name: 'Đóng', exact: true }).last().click();
   await dialog(page).getByRole('button', { name: 'Gửi lại hoá đơn' }).click();
   await box.getByLabel('Mã số thuế / căn cước').fill('0101243150');
   await send.click();
   await expect(box).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
-  await hoaDon(page).getByRole('button', { name: 'Đóng', exact: true }).click();
+  await hoaDon(page).getByRole('button', { name: 'Đóng', exact: true }).last().click();
   await expect(dialog(page)).toContainText('Đã lên thuế · GIALAP');
   await expect(dialog(page).getByRole('button', { name: /Hoá đơn điện tử|Gửi lại/ })).toHaveCount(0);
   await dialog(page).getByRole('button', { name: 'Xem hoá đơn' }).click();
