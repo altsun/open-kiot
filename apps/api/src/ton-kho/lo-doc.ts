@@ -4,7 +4,7 @@
 import { sql } from 'kysely';
 import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';
-import { lotOrder, noLotQty } from '@open-kiot/retail-kernel';
+import { daysLeft, lotOrder, noLotQty } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { qty } from '../chuyen-kho/nap.js';
 import { today } from '../quy/nap.js';
@@ -21,7 +21,6 @@ export async function dongLo(tx: Tx, v: PhamVi, o: { q?: string; skus?: readonly
       LEFT JOIN kiot_stock_balance b ON b.tenant_id = i.tenant_id AND b.item_id = ton.item_id AND b.kho = ton.kho
      WHERE (${q}::text IS NULL OR i.code ILIKE ${q} OR i.name ILIKE ${q}) AND (${skus}::text[] IS NULL OR i.code = ANY(${skus}::text[])) ORDER BY i.name, i.code, ton.kho`.execute(tx)).rows;
 }
-export const daysLeft = (exp: string | null, day: string): number | null => (exp ? Math.round((Date.parse(exp) - Date.parse(day)) / 86_400_000) : null);
 
 export const tonLoAction = defineAction({
   id: 'kiot.stock-lot.list', title: 'Tồn theo lô và hạn dùng', ...doc, expose: get('lo'),
