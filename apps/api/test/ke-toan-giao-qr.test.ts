@@ -19,8 +19,7 @@ beforeAll(async () => {
   fake = await new FakeKetoan().start();
   for (const s of [A, B]) await connect(s.tenant, fake.url, 'kt_qr_00000000');
 });
-afterAll(async () => { await env?.server.close(); await fake?.stop(); });
-beforeEach(() => { fake.reset(); });
+afterAll(async () => { await env?.server.close(); await fake?.stop(); }); beforeEach(() => { fake.reset(); });
 
 const receiptOf = (ref: string) => ref.replace('kiot.sale:', 'kiot.qr_receipt:');
 const round = async (n = 1, s = A) => { for (let i = 0; i < n; i++) { await pump(s.tenant); await skipWait(s.tenant); await deliver(s.tenant); } };
@@ -114,10 +113,8 @@ describe('P4-2 đơn chờ tiền QR (đầu Kế toán giả)', () => {
     const s = await A.sellQr();
     await pump(A.tenant); await skipWait(A.tenant);
     const reply = fake.holdNext();
-    const flying = deliver(A.tenant);
-    await reply.arrived;
-    await A.voidSale(s.ref);
-    await pump(A.tenant);
+    const flying = deliver(A.tenant); await reply.arrived;
+    await A.voidSale(s.ref); await pump(A.tenant);
     // khoá việc còn hạn: worker khác cũng chưa báo huỷ chừng nào lần gửi chưa chốt
     await deliver(A.tenant);
     expect(fake.cancels).toEqual([]);
