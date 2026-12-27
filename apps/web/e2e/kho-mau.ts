@@ -48,7 +48,7 @@ export async function seed(request: APIRequestContext): Promise<string> {
   for (const [code, name, sku] of [['NUOC', 'Nước uống', '0KHO1'], ['BANH', 'Bánh kẹo', '0KHO2']] as const) {
     await query(`WITH g AS (INSERT INTO cc_categories (tenant_id, kind, code, name, created_by) VALUES (9001, 'group', $1, $2, 'e2e') RETURNING id) UPDATE cc_items SET category_id = (SELECT id FROM g) WHERE id = $3`, [code, name, id[sku]]);
   }
-  await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KKA', lines: [{ item_id: id['0KHO1'], counted: '100' }, { item_id: id['0KHO2'], counted: '1500.5' }, { item_id: id['0KHO3'], counted: '7' }] });
+  await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KKA', lines: [{ item_id: id['0KHO1'], counted: '100' }, { item_id: id['0KHO2'], counted: '1500.125' }, { item_id: id['0KHO3'], counted: '7' }] });
   // tồn đầu có từ hôm kia; hôm nay chỉ bán, chuyển kho
   await query(`SET session_replication_role = replica; UPDATE kiot_stock_move SET created_at = now() - interval '2 days' WHERE kho = 'KKA'; SET session_replication_role = DEFAULT`);
   const ban = (await post('/api/v1/kiot/ban-hang', { quay: 'KHOA', lines: [{ line_key: 'a', item_id: id['0KHO1'], unit: 'Hộp', qty: '3' }], payments: [{ method: 'TM', amount: '30000' }] })).sale_no!;

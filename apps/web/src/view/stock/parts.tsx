@@ -7,9 +7,9 @@ import { DateInput } from '@bizcity/web-shell/filter-kit';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { fixRange } from '../../model/fund/rules';
 import { cashierError } from '../../model/sale/errors';
-import { showQty, sign, type Fmt } from '../../model/sale/money';
+import { showQty, type Fmt } from '../../model/sale/money';
 import type { Period } from '../../model/stock/api';
-import type { Filters } from '../../model/stock/rows';
+import { signQty, type Filters } from '../../model/stock/rows';
 
 type T = { t: ShellT };
 /** Chưa có số nào: đang tải, hoặc lỗi kèm nút thử lại. */
@@ -45,7 +45,7 @@ export function FilterRow({ cols, value, onChange, t }: T & { cols: readonly (st
     <tr className="st-filter">{cols.map((c, i) => <th key={c ?? i}>{c ? <input type="search" autoComplete="off" aria-label={t('st_filter', { col: t(`st_${c}`) })} placeholder={t('st_filter_ph')} value={value[c] ?? ''} onChange={(e) => onChange({ ...value, [c]: e.target.value })} /> : null}</th>)}</tr>
   );
 }
-export const Qty = ({ v, f, bold }: { v: string | null; f: Fmt; bold?: boolean }) => <td className="ks-num" data-neg={v !== null && sign(v) < 0 ? '' : undefined}>{v === null ? '-' : bold ? <b>{showQty(v, f)}</b> : showQty(v, f)}</td>;
+export const Qty = ({ v, f, bold }: { v: string | null; f: Fmt; bold?: boolean }) => <td className="ks-num" data-neg={v !== null && signQty(v) < 0 ? '' : undefined}>{v === null ? '-' : bold ? <b>{showQty(v, f)}</b> : showQty(v, f)}</td>;
 export const Empty = ({ span, children }: { span: number; children: ReactNode }) => <tr><td colSpan={span} className="ks-none">{children}</td></tr>;
 /** Dòng bấm được bằng chuột lẫn bàn phím. */
 export const opens = (go: () => void) => ({ className: 'st-open', tabIndex: 0, onClick: go, onKeyDown: (e: { key: string; preventDefault: () => void }) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } });

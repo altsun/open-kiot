@@ -16,7 +16,7 @@ test('báo cáo tồn: chọn chi nhánh một lần, mỗi mã một dòng theo
   await expect(page.locator('.st-table thead tr').first().locator('th')).toHaveText(['STT', 'Mã hàng', 'Tên hàng', 'Kho', 'Alias', 'Số lượng (ĐVT nhỏ nhất)', 'SL theo ĐVT bán', 'Giá bán', 'SL đi đường', 'Tồn max', 'SL cần nhập', 'ĐVT CB']);
   expect(await cells(page, '0KHO1', 'KKA')).toEqual(['1', '0KHO1', 'Nước dừa hộp', 'KKA', 'DUA-HOP', '67', '2 Thùng (+19 Hộp lẻ)', '10.000đ', '0', '50', '-17', 'Hộp']);
   expect(await cells(page, '0KHO1', 'KKB')).toEqual(['2', '0KHO1', 'Nước dừa hộp', 'KKB', 'DUA-HOP', '30', '1 Thùng (+6 Hộp lẻ)', '10.000đ', '0', '-', '-', 'Hộp']);
-  await expect(page.locator('.st-table tfoot')).toContainText('1.604,5');
+  await expect(page.locator('.st-table tfoot')).toContainText('1.604,125');
 
   await page.getByLabel('Lọc Tên hàng').fill('banh GAO');
   await expect(count(page)).toHaveText('1 mặt hàng');
@@ -97,7 +97,7 @@ test('kiểm đặc biệt lấy số mới, chỉ mã có phát sinh, tải dan
   await expect(page.getByRole('status')).toContainText('Đã lấy tồn mới nhất của toàn bộ mã.');
   const day = await file(page, 'Xuất đầy đủ');
   expect(day.name).toMatch(/^bao-cao-ton-kho-\d{12}\.xls$/);
-  expect(day.rows.slice(1).map((r) => [r[1], r[3], r[5]])).toEqual([['0KHO1', 'KKA', '64'], ['0KHO1', 'KKB', '30'], ['0KHO2', 'KKA', '1500.5'], ['0KHO3', 'KKA', '7']]);
+  expect(day.rows.slice(1).map((r) => [r[1], r[3], r[5]])).toEqual([['0KHO1', 'KKA', '64'], ['0KHO1', 'KKB', '30'], ['0KHO2', 'KKA', '1500.125'], ['0KHO3', 'KKA', '7']]);
   await page.getByLabel('Lọc Mã hàng').fill('khong co');
   await btn(page, 'Xuất đầy đủ').click();
   await expect(page.getByRole('status')).toHaveText('Không có dòng nào để xuất.');
@@ -138,7 +138,7 @@ test('sổ kho theo mặt hàng: cột trong kỳ, đổi kỳ, chọn kho, lọ
   await line(page, '0KHO2').click();
   await expect(page).toHaveURL(/#\/kho\/the\?ma=0KHO2$/);
   await expect(page.getByRole('region', { name: 'Thông tin mã hàng' })).toContainText('Bánh gạo');
-  await expect(page.getByTestId('st-closing')).toHaveText('1.500,5');
+  await expect(page.getByTestId('st-closing')).toHaveText('1.500,125');
 });
 
 test('thẻ kho: chưa chọn thì nhắc; tìm theo tên hoặc mã; tồn đầu, từng lần ghi, tồn lũy kế khớp tồn cuối; mở phiếu gốc; F5 giữ mã; Excel', async ({ page }) => {

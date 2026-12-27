@@ -9,6 +9,9 @@ import { num, type Cell } from './sheet';
 export const fold = (s: string): string => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
 export const matches = (text: string, needle: string): boolean => fold(text).includes(fold(needle.trim()));
 
+/** Dấu của số lượng kho (tới 4 số lẻ). `sign` của màn bán đọc theo tiền, 2 số lẻ, nên gặp 0.125 là ném lỗi. */
+export const signQty = (v: string): -1 | 0 | 1 => (!/[1-9]/.test(v) ? 0 : v.startsWith('-') ? -1 : 1);
+
 export type Filters = Readonly<Record<string, string>>;
 /** Mỗi ô lọc một cột; cột trống không lọc; các cột phải khớp cùng lúc. */
 export function byColumns<T extends object>(rows: readonly T[], filters: Filters): T[] {
@@ -61,7 +64,7 @@ export const ledgerSheet = (rows: readonly LedgerRow[], t: ShellT): Cell[][] => 
   [...['st_no', 'st_sku', 'st_name', 'st_kho'].map((k) => t(k)), ...LEDGER_KEYS.map((k) => t(`st_${k}`)), t('st_unit')],
   ...rows.map((r, i) => [num(String(i + 1)), r.sku, r.name, r.kho, ...LEDGER_KEYS.map((k) => num(r[k])), r.unit]),
 ];
-const some = (q: string): Cell => (/[1-9]/.test(q) ? num(q) : '');
+const some = (q: string): Cell => (signQty(q) !== 0 ? num(q) : '');
 export const cardSheet = (c: Card, when: (iso: string) => string, t: ShellT): Cell[][] => [
   ['st_no', 'st_when', 'st_kho', 'st_doc', 'st_desc', 'st_in', 'st_out', 'st_running'].map((k) => t(k)),
   ['', '', '', '', t('st_opening'), '', '', num(c.ton_dau)],

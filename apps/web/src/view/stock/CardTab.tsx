@@ -5,10 +5,10 @@ import { useState } from 'react';
 import { dateTime } from '@bizcity/web-shell/format';
 import { Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
 import { useFresh } from '../../controller/useFresh';
-import { showQty, sign } from '../../model/sale/money';
+import { showQty } from '../../model/sale/money';
 import type { Card, CardRow, Period } from '../../model/stock/api';
 import { stockHash } from '../../model/stock/route';
-import { cardSheet } from '../../model/stock/rows';
+import { cardSheet, signQty } from '../../model/stock/rows';
 import { fileStamp, sheetFile } from '../../model/stock/sheet';
 import { BranchSelect } from '../fund/FundPage';
 import { saveFile } from '../save-file';
@@ -59,7 +59,7 @@ function CardView({ c, open, t, f }: { c: Card; open: (r: CardRow) => void } & P
           {c.rows.map((r, i) => (
             <tr key={`${r.doc_ref}|${i}`} title={t('st_open_doc')} {...opens(() => open(r))}>
               <td>{i + 1}</td><td>{dateTime(r.ngay, f)}</td><td>{r.kho}</td><td><b>{r.phieu || '-'}</b></td><td>{r.dien_giai}</td>
-              <td className="ks-num">{sign(r.nhap) > 0 ? showQty(r.nhap, f) : ''}</td><td className="ks-num">{sign(r.xuat) > 0 ? showQty(r.xuat, f) : ''}</td><Qty v={r.ton_luy_ke} f={f} bold />
+              <td className="ks-num">{signQty(r.nhap) > 0 ? showQty(r.nhap, f) : ''}</td><td className="ks-num">{signQty(r.xuat) > 0 ? showQty(r.xuat, f) : ''}</td><Qty v={r.ton_luy_ke} f={f} bold />
             </tr>
           ))}
         </tbody>

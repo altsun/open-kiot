@@ -3,7 +3,7 @@
 // [2026-12-27 04:24 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-TON — lọc, nhóm hàng, kiểm đặc biệt, tổng và tệp Excel của nhóm màn Kho.
 import { describe, expect, it } from 'vitest';
 import type { Card, LedgerRow, StockRow } from '../src/model/stock/api';
-import { cardSheet, groupsOf, ledgerSheet, ledgerTotals, rangeText, reportSheet, reportTotals, skuCount, specialName, specialOf, specialSheet, viewLedger, viewReport } from '../src/model/stock/rows';
+import { cardSheet, groupsOf, ledgerSheet, ledgerTotals, rangeText, reportSheet, reportTotals, signQty, skuCount, specialName, specialOf, specialSheet, viewLedger, viewReport } from '../src/model/stock/rows';
 import { isStockHash, stockHash, stockOf } from '../src/model/stock/route';
 import { fileStamp, num, sheetFile } from '../src/model/stock/sheet';
 
@@ -31,6 +31,9 @@ describe('L4-MAN-TON lọc báo cáo tồn', () => {
     expect([specialName(s), specialName({ ...s, to: s.from })]).toEqual(['kiem-dac-biet-20261201-20261203', 'kiem-dac-biet-20261201']);
     expect(specialSheet([A2], s, t)).toEqual([['st_special_title(st_between(01/12/2026,03/12/2026))'], ['st_no', 'st_sku', 'st_name', 'st_kho', 'st_qty', 'st_sale_qty', 'st_moved', 'st_counted'], [num('1'), '0012', 'Sữa đặc', 'K2', num('2.5'), '1 Thùng', 'Xuất bán 2', '']]);
     expect(rangeText('2026-12-01', '2026-12-01', t)).toBe('st_on(01/12/2026)');
+  });
+  it('dấu của số lượng lẻ tới 4 số: hàng cân không làm hỏng màn', () => {
+    expect(['0.125', '-0.0005', '0', '0.0000', '-0', '1500.1255'].map(signQty)).toEqual([1, -1, 0, 0, 0, 1]);
   });
   it('tổng cộng số thập phân không sai số, số âm trừ đi, ô chưa đặt định mức tính là 0; đếm mặt hàng không đếm dòng', () => {
     expect(reportTotals(tatCa)).toEqual({ qty: '21.3', in_transit: '3', max: '5', need: '6.2' });
