@@ -63,6 +63,12 @@ describe('L4-BCB chương trình bán hàng đang chạy', () => {
     expect([r.items[1].from, r.items[1].to]).toEqual([null, null]);
     expect((await dangChay('?chi_nhanh=CN2', 'ql')).items.map((x: Row) => x.code).sort()).toEqual(['CN2', 'LE', 'MOI', 'SANG', 'TOI']);
   });
+  it('điều kiện lô, kênh bán và thông tin khách bắt buộc tới màn nguyên vẹn', async () => {
+    await pgq('UPDATE kiot_khuyen_mai SET active = false WHERE tenant_id = $1', [A], true);
+    const options = { channels: ['ZALO'], channel_kinds: ['online'], require_customer: ['phone'] }, rules = [{ type: 'percent', item_id: X, pct: '10', lots: { exp_within_days: 30 } }];
+    await ct('LO', { options, rules });
+    expect((await dangChay()).items).toMatchObject([{ code: 'LO', problem: '', options, rules }]);
+  });
   it('kết thúc đúng 0 giờ thì ngày cuối là hôm trước', async () => {
     await pgq('UPDATE kiot_khuyen_mai SET active = false WHERE tenant_id = $1', [A], true);
     await ct('BIEN', { start_at: gio(D1, '00:00'), end_at: gio(day(3), '00:00') });
