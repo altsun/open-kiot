@@ -55,10 +55,10 @@ describe('L1-KIEM-GIO kiểm giỏ', () => {
   });
   it('báo giá lại đã mang thuế mới thì lần kiểm giỏ vẫn báo thuế cũ và mới, đúng một lần', () => {
     const s = cart('Lốc', '1'), key = activeTab(s).lines[0]!.key;
-    const quoted = seePrices(s, s.activeId, [{ line_key: key, unit: 'Lốc', unit_price_gross: '26000', tax_code: 'R10' }]).state;
-    const first = verifyCart(quoted, s.activeId, [SUA({ tax_code: 'R10' })], true);
+    const quoted = seePrices(s, s.activeId, [{ line_key: key, unit: 'Lốc', unit_price_gross: '27000', tax_code: 'R10' }]).state; // câu đổi giá đã báo ở lần báo giá này
+    const moi = SUA({ tax_code: 'R10', units: [{ unit: 'Lốc', ratio: '4', price_gross: '27000' }] }), first = verifyCart(quoted, s.activeId, [moi], true);
     expect(first.report.changes.map((c) => [c.code, c.params])).toEqual([['tax', { from: 'R08', to: 'R10' }]]);
-    expect(hasIssue(verifyCart(first.state, s.activeId, [SUA({ tax_code: 'R10' })], true).report)).toBe(false);
+    expect(hasIssue(verifyCart(first.state, s.activeId, [moi], true).report)).toBe(false);
   });
   it('mất thuế suất, mất giá, ngừng bán: chặn', () => {
     const s = cart('Lốc', '1');
