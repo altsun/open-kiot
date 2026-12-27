@@ -15,15 +15,15 @@ const FINE: ReadonlySet<DayResult> = new Set(['posted', 'waiting_approval', 'hel
 
 export interface KiotDoc { doc_ref: string; doc_no: string; total: string; ledger: 'post' | 'hold' | null; sent: boolean; /** Đơn chờ tiền đã huỷ: không tính vào doanh thu. */ voided?: boolean }
 export interface DayLine { doc_ref: string; doc_no: string; result: DayResult; kiot_total: string | null; ledger_total: string | null }
-export interface DayReport { date: string; ok: boolean; counts: Record<DayResult, number>; sale_total: string; return_total: string; posted_sale_total: string; posted_return_total: string; /** Tiền QR về sau lúc bán (phiếu thu), theo ngày tiền về. */ receipt_total: string; posted_receipt_total: string; differences: DayLine[] }
+export interface DayReport { date: string; ok: boolean; counts: Record<DayResult, number>; sale_total: string; return_total: string; posted_sale_total: string; posted_return_total: string; /** Tiền QR về sau lúc bán (phiếu thu), theo ngày tiền về. */ receipt_total: string; posted_receipt_total: string; /** Phiếu chuyển tiền lập trong ngày. */ transfer_total: string; posted_transfer_total: string; differences: DayLine[] }
 
-const kindOf = (ref: string) => (ref.startsWith('kiot.return:') ? 'ret' : ref.startsWith(RECEIPT_PREFIX) ? 'receipt' : 'sale');
+const kindOf = (ref: string) => (ref.startsWith('kiot.return:') ? 'ret' : ref.startsWith(RECEIPT_PREFIX) ? 'receipt' : ref.startsWith('kiot.cash-transfer:') ? 'transfer' : 'sale');
 
 /** Thuần: ghép hai danh sách của cùng một ngày. */
 export function compareDay(date: string, kiot: readonly KiotDoc[], ledger: readonly LedgerDayRow[]): DayReport {
   const theirs = new Map(ledger.map((l) => [l.docKey, l]));
   const counts = Object.fromEntries(DAY_RESULTS.map((r) => [r, 0])) as Record<DayResult, number>;
-  const sums = { sale: 0n, ret: 0n, receipt: 0n }, posted = { sale: 0n, ret: 0n, receipt: 0n };
+  const sums = { sale: 0n, ret: 0n, receipt: 0n, transfer: 0n }, posted = { ...sums };
   const differences: DayLine[] = [];
   const add = (l: DayLine) => { counts[l.result]++; if (!FINE.has(l.result)) differences.push(l); };
   for (const k of kiot) {
@@ -40,14 +40,15 @@ export function compareDay(date: string, kiot: readonly KiotDoc[], ledger: reado
   }
   for (const t of theirs.values()) add({ doc_ref: t.docKey, doc_no: t.docNo, result: 'only_in_ledger', kiot_total: null, ledger_total: fromScaled(toScaled(t.total, SCALE.money), SCALE.money) });
   const money = (n: bigint) => fromScaled(n, SCALE.money);
-  return { date, ok: differences.length === 0, counts, sale_total: money(sums.sale), return_total: money(sums.ret), posted_sale_total: money(posted.sale), posted_return_total: money(posted.ret), receipt_total: money(sums.receipt), posted_receipt_total: money(posted.receipt), differences };
+  return { date, ok: differences.length === 0, counts, sale_total: money(sums.sale), return_total: money(sums.ret), posted_sale_total: money(posted.sale), posted_return_total: money(posted.ret), receipt_total: money(sums.receipt), posted_receipt_total: money(posted.receipt), transfer_total: money(sums.transfer), posted_transfer_total: money(posted.transfer), differences };
 }
 
-/** Đơn, phiếu trả và phiếu thu QR (theo ngày tiền về) của ngày, kèm lần giao mới nhất. `ledger = null` = không có trong hàng đợi. */
+/** Đơn, phiếu trả, phiếu chuyển tiền và phiếu thu QR (theo ngày tiền về) của ngày, kèm lần giao mới nhất. `ledger = null` = không có trong hàng đợi. */
 export async function kiotDay(tx: Tx, tenantId: string, date: string): Promise<KiotDoc[]> {
   return (await sql<KiotDoc>`SELECT x.doc_ref, x.doc_no, x.total::text, d.ledger, coalesce(d.sent, false) AS sent, x.voided
     FROM (SELECT doc_ref, sale_no AS doc_no, total, sale_status = 'voided' AS voided FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND business_date = ${date}::date
           UNION ALL SELECT doc_ref, return_no, total, false FROM kiot_return WHERE tenant_id = ${tenantId}::bigint AND business_date = ${date}::date
+          UNION ALL SELECT transfer_ref, transfer_no, amount, false FROM kiot_quy_chuyen WHERE tenant_id = ${tenantId}::bigint AND transfer_date = ${date}::date
           UNION ALL SELECT replace(doc_ref, 'kiot.sale:', ${RECEIPT_PREFIX}), sale_no, qr_total, false FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND qr_status = 'paid'
             AND qr_paid_at >= ${date}::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND qr_paid_at < (${date}::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh') x
     LEFT JOIN LATERAL (SELECT ledger, status IN ('pending', 'posted', 'accepted_error') AS sent FROM kiot_accounting_delivery
