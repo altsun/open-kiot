@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { RETAIL_BUYER_LABEL, buyerProblem, invoiceBuyerName, invoiceLine, isBuyerError, priceLine, reviewLine, type LineInput } from '../src/index.js';
+import { RETAIL_BUYER_LABEL, buyerProblem, divRound, fromScaled, invoiceBuyerName, invoiceLine, isBuyerError, priceLine, reviewLine, toScaled, type LineInput } from '../src/index.js';
 
 const golden = JSON.parse(readFileSync(join(__dirname, '../../../tests/golden/hoa-don/G-L07-so-khai-hoa-don.json'), 'utf8')) as { rows: string[][] };
 const line = (unitQty: string, unitPriceGross: string, taxRate: string, discountGross = '0'): LineInput => ({ unitQty, unitPriceGross, taxRate, discountGross });
@@ -32,6 +32,13 @@ describe('số khai hoá đơn từng dòng', () => {
     for (const [q, p, d] of [['7', '10000', '333'], ['300', '1000', '1'], ['0.3', '99999', '0'], ['11', '1000.5', '0']] as const) {
       const l = line(q, p, '0', d); expect(BigInt(invoiceLine(l).gross) >= BigInt(priceLine(l).gross)).toBe(true);
     }
+  });
+  it('làm tròn nửa xa số 0 đúng cả khi số thực nhị phân lệch: 1,005 thành 1,01; đơn giá đúng nửa xu làm tròn lên', () => {
+    const cents = (v: string) => fromScaled(divRound(toScaled(v, 6), 10_000n), 2);
+    expect(Math.round(1.005 * 100) / 100).toBe(1); // cách làm sai mà luật này tránh
+    expect(['1.005', '-1.005', '1.004999', '2.675'].map(cents)).toEqual(['1.01', '-1.01', '1', '2.68']);
+    // 1.026 / 1,08 / 16 = 59,375 và 1.053 / 1,08 / 8 = 121,875; Math.round trên số thực ra 59,37 và 121,87
+    expect([invoiceLine(line('16', '65', '8', '14')).unitPrice, invoiceLine(line('8', '132', '8', '3')).unitPrice]).toEqual(['59.38', '121.88']);
   });
   it('khai theo ĐVT bán: một vỉ 4 là một, không quy ra hộp', () => {
     expect(invoiceLine({ ...line('1', '29000', '8'), unitRatio: '4' })).toEqual({ unitPrice: '26851.85', net: '26852', tax: '2148', gross: '29000' });
