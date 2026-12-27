@@ -51,6 +51,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R18 | Hàng trả tính vào kênh bán của đơn gốc, ở ngày trả; kênh chỉ có hàng trả vẫn hiện và thuần là số âm | `apps/api/src/bao-cao/tong-quan.ts` · `apps/web/src/model/report/overview.ts#channelRows` |
 | R19 | Kỳ so cùng tháng trước hoặc năm trước giữ ngày cuối tháng; kỳ liền trước dài đúng bằng kỳ đang xem | `apps/web/src/model/report/overview.ts#compareRange` |
 | R20 | Giờ cao điểm theo giờ cửa hàng: giờ nhiều đơn nhất, bằng nhau thì giờ nhiều tiền hơn; không có đơn thì không có giờ cao điểm | `apps/web/src/model/report/overview.ts#peakHour` |
+| R21 | Điều kiện lô, kênh bán và thông tin khách bắt buộc của chương trình hiện đủ ở màn chính sách; nhiều điều kiện lô thì lô phải khớp cả | `apps/web/src/model/report/policy.ts#lotsText` · `apps/web/src/model/report/policy.ts#channelsOf` |
 
 ## Ghi công
 
@@ -61,6 +62,7 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.2.0 thêm R10–R12 của năm màn báo cáo (L4-BCB-2).
 - 2026-12-27: 0.3.0 thêm R13–R16 của sổ chăm sóc khách hàng và chính sách bán hàng (L4-BCB-3).
+- 2026-12-27: 0.3.1 thêm R21: màn chính sách ghi điều kiện lô, kênh bán, thông tin khách bắt buộc (L4-BCB-3).
 - 2026-12-27: 0.4.0 thêm R17–R20 của màn Tổng quan (L4-TQ).
 
 ## Kiểm chứng
@@ -99,6 +101,8 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 | R19 | positive | `apps/web/test/overview.test.ts` | kỳ so sánh: tháng trước, năm trước giữ ngày cuối tháng; kỳ liền trước cùng số ngày |
 | R20 | positive | `apps/web/test/overview.test.ts` | đủ 24 giờ; giờ cao điểm là giờ nhiều đơn nhất, bằng nhau thì nhiều tiền hơn; không có đơn thì không có giờ cao điểm |
 | R20 | positive | `apps/api/test/tong-quan.test.ts` | theo giờ cửa hàng, theo kênh, theo chương trình kèm số quà, 10 mặt hàng bán chạy theo tiền |
+| R21 | positive | `apps/web/test/report-policy.test.ts` | điều kiện lô, kênh bán, thông tin khách bắt buộc đều hiện; khai nhiều điều kiện lô thì ghi đủ; kênh lạ ghi mã |
+| R21 | positive | `apps/api/test/chinh-sach-cskh.test.ts` | điều kiện lô, kênh bán và thông tin khách bắt buộc tới màn nguyên vẹn |
 
 ## Nguồn
 
