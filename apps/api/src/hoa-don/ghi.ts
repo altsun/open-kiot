@@ -12,14 +12,14 @@ const LEASE_MS = 90_000;
 /** Chưa rõ kết quả quá số lần này thì dừng, báo người xử lý. */
 export const MAX_ATTEMPTS = 6;
 
-export interface Draft { saleId: string; state: 'queued' | 'skipped' | 'accounting'; provider: string; buyer: Buyer; skip: string[]; lines: InvoiceItem[]; net: string; tax: string; gross: string; by: { id: string; name: string } }
+export interface Draft { saleId: string; /** Phiếu trả ⇒ hoá đơn điều chỉnh. */ returnId?: string; state: 'queued' | 'skipped' | 'accounting'; provider: string; buyer: Buyer; skip: string[]; lines: InvoiceItem[]; net: string; tax: string; gross: string; by: { id: string; name: string } }
 /** Lập hoặc lập lại. Chỉ gọi khi bản đang có chưa phát hành và không còn chưa rõ kết quả; mã giao dịch giữ nguyên. */
 export async function saveDraft(tx: Tx, tenantId: string, d: Draft): Promise<string> {
   const next = d.state === 'queued' ? 'issue' : 'none', name = d.by.name.slice(0, 200);
   return (await sql<{ id: string }>`
-    INSERT INTO kiot_einvoice (tenant_id, sale_id, state, next_step, provider, buyer, skip_lines, lines, net, tax, gross, created_by, created_by_name)
-    VALUES (${tenantId}::bigint, ${d.saleId}::bigint, ${d.state}, ${next}, ${d.provider}, ${JSON.stringify(d.buyer)}::jsonb, ${d.skip}::text[], ${JSON.stringify(d.lines)}::jsonb, ${d.net}, ${d.tax}, ${d.gross}, ${d.by.id}, ${name})
-    ON CONFLICT (tenant_id, sale_id) DO UPDATE SET state = excluded.state, next_step = excluded.next_step, provider = excluded.provider, buyer = excluded.buyer, skip_lines = excluded.skip_lines, lines = excluded.lines,
+    INSERT INTO kiot_einvoice (tenant_id, sale_id, return_id, state, next_step, provider, buyer, skip_lines, lines, net, tax, gross, created_by, created_by_name)
+    VALUES (${tenantId}::bigint, ${d.saleId}::bigint, ${d.returnId ?? null}::bigint, ${d.state}, ${next}, ${d.provider}, ${JSON.stringify(d.buyer)}::jsonb, ${d.skip}::text[], ${JSON.stringify(d.lines)}::jsonb, ${d.net}, ${d.tax}, ${d.gross}, ${d.by.id}, ${name})
+    ON CONFLICT ${d.returnId ? sql`(tenant_id, return_id) WHERE return_id IS NOT NULL` : sql`(tenant_id, sale_id) WHERE return_id IS NULL`} DO UPDATE SET state = excluded.state, next_step = excluded.next_step, provider = excluded.provider, buyer = excluded.buyer, skip_lines = excluded.skip_lines, lines = excluded.lines,
       net = excluded.net, tax = excluded.tax, gross = excluded.gross, code = '', message = '', attempts = 0, next_at = now(), created_by = excluded.created_by, created_by_name = excluded.created_by_name, updated_at = now()
     RETURNING id::text`.execute(tx)).rows[0]!.id;
 }
@@ -38,14 +38,16 @@ const DUE = sql`e.next_step <> 'none' AND e.next_at <= clock_timestamp() AND (e.
 export const dueTenants = async (tx: Tx): Promise<string[]> =>
   (await sql<{ t: string }>`SELECT e.tenant_id::text AS t FROM kiot_einvoice e WHERE ${DUE} GROUP BY e.tenant_id ORDER BY min(e.next_at) LIMIT 50`.execute(tx)).rows.map((r) => r.t);
 
-export interface Claimed extends EinvoiceRow { lease: string; attempts: number; doc_no: string; quay_id: string }
+export interface Claimed extends EinvoiceRow { lease: string; attempts: number; doc_no: string; quay_id: string; adjusts: { invoiceNo: string; invoiceDate: string; reason: string } | null }
 export async function claim(tx: Tx, tenantId: string): Promise<Claimed | null> {
   return (await sql<Claimed>`
     UPDATE kiot_einvoice e SET lease_token = gen_random_uuid(), lease_until = ${dbAfterMs(LEASE_MS)}, updated_at = now()
       FROM kiot_sale s
      WHERE s.id = e.sale_id AND s.tenant_id = e.tenant_id
        AND e.id = (SELECT e.id FROM kiot_einvoice e WHERE e.tenant_id = ${tenantId}::bigint AND ${DUE} ORDER BY e.next_at, e.id LIMIT 1 FOR UPDATE SKIP LOCKED)
-    RETURNING ${E_COLS}, e.lease_token::text AS lease, e.attempts, s.sale_no AS doc_no, s.quay_id::text`.execute(tx)).rows[0] ?? null;
+    RETURNING ${E_COLS}, e.lease_token::text AS lease, e.attempts, coalesce((SELECT r.return_no FROM kiot_return r WHERE r.id = e.return_id), s.sale_no) AS doc_no,
+      coalesce((SELECT r.quay_id FROM kiot_return r WHERE r.id = e.return_id), s.quay_id)::text AS quay_id,
+      (SELECT jsonb_build_object('invoiceNo', o.invoice_no, 'invoiceDate', to_char(o.invoice_date, 'YYYY-MM-DD'), 'reason', r.reason) FROM kiot_return r JOIN kiot_einvoice o ON o.tenant_id = r.tenant_id AND o.sale_id = r.sale_id AND o.return_id IS NULL WHERE r.id = e.return_id) AS adjusts`.execute(tx)).rows[0] ?? null;
 }
 
 /** Đánh dấu CHƯA RÕ trước khi gọi phát hành: tiến trình chết giữa chừng thì lần sau tra trước, không phát hành thêm. */

@@ -23,7 +23,7 @@ export interface EinvoiceRow {
 export const E_COLS = sql`e.id::text, e.txn_id::text, e.state, e.provider, e.buyer, e.skip_lines, e.lines, e.net::text, e.tax::text, e.gross::text, e.invoice_no, to_char(e.invoice_date, 'YYYY-MM-DD') AS invoice_date, e.code, e.message, e.uncertain, e.next_step`;
 export const readEinvoice = async (tx: Tx, tenantId: string, docRef: string): Promise<EinvoiceRow | null> => {
   const r = (await sql<EinvoiceRow>`
-  SELECT ${E_COLS} FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id AND s.tenant_id = e.tenant_id WHERE e.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef}`.execute(tx)).rows[0];
+  SELECT ${E_COLS} FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id AND s.tenant_id = e.tenant_id WHERE e.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef} AND e.return_id IS NULL`.execute(tx)).rows[0];
   return r ? { ...r, net: money(r.net), tax: money(r.tax), gross: money(r.gross) } : null;
 };
 

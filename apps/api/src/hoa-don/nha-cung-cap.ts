@@ -6,7 +6,9 @@ import { inTx } from './ngu-canh.js';
 
 export interface Buyer { tax_code: string; name: string; company: string; address: string; phone: string; email: string }
 export interface InvoiceItem { line_key: string; name: string; unit: string; qty: string; unit_price: string; tax_code: string; net: string; tax: string; gross: string }
-export interface InvoiceRequest { txnId: string; docNo: string; buyer: Buyer; lines: InvoiceItem[]; net: string; tax: string; gross: string }
+export interface InvoiceRequest { txnId: string; docNo: string; buyer: Buyer; lines: InvoiceItem[]; net: string; tax: string; gross: string;
+  /** Có thì đây là hoá đơn điều chỉnh GIẢM cho hoá đơn này; tiền ở trên là số giảm, ghi dương. */
+  adjusts?: { invoiceNo: string; invoiceDate: string; reason: string } }
 export interface IssuedInvoice { invoiceNo: string; invoiceDate: string; taxAccepted: boolean }
 
 /** Nhà cung cấp hoặc cơ quan thuế từ chối dứt khoát: chưa có gì được tạo. Mọi lỗi khác coi là CHƯA RÕ kết quả. */

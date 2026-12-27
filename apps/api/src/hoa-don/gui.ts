@@ -16,7 +16,7 @@ const failure = (e: unknown): Result => (e instanceof InvoiceRejected ? { kind: 
 /** Lúc sắp phát hành mà cửa hàng đã giao việc cho Kế toán, tắt hoá đơn, hoặc quầy không còn ghi sổ ở Kiot thì dừng: hai nơi không cùng phát hành một đơn. */
 const stopReason = (tenantId: string, c: Claimed): Promise<Result | null> => inTx(async (tx) => {
   const issuer = await issuerOf(tx, tenantId);
-  if (issuer === 'accounting') return { kind: 'stopped', state: 'accounting', message: 'Cửa hàng đã giao Kế toán phát hành hoá đơn' };
+  if (issuer === 'accounting') return { kind: 'stopped', state: c.adjusts ? 'issue_error' : 'accounting', message: 'Cửa hàng đã giao Kế toán phát hành hoá đơn' };
   if (issuer !== 'kiot') return { kind: 'stopped', state: 'issue_error', message: 'Cửa hàng đã tắt phát hành hoá đơn' };
   if (!(await mayPost(tx, tenantId, { quayId: c.quay_id }))) return { kind: 'stopped', state: 'issue_error', message: 'Quầy không ghi sổ ở Kiot lúc này' };
   return null;
@@ -33,7 +33,7 @@ async function issueStep(tenantId: string, c: Claimed, p: InvoiceProvider): Prom
   if (stop) return { step: 'issue', r: stop };
   if (!(await inTx((tx) => markIssuing(tx, c)))) return null;
   try {
-    return { step: 'issue', r: { kind: 'issued', inv: await p.issue({ txnId: c.txn_id, docNo: c.doc_no, buyer: c.buyer, lines: c.lines, net: c.net, tax: c.tax, gross: c.gross }) } };
+    return { step: 'issue', r: { kind: 'issued', inv: await p.issue({ txnId: c.txn_id, docNo: c.doc_no, buyer: c.buyer, lines: c.lines, net: c.net, tax: c.tax, gross: c.gross, ...(c.adjusts ? { adjusts: c.adjusts } : {}) }) } };
   } catch (e) { return { step: 'issue', r: failure(e) }; }
 }
 

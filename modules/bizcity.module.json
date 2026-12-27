@@ -46,6 +46,8 @@
     "kiot.einvoice.log",
     "kiot.einvoice-rule.get",
     "kiot.einvoice-rule.set",
+    "kiot.einvoice-adjustment.get",
+    "kiot.einvoice-adjustment.issue",
     "kiot.stock.count",
     "kiot.stock-policy.get",
     "kiot.stock-policy.set",
