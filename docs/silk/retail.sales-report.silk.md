@@ -49,6 +49,25 @@ Mọi báo cáo bán hàng đọc cùng một sổ bán đã ghi của Kiot nên
 
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | negative | `apps/api/test/bao-cao-ban.test.ts` | một dòng một mặt hàng: bán, trả, tất cả; dòng trả ghi số dương nhưng doanh thu âm; đơn huỷ, đơn chờ tiền và đơn chi nhánh khác không có; tổng tính trên cả khoảng lọc |
+| R01 | positive | `apps/api/test/bao-cao-ban.test.ts` | theo danh mục và theo ngày: số lượng quy về ĐVT nhỏ nhất, đã trừ hàng trả; chọn nhóm cha gồm nhóm con; ngày không bán vẫn có dòng |
+| R02 | positive | `apps/api/test/bao-cao-ban.test.ts` | một dòng một mặt hàng: bán, trả, tất cả; dòng trả ghi số dương nhưng doanh thu âm; đơn huỷ, đơn chờ tiền và đơn chi nhánh khác không có; tổng tính trên cả khoảng lọc |
+| R03 | positive | `apps/api/test/bao-cao-ban.test.ts` | tìm theo phiếu, mã, tên, khách trên cả khoảng; ký tự đại diện là chữ thường; chia trang nối tiếp, tổng không đổi theo trang |
+| R04 | positive | `packages/retail-kernel/test/bao-cao-ban.test.ts` | 92 ngày tính cả hai đầu thì được, 93 ngày thì báo kèm số ngày; thiếu ngày, ngày không có thật, đến trước từ đều chặn |
+| R04 | negative | `apps/api/test/bao-cao-ban.test.ts` | bỏ trống ngày là hôm nay; khoảng sai chặn: thiếu, ngược, quá 92 ngày |
+| R05 | negative | `apps/api/test/bao-cao-ban.test.ts` | chỉ xem chi nhánh mình: chi nhánh khác 403, quản lý phải chọn chi nhánh, thiếu quyền 403, cửa hàng khác không thấy gì |
+| R06 | positive | `apps/api/test/bao-cao-ban.test.ts` | một dòng một phiếu: còn nợ đã trừ phần khách trả sau; phiếu trả ghi tổng âm, không còn nợ; đơn có quà tặng tay được đánh dấu |
+| R07 | positive | `apps/api/test/bao-cao-ban.test.ts` | thu tiền: mỗi hình thức một dòng, phiếu thu nợ vào ngày thu, phần ghi nợ không phải tiền thu; lọc hình thức vẫn thấy tổng mọi hình thức |
+| R07 | negative | `apps/api/test/bao-cao-ban.test.ts` | đổi hàng: phần đối trừ là đã trả nhưng không phải tiền thu; dòng đi bill Z mang số bill Z; sửa hình thức thu thì báo cáo theo hình thức mới |
+| R08 | positive | `packages/retail-kernel/test/bao-cao-ban.test.ts` | chọn cha lấy cả con cháu; cây xếp cha rồi con, cùng cấp theo tên có số, cha đã mất thì con lên gốc |
+| R08 | negative | `packages/retail-kernel/test/bao-cao-ban.test.ts` | đường nhóm từ gốc xuống; mã lạ hiện chính mã; chưa phân nhóm là chuỗi rỗng; cha trỏ vòng không treo |
+| R09 | positive | `packages/retail-kernel/test/bao-cao-ban.test.ts` | đủ mọi ngày kể cả ngày không bán; tỉ trọng trên doanh thu cả khoảng, làm tròn 2 số lẻ |
+| R09 | negative | `packages/retail-kernel/test/bao-cao-ban.test.ts` | trả hàng bằng bán thì tỉ trọng 0, không chia cho 0; ngày âm giữ dấu |
+
 ## Nguồn
 
 - `packages/retail-kernel/src/bao-cao-ban.ts`
