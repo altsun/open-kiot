@@ -17,7 +17,7 @@ import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from '
 import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
 import { assertRedeem, planRedeem, typedVouchers, type RedeemPlan } from '../diem/doi-diem.js';
 import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js';
-import { assertVouchers, brandPayments, phoneOf, planVouchers, recordVouchers, saleVouchers, VOUCHER_METHOD, withDiscounts, type ShopPlan } from '../voucher/tren-don.js';
+import { assertVouchers, brandPayments, ledgerMethodOf, phoneOf, planVouchers, recordVouchers, saleVouchers, VOUCHER_METHOD, withDiscounts, type ShopPlan } from '../voucher/tren-don.js';
 import { sourceOfSale } from './nguon-ban.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
 
@@ -43,7 +43,7 @@ export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ qua
     const redeem = await planRedeem(tx, t, { branch: quay.chiNhanh, kho: quay.kho, customer, redeem: input.redeem ?? [], vouchers: typed, now: Date.now() }, promo?.lines ?? lines, after, promo?.items ?? items);
     if (redeem && confirm) assertRedeem(redeem);
     const cur = redeem ?? { lines: promo?.lines ?? lines, items: promo?.items ?? items }, base = redeem ? quoteSale(redeem.lines, redeem.items) : after, shown = promo && redeem ? { ...promo, voucherErrors: redeem.voucherErrors } : promo;
-    // [[2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — voucher cửa hàng / hãng trừ sau khuyến mại và voucher đổi điểm
+    // [2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — voucher cửa hàng / hãng trừ sau khuyến mại và voucher đổi điểm
     const vouchers = await planVouchers(tx, t, { customer, phone: await phoneOf(tx, t, input), branch: quay.chiNhanh, codes: input.vouchers ?? [], total: after.totals.total }, base, confirm);
     if (vouchers && confirm) assertVouchers(vouchers);
     return { quay, quote: vouchers?.discounts.size ? quoteSale(withDiscounts(cur.lines, vouchers), cur.items) : base, redeem, vouchers, promo: shown };
@@ -87,6 +87,8 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   }
   // voucher hãng trả thay khách: khách trả phần còn lại, voucher thành dòng thanh toán nối sau
   const brand = brandPayments(vouchers), brandPaid = vouchers?.paid ?? '0', due = dueOf(quote, vouchers), payments = [...input.payments, ...brand];
+  // một mã chỉ là một khoản: thu ngân gõ lại mã của voucher hãng thành dòng VOUCHER thì hai khoản lẫn nhau khi ghi sổ
+  if (brand.some((b) => input.payments.some((p) => p.method === VOUCHER_METHOD && p.reference?.trim().toUpperCase() === b.reference))) throw Errors.validation('Mã voucher hãng đã dùng ở đơn này: bỏ dòng thanh toán VOUCHER trùng mã', { code: 'PAYMENT_VOUCHER' });
   let pay;
   try { pay = ex ? settleExchange(due, ex.credit, input.payments, input.debt) : { ...settlePayments(due, input.payments, input.debt), offset: '0' }; } catch (e) { throw saleRuleError(e); }
   // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR: phần QR chưa tính là đã thu. Đổi hàng thì không: huỷ đơn chờ sẽ bỏ mất tiền hàng trả đã đối trừ
@@ -125,7 +127,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — bản chứng từ lưu mang mã khoản thu (collection_id) cho bên gửi Kế toán
   const ids = collectionIds(docRef, out.payments.length);
   const received = out.payments.filter((_p, i) => i !== qr?.index);
-  const version = await ctx.documents.saveVersion(docRef as never, { ...out, partner_code: buyer.code, partner_name: buyer.name, partner_phone: buyer.phone, payments: out.payments.map((p, i) => ({ ...p, ...(p.method === VOUCHER_METHOD && payments[i]!.reference ? { reference: payments[i]!.reference } : {}), collection_id: ids[i], ...(i === qr?.index ? { awaiting: true } : {}) })),
+  const version = await ctx.documents.saveVersion(docRef as never, { ...out, partner_code: buyer.code, partner_name: buyer.name, partner_phone: buyer.phone, payments: out.payments.map((p, i) => ({ ...p, ...(p.method === VOUCHER_METHOD && payments[i]!.reference ? { reference: payments[i]!.reference } : {}), ...ledgerMethodOf(vouchers, payments[i]!), collection_id: ids[i], ...(i === qr?.index ? { awaiting: true } : {}) })),
     offsets: ex && pay.offset !== '0' ? [{ doc_ref: ex.returnDocRef, amount: pay.offset }] : [] });
   // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — ledger: quyết định lúc xác nhận; bên gửi Kế toán chỉ gửi khi ledger = post VÀ trạng thái lúc gửi còn cho gửi sổ
   await ctx.events.emit('kiot.sale.confirmed', { doc_ref: docRef, sale_no: saleNo, version, total: quote.totals.total, business_date: businessDate,

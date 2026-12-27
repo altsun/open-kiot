@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
-// [[2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — voucher cửa hàng và voucher hãng: phát, nạp, dùng ở quầy, tự phát lần mua sau, thu hồi, báo cáo, qua API thật trên PostgreSQL thử.
+// [2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — voucher cửa hàng và voucher hãng: phát, nạp, dùng ở quầy, tự phát lần mua sau, thu hồi, báo cáo, qua API thật trên PostgreSQL thử.
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { day, khung, pgq } from './quy-khung.js';

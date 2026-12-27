@@ -40,8 +40,9 @@ async function sale(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedDocume
     SELECT line_key AS "lineKey", sku, name, unit, unit_qty::text AS "unitQty", unit_ratio::text AS "unitRatio", qty_base::text AS "qtyBase", unit_price_gross::text AS "unitPriceGross",
            tax_code AS "taxCode", net::text, tax::text, is_gift AS "isGift", ${Z_COLS}
       FROM kiot_sale_line l WHERE tenant_id = ${t}::bigint AND sale_id = ${h.id}::bigint ORDER BY l.id`.execute(tx)).rows.map(withTax);
-  const payments = (await sql<{ method: string; amount: string; reference: string; collectionId: string; origin_id: string; paid_at: Date }>`
-    SELECT method_code AS method, amount::text, reference, collection_id AS "collectionId", origin_id, created_at AS paid_at
+  const payments = (await sql<{ method: string; amount: string; reference: string; ledgerMethod: string | null; collectionId: string; origin_id: string; paid_at: Date }>`
+    SELECT method_code AS method, amount::text, reference, collection_id AS "collectionId", origin_id, created_at AS paid_at,
+           (SELECT v.payment_method FROM kiot_sale_voucher v WHERE v.tenant_id = p.tenant_id AND v.sale_id = p.sale_id AND v.kind = 'brand' AND p.method_code = 'VOUCHER' AND v.code = p.reference) AS "ledgerMethod" -- L2-VOUCHER
       FROM kiot_sale_payment_hl p WHERE tenant_id = ${t}::bigint AND sale_id = ${h.id}::bigint ORDER BY p.id, p.n`.execute(tx)).rows;
   // [2026-12-27 12:32 PM Johnny Chu - Chu Hoàng Anh] P4-2 — phần QR chờ lúc bán luôn là công nợ mở trên phiếu bán, kể cả khi tiền đã về (qr-receipt.ts:3): nội dung phiếu bán không phụ thuộc lúc gửi. Tiền về là phiếu thu riêng.
   const received = payments.filter((p) => p.origin_id !== h.qr_collection_id || !h.qr_collection_id).map(({ paid_at, origin_id: _o, ...p }) => ({ ...p, paidAt: paid_at.toISOString() }));

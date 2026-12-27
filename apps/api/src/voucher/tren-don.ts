@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
-// [[2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — voucher của cửa hàng và của hãng trên đơn: tính trong báo giá, ghi trong giao dịch của đơn, trả lại khi huỷ, tự phát khi đơn hoàn tất, thu hồi khi trả hàng.
+// [2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — voucher của cửa hàng và của hãng trên đơn: tính trong báo giá, ghi trong giao dịch của đơn, trả lại khi huỷ, tự phát khi đơn hoàn tất, thu hồi khi trả hàng.
 //   Theo open-ketoan@e387cf7f4:modules/voucher/api/{actions/order-quote,subscribers/pos-order,subscribers/pos-return}.ts; khác ở chỗ ghi ngay trong giao dịch của đơn, không qua hàng đợi, nên một mã không dùng được hai lần.
 import { createHash } from 'node:crypto';
 import { sql } from 'kysely';
@@ -111,6 +111,9 @@ export function assertVouchers(p: ShopPlan): void {
 }
 /** Mỗi voucher hãng là một dòng thanh toán, mã voucher nằm ở tham chiếu. */
 export const brandPayments = (p: ShopPlan | null): PaymentInput[] => (p?.uses ?? []).filter((u) => u.pick.campaign.issuer === 'brand').map((u) => ({ method: VOUCHER_METHOD, amount: money(u.amount), reference: u.code }));
+
+/** Mã hình thức kế toán khai cho dòng voucher hãng, để chụp vào phiên bản chứng từ; dòng khác thì không có. */
+export const ledgerMethodOf = (p: ShopPlan | null, x: PaymentInput): { ledger_method?: string } => { const u = x.method === VOUCHER_METHOD ? p?.uses.find((y) => y.pick.campaign.issuer === 'brand' && y.code === x.reference) : undefined; return u ? { ledger_method: u.paymentMethod } : {}; };
 
 const cardOf = (r: Row) => ({ code: r.vcode, name: r.name, issuer: r.issuer, kind: r.kind, discount_type: r.discount_type, discount_value: money(r.discount_value), max_discount: money(r.max_discount), min_order: money(r.min_order), expires_on: r.vexpires });
 export const viewVouchers = (p: ShopPlan, due: string): z.infer<typeof shopVouchersOut> => ({ owned: p.owned.map((o) => ({ ...cardOf(o.pick.row), block: o.block, message: o.message })),

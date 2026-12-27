@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
-// [[2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — quản lý voucher: đợt phát, phát mã, nạp mã, thu hồi, tra mã và báo cáo dùng voucher. Theo open-ketoan@e387cf7f4:modules/voucher/api/actions/*.ts.
+// [2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — quản lý voucher: đợt phát, phát mã, nạp mã, thu hồi, tra mã và báo cáo dùng voucher. Theo open-ketoan@e387cf7f4:modules/voucher/api/actions/*.ts.
 import { sql } from 'kysely';
 import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';

@@ -33,7 +33,7 @@ const lineIn = z.object({
 export const quoteIn = z.object({ quay: z.string().regex(/^[A-Z0-9_.-]{1,20}$/), lines: z.array(lineIn).min(1).max(200), promo: promoIn.optional(),
   /** Phần thưởng khách đổi bằng điểm (`redeem.choices[].key`), đổi hai lần thì gửi hai lần. Mã voucher đổi điểm nhập chung ô mã giảm giá (`promo.coupons`). */
   redeem: redeemIn.optional(),
-  // [[2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — mã voucher của cửa hàng / của hãng khách dùng ở đơn này
+  // [2026-12-27 05:48 PM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER — mã voucher của cửa hàng / của hãng khách dùng ở đơn này
   vouchers: vouchersIn.optional(),
   partner_code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/).optional(), partner_phone: z.string().max(30).optional() });
 const payIn = z.object({ method: z.string().max(32), amount: DEC, tendered: DEC.optional(), reference: z.string().max(120).optional() });

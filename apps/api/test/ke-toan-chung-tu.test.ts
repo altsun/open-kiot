@@ -72,6 +72,10 @@ describe('ánh xạ đơn bán', () => {
     const d = toSaleDocument({ ...SALE, payments: [{ method: 'TM', amount: '430000', collectionId: 'col-1', paidAt: '2026-10-09T08:00:00+07:00' }] });
     expect(d.payments).toEqual([{ methodCode: 'TM', amount: 430000, collectionId: 'col-1', paidAt: '2026-10-09T08:00:00+07:00' }]);
   });
+  it('voucher hãng gửi đúng mã hình thức kế toán khai ở đợt phát; dòng VOUCHER khác giữ như cũ; mã khai kèm hình thức khác VOUCHER không có tác dụng', () => {
+    const d = toSaleDocument({ ...SALE, payments: [{ method: 'VOUCHER', amount: '100000', reference: 'HANG1', ledgerMethod: 'VC-HANG' }, { method: 'VOUCHER', amount: '30000', ledgerMethod: null }, { method: 'TM', amount: '300000', ledgerMethod: 'VC-HANG' }] });
+    expect(d.payments!.map((p) => [p.methodCode, p.amount])).toEqual([['VC-HANG', 100000], ['VOUCHER', 30000], ['TM', 300000]]);
+  });
   it('ghi nợ: phần nợ không gửi như khoản thu; PV3 chỉ qua khi biết phần còn nợ', () => {
     const m = mapSale(withIds({ ...SALE, debt: '400000', payments: [{ method: 'TM', amount: '30000' }] }));
     expect(m).toMatchObject({ openAmount: '400000', doc: { payments: [{ methodCode: 'TM', amount: 30000, collectionId: 'kiot:T:1' }] } });
