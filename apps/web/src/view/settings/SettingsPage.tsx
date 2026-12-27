@@ -15,9 +15,11 @@ import { ActivitySection } from './ActivitySection';
 import { DocCodeSection } from './DocCodeSection';
 import { MinTotalSection } from './MinTotalSection';
 import { SaleWindowSection } from './SaleWindowSection';
+import { ShopInfoSection } from './ShopInfoSection';
 
 export interface SectionProps { call: KeyedCall; quay: string; canEdit: boolean; t: ShellT; f: Fmt }
 const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>, open?: boolean])[] = [
+  ['cua-hang', 'si_title', ShopInfoSection],
   ['ma-phieu', 'dc_title', DocCodeSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],

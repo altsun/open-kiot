@@ -81,6 +81,8 @@
     "kiot.min-total.set",
     "kiot.activity.report",
     "kiot.activity.track",
+    "kiot.shop-info.get",
+    "kiot.shop-info.set",
     "kiot.return.prepare",
     "kiot.return.create",
     "kiot.return.list",

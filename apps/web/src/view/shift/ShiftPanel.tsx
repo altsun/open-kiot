@@ -7,6 +7,8 @@ import { dateTime } from '@bizcity/web-shell/format';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { printBill } from '../../controller/print/print-bill';
 import type { ShiftState } from '../../controller/shift/useShift';
+import { useShopInfo } from '../../controller/print/shop-info'; // P5-TC
+import { billShop } from '../../model/print/shop';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { abs, readMoney, showMoney, sign, type Fmt } from '../../model/sale/money';
@@ -80,9 +82,9 @@ function Summary({ s, who, t, f }: { s: ShiftSummary; who: Identity | null; t: S
 }
 
 function Report({ x, r, who, counter, t, f }: ShiftViewProps & { r: ShiftReport }) {
-  const s = sign(r.difference);
+  const s = sign(r.difference), shop = useShopInfo();
   const amount = showMoney(abs(r.difference), f);
-  const print = () => printBill(buildSlip(r, { store: who?.tenantName ?? '', counter, cashier: cashierName(r, who),
+  const print = () => printBill(buildSlip(r, { ...billShop(shop, r.quay, who?.tenantName), counter, cashier: cashierName(r, who),
     warnings: x.machine.held > 0 ? [`Còn ${x.machine.held} hoá đơn đang giữ trên máy này (chưa thanh toán)`] : [] }));
   return (
     <div className="ks-shift">
