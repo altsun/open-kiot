@@ -5,14 +5,14 @@
 import { sql } from 'kysely';
 import { availablePoints, earnPoints, expiredPointLots, pointExpiry, reversePoints, tierOf, WALK_IN, type EarnResult, type PointLot, type PointTake } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
-import { EMPTY_PROGRAM, policiesOf, type ProgramContent } from './luat.js';
+import { EMPTY_PROGRAM, policiesOf, programIn, type ProgramContent } from './luat.js';
 
 export interface Program { version: number; content: ProgramContent; updated_by: string; updated_at: string | null }
 /** Bản mới nhất; chưa khai ⇒ phiên bản 0, tắt tích điểm. */
 export async function currentProgram(tx: Tx, t: string): Promise<Program> {
   const r = (await sql<{ version: number; content: ProgramContent; created_by_name: string; created_at: Date }>`SELECT version, content, created_by_name, created_at FROM kiot_point_program
     WHERE tenant_id = ${t}::bigint ORDER BY version DESC LIMIT 1`.execute(tx)).rows[0];
-  return r ? { version: r.version, content: r.content, updated_by: r.created_by_name, updated_at: r.created_at.toISOString() } : { version: 0, content: EMPTY_PROGRAM, updated_by: '', updated_at: null };
+  return r ? { version: r.version, content: programIn.parse(r.content), updated_by: r.created_by_name, updated_at: r.created_at.toISOString() } : { version: 0, content: EMPTY_PROGRAM, updated_by: '', updated_at: null };
 }
 
 export interface Totals { balance: string; earned: string }
@@ -27,13 +27,13 @@ export async function lotsOf(tx: Tx, t: string, code: string): Promise<PointLot[
   return rows.map((r) => ({ id: r.id, earnedAt: r.at.toISOString(), expiresAt: r.exp?.toISOString() ?? null, remaining: r.remaining }));
 }
 
-async function lockAccount(tx: Tx, t: string, code: string): Promise<void> {
+export async function lockAccount(tx: Tx, t: string, code: string): Promise<void> {
   await sql`INSERT INTO kiot_point_account (tenant_id, partner_code) VALUES (${t}::bigint, ${code}) ON CONFLICT DO NOTHING`.execute(tx);
   await sql`SELECT 1 FROM kiot_point_account WHERE tenant_id = ${t}::bigint AND partner_code = ${code} FOR UPDATE`.execute(tx);
 }
 
-interface Entry { code: string; kind: 'earn' | 'redeem' | 'expire' | 'reverse'; points: string; ref: string; by: string; saleId?: string; returnId?: string; expiresAt?: string | null; version?: number; meta?: object; note?: string; takes?: readonly PointTake[] }
-async function addEntry(tx: Tx, t: string, e: Entry): Promise<void> {
+interface Entry { code: string; kind: 'earn' | 'redeem' | 'expire' | 'reverse' | 'adjust'; points: string; ref: string; by: string; saleId?: string; returnId?: string; expiresAt?: string | null; version?: number; meta?: object; note?: string; takes?: readonly PointTake[] }
+export async function addEntry(tx: Tx, t: string, e: Entry): Promise<void> {
   const id = (await sql<{ id: string }>`INSERT INTO kiot_point_entry (tenant_id, partner_code, kind, points, ref_key, sale_id, return_id, expires_at, program_version, meta, note, created_by)
     VALUES (${t}::bigint, ${e.code}, ${e.kind}, ${e.points}::numeric, ${e.ref}, ${e.saleId ?? null}::bigint, ${e.returnId ?? null}::bigint, ${e.expiresAt ?? null}::timestamptz, ${e.version ?? null}, ${JSON.stringify(e.meta ?? {})}::jsonb, ${e.note ?? ''}, ${e.by})
     RETURNING id::text`.execute(tx)).rows[0]!.id;
@@ -41,7 +41,7 @@ async function addEntry(tx: Tx, t: string, e: Entry): Promise<void> {
 }
 
 /** Lô đã quá hạn mà còn điểm ⇒ một dòng hết hạn đúng phần còn lại. Gọi sau khi khoá khách, trước khi ghi dòng khác. */
-async function expireDue(tx: Tx, t: string, code: string, now: string): Promise<void> {
+export async function expireDue(tx: Tx, t: string, code: string, now: string): Promise<void> {
   for (const l of expiredPointLots(await lotsOf(tx, t, code), now)) {
     await addEntry(tx, t, { code, kind: 'expire', points: `-${l.remaining}`, ref: `expire:${l.id}`, by: 'system', takes: [{ lotId: l.id, points: l.remaining }] });
   }

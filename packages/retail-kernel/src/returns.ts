@@ -14,10 +14,10 @@ export class ReturnRuleError extends Error {
 /** Quà theo chương trình: mặt hàng mua làm phát sinh quà, trống = cả đơn. Không có ⇒ quà tay. */
 export interface ProgramGift { programId: string; mainItems: readonly string[] }
 /** Dòng của đơn gốc. Tiền là chuỗi đồng (có thể kèm ".00" như CSDL). SL theo ĐVT bán. */
-export interface SoldLine { lineKey: string; itemId: string; qty: string; gross: string; net: string; tax: string; taxRate: string; isGift: boolean; unitRatio?: string; gift?: ProgramGift }
+export interface SoldLine { lineKey: string; itemId: string; qty: string; gross: string; net: string; tax: string; taxRate: string; isGift: boolean; unitRatio?: string; gift?: ProgramGift; /** Quà đổi điểm: không trả được (POS-RULE-122). */ kept?: boolean }
 /** Đã trả trước đó của một dòng: cộng dồn SL, tiền hoàn, chưa thuế đã hoàn. */
 export interface ReturnedSoFar { qty: string; refund: string; net: string }
-export interface ReturnableLine { lineKey: string; itemId: string; isGift: boolean; soldQty: string; returnedQty: string; returnableQty: string; lineTotal: string; refundedAmount: string; unitRatio?: string; gift?: ProgramGift }
+export interface ReturnableLine { lineKey: string; itemId: string; isGift: boolean; soldQty: string; returnedQty: string; returnableQty: string; lineTotal: string; refundedAmount: string; unitRatio?: string; gift?: ProgramGift; kept?: boolean }
 export interface ReturnRequestLine { lineKey: string; qty: string }
 export interface ReturnLineResult { lineKey: string; itemId: string; isGift: boolean; qty: string; refund: string; net: string; tax: string }
 export interface ReturnResult { lines: ReturnLineResult[]; refund: string; net: string; tax: string; late: boolean; deadline: string }
@@ -36,10 +36,10 @@ const NONE: ReturnedSoFar = { qty: '0', refund: '0', net: '0' };
 export function returnableLines(lines: readonly SoldLine[], done: ReadonlyMap<string, ReturnedSoFar>): ReturnableLine[] {
   return lines.map((l) => {
     const d = done.get(l.lineKey) ?? NONE;
-    const left = Q(l.qty) - Q(d.qty);
+    const left = l.kept ? 0n : Q(l.qty) - Q(d.qty);
     return { lineKey: l.lineKey, itemId: l.itemId, isGift: l.isGift, soldQty: qs(Q(l.qty)), returnedQty: qs(Q(d.qty)),
       returnableQty: qs(left > 0n ? left : 0n), lineTotal: ds(dong(l.gross)), refundedAmount: ds(dong(d.refund)),
-      ...(l.unitRatio === undefined ? {} : { unitRatio: l.unitRatio }), ...(l.gift ? { gift: l.gift } : {}) };
+      ...(l.unitRatio === undefined ? {} : { unitRatio: l.unitRatio }), ...(l.gift ? { gift: l.gift } : {}), ...(l.kept ? { kept: true } : {}) };
   });
 }
 
@@ -80,7 +80,7 @@ export function requiredGiftReturns(avail: readonly ReturnableLine[], qty: Reado
   const asked = (l: ReturnableLine) => qty.get(l.lineKey) ?? 0n, held = (l: ReturnableLine) => Q(l.returnableQty) - asked(l);
   const base = (l: ReturnableLine, v: bigint) => v * toScaled(l.unitRatio ?? '1', SCALE.ratio);
   const groups = new Map<string, ReturnableLine[]>();
-  for (const l of avail) if (l.isGift) { const k = l.gift ? `${l.gift.programId}|${l.gift.mainItems.join(',')}` : ''; groups.set(k, [...(groups.get(k) ?? []), l]); }
+  for (const l of avail) if (l.isGift && !l.kept) { const k = l.gift ? `${l.gift.programId}|${l.gift.mainItems.join(',')}` : ''; groups.set(k, [...(groups.get(k) ?? []), l]); }
   for (const gifts of groups.values()) {
     const g = gifts[0]!.gift, mains = avail.filter((l) => !l.isGift && (!g?.mainItems.length || g.mainItems.includes(l.itemId)));
     const sold = mains.reduce((s, l) => s + base(l, Q(l.soldQty)), 0n), kept = mains.reduce((s, l) => s + base(l, held(l)), 0n);
