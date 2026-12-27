@@ -7,7 +7,7 @@ keywords: [voucher, phiếu giảm giá, voucher hãng, gift voucher, coupon m�
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 7fe4bfad5b8ea1c1b13f28091644b402645a10ff
+commit: dd5eea9c5283d077e5501745e9175fca9a644a2a
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -69,6 +69,8 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 | R05 | negative | `apps/api/test/voucher.test.ts` | đợt khai sai bị báo đúng chỗ; thu ngân không quản lý được; mã đợt không trùng; đã phát mã thì khoá mức giảm |
 | R06 | positive | `apps/api/test/voucher.test.ts` | mua đủ số lượng thì tự phát cho SĐT của khách; trả còn dưới mức hoặc trả hết thì thu hồi mã chưa dùng, mã đã dùng giữ nguyên |
 | R07 | positive | `apps/api/test/voucher.test.ts` | đơn chờ tiền QR giữ mã, phần voucher hãng tính là đã thu; huỷ đơn thì mã dùng lại được |
+| R04 | positive | `apps/api/test/ke-toan-voucher-hang.test.ts` | hai voucher hãng khai hai mã khác nhau, một dòng VOUCHER thu ngân nhập và tiền mặt: chứng từ gửi đi có đúng bốn khoản, đúng mã; sửa hình thức tiền mặt rồi gửi lại vẫn đúng |
+| R04 | detects | `apps/api/test/ke-toan-voucher-hang.test.ts` | gõ lại mã voucher hãng thành dòng thanh toán VOUCHER thì không chốt được đơn |
 
 ## Nguồn
 
