@@ -15,7 +15,7 @@ async function main() {
   await migrateInstance(() => {});
   const { createKiotServer } = await import('../../api/src/server');
   const { hashPassword } = await import(pathToFileURL(path.resolve('apps/api/node_modules/@bizcity/platform/dist/core/security/password.js')).href) as { hashPassword: (p: string) => Promise<string> };
-  const { MAT_KHAU, QUAY, HANG, KHACH } = await import('./mau');
+  const { MAT_KHAU, QUAY, HANG, HANG_RIENG, KHACH } = await import('./mau');
   const server = await createKiotServer();
   await query('INSERT INTO tenants (id, code, name) VALUES ($1, $2, $3)', [TENANT, 'e2e', 'Cửa hàng E2E']);
   const h = await hashPassword(MAT_KHAU);
@@ -40,7 +40,7 @@ async function main() {
     if (r.statusCode >= 300) throw new Error(`Gieo dữ liệu hỏng ${url}: ${r.statusCode} ${r.body}`);
     return r.json().data as Record<string, unknown>;
   };
-  for (const x of Object.values(HANG)) {
+  for (const x of [...Object.values(HANG), ...Object.values(HANG_RIENG)]) {
     const d = await post('/api/v1/catalog/item', { code: x.sku, name: x.name, uom: x.unit });
     const id = String(d.item_id ?? d.id);
     if (x.barcode) await post(`/api/v1/catalog/item/${id}/codes`, { kind: 'barcode', code: x.barcode });
