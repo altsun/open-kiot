@@ -4,10 +4,10 @@ id: retail.online-order
 title: Đơn online từ bot tới hoá đơn
 intent: Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, giao, thu tiền; việc của khách không mất, không làm hai lần, và ai hay bom hàng thì cửa hàng nào cũng biết.
 keywords: [đơn online, bot bán hàng, khách bom hàng, chia đơn, yêu cầu sửa huỷ, khiếu nại, báo chuyển khoản, hẹn lại, gửi lại không trùng]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: a5f08425cadb650f7fec3b237e1042ece503b835
+commit: 88bfd635d7bc40c2a077369bede6d4bad024002b
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -38,6 +38,9 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 | R06 | Huỷ hoá đơn còn chờ chuyển khoản thì đơn online trở về đúng bước trước khi thu, thu lại được | `apps/api/src/don-online/noi-don.ts#reopenOnline` |
 | R07 | Khách báo đã chuyển khoản chỉ để đối chiếu, không ghi là đã thu; tệp nhận theo nội dung, chỉ đọc được qua đúng đơn của nó | `apps/api/src/don-online/ghi.ts#paymentOnline` · `apps/api/src/don-online/tep.ts#readFile` |
 | R08 | Khiếu nại chỉ nhận khi hàng đã đi; đóng phải ghi kết quả | `apps/api/src/don-online/tep.ts#complain` · `apps/api/src/don-online/tep.ts#handleComplaint` |
+| R09 | Sửa đơn chỉ gửi phần đã đổi, nên nhật ký và tin báo khách nói đúng điều vừa sửa | `apps/web/src/model/online/form.ts#patchOf` |
+| R10 | Tạm tính hỏi giá và khuyến mại của cửa hàng ở máy chủ theo đúng kênh của đơn; giá bot báo khách chỉ để đối chiếu, lệch thì nói rõ | `apps/web/src/model/online/form.ts#askOf` · `apps/web/src/model/online/form.ts#estimateOf` |
+| R11 | Điền sẵn hoá đơn chỉ lấy mã có trong danh mục, nêu các mã bị bỏ; không còn mã nào thì không lập | `apps/web/src/model/online/fill.ts#onlineFill` |
 
 ## Khác biệt đã biết
 
@@ -52,6 +55,7 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 
 ## Lịch sử
 
+- 2026-12-28: 0.2.0, thêm R09, R10, R11 và màn `#/don-online` — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`react/src/features/online`); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -69,6 +73,13 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 | R06 | positive | `apps/api/test/don-online.test.ts` | huỷ hoá đơn còn chờ chuyển khoản: đơn online về đúng bước trước, thu lại được |
 | R07 | negative | `apps/api/test/don-online.test.ts` | chưa giao thì bot sửa, huỷ được ngay; báo chuyển khoản có ảnh; mã sự kiện của đơn khác thì từ chối |
 | R08 | negative | `apps/api/test/don-online.test.ts` | khiếu nại chỉ nhận khi hàng đã đi; đóng phải ghi kết quả; bot hỏi "có gì mới" chỉ thấy việc của cửa hàng |
+| R09 | positive | `apps/web/test/online.test.ts` | chưa sửa gì thì không gửi gì, kể cả phí ship có số lẻ .00; sửa thì chỉ gửi phần đổi |
+| R10 | positive | `apps/web/test/online.test.ts` | hỏi giá theo kênh của đơn, bỏ mã không có trong danh mục; bot báo khác giá cửa hàng thì đánh dấu |
+| R10 | positive | `apps/web/e2e/don-online.e2e.ts` | đơn bot gửi: tạm tính theo giá cửa hàng, đi từng bước, khách không nhận thì tính bom |
+| R11 | positive | `apps/web/test/online.test.ts` | hàng có trong danh mục, khách, kênh, phí ship, ghi chú; mã lạ báo riêng; không còn hàng nào thì không lập |
+| R02 | positive | `apps/web/e2e/don-online.e2e.ts` | đơn bot gửi: tạm tính theo giá cửa hàng, đi từng bước, khách không nhận thì tính bom |
+| R03 | positive | `apps/web/e2e/don-online.e2e.ts` | khách phản hồi: dấu đỏ, lọc, mở ra là đã xem; duyệt yêu cầu, xử lý khiếu nại, nhắn câu mẫu |
+| R05 | positive | `apps/web/e2e/don-online.e2e.ts` | chia đơn: thu ngân không có nút; quản lý chia rồi cửa hàng kia mới thấy; bật tự chia |
 
 ## Nguồn
 
