@@ -4,10 +4,10 @@ id: retail.e-invoice
 title: Hoá đơn điện tử của đơn bán tại cửa hàng
 intent: Hoá đơn khai đúng số khách đã trả, đúng người mua, và không khai hàng không gửi thuế; thiếu thông tin thì báo đúng ô phải sửa trước khi phát hành.
 keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số khai, e-invoice, bill Z]
-version: 0.1.0
+version: 0.2.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 108ae6471eeb0582c03820e381a9a6cb37ef7899
+commit: 700cf70cd14c0f7a8426c8d93e7d8c2654dad670
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -35,12 +35,19 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R02 | Hàng thuế 0% hoặc không chịu thuế thì đơn giá làm tròn lên, hoá đơn không khai thấp hơn số đã thu | `packages/retail-kernel/src/hoa-don.ts#invoiceLine` |
 | R03 | Có mã số thuế thì phải có tên người mua thật và địa chỉ; mã 12 số phải có email; không có mã thì không đòi gì; xét theo thứ tự ô để sửa từ trên xuống | `packages/retail-kernel/src/hoa-don.ts#buyerProblem` |
 | R04 | Hàng không gửi thuế, quà của hàng dưới 24 tháng và quà cả đơn khi đơn có hàng đó thì không lên hoá đơn và không bật lại được; dòng có tiền luôn lên; quà chưa rõ hàng chính thì không tự bỏ | `packages/retail-kernel/src/hoa-don.ts#reviewLine` |
+| R05 | Mỗi đơn một bản ghi hoá đơn, một mã giao dịch dùng mãi. Lần gọi trước chưa rõ kết quả thì tra theo mã đó trước, có rồi thì lấy số đó; chưa tra được thì không phát hành thêm, không cho sửa nội dung | `apps/api/src/hoa-don/gui.ts#issueStep` |
+| R06 | Hoá đơn đã có số mà cơ quan thuế chưa nhận thì gửi lại chỉ gửi thuế, không phát hành lại, không sửa được người mua và dòng | `apps/api/src/hoa-don/ghi.ts#nextOf` |
+| R07 | Một cửa hàng chỉ một nơi phát hành: Kiot, Kế toán, hoặc chưa dùng. Kế toán phát hành thì Kiot chỉ lưu người mua và dòng bỏ. Xét lại đúng lúc sắp phát hành | `apps/api/src/hoa-don/gui.ts#stopReason` |
+| R08 | Bấm phát hành trả về ngay, phần gọi nhà cung cấp chạy ngầm; mỗi lời gọi có hạn chờ, quá hạn coi là chưa rõ kết quả và không giữ chân cửa hàng khác; đơn không còn dòng phải khai thì không gửi; dòng có tiền không bỏ được | `apps/api/src/hoa-don/actions.ts#einvoiceIssueAction` |
+| R09 | Nhà cung cấp giả lập không bao giờ dùng ở bản chạy thật | `apps/api/src/hoa-don/nha-cung-cap.ts#defaultProvider` |
 
 ## Khác biệt đã biết
 
 - POS cũ tính số thực rồi bù sai số; Kiot tính số nguyên. 3.000 dòng do mã PHP của hệ cũ tính ra cùng số.
 - Hàng không gửi thuế mà có thu tiền cũng không lên hoá đơn (như `hoanganh8389/open-ketoan:sales.no-invoice-lines`); POS cũ chỉ cho mã này đi với giá 0 đồng.
-- Chưa có: phát hành, gửi lại, hoá đơn điều chỉnh, màn theo dõi. Mặt hàng chưa có trường nhóm tuổi nên máy chủ chưa biết hàng dưới 24 tháng.
+- Mới có nhà cung cấp giả lập, chưa nối nhà cung cấp thật nào. Chưa có: hoá đơn điều chỉnh khi trả hàng, hoá đơn thay thế, PDF, email. Mặt hàng chưa có trường nhóm tuổi nên máy chủ chưa biết hàng dưới 24 tháng.
+- Ở hệ cũ tra theo mã giao dịch là một nút riêng do người bấm; Kiot tự tra trước mỗi lần gửi lại.
+- Cửa hàng đổi nơi phát hành sang Kế toán sau khi Kiot đã phát hành thì Kế toán chưa được báo là đơn đã có hoá đơn.
 
 ## Ghi công
 
@@ -48,6 +55,8 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 ## Lịch sử
 
+- 0.2.1 (2026-12-27): R08 thêm hạn chờ lời gọi nhà cung cấp.
+- 0.2.0 (2026-12-27): thêm R05–R09, phát hành ở máy chủ.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -64,8 +73,18 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R04 | negative | `packages/retail-kernel/test/hoa-don.test.ts` | hàng không gửi thuế: bỏ và khoá, kể cả có tiền |
 | R04 | positive | `packages/retail-kernel/test/hoa-don.test.ts` | quà gắn với hàng dưới 24 tháng: bỏ và khoá; chưa rõ hàng chính thì không tự bỏ |
 | R04 | positive | `packages/retail-kernel/test/hoa-don.test.ts` | dòng 0 đồng khác: bật tắt được, nhớ lần trước; dòng có tiền luôn gửi |
+| R05 | negative | `apps/api/test/hoa-don.test.ts` | hai người cùng bấm: một người được, một người báo đang phát hành; hai tiến trình cùng chạy vẫn một lần phát hành |
+| R05 | positive | `apps/api/test/hoa-don.test.ts` | đã phát hành mà mất trả lời: lần sau tra ra số cũ, không phát hành lần hai |
+| R05 | positive | `apps/api/test/hoa-don.test.ts` | tiến trình chết ngay sau khi gọi: việc được nhận lại sau hạn giữ và cũng tra trước |
+| R05 | negative | `apps/api/test/hoa-don.test.ts` | nhà cung cấp tắt mãi: dừng sau 6 lần, không cho sửa nội dung; gửi lại thì tra trước rồi mới phát hành |
+| R06 | positive | `apps/api/test/hoa-don.test.ts` | có số mà cơ quan thuế từ chối: giữ số, gửi lại chỉ gửi thuế |
+| R07 | positive | `apps/api/test/hoa-don.test.ts` | Kế toán phát hành: chỉ lưu người mua; việc đang chờ mà đổi sang Kế toán thì dừng, trừ khi đã lỡ phát hành |
+| R08 | positive | `apps/api/test/hoa-don.test.ts` | cửa hàng chưa bật thì không phát hành; bật rồi thì bấm xong trả về ngay, chạy ngầm ra số và gửi thuế |
+| R08 | negative | `apps/api/test/hoa-don.test.ts` | dòng có tiền không bỏ được; quà 0đ thì bỏ được và được nhớ; đơn không còn dòng phải khai thì không gửi |
+| R08 | negative | `apps/api/test/hoa-don-treo.test.ts` | phát hành treo: vòng nền vẫn xong, mỗi vòng chỉ treo một lời gọi, cửa hàng khác ra hoá đơn; lượt sau tra trước |
+| R09 | negative | `apps/api/test/hoa-don.test.ts` | quầy còn chạy hệ thống cũ thì Kiot không phát hành; bản chạy thật không dùng nhà cung cấp giả lập |
 
 ## Nguồn
 
-- `packages/retail-kernel/src/hoa-don.ts`
+- `packages/retail-kernel/src/hoa-don.ts`, `apps/api/src/hoa-don/`
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/tax.ts` (số khai), `hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/einvoice.ts` (người mua, dòng gửi thuế), `hoanganh8389/open-pos@104b3075:react/scripts/spike-thue/php-results.json` (số đối chứng)
