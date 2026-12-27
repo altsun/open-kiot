@@ -27,7 +27,7 @@ describe('L1-KHACH-QUAY hộp khách', () => {
     const x = cartCustomerOf(c());
     expect(x).toEqual({ code: 'KH-1', name: 'Hoa', phone: '0912345678', saved: true, address: '1 Lê Lợi', taxCode: '0101234567', email: 'h@vi-du.test' });
     expect(partnerFields(x)).toEqual({ partner_code: 'KH-1', partner_name: 'Hoa', partner_phone: '0912345678' });
-    expect(cartCustomerOf(c({ in_catalog: false, order_count: 0 })).saved).toBeUndefined();
-    expect(cartCustomerOf(c({ in_catalog: false, order_count: 2 })).saved).toBe(true);
+    expect(cartCustomerOf({ ...c({ in_catalog: false }), isNew: true }).saved).toBeUndefined();
+    expect(cartCustomerOf(c({ in_catalog: false, order_count: 0 })).saved).toBe(true);
   });
 });
