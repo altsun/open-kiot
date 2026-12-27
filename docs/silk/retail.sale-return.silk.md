@@ -7,7 +7,7 @@ keywords: [trả hàng, hoàn tiền, hạn đổi trả, quà tặng, return, r
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: bc5d6c56810aa3c73798d1e75586157bae9faab4
+commit: 4721bd5a651be28040f936cf06b230344d290754
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -20,6 +20,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc POS-TR); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 02:41 PM Johnny Chu - Chu Hoàng Anh] L1-TRA — đọc lại và ghim 4721bd5a6: thêm test màn hoàn hàng cho R01, R03, R04, R05, R09; mã máy chủ không đổi -->
 
 # Silk — Phiếu trả hàng tại quầy
 
@@ -76,6 +78,11 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 | R09 | negative | `apps/api/test/tra-qua.test.ts` | mua 4 tặng 2: màn trả thấy quà của chương trình nào; trả 1 phải kèm 1 quà, trả tiếp 2 kèm quà còn lại; tiền hoàn chỉ của hàng mua, quà về kho |
 | R10 | positive | `apps/api/test/tra-qua.test.ts` | quà theo tổng đơn: chương trình có phạm vi mã thì chỉ xét các mã đó, không có thì xét cả đơn |
 | R10 | detects | `apps/api/test/tra-qua.test.ts` | chương trình sửa sau khi bán không đổi luật trả của đơn cũ |
+| R03 | positive | `apps/web/test/returns.test.ts` | kẹp trong 0..còn trả được; chữ lạ, số âm là 0; hàng bán số nguyên thì bỏ phần lẻ |
+| R04 | negative | `apps/web/e2e/hoan-hang.e2e.ts` | quá hạn: quản lý phải ghi lý do duyệt; đơn huỷ không hoàn được; thu ngân không lập được phiếu hoàn |
+| R05 | positive | `apps/web/test/returns.test.ts` | còn giữ hàng mua thì quà ở lại; trả hết hàng mua thì quà tự vào phiếu với tiền hoàn 0 |
+| R09 | positive | `apps/web/e2e/hoan-hang.e2e.ts` | quà của chương trình: trả một phần hàng mua thì số quà phải trả theo tự điền theo tỉ lệ, máy chủ nhận đúng số đó |
+| R01 | detects | `apps/web/test/returns.test.ts` | dòng 100.000 bán 3, trả từng cái: 33.333 · 33.333 · 33.334, cộng lại đúng tiền dòng và khớp máy chủ từng lần |
 
 ## Nguồn
 
