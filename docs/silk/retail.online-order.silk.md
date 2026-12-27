@@ -1,0 +1,89 @@
+---
+silk: bizcity_silk_thread@1
+id: retail.online-order
+title: Đơn online từ bot tới hoá đơn
+intent: Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, giao, thu tiền; việc của khách không mất, không làm hai lần, và ai hay bom hàng thì cửa hàng nào cũng biết.
+keywords: [đơn online, bot bán hàng, khách bom hàng, chia đơn, yêu cầu sửa huỷ, khiếu nại, báo chuyển khoản, hẹn lại, gửi lại không trùng]
+version: 0.2.0
+language: vi
+repo: hoanganh8389/open-kiot
+commit: 3dd1edf3daa09e075728eaea9c9d50b303337689
+updated: 2026-12-27
+origin: retrospective
+spec: proposed
+implementation: partial
+verification: none
+acceptance: not-recorded
+sharing: repo
+contributors: [gh:Thuy2k, gh:H-Joyy]
+---
+
+<!-- sinh bằng silk.mjs new (việc L2-ONLINE); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+# Silk — Đơn online từ bot tới hoá đơn
+
+## Ý định
+
+Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, giao, thu tiền; việc của khách không mất, không làm hai lần, và ai hay bom hàng thì cửa hàng nào cũng biết.
+
+## Quy tắc hiện hành
+
+| ID | Quy tắc | Nguồn |
+|---|---|---|
+| R01 | Đơn online đi một chiều Mới, Đã xác nhận, Đang giao, Hoàn tất; chỉ thành Hoàn tất khi đã lập hoá đơn, trong cùng giao dịch với hoá đơn; hai máy cùng thu thì một máy được | `packages/retail-kernel/src/online.ts#onlineMayGo` · `apps/api/src/don-online/noi-don.ts#claimOnline` · `apps/api/src/don-online/noi-don.ts#finishOnline` |
+| R02 | Khách huỷ trước khi giao không tính bom; hàng đã đi mà khách không nhận là bom, đếm theo số điện thoại ở mọi cửa hàng | `packages/retail-kernel/src/online.ts#onlineCancelKinds` · `packages/retail-kernel/src/online.ts#onlineAcceptedCancel` · `apps/api/src/don-online/ghi.ts#cancelOnline` |
+| R03 | Hàng đang giao thì khách chỉ xin sửa hoặc huỷ; cửa hàng duyệt mới đổi đơn, mỗi yêu cầu duyệt một lần | `apps/api/src/don-online/ghi.ts#updateOnline` · `apps/api/src/don-online/ghi.ts#resolveRequest` |
+| R04 | Bot gửi lại cùng mã đơn thì không có đơn thứ hai, cùng mã sự kiện thì không làm lại; mã sự kiện của đơn khác thì từ chối | `apps/api/src/don-online/ghi.ts#createOnline` · `apps/api/src/don-online/ghi.ts#updateOnline` |
+| R05 | Đơn chờ chia chưa thuộc cửa hàng nào: không xác nhận, không thu tiền được; người điều phối chia hoặc bật tự chia | `apps/api/src/don-online/noi-don.ts#assignOnline` · `apps/api/src/don-online/noi-don.ts#placeOf` |
+| R06 | Huỷ hoá đơn còn chờ chuyển khoản thì đơn online trở về đúng bước trước khi thu, thu lại được | `apps/api/src/don-online/noi-don.ts#reopenOnline` |
+| R07 | Khách báo đã chuyển khoản chỉ để đối chiếu, không ghi là đã thu; tệp nhận theo nội dung, chỉ đọc được qua đúng đơn của nó | `apps/api/src/don-online/ghi.ts#paymentOnline` · `apps/api/src/don-online/tep.ts#readFile` |
+| R08 | Khiếu nại chỉ nhận khi hàng đã đi; đóng phải ghi kết quả | `apps/api/src/don-online/tep.ts#complain` · `apps/api/src/don-online/tep.ts#handleComplaint` |
+| R09 | Sửa đơn chỉ gửi phần đã đổi, nên nhật ký và tin báo khách nói đúng điều vừa sửa | `apps/web/src/model/online/form.ts#patchOf` |
+| R10 | Tạm tính hỏi giá và khuyến mại của cửa hàng ở máy chủ theo đúng kênh của đơn; giá bot báo khách chỉ để đối chiếu, lệch thì nói rõ | `apps/web/src/model/online/form.ts#askOf` · `apps/web/src/model/online/form.ts#estimateOf` |
+| R11 | Điền sẵn hoá đơn chỉ lấy mã có trong danh mục, nêu các mã bị bỏ; không còn mã nào thì không lập | `apps/web/src/model/online/fill.ts#onlineFill` |
+
+## Khác biệt đã biết
+
+<!-- [2026-12-27 11:40 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE -->
+- Bot chỉ là phần giả lập trong test; chưa nối bot thật nào.
+- Kế toán để đơn online nằm ở Hoàn tất khi hoá đơn chờ tiền bị huỷ; Kiot mở lại.
+- Kế toán tải ảnh theo đường dẫn bot gửi; Kiot bắt bot gửi nội dung tệp để máy chủ không phải mở đường dẫn lạ.
+
+## Ghi công
+
+- gh:Thuy2k, gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
+
+## Lịch sử
+
+- 2026-12-28: 0.2.0, thêm R09, R10, R11 và màn `#/don-online` — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`react/src/features/online`); không tính là bằng chứng native (UIU-05b).
+- 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/don-online.test.ts` | thu tiền thì đơn online hoàn tất, đúng một hoá đơn dù hai máy cùng thu; sai cửa hàng thì từ chối |
+| R01 | negative | `packages/retail-kernel/test/online.test.ts` | bước đi tới: đơn mới được đi tắt, không lùi, đơn đã đóng đứng yên |
+| R02 | positive | `apps/api/test/don-online.test.ts` | khách bom đếm theo số điện thoại ở mọi cửa hàng, không đếm chính đơn đó; khách huỷ thì không đếm |
+| R02 | negative | `packages/retail-kernel/test/online.test.ts` | loại huỷ: chưa xác nhận thì chưa có bom, đang giao thì không còn là khách huỷ |
+| R03 | positive | `apps/api/test/don-online.test.ts` | đang giao: sửa, huỷ thành yêu cầu; cửa hàng nhận sửa thì đơn đổi, nhận huỷ thì là khách bom; gửi lại cùng sự kiện không làm lại |
+| R04 | positive | `apps/api/test/don-online.test.ts` | gửi lại cùng mã đơn: một đơn, chỉ thêm tin nhắn mới; tám lần cùng lúc cũng một đơn |
+| R04 | negative | `apps/api/test/don-online.test.ts` | chưa giao thì bot sửa, huỷ được ngay; báo chuyển khoản có ảnh; mã sự kiện của đơn khác thì từ chối |
+| R05 | positive | `apps/api/test/don-online.test.ts` | chờ chia: cửa hàng chưa thấy, chưa làm gì được; quản lý chia, chuyển; bật tự chia thì vào thẳng |
+| R06 | positive | `apps/api/test/don-online.test.ts` | huỷ hoá đơn còn chờ chuyển khoản: đơn online về đúng bước trước, thu lại được |
+| R07 | negative | `apps/api/test/don-online.test.ts` | chưa giao thì bot sửa, huỷ được ngay; báo chuyển khoản có ảnh; mã sự kiện của đơn khác thì từ chối |
+| R08 | negative | `apps/api/test/don-online.test.ts` | khiếu nại chỉ nhận khi hàng đã đi; đóng phải ghi kết quả; bot hỏi "có gì mới" chỉ thấy việc của cửa hàng |
+| R09 | positive | `apps/web/test/online.test.ts` | chưa sửa gì thì không gửi gì, kể cả phí ship có số lẻ .00; sửa thì chỉ gửi phần đổi |
+| R10 | positive | `apps/web/test/online.test.ts` | hỏi giá theo kênh của đơn, bỏ mã không có trong danh mục; bot báo khác giá cửa hàng thì đánh dấu |
+| R10 | positive | `apps/web/e2e/don-online.e2e.ts` | đơn bot gửi: tạm tính theo giá cửa hàng, đi từng bước, khách không nhận thì tính bom |
+| R11 | positive | `apps/web/test/online.test.ts` | hàng có trong danh mục, khách, kênh, phí ship, ghi chú; mã lạ báo riêng; không còn hàng nào thì không lập |
+| R02 | positive | `apps/web/e2e/don-online.e2e.ts` | đơn bot gửi: tạm tính theo giá cửa hàng, đi từng bước, khách không nhận thì tính bom |
+| R03 | positive | `apps/web/e2e/don-online.e2e.ts` | khách phản hồi: dấu đỏ, lọc, mở ra là đã xem; duyệt yêu cầu, xử lý khiếu nại, nhắn câu mẫu |
+| R05 | positive | `apps/web/e2e/don-online.e2e.ts` | chia đơn: thu ngân không có nút; quản lý chia rồi cửa hàng kia mới thấy; bật tự chia |
+
+## Nguồn
+
+- `packages/retail-kernel/src/online.ts`
+- `apps/api/src/don-online/noi-don.ts`
+- `apps/api/src/don-online/ghi.ts`
+- `apps/api/src/don-online/tep.ts`

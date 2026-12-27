@@ -76,7 +76,7 @@ describe('kiot.sale.search-items', () => {
     const items = r.json().data.items;
     expect(items.map((i: Hit) => [i.item_id, i.exact])).toEqual([[SUA, true], [LOC, false]]);
     expect(items[0]).toEqual({ item_id: SUA, sku: `SUA${RUN}`, barcodes: [VACH], name: 'Sữa bột 900g', tax_code: 'R08', qty_available: '50', exact: true,
-      units: [{ unit: 'Lon', ratio: '1', price_gross: '430000' }] });
+      units: [{ unit: 'Lon', ratio: '1', price_gross: '430000', decimal: false }] });
   });
 
   it('SKU tuyệt đối đứng trước SKU chỉ bắt đầu giống; mã vạch thiếu một số không được coi là khớp', async () => {

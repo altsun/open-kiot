@@ -14,6 +14,7 @@ import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { ActivitySection } from './ActivitySection';
 import { BookCloseSection } from './BookCloseSection';
 import { CounterUsersSection } from './CounterUsersSection';
+import { DecimalQtySection } from './DecimalQtySection';
 import { DocCodeSection } from './DocCodeSection';
 import { EinvoiceSection } from './EinvoiceSection';
 import { GiftTaxSection } from './GiftTaxSection';
@@ -33,6 +34,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['voucher', 'va_title', VoucherSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
+  ['ban-so-le', 'dq_title', DecimalQtySection],
   ['nguoi-quay', 'nq_title', CounterUsersSection],
   ['hang-duoi-24', 'u24_title', Under24Section],
   ['khoa-so', 'ks_title', BookCloseSection],
