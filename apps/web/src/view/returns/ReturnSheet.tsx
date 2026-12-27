@@ -12,6 +12,7 @@ import { SALE_HASH } from '../../model/route';
 import { customerOf } from '../../model/sale/customer';
 import { handOver } from '../../model/sale/exchange';
 import { cashierError } from '../../model/sale/errors';
+import { ReturnTax } from '../einvoice/ReturnTax';
 import { sendNote } from '../send-note';
 import { showMoney, showQty, sign, type Fmt } from '../../model/sale/money';
 
@@ -25,7 +26,7 @@ export function ReturnSheet(p: Props) {
   const failed = got && 'error' in got ? cashierError(got.error, [], t, f) : null;
   const unknown = got && 'error' in got && (got.error as { status?: number }).status === 404;
   return (
-    <Sheet open title={t('return_title', { no: order.no })} onClose={onClose} footer={<Btn tone="primary" autoFocus onClick={onClose}>{t('o_close')}</Btn>}>
+    <Sheet open title={t('return_title', { no: order.no })} onClose={onClose} footer={<>{done ? <ReturnTax call={p.r.call} returnNo={done.return_no} t={t} /> : null}<Btn tone="primary" autoFocus onClick={onClose}>{t('o_close')}</Btn></>}>
       {done ? <p className="ks-due" role="status"><span>{t('return_done', { no: done.return_no })}</span><b data-testid="return-total">{showMoney(done.total, f)}</b></p>
         : failed ? <State kind="error" error={{ message: unknown ? t('o_not_found') : failed.title, hint: unknown ? undefined : failed.hint, code: failed.code }} /> : <State kind="loading" />}
     </Sheet>
