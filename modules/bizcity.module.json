@@ -122,6 +122,7 @@
     "kiot.shelf-layout.get",
     "kiot.shelf-layout.save",
     "kiot.shelf-layout.sources",
-    "kiot.shelf-layout.from"
+    "kiot.shelf-layout.from",
+    "kiot.stock-lot.list"
   ]
 }
