@@ -1,0 +1,75 @@
+---
+silk: bizcity_silk_thread@1
+id: retail.bill-z
+title: Bill Z: hàng tặng không lên hoá đơn thuế
+intent: Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kèm đơn, để hoá đơn thuế chỉ có hàng khách mua và tồn thuế không lệch.
+keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, tồn thuế]
+version: 0.1.0
+language: vi
+repo: hoanganh8389/open-kiot
+commit: 2c8562999fb61c85c2c75bcb971a5dc9a3bed023
+updated: 2026-12-27
+origin: retrospective
+spec: proposed
+implementation: partial
+verification: none
+acceptance: not-recorded
+sharing: repo
+contributors: [gh:H-Joyy]
+---
+
+<!-- sinh bằng silk.mjs new (việc L2-Z); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+# Silk — Bill Z: hàng tặng không lên hoá đơn thuế
+
+## Ý định
+
+Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kèm đơn, để hoá đơn thuế chỉ có hàng khách mua và tồn thuế không lệch.
+
+## Quy tắc hiện hành
+
+| ID | Quy tắc | Nguồn |
+|---|---|---|
+| R01 | Dòng đi bill Z là dòng không gửi thuế, căn cứ duy nhất là cờ của mặt hàng hoặc cờ của dòng quà, không đọc chữ cuối mã | `packages/retail-kernel/src/bill-z.ts#splitBillZ` |
+| R02 | Có một dòng không gửi thuế mà thu tiền thì cả đơn không tách bill Z; dòng đó ở bill chính và không lên hoá đơn | `packages/retail-kernel/src/bill-z.ts#splitBillZ` |
+| R03 | Chỉ quà 0đ được đưa sang bill Z, và đơn có hàng tặng Z phải có hàng mua có tiền | `packages/retail-kernel/src/bill-z.ts#assertBillZ` |
+| R04 | Mã bill Z là mã đơn cộng chữ Z, không lấy số mới | `packages/retail-kernel/src/bill-z.ts#billZCode` |
+| R05 | Quà dùng mã còn gửi thuế thì báo thu ngân; cửa hàng bật chặn thì không chốt được đơn | `apps/api/src/ban-hang/bill-z.ts#checkBillZ` · `packages/retail-kernel/src/bill-z.ts#giftTaxOffenders` |
+| R06 | Sau khi bán, dòng 0đ của đơn đã hoàn tất chuyển được sang bill Z, một chiều, có vết người chuyển; tiền và tồn không đổi | `apps/api/src/ban-hang/bill-z.ts#moveLineToZ` |
+
+## Khác biệt đã biết
+
+<!-- [2026-12-27 01:57 PM Johnny Chu - Chu Hoàng Anh] L2-Z -->
+- Module `pos` có chế độ `any` cho dòng thu tiền vào bill Z. Kiot không có: dòng đã thu tiền luôn ở bill chính.
+- Module `pos` gửi Kế toán bản mới của chứng từ khi chuyển dòng sang bill Z (`extra.zLines`). Kiot mới lưu cờ `send_tax`, `bill_z` ở dòng đơn; bên gửi Kế toán chưa đọc.
+- Chưa có: chương trình khuyến mại tự đánh dấu quà đi bill Z (Xuất VAT của chương trình); quà của hàng dưới 24 tháng tuổi; hoá đơn điện tử.
+- Tài liệu cũ của POS đọc đuôi Z của mã hàng; mã nguồn POS đang chạy chỉ đọc cờ. Kiot theo mã nguồn.
+
+## Ghi công
+
+- gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+
+## Lịch sử
+
+- 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
+
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `packages/retail-kernel/test/bill-z.test.ts` | dòng 0đ không gửi thuế sang bill Z; mã nào cũng được, không đọc chữ cuối mã; mã phiếu là mã đơn + Z |
+| R01 | positive | `apps/api/test/bill-z.test.ts` | quà mã không gửi thuế sang bill Z: đơn, xem đơn và danh sách cùng một mã; vẫn trừ tồn; tổng tiền không đổi |
+| R02 | positive | `apps/api/test/bill-z.test.ts` | bán có tiền mã không gửi thuế: nhận, không lên hoá đơn, và cả đơn không tách bill Z |
+| R02 | negative | `packages/retail-kernel/test/bill-z.test.ts` | có dòng không gửi thuế mà thu tiền thì không tách dòng nào |
+| R03 | positive | `packages/retail-kernel/test/bill-z.test.ts` | chỉ nhận quà 0đ vào bill Z, và phải có hàng mua có tiền; đơn không có hàng tặng Z thì không xét |
+| R03 | negative | `apps/api/test/bill-z.test.ts` | thu ngân đưa quà mã gửi thuế sang bill Z; không đưa được dòng thu tiền; đơn chỉ có quà Z thì từ chối, không ghi gì |
+| R04 | positive | `apps/api/test/bill-z.test.ts` | quà mã không gửi thuế sang bill Z: đơn, xem đơn và danh sách cùng một mã; vẫn trừ tồn; tổng tiền không đổi |
+| R05 | positive | `packages/retail-kernel/test/bill-z.test.ts` | chỉ dòng quà dùng mã còn gửi thuế, gộp số lượng theo mã |
+| R05 | negative | `apps/api/test/bill-z.test.ts` | tặng mã còn gửi thuế: mặc định báo và vẫn bán; cửa hàng bật chặn thì không chốt được, báo giá vẫn xem được |
+| R06 | positive | `apps/api/test/bill-z.test.ts` | dòng quà 0đ chuyển được, gọi lại không đổi gì; tiền và tồn giữ nguyên; danh sách hiện mã bill Z |
+| R06 | negative | `apps/api/test/bill-z.test.ts` | từ chối: dòng đã thu tiền, dòng không có, đơn đang chờ tiền, đơn đã huỷ, chi nhánh khác, cửa hàng khác |
+
+## Nguồn
+
+- `packages/retail-kernel/src/bill-z.ts`
+- `apps/api/src/ban-hang/bill-z.ts`
