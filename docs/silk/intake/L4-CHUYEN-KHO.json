@@ -1,0 +1,51 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-CHUYEN-KHO",
+  "ref": "L4-CHUYEN-KHO",
+  "target_branch": "main",
+  "base_sha": "49bfa9436424bc4534438c63c470b4fc48556d72",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "chuyển kho giữa hai kho hoặc hai chi nhánh, đầu nhận xác nhận số thực nhận",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:47:25.323Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "chuyển kho giữa hai kho hoặc hai chi nhánh, đầu nhận xác nhận số thực nhận",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T04:47:25.323Z"
+    },
+    {
+      "op": "library.search",
+      "query": "chuyển kho giữa hai kho hoặc hai chi nhánh, đầu nhận xác nhận số thực nhận",
+      "status": "LIBRARY_ONLY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.stock-transfer"
+      ],
+      "result_digest": "sha256:3a6a2a3c20289d197142c643efe7aaaa9341c673c0a35c8b7242df3cb6a779af",
+      "at": "2026-12-27T04:47:25.323Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "hoanganh8389/open-ketoan:inventory.stock-transfer"
+    ]
+  },
+  "asset_decisions": [
+    {
+      "id": "hoanganh8389/open-ketoan:inventory.stock-transfer",
+      "decision": "REUSE"
+    },
+    {
+      "id": "retail.stock-transfer",
+      "decision": "CREATE"
+    }
+  ]
+}
