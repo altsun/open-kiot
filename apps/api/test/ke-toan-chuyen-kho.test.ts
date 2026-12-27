@@ -49,6 +49,16 @@ describe('phiếu chuyển kho sang Kế toán', () => {
     expect(await by(':nhan:1')).not.toHaveProperty('toBranchCode');
   });
 
+  it('dòng đã chọn lô: cả hai đầu mang số lô và hạn; dòng để tự động thì không nói lô', async () => {
+    const Y = await k.hang('ql', `LO${k.RUN}`, K1, '10');
+    await k.ok(k.goi('ql', 'POST', '/kiot/ton-kho/kiem-ke', { kho: K1, lines: [{ item_id: Y, counted: '10', lots: [{ lot_no: 'L1', exp_date: '2027-06-30', qty: '4' }, { lot_no: 'L2', qty: '6' }] }] }));
+    const p = await ship({ lines: [{ line_key: 'a', item_id: Y, qty: '3', lot_no: 'L1' }, { line_key: 'b', item_id: Y, qty: '2', lot_no: 'L2' }, { line_key: 'c', item_id: Y, qty: '1' }] });
+    await step('nhan', p, {}); await sync(2);
+    const all = (await deliveries(T)).filter((d) => d.doc_ref.startsWith(p.transfer_ref));
+    expect(all.map((d) => d.status)).toEqual(['posted', 'posted']);
+    for (const d of all) expect((d.payload!.lines as Record<string, unknown>[]).map((l) => [l.lineKey, l.qty, l.lotNo, l.expDate])).toEqual([['a', 3, 'L1', '2027-06-30'], ['b', 2, 'L2', undefined], ['c', 1, undefined, undefined]]);
+  });
+
   it('đầu xuất chưa tới Kế toán thì lần nhận chưa đi; sửa xong gửi lại thì đi đủ cả hai', async () => {
     fake.unknownBranch = 'CN1';
     const p = await ship();

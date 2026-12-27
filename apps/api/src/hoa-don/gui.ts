@@ -1,0 +1,91 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer app
+// [2026-12-27 05:17 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MC — một lượt phát hành: nhận việc → gọi nhà cung cấp NGOÀI giao dịch → chốt. Lần trước chưa rõ kết quả thì tra theo mã giao dịch trước; có rồi thì lấy số đó, không phát hành thêm.
+import { eachSite } from '@bizcity/platform/core/events';
+import { currentRequest, withRequestContext } from '@bizcity/platform/core/request-context';
+import { mayPost } from '../ke-toan/duoc-ghi.js';
+import { claim, dueTenants, markIssuing, nextOf, settle, writeLog, type Claimed, type Result } from './ghi.js';
+import { inTx } from './ngu-canh.js';
+import { defaultProvider, InvoiceRejected, type InvoiceProvider, type ProviderFactory } from './nha-cung-cap.js';
+import { issuerOf } from './xem-truoc.js';
+
+const BATCH = 20;
+// [2026-12-27 05:58 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MC — hạn chờ mỗi lời gọi nhà cung cấp: một lượt gọi nhiều nhất hai lần, vẫn ngắn hơn hẳn hạn giữ việc 90 giây (ghi.ts › LEASE_MS)
+export const CALL_TIMEOUT_MS = 15_000;
+/** Quá hạn là CHƯA RÕ kết quả, không phải thất bại: lời gọi có thể vẫn tới nơi, nên lượt sau tra trước. */
+function within<T>(ms: number, call: Promise<T>): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(`Nhà cung cấp không trả lời sau ${ms / 1000} giây`)), ms); });
+  return Promise.race([call, late]).finally(() => clearTimeout(timer));
+}
+const bounded = (p: InvoiceProvider, ms: number): InvoiceProvider => ({ name: p.name, simulated: p.simulated, find: (x) => within(ms, p.find(x)), issue: (x) => within(ms, p.issue(x)), sendTax: (x) => within(ms, p.sendTax(x)) });
+const say = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const failure = (e: unknown): Result => (e instanceof InvoiceRejected ? { kind: 'rejected', code: e.code, message: e.message } : { kind: 'unknown', message: say(e) });
+
+/** Lúc sắp phát hành mà cửa hàng đã giao việc cho Kế toán, tắt hoá đơn, hoặc quầy không còn ghi sổ ở Kiot thì dừng: hai nơi không cùng phát hành một đơn. */
+const stopReason = (tenantId: string, c: Claimed): Promise<Result | null> => inTx(async (tx) => {
+  const issuer = await issuerOf(tx, tenantId);
+  if (issuer === 'accounting') return { kind: 'stopped', state: 'accounting', message: 'Cửa hàng đã giao Kế toán phát hành hoá đơn' };
+  if (issuer !== 'kiot') return { kind: 'stopped', state: 'issue_error', message: 'Cửa hàng đã tắt phát hành hoá đơn' };
+  if (!(await mayPost(tx, tenantId, { quayId: c.quay_id }))) return { kind: 'stopped', state: 'issue_error', message: 'Quầy không ghi sổ ở Kiot lúc này' };
+  return null;
+});
+
+async function issueStep(tenantId: string, c: Claimed, p: InvoiceProvider): Promise<{ step: 'lookup' | 'issue'; r: Result } | null> {
+  if (c.uncertain) {
+    try {
+      const inv = await p.find(c.txn_id);
+      if (inv) return { step: 'lookup', r: { kind: 'issued', inv } };
+    } catch (e) { return { step: 'lookup', r: { kind: 'unknown', message: say(e) } }; }
+  }
+  const stop = await stopReason(tenantId, c);
+  if (stop) return { step: 'issue', r: stop };
+  if (!(await inTx((tx) => markIssuing(tx, c)))) return null;
+  try {
+    return { step: 'issue', r: { kind: 'issued', inv: await p.issue({ txnId: c.txn_id, docNo: c.doc_no, buyer: c.buyer, lines: c.lines, net: c.net, tax: c.tax, gross: c.gross }) } };
+  } catch (e) { return { step: 'issue', r: failure(e) }; }
+}
+
+/** 'stop': nhà cung cấp không trả lời, việc còn lại để lượt sau, không giữ vòng nền của cửa hàng khác. */
+async function runOne(tenantId: string, p: InvoiceProvider): Promise<'next' | 'stop' | 'empty'> {
+  const c = await inTx((tx) => claim(tx, tenantId));
+  if (!c) return 'empty';
+  const done = c.next_step === 'cqt'
+    ? { step: 'cqt' as const, r: await p.sendTax(c.txn_id).then((): Result => ({ kind: 'tax_accepted' }), failure) }
+    : await issueStep(tenantId, c, p);
+  if (!done) return 'next';
+  const n = nextOf(c, done.r);
+  await inTx(async (tx) => {
+    if (await settle(tx, c, n)) await writeLog(tx, tenantId, c.id, { step: done.step, outcome: done.r.kind, code: n.code ?? '', message: n.message || (n.inv?.invoiceNo ?? '') });
+  });
+  return done.r.kind === 'unknown' ? 'stop' : 'next';
+}
+
+/** Xử lý các hoá đơn đến hạn của một cửa hàng, cũ trước. Trả số lượt đã chạy. */
+export function issueDue(tenantId: string, makeProvider: ProviderFactory = defaultProvider, timeoutMs = CALL_TIMEOUT_MS): Promise<number> {
+  const siteId = currentRequest()?.siteId, id = `kiot-hoa-don-${tenantId}-${Date.now()}`;
+  return withRequestContext({ requestId: id, correlationId: id, tenantId, ...(siteId ? { siteId } : {}) }, async () => {
+    const raw = makeProvider(tenantId), p = raw && bounded(raw, timeoutMs);
+    let n = 0;
+    for (let go = true; p && go && n < BATCH;) {
+      const r = await runOne(tenantId, p);
+      if (r !== 'empty') n++;
+      go = r === 'next';
+    }
+    return n;
+  });
+}
+
+/** Một vòng của một site: các cửa hàng đến hạn chạy cùng lúc, cửa hàng này hỏng hay treo không chặn cửa hàng khác. */
+export async function issueRound(makeProvider: ProviderFactory = defaultProvider, timeoutMs = CALL_TIMEOUT_MS): Promise<void> {
+  const errors: unknown[] = [];
+  await Promise.all((await inTx((tx) => dueTenants(tx))).slice(0, 5).map((t) => issueDue(t, makeProvider, timeoutMs).catch((e: unknown) => { errors.push(e); })));
+  if (errors.length) throw errors[0];
+}
+
+/** Vòng nền của runner lõi (server.ts › loops). */
+export const einvoiceLoop = {
+  name: 'kiot.einvoice',
+  everyMs: 3_000,
+  run: (onSiteError: (siteId: string, err: unknown) => void): Promise<void> => eachSite(() => issueRound(), onSiteError),
+};

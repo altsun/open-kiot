@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW bảng hàng của hoá đơn. ADAPT open-pos@104b3075:react/src/features/sale/legacy/LegacyCartTable.tsx (thứ tự cột, dòng tổng hợp, không bớt dưới 1).
 //   Đơn giá, thuế, chiết khấu, thành tiền là số máy chủ báo giá; chưa có báo giá của đúng giỏ này thì hiện mờ số cũ hoặc "…". Bỏ cột HSD, Ghi chú: chưa có nguồn số ở máy chủ.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { State } from '@bizcity/web-shell/ui-kit';
 import type { CartHandle } from '../../controller/sale/useCart';
@@ -69,7 +69,7 @@ export function LinesTable({ s, bad, t, f }: Props) {
 }
 
 /** R08 ⇒ 8%; mã không phải thuế suất (không chịu thuế…) ⇒ giữ mã. */
-const taxLabel = (code: string) => { const m = /^R0*(\d+)$/.exec(code); return m ? `${m[1]}%` : code; };
+export const taxLabel = (code: string) => { const m = /^R0*(\d+)$/.exec(code); return m ? `${m[1]}%` : code; };
 
 /** Ô chiết khấu tay: gõ rồi Enter hoặc rời ô ⇒ hỏi lý do; để trống ⇒ bỏ giảm. Không có quyền ⇒ chỉ đọc. */
 function Discount({ kind, line: l, shown, s, locked, t, f }: { kind: ManualDiscount['kind']; line: CartLine; shown: string; s: Sale; locked: boolean } & Pick<Props, 't' | 'f'>) {
@@ -90,16 +90,18 @@ function Discount({ kind, line: l, shown, s, locked, t, f }: { kind: ManualDisco
 
 function Qty({ line: l, locked, apply, t, f }: { line: CartLine; locked: boolean; apply: CartHandle['apply'] } & Pick<Props, 't' | 'f'>) {
   const shown = showQty(l.qty, f);
-  const [text, setText] = useState(shown);
-  useEffect(() => setText(shown), [shown]);
+  /** null = không gõ dở: ô mất con trỏ lúc kiểm giỏ vừa sửa số lượng thì không được ghi đè lại số cũ. */
+  const [text, setText] = useState<string | null>(null);
   const commit = () => {
+    if (text === null) return;
     const v = readQty(text, f);
-    if (v && v !== l.qty) apply((s, e) => setQty(s, l.key, v, e)); else setText(shown);
+    setText(null);
+    if (v && v !== l.qty) apply((s, e) => setQty(s, l.key, v, e));
   };
   return (
     <span className="ks-qty">
       <button type="button" disabled={locked || l.qty === '1'} aria-label={t('less', { name: l.name })} onClick={() => apply((s, e) => stepQty(s, l.key, '-1', e))}>−</button>
-      <input inputMode="numeric" aria-label={t('qty_of', { name: l.name })} value={text} disabled={locked} onFocus={(e) => e.target.select()} onChange={(e) => setText(e.target.value)}
+      <input inputMode="numeric" aria-label={t('qty_of', { name: l.name })} value={text ?? shown} disabled={locked} onFocus={(e) => e.target.select()} onChange={(e) => setText(e.target.value)}
         onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
       <button type="button" disabled={locked} aria-label={t('more', { name: l.name })} onClick={() => apply((s, e) => stepQty(s, l.key, '1', e))}>+</button>
     </span>
