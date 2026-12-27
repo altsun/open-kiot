@@ -12,6 +12,7 @@ import type { Fmt } from '../../model/sale/money';
 import { SETTINGS_HASH, SETTINGS_READ, SETTINGS_WRITE } from '../../model/settings/doc-code';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { ActivitySection } from './ActivitySection';
+import { CounterUsersSection } from './CounterUsersSection';
 import { DocCodeSection } from './DocCodeSection';
 import { MinTotalSection } from './MinTotalSection';
 import { SaleWindowSection } from './SaleWindowSection';
@@ -24,6 +25,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['cua-hang', 'si_title', ShopInfoSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
+  ['nguoi-quay', 'nq_title', CounterUsersSection],
   ['giao-dien', 'th_title', ThemeSection, true], // ai bán hàng cũng chọn được, như OpenPOS
   ['nhat-ky', 'ac_title', ActivitySection, true], // ai đứng quầy cũng xem được số của chi nhánh mình
 ];
@@ -33,7 +35,7 @@ export function SettingsPage({ call, identity, hash, onSignedOut }: CounterPageP
   const slug = hash.split('/')[2]?.split('?')[0], [here, , Section, open] = SECTIONS.find(([s]) => s === slug) ?? SECTIONS[0]!;
   const can = (p: string) => Boolean(c.who?.permissions?.includes(p));
   return (
-    <CounterFrame c={c} here="settings" call={call} onSignedOut={onSignedOut} t={t} f={f}>
+    <CounterFrame c={c} here="settings" call={call} onSignedOut={onSignedOut} anyCounter={!open} t={t} f={f}>
       {(quay) => (
         <main className="ks-orders">
           <nav className="ks-chips" aria-label={t('settings')}>{SECTIONS.map(([s, label]) => <a key={s} className="bz-btn" href={`${SETTINGS_HASH}/${s}`} aria-current={s === here ? 'page' : undefined}>{t(label)}</a>)}</nav>

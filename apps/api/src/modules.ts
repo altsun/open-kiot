@@ -36,6 +36,7 @@ import { minTotalGetAction, minTotalSetAction } from './khung-gio/tong-toi-thieu
 import { activityReportAction, activityTrackAction } from './nhat-ky/actions.js';
 import { themeSetAction } from './cua-hang/giao-dien.js';
 import { shopInfoGetAction, shopInfoSetAction } from './cua-hang/thong-tin-in.js';
+import { counterLimitAction, counterUserSetAction, counterUsersAction } from './cua-hang/nguoi-quay.js';
 // [2026-12-27 10:37 AM Johnny Chu - Chu Hoàng Anh] POS-TR — trả hàng
 import { returnCreateAction, returnPrepareAction } from './actions/tra-hang.js';
 import { returnGetAction, returnListAction } from './actions/phieu-tra-doc.js';
@@ -100,7 +101,7 @@ export const KiotModule = {
       promoListAction, promoSaveAction, promoArchiveAction, // khuyến mại
       pointProgramGetAction, pointProgramSaveAction, customerPointsAction, // điểm thành viên
       saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
-      caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, activityReportAction, activityTrackAction, shopInfoGetAction, shopInfoSetAction, themeSetAction, // ca, mã phiếu, khung giờ, đơn tối thiểu, nhật ký, thông tin in, giao diện
+      caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, activityReportAction, activityTrackAction, shopInfoGetAction, shopInfoSetAction, themeSetAction, counterUsersAction, counterUserSetAction, counterLimitAction, // ca, mã phiếu, khung giờ, đơn tối thiểu, nhật ký, thông tin in, giao diện
       returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, paymentFixAction, // khách tại quầy
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ

@@ -35,9 +35,9 @@ const MENU = [
   ['settings', SETTINGS_HASH, 'settings'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
-interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
+interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
-export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, children }: Props) {
+export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
   const theme = themeAt(useShopInfo(), c.quay);
   return (
     <div className="ks" data-giao-dien={theme}>
@@ -59,18 +59,19 @@ export function CounterFrame({ c, here, lockCounter, call, onSignedOut, t, f, ov
         <LocaleSwitch className="ks-locale" />
         {onSignedOut ? <SignOutButton call={call} onSignedOut={onSignedOut} /> : null}
       </header>
-      <Gate c={c} t={t} f={f}>{children}</Gate>
+      <Gate c={c} anyCounter={anyCounter} t={t} f={f}>{children}</Gate>
       {overlay}
     </div>
   );
 }
 
-function Gate({ c, t, f, children }: Pick<Props, 'c' | 't' | 'f' | 'children'>) {
+function Gate({ c, anyCounter, t, f, children }: Pick<Props, 'c' | 'anyCounter' | 't' | 'f' | 'children'>) {
   if (c.bootError) {
     const e = cashierError(c.bootError, [], t, f);
     return <State kind="error" error={{ message: e.title, hint: e.hint, code: e.code }} action={<Btn tone="primary" onClick={c.reload}>{t('retry')}</Btn>} />;
   }
   if (!c.counters) return <State kind="loading" />;
+  if (anyCounter && !c.quay) return <>{children('')}</>;
   if (c.counters.length === 0) return <State kind="empty" title={t('no_counter')} desc={t('no_counter_hint')} action={<Btn onClick={c.reload}>{t('retry')}</Btn>} />;
   if (!c.quay) {
     return <State kind="empty" title={t('pick_counter')} action={<span className="ks-pick">{c.counters.map((x) => <Btn key={x.code} tone="primary" onClick={() => c.chooseCounter(x.code)}>{x.name}</Btn>)}</span>} />;
