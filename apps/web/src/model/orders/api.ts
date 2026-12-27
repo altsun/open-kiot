@@ -11,7 +11,9 @@ export interface OrderRow { sale_id: string; sale_no: string; business_date: str
 export type OrderState = 'completed' | 'awaiting_payment' | 'cancelled';
 export const ORDER_STATES: readonly OrderState[] = ['completed', 'awaiting_payment', 'cancelled'];
 export const stateOf = (o: { sale_status: string }): OrderState => (o.sale_status === 'awaiting_payment' ? 'awaiting_payment' : o.sale_status === 'voided' ? 'cancelled' : 'completed')
-export interface OrderDetail extends Receipt, DebtPart { payments: (Receipt['payments'][number] & PaidLine)[]; partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_by_name: string; created_at: string; void_reason: string }
+/** Một chương trình ở một dòng: khoản giảm, hoặc dòng là quà của chương trình. */
+export interface PromoUse { line_key: string; program_id: string; code: string; name: string; via_coupon: boolean; discount: string; gift: boolean }
+export interface OrderDetail extends Receipt, DebtPart { payments: (Receipt['payments'][number] & PaidLine)[]; partner_code: string; partner_name: string; partner_phone: string; created_by: string; created_by_name: string; created_at: string; void_reason: string; source_name: string; promotions: PromoUse[]; /** Tổng các phiếu trả hàng của đơn. */ returned_total: string }
 /** Đơn vừa huỷ; refund_due = phần đã thu bằng hình thức khác, phải trả lại khách. */
 export type Cancelled = OrderDetail & { refund_due?: string }
 export interface OrderPage { rows: OrderRow[]; truncated: boolean }
@@ -41,6 +43,7 @@ export const ordersApi = (call: KeyedCall) => ({
   detail: (saleId: string): Promise<OrderDetail> => call('kiot.sale.get', { sale_id: saleId }, READ),
   qrConfirm: (saleId: string, amount: string, note: string, key: string): Promise<OrderDetail> => call('kiot.sale.qr-confirm', { sale_id: saleId, amount, ...(note ? { note } : {}) }, { key, timeoutMs: WRITE_MS }),
   qrRenew: (saleId: string, key: string): Promise<OrderDetail> => call('kiot.sale.qr-renew', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),
+  moveToZ: (saleId: string, lineKey: string, key: string): Promise<OrderDetail> => call('kiot.sale.move-to-z', { sale_id: saleId, line_key: lineKey }, { key, timeoutMs: WRITE_MS }),
   cancel: (saleId: string, key: string): Promise<Cancelled> => call('kiot.sale.cancel', { sale_id: saleId }, { key, timeoutMs: WRITE_MS }),
 });
 export type OrdersApi = ReturnType<typeof ordersApi>;
