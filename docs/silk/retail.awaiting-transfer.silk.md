@@ -7,7 +7,7 @@ keywords: [QR, chuyển khoản, chờ tiền, awaiting payment, huỷ đơn, ca
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9483c1c8a915d32633b01b4d2f2b9f5e1877ecc0
+commit: 0500c9a41eacf937a5597e78eeff7584be86a78c
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -20,6 +20,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-HUY); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L1-QR — đọc lại và ghim 0500c9a41: R06 chỉ thêm quyền chuyển kho, R07 chỉ thêm tên người lập đơn -->
 
 # Silk — Đơn chờ tiền chuyển khoản và huỷ đơn chờ
 
