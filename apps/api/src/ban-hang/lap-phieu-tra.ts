@@ -13,6 +13,7 @@ import { RETURN_DOC_TYPE, SALE_DOC_TYPE, returnDocRef } from '@open-kiot/module-
 import { openCaOf, requireShift } from '../actions/ca.js';
 import type { createIn } from '../actions/tra-hang.js';
 import { cutoverAt } from './cai-dat.js';
+import { phanLo } from '../ton-kho/lo.js';
 import { lockStock } from './ghi.js';
 import { assertCounterStaff, loadQuay, type Tx } from './nap.js';
 import { loadLines, loadSale, returnDays, type SaleRow } from './tra-hang-nap.js';
@@ -65,10 +66,10 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
   const returnNo = await ctx.documents.nextNumber('TH', { date: businessDate });
   const ins = await sql<{ id: string; collection_id: string | null }>`
     INSERT INTO kiot_return (tenant_id, doc_ref, return_no, sale_id, quay_id, business_date, reason, note, refund_method, before_tax, tax, total, late,
-                             approved_by, approval_note, created_by)
+                             approved_by, approval_note, created_by, created_by_name)
     VALUES (${t}::bigint, ${docRef}, ${returnNo}, ${s.id}::bigint, ${quay.id}::bigint, ${businessDate}::date, ${input.reason.trim()}, ${input.note ?? ''},
             ${input.refund_method}, ${r.net}::numeric, ${r.tax}::numeric, ${r.refund}::numeric, ${late},
-            ${late ? ctx.actor.id : null}, ${late ? approvalNote : null}, ${ctx.actor.id})
+            ${late ? ctx.actor.id : null}, ${late ? approvalNote : null}, ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)})
     RETURNING id::text, collection_id`.execute(tx);
   const returnId = ins.rows[0]!.id;
   const byKey = new Map(rows.map((l) => [l.line_key, l]));
@@ -91,6 +92,7 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
     await sql`INSERT INTO kiot_stock_balance (tenant_id, item_id, kho, qty_base) VALUES (${t}::bigint, ${itemId}, ${quay.kho}, ${q}::numeric)
       ON CONFLICT (tenant_id, item_id, kho) DO UPDATE SET qty_base = kiot_stock_balance.qty_base + EXCLUDED.qty_base, updated_at = now()`.execute(tx);
   }
+  await phanLo(tx, t, { ref: docRef, reason: 'sale_return' }); // [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — ADR-0012: hàng về đúng lô đã bán
   // đơn gốc: trả hết mọi dòng ⇒ returned, không thì partially_returned
   const after = await loadLines(tx, t, s.id);
   const all = returnableLines(after.sold, after.done).every((l) => /^0(\.0+)?$/.test(l.returnableQty));

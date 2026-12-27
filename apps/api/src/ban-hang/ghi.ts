@@ -6,6 +6,7 @@ import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import { splitBillZ, type Buyer, type PaymentInput, type Quote, type Settlement } from '@open-kiot/retail-kernel';
 import type { QuayBan, Tx } from './nap.js';
+import { phanLo } from '../ton-kho/lo.js'; // [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — ADR-0012: phân lô ngay sau khi ghi chuyển động kho
 
 export type StockPolicy = 'block' | 'allow_negative';
 
@@ -49,6 +50,7 @@ export async function putBackSale(tx: Tx, tenantId: string, docRef: string, acto
   await sql`UPDATE kiot_stock_balance b SET qty_base = b.qty_base + m.q, updated_at = now()
     FROM (SELECT item_id, kho, sum(qty_base) AS q FROM kiot_stock_move WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} AND reason = 'sale_void' GROUP BY 1, 2) m
    WHERE b.tenant_id = ${tenantId}::bigint AND b.item_id = m.item_id AND b.kho = m.kho`.execute(tx);
+  await phanLo(tx, tenantId, { ref: docRef, reason: 'sale_void' });
 }
 
 export interface SaleHeader {
@@ -86,6 +88,7 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
       VALUES (${t}::bigint, ${l.itemId}, ${h.quay.kho}, -(${l.qtyBase}::numeric), 'sale', ${h.docRef}, ${l.lineKey}, ${h.actor})`.execute(tx);
   }
+  await phanLo(tx, t, { ref: h.docRef, reason: 'sale', saleDate: h.businessDate });
   for (const [i, p] of payments.entries()) {
     if (i === qr?.index) continue;
     await sql`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, tendered, reference, collection_id)
