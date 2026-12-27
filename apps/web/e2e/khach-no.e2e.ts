@@ -57,7 +57,13 @@ test('ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổ
   await scan(page, HANG.sua.barcode);
   await page.keyboard.press('F7');
   await dialog(page).getByLabel('Khách đưa').fill('130000');
+  await expect(dialog(page).locator('.ks-change')).toContainText('Còn thiếu');
+  await expect(dialog(page).getByTestId('change')).toHaveText(/300\.000/);
   await expect(confirm(page)).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toHaveCount(0);
+  await page.keyboard.press('F7');
+  await dialog(page).getByLabel('Khách đưa').fill('130000');
   await dialog(page).getByRole('button', { name: 'Ghi nợ phần còn thiếu 300.000' }).click();
   const owe = dialog(page).getByRole('button', { name: 'Ghi nợ (Enter)' });
   await dialog(page).getByLabel('Tên khách').fill('Cô Năm');
@@ -101,9 +107,27 @@ test('giảm tay: quản lý giảm theo % và theo tiền, bắt buộc lý do,
   await page.getByLabel(`Chiết khấu % ${HANG.sua.name}`).fill('10');
   await page.keyboard.press('Enter');
   await expect(dialog(page).getByRole('button', { name: 'Lưu' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toHaveCount(0);
+  await expect(page.getByTestId('total')).toContainText('645.000');
+  await page.getByLabel(`Chiết khấu % ${HANG.sua.name}`).fill('10');
+  await page.keyboard.press('Enter');
   await dialog(page).getByRole('textbox').fill('khách VIP');
   await page.keyboard.press('Enter');
   await expect(page.getByTestId('total')).toContainText('602.000');
+  // để trống = bỏ giảm, không hỏi lý do; số quá tiền dòng hoặc quá 100% không được nhận
+  await page.getByLabel(`Chiết khấu % ${HANG.sua.name}`).fill('');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('total')).toContainText('645.000');
+  await page.getByLabel(`Chiết khấu tiền ${HANG.ta.name}`).fill('215001');
+  await page.keyboard.press('Enter');
+  await page.getByLabel(`Chiết khấu % ${HANG.ta.name}`).fill('101');
+  await page.keyboard.press('Enter');
+  await expect(dialog(page)).toHaveCount(0);
+  await page.getByLabel(`Chiết khấu % ${HANG.sua.name}`).fill('10');
+  await page.keyboard.press('Enter');
+  await dialog(page).getByRole('textbox').fill('khách VIP');
+  await page.keyboard.press('Enter');
   await page.getByLabel(`Chiết khấu tiền ${HANG.ta.name}`).fill('15000');
   await page.keyboard.press('Enter');
   await dialog(page).getByRole('textbox').fill('móp hộp');
@@ -139,6 +163,8 @@ test('quà tay: thêm quà 0đ có lý do, vẫn trừ tồn, tổng tiền khô
   const add = dialog(page).getByRole('button', { name: 'Thêm quà', exact: true });
   await expect(add).toBeDisabled();
   await dialog(page).getByLabel(/^Lý do tặng/).fill('khai trương');
+  for (const sai of ['0', '1,5']) { await dialog(page).getByLabel('Số lượng').fill(sai); await expect(add).toBeDisabled(); }
+  await dialog(page).getByLabel('Số lượng').fill('2');
   await add.click();
   await expect(row(page, HANG.binh.name)).toContainText('TẶNG');
   await expect(page.getByTestId('total')).toContainText('430.000');
