@@ -4,7 +4,7 @@ id: retail.promotion
 title: Khuyến mại, combo và mã giảm giá tại quầy
 intent: Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.
 keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặng, mua X tặng Y]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 06c05cd65e5f13cf18e74208f216e81dc37b11c1
@@ -46,6 +46,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R12 | Giảm của bộ không quá trần phần trăm tính trên giá lẻ cả bộ (mặc định 50, chương trình miễn trần thì bỏ); tiền giảm chia về dòng theo tỉ lệ tiền, đồng dư cho dòng tiền lớn nhất | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` |
 | R13 | Bộ chưa thành thì báo thiếu gì, bao nhiêu, hoặc hàng đã vào bộ nào | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` · `packages/retail-kernel/src/promo/evaluate.ts#bundleReasons` |
 | R14 | Combo không phải mặt hàng: đơn và tồn đi theo từng dòng hàng, mỗi dòng chụp phần thuộc từng bộ; bill gom theo bộ, cộng các phần đúng bằng tiền dòng | `packages/retail-kernel/src/promo/lines.ts#promoOrderLines` · `packages/retail-kernel/src/promo/bundle-bill.ts#bundleGroups` |
+| R15 | Hạn mức quà và hàng được giảm đếm theo ĐVT nhỏ nhất: số còn lại là số nhỏ hơn giữa phần còn của cả chương trình và của cửa hàng, bỏ phần lẻ; mức riêng của cửa hàng thắng mức chung mỗi cửa hàng | `packages/retail-kernel/src/promo/limits.ts#remainingOf` |
+| R16 | Vượt hạn mức thì vẫn bán: quà hạ về phần còn lại, hàng chỉ phần còn lại được giảm và tiền giảm chia theo tỉ lệ; hết phần thì dòng về giá thường và không mang chương trình | `packages/retail-kernel/src/promo/limits.ts#applyPromoLimits` |
+| R17 | Combo giá cố định có hạn mức thì kẹp trọn bộ, không giảm nửa bộ | `packages/retail-kernel/src/promo/limits.ts#applyPromoLimits` |
+| R18 | Phần đã dùng đếm từ đơn chưa huỷ và chưa trả hết; hai quầy lấy phần cuối cùng lúc thì một nơi được, nơi kia phải báo giá lại | `apps/api/src/khuyen-mai/nap.ts#loadPrograms` |
+| R19 | Ngân sách của chương trình chỉ cảnh báo, không chặn bán: từ 80% là sắp hết, quá 100% là vượt | `packages/retail-kernel/src/promo/limits.ts#budgetLevel` |
 
 ## Khác biệt đã biết
 
@@ -63,9 +68,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R08–R10 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R11–R14 trong hoanganh8389/open-ketoan@e387cf7f4
+- gh:H-Joyy — làm ra R15–R19 trong hoanganh8389/open-ketoan@e387cf7f4
 
 ## Lịch sử
 
+- 2026-12-27: 0.4.0, thêm R15–R19 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `e74c4bf30`.
 - 2026-12-27: 0.3.0, thêm R11–R14 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `9244fe252`.
 - 2026-12-27: 0.2.0, thêm R08–R10 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `a47fe3f2f`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
@@ -120,3 +127,4 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - `packages/retail-kernel/src/promo/lines.ts`
 - `packages/retail-kernel/src/promo/bundle.ts`
 - `packages/retail-kernel/src/promo/bundle-bill.ts`
+- `packages/retail-kernel/src/promo/limits.ts`
