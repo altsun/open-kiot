@@ -64,6 +64,8 @@ function Detail({ o, d, onMove, seller, t, f }: { o: Orders; d: OrderDetail; onM
       {row(t('goods_and_tax'), `${showMoney(d.totals.before_tax, f)} / ${showMoney(d.totals.tax, f)}`)}
       {row(t('sum'), showMoney(d.totals.total, f), true)}
       {sign(d.offset) > 0 ? row(t('o_offset'), showMoney(d.offset, f)) : null}
+      {d.vouchers?.used.map((u) => row(t('vc_paid', { code: u.code, name: u.name }), `${u.issuer === 'brand' ? '' : '−'}${showMoney(u.amount, f)}`))}
+      {d.vouchers?.issued.map((v) => row(t('vc_next', { name: v.name }), v.code))}
       <MoneyRows d={d} call={o.call} scope={o.scope} canSell={o.canSell} onChanged={o.reread} t={t} f={f} />
       {sign(d.returned_total) > 0 ? row(t('o_returned'), `−${showMoney(d.returned_total, f)}`) : null}
       {isWaiting(d) ? row(t('o_qr_wait'), showMoney(d.qr!.amount, f)) : null}

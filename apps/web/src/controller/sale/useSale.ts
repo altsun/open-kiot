@@ -12,6 +12,7 @@ import { activeTab, addItem, cartScope, choosePay, isLocked, tabById, tabOfLine,
 import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { confirmAsk } from '../../model/sale/promo';
 import type { PayChoice } from '../../model/sale/split';
+import { voucherPay } from '../../model/sale/vouchers';
 import { errorCode } from '../../model/sale/attempt';
 import { addBlock, type AddBlock } from '../../model/sale/stock-guard';
 import { useCart } from './useCart';
@@ -81,14 +82,15 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const swap = useExchange(cart, quay, tab, quote, setNotice);
   /** Hộp trả tiền thuộc về hoá đơn đã mở nó; sang hoá đơn khác là hết. Khuyến mại chưa xem thì bảng khuyến mại mở trước (SaleScreen.tsx:216 của OpenPOS). */
   const asked = dialogOf?.tabId === tab.id ? dialogOf.choice : null;
-  const dialog = promo.due || promo.open || swap.low ? null : asked && swap.exchange && swap.due === '0' ? 'TM' : asked; // đổi ngang giá: không còn gì để chia
+  const dialog = promo.due || promo.open || swap.low ? null : asked && swap.covered ? 'TM' : asked; // đổi ngang giá, voucher hãng trả hết: không còn gì để chia hay chuyển khoản
   const { due, openSheet } = promo;
   useEffect(() => { if (asked && due) { setDialogOf(null); openSheet(asked); } }, [asked, due]); // eslint-disable-line react-hooks/exhaustive-deps -- openSheet đổi theo tab đang mở
   useEffect(() => { if (asked && swap.low) setDialogOf(null); }, [asked, swap.low]); // bấm F7 lúc còn đang tính tiền, tính xong mới biết hàng mới chưa đủ bù
   const shown = useRef(quote);
   shown.current = quote;
   const extras = useExtras(api, cart, tab), { reloadSources } = extras;
-  const checkout = useCheckout(api, quay, cart, requote, useCallback((x) => (shown.current.status === 'ok' && shown.current.quote.promo ? confirmAsk(x, shown.current.quote.promo) : undefined), []), extras.sourceFor);
+  const checkout = useCheckout(api, quay, cart, requote, useCallback((x) => (shown.current.status === 'ok' && shown.current.quote.promo ? confirmAsk(x, shown.current.quote.promo) : undefined), []), extras.sourceFor,
+    useCallback((x) => (shown.current.status === 'ok' ? voucherPay(x, shown.current.quote.vouchers) : undefined), []));
   const { apply, current } = cart;
   const lost = useCallback((name: string, no: number) => setNotAdded((x) => ({ code: 'gone', items: [...(x?.code === 'gone' ? x.items : []), { name, no }] })), []);
   const targetNow = useCallback((): Target => { const { id, no } = activeTab(current()); return { id, no }; }, [current]);
@@ -144,7 +146,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => {
     if (dialog !== 'QR' || quote.status === 'loading') return;
     setDialogOf(null);
-    if (quote.status === 'ok') { const { total } = quote.quote.totals; send([{ method: 'QR', amount: total }], total); }
+    if (quote.status === 'ok') { const total = quote.quote.vouchers?.due ?? quote.quote.totals.total; send([{ method: 'QR', amount: total }], total); }
   }, [dialog, quote, send]);
   /** Dòng đang chờ lý do giảm, dù thu ngân đã sang hoá đơn khác; dòng không còn thì thôi hỏi. */
   const discounting = manual?.kind === 'discount' ? tabOfLine(cart.state, manual.key)?.lines.find((l) => l.key === manual.key) : undefined;
@@ -166,6 +168,8 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },
     customer, care, points, customers,
+    /** Voucher của khách theo báo giá; trống khi không chọn mã và khách không có voucher. */
+    voucherQuote: (quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined)?.vouchers ?? null,
     /** Dòng quà đổi điểm máy chủ thêm vào báo giá. */
     redeemLines: (quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined)?.lines.filter((l) => l.line_key.startsWith('lp-')) ?? [], canManual, manual, shiftOpen,
     openShift: () => setShiftOpen(true),

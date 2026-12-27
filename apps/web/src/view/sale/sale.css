@@ -270,6 +270,9 @@
 .ks-ei-doc dt { color: var(--muted-foreground); font-size: var(--fs-sm); }
 .ks-ei-doc dd { margin: 0; font-weight: 600; }
 .ks-ei-log { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
+.ks-vouchers form { display: flex; gap: var(--space-2); }
+.ks-vouchers form input { min-width: 0; flex: 1; }
+.ks-vouchers p > span { min-width: 0; overflow-wrap: anywhere; }
 /* ô nhập khoá lại khi còn lần gửi chưa rõ kết quả */
 .ks-held { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }
 /* L1-IN-BILL: bill chưa in được, nổi trên mọi hộp để bấm in lại ngay */

@@ -10,9 +10,10 @@ import { isExpired } from '../../model/sale/attempt';
 import { addTab } from '../../model/sale/cart';
 import { dueOf, tooLow } from '../../model/sale/exchange';
 import type { CashierError } from '../../model/sale/errors';
-import { showMoney, type Fmt } from '../../model/sale/money';
+import { minus, showMoney, sign, type Fmt } from '../../model/sale/money';
 import { PointsPanel, RedeemProblems } from './PointsPanel';
 import { PromoPanel } from './PromoPanel';
+import { VoucherLines, VoucherPanel } from './VoucherPanel';
 import { MoneySummary, NoteField } from './SummaryParts';
 
 interface Props { s: Sale; failure: CashierError | null; quoteError: CashierError | null; t: ShellT; f: Fmt }
@@ -22,8 +23,9 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
   const empty = quote.status === 'empty';
   const priced = quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined, totals = priced?.totals;
   const all = tab.attempt?.body.expected_total ?? totals?.total;
-  /** Đơn đổi: khách chỉ trả phần chênh. */
-  const due = tab.exchange && all !== undefined ? (tooLow(all, tab.exchange) ? '0' : dueOf(all, tab.exchange)) : all;
+  /** Voucher hãng trả thay một phần; đơn đổi thì khách chỉ trả phần chênh. */
+  const brandPaid = tab.attempt ? tab.attempt.brandPaid ?? '0' : s.voucherQuote?.brand_paid ?? '0', left = all === undefined ? undefined : minus(all, brandPaid);
+  const due = tab.exchange && left !== undefined ? (tooLow(left, tab.exchange) ? '0' : dueOf(left, tab.exchange)) : left;
   const show = (v: string | undefined) => showMoney(empty ? '0' : v ?? null, f) || (quote.status === 'error' ? '—' : '…');
   const why = s.payBlocked ? t(`blocked_${s.payBlocked}`) : undefined;
   return (
@@ -32,14 +34,15 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
       {failure && !(tab.attempt && failure.code === 'NETWORK_ERROR') ? <Problem e={failure} /> : quoteError ? <Problem e={quoteError} action={<Btn size="sm" onClick={s.requote}>{t('retry')}</Btn>} /> : null}
       <OtherTab s={s} t={t} />
       <Btn aria-expanded={s.promo.panel} disabled={empty} title={empty ? t('promo_need_lines') : undefined} onClick={s.promo.togglePanel}>{t('promo_button', { n: s.promo.count })}</Btn>
-      {s.promo.panel && !empty ? <><PointsPanel s={s} t={t} f={f} /><PromoPanel s={s} t={t} f={f} /></> : <RedeemProblems s={s} t={t} f={f} />}
+      {s.promo.panel && !empty ? <><PointsPanel s={s} t={t} f={f} /><VoucherPanel key={tab.id} s={s} t={t} f={f} /><PromoPanel s={s} t={t} f={f} /></> : <RedeemProblems s={s} t={t} f={f} />}
       <NoteField s={s} t={t} />
-      <MoneySummary s={s} quote={empty ? undefined : priced} due={show(due)} show={show} stale={quote.status === 'loading'} t={t} />
+      <MoneySummary s={s} quote={empty ? undefined : priced} due={show(due)} part={sign(brandPaid) > 0} show={show} stale={quote.status === 'loading'} t={t} />
+      <VoucherLines s={s} t={t} f={f} />
       {tab.exchange ? (
         <div className="ks-swap" data-testid="exchange-money">
           <p><span>{t('exchange_back', { no: tab.exchange.part.sale_no })}</span><b>−{showMoney(tab.exchange.credit, f)}</b></p>
           <p><span>{t('exchange_new')}</span><b>{show(all)}</b></p>
-          {!tab.attempt && tooLow(empty ? '0' : all ?? tab.exchange.credit, tab.exchange) ? <small className="ks-warn" role="status">{t('exchange_low')}</small> : null}
+          {!tab.attempt && tooLow(empty ? '0' : left ?? tab.exchange.credit, tab.exchange) ? <small className="ks-warn" role="status">{t('exchange_low')}</small> : null}
         </div>
       ) : null}
       <Btn tone="primary" className="ks-submit" disabled={s.payBlocked !== null} title={why} onClick={s.pay}>{t('pay')}</Btn>
