@@ -7,7 +7,7 @@ keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, t�
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 2c8562999fb61c85c2c75bcb971a5dc9a3bed023
+commit: 6a0b4cbf49cc0bd85798ad9bf733e52b2d1267d0
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -71,6 +71,9 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 | R05 | negative | `apps/api/test/bill-z.test.ts` | tặng mã còn gửi thuế: mặc định báo và vẫn bán; cửa hàng bật chặn thì không chốt được, báo giá vẫn xem được |
 | R06 | positive | `apps/api/test/bill-z.test.ts` | dòng quà 0đ chuyển được, gọi lại không đổi gì; tiền và tồn giữ nguyên; danh sách hiện mã bill Z |
 | R06 | negative | `apps/api/test/bill-z.test.ts` | từ chối: dòng đã thu tiền, dòng không có, đơn đang chờ tiền, đơn đã huỷ, chi nhánh khác, cửa hàng khác |
+| R07 | positive | `apps/api/test/ke-toan-doi-chung-pos.test.ts` | thu tiền mà không lên hoá đơn: cả thuế vào doanh thu, thuế 0; mã dòng vào zLines; tổng tiền không đổi |
+| R07 | positive | `apps/api/test/ke-toan-khong-hoa-don.test.ts` | bán có tiền mã không gửi thuế rồi trả: doanh thu gồm cả thuế, thuế 0 ở cả hai chứng từ; khai lại mã sau đó không đổi đơn cũ |
+| R07 | negative | `apps/api/test/ke-toan-doi-chung-pos.test.ts` | dòng lên hoá đơn: không có zLines, thuế giữ nguyên |
 
 ## Nguồn
 
