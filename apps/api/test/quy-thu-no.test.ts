@@ -45,6 +45,21 @@ describe('L4-QUY-NO tiền mặt thu nợ trong sổ quỹ', () => {
     expect((await k.ok(k.goi('khac', 'GET', '/kiot/quy?chi_nhanh=CN1'))).balance).toBe('0');
   });
 
+  it('đổi tiền mặt sang chuyển khoản thì sổ quỹ giảm đúng số đó, chia thì giữ lại phần tiền mặt, đổi lại thì tăng lại; luôn khớp két của ca', async () => {
+    const sua = (origin_id: string, ...lines: [string, string][]) => k.ok(k.goi('ql', 'POST', '/kiot/khoan-thu/hinh-thuc', { origin_id, lines: lines.map(([method, amount]) => ({ method, amount })) }));
+    const khop = async () => { const [d, c] = [await so(), await ca()]; expect(c.expected_cash).toBe(d.balance); return d.balance; };
+    const ma = async (bang: string) => String((await pgq(`SELECT collection_id AS c FROM ${bang} WHERE tenant_id = $1 AND method_code = 'TM' ORDER BY id LIMIT 1`, [A]))[0]!.c);
+    const [ban, no] = [await ma('kiot_sale_payment'), await ma('kiot_debt_receipt')];
+    expect(await khop()).toBe('250000');
+    await sua(ban, ['CK', '100000']);
+    expect(await khop()).toBe('150000');
+    await sua(no, ['CK', '90000'], ['TM', '60000']);
+    expect(await khop()).toBe('60000');
+    await sua(no, ['TM', '150000']);
+    await sua(ban, ['TM', '100000']);
+    expect(await khop()).toBe('250000');
+  });
+
   it('tính theo ngày lập phiếu thu, giờ Việt Nam, không theo ngày bán; phiếu lập trước ngày mở sổ không vào, lùi ngày mở sổ thì vào', async () => {
     // hai phiếu cùng số tiền, cùng giờ vẫn là hai lần thu
     for (let i = 0; i < 2; i++) await thu(Q1, [{ method: 'TM', amount: '30000' }]);

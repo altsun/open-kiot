@@ -6,6 +6,8 @@
 //   không gửi chi nhánh ⇒ cửa hàng chỉ có một chi nhánh thì lấy chi nhánh đó (open-pos: một site một sổ).
 // [2026-12-27 04:06 PM Johnny Chu - Chu Hoàng Anh] L4-QUY-NO — tiền mặt thu nợ khách vào cột doanh thu tiền mặt theo ngày lập phiếu thu, như open-pos@104b3075: khoản thu thêm là phiếu thu loại 7
 //   (class-tgs-pos-ajax-order.php:6680, 6688, 6697) và sổ quỹ cộng mọi phiếu thu loại 7 (class-tgs-pos-cash-fund-service.php:580 DATE(created_at), 604 cash_sale_daily). Quầy lập phiếu thu quyết định chi nhánh.
+// [2026-12-27 04:20 PM Johnny Chu - Chu Hoàng Anh] L4-QUY-NO — đọc hình thức đang có hiệu lực (kiot_sale_payment_hl, kiot_debt_receipt_hl): khoản sửa từ tiền mặt sang hình thức khác rời sổ quỹ, vẫn thuộc ngày thu gốc
+//   như ca đang mở (open-pos class-tgs-pos-ajax-receipt-method.php:394 update, 580 split; sổ quỹ đọc thẳng hình thức đã sửa).
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import { capabilitiesOf, fromScaled, SCALE, toScaled, type CutoverState, type ManualEntry } from '@open-kiot/retail-kernel';
@@ -68,10 +70,10 @@ export async function cashDaily(tx: Tx, t: string, cn: string, from: string): Pr
   const start = sql`(${from}::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh')`;
   const sales = await sql<{ d: string; a: string }>`
     SELECT to_char(x.luc AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS d, sum(x.amount)::text AS a FROM (
-      SELECT p.created_at AS luc, p.amount, s.quay_id FROM kiot_sale_payment p JOIN kiot_sale s ON s.id = p.sale_id AND s.tenant_id = p.tenant_id
+      SELECT p.created_at AS luc, p.amount, s.quay_id FROM kiot_sale_payment_hl p JOIN kiot_sale s ON s.id = p.sale_id AND s.tenant_id = p.tenant_id
        WHERE p.tenant_id = ${t}::bigint AND s.sale_status <> 'voided' AND p.method_code = 'TM' AND p.created_at >= ${start}
       UNION ALL
-      SELECT n.created_at, n.amount, n.quay_id FROM kiot_debt_receipt n WHERE n.tenant_id = ${t}::bigint AND n.method_code = 'TM' AND n.created_at >= ${start}) x
+      SELECT n.created_at, n.amount, n.quay_id FROM kiot_debt_receipt_hl n WHERE n.tenant_id = ${t}::bigint AND n.method_code = 'TM' AND n.created_at >= ${start}) x
       JOIN kiot_quay q ON q.id = x.quay_id AND q.tenant_id = ${t}::bigint WHERE q.chi_nhanh = ${cn} GROUP BY 1`.execute(tx);
   const refunds = await sql<{ d: string; a: string }>`
     SELECT to_char(r.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYY-MM-DD') AS d, sum(r.total)::text AS a
