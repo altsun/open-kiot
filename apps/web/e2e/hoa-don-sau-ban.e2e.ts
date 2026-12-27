@@ -38,7 +38,8 @@ test('Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì i
   await page.keyboard.press('Enter');
   await page.getByRole('link', { name: 'Đơn hàng' }).click();
   await page.getByText(String(sale!.sale_no), { exact: true }).click();
-  await page.getByRole('button', { name: /^Đã lên thuế · .*GIALAP/ }).click();
+  await expect(dialog(page)).toContainText(/Đã lên thuế · .*GIALAP/);
+  await dialog(page).getByRole('button', { name: 'Xem hoá đơn' }).click();
   await expect(hop(page)).toHaveAttribute('data-state', 'done');
   await page.keyboard.press('Escape'); // chỉ hộp trên cùng đóng
   await expect(hop(page)).toHaveCount(0);
