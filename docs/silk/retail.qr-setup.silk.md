@@ -7,7 +7,7 @@ keywords: [cấu hình QR, ảnh mã QR, ảnh bill, tài khoản ngân hàng, �
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 7123878774a5d72f0ccb396b782ffb7e56cbebc9
+commit: 6dc28c344d1341ca16e9ccb2ce40a3243521cdb3
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

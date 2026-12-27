@@ -13,10 +13,10 @@ import type { CounterState } from '../../controller/sale/useCounter';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
 import { STOCK_HASH } from '../../model/stock/route';
-import { BANK_TXN_HASH } from '../../model/bank-txn/api';
-import { QR_SETUP_HASH } from '../../model/qr-config/api';
 import { SETTINGS_HASH } from '../../model/settings/doc-code';
 import { themeAt, themeCss } from '../../model/settings/theme';
+import { QR_SETUP_HASH } from '../../model/qr-config/api';
+import { BANK_TXN_HASH } from '../../model/bank-txn/api';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import { CounterBell } from '../CounterBell'; // P5-NHAC
@@ -35,9 +35,9 @@ const MENU = [
   ['stock', STOCK_HASH, 'stock_screen'],
   ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
   ['einvoices', EINVOICES_HASH, 'einvoices'],
-  ['bank-txn', BANK_TXN_HASH, 'bt_title'],
-  ['qr-config', QR_SETUP_HASH, 'qc_title'],
   ['settings', SETTINGS_HASH, 'settings'],
+  ['qr-config', QR_SETUP_HASH, 'qc_title'],
+  ['bank-txn', BANK_TXN_HASH, 'bt_title'],
 ] as const;
 type Screen = (typeof MENU)[number][0];
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; t: ShellT; f: Fmt; /** P5-NQ: màn không cần quầy, mở được cả khi không đứng được quầy nào; children nhận ''. */ anyCounter?: boolean; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
