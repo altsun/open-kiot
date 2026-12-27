@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Đổi (lõi)
+- 2026-12-27 — <!-- [2026-12-27 07:04 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.17 --> **Lên lõi Open Silk 0.9.17** từ 0.9.15 (thêm vào, không phá vỡ): `bizcity upgrade plan/apply`, `opensilk.lock.json` theo `SHA256SUMS`. Một migration lõi mới từ 0.9.16: `0036_platform_han_ho_phien.sql` (SSO-HAN, thêm cột `user_sessions.family_expires_at`), chạy bằng bước chuẩn bị CSDL như mọi migration lõi. Quyền lõi mới `devtools:write` (ghi `bizcity.authz.json`); app không có vai nào dùng devtools nên không đổi vai. Lõi mới có `bizcity owner create` cho chủ đầu tiên lúc cài.
+
 ### Thêm (thu nợ, Kho, bill Z, điểm thành viên)
 - 2026-12-27 — <!-- [2026-12-27 06:02 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-6 --> **Màn thu nợ đơn và sửa hình thức khoản đã thu** (#138): mất trả lời rồi đóng hộp mở lại vẫn một phiếu.
 - **Màn Kho** (#141): báo cáo tồn, sổ kho theo mặt hàng, thẻ kho, kiểm tổng, kiểm đặc biệt, xuất Excel.
