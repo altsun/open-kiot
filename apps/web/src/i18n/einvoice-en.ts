@@ -11,6 +11,7 @@ export const einvoiceEn: Record<keyof typeof einvoiceVi, string> = {
   'ei_issuer.none': 'E-invoicing is off for this shop', 'ei_issuer.kiot': 'Kiot issues the invoices', 'ei_issuer.accounting': 'Accounting issues the invoices', ei_issuer_label: 'Issued by', ei_issuer_change: 'Change', ei_issuer_reason: 'Reason', ei_issuer_save: 'Save',
   ei_accounting: 'Invoices are issued by accounting', ei_accounting_hint: 'Follow tax submission in Open Ketoan. Kiot only stores the buyer of each sale.',
   ei_title: 'Invoice for sale {no}', ei_issue: 'Send to tax', ei_save_buyer: 'Save buyer', ei_retry: 'Send again', ei_retry_tax: 'Resend to tax authority', ei_running: 'Sending. It continues if you close this.',
+  ei_after_title: 'Customer invoice, sale {no}', ei_send_print: 'Send to tax & print bill', ei_save_print: 'Save buyer & print bill', ei_print_close: 'Print bill & close', ei_after_wait: 'Waiting for the server…', ei_after_fail: 'Could not reach the tax service. You can print the bill, close this and send again from E-invoices.',
   ei_simulated: 'Simulated provider: the invoice number has no legal value.', ei_no_date: 'No. {no}, dated {date}',
   'ei_f.tax_code': 'Tax code / ID', 'ei_f.name': 'Buyer name', 'ei_f.company': 'Company', 'ei_f.address': 'Address', 'ei_f.phone': 'Phone', 'ei_f.email': 'Email',
   'ei_state.waiting': 'Waiting for the original', 'ei_state.no_original': 'Original has no invoice', 'ei_state.not_required': 'No adjustment needed',

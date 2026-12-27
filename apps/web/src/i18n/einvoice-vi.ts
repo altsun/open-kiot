@@ -9,6 +9,7 @@ export const einvoiceVi = {
   'ei_issuer.none': 'Cửa hàng chưa bật hoá đơn điện tử', 'ei_issuer.kiot': 'Kiot phát hành hoá đơn', 'ei_issuer.accounting': 'Kế toán phát hành hoá đơn', ei_issuer_label: 'Nơi phát hành', ei_issuer_change: 'Đổi', ei_issuer_reason: 'Lý do đổi', ei_issuer_save: 'Lưu',
   ei_accounting: 'Hoá đơn do Kế toán phát hành', ei_accounting_hint: 'Theo dõi việc gửi thuế ở Open Kế toán. Kiot chỉ lưu người mua theo từng đơn.',
   ei_title: 'Hoá đơn của đơn {no}', ei_issue: 'Gửi thuế', ei_save_buyer: 'Lưu người mua', ei_retry: 'Gửi lại', ei_retry_tax: 'Gửi lại cơ quan thuế', ei_running: 'Đang gửi. Đóng hộp này việc gửi vẫn chạy tiếp.',
+  ei_after_title: 'Khách xuất hoá đơn, đơn {no}', ei_send_print: 'Gửi thuế & in bill', ei_save_print: 'Lưu người mua & in bill', ei_print_close: 'In bill & đóng', ei_after_wait: 'Đang chờ máy chủ…', ei_after_fail: 'Chưa gửi thuế được do lỗi kỹ thuật. Có thể in bill, đóng hộp rồi gửi lại ở màn Gửi thuế.',
   ei_simulated: 'Nhà cung cấp giả lập: số hoá đơn không có giá trị thật.', ei_no_date: 'Số {no}, ngày {date}',
   'ei_f.tax_code': 'Mã số thuế / căn cước', 'ei_f.name': 'Tên người mua', 'ei_f.company': 'Tên công ty', 'ei_f.address': 'Địa chỉ', 'ei_f.phone': 'Số điện thoại', 'ei_f.email': 'Email',
   'ei_state.waiting': 'Chờ hoá đơn gốc', 'ei_state.no_original': 'Đơn gốc chưa xuất hoá đơn', 'ei_state.not_required': 'Không cần điều chỉnh',
