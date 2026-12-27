@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-TRA-THIEU",
+  "ref": "L4-TRA-THIEU",
+  "target_branch": "main",
+  "base_sha": "4eebe9765af3cfb373bc47045acc6e7b18f5037f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "trả hàng đã nhận về kho gửi, biên bản chênh lệch cho phần nhận thiếu của phiếu chuyển kho",
+      "status": "OK",
+      "ids": [
+        "retail.awaiting-transfer",
+        "retail.sale-return"
+      ],
+      "result_digest": "sha256:274c255883d4a624b70150fedd293c6fc65dc115c60a1aa7636a47c3b47d3a7f",
+      "at": "2026-12-27T06:18:04.506Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "trả hàng đã nhận về kho gửi, biên bản chênh lệch cho phần nhận thiếu của phiếu chuyển kho",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T06:18:04.506Z"
+    },
+    {
+      "op": "library.search",
+      "query": "trả hàng đã nhận về kho gửi, biên bản chênh lệch cho phần nhận thiếu của phiếu chuyển kho",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:inventory.short-receipt-return"
+      ],
+      "result_digest": "sha256:89ef8ac473227d54b70e53a237db94705a542f14c7607f48e5a7e9bf4dfc6c48",
+      "at": "2026-12-27T06:18:04.506Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-transfer",
+      "hoanganh8389/open-ketoan:inventory.stock-transfer"
+    ]
+  }
+}
