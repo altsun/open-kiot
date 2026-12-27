@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+### Thêm (khách hàng, khuyến mại, trả và đổi hàng, kho, nối Kế toán)
+- 2026-12-27 — <!-- [2026-12-27 03:40 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-4 --> **Màn bán**: khách và ghi nợ, tra khách và lịch sử mua, thanh toán QR, quét mã, ca bán, khuyến mại (#105), Hoàn hàng (#111), Đổi hàng (#114). Chưa có in bill Z, bill theo bộ combo, tích điểm, xuất Excel.
+- **Khuyến mại** ở máy chủ: chương trình giảm giá, quà, mã giảm giá, mua X tặng Y, combo giá cố định theo bộ (#106), hạn mức số lượng và ngân sách (#113), sinh nhật khách (#118). Migration 0218. Sợi `retail.promotion` 0.4.0.
+- **Thêm, sửa khách tại quầy** (#118): mới có API; sửa khách mặc định tắt. Migration 0219.
+- **Trả hàng** phải trả kèm quà của chương trình theo tỉ lệ (#103). Sợi `retail.sale-return` 0.3.0.
+- **Nguồn bán, ghi chú đơn** (#100) và **bill Z** cho hàng tặng 0đ không gửi thuế (#102, #110): mới có API. Sợi `retail.sale-source`, `retail.bill-z`.
+- **Kho**, mới có API: báo cáo tồn và thẻ kho, định mức tồn, đề nghị điều chuyển, phiếu trả hàng chuyển thiếu (#99), nhật ký và ghi chú chuyển kho, phiếu xuất điều chỉnh 19 lý do (#107), kệ kiểm kho theo chi nhánh (#112). Migration tới 0259 và 0271.
+- **Nối Open Kế toán** (#86, #109): đơn bán, ghi nợ, phiếu trả, đổi hàng, đơn QR đi qua hàng đợi riêng, gửi đúng một lần; màn hàng đợi có lọc, gửi lại, tạm dừng; `pnpm kiot:selfcheck`; đối soát một ngày. Kế toán tắt thì quầy vẫn bán. Phiếu quỹ, thu nợ, chuyển kho chưa gửi. Khoá API mới nhập qua API, chưa có màn.
+- **ADR-0012** (#108): lô và hạn dùng, chưa có mã.
+
+### Sửa
+- **Huỷ đơn chờ tiền mà mất trả lời của Kế toán** (#104): trước đây đơn còn hiện "đã ghi sổ" tới lần hỏi lại; nay ghi "chưa rõ" trước khi gọi và tự hỏi lại. Migration 0231.
+
 ### Thêm (bill, đơn hàng, chuyển kho, đơn chờ QR)
 - 2026-12-27 — <!-- [2026-12-27 12:35 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-3 --> **In bill 80 mm và màn Đơn hàng** (#82) ở `#/don-hang`: in ngay sau khi bán bằng phím P, in lại đúng số tiền đã lưu dù giá đã đổi. Chưa có bill Z, xuất Excel, logo và địa chỉ cửa hàng; chưa thử trên máy in nhiệt thật. Sợi `retail.sale-receipt`.
 - **Phiếu chuyển kho** (#83) giữa kho và chi nhánh: lập, nhận theo số thực nhận, bỏ nhận, từ chối, huỷ; hàng chưa nhận thấy được là đang trên đường. Mới có API, chưa nối Kế toán. Migration 0252. Sợi `retail.stock-transfer`.

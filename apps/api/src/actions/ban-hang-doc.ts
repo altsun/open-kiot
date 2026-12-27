@@ -7,7 +7,7 @@ import { defineAction } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { unitPriceOf } from '@open-kiot/retail-kernel';
 import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
-import { counterForRead, countersOf, findItems, listSales, money, qty, readSale, saleBranch } from '../ban-hang/doc.js';
+import { counterForRead, countersOf, findItems, listSales, saleTotals, money, qty, readSale, saleBranch } from '../ban-hang/doc.js';
 import { confirmOut } from './ban-hang.js';
 
 const QUAY = z.string().regex(/^[A-Z0-9_.-]{1,20}$/);
@@ -50,7 +50,9 @@ export const saleListAction = defineAction({
     total: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(),
     // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — đơn đã huỷ: paid_total và debt là 0; items = tổng số lượng theo đơn vị bán, gồm hàng tặng; qr_waiting = phần QR chưa về
     partner_phone: z.string(), payments: z.array(z.object({ method: z.string(), amount: z.string() })), paid_total: z.string(), debt: z.string(), offset: z.string(), qr_waiting: z.string(),
-    items: z.string(), created_at: z.string(), created_by_name: z.string(), note: z.string(), source_code: z.string(), source_name: z.string(), z_code: z.string() })), next_cursor: z.string().nullable() }),
+    items: z.string(), created_at: z.string(), created_by_name: z.string(), note: z.string(), source_code: z.string(), source_name: z.string(), z_code: z.string() })), next_cursor: z.string().nullable(),
+    /** Theo cả bộ lọc, không theo trang; `sum_total` chỉ cộng đơn hoàn tất. */
+    total: z.number(), sum_total: z.string() }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang' }, mcp: true, ai: 'read' },
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
   async handler(ctx, input) {
@@ -58,11 +60,12 @@ export const saleListAction = defineAction({
     const to = input.to ?? today(), from = input.from ?? to; // không nói ngày ⇒ hôm nay
     if (from > to) throw Errors.validation('Ngày bắt đầu sau ngày kết thúc', { code: 'RANGE_INVALID' });
     const quay = await counterForRead(tx, ctx.tenant.id, input.quay, ctx.actor.id);
-    const rows = await listSales(tx, ctx.tenant.id, quay.id, { from, to, q: input.q, status: input.status, source: input.source, cursor: input.cursor, limit: input.limit });
+    const filter = { from, to, q: input.q, status: input.status, source: input.source };
+    const rows = await listSales(tx, ctx.tenant.id, quay.id, { ...filter, cursor: input.cursor, limit: input.limit });
     const page = rows.slice(0, input.limit);
     return { items: page.map(({ id: _id, ...r }) => ({ ...r, quay: quay.code, total: money(r.total), payments: r.payments.map((p) => ({ method: p.method, amount: money(p.amount) })),
       paid_total: money(r.paid_total), debt: money(r.debt), offset: money(r.offset), qr_waiting: money(r.qr_waiting), items: qty(r.items), created_at: r.created_at.toISOString() })),
-      next_cursor: rows.length > input.limit ? page[page.length - 1]!.id : null };
+      next_cursor: rows.length > input.limit ? page[page.length - 1]!.id : null, ...(await saleTotals(tx, ctx.tenant.id, quay.id, filter)) };
   },
 });
 

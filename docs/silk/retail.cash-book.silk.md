@@ -7,7 +7,7 @@ keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, phieu
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 50f0cb675acc578bd63abe7c319069dc81b9e2aa
+commit: cc663a2ff90793b63977f2eeaf306528302768ed
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -20,6 +20,8 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L4-QUY); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 03:05 PM Johnny Chu - Chu Hoàng Anh] L1-QUY — đọc lại và ghim cc663a2ff: thêm test màn Quản lý quỹ cho R01, R04–R08, R13; mã máy chủ không đổi -->
 
 # Silk — Sổ quỹ két của cửa hàng
 
@@ -83,6 +85,13 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R12 | positive | `apps/api/test/quy-chuyen-tien.test.ts` | Kế toán xác nhận ⇒ két bên nhận tiền mặt cộng, phiếu khoá; nhận hai lần không cộng hai; bỏ xác nhận ⇒ trừ lại, sửa được |
 | R12 | negative | `packages/retail-kernel/test/quy.test.ts` | tiền mặt nhận từ chi nhánh khác vào cột thu tay, chỉ từ ngày mở sổ |
 | R13 | positive | `apps/api/test/chuyen-kho-nhat-ky.test.ts` | xuất sổ quỹ ra Excel: ba bảng khớp số trên màn, chữ người dùng gõ không thành thẻ HTML hay công thức |
+| R01 | positive | `apps/web/e2e/quy.e2e.ts` | khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số |
+| R04 | negative | `apps/web/e2e/quy.e2e.ts` | chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo |
+| R05 | positive | `apps/web/e2e/quy.e2e.ts` | khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số |
+| R06 | positive | `apps/web/e2e/quy.e2e.ts` | chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo |
+| R07 | positive | `apps/web/e2e/quy.e2e.ts` | cài đặt mốc nhắc đổi tình trạng quỹ; màn tự làm mới mỗi phút; ghi mà mất trả lời rồi bấm lại vẫn một khoản |
+| R08 | detects | `apps/web/e2e/quy.e2e.ts` | cài đặt mốc nhắc đổi tình trạng quỹ; màn tự làm mới mỗi phút; ghi mà mất trả lời rồi bấm lại vẫn một khoản |
+| R13 | positive | `apps/web/e2e/quy.e2e.ts` | khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số |
 
 ## Nguồn
 

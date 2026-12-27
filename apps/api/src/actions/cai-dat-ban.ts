@@ -6,12 +6,15 @@ import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { setSetting } from '@bizcity/platform/core/settings';
-import { CUSTOMER_EDIT_KEY, GIFT_TAX_BLOCK_KEY, MANUAL_PROMO_ALL_KEY, SELL_ON_CREDIT_KEY, switchOn } from '../ban-hang/cai-dat.js';
+import { CUSTOMER_EDIT_KEY, GIFT_TAX_BLOCK_KEY, MANUAL_PROMO_ALL_KEY, REQUIRE_SHIFT_KEY, SELL_ON_CREDIT_KEY, switchOn } from '../ban-hang/cai-dat.js';
 
 type Db = Parameters<typeof switchOn>[0];
 const PATH = '/api/v1/kiot/cai-dat/ban-hang';
-const out = z.object({ sell_on_credit: z.boolean(), manual_promo_all: z.boolean(), gift_tax_block: z.boolean(), customer_edit: z.boolean() });
-const read = async (db: Db, tenantId: string) => ({ sell_on_credit: await switchOn(db, tenantId, SELL_ON_CREDIT_KEY), manual_promo_all: await switchOn(db, tenantId, MANUAL_PROMO_ALL_KEY), gift_tax_block: await switchOn(db, tenantId, GIFT_TAX_BLOCK_KEY), customer_edit: await switchOn(db, tenantId, CUSTOMER_EDIT_KEY) });
+const out = z.object({ sell_on_credit: z.boolean(), manual_promo_all: z.boolean(), gift_tax_block: z.boolean(), customer_edit: z.boolean(),
+  /** Bắt buộc mở ca trước khi bán: chỉ đọc ở đây cho màn bán, đổi bằng kiot.ca.rule.set. */
+  require_shift: z.boolean() });
+const read = async (db: Db, tenantId: string) => ({ sell_on_credit: await switchOn(db, tenantId, SELL_ON_CREDIT_KEY), manual_promo_all: await switchOn(db, tenantId, MANUAL_PROMO_ALL_KEY), gift_tax_block: await switchOn(db, tenantId, GIFT_TAX_BLOCK_KEY), customer_edit: await switchOn(db, tenantId, CUSTOMER_EDIT_KEY),
+  require_shift: await switchOn(db, tenantId, REQUIRE_SHIFT_KEY) });
 
 export const saleRuleGetAction = defineAction({
   id: 'kiot.sale-rule.get', title: 'Xem công tắc bán ghi nợ, giảm tay, quà gửi thuế, sửa khách',

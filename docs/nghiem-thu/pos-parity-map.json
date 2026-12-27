@@ -4,23 +4,30 @@
     "POS-UIA-240": {
       "tests": [
         "packages/retail-kernel/test/quote.test.ts::G06 TM 230.000 (khách đưa 250.000) + QR 200.000 cho 430.000: thối 20.000",
-        "packages/retail-kernel/test/quote.test.ts::thiếu / thừa tiền, phương thức lạ, tiền khách đưa ở QR đều bị từ chối"
+        "packages/retail-kernel/test/quote.test.ts::thiếu / thừa tiền, phương thức lạ, tiền khách đưa ở QR đều bị từ chối",
+        "apps/web/e2e/ban-hang.e2e.ts::bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL",
+        "apps/web/e2e/khach-no.e2e.ts::ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ"
       ],
-      "decision": "PORT"
+      "decision": "PORT",
+      "silk": []
     },
     "POS-UIA-248": {
       "tests": [
         "packages/retail-kernel/test/quote.test.ts::thiếu / thừa tiền, phương thức lạ, tiền khách đưa ở QR đều bị từ chối",
-        "apps/api/test/ban-hang.test.ts::thanh toán lệch tổng, giá đổi so với màn hình: từ chối, không ghi"
+        "apps/api/test/ban-hang.test.ts::thanh toán lệch tổng, giá đổi so với màn hình: từ chối, không ghi",
+        "apps/web/e2e/ban-hang.e2e.ts::đa hình thức: tiền mặt 230.000 (đưa 250.000) + chuyển khoản tự dồn 200.000"
       ],
-      "decision": "PORT"
+      "decision": "PORT",
+      "silk": []
     },
     "POS-UIB-053": {
       "tests": [
         "packages/retail-kernel/test/golden.test.ts::golden tests/golden/%s",
         "packages/retail-kernel/test/golden.test.ts::trả vượt số đã bán ⇒ lỗi",
         "packages/retail-kernel/test/returns.test.ts::trả 1 + 1 + 1 của dòng 108.000 (8%)",
-        "apps/api/test/tra-hang.test.ts::dòng lẻ tiền: bán 3 chai giảm 1đ"
+        "apps/api/test/tra-hang.test.ts::dòng lẻ tiền: bán 3 chai giảm 1đ",
+        "apps/web/e2e/hoan-hang.e2e.ts::từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu",
+        "apps/web/test/returns.test.ts::dòng 100.000 bán 3, trả từng cái: 33.333 · 33.333 · 33.334, cộng lại đúng tiền dòng và khớp máy chủ từng lần"
       ],
       "silk": [
         "retail.line-money",
@@ -30,7 +37,8 @@
     },
     "POS-UIB-068": {
       "tests": [
-        "apps/api/test/ca-ban.test.ts::thu ngân mở ca; gửi lại cùng khoá ⇒ cùng ca; mở lần hai ⇒ 409 SHIFT_ALREADY_OPEN"
+        "apps/api/test/ca-ban.test.ts::thu ngân mở ca; gửi lại cùng khoá ⇒ cùng ca; mở lần hai ⇒ 409 SHIFT_ALREADY_OPEN",
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
       ],
       "silk": [
         "retail.shift-cash"
@@ -41,7 +49,8 @@
       "tests": [
         "packages/retail-kernel/test/shift.test.ts::két phải có = đầu ca + tiền mặt bán − tiền mặt hoàn; đơn huỷ không tính",
         "apps/api/test/ca-ban.test.ts::bán trong ca: két phải có = đầu ca + tiền mặt bán (đã trừ thối), QR không vào két",
-        "apps/api/test/tra-hang.test.ts::trong ca: tiền mặt hoàn trừ vào két phải có"
+        "apps/api/test/tra-hang.test.ts::trong ca: tiền mặt hoàn trừ vào két phải có",
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
       ],
       "silk": [
         "retail.shift-cash"
@@ -50,14 +59,20 @@
     },
     "POS-UIB-074": {
       "tests": [
-        "packages/retail-kernel/test/shift.test.ts::két phải có = đầu ca + tiền mặt bán − tiền mặt hoàn; đơn huỷ không tính"
+        "packages/retail-kernel/test/shift.test.ts::két phải có = đầu ca + tiền mặt bán − tiền mặt hoàn; đơn huỷ không tính",
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
       ],
-      "decision": "PORT"
+      "decision": "PORT",
+      "silk": [
+        "retail.shift-cash"
+      ]
     },
     "POS-UIB-075": {
       "tests": [
         "packages/retail-kernel/test/shift.test.ts::mệnh giá đúng bảng của open-pos (500k…1k)",
-        "packages/retail-kernel/test/shift.test.ts::Σ mệnh giá × số tờ + tiền lẻ khác"
+        "packages/retail-kernel/test/shift.test.ts::Σ mệnh giá × số tờ + tiền lẻ khác",
+        "apps/web/test/shift.test.ts::mệnh giá 500k đến 1k, cộng tiền lẻ, chỉ giữ dòng có tờ; tổng bằng tổng máy chủ tự tính",
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
       ],
       "silk": [
         "retail.shift-cash"
@@ -67,7 +82,8 @@
     "POS-UIB-077": {
       "tests": [
         "packages/retail-kernel/test/shift.test.ts::chênh lệch = đếm được − phải có (âm = thiếu)",
-        "apps/api/test/ca-ban.test.ts::chốt ca đúng: thiếu 10.000 ⇒ chênh lệch −10.000"
+        "apps/api/test/ca-ban.test.ts::chốt ca đúng: thiếu 10.000 ⇒ chênh lệch −10.000",
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
       ],
       "silk": [
         "retail.shift-cash"
@@ -76,7 +92,9 @@
     },
     "POS-UIB-083": {
       "tests": [
-        "apps/api/test/ca-ban.test.ts::chốt ca đúng: thiếu 10.000 ⇒ chênh lệch −10.000, biên bản lưu"
+        "apps/api/test/ca-ban.test.ts::chốt ca đúng: thiếu 10.000 ⇒ chênh lệch −10.000, biên bản lưu",
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới",
+        "apps/web/e2e/ca.e2e.ts::còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị chặn, giữ số đã đếm, vẫn chốt phải có lý do; hoá đơn giữ chỉ nhắc"
       ],
       "silk": [
         "retail.shift-cash"
@@ -85,7 +103,8 @@
     },
     "POS-UIB-084": {
       "tests": [
-        "apps/api/test/ca-ban.test.ts::chốt ca: Σ mệnh giá lệch tiền đếm ⇒ 400 CASH_COUNT_MISMATCH"
+        "apps/api/test/ca-ban.test.ts::chốt ca: Σ mệnh giá lệch tiền đếm ⇒ 400 CASH_COUNT_MISMATCH",
+        "apps/web/e2e/ca.e2e.ts::máy chủ báo lệch bảng đếm thì ca vẫn mở; mất phản hồi lúc chốt rồi bấm lại vẫn một biên bản"
       ],
       "silk": [
         "retail.shift-cash"
@@ -215,7 +234,8 @@
     },
     "POS-UIB-047": {
       "tests": [
-        "apps/api/test/tra-hang.test.ts::dòng còn trả được 3, hạn trả 3 ngày lịch"
+        "apps/api/test/tra-hang.test.ts::dòng còn trả được 3, hạn trả 3 ngày lịch",
+        "apps/web/e2e/hoan-hang.e2e.ts::từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu"
       ],
       "silk": [
         "retail.sale-return"
@@ -224,7 +244,8 @@
     },
     "POS-UIB-054": {
       "tests": [
-        "apps/api/test/tra-hang.test.ts::trong ca: tiền mặt hoàn trừ vào két phải có"
+        "apps/api/test/tra-hang.test.ts::trong ca: tiền mặt hoàn trừ vào két phải có",
+        "apps/web/e2e/hoan-hang.e2e.ts::từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu"
       ],
       "silk": [
         "retail.sale-return"
@@ -234,7 +255,8 @@
     "POS-UIB-055": {
       "tests": [
         "apps/api/test/tra-hang.test.ts::trả vượt số còn (2) ⇒ 400 RETURN_QTY",
-        "packages/retail-kernel/test/returns.test.ts::thiếu lý do ⇒ RETURN_REASON; không chọn dòng ⇒ RETURN_EMPTY"
+        "packages/retail-kernel/test/returns.test.ts::thiếu lý do ⇒ RETURN_REASON; không chọn dòng ⇒ RETURN_EMPTY",
+        "apps/web/e2e/hoan-hang.e2e.ts::từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu"
       ],
       "silk": [
         "retail.sale-return"
@@ -243,7 +265,9 @@
     },
     "POS-UIB-058": {
       "tests": [
-        "apps/api/test/tra-hang.test.ts::trả 1: hoàn 108.000 = 100.000 + 8.000"
+        "apps/api/test/tra-hang.test.ts::trả 1: hoàn 108.000 = 100.000 + 8.000",
+        "apps/web/e2e/hoan-hang.e2e.ts::từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu",
+        "apps/web/e2e/hoan-hang.e2e.ts::phiếu hoàn đã ghi mà trả lời bị mất: bấm lại cùng khoá, vẫn một phiếu"
       ],
       "silk": [
         "retail.sale-return"
@@ -252,7 +276,8 @@
     },
     "POS-UIB-034": {
       "tests": [
-        "apps/api/test/tra-hang.test.ts::danh sách phiếu trả hôm nay"
+        "apps/api/test/tra-hang.test.ts::danh sách phiếu trả hôm nay",
+        "apps/web/e2e/hoan-hang.e2e.ts::danh sách phiếu hoàn: lọc theo khoảng ngày, lọc cột, dòng cộng theo phiếu đang lọc, làm mới thấy phiếu vừa lập ở máy khác"
       ],
       "silk": [
         "retail.sale-return"
@@ -358,10 +383,13 @@
     "POS-RULE-167": {
       "tests": [
         "packages/retail-kernel/test/debt.test.ts::SĐT về dạng 0…: +84, dấu cách, dấu chấm",
-        "packages/retail-kernel/test/debt.test.ts::nợ mà thiếu người nợ ⇒ từ chối: khách lẻ vô danh, thiếu tên, SĐT sai, mã không có trong danh mục, khách danh mục thiếu SĐT"
+        "packages/retail-kernel/test/debt.test.ts::nợ mà thiếu người nợ ⇒ từ chối: khách lẻ vô danh, thiếu tên, SĐT sai, mã không có trong danh mục, khách danh mục thiếu SĐT",
+        "apps/api/test/khach.test.ts",
+        "packages/retail-kernel/test/debt.test.ts"
       ],
       "silk": [
-        "retail.sell-on-credit"
+        "retail.sell-on-credit",
+        "retail.customer"
       ],
       "decision": "PORT"
     },
@@ -443,7 +471,8 @@
     "POS-UIA-090": {
       "tests": [
         "apps/api/test/doi-hang.test.ts::một bên lỗi thì không ghi gì: đơn mới rẻ hơn, thu lệch phần chênh, chỉ trả QR, trả quá số còn lại, thiếu tồn",
-        "packages/retail-kernel/test/exchange.test.ts::chia nhiều hình thức có phần QR thì được (POS chỉ chặn trả hết bằng QR)"
+        "packages/retail-kernel/test/exchange.test.ts::chia nhiều hình thức có phần QR thì được (POS chỉ chặn trả hết bằng QR)",
+        "apps/web/e2e/doi-hang.e2e.ts::đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả phần chênh, chặn QR, một lần ghi cả phiếu hoàn và đơn mới"
       ],
       "silk": [
         "retail.sale-return"
@@ -453,7 +482,9 @@
     "POS-UIA-092": {
       "tests": [
         "apps/api/test/doi-hang.test.ts::một bên lỗi thì không ghi gì: đơn mới rẻ hơn, thu lệch phần chênh, chỉ trả QR, trả quá số còn lại, thiếu tồn",
-        "packages/retail-kernel/test/exchange.test.ts::từ chối: đơn mới thấp hơn, thu lệch phần chênh, chỉ trả bằng QR, tự gửi khoản đối trừ"
+        "packages/retail-kernel/test/exchange.test.ts::từ chối: đơn mới thấp hơn, thu lệch phần chênh, chỉ trả bằng QR, tự gửi khoản đối trừ",
+        "apps/web/e2e/doi-hang.e2e.ts::hàng mới chưa đủ bù thì không thanh toán được; đủ đúng giá thì xong không thu tiền; Bỏ phần hoàn thì thành đơn bán thường",
+        "apps/web/test/exchange.test.ts::khách trả phần chênh; thấp hơn hàng trả thì chưa bán được, đúng như máy chủ"
       ],
       "silk": [
         "retail.sale-return"
@@ -464,7 +495,10 @@
       "tests": [
         "apps/api/test/doi-hang.test.ts::trả 1 hộp 324.000, lấy 2 gói 430.000, thu thêm 106.000: đúng số của Kế toán, két chỉ thêm 106.000",
         "apps/api/test/doi-hang.test.ts::một bên lỗi thì không ghi gì: đơn mới rẻ hơn, thu lệch phần chênh, chỉ trả QR, trả quá số còn lại, thiếu tồn",
-        "apps/api/test/doi-hang.test.ts::gửi lại cùng khoá: cùng phiếu trả, cùng đơn, không ghi thêm"
+        "apps/api/test/doi-hang.test.ts::gửi lại cùng khoá: cùng phiếu trả, cùng đơn, không ghi thêm",
+        "apps/web/e2e/doi-hang.e2e.ts::đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả phần chênh, chặn QR, một lần ghi cả phiếu hoàn và đơn mới",
+        "apps/web/e2e/doi-hang.e2e.ts::khách quen đổi hàng: đơn mới giữ khách của đơn gốc, ghi nợ phần chênh; mất trả lời rồi gửi lại vẫn một phiếu hoàn, một đơn",
+        "apps/web/test/exchange.test.ts::phiếu hoàn và đơn mới đi cùng một lần, cùng khoá; tổng đơn là tổng đủ, tiền thu chỉ là phần chênh; khách để máy chủ lấy từ đơn gốc"
       ],
       "silk": [
         "retail.sale-return"
@@ -475,7 +509,9 @@
       "tests": [
         "apps/api/test/doi-hang.test.ts::trả 1 hộp 324.000, lấy 2 gói 430.000, thu thêm 106.000: đúng số của Kế toán, két chỉ thêm 106.000",
         "apps/api/test/doi-hang.test.ts::khách của đơn mới là khách đơn gốc; khách có SĐT nợ được phần chênh, khách lẻ vô danh thì không",
-        "packages/retail-kernel/test/exchange.test.ts::vector open-pos: 300k → 500k, đưa 100k nợ 100k; nợ hết phần chênh; đưa 250k thối 50k"
+        "packages/retail-kernel/test/exchange.test.ts::vector open-pos: 300k → 500k, đưa 100k nợ 100k; nợ hết phần chênh; đưa 250k thối 50k",
+        "apps/web/e2e/doi-hang.e2e.ts::đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả phần chênh, chặn QR, một lần ghi cả phiếu hoàn và đơn mới",
+        "apps/web/e2e/doi-hang.e2e.ts::khách quen đổi hàng: đơn mới giữ khách của đơn gốc, ghi nợ phần chênh; mất trả lời rồi gửi lại vẫn một phiếu hoàn, một đơn"
       ],
       "silk": [
         "retail.sale-return"
@@ -951,6 +987,1959 @@
       ],
       "silk": [
         "retail.sale-receipt"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-192": {
+      "tests": [
+        "apps/web/e2e/don-hang.e2e.ts::bảng tìm: bấm ra ngoài thì đóng, không thấy mã thì chữ được bôi đen để quét đè"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-195": {
+      "tests": [
+        "apps/web/e2e/don-hang.e2e.ts::bảng tìm: bấm ra ngoài thì đóng, không thấy mã thì chữ được bôi đen để quét đè",
+        "apps/web/e2e/thao-tac.e2e.ts::bảng tìm hàng: F2, mũi tên vòng quanh, Enter, Esc, chọn nhiều, bấm đúp, thoát"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-136": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ"
+      ],
+      "silk": [
+        "retail.sell-on-credit"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-160": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::quà tay: thêm quà 0đ có lý do, vẫn trừ tồn, tổng tiền không đổi",
+        "apps/web/test/sale-manual.test.ts::thiếu lý do, quá 200 ký tự, % ngoài khoảng, giảm quá tiền dòng: không đổi giỏ"
+      ],
+      "silk": [
+        "retail.counter-scope"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-161": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::quà tay: thêm quà 0đ có lý do, vẫn trừ tồn, tổng tiền không đổi",
+        "apps/web/test/sale-manual.test.ts::quét lại cùng mã: dòng giảm tay và dòng quà không cộng dồn, ra dòng mới"
+      ],
+      "silk": [
+        "retail.counter-scope"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-174": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::giảm tay: quản lý giảm theo % và theo tiền, bắt buộc lý do, CSDL lưu số giảm và lý do; thu ngân chỉ xem",
+        "apps/web/test/sale-manual.test.ts::thiếu lý do, quá 200 ký tự, % ngoài khoảng, giảm quá tiền dòng: không đổi giỏ"
+      ],
+      "silk": [
+        "retail.counter-scope"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-175": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::giảm tay: quản lý giảm theo % và theo tiền, bắt buộc lý do, CSDL lưu số giảm và lý do; thu ngân chỉ xem",
+        "apps/web/test/sale-manual.test.ts::thiếu lý do, quá 200 ký tự, % ngoài khoảng, giảm quá tiền dòng: không đổi giỏ"
+      ],
+      "silk": [
+        "retail.counter-scope"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-176": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::giảm tay: quản lý giảm theo % và theo tiền, bắt buộc lý do, CSDL lưu số giảm và lý do; thu ngân chỉ xem",
+        "apps/web/test/sale-manual.test.ts::thiếu lý do, quá 200 ký tự, % ngoài khoảng, giảm quá tiền dòng: không đổi giỏ"
+      ],
+      "silk": [
+        "retail.counter-scope"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-177": {
+      "tests": [
+        "apps/web/test/sale-manual.test.ts::quét lại cùng mã: dòng giảm tay và dòng quà không cộng dồn, ra dòng mới"
+      ],
+      "silk": [
+        "retail.counter-scope"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-241": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ"
+      ],
+      "silk": [
+        "retail.sell-on-credit"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-243": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::ghi nợ: khách lẻ phải nhập đủ tên và SĐT, thu + nợ = tổng; tắt công tắc thì không có nút ghi nợ",
+        "apps/web/e2e/ban-hang.e2e.ts::bán tiền mặt: quét mã, F7, khách đưa 500.000, thối 70.000, một đơn trong CSDL"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-132": {
+      "tests": [
+        "apps/web/e2e/qr.e2e.ts::chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại ở màn Đơn hàng; tiền được xác nhận ở máy khác thì hộp tự chốt"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-250": {
+      "tests": [
+        "apps/web/e2e/qr.e2e.ts::chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại ở màn Đơn hàng; tiền được xác nhận ở máy khác thì hộp tự chốt"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-253": {
+      "tests": [
+        "apps/web/e2e/qr.e2e.ts::QR: lập đơn chờ, hết hạn, gia hạn, xác nhận đã nhận tiền kèm ghi chú; bấm đôi vẫn một khoản thu"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-261": {
+      "tests": [
+        "apps/web/e2e/qr.e2e.ts::QR: lập đơn chờ, hết hạn, gia hạn, xác nhận đã nhận tiền kèm ghi chú; bấm đôi vẫn một khoản thu"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-263": {
+      "tests": [
+        "apps/web/e2e/qr.e2e.ts::huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-264": {
+      "tests": [
+        "apps/web/e2e/qr.e2e.ts::chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại ở màn Đơn hàng; tiền được xác nhận ở máy khác thì hộp tự chốt"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-304": {
+      "tests": [
+        "apps/web/e2e/don-hang.e2e.ts::xem trước bill dùng đúng HTML và CSS của bản in; trình duyệt không báo đã in thì 60 giây sau khung in được dọn",
+        "apps/web/e2e/don-hang.e2e.ts::in bill: phím P in đúng đơn vừa chốt, khổ 80 mm, xem trước giống bản in, khung in được dọn"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIA-306": {
+      "tests": [
+        "apps/web/e2e/don-hang.e2e.ts::xem trước bill dùng đúng HTML và CSS của bản in; trình duyệt không báo đã in thì 60 giây sau khung in được dọn"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIB-003": {
+      "tests": [
+        "apps/web/e2e/danh-sach.e2e.ts::danh sách đơn: đã thu và nợ theo từng loại đơn, lọc trạng thái, lọc cột, dòng cộng, để trống ngày, làm mới, chi tiết, bán tiếp"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIB-004": {
+      "tests": [
+        "apps/web/e2e/danh-sach.e2e.ts::danh sách đơn: đã thu và nợ theo từng loại đơn, lọc trạng thái, lọc cột, dòng cộng, để trống ngày, làm mới, chi tiết, bán tiếp"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIB-006": {
+      "tests": [
+        "apps/web/e2e/danh-sach.e2e.ts::danh sách đơn: đã thu và nợ theo từng loại đơn, lọc trạng thái, lọc cột, dòng cộng, để trống ngày, làm mới, chi tiết, bán tiếp"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIB-009": {
+      "tests": [
+        "apps/web/e2e/danh-sach.e2e.ts::danh sách đơn: đã thu và nợ theo từng loại đơn, lọc trạng thái, lọc cột, dòng cộng, để trống ngày, làm mới, chi tiết, bán tiếp"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIB-013": {
+      "tests": [
+        "apps/web/e2e/danh-sach.e2e.ts::danh sách đơn: đã thu và nợ theo từng loại đơn, lọc trạng thái, lọc cột, dòng cộng, để trống ngày, làm mới, chi tiết, bán tiếp"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIB-019": {
+      "tests": [
+        "apps/web/e2e/danh-sach.e2e.ts::danh sách đơn: đã thu và nợ theo từng loại đơn, lọc trạng thái, lọc cột, dòng cộng, để trống ngày, làm mới, chi tiết, bán tiếp"
+      ],
+      "silk": [],
+      "decision": "PORT"
+    },
+    "POS-UIB-023": {
+      "tests": [
+        "apps/web/e2e/qr.e2e.ts::chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại ở màn Đơn hàng; tiền được xác nhận ở máy khác thì hộp tự chốt",
+        "apps/web/e2e/qr.e2e.ts::huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau khi hỏi lại, hàng về kho, nhắc trả lại phần đã thu"
+      ],
+      "silk": [
+        "retail.awaiting-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-065": {
+      "tests": [
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-067": {
+      "tests": [
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới",
+        "apps/web/e2e/ca.e2e.ts::còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị chặn, giữ số đã đếm, vẫn chốt phải có lý do; hoá đơn giữ chỉ nhắc"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-076": {
+      "tests": [
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-078": {
+      "tests": [
+        "apps/web/e2e/ca.e2e.ts::còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị chặn, giữ số đã đếm, vẫn chốt phải có lý do; hoá đơn giữ chỉ nhắc"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-081": {
+      "tests": [
+        "apps/web/e2e/ca.e2e.ts::còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị chặn, giữ số đã đếm, vẫn chốt phải có lý do; hoá đơn giữ chỉ nhắc"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-082": {
+      "tests": [
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-085": {
+      "tests": [
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới",
+        "apps/web/e2e/ca.e2e.ts::còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị chặn, giữ số đã đếm, vẫn chốt phải có lý do; hoá đơn giữ chỉ nhắc"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-086": {
+      "tests": [
+        "apps/web/test/shift.test.ts::đủ số liệu, đếm két theo mệnh giá, chênh lệch, chỗ ký; không có bảng hàng",
+        "apps/web/test/shift.test.ts::lý do chốt khi còn việc dở và việc chuyển ca sau nằm trên phiếu",
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-088": {
+      "tests": [
+        "apps/web/e2e/ca.e2e.ts::ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới"
+      ],
+      "silk": [
+        "retail.shift-cash"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-203": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::khách: F4 tìm theo tên, chọn bằng Enter, đơn lưu đúng mã và SĐT; đơn kế tiếp về khách lẻ",
+        "apps/web/e2e/khach-man.e2e.ts::khách mới: SĐT vừa thuộc về khách khác thì báo và dùng khách cũ; SĐT của nhà cung cấp thì không dùng được"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-205": {
+      "tests": [
+        "apps/web/e2e/khach-no.e2e.ts::khách mới: gõ SĐT chưa có, tạo ngay tại quầy, đơn lưu SĐT làm mã",
+        "apps/web/e2e/khach-man.e2e.ts::khách mới: SĐT vừa thuộc về khách khác thì báo và dùng khách cũ; SĐT của nhà cung cấp thì không dùng được"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-208": {
+      "tests": [
+        "apps/web/e2e/khach-man.e2e.ts::khách mới: SĐT vừa thuộc về khách khác thì báo và dùng khách cũ; SĐT của nhà cung cấp thì không dùng được"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-381": {
+      "tests": [
+        "apps/web/e2e/khach-man.e2e.ts::màn Khách hàng: tìm không dấu và theo số, lọc cột, lịch sử mua có tổng chi và nợ, mở phiếu rồi quay lại vẫn đúng khách, bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-385": {
+      "tests": [
+        "apps/web/e2e/khach-man.e2e.ts::màn Khách hàng: tìm không dấu và theo số, lọc cột, lịch sử mua có tổng chi và nợ, mở phiếu rồi quay lại vẫn đúng khách, bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-386": {
+      "tests": [
+        "apps/web/e2e/khach-man.e2e.ts::màn Khách hàng: tìm không dấu và theo số, lọc cột, lịch sử mua có tổng chi và nợ, mở phiếu rồi quay lại vẫn đúng khách, bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-389": {
+      "tests": [
+        "apps/web/e2e/khach-man.e2e.ts::màn Khách hàng: tìm không dấu và theo số, lọc cột, lịch sử mua có tổng chi và nợ, mở phiếu rồi quay lại vẫn đúng khách, bán tiếp"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-087": {
+      "tests": [
+        "apps/web/e2e/khuyen-mai.e2e.ts::giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp",
+        "apps/web/e2e/khuyen-mai.e2e.ts::quà: máy không tự chọn; mỗi nhóm phải chọn một quà mới đi tiếp; hạ số quà; quà trừ tồn, dòng quà 0đ",
+        "apps/web/test/promo.test.ts::có dòng chưa xem thì phải xem; xem rồi thì thôi, có dòng mới thì xem lại",
+        "apps/web/test/promo.test.ts::còn nhóm chưa chọn quà của chương trình đang áp; nhóm hết quà hoặc chương trình chưa chọn gì thì không tính"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-129": {
+      "tests": [
+        "apps/web/e2e/khuyen-mai.e2e.ts::giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-421": {
+      "tests": [
+        "apps/web/e2e/khuyen-mai.e2e.ts::giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp",
+        "apps/web/e2e/khuyen-mai.e2e.ts::quà: máy không tự chọn; mỗi nhóm phải chọn một quà mới đi tiếp; hạ số quà; quà trừ tồn, dòng quà 0đ"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-422": {
+      "tests": [
+        "apps/web/e2e/khuyen-mai.e2e.ts::giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp",
+        "apps/web/test/promo.test.ts::lọc theo mã hoặc tên, không dấu"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-424": {
+      "tests": [
+        "apps/web/e2e/khuyen-mai.e2e.ts::giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp",
+        "apps/web/test/promo.test.ts::hạ quà không xuống dưới 0, đủ mức thì bỏ số sửa tay; hoá đơn đang chờ xác nhận thì không đổi gì"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-426": {
+      "tests": [
+        "apps/web/e2e/khuyen-mai.e2e.ts::giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp",
+        "apps/web/test/promo.test.ts::có dòng chưa xem thì phải xem; xem rồi thì thôi, có dòng mới thì xem lại",
+        "apps/web/test/promo.test.ts::còn nhóm chưa chọn quà của chương trình đang áp; nhóm hết quà hoặc chương trình chưa chọn gì thì không tính"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-430": {
+      "tests": [
+        "apps/web/e2e/khuyen-mai.e2e.ts::giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp",
+        "apps/web/test/promo.test.ts::giỏ còn y vậy thì máy không tự chọn lại chương trình vừa bỏ; giỏ đổi thì tự chọn lại"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-432": {
+      "tests": [
+        "apps/web/e2e/khuyen-mai.e2e.ts::mã giảm giá: gõ chữ thường vẫn nhận, mã sai báo riêng và không chặn bán, bỏ mã thì hết giảm; mỗi khách một lượt"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-387": {
+      "tests": [
+        "apps/web/e2e/hoan-hang.e2e.ts::từ lịch sử khách: đơn hoàn tất có Hoàn hàng, trả một phần rồi thì là Hoàn tiếp, trả hết hoặc đã huỷ thì không còn nút"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-037": {
+      "tests": [
+        "apps/web/e2e/hoan-hang.e2e.ts::từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-043": {
+      "tests": [
+        "apps/web/e2e/hoan-hang.e2e.ts::danh sách phiếu hoàn: lọc theo khoảng ngày, lọc cột, dòng cộng theo phiếu đang lọc, làm mới thấy phiếu vừa lập ở máy khác"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-048": {
+      "tests": [
+        "apps/web/e2e/hoan-hang.e2e.ts::từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu",
+        "apps/web/test/returns.test.ts::kẹp trong 0..còn trả được; chữ lạ, số âm là 0; hàng bán số nguyên thì bỏ phần lẻ",
+        "apps/web/test/returns.test.ts::hàng bán số lẻ thì trả được số lẻ, tối đa 3 chữ số"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-049": {
+      "tests": [
+        "apps/web/e2e/hoan-hang.e2e.ts::quà của chương trình: trả một phần hàng mua thì số quà phải trả theo tự điền theo tỉ lệ, máy chủ nhận đúng số đó",
+        "apps/web/test/returns.test.ts::quà của chương trình trả theo tỉ lệ hàng mua của chương trình đó; hàng khác không đòi quà; quà tự trả thêm thì giữ số đã gõ"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-127": {
+      "tests": [
+        "apps/web/e2e/doi-hang.e2e.ts::đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả phần chênh, chặn QR, một lần ghi cả phiếu hoàn và đơn mới",
+        "apps/web/e2e/doi-hang.e2e.ts::hàng mới chưa đủ bù thì không thanh toán được; đủ đúng giá thì xong không thu tiền; Bỏ phần hoàn thì thành đơn bán thường"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-059": {
+      "tests": [
+        "apps/web/e2e/doi-hang.e2e.ts::đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả phần chênh, chặn QR, một lần ghi cả phiếu hoàn và đơn mới",
+        "apps/web/test/exchange.test.ts::mở hoá đơn mới mang phần hoàn và khách của đơn gốc, hoá đơn đang bán dở giữ nguyên; đủ 10 hoá đơn thì không đụng gì"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-041": {
+      "tests": [
+        "apps/web/e2e/hoan-hang.e2e.ts::danh sách phiếu hoàn: lọc theo khoảng ngày, lọc cột, dòng cộng theo phiếu đang lọc, làm mới thấy phiếu vừa lập ở máy khác"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-181": {
+      "tests": [
+        "apps/api/test/khach.test.ts"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-204": {
+      "tests": [
+        "apps/api/test/khach.test.ts"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-205": {
+      "tests": [
+        "apps/api/test/khach.test.ts"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-061": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts",
+        "apps/api/test/khuyen-mai-quan-ly.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-062": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts",
+        "apps/api/test/khuyen-mai-quan-ly.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-063": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts",
+        "apps/api/test/khuyen-mai-quan-ly.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-068": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts",
+        "apps/api/test/khuyen-mai-quan-ly.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-069": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-074": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-077": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-078": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-079": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-080": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-082": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-083": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-084": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-085": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-086": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-089": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-091": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-092": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-093": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts",
+        "apps/api/test/khuyen-mai-quan-ly.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-094": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-095": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-099": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts",
+        "apps/api/test/khuyen-mai-quan-ly.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-100": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-101": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-102": {
+      "tests": [
+        "packages/retail-kernel/test/promo-giam-gia.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-070": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-071": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-073": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-096": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-098": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-103": {
+      "tests": [
+        "packages/retail-kernel/test/promo-qua.test.ts",
+        "packages/retail-kernel/test/promo-golden.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-201": {
+      "tests": [
+        "apps/api/test/khuyen-mai.test.ts",
+        "apps/api/test/khuyen-mai-quan-ly.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-202": {
+      "tests": [
+        "apps/api/test/khuyen-mai.test.ts",
+        "apps/api/test/khuyen-mai-quan-ly.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-139": {
+      "tests": [
+        "packages/retail-kernel/test/combo-bo.test.ts",
+        "apps/api/test/combo-bo.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-104": {
+      "tests": [
+        "packages/retail-kernel/test/han-muc.test.ts",
+        "apps/api/test/han-muc.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-105": {
+      "tests": [
+        "packages/retail-kernel/test/han-muc.test.ts",
+        "apps/api/test/han-muc.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-106": {
+      "tests": [
+        "packages/retail-kernel/test/han-muc.test.ts",
+        "apps/api/test/han-muc.test.ts"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-008": {
+      "tests": [
+        "apps/api/test/khach-sua.test.ts"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-009": {
+      "tests": [
+        "apps/api/test/khach-sua.test.ts"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-064": {
+      "tests": [
+        "apps/api/test/khuyen-mai-sinh-nhat.test.ts"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-065": {
+      "tests": [
+        "apps/api/test/khuyen-mai-sinh-nhat.test.ts"
+      ],
+      "silk": [
+        "retail.customer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-108": {
+      "tests": [
+        "packages/retail-kernel/test/bill-z.test.ts",
+        "apps/api/test/bill-z.test.ts"
+      ],
+      "silk": [
+        "retail.bill-z"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-133": {
+      "tests": [
+        "packages/retail-kernel/test/bill-z.test.ts",
+        "apps/api/test/bill-z.test.ts"
+      ],
+      "silk": [
+        "retail.bill-z"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-134": {
+      "tests": [
+        "packages/retail-kernel/test/bill-z.test.ts",
+        "apps/api/test/bill-z.test.ts"
+      ],
+      "silk": [
+        "retail.bill-z"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-136": {
+      "tests": [
+        "packages/retail-kernel/test/bill-z.test.ts",
+        "apps/api/test/bill-z.test.ts"
+      ],
+      "silk": [
+        "retail.bill-z"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-119": {
+      "tests": [
+        "packages/retail-kernel/test/tra-qua.test.ts",
+        "apps/api/test/tra-qua.test.ts"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-121": {
+      "tests": [
+        "apps/api/test/tra-qua.test.ts",
+        "apps/api/test/khuyen-mai.test.ts"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-131": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::báo cáo tồn: mỗi mã × kho một dòng, kho của quầy trước; đang về, giá theo ĐVT nhỏ nhất, quy ra thùng; không số vốn",
+        "apps/api/test/ton-kho-bao-cao.test.ts::hàng đang về mà kho chưa có tồn vẫn có dòng; bán hết thì hết dòng"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-132": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::tìm mã cho thẻ kho: theo mã, tên; mọi mã kể cả hết tồn; ô trống ⇒ rỗng; ký tự % là chữ thường",
+        "apps/api/test/ton-kho-bao-cao.test.ts::thẻ kho: từng lần ghi có số phiếu, luỹ kế tới tồn cuối, tồn đầu cuối từng kho khớp sổ kho và số dư"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-158": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::sổ kho hôm nay: tồn đầu, từng cột, tồn cuối; phiếu huỷ trừ lại cột xuất nội bộ, không thành nhập"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-159": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::thẻ kho: từng lần ghi có số phiếu, luỹ kế tới tồn cuối, tồn đầu cuối từng kho khớp sổ kho và số dư"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-160": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::chứng từ gốc của dòng thẻ kho: đơn bán, phiếu trả, phiếu chuyển, kiểm kê; phiếu không ghi vào kho đang xem ⇒ 404"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-161": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::tìm mã cho thẻ kho: theo mã, tên; mọi mã kể cả hết tồn; ô trống ⇒ rỗng; ký tự % là chữ thường"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-072": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::báo cáo tồn: mỗi mã × kho một dòng, kho của quầy trước; đang về, giá theo ĐVT nhỏ nhất, quy ra thùng; không số vốn",
+        "apps/api/test/ton-kho-bao-cao.test.ts::hàng đang về mà kho chưa có tồn vẫn có dòng; bán hết thì hết dòng",
+        "packages/retail-kernel/test/bao-cao-ton.test.ts::SL theo ĐVT bán: đủ thùng, lẻ, âm, chỉ ĐVT nhỏ nhất (golden open-pos)"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-073": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::phát sinh: chỉ mã có ghi trong kỳ, kèm tóm tắt",
+        "packages/retail-kernel/test/bao-cao-ton.test.ts::tóm tắt phát sinh: chỉ cột khác 0; ghi rồi bù trừ hết vẫn báo đã qua tay"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-074": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::sổ kho hôm nay: tồn đầu, từng cột, tồn cuối; phiếu huỷ trừ lại cột xuất nội bộ, không thành nhập",
+        "apps/api/test/ton-kho-bao-cao.test.ts::kỳ trong quá khứ chỉ thấy tồn lúc đó; kỳ gồm ngày nhập đầu thì tồn đầu 0; ngày ngược, ngày không có ⇒ 400",
+        "packages/retail-kernel/test/bao-cao-ton.test.ts::mỗi lý do vào đúng cột; huỷ đơn, hoàn chuyển trừ ngược cột đã ghi; tồn đầu + các cột = tồn cuối"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-075": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::thẻ kho: từng lần ghi có số phiếu, luỹ kế tới tồn cuối, tồn đầu cuối từng kho khớp sổ kho và số dư",
+        "packages/retail-kernel/test/bao-cao-ton.test.ts::thẻ kho: nhập, xuất tách cột, tồn luỹ kế nối từ tồn đầu"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-076": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::chứng từ gốc của dòng thẻ kho: đơn bán, phiếu trả, phiếu chuyển, kiểm kê; phiếu không ghi vào kho đang xem ⇒ 404"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-077": {
+      "tests": [
+        "apps/api/test/ton-kho-bao-cao.test.ts::tìm mã cho thẻ kho: theo mã, tên; mọi mã kể cả hết tồn; ô trống ⇒ rỗng; ký tự % là chữ thường"
+      ],
+      "silk": [
+        "retail.stock-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-242": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-255": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập",
+        "apps/api/test/dinh-muc-ton.test.ts::dòng sai: thiếu mã, mã lạ, hai dòng một mã, thiếu số, số âm, số cho chi nhánh khác ⇒ chặn cả phiếu"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-084": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::danh sách lọc loại, trạng thái, chữ; chi nhánh khác và cửa hàng khác không thấy; bối cảnh nêu chi nhánh và ai duyệt được"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-094": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::danh sách lọc loại, trạng thái, chữ; chi nhánh khác và cửa hàng khác không thấy; bối cảnh nêu chi nhánh và ai duyệt được"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-241": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::danh sách lọc loại, trạng thái, chữ; chi nhánh khác và cửa hàng khác không thấy; bối cảnh nêu chi nhánh và ai duyệt được"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-253": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::danh sách lọc loại, trạng thái, chữ; chi nhánh khác và cửa hàng khác không thấy; bối cảnh nêu chi nhánh và ai duyệt được"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-095": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-087": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gợi ý: bán trong 7 ngày gồm hôm nay theo giờ Việt Nam, bỏ đơn huỷ, không trừ hàng trả; mã không bán gợi ý 0; mã bán nhiều đứng trước",
+        "packages/retail-kernel/test/dinh-muc-ton.test.ts::bán / ngày chia cho đủ số ngày đo, 4 số lẻ",
+        "packages/retail-kernel/test/dinh-muc-ton.test.ts::gợi ý = bán / ngày × số ngày cần đủ hàng, làm tròn lên, có bán thì ít nhất 1, không bán thì 0"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-143": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gợi ý: bán trong 7 ngày gồm hôm nay theo giờ Việt Nam, bỏ đơn huỷ, không trừ hàng trả; mã không bán gợi ý 0; mã bán nhiều đứng trước",
+        "packages/retail-kernel/test/dinh-muc-ton.test.ts::bán / ngày chia cho đủ số ngày đo, 4 số lẻ",
+        "packages/retail-kernel/test/dinh-muc-ton.test.ts::gợi ý = bán / ngày × số ngày cần đủ hàng, làm tròn lên, có bán thì ít nhất 1, không bán thì 0"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-088": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::bán theo ngày: đủ từng ngày kể cả ngày không bán, tổng và trung bình khớp gợi ý"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-144": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::bán theo ngày: đủ từng ngày kể cả ngày không bán, tổng và trung bình khớp gợi ý"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-098": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-243": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-090": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::nháp: sửa được, gửi duyệt sau, chi nhánh tự huỷ; phiếu đã gửi chỉ công ty huỷ; bản cũ không ghi đè bản mới"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-257": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::nháp: sửa được, gửi duyệt sau, chi nhánh tự huỷ; phiếu đã gửi chỉ công ty huỷ; bản cũ không ghi đè bản mới"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-091": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-258": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-092": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập",
+        "apps/api/test/dinh-muc-ton.test.ts::nháp: sửa được, gửi duyệt sau, chi nhánh tự huỷ; phiếu đã gửi chỉ công ty huỷ; bản cũ không ghi đè bản mới",
+        "apps/api/test/dinh-muc-ton.test.ts::chi nhánh không tự duyệt: thu ngân và cả quản lý của một chi nhánh đều 403; định mức không đổi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-259": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập",
+        "apps/api/test/dinh-muc-ton.test.ts::nháp: sửa được, gửi duyệt sau, chi nhánh tự huỷ; phiếu đã gửi chỉ công ty huỷ; bản cũ không ghi đè bản mới",
+        "apps/api/test/dinh-muc-ton.test.ts::chi nhánh không tự duyệt: thu ngân và cả quản lý của một chi nhánh đều 403; định mức không đổi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-103": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi",
+        "apps/api/test/dinh-muc-ton.test.ts::chi nhánh không tự duyệt: thu ngân và cả quản lý của một chi nhánh đều 403; định mức không đổi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-247": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi",
+        "apps/api/test/dinh-muc-ton.test.ts::chi nhánh không tự duyệt: thu ngân và cả quản lý của một chi nhánh đều 403; định mức không đổi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-093": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập",
+        "apps/api/test/dinh-muc-ton.test.ts::lần sau người lập thấy định mức hiện tại; mọi dòng giữ nguyên thì không lập được phiếu; duyệt lần nữa ghi đè",
+        "apps/api/test/dinh-muc-ton.test.ts::hai người duyệt cùng lúc chỉ một được; phiếu đã duyệt và ô đã ghi không sửa được cả bằng SQL"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-260": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập",
+        "apps/api/test/dinh-muc-ton.test.ts::lần sau người lập thấy định mức hiện tại; mọi dòng giữ nguyên thì không lập được phiếu; duyệt lần nữa ghi đè",
+        "apps/api/test/dinh-muc-ton.test.ts::hai người duyệt cùng lúc chỉ một được; phiếu đã duyệt và ô đã ghi không sửa được cả bằng SQL"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-104": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-249": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-096": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::danh sách lọc loại, trạng thái, chữ; chi nhánh khác và cửa hàng khác không thấy; bối cảnh nêu chi nhánh và ai duyệt được"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-252": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::danh sách lọc loại, trạng thái, chữ; chi nhánh khác và cửa hàng khác không thấy; bối cảnh nêu chi nhánh và ai duyệt được"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-100": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-245": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới: công ty đăng ký một lần cho nhiều chi nhánh; dòng có mã ghi ngay khi duyệt, dòng chưa có mã chờ gắn mã rồi mới ghi"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-085": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập",
+        "apps/api/test/dinh-muc-ton.test.ts::dòng sai: thiếu mã, mã lạ, hai dòng một mã, thiếu số, số âm, số cho chi nhánh khác ⇒ chặn cả phiếu"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-086": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gợi ý: bán trong 7 ngày gồm hôm nay theo giờ Việt Nam, bỏ đơn huỷ, không trừ hàng trả; mã không bán gợi ý 0; mã bán nhiều đứng trước"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-254": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gợi ý: bán trong 7 ngày gồm hôm nay theo giờ Việt Nam, bỏ đơn huỷ, không trừ hàng trả; mã không bán gợi ý 0; mã bán nhiều đứng trước"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-010": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::danh mục: kho tổng đứng trước, mọi chi nhánh khác, bỏ chính mình; lý do cố định; tên người lập"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-206": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::danh mục: kho tổng đứng trước, mọi chi nhánh khác, bỏ chính mình; lý do cố định; tên người lập"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-011": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::tìm hàng: còn tồn đứng trước, tồn nhiều trước, kèm tồn kho xuất, giá bán, ĐVT; khách tìm ở danh bạ chung"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-207": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::tìm hàng: còn tồn đứng trước, tồn nhiều trước, kèm tồn kho xuất, giá bán, ĐVT; khách tìm ở danh bạ chung"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-012": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::tìm hàng: còn tồn đứng trước, tồn nhiều trước, kèm tồn kho xuất, giá bán, ĐVT; khách tìm ở danh bạ chung"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-213": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::tìm hàng: còn tồn đứng trước, tồn nhiều trước, kèm tồn kho xuất, giá bán, ĐVT; khách tìm ở danh bạ chung"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-013": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::lập đề nghị: chưa đụng tồn, bỏ dòng số 0, giữ khách và lý do; bên nhận xem được nhưng không thấy tồn bên gửi; gửi lại cùng khoá không ra phiếu hai",
+        "apps/api/test/de-nghi-chuyen.test.ts::dòng và nơi nhận sai: không còn dòng, mã lạ, cộng hai dòng vượt tồn, chưa chọn nơi nhận, chuyển cho chính mình ⇒ 400"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-208": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::lập đề nghị: chưa đụng tồn, bỏ dòng số 0, giữ khách và lý do; bên nhận xem được nhưng không thấy tồn bên gửi; gửi lại cùng khoá không ra phiếu hai",
+        "apps/api/test/de-nghi-chuyen.test.ts::dòng và nơi nhận sai: không còn dòng, mã lạ, cộng hai dòng vượt tồn, chưa chọn nơi nhận, chuyển cho chính mình ⇒ 400"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-014": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::sửa, huỷ: chỉ bên gửi, chỉ khi chờ duyệt, chỉ trong ngày; người duyệt toàn cửa hàng sửa được đề nghị cũ; bản cũ không ghi đè"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-209": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::sửa, huỷ: chỉ bên gửi, chỉ khi chờ duyệt, chỉ trong ngày; người duyệt toàn cửa hàng sửa được đề nghị cũ; bản cũ không ghi đè"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-071": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::lập đề nghị: chưa đụng tồn, bỏ dòng số 0, giữ khách và lý do; bên nhận xem được nhưng không thấy tồn bên gửi; gửi lại cùng khoá không ra phiếu hai"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-211": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::lập đề nghị: chưa đụng tồn, bỏ dòng số 0, giữ khách và lý do; bên nhận xem được nhưng không thấy tồn bên gửi; gửi lại cùng khoá không ra phiếu hai"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-099": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới trước khi duyệt: đổi tên, đổi mã nhà cung cấp, đổi số một ô, bỏ một dòng; duyệt theo bản đã sửa"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-101": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới trước khi duyệt: đổi tên, đổi mã nhà cung cấp, đổi số một ô, bỏ một dòng; duyệt theo bản đã sửa"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-102": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới trước khi duyệt: đổi tên, đổi mã nhà cung cấp, đổi số một ô, bỏ một dòng; duyệt theo bản đã sửa"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-244": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới trước khi duyệt: đổi tên, đổi mã nhà cung cấp, đổi số một ô, bỏ một dòng; duyệt theo bản đã sửa"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-246": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới trước khi duyệt: đổi tên, đổi mã nhà cung cấp, đổi số một ô, bỏ một dòng; duyệt theo bản đã sửa"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-248": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::hàng mới trước khi duyệt: đổi tên, đổi mã nhà cung cấp, đổi số một ô, bỏ một dòng; duyệt theo bản đã sửa"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-069": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::danh sách: hai phía, lọc ngày, trạng thái, mã, nơi nhận; nút sửa và nút duyệt đúng người; đề nghị không xoá được"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-210": {
+      "tests": [
+        "apps/api/test/de-nghi-chuyen.test.ts::danh sách: hai phía, lọc ngày, trạng thái, mã, nơi nhận; nút sửa và nút duyệt đúng người; đề nghị không xoá được"
+      ],
+      "silk": [
+        "retail.stock-transfer",
+        "hoanganh8389/open-ketoan:inventory.transfer-request"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-061": {
+      "tests": [
+        "apps/api/test/chuyen-kho-nhat-ky.test.ts::nhật ký: mới nhất trước, đủ mọi việc kèm người làm, trước → sau, lý do; bên nhận không thấy việc trên phiếu nháp",
+        "apps/api/test/chuyen-kho-nhat-ky.test.ts::nhật ký chỉ giữ 10 ngày và theo số dòng xin",
+        "packages/retail-kernel/test/nhat-ky-chuyen.test.ts::thay đổi trước → sau: đổi số, ghi chú dòng, thêm, bỏ, đổi mã ở cùng dòng, ghi chú phiếu, kho"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-179": {
+      "tests": [
+        "apps/api/test/chuyen-kho-nhat-ky.test.ts::nhật ký: mới nhất trước, đủ mọi việc kèm người làm, trước → sau, lý do; bên nhận không thấy việc trên phiếu nháp",
+        "apps/api/test/chuyen-kho-nhat-ky.test.ts::nhật ký chỉ giữ 10 ngày và theo số dòng xin",
+        "packages/retail-kernel/test/nhat-ky-chuyen.test.ts::thay đổi trước → sau: đổi số, ghi chú dòng, thêm, bỏ, đổi mã ở cùng dòng, ghi chú phiếu, kho"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-068": {
+      "tests": [
+        "apps/api/test/chuyen-kho-nhat-ky.test.ts::ghi chú phiếu và từng dòng: sửa được cả khi đã xuất, đã nhận, ở cả hai phía; không đổi tồn, số lượng, không phát sự kiện; người duyệt ghi chú xong vẫn duyệt được",
+        "apps/api/test/chuyen-kho-nhat-ky.test.ts::ghi chú: chi nhánh khác 403, bên nhận chưa thấy phiếu nháp, dòng lạ 400, phiếu đã đóng 409; CSDL vẫn không cho đổi số lượng sau khi xuất"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-178": {
+      "tests": [
+        "apps/api/test/chuyen-kho-nhat-ky.test.ts::ghi chú phiếu và từng dòng: sửa được cả khi đã xuất, đã nhận, ở cả hai phía; không đổi tồn, số lượng, không phát sự kiện; người duyệt ghi chú xong vẫn duyệt được",
+        "apps/api/test/chuyen-kho-nhat-ky.test.ts::ghi chú: chi nhánh khác 403, bên nhận chưa thấy phiếu nháp, dòng lạ 400, phiếu đã đóng 409; CSDL vẫn không cho đổi số lượng sau khi xuất"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-166": {
+      "tests": [
+        "apps/api/test/chuyen-kho-nhat-ky.test.ts::xuất sổ quỹ ra Excel: ba bảng khớp số trên màn, chữ người dùng gõ không thành thẻ HTML hay công thức"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-089": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::xem lại một phiếu hàng có sẵn; tìm hàng cho chi nhánh khác thấy cả mã chưa từng có ở kho đó"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-256": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::xem lại một phiếu hàng có sẵn; tìm hàng cho chi nhánh khác thấy cả mã chưa từng có ở kho đó"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-097": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::xem lại một phiếu hàng có sẵn; tìm hàng cho chi nhánh khác thấy cả mã chưa từng có ở kho đó"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-250": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::xem lại một phiếu hàng có sẵn; tìm hàng cho chi nhánh khác thấy cả mã chưa từng có ở kho đó"
+      ],
+      "silk": [
+        "retail.stock-max"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-078": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::bối cảnh: mã xem trước, tên cửa hàng, kho bán của chi nhánh, đủ lý do bắt đầu từ XSD1",
+        "packages/retail-kernel/test/xuat-dieu-chinh.test.ts::đủ 19 lý do của OpenPOS, đúng thứ tự, mã giữ nguyên hoa thường và dấu chấm"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-150": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::bối cảnh: mã xem trước, tên cửa hàng, kho bán của chi nhánh, đủ lý do bắt đầu từ XSD1",
+        "packages/retail-kernel/test/xuat-dieu-chinh.test.ts::đủ 19 lý do của OpenPOS, đúng thứ tự, mã giữ nguyên hoa thường và dấu chấm"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-080": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::danh sách: mới nhất trước; lọc theo mã, lý do không dấu, trạng thái, ngày; tổng dòng, tổng số lượng; chia trang"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-153": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::danh sách: mới nhất trước; lọc theo mã, lý do không dấu, trạng thái, ngày; tổng dòng, tổng số lượng; chia trang"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-081": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::lập: trừ tồn ngay theo ĐVT nhỏ nhất, lý do mặc định XSD1, dòng số 0 bỏ qua; gửi lại cùng khoá không trừ hai lần; một sự kiện mang lý do, không số tiền",
+        "apps/api/test/xuat-dieu-chinh.test.ts::vượt tồn chặn cả phiếu: cộng mọi dòng cùng mã, quy từ ĐVT lớn; chặn cả khi cửa hàng cho bán âm; sáu người cùng xuất không âm",
+        "apps/api/test/xuat-dieu-chinh.test.ts::phiếu sai: không dòng hợp lệ, trùng khoá dòng, ĐVT lạ, lẻ quá 4 số khi quy đổi, lý do lạ, kho chi nhánh khác, kho tổng ⇒ 400, không ghi gì"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-152": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::lập: trừ tồn ngay theo ĐVT nhỏ nhất, lý do mặc định XSD1, dòng số 0 bỏ qua; gửi lại cùng khoá không trừ hai lần; một sự kiện mang lý do, không số tiền",
+        "apps/api/test/xuat-dieu-chinh.test.ts::vượt tồn chặn cả phiếu: cộng mọi dòng cùng mã, quy từ ĐVT lớn; chặn cả khi cửa hàng cho bán âm; sáu người cùng xuất không âm",
+        "apps/api/test/xuat-dieu-chinh.test.ts::phiếu sai: không dòng hợp lệ, trùng khoá dòng, ĐVT lạ, lẻ quá 4 số khi quy đổi, lý do lạ, kho chi nhánh khác, kho tổng ⇒ 400, không ghi gì"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-082": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::sổ kho, thẻ kho: phiếu ở cột Xuất ĐC, có số phiếu, mở được phiếu gốc; huỷ thì cột về 0",
+        "apps/api/test/xuat-dieu-chinh.test.ts::huỷ: cộng lại đúng số đã trừ, một lần; phải có lý do; CSDL không cho sửa, xoá, mở lại phiếu"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-154": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::sổ kho, thẻ kho: phiếu ở cột Xuất ĐC, có số phiếu, mở được phiếu gốc; huỷ thì cột về 0",
+        "apps/api/test/xuat-dieu-chinh.test.ts::huỷ: cộng lại đúng số đã trừ, một lần; phải có lý do; CSDL không cho sửa, xoá, mở lại phiếu"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-376": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::lập: trừ tồn ngay theo ĐVT nhỏ nhất, lý do mặc định XSD1, dòng số 0 bỏ qua; gửi lại cùng khoá không trừ hai lần; một sự kiện mang lý do, không số tiền",
+        "apps/api/test/xuat-dieu-chinh.test.ts::huỷ: cộng lại đúng số đã trừ, một lần; phải có lý do; CSDL không cho sửa, xoá, mở lại phiếu",
+        "apps/api/test/xuat-dieu-chinh.test.ts::quyền và phạm vi: không quyền 403; chi nhánh khác không lập, không xem, không huỷ; thu ngân không huỷ; cửa hàng khác không thấy",
+        "apps/api/test/de-nghi-chuyen.test.ts::lập đề nghị: chưa đụng tồn, bỏ dòng số 0, giữ khách và lý do; bên nhận xem được nhưng không thấy tồn bên gửi; gửi lại cùng khoá không ra phiếu hai"
+      ],
+      "silk": [
+        "retail.stock-issue",
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-105": {
+      "tests": [
+        "apps/api/test/ke-kiem.test.ts::chưa cấu hình ⇒ rỗng; lưu ⇒ đọc lại đúng thứ tự kệ và mã, đã chuẩn hoá; lưu lần nữa thay cả danh sách",
+        "apps/api/test/ke-kiem.test.ts::chỉ sửa được chi nhánh mình; thiếu quyền ⇒ 403; nhiều chi nhánh phải chọn; cửa hàng khác không thấy"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-229": {
+      "tests": [
+        "apps/api/test/ke-kiem.test.ts::chưa cấu hình ⇒ rỗng; lưu ⇒ đọc lại đúng thứ tự kệ và mã, đã chuẩn hoá; lưu lần nữa thay cả danh sách",
+        "apps/api/test/ke-kiem.test.ts::chỉ sửa được chi nhánh mình; thiếu quyền ⇒ 403; nhiều chi nhánh phải chọn; cửa hàng khác không thấy"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-106": {
+      "tests": [
+        "apps/api/test/ke-kiem.test.ts::chưa cấu hình ⇒ rỗng; lưu ⇒ đọc lại đúng thứ tự kệ và mã, đã chuẩn hoá; lưu lần nữa thay cả danh sách",
+        "apps/api/test/ke-kiem.test.ts::lưu rỗng ⇒ xoá cấu hình, cũng rời danh sách tham khảo; xoá lần nữa không lỗi",
+        "apps/api/test/ke-kiem.test.ts::vài nghìn mã một lần lưu; người lưu được ghi lại",
+        "packages/retail-kernel/test/ke-kiem.test.ts::giữ thứ tự kệ và mã; mã trùng giữ lần đầu, kể cả giữa hai kệ; kệ hết mã thì bỏ, tên trống đánh số theo kệ còn lại",
+        "packages/retail-kernel/test/ke-kiem.test.ts::tên bỏ thẻ HTML, cắt 60 ký tự (đếm chữ, không đếm byte); mã bỏ ký tự điều khiển, giữ số 0 đầu, quá 64 byte thì bỏ",
+        "packages/retail-kernel/test/ke-kiem.test.ts::tối đa 20.000 mã, phần sau bỏ"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-230": {
+      "tests": [
+        "apps/api/test/ke-kiem.test.ts::chưa cấu hình ⇒ rỗng; lưu ⇒ đọc lại đúng thứ tự kệ và mã, đã chuẩn hoá; lưu lần nữa thay cả danh sách",
+        "apps/api/test/ke-kiem.test.ts::lưu rỗng ⇒ xoá cấu hình, cũng rời danh sách tham khảo; xoá lần nữa không lỗi",
+        "apps/api/test/ke-kiem.test.ts::vài nghìn mã một lần lưu; người lưu được ghi lại",
+        "packages/retail-kernel/test/ke-kiem.test.ts::giữ thứ tự kệ và mã; mã trùng giữ lần đầu, kể cả giữa hai kệ; kệ hết mã thì bỏ, tên trống đánh số theo kệ còn lại",
+        "packages/retail-kernel/test/ke-kiem.test.ts::tên bỏ thẻ HTML, cắt 60 ký tự (đếm chữ, không đếm byte); mã bỏ ký tự điều khiển, giữ số 0 đầu, quá 64 byte thì bỏ",
+        "packages/retail-kernel/test/ke-kiem.test.ts::tối đa 20.000 mã, phần sau bỏ"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-356": {
+      "tests": [
+        "apps/api/test/ke-kiem.test.ts::chưa cấu hình ⇒ rỗng; lưu ⇒ đọc lại đúng thứ tự kệ và mã, đã chuẩn hoá; lưu lần nữa thay cả danh sách",
+        "apps/api/test/ke-kiem.test.ts::lưu rỗng ⇒ xoá cấu hình, cũng rời danh sách tham khảo; xoá lần nữa không lỗi",
+        "apps/api/test/ke-kiem.test.ts::vài nghìn mã một lần lưu; người lưu được ghi lại",
+        "packages/retail-kernel/test/ke-kiem.test.ts::giữ thứ tự kệ và mã; mã trùng giữ lần đầu, kể cả giữa hai kệ; kệ hết mã thì bỏ, tên trống đánh số theo kệ còn lại",
+        "packages/retail-kernel/test/ke-kiem.test.ts::tên bỏ thẻ HTML, cắt 60 ký tự (đếm chữ, không đếm byte); mã bỏ ký tự điều khiển, giữ số 0 đầu, quá 64 byte thì bỏ",
+        "packages/retail-kernel/test/ke-kiem.test.ts::tối đa 20.000 mã, phần sau bỏ"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-107": {
+      "tests": [
+        "apps/api/test/ke-kiem.test.ts::chi nhánh khác đã có cấu hình: không gồm mình, mới lưu đứng trước, có số mã và số kệ; lấy về xem thì cấu hình của mình chưa đổi"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-231": {
+      "tests": [
+        "apps/api/test/ke-kiem.test.ts::chi nhánh khác đã có cấu hình: không gồm mình, mới lưu đứng trước, có số mã và số kệ; lấy về xem thì cấu hình của mình chưa đổi"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-108": {
+      "tests": [
+        "apps/api/test/ke-kiem.test.ts::chi nhánh khác đã có cấu hình: không gồm mình, mới lưu đứng trước, có số mã và số kệ; lấy về xem thì cấu hình của mình chưa đổi"
+      ],
+      "silk": [
+        "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-232": {
+      "tests": [
+        "apps/api/test/ke-kiem.test.ts::chi nhánh khác đã có cấu hình: không gồm mình, mới lưu đứng trước, có số mã và số kệ; lấy về xem thì cấu hình của mình chưa đổi"
+      ],
+      "silk": [
+        "retail.shelf-layout"
       ],
       "decision": "PORT"
     }
