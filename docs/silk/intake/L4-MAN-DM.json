@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-MAN-DM",
+  "ref": "L4-MAN-DM",
+  "target_branch": "main",
+  "base_sha": "bef3fd2f85a1f2887eff701b4f848aa014cb474e",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn đăng ký tồn max hàng có sẵn và hàng mới, nhập Excel",
+      "status": "OK",
+      "ids": [
+        "retail.stock-max"
+      ],
+      "result_digest": "sha256:3409959d6be2f6066b26dedc23082415a7cf9150c125120d64a560ae35b8b387",
+      "at": "2026-12-27T12:13:17.847Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn đăng ký tồn max hàng có sẵn và hàng mới, nhập Excel",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:13:17.847Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn đăng ký tồn max hàng có sẵn và hàng mới, nhập Excel",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:13:17.847Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-max"
+    ]
+  }
+}
