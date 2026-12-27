@@ -46,7 +46,10 @@ export const saleListAction = defineAction({
     status: z.enum(['completed', 'awaiting_payment', 'cancelled']).optional(), // Hoàn tất / Chờ QR / Đã huỷ (open-pos orders/status.ts:3)
     cursor: z.string().regex(/^\d{1,18}$/, 'Con trỏ không hợp lệ').optional() }),
   output: z.object({ items: z.array(z.object({ sale_id: z.string(), sale_no: z.string(), business_date: z.string(), quay: z.string(), partner_name: z.string(),
-    total: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string() })), next_cursor: z.string().nullable() }),
+    total: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(),
+    // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — đơn đã huỷ: paid_total và debt là 0; items = tổng số lượng theo đơn vị bán, gồm hàng tặng; qr_waiting = phần QR chưa về
+    partner_phone: z.string(), payments: z.array(z.object({ method: z.string(), amount: z.string() })), paid_total: z.string(), debt: z.string(), offset: z.string(), qr_waiting: z.string(),
+    items: z.string(), created_at: z.string(), created_by_name: z.string() })), next_cursor: z.string().nullable() }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang' }, mcp: true, ai: 'read' },
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
   async handler(ctx, input) {
@@ -56,13 +59,14 @@ export const saleListAction = defineAction({
     const quay = await counterForRead(tx, ctx.tenant.id, input.quay, ctx.actor.id);
     const rows = await listSales(tx, ctx.tenant.id, quay.id, { from, to, q: input.q, status: input.status, cursor: input.cursor, limit: input.limit });
     const page = rows.slice(0, input.limit);
-    return { items: page.map(({ id: _id, ...r }) => ({ ...r, quay: quay.code, total: money(r.total) })),
+    return { items: page.map(({ id: _id, ...r }) => ({ ...r, quay: quay.code, total: money(r.total), payments: r.payments.map((p) => ({ method: p.method, amount: money(p.amount) })),
+      paid_total: money(r.paid_total), debt: money(r.debt), offset: money(r.offset), qr_waiting: money(r.qr_waiting), items: qty(r.items), created_at: r.created_at.toISOString() })),
       next_cursor: rows.length > input.limit ? page[page.length - 1]!.id : null };
   },
 });
 
 // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — tách saleOut: huỷ / nhận tiền trả cùng hình với xem đơn, thêm lý do huỷ
-export const saleOut = confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), exchange_return_no: z.string().nullable(), created_by: z.string(), created_at: z.string(),
+export const saleOut = confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), exchange_return_no: z.string().nullable(), created_by: z.string(), created_by_name: z.string(), created_at: z.string(),
   void_reason: z.string(), moves: z.array(z.object({ line_key: z.string(), item_id: z.string(), kho: z.string(), qty_base: z.string() })) });
 
 export const saleGetAction = defineAction({
