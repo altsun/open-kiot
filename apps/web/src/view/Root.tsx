@@ -5,9 +5,10 @@ import { useEffect, useState, type ComponentType } from 'react';
 import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
-import { isCustomersHash, isFundHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
+import { isCustomersHash, isEinvoicesHash, isFundHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
 import { App } from './App';
 import { CustomersPage } from './customers/CustomersPage';
+import { EinvoicesPage } from './einvoice/EinvoicesPage';
 import { FundPage } from './fund/FundPage';
 import { TransferPage } from './fund/TransferPage';
 import { OrdersPage } from './orders/OrdersPage';
@@ -32,6 +33,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isStockHash, StockPage],
   [isStockMoveHash, StockTransferPage],
   [isShiftHash, ShiftPage],
+  [isEinvoicesHash, EinvoicesPage],
   [isSettingsHash, SettingsPage],
 ];
 

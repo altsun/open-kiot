@@ -143,6 +143,18 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:hoa-don-lap",
+      "label": "Phát hành, gửi lại hoá đơn điện tử của đơn bán",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:hoa-don-xem",
+      "label": "Xem hoá đơn điện tử, danh sách gửi thuế",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:ke-kiem-sua",
       "label": "Sắp xếp kệ kiểm kho của chi nhánh",
       "risk": "low",
@@ -277,6 +289,8 @@
         "kiot:de-nghi-chuyen-xem",
         "kiot:don-huy",
         "kiot:gia-sua",
+        "kiot:hoa-don-lap",
+        "kiot:hoa-don-xem",
         "kiot:ke-kiem-sua",
         "kiot:ke-toan-xem",
         "kiot:quy-ghi",
@@ -308,6 +322,8 @@
         "kiot:chuyen-kho-xem",
         "kiot:de-nghi-chuyen-lap",
         "kiot:de-nghi-chuyen-xem",
+        "kiot:hoa-don-lap",
+        "kiot:hoa-don-xem",
         "kiot:ke-kiem-sua",
         "kiot:quy-ghi",
         "kiot:quy-xem",

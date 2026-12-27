@@ -58,6 +58,11 @@ export const STOCK_MOVE_HASH = '#/chuyen-kho';
 export const isStockMoveHash = (hash: string): boolean => /^#\/?chuyen-kho(\/|\?|$)/.test(hash);
 export const stockMoveHash = (request: string | null, ticket: string | null): string => `${STOCK_MOVE_HASH}?${new URLSearchParams({ ...(request ? { don: request } : {}), ...(ticket ? { phieu: ticket } : {}) })}`;
 export const stockMoveOf = (hash: string): { request: string | null; ticket: string | null } | null => { const p = new URLSearchParams(hash.split('?')[1] ?? ''), request = p.get('don'), ticket = p.get('phieu'); return request || ticket ? { request, ticket } : null; };
+/** Màn Gửi thuế: #/gui-thue?don=<sale_id>; có đơn thì mở sẵn hoá đơn của đơn đó. */
+export const EINVOICES_HASH = '#/gui-thue';
+export const isEinvoicesHash = (hash: string): boolean => /^#\/?gui-thue(\/|\?|$)/.test(hash);
+export const einvoiceHash = (saleId: string): string => `${EINVOICES_HASH}?${new URLSearchParams({ don: saleId })}`;
+export const einvoiceOf = (hash: string): string | null => new URLSearchParams(hash.split('?')[1] ?? '').get('don');
 export const orderHash = (saleId: string): string => `${ORDERS_HASH}/${encodeURIComponent(saleId)}`;
 export const orderOf = (hash: string): string | null => { const m = /^#\/?don-hang\/([^?/]+)/.exec(hash); return m ? decodeURIComponent(m[1]!) : null; };
 /** Mở một đơn với hộp thu nợ mở sẵn. */
