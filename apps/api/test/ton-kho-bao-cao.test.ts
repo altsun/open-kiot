@@ -41,6 +41,14 @@ describe('L4-TON báo cáo tồn, sổ kho, thẻ kho', () => {
     expect((await k.ok(xem('tn1', 'bao-cao', `&q=${encodeURIComponent('hang y')}`))).rows.map((x: { sku: string }) => x.sku)).toEqual([`Y${k.RUN}`]);
   });
 
+  // L4-MAN-TON — cột Alias và cột nhóm hàng của màn Báo cáo tồn kho
+  it('báo cáo tồn kèm mã phụ đang dùng và nhóm hàng của danh mục; mặt hàng chưa có thì để trống', async () => {
+    await pgq(`INSERT INTO cc_item_codes (tenant_id, item_id, kind, code, valid_from, valid_to, created_by) VALUES ($1, $2, 'alias', $3 || '-B', current_date, NULL, 'test'), ($1, $2, 'alias', $3 || '-A', current_date, NULL, 'test'), ($1, $2, 'alias', $3 || '-CU', current_date, current_date, 'test'), ($1, $2, 'barcode', $3 || '-V', current_date, NULL, 'test')`, [A, X, k.RUN]);
+    await pgq(`WITH g AS (INSERT INTO cc_categories (tenant_id, kind, code, name, created_by) VALUES ($1, 'group', $3, 'Nước giải khát', 'test') RETURNING id) UPDATE cc_items SET category_id = (SELECT id FROM g) WHERE id = $2`, [A, X, `G${k.RUN}`]);
+    const r = await k.ok(xem('tn1', 'bao-cao'));
+    expect(r.rows.map((x: { alias: string; group: string }) => [x.alias, x.group])).toEqual([[`${k.RUN}-A, ${k.RUN}-B`, 'Nước giải khát'], [`${k.RUN}-A, ${k.RUN}-B`, 'Nước giải khát'], ['', '']]);
+  });
+
   it('mặt hàng đã ngừng dùng mà còn tồn vẫn nằm trong báo cáo, sổ kho, thẻ kho', async () => {
     await pgq(`UPDATE cc_items SET status = 'retired', retired_at = now() WHERE id = $1`, [X], true);
     try {
