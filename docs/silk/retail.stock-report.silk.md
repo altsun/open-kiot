@@ -4,10 +4,10 @@ id: retail.stock-report
 title: Báo cáo tồn, sổ kho và thẻ kho
 intent: Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển động của Kiot: tồn đầu cộng các cột trong kỳ luôn bằng tồn cuối, thẻ kho luỹ kế tới đúng số dư, người xem chỉ thấy kho thuộc phạm vi của mình.
 keywords: [bao-cao-ton, so-kho, the-kho, ton-dau, ton-cuoi, phat-sinh, stock-ledger]
-version: 0.1.1
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 151e4f469262ef125865fd0de5c864118d5ab724
+commit: ef72ff863a330739deccfc0827e35af199056394
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -38,6 +38,10 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 | R05 | Tồn đọc theo ĐVT tỉ lệ lớn nhất kèm phần lẻ theo ĐVT nhỏ nhất, số âm giữ dấu; số lượng không qua số thực | `packages/retail-kernel/src/bao-cao-ton.ts#saleQty` · `packages/retail-kernel/src/bao-cao-ton.ts#stockUnitOf` |
 | R06 | Phạm vi là các kho có quầy của chi nhánh, tách dòng theo kho; kho tổng không gắn quầy chỉ người không bị giới hạn chi nhánh xem được; báo cáo không mang giá vốn | `apps/api/src/ton-kho/nap.ts#phamVi` |
 | R07 | Hàng có ghi trong kỳ mà các cột bù trừ về 0 vẫn nằm trong danh sách kiểm đặc biệt | `packages/retail-kernel/src/bao-cao-ton.ts#movedSummary` · `apps/api/src/ton-kho/bao-cao.ts#phatSinhAction` |
+| R08 | Dòng báo cáo tồn mang mã phụ đang dùng và tên nhóm hàng của danh mục; mã chưa có thì để trống, không loại khỏi báo cáo | `apps/api/src/ton-kho/nap.ts#tenHang` |
+| R09 | Danh sách kiểm đặc biệt lấy lại cả tồn lẫn mã phát sinh ngay lúc bấm; lấy không được thì không xuất tệp và màn nói rõ đang hiện số cũ | `apps/web/src/view/stock/ReportTab.tsx` · `apps/web/src/controller/useFresh.ts` |
+| R10 | Ô tìm mã: Enter tới trước kết quả (máy quét) thì chờ kết quả của đúng chữ đó, không lấy dòng của lần gõ trước | `apps/web/src/view/stock/Finder.tsx` |
+| R11 | Tệp Excel gồm đúng các dòng đang lọc; mã giữ số 0 đầu, chữ không thành thẻ HTML hay công thức, ô số mang giá trị gốc | `apps/web/src/model/stock/sheet.ts` · `apps/web/src/model/stock/rows.ts` |
 
 ## Ghi công
 
@@ -45,6 +49,7 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 
 ## Lịch sử
 
+- 2026-12-27: L4-MAN-TON thêm R08 tới R11 cùng ba màn React; R01, R02, R06 có thêm bài kiểm trên màn.
 - 2026-12-27: đọc lại sau L4-XUAT-DC: phiếu xuất điều chỉnh có cột riêng Xuất ĐC (trước đây luôn 0), luật R01 giữ nguyên.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
@@ -67,6 +72,16 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 | R06 | negative | `apps/api/test/ton-kho-bao-cao.test.ts` | kho tổng chỉ người không giới hạn chi nhánh; chi nhánh khác, không quyền ⇒ 403; nhiều chi nhánh phải chọn; cửa hàng khác không thấy |
 | R07 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | phát sinh: chỉ mã có ghi trong kỳ, kèm tóm tắt |
 | R07 | negative | `packages/retail-kernel/test/bao-cao-ton.test.ts` | tóm tắt phát sinh: chỉ cột khác 0; ghi rồi bù trừ hết vẫn báo đã qua tay |
+| R08 | positive | `apps/api/test/ton-kho-bao-cao.test.ts` | báo cáo tồn kèm mã phụ đang dùng và nhóm hàng của danh mục; mặt hàng chưa có thì để trống |
+| R08 | negative | `apps/web/test/stock.test.ts` | nhóm hàng đếm mã chứ không đếm dòng, xếp theo tiếng Việt; chọn nhiều nhóm lấy hợp; mã chưa có nhóm chỉ hiện khi không chọn |
+| R09 | positive | `apps/web/e2e/kho.e2e.ts` | kiểm đặc biệt lấy số mới, chỉ mã có phát sinh, tải danh sách kiểm; kiểm tổng lấy tồn mới nhất rồi xuất đủ mã; không có dòng thì báo |
+| R09 | negative | `apps/web/e2e/kho.e2e.ts` | kiểm đặc biệt lấy số mới, chỉ mã có phát sinh, tải danh sách kiểm; kiểm tổng lấy tồn mới nhất rồi xuất đủ mã; không có dòng thì báo |
+| R10 | negative | `apps/web/e2e/kho.e2e.ts` | thẻ kho: chưa chọn thì nhắc; tìm theo tên hoặc mã; tồn đầu, từng lần ghi, tồn lũy kế khớp tồn cuối; mở phiếu gốc; F5 giữ mã; Excel |
+| R11 | positive | `apps/web/e2e/kho.e2e.ts` | sổ kho theo mặt hàng: cột trong kỳ, đổi kỳ, chọn kho, lọc cột, Excel; bấm dòng mở thẻ kho của đúng mã |
+| R11 | negative | `apps/web/test/stock.test.ts` | mã giữ số 0 đầu, tên hàng không thành thẻ HTML hay công thức, ô số mang giá trị gốc |
+| R01 | positive | `apps/web/e2e/kho.e2e.ts` | sổ kho theo mặt hàng: cột trong kỳ, đổi kỳ, chọn kho, lọc cột, Excel; bấm dòng mở thẻ kho của đúng mã |
+| R02 | positive | `apps/web/e2e/kho.e2e.ts` | thẻ kho: chưa chọn thì nhắc; tìm theo tên hoặc mã; tồn đầu, từng lần ghi, tồn lũy kế khớp tồn cuối; mở phiếu gốc; F5 giữ mã; Excel |
+| R06 | positive | `apps/web/e2e/kho.e2e.ts` | báo cáo tồn: chọn chi nhánh một lần, mỗi mã một dòng theo kho với đủ cột; lọc cột, chọn kho, chọn nhóm hàng; tổng và số mặt hàng theo phần đang hiện |
 
 ## Nguồn
 
@@ -74,6 +89,9 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 - `apps/api/src/ton-kho/chung-tu.ts`
 - `apps/api/src/ton-kho/nap.ts`
 - `apps/api/src/ton-kho/bao-cao.ts`
+- `apps/web/src/model/stock/rows.ts`
+- `apps/web/src/view/stock/ReportTab.tsx`
+- Màn: `hoanganh8389/open-pos@104b3075:react/src/features/khoTonXuat/StockReportPage.tsx`, `StockLedgerPage.tsx`, `StockCardPage.tsx`, `khoRows.ts` cùng thư mục
 - Nguồn luật: `hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-bctk-sales-service.php` (ledger, moved_skus, stock_card, doc_detail), `hoanganh8389/open-pos@104b3075:react/src/api/khoKetoan.ts`, `hoanganh8389/open-pos@104b3075:react/src/api/khoTheoKho.ts`
 
 ## Khác hệ cũ
@@ -81,4 +99,6 @@ Mọi con số tồn trên báo cáo đọc từ đúng một sổ chuyển đ�
 - OpenPOS đọc tồn từ `local_ledger` cộng chuyển kho toàn chuỗi; Kiot chỉ đọc `kiot_stock_move` và `kiot_stock_balance`, nên huỷ đơn và hoàn xuất trừ ngược cột thay vì hiện thành nhập.
 - Màn React mới của OpenPOS đã bỏ cột hàng đang đi; Kiot giữ vì tồn chuyển kho cần nó.
 - Kho dùng chung cho hai chi nhánh hiện nguyên tồn ở cả hai báo cáo; không chia theo chi nhánh.
-- Chưa có: cột tồn tối đa và cần nhập (theo lát định mức tồn), xuất Excel, lô và hạn dùng. Cột Nhập, Xuất trả, Xuất điều chỉnh luôn 0 vì Kiot chưa có chứng từ sinh ra chúng.
+- Kiểm đặc biệt của OpenPOS đánh dấu theo mã nên mã có phát sinh ở một kho thì hiện ở mọi kho; Kiot đánh dấu theo từng kho.
+- Tệp Excel là bảng HTML đuôi .xls, không phải .xlsx.
+- Chưa có: lô và hạn dùng trên báo cáo. Cột Nhập và Xuất trả luôn 0 vì Kiot chưa có chứng từ sinh ra chúng.
