@@ -7,7 +7,7 @@ keywords: [khách hàng, tìm khách, số điện thoại, lịch sử mua, kh�
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3eaf2afb7c58f194ea6eea4d1905206808e13beb
+commit: 2605732525d995b37053e0755dc0f0b12026a3ff
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-KH); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-27 01:47 PM Johnny Chu - Chu Hoàng Anh] L1-KH2 — đọc lại và ghim 260573252: luật và mã máy chủ không đổi; thêm ca kiểm ở màn cho R03, R04 -->
 
 # Silk — Khách hàng tại quầy: tìm, kiểm trùng, lịch sử mua
 
@@ -66,6 +68,8 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R04 | negative | `apps/api/test/khach.test.ts` | từ chối: SĐT không đủ 10 số, 11 số, thiếu tên, SĐT của nhà cung cấp hoặc khách đã lưu trữ |
 | R05 | positive | `apps/api/test/khach.test.ts` | SĐT mới: trả khách mã = SĐT để chọn vào đơn, chưa ghi gì; đơn đầu tiên xong thì tra ra khách đó |
 | R05 | negative | `apps/api/test/khach.test.ts` | từ chối: SĐT không đủ 10 số, 11 số, thiếu tên, SĐT của nhà cung cấp hoặc khách đã lưu trữ |
+| R04 | detects | `apps/web/e2e/khach-man.e2e.ts` | khách mới: SĐT vừa thuộc về khách khác thì báo và dùng khách cũ; SĐT của nhà cung cấp thì không dùng được |
+| R03 | detects | `apps/web/e2e/khach-man.e2e.ts` | màn Khách hàng: tìm không dấu và theo số, lọc cột, lịch sử mua có tổng chi và nợ, mở phiếu rồi quay lại vẫn đúng khách, bán tiếp |
 
 ## Nguồn
 
