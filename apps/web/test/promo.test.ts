@@ -3,7 +3,7 @@
 // [2026-12-27 02:00 PM Johnny Chu - Chu Hoàng Anh] L1-KM — lựa chọn khuyến mại của hoá đơn: tự chọn lại khi giỏ đổi, chọn 1 trong nhóm, mã giảm giá, hạ quà, khi nào phải xem bảng.
 import { describe, expect, it } from 'vitest';
 import { addItem, emptyCart, putAttempt, setQty, activeTab, type CartState, type FoundItem } from '../src/model/sale/cart';
-import { addCoupon, confirmAsk, dropCoupon, filterRows, giftsNoReason, lowerGift, needFix, needsReview, pendingCount, pickRows, quoteAsk, rowsSig, toggled, type PromoGift, type PromoQuote, type PromoRow } from '../src/model/sale/promo';
+import { addCoupon, confirmAsk, dropCoupon, filterRows, giftsNoReason, goneGifts, lowerGift, needFix, needsReview, offPct, pendingCount, pickRows, quoteAsk, rowsSig, toggled, type PromoGift, type PromoQuote, type PromoRow } from '../src/model/sale/promo';
 import type { Attempt } from '../src/model/sale/attempt';
 
 let n = 0;
@@ -71,6 +71,12 @@ describe('L1-KM phải xem bảng trước khi trả tiền', () => {
     expect(needsReview(rows, undefined)).toBe(true);
     expect(needsReview([...rows].reverse(), rowsSig(rows))).toBe(false);
     expect(needsReview([...rows, row('c')], rowsSig(rows))).toBe(true);
+  });
+  // L1-BANG-KM
+  it('quà đang chọn mà vừa hết tồn thì còn việc phải làm; hết tồn mà chưa chọn thì không; phần trăm giảm tròn số', () => {
+    const rows = [row('a', { blocked: 'out_of_stock' }), row('b', { blocked: 'out_of_stock' }), row('c', { selected: true })];
+    expect(goneGifts(rows, ['a', 'c', 'cu']).map((r) => r.key)).toEqual(['a']);
+    expect([['100000', '80000'], ['30000', '20000'], ['100000', '99800'], ['100000', '100000'], ['0', '0'], [null, null]].map(([a, b]) => offPct({ list_price: a!, promo_price: b! }))).toEqual([20, 33, 0, 0, 0, 0]);
   });
   it('lọc theo mã hoặc tên, không dấu', () => {
     const rows = [row('SUA900', { item_name: 'Sữa bột' }), row('GAU', { item_name: 'Đồ chơi gấu' })];

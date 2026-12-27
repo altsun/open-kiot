@@ -2,11 +2,13 @@
 // @bizcity-layer web
 // [2026-12-27 01:59 PM Johnny Chu - Chu Hoàng Anh] L1-KM — MODEL thuần: lựa chọn khuyến mại của một hoá đơn. Máy bán chỉ giữ dòng chọn, mã nhập, số quà hạ tay; tiền giảm và số quà do kiot.sale.quote tính (retail.promotion).
 //   Theo open-pos@104b3075:react/src/features/promotions/{promoTable,usePromotions,coupons}.ts: giỏ đổi thì máy tự chọn lại, thu ngân vừa bỏ chọn thì không.
+import { divRound, SCALE, toScaled } from '@open-kiot/retail-kernel';
 import type { CustomerField } from '../customers/form';
 import { cleanReason } from './manual';
 import { isLocked, tabById, type CartState, type CartTab } from './cart';
 
-export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict' }
+export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest' | 'bundle'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict'; gift_stock?: string | null; list_price?: string | null; promo_price?: string | null }
+export interface PromoSkip { program_id: string; code: string; name: string; reason: string }
 export interface PromoGift { key: string; line_key: string | null; program_id: string; sku: string; item_name: string; unit: string; qty: string; entitled: string; cut: '' | 'stock' | 'pool' | 'limit' }
 export interface NeedCustomer { program_id: string; code: string; fields: CustomerField[] }
 /** Phần khuyến mại của một lần báo giá. */
@@ -16,6 +18,8 @@ export interface PromoQuote {
   coupon_errors: { coupon: string; code: string; message: string }[];
   /** Chương trình bị kẹp vì hết hạn mức số lượng; câu do máy chủ viết. */
   limits?: { program_id: string; code: string; dropped: boolean; text: string }[];
+  /** Chương trình đang chạy mà giỏ này không áp được; lý do do máy chủ viết. */
+  skipped?: PromoSkip[];
   /** Chương trình đang áp mà khách của hoá đơn còn thiếu thông tin bắt buộc. */
   need_customer?: NeedCustomer[];
 }
@@ -74,6 +78,15 @@ export function pendingCount(rows: readonly PromoRow[]): number {
   return [...groups.values()].filter((g) => !g.some((r) => r.selected) && g.some((r) => r.blocked !== 'out_of_stock')
     && rows.some((r) => r.program_id === g[0]!.program_id && r.selected)).length;
 }
+// [2026-12-28 04:16 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — ADAPT open-pos@104b3075:react/src/features/promotions/promoTable.ts:161,185 (typeLabel, pendingCount)
+/** Quà thu ngân đã chọn mà vừa hết tồn: máy chủ không tặng nữa, thu ngân phải tự bỏ rồi mới thu tiền. */
+export const goneGifts = (rows: readonly PromoRow[], picked: readonly string[]): PromoRow[] => rows.filter((r) => !r.selected && r.blocked === 'out_of_stock' && picked.includes(r.key));
+/** Phần trăm giảm của dòng giá, tròn số; không giảm hoặc chưa tới nửa phần trăm ⇒ 0. */
+export function offPct(r: Pick<PromoRow, 'list_price' | 'promo_price'>): number {
+  const list = toScaled(r.list_price ?? '0', SCALE.money), now = toScaled(r.promo_price ?? '0', SCALE.money);
+  return r.promo_price == null || list <= 0n || now >= list ? 0 : Number(divRound((list - now) * 100n, list));
+}
+export const filterSkips = (rows: readonly PromoSkip[], text: string): PromoSkip[] => { const k = fold(text.trim()); return rows.filter((r) => [r.name, r.code].some((x) => fold(x).includes(k))); };
 export const rowsSig = (rows: readonly PromoRow[]): string => rows.map((r) => r.key).sort().join('|');
 /** Bấm Thanh toán có phải xem bảng khuyến mại trước không: còn nhóm chưa chọn, hoặc có dòng thu ngân chưa mở xem. */
 export const needsReview = (rows: readonly PromoRow[], seen: string | undefined): boolean => pendingCount(rows) > 0 || (rows.length > 0 && rowsSig(rows) !== seen);

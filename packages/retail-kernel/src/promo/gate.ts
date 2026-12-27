@@ -44,12 +44,20 @@ function birthdayMatches(mode: 'day' | 'week' | 'month', birthday: string | null
   return isoWeek(Date.UTC(year, month - 1, day)) === isoWeek(Date.UTC(year, bMonth - 1, bDay));
 }
 
-export function headerMatches(p: PromoProgram, input: Pick<PromoInput, 'now' | 'orderType' | 'customer' | 'channel'>, cartTotal: bigint): boolean {
-  const { minOrderTotal = '0', orderTypes = [], channels = [], channelKinds = [], birthday } = p.conditions ?? {};
-  const floor = amt(minOrderTotal);
-  if (floor > 0n && cartTotal < floor) return false;
+/** Loại đơn và kênh bán của chương trình. */
+export function saleScope(p: PromoProgram, input: Pick<PromoInput, 'orderType' | 'channel'>): boolean {
+  const { orderTypes = [], channels = [], channelKinds = [] } = p.conditions ?? {};
   if (orderTypes.length > 0 && input.orderType && !orderTypes.includes(input.orderType)) return false;
   if (channels.length > 0 && !channels.includes(input.channel?.code ?? '')) return false;
   if (channelKinds.length > 0 && !channelKinds.includes(input.channel?.kind ?? '')) return false;
+  return true;
+}
+export function birthdayOk(p: PromoProgram, input: Pick<PromoInput, 'now' | 'customer'>): boolean {
+  const birthday = p.conditions?.birthday;
   return !birthday || (!!input.customer && birthdayMatches(birthday, input.customer.birthday, input.now.date));
+}
+
+export function headerMatches(p: PromoProgram, input: Pick<PromoInput, 'now' | 'orderType' | 'customer' | 'channel'>, cartTotal: bigint): boolean {
+  const floor = amt(p.conditions?.minOrderTotal ?? '0');
+  return (floor <= 0n || cartTotal >= floor) && saleScope(p, input) && birthdayOk(p, input);
 }

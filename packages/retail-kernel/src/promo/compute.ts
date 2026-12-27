@@ -6,7 +6,9 @@ import { AMT_ONE, allocate, min, roundDong } from './calc.js';
 import { bundleReasons, evaluateProgram, lineTotal, type Evaluated } from './evaluate.js';
 import { inBranch, isRunning, onSchedule, runningPrograms } from './gate.js';
 import { buildGifts } from './gifts.js';
+import { rowPrice } from './row-price.js';
 import { autoSelect, blockedReason, buildRows, keepSelected, normalize } from './select.js';
+import { skippedPrograms } from './skipped.js';
 import type { CouponError, CouponErrorCode, LineDiscount, PromoInput, PromoLine, PromoOutcome, PromoProgram } from './types.js';
 
 type Applied = Evaluated & { viaCoupon: boolean };
@@ -109,7 +111,8 @@ export function computePromotions(input: PromoInput): PromoOutcome {
   const applied: Applied[] = [...coupons, ...keepSelected(evaluated.filter((e) => !typed.has(e.program.id)), rows, selected).map((e) => ({ ...e, viaCoupon: false }))];
   const lotParts = applied.flatMap((e) => [...(e.lotShares ?? [])].flatMap(([sku, s]) => (e.bySku.has(sku) ? s.map((x) => ({ programId: e.program.id, lineKey: x.key, qtyBase: fromScaled(divRound(x.base, 1_000_000n), 4), filter: x.filter })) : [])));
   return {
-    rows: rows.map((r) => ({ key: r.key, programId: r.programId, code: r.code, name: r.name, type: r.type, sku: r.sku, unit: r.unit, giftQty: r.giftQty,
+    rows: rows.map((r) => ({ key: r.key, programId: r.programId, code: r.code, name: r.name, type: r.type, sku: r.sku, unit: r.unit, giftQty: r.giftQty, ...(r.stock === null ? {} : { giftStock: r.stock.toString() }),
+      ...(r.type === 'discount' ? rowPrice(r.sku, evaluated[r.order]!.bySku.get(r.sku) ?? 0n, lines) : {}),
       ...(r.choiceGroup !== undefined ? { choiceGroup: r.choiceGroup } : {}), selected: selected.has(r.key), blocked: blockedReason(r, selected, rows) })),
     selected: rows.filter((r) => selected.has(r.key)).map((r) => r.key),
     applied: applied.map((e) => ({ programId: e.program.id, code: e.program.code, name: e.program.name, viaCoupon: e.viaCoupon, discount: roundDong(e.discount).toString() })),
@@ -120,5 +123,6 @@ export function computePromotions(input: PromoInput): PromoOutcome {
     bundles: applied.flatMap((e) => (e.bundles ?? []).map((b) => ({ programId: e.program.id, code: b.code, name: b.name, times: Number(b.times), discount: b.discount.toString(),
       parts: b.parts.map((p) => ({ lineKey: p.lineKey, qtyBase: fromScaled(divRound(p.base, 1_000_000n), 4), amount: p.amount.toString() })) }))),
     hints: running.flatMap((p) => bundleReasons(p, input, lines, cartTotal).map((text) => ({ programId: p.id, code: p.code, text }))),
+    skipped: skippedPrograms(input, lines, cartTotal, new Set(rows.map((r) => r.programId))),
   };
 }

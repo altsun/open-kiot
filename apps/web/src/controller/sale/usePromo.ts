@@ -3,7 +3,7 @@
 // [2026-12-27 01:59 PM Johnny Chu - Chu Hoàng Anh] L1-KM — CONTROLLER khuyến mại của hoá đơn đang mở: khung nhanh, bảng chọn, mã giảm giá, và lúc nào phải xem bảng trước khi trả tiền.
 import { useEffect, useState } from 'react';
 import type { CartTab } from '../../model/sale/cart';
-import { addCoupon, dropCoupon, giftsNoReason, lowerGift, needsReview, pendingCount, pickOf, pickRows, rowsSig, toggled, type PromoGift, type PromoRow } from '../../model/sale/promo';
+import { addCoupon, dropCoupon, giftsNoReason, goneGifts, lowerGift, needsReview, pendingCount, pickOf, pickRows, rowsSig, toggled, type PromoGift, type PromoRow } from '../../model/sale/promo';
 import type { PayChoice } from '../../model/sale/split';
 import type { CartHandle } from './useCart';
 import type { QuoteState } from './useQuote';
@@ -21,18 +21,20 @@ export function usePromo(cart: CartHandle, tab: CartTab, quote: QuoteState) {
   const open = sheet?.tabId === tab.id;
   const sig = rowsSig(rows);
   useEffect(() => { if (open && ready) setSeen((x) => (x[tab.id] === sig ? x : { ...x, [tab.id]: sig })); }, [open, ready, sig, tab.id]);
-  const { apply } = cart, picked = pickOf(tab), asked = lowering?.tabId === tab.id ? lowering : null;
+  const { apply } = cart, picked = pickOf(tab), asked = lowering?.tabId === tab.id ? lowering : null, gone = goneGifts(rows, picked.selected).map((r) => r.key);
   return {
     got, rows, ready, panel, open, next: open ? sheet!.next : null, coupons: picked.coupons,
-    count: got?.applied.length ?? 0, pending: pendingCount(rows),
+    count: got?.applied.length ?? 0, pending: pendingCount(rows) + gone.length, skipped: got?.skipped ?? [],
+    /** Quà đang chọn mà vừa hết tồn: còn dòng nào thì chưa thu tiền được. */
+    isGone: (key: string) => gone.includes(key),
     /** Báo giá đúng giỏ này đang đòi thông tin khách: không mở hộp trả tiền, không lập đơn chờ chuyển khoản. */
     lacks: ready && (got?.need_customer?.length ?? 0) > 0,
     /** Có báo giá đúng giỏ này và khuyến mại chưa được xem xong. */
-    due: ready && needsReview(rows, seen[tab.id]),
+    due: ready && (gone.length > 0 || needsReview(rows, seen[tab.id])),
     togglePanel: () => setPanel((x) => !x),
     openSheet: (next: PayChoice | null = null) => setSheet({ tabId: tab.id, next }),
     closeSheet: () => setSheet(null),
-    toggle: (key: string) => apply((s) => pickRows(s, tab.id, toggled(rows, key))),
+    toggle: (key: string) => apply((s) => pickRows(s, tab.id, gone.includes(key) ? rows.filter((r) => r.selected).map((r) => r.key) : toggled(rows, key))),
     addCoupon: (text: string) => apply((s) => addCoupon(s, tab.id, text)),
     dropCoupon: (code: string) => apply((s) => dropCoupon(s, tab.id, code)),
     /** Nâng đủ mức thì đổi ngay; hạ dưới mức thì hỏi lý do trước rồi mới đổi số (LegacyCartTable.tsx:315 của OpenPOS). */

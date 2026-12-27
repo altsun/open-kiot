@@ -4,7 +4,7 @@ id: retail.promotion
 title: Khuyến mại, combo và mã giảm giá tại quầy
 intent: Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.
 keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặng, mua X tặng Y]
-version: 0.7.0
+version: 0.8.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: d44b205001cba78cb1a85c2f67b7910e1c4578ff
@@ -66,6 +66,8 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R24 | Chương trình bắt buộc thông tin khách mà khách trên đơn còn thiếu thì báo giá nêu trường thiếu và máy chủ không chốt đơn; bỏ chọn chương trình thì bán được | `packages/retail-kernel/src/promo/lots.ts#missingCustomer` · `apps/api/src/khuyen-mai/dieu-kien.ts#needCustomer` · `apps/api/src/khuyen-mai/dieu-kien.ts#assertCustomer` |
 | R25 | Đổi hàng tính khuyến mại, voucher và tổng tiền một lần, trước phiếu trả, đúng như lúc báo giá; điểm hoặc voucher mà phiếu trả lấy lại thì không dùng được cho đơn mới, cả giao dịch lùi | `apps/api/src/actions/doi-hang.ts` · `apps/api/src/ban-hang/lap-don.ts#confirmSale` · `apps/api/src/voucher/tren-don.ts#recordVouchers` |
 | R26 | Đơn tặng ít hơn mức chương trình thì lưu mức cho, số thực tặng và lý do; thu ngân tự hạ quà phải gõ lý do 1–200 ký tự, thiếu thì không ra đơn; máy tự hạ vì hết hạn mức, tồn hoặc kho quà chung thì tự ghi | `packages/retail-kernel/src/promo/shortfall.ts#giftShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#checkShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#insertShortfalls` |
+| R27 | Báo giá nêu mọi chương trình đang chạy ở cửa hàng, đúng kênh, mà giỏ không áp được, kèm một lý do; chương trình của cửa hàng hay kênh khác và mã phải nhập thì không nêu. Màn bán ẩn sẵn phần này, bấm mới hiện | `packages/retail-kernel/src/promo/skipped.ts#skippedPrograms` · `apps/web/src/view/sale/PromoSheet.tsx#PromoSheet` |
+| R28 | Quà thu ngân đang chọn mà vừa hết tồn thì chưa thu tiền được cho tới khi thu ngân tự bỏ dòng đó | `apps/web/src/model/sale/promo.ts#goneGifts` |
 
 ## Khác biệt đã biết
 
@@ -94,6 +96,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 ## Lịch sử
 
 - 2026-12-28: 0.7.0, thêm R26 (L1-LY-DO-QUA) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586.
+- 2026-12-28: 0.8.0, thêm R27, R28 (L1-BANG-KM) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586.
 - 2026-12-27: 0.6.0, thêm R21–R25 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `098c0df18`.
 - 2026-12-27: 0.5.0, thêm R20 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `d8b6d6807`.
 - 2026-12-27: 0.4.0, thêm R15–R19 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `e74c4bf30`.

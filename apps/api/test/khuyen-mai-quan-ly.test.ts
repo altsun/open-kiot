@@ -43,6 +43,15 @@ describe('L2-KM2 phạm vi áp dụng', () => {
     expect(shopNow(new Date('2026-12-27T17:30:00Z'))).toMatchObject({ date: '2026-12-28', weekday: 1, time: '00:30' }); // giờ Việt Nam
     expect(shopNow(new Date('2026-12-27T16:59:00Z'))).toMatchObject({ date: '2026-12-27', weekday: 7, time: '23:59' });
   });
+  // L1-BANG-KM
+  it('báo giá kèm giá trước và sau giảm, tồn quà, và lý do các chương trình không áp', async () => {
+    const p = await ct('AO10', 'percent', [{ type: 'percent', item_id: AO, pct: '10' }]), x = await ct('TO', 'percent', [{ type: 'percent', item_id: AO, pct: '20' }], { options: { min_order_total: '1000000' } });
+    await ct('CN2', 'percent', [{ type: 'percent', item_id: AO, pct: '20' }], { branches: ['CN2'] });
+    const q = await ct('TQ', 'buy_get', [{ type: 'buy_get', buy: [{ item_id: AO, qty: '1' }], gifts: [{ item_id: BUT, qty: 1 }] }]);
+    const { promo } = await gia([dong(AO, '2')]);
+    expect(promo.rows.map((r: Row) => [r.program_id, r.list_price, r.promo_price, r.gift_stock])).toEqual([[p.id, '100000', '90000', null], [q.id, null, null, '1000']]);
+    expect(promo.skipped).toEqual([{ program_id: x.id, code: 'TO', name: 'CT TO', reason: 'tổng đơn chưa đủ 1.000.000' }]);
+  });
 });
 
 describe('L2-KM2 quản lý chương trình', () => {

@@ -7,12 +7,12 @@ import { Btn } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { isLocked } from '../../model/sale/cart';
 import { showMoney, showQty, sign, type Fmt } from '../../model/sale/money';
-import type { PromoGift, PromoRow } from '../../model/sale/promo';
+import { offPct, type PromoGift, type PromoRow } from '../../model/sale/promo';
 
 interface Props { s: Sale; t: ShellT; f: Fmt }
 
-export const rowTitle = (r: PromoRow, t: ShellT): string => (r.type === 'cheapest' ? t('promo_cheapest') : r.item_name || r.sku);
-export const rowKind = (r: PromoRow, t: ShellT, f: Fmt): string => (r.blocked === 'out_of_stock' ? t('promo_out') : r.type === 'discount' ? t('promo_discount') : t('promo_gift', { qty: showQty(r.gift_qty, f) }));
+export const rowTitle = (r: PromoRow, t: ShellT): string => (r.type === 'cheapest' ? t('promo_cheapest') : r.item_name || r.sku || r.name);
+export const rowKind = (r: PromoRow, t: ShellT, f: Fmt): string => (r.blocked === 'out_of_stock' ? t('promo_out') : offPct(r) > 0 ? t('promo_off', { pct: offPct(r) }) : r.type === 'discount' || r.type === 'bundle' ? t('promo_discount') : t('promo_gift', { qty: showQty(r.gift_qty, f) }));
 
 export function PromoPanel({ s, t, f }: Props) {
   const p = s.promo, locked = isLocked(s.tab);
@@ -21,9 +21,9 @@ export function PromoPanel({ s, t, f }: Props) {
       <header><b>{t('promo')}</b><Btn size="sm" onClick={() => p.openSheet()}>{t('promo_table')}</Btn></header>
       {p.rows.length === 0 ? <small>{t(p.ready ? 'promo_none' : 'quoting')}</small> : (
         <ul>
-          {p.rows.map((r) => (
-            <li key={r.key} data-on={r.selected || undefined}>
-              <label><input type="checkbox" checked={r.selected} disabled={locked || !p.ready || (r.blocked !== '' && !r.selected)} onChange={() => p.toggle(r.key)} aria-label={`${r.name}, ${rowTitle(r, t)}`} />
+          {p.rows.map((r) => ({ ...r, on: r.selected || p.isGone(r.key) })).map((r) => (
+            <li key={r.key} data-on={r.on || undefined}>
+              <label><input type="checkbox" checked={r.on} disabled={locked || !p.ready || (r.blocked !== '' && !r.on)} onChange={() => p.toggle(r.key)} aria-label={`${r.name}, ${rowTitle(r, t)}`} />
                 <span><b>{r.name}</b><small>{rowKind(r, t, f)} · {rowTitle(r, t)}</small>{r.blocked && !r.selected ? <small className="ks-owed">{t(`promo_block_${r.blocked}`)}</small> : null}</span></label>
             </li>
           ))}

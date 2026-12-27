@@ -122,7 +122,14 @@ export interface PromoRow {
   choiceGroup?: string;
   selected: boolean;
   blocked: '' | 'out_of_stock' | 'conflict';
+  /** Dòng quà: tồn theo ĐVT của quà; không biết tồn thì không có. */
+  giftStock?: string;
+  /** Dòng giảm giá: giá đang bán và giá sau khuyến mại của một ĐVT, tròn đồng. */
+  listPrice?: string;
+  promoPrice?: string;
 }
+/** Chương trình đang chạy mà giỏ này không áp được, kèm lý do. */
+export interface SkippedProgram { programId: string; code: string; name: string; reason: string }
 export interface PromoGift {
   key: string;
   programId: string;
@@ -153,4 +160,5 @@ export interface PromoOutcome {
   bundles: { programId: string; code: string; name: string; times: number; discount: string; parts: { lineKey: string; qtyBase: string; amount: string }[] }[];
   /** Vì sao bộ combo chưa thành ("Thiếu 0,02 kg … để thành bộ …"). */
   hints: { programId: string; code: string; text: string }[];
+  skipped: SkippedProgram[];
 }
