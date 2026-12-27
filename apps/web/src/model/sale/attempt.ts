@@ -8,6 +8,7 @@ import type { CartTab } from './cart';
 import { partnerFields, type CartCustomer, type PartnerFields } from './customer';
 import { fullTotal, type ReturnPart } from './exchange';
 import { discountOf } from './manual';
+import { redeemFields } from './points';
 import type { PromoAsk } from './promo';
 
 export interface PaymentPart { method: string; amount: string; tendered?: string }
@@ -21,6 +22,8 @@ export interface ConfirmBody extends PartnerFields {
   qr_wait?: true;
   /** Lựa chọn khuyến mại đang hiện; máy chủ tính lại, khác thì PROMO_CHANGED. */
   promo?: PromoAsk;
+  /** Phần thưởng đổi bằng điểm. */
+  redeem?: string[];
   /** Ghi chú tổng, nguồn bán. */
   note?: string;
   source?: string;
@@ -42,7 +45,7 @@ export interface Owe { amount: string; customer: CartCustomer }
 
 /** `due` = tiền khách trả lần này; đơn đổi thì tổng đơn = due + tiền hàng trả. */
 export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], due: string, env: { now: number; id: () => string }, owe?: Owe, promo?: PromoAsk, source?: string): Attempt {
-  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), ...(promo ? { promo } : {}), ...(tab.note?.trim() ? { note: tab.note.trim() } : {}), ...(source ? { source } : {}), expected_total: fullTotal(due, tab.exchange) }, startedAt: env.now, sends: 0, ...(tab.exchange ? { exchange: tab.exchange.part } : {}) };
+  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), ...(promo ? { promo } : {}), ...redeemFields(tab), ...(tab.note?.trim() ? { note: tab.note.trim() } : {}), ...(source ? { source } : {}), expected_total: fullTotal(due, tab.exchange) }, startedAt: env.now, sends: 0, ...(tab.exchange ? { exchange: tab.exchange.part } : {}) };
 }
 
 export const markSent = (a: Attempt): Attempt => ({ ...a, sends: a.sends + 1 });
