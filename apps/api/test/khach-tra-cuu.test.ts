@@ -40,7 +40,7 @@ describe('L1-TRA-CUU khách mua ở mọi chi nhánh', () => {
   });
 
   it('lọc một chi nhánh (kể cả chi nhánh chưa đặt mã) chỉ đổi danh sách đơn; chia trang không sót', async () => {
-    const r = await k.ok(tra('?chi_nhanh='));
+    const r = await k.ok(tra('?chua_ma=1'));
     expect([r.total, r.items.length, r.orders, r.branches.length]).toEqual([1, 1, 3, 2]);
     const t1 = await k.ok(tra('?chi_nhanh=CN2&page_size=2')), t2 = await k.ok(tra('?chi_nhanh=CN2&page_size=2&page=2'));
     expect([t1.total, t1.pages, t1.items.length, t2.items.length]).toEqual([3, 2, 2, 1]);

@@ -5,7 +5,7 @@ import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { I18nProvider } from '@bizcity/web-shell/i18n';
 import type { KeyedCall } from '../model/http';
 import type { Identity } from '../model/sale/api';
-import { isAdminHash, isCustomersHash, isEinvoicesHash, isFundHash, isHomeHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
+import { isAdminHash, isCustomersHash, isEinvoicesHash, isFundHash, isHomeHash, isLookupHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
 import { SalePage } from './sale/SalePage';
 import { isStockHash } from '../model/stock/route';
 import { NotFound, ScreenGuard } from './shell/ScreenGuard';
@@ -20,6 +20,7 @@ const CustomersPage = lazy(() => import('./customers/CustomersPage').then((m) =>
 const EinvoicesPage = lazy(() => import('./einvoice/EinvoicesPage').then((m) => ({ default: m.EinvoicesPage })));
 const FundPage = lazy(() => import('./fund/FundPage').then((m) => ({ default: m.FundPage })));
 const TransferPage = lazy(() => import('./fund/TransferPage').then((m) => ({ default: m.TransferPage })));
+const LookupPage = lazy(() => import('./customers/LookupPage').then((m) => ({ default: m.LookupPage })));
 const OrdersPage = lazy(() => import('./orders/OrdersPage').then((m) => ({ default: m.OrdersPage })));
 const ReturnsPage = lazy(() => import('./returns/ReturnsPage').then((m) => ({ default: m.ReturnsPage })));
 const ShiftPage = lazy(() => import('./shift/ShiftPage').then((m) => ({ default: m.ShiftPage })));
@@ -32,6 +33,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [(hash) => isSaleHash(hash) || isHomeHash(hash), SalePage],
   [isOrdersHash, OrdersPage],
   [isCustomersHash, CustomersPage],
+  [isLookupHash, LookupPage],
   [isReturnsHash, ReturnsPage],
   [isFundHash, FundPage],
   [isTransferHash, TransferPage],
