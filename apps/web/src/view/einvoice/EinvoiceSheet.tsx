@@ -1,0 +1,110 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-27 05:29 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — VIEW hộp hoá đơn của một đơn: người mua, dòng gửi thuế, phát hành, gửi lại, nhật ký. ADAPT open-pos@104b3075:react/src/features/einvoice/EinvoiceDialog.tsx. Tiền trên hộp là số máy chủ tính.
+import { useEffect, useRef, useState } from 'react';
+import type { ShellT } from '@bizcity/web-shell/i18n-core';
+import { date, dateTime } from '@bizcity/web-shell/format';
+import { Badge, Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
+import { buyerProblem } from '@open-kiot/retail-kernel';
+import { useEinvoice, type EinvoiceForm } from '../../controller/einvoice/useEinvoices';
+import { buyerFault, BUYER_FIELDS, friendlyKey, running, stateKey, type Buyer, type Einvoice, type EinvoiceApi } from '../../model/einvoice/api';
+import { cashierError } from '../../model/sale/errors';
+import { showMoney, showQty, sum, type Fmt } from '../../model/sale/money';
+import { toneOf } from './EinvoicesPage';
+
+const FIELD = { taxCode: 'tax_code', name: 'name', address: 'address', email: 'email' } as const;
+const MAX: Record<keyof Buyer, number> = { tax_code: 20, name: 200, company: 300, address: 400, phone: 20, email: 200 };
+
+export function EinvoiceSheet({ api, saleId, onChanged, onClose, t, f }: { api: EinvoiceApi; saleId: string; onChanged: () => void; onClose: () => void; t: ShellT; f: Fmt }) {
+  const e = useEinvoice(api, saleId, onChanged), { x } = e;
+  const [buyer, setBuyer] = useState<Buyer | null>(null);
+  const [skip, setSkip] = useState<ReadonlySet<string>>(new Set());
+  const [bad, setBad] = useState<{ field: keyof Buyer; message: string } | null>(null);
+  const form = useRef<HTMLFormElement>(null);
+  // máy chủ trả bản mới ⇒ ô điền theo bản đó (nhà cung cấp từ chối người mua thì bản đó chính là chữ đã gõ)
+  useEffect(() => { if (x) { setBuyer(x.buyer); setSkip(new Set(x.lines.filter((l) => !l.send && l.lock === null).map((l) => l.line_key))); } }, [x]);
+  useEffect(() => { if (bad) form.current?.querySelector<HTMLInputElement>(`[name="${bad.field}"]`)?.focus(); }, [bad]);
+  const submit = () => {
+    if (!buyer) return;
+    const p = buyerProblem({ taxCode: buyer.tax_code, name: buyer.name, address: buyer.address, email: buyer.email });
+    setBad(p ? { field: FIELD[p.field], message: p.message } : null);
+    if (!p) void e.issue(buyer, [...skip]);
+  };
+  const err = e.error ? cashierError(e.error, [], t, f) : null;
+  const footer = x ? (
+    <>
+      {x.state === 'none' ? null : <Btn onClick={() => void e.showLog()}>{t('ei_log')}</Btn>}
+      <Btn onClick={onClose}>{t('o_close')}</Btn>
+      {x.can_retry && !buyerFault(x) ? <Btn tone={x.can_issue ? undefined : 'primary'} disabled={e.busy} onClick={() => void e.retry()}>{t(x.invoice_no ? 'ei_retry_tax' : 'ei_retry')}</Btn> : null}
+      {x.can_issue ? <Btn tone="primary" disabled={e.busy} onClick={submit}>{t(x.issuer === 'accounting' ? 'ei_save_buyer' : 'ei_issue')}</Btn> : null}
+    </>
+  ) : <Btn onClick={onClose}>{t('o_close')}</Btn>;
+  return (
+    <Sheet open title={x ? t('ei_title', { no: x.sale_no }) : t('ei_loading')} onClose={onClose} error={err && x ? [err.title, err.hint].filter(Boolean).join('. ') : null} footer={footer}>
+      {!x || !buyer ? (err ? <State kind="error" error={{ message: err.title, hint: err.hint, code: err.code }} action={<Btn tone="primary" onClick={() => void e.reload()}>{t('retry')}</Btn>} /> : <State kind="loading" />) : (
+        <div className="ks-form ks-return" data-testid="einvoice" data-state={x.state}>
+          <Status x={x} t={t} f={f} />
+          <form ref={form} className="ks-ei-buyer" onSubmit={(ev) => { ev.preventDefault(); if (x.can_issue) submit(); }}>
+            {BUYER_FIELDS.map((k) => (
+              <label key={k}>{t(`ei_f.${k}`)}
+                <input name={k} value={buyer[k]} maxLength={MAX[k]} readOnly={!x.can_issue} autoComplete="off" aria-invalid={bad?.field === k || undefined} onChange={(ev) => { setBuyer({ ...buyer, [k]: ev.target.value }); setBad(null); }} />
+              </label>
+            ))}
+            <button type="submit" hidden />
+          </form>
+          {bad ? <p className="ks-warn" role="alert">{bad.message}</p> : null}
+          <Lines x={x} skip={skip} onSkip={(k) => setSkip((s) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n; })} t={t} f={f} />
+          <Log e={e} t={t} f={f} />
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+function Status({ x, t, f }: { x: Einvoice; t: ShellT; f: Fmt }) {
+  const key = x.message ? friendlyKey(x.code, x.message) : null;
+  return (
+    <div>
+      <Badge tone={toneOf(x.state)}>{t(stateKey(x))}</Badge> {x.invoice_no ? <b data-testid="einvoice-no">{t('ei_no_date', { no: x.invoice_no, date: x.invoice_date ? date(x.invoice_date, f) : '' })}</b> : null}
+      {x.simulated && x.issuer === 'kiot' ? <small>{t('ei_simulated')}</small> : null}
+      {x.message ? <p className="ks-warn">{key ? t(key) : x.message}{key ? <small>{x.message}</small> : null}</p> : null}
+      {running(x.state) ? <small>{t('ei_running')}</small> : null}
+      {x.issuer === 'none' ? <small>{t('ei_issuer.none')}</small> : null}
+      {x.all_z ? <p className="ks-warn">{t('ei_all_z')}</p> : x.z_code ? <small>{t('ei_z_split', { z: x.z_code })}</small> : null}
+    </div>
+  );
+}
+
+function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<string>; onSkip: (key: string) => void; t: ShellT; f: Fmt }) {
+  const on = (l: Einvoice['lines'][number]) => (l.lock === null ? !skip.has(l.line_key) : l.send), sent = x.lines.filter(on);
+  const total = x.can_issue ? { net: sum(sent.map((l) => l.net)), tax: sum(sent.map((l) => l.tax)), gross: sum(sent.map((l) => l.gross)) } : x.totals;
+  return (
+    <>
+      <div className="ks-lines">
+        <table>
+          <thead><tr><th>{t('ei_send')}</th><th>{t('item')}</th><th className="ks-num">{t('qty')}</th><th className="ks-num">{t('ei_unit_price')}</th><th className="ks-num">{t('ei_net')}</th><th className="ks-num">{t('ei_vat')}</th><th className="ks-num">{t('amount')}</th></tr></thead>
+          <tbody>
+            {x.lines.map((l) => (
+              <tr key={l.line_key}>
+                <td><input type="checkbox" checked={on(l)} disabled={l.lock !== null || !x.can_issue} title={l.lock ? t(`ei_lock.${l.lock}`) : undefined} aria-label={t('ei_send_line', { name: l.name })} onChange={() => onSkip(l.line_key)} /></td>
+                <td>{l.name} {l.is_gift ? <em>{t('o_gift')}</em> : null}<small>{l.sku} · {l.unit}</small></td>
+                <td className="ks-num">{showQty(l.qty, f)}</td><td className="ks-num">{showMoney(l.unit_price, f)}</td><td className="ks-num">{showMoney(l.net, f)}</td><td className="ks-num">{showMoney(l.tax, f)}</td><td className="ks-num">{showMoney(l.gross, f)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {x.can_issue && sent.length === 0 ? <p className="ks-warn">{t('ei_no_line')}</p> : null}
+      <p className="ks-due"><span>{t('ei_totals', { net: showMoney(total.net, f), tax: showMoney(total.tax, f) })}</span><b data-testid="einvoice-total">{showMoney(total.gross, f)}</b></p>
+    </>
+  );
+}
+
+function Log({ e, t, f }: { e: EinvoiceForm; t: ShellT; f: Fmt }) {
+  if (!e.log) return null;
+  return (
+    <ul className="ks-ei-log" aria-label={t('ei_log')}>
+      {e.log.map((l, i) => <li key={i}><small>{dateTime(l.created_at, f)} · {l.actor_name || t('ei_log_auto')}</small> {t(`ei_step.${l.step}`)}: {t(`ei_outcome.${l.outcome}`)} {l.message}</li>)}
+    </ul>
+  );
+}
