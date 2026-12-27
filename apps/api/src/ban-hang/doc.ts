@@ -29,7 +29,7 @@ export async function counterForRead(tx: Tx, tenantId: string, code: string, act
 export interface ItemHit { id: string; exact: boolean; barcodes: string[]; qty: string }
 // [2026-12-27 09:36 PM Johnny Chu - Chu Hoàng Anh] L4-DANH-MUC — thứ tự của open-pos@104b3075:react/src/features/catalog/searchCatalog.ts; tên so từng từ, bỏ dấu; một ô mã vạch ghi nhiều mã cách nhau "/" thì mã nào cũng quét được
 /** Mặt hàng khớp chuỗi tìm: mã vạch / SKU trùng tuyệt đối đứng đầu, rồi mã bắt đầu bằng, rồi tên đủ mọi từ (tên bắt đầu bằng từ đầu trước), sau cùng là chứa trong mã. */
-export async function findItems(tx: Tx, tenantId: string, kho: string, q: string, limit: number): Promise<ItemHit[]> {
+export async function findItems(tx: Tx, tenantId: string, kho: string, q: string, limit: number, xuatDc = false): Promise<ItemHit[]> {
   const p = like(q), words = fold(q).split(/\s+/).filter(Boolean), names = words.map(like), ten = folded(sql`i.name`);
   return (await sql<ItemHit>`
     WITH m AS (
@@ -39,6 +39,7 @@ export async function findItems(tx: Tx, tenantId: string, kho: string, q: string
                AND c.valid_to IS NULL AND ${q} = ANY(string_to_array(c.code, '/'))) AS exact
         FROM cc_items i
        WHERE i.tenant_id = ${tenantId}::bigint AND i.status <> 'retired'
+         AND (NOT ${xuatDc}::boolean OR NOT EXISTS (SELECT 1 FROM kiot_hang_ban h WHERE h.tenant_id = i.tenant_id AND h.item_id = i.id AND NOT h.cho_xuat_dc))
          AND (${ten} LIKE ALL (${names}::text[]) OR i.code ILIKE ${p} OR EXISTS (SELECT 1 FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id
                AND c.kind IN ('barcode', 'alias') AND c.valid_to IS NULL AND c.code ILIKE ${p})))
     SELECT m.id, m.exact, coalesce(b.qty_base, 0)::text AS qty,
