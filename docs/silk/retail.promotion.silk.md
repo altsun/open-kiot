@@ -54,6 +54,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - POS tính khuyến mại ở máy bán rồi gửi kết quả; Kiot chỉ nhận lựa chọn (dòng chọn, mã nhập, số quà hạ tay) và máy chủ tính lại (2026-12-27 01:24 PM).
 - POS so id chương trình bằng số; Kiot dùng ULID nên so chuỗi, nghĩa vẫn là "tạo sau thắng".
 - Trả hàng có quà theo chương trình: chưa chia quà phải trả theo tỉ lệ, đang theo luật quà tay (`retail.sale-return`).
+- Combo theo bộ (2026-12-27 02:33 PM): Kế toán cho dòng đã vào bộ không nhận chương trình khác khi chương trình bật "áp riêng"; Kiot dùng luật trùng mã sẵn có, hai chương trình chỉ cộng dồn khi cả hai cho cộng dồn. Trần 50% của Kiot mới áp cho combo theo bộ.
 
 ## Ghi công
 
@@ -92,6 +93,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R10 | positive | `apps/api/test/khuyen-mai.test.ts` | mua 2 tặng 1: thu ngân chọn mới có quà; quà là dòng giá 0, trừ tồn, không cần lý do; hạ được số quà |
 | R10 | positive | `apps/api/test/khuyen-mai.test.ts` | mua 3 tặng món rẻ nhất: tách khỏi chính dòng bán, tổng số lượng không đổi |
 | R10 | negative | `packages/retail-kernel/test/promo-dong.test.ts` | tách món rẻ nhất: khoản giảm không quá tiền phần còn bán, chương trình sau nhận phần còn lại; cả dòng thành quà thì bỏ dòng bán |
+| R11 | positive | `apps/api/test/combo-bo.test.ts` | đủ bộ thì máy tự áp, khách trả đúng giá bộ + phần dư; đơn giữ phần thuộc bộ dù chương trình đổi sau đó |
+| R11 | positive | `packages/retail-kernel/test/combo-bo.test.ts` | cùng mã ở hai dòng khác ĐVT: lấy theo thứ tự dòng, tiền theo giá từng dòng |
+| R12 | negative | `apps/api/test/combo-bo.test.ts` | bỏ chọn thì bán giá thường; giảm quá 50% giá lẻ của bộ bị kẹp, chương trình miễn trần thì không |
+| R13 | positive | `apps/api/test/combo-bo.test.ts` | chưa đủ bộ thì nói thiếu gì, kể cả mã chưa có trong giỏ; bán theo Kg vẫn tính đúng bộ |
+| R14 | positive | `packages/retail-kernel/test/combo-bo.test.ts` | bill gom theo bộ: phần dư ngoài bộ in riêng, cộng các phần = tiền dòng; làm tròn dồn vào phần cuối |
 
 ## Nguồn
 
