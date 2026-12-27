@@ -23,7 +23,7 @@ export function ActivitySection({ call, quay, t, f }: SectionProps) {
       <FilterKitStyles />
       <p>{t('ac_intro', { n: d.max_days })}</p>
       <div className="ks-filters">
-        <DateRange from={d.from} to={d.to} remember={false} onChange={(from, to) => setFilter({ ...filter, from, to })} />
+        <DateRange from={filter.from ?? d.from} to={filter.to ?? d.to} remember={false} onChange={(from, to) => setFilter({ ...filter, from, to })} />
         <select aria-label={t('ac_kind')} value={filter.act ?? ''} onChange={(e) => setFilter({ ...filter, act: e.target.value || undefined })}>
           <option value="">{t('ac_all')}</option>{d.log.counts.map((c) => <option key={c.action} value={c.action}>{c.label}</option>)}
         </select>
