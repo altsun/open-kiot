@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 05:25 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — MODEL hoá đơn điện tử: hợp đồng API, nhãn trạng thái và câu lỗi dễ hiểu (open-pos react/src/features/einvoice/taxStatus.ts).
+import { validEmail } from '@open-kiot/retail-kernel';
 import type { KeyedCall } from '../http';
 import { newId } from '../http';
 
@@ -12,20 +13,22 @@ export interface EinvoiceRow {
   /** adjustment: hoá đơn điều chỉnh của phiếu trả return_no. */
   kind: 'sale' | 'adjustment'; return_no: string;
   sale_id: string; sale_no: string; created_at: string; total: string; quay: string; partner_name: string; partner_phone: string; buyer_name: string; buyer_tax_code: string;
-  state: EinvoiceState | 'waiting'; group: Group; invoice_no: string; invoice_date: string | null; code: string; message: string; has_z: boolean; all_z: boolean;
+  state: EinvoiceState | 'waiting'; group: Group; invoice_no: string; invoice_date: string | null; code: string; message: string; has_z: boolean; all_z: boolean; /** null: hoá đơn điều chỉnh. */ under24: boolean | null;
 }
-export interface EinvoiceList { issuer: Issuer; counts: Record<Group, number>; items: EinvoiceRow[] }
+export interface Mail { ok: boolean; message: string }
+export interface Taxpayer { code: string; found: boolean; name: string; address: string; /** Câu nhắc hoặc lý do không tra được. */ message: string }
+export interface EinvoiceList { issuer: Issuer; /** Chi nhánh đang khoá sổ. */ books: { branch: string; label: string }[]; counts: Record<Group, number>; items: EinvoiceRow[] }
 export const BUYER_FIELDS = ['tax_code', 'name', 'company', 'address', 'phone', 'email'] as const;
 export type Buyer = Record<(typeof BUYER_FIELDS)[number], string>;
-export interface EinvoiceLine { line_key: string; sku: string; name: string; unit: string; qty: string; unit_price: string; tax_code: string; net: string; tax: string; gross: string; is_gift: boolean; send: boolean; lock: 'z' | 'under24' | 'under24_order' | 'paid' | null }
+export interface EinvoiceLine { line_key: string; sku: string; name: string; unit: string; qty: string; unit_price: string; tax_code: string; net: string; tax: string; gross: string; is_gift: boolean; /** Hàng bán dưới 24 tháng. */ under24: boolean; send: boolean; lock: 'z' | 'under24' | 'under24_order' | 'paid' | null }
 export interface Einvoice {
-  sale_id: string; sale_no: string; z_code: string; issuer: Issuer; state: EinvoiceState; simulated: boolean; can_issue: boolean; can_retry: boolean; can_lookup: boolean; can_attach: boolean; can_amend: boolean; all_z: boolean;
-  buyer: Buyer; lines: EinvoiceLine[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string;
+  sale_id: string; sale_no: string; z_code: string; issuer: Issuer; state: EinvoiceState; simulated: boolean; /** Câu báo khi đơn đã khoá sổ; trống = còn mở. */ book_closed: string; can_issue: boolean; can_retry: boolean; can_lookup: boolean; can_attach: boolean; can_amend: boolean; all_z: boolean;
+  buyer: Buyer; lines: EinvoiceLine[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string; /** Lần gửi thư gần nhất cho khách. */ mail: Mail | null;
 }
 /** Hoá đơn điều chỉnh giảm của một phiếu trả; mọi số tiền là số giảm, ghi dương. */
 export interface Adjustment {
-  return_no: string; sale_id: string; sale_no: string; state: AdjustmentState; simulated: boolean; can_send: boolean; original: { invoice_no: string; invoice_date: string | null };
-  buyer: Buyer; reason: string; lines: Omit<EinvoiceLine, 'sku' | 'is_gift' | 'send' | 'lock'>[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string;
+  return_no: string; sale_id: string; sale_no: string; state: AdjustmentState; /** Kiot đang phát hành hoá đơn cho cửa hàng. */ enabled: boolean; simulated: boolean; can_send: boolean; book_closed: string; original: { invoice_no: string; invoice_date: string | null };
+  buyer: Buyer; reason: string; lines: Omit<EinvoiceLine, 'sku' | 'is_gift' | 'under24' | 'send' | 'lock'>[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string;
 }
 export type AdjustmentState = 'none' | 'waiting' | 'no_original' | 'not_required' | 'queued' | 'issued' | 'done' | 'issue_error' | 'cqt_error';
 /** Ô trống là giữ nguyên. */
@@ -39,16 +42,24 @@ export const einvoiceApi = (call: KeyedCall) => ({
   get: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.get', { sale_id }, READ),
   issuer: async (): Promise<Issuer> => ((await call('kiot.einvoice-rule.get', {}, READ)) as { issuer: Issuer }).issuer,
   log: async (sale_id: string, return_no?: string): Promise<EinvoiceLog[]> => ((await call('kiot.einvoice.log', { sale_id, ...(return_no ? { return_no } : {}) }, READ)) as { items: EinvoiceLog[] }).items,
-  issue: (sale_id: string, buyer: Buyer, skip: string[]): Promise<Einvoice> => call('kiot.einvoice.issue', { sale_id, buyer, skip }, { key: newId(), ...WRITE }),
+  issue: (sale_id: string, buyer: Buyer, skip: string[], confirm_under24: boolean): Promise<Einvoice> => call('kiot.einvoice.issue', { sale_id, buyer, skip, confirm_under24 }, { key: newId(), ...WRITE }),
   retry: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.retry', { sale_id }, { key: newId(), ...WRITE }),
   lookup: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.lookup', { sale_id }, { key: newId(), ...WRITE }),
   attach: (sale_id: string, invoice_no: string): Promise<Einvoice> => call('kiot.einvoice.attach', { sale_id, invoice_no }, { key: newId(), ...WRITE }),
   amend: (sale_id: string, a: Amendment): Promise<Einvoice> => call('kiot.einvoice.amend', { sale_id, reason: a.reason, ...(a.invoice_no ? { invoice_no: a.invoice_no } : {}), ...(a.invoice_date ? { invoice_date: a.invoice_date } : {}) }, { key: newId(), ...WRITE }),
   adjustment: (return_no: string): Promise<Adjustment> => call('kiot.einvoice-adjustment.get', { return_no }, READ),
   adjust: (return_no: string): Promise<Adjustment> => call('kiot.einvoice-adjustment.issue', { return_no }, { key: newId(), ...WRITE }),
+  pdf: (sale_id: string, return_no?: string): Promise<{ filename: string; content_type: string; content: string }> => call('kiot.einvoice.pdf', { sale_id, ...(return_no ? { return_no } : {}) }, WRITE),
+  email: (sale_id: string, emails: string[], key: string): Promise<{ emails: string[] }> => call('kiot.einvoice.email', { sale_id, emails }, { key, ...WRITE }),
+  taxpayer: (tax_code: string): Promise<Taxpayer> => call('kiot.taxpayer.lookup', { tax_code }, READ),
   setIssuer: (issuer: Issuer, reason: string): Promise<{ issuer: Issuer }> => call('kiot.einvoice-rule.set', { issuer, reason }, { key: newId(), ...WRITE }),
 });
 export type EinvoiceApi = ReturnType<typeof einvoiceApi>;
+
+/** Mã hàng bán dưới 24 tháng phải hỏi lần hai trước khi Kiot gửi thuế. */
+export const youngSkus = (x: Pick<Einvoice, 'issuer' | 'lines'>): string[] => (x.issuer === 'kiot' ? [...new Set(x.lines.filter((l) => l.under24).map((l) => l.sku))] : []);
+/** Cột Nhóm tuổi của màn Gửi thuế. */
+export const ageKey = (under24: boolean | null): string => `ei_age.${under24 === null ? 'none' : under24 ? 'under' : 'over'}`;
 
 /** Còn đang chạy ngầm: màn hỏi lại tới khi xong. */
 export const running = (s: EinvoiceState | AdjustmentState): boolean => s === 'queued' || s === 'issued';
@@ -68,5 +79,12 @@ export const friendlyKey = (code: string, message: string): string | null => { c
 /** Nhãn nút mở hoá đơn điều chỉnh, theo việc còn phải làm. */
 export const adjustmentAction = (s: EinvoiceState | AdjustmentState): string => `ei_adjust_open.${failed(s) ? 'retry' : s === 'waiting' ? 'original' : s === 'none' ? 'preview' : 'view'}`;
 export const failed = (s: EinvoiceState | AdjustmentState): boolean => s === 'issue_error' || s === 'cqt_error';
+/** Nút ở hộp trả hàng xong (TaxButtons.tsx returnTaxView). Hoá đơn gốc và phiếu cùng một CSDL nên không có "chưa đồng bộ". */
+export const returnTaxView = (x: Pick<Adjustment, 'state'>): 'no_original' | 'waiting' | 'not_required' | 'send' | 'running' | 'retry' | 'done' => (failed(x.state) ? 'retry' : running(x.state) ? 'running' : x.state === 'none' ? 'send' : (x.state as 'no_original' | 'waiting' | 'not_required' | 'done'));
+/** Bỏ trống, bỏ trùng; sai một địa chỉ thì không gửi gì. */
+export function cleanEmails(raw: readonly string[]): { emails: string[]; bad: string[]; problem: 'ei_mail_empty' | 'ei_mail_bad' | null } {
+  const emails = [...new Set(raw.map((x) => x.trim()).filter(Boolean))], bad = emails.filter((x) => !validEmail(x));
+  return { emails, bad, problem: emails.length === 0 ? 'ei_mail_empty' : bad.length ? 'ei_mail_bad' : null };
+}
 /** Lỗi do thông tin người mua: mở lại ô để sửa. */
 export const buyerFault = (x: { state: EinvoiceState; code: string; message: string }): boolean => x.state === 'issue_error' && friendlyKey(x.code, x.message) === 'ei_err_buyer';

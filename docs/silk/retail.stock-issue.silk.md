@@ -4,10 +4,10 @@ id: retail.stock-issue
 title: Phiếu xuất điều chỉnh của cửa hàng
 intent: Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất) luôn có phiếu, có lý do và trừ tồn ngay một lần; lập nhầm thì huỷ để cộng lại, không ai sửa hay xoá được phiếu đã trừ tồn.
 keywords: [xuat-dieu-chinh, xuat-su-dung, huy-hang-hong, xuat-tang, ly-do-xuat, stock-issue]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3a43685d16cf4f3fa15831b248123011912ea5ab
+commit: 69c00dda13811973e2296f74d1f74dcd5bf6c58c
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -43,6 +43,7 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 | R10 | Danh sách lọc từng cột ở máy chủ theo đúng chữ hiện trên màn, ngày giờ theo giờ Việt Nam; đổi bộ lọc về trang 1; tệp Excel gồm mọi trang của bộ lọc | `apps/api/src/xuat-dieu-chinh/doc.ts#xuatDcListAction` · `apps/web/src/model/stock/issue-api.ts` |
 | R11 | Màn lập phiếu: thêm lại cùng mã thì cộng 1; tồn hiện theo ĐVT đang chọn, bỏ phần lẻ; số lượng gõ không đọc được thì báo mã, không lặng lẽ bỏ dòng; vượt tồn thì nói mã nào, còn bao nhiêu, xin bao nhiêu | `apps/web/src/model/stock/lines.ts` · `apps/web/src/model/stock/issue.ts` |
 | R12 | Chưa nhận được trả lời khi lập hoặc huỷ thì chỉ gửi lại đúng nội dung và đúng khoá đã gửi, kể cả sau khi đóng hộp hay tải lại trang; quá 6 ngày thì báo xem danh sách trước khi lập tiếp | `apps/web/src/view/stock/IssueSheets.tsx` · `apps/web/src/controller/useSend.ts#useSend` |
+| R13 | Mặt hàng tắt ô Cho xuất điều chỉnh thì không ra ở ô tìm của phiếu xuất, gửi thẳng cũng bị chặn cả phiếu; mặc định là cho; màn bán không bị ảnh hưởng | `apps/api/src/xuat-dieu-chinh/actions.ts#xuatDcLapAction` · `apps/api/src/ban-hang/doc.ts#findItems` · `db/migrations/0264_kiot_hang_xuat_dc.sql` |
 
 ## Ghi công
 
@@ -50,6 +51,7 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 
 ## Lịch sử
 
+- 2026-12-27: 0.4.0, thêm R13 (L4-KHO-R), từ hoanganh8389/open-pos@104b3075:functions/class-tgs-pos-material-policy.php.
 - 2026-12-27: 0.2.1, ghi quyết định nhập tay 8 lý do xuất, thêm ca kiểm cho R08 (P4-3XKT).
 - 2026-12-27: 0.2.0, thêm R08, R09 (P4-3XK) — hồi cứu từ hoanganh8389/open-ketoan@11cc2b1e0; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: L4-MAN-XDC thêm R10 tới R12 (R08, R09 thuộc #151) cùng màn React; R01, R02, R04, R05 có thêm bài kiểm trên màn.
@@ -89,6 +91,7 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 | R02 | negative | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | lập phiếu: chưa có phiếu thì nói rõ; lý do mặc định, thêm lại cùng mã cộng 1, đổi ĐVT thì tồn đổi theo, xoá dòng; chặn khi không có số lượng; vượt tồn báo đúng mã rồi sửa lập được |
 | R04 | positive | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; quản lý huỷ phải có lý do, tồn cộng lại |
 | R05 | negative | `apps/web/e2e/kho-dieu-chinh.e2e.ts` | chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; quản lý huỷ phải có lý do, tồn cộng lại |
+| R13 | negative | `apps/api/test/xuat-dieu-chinh.test.ts` | mặt hàng tắt Cho xuất điều chỉnh: không ra ở ô tìm, gửi thẳng vẫn bị chặn cả phiếu, tồn không đổi; màn bán vẫn tìm thấy; bật lại thì xuất được |
 
 ## Nguồn
 
@@ -113,7 +116,7 @@ Hàng rời kho mà không phải bán (dùng nội bộ, tặng, hỏng, mất)
 ## Khác hệ cũ
 
 - OpenPOS so tồn từng dòng nên hai dòng cùng mã có thể xuất quá tồn; Kiot cộng theo mã như Kế toán.
-- OpenPOS bản PHP chỉ cho xuất mã loại vật tư theo cột của HTsoft. Đường React nối Kế toán không còn chốt này; Kiot cũng chưa có loại hàng, nên mọi mặt hàng đang dùng đều xuất được.
+- OpenPOS bản PHP chỉ cho xuất mã loại vật tư theo cột của HTsoft. Đường React nối Kế toán không còn chốt này. Kiot không có loại hàng của HTsoft: mỗi mặt hàng một ô Cho xuất điều chỉnh, mặc định cho.
 - Ô lọc số của OpenPOS bỏ mọi ký tự không phải số (gõ 1,5 thành 15); Kiot giữ dấu thập phân.
 - OpenPOS không có nút huỷ; Kế toán có. Kiot có huỷ, dành cho quản lý.
 - Lý do lạ: OpenPOS lặng lẽ đổi về lý do đầu danh sách; Kiot báo lỗi.

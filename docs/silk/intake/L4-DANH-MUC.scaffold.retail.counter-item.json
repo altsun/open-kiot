@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L4-DANH-MUC",
+  "id": "retail.counter-item",
+  "tool": "silk.new",
+  "base_sha": "270c1ce146f19e01f3bf37940928ffd177a67eb1",
+  "rules": 5,
+  "digest": "sha256:3efdeaa92e4ad4e8571082837f01f5a6eb26d68e8cf7513b0a82aea0474ca895"
+}
