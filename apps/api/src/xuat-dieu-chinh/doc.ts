@@ -35,7 +35,7 @@ export const xuatDcHangAction = defineAction({
   output: z.object({ kho: z.string(), rows: z.array(z.object({ item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), units: z.array(z.object({ unit: z.string(), ratio: z.string() })) })) }),
   async handler(ctx, i) {
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, kho = await khoBanCua(tx, t, await chiNhanh(tx, t, ctx.branchScope, i.chi_nhanh));
-    const thay = await findItems(tx, t, kho, i.q, i.limit), heads = await loadItemHeads(tx, t, thay.map((x) => x.id), kho);
+    const thay = await findItems(tx, t, kho, i.q, i.limit, true), heads = await loadItemHeads(tx, t, thay.map((x) => x.id), kho);
     return { kho, rows: thay.map((x) => { const h = heads.get(x.id)!; return { item_id: x.id, sku: h.sku, name: h.name, unit: h.units[0]!.unit, qty: qty(x.qty), units: h.units.map((u) => ({ unit: u.unit, ratio: u.ratio })) }; }) };
   },
 });

@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-TON-VUNG",
+  "ref": "L4-TON-VUNG",
+  "target_branch": "main",
+  "base_sha": "68c460070da9bdb317ba1b2ff5f4b85f1222ae57",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "xem tồn cửa hàng cùng vùng từ máy bán",
+      "status": "OK",
+      "ids": [
+        "retail.sale-receipt",
+        "retail.store-cutover",
+        "retail.counter-item",
+        "retail.sales-report",
+        "retail.staff-training"
+      ],
+      "result_digest": "sha256:21a83cc4808941371520e717a4300fbe5668acfc8dd28e46402115e4eeaac760",
+      "at": "2026-12-27T15:05:59.993Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "xem tồn cửa hàng cùng vùng từ máy bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:05:59.993Z"
+    },
+    {
+      "op": "library.search",
+      "query": "xem tồn cửa hàng cùng vùng từ máy bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T15:05:59.993Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-report"
+    ]
+  }
+}

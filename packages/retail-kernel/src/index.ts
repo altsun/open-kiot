@@ -35,6 +35,8 @@ export type { WaitingSplit, AwaitingRefusal } from './awaiting.js';
 // [2026-12-27 12:28 PM Johnny Chu - Chu Hoàng Anh] L4-TON — sổ kho, thẻ kho, tồn theo ĐVT bán (Lane 4)
 export { ledgerLine, moveLabel, movedSummary, viNumber, stockUnitOf, wholeDong, saleQty, runningStock } from './bao-cao-ton.js';
 export type { MoveReason, MoveSum, LedgerColumn, LedgerLine, SaleQty } from './bao-cao-ton.js';
+export { dailyRows, expandGroups, groupPath, groupTree, REPORT_MAX_DAYS, reportRangeProblem } from './bao-cao-ban.js';
+export type { DayRow, DaySales, GroupNode, ItemGroup, RangeProblem } from './bao-cao-ban.js';
 // [2026-12-27 12:44 PM Johnny Chu - Chu Hoàng Anh] L4-DINH-MUC — định mức tồn (Lane 4)
 export { DEFAULT_WINDOW_DAYS, DEFAULT_COVER_DAYS, avgPerDay, suggestMax, needQty, sameQty, MAX_STATUS_LABEL, maxStepBlocked } from './dinh-muc-ton.js';
 export type { MaxStatus, MaxStep } from './dinh-muc-ton.js';
