@@ -50,7 +50,7 @@ export const saleListAction = defineAction({
     total: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(),
     // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — đơn đã huỷ: paid_total và debt là 0; items = tổng số lượng theo đơn vị bán, gồm hàng tặng; qr_waiting = phần QR chưa về
     partner_phone: z.string(), payments: z.array(z.object({ method: z.string(), amount: z.string() })), paid_total: z.string(), debt: z.string(), offset: z.string(), qr_waiting: z.string(),
-    items: z.string(), created_at: z.string(), created_by_name: z.string(), note: z.string(), source_code: z.string(), source_name: z.string() })), next_cursor: z.string().nullable() }),
+    items: z.string(), created_at: z.string(), created_by_name: z.string(), note: z.string(), source_code: z.string(), source_name: z.string(), z_code: z.string() })), next_cursor: z.string().nullable() }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang' }, mcp: true, ai: 'read' },
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
   async handler(ctx, input) {

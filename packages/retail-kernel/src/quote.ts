@@ -16,6 +16,8 @@ export interface SaleItem {
   /** Mã thuế theo danh mục kế toán: KCT, R00, R05, R08, R10. */
   taxCode: string;
   isMain: boolean;
+  /** false: mã không gửi lên thuế (L2-Z). Không khai ⇒ có gửi. */
+  sendTax?: boolean;
   shopPrices: PriceMap;
   companyPrices: PriceMap;
 }
@@ -28,6 +30,8 @@ export interface QuoteLineInput {
   qty: string;
   discountGross?: string;
   isGift?: boolean;
+  /** Quà thu ngân đưa sang bill Z: không gửi thuế dù mã có gửi. */
+  zBill?: boolean;
 }
 
 export interface QuotedLine extends LineResult {
@@ -41,6 +45,7 @@ export interface QuotedLine extends LineResult {
   unitPriceGross: string;
   discountGross: string;
   isGift: boolean;
+  sendTax: boolean;
 }
 
 export interface Quote { lines: QuotedLine[]; totals: Totals }
@@ -108,7 +113,7 @@ function quoteLine(l: QuoteLineInput, item: SaleItem | undefined): QuotedLine {
     throw e;
   }
   return { ...r, taxCode: item.taxCode, lineKey: l.lineKey, itemId: item.itemId, sku: item.sku, name: item.name, unit, unitQty: l.qty,
-    unitRatio: def.ratio, unitPriceGross, discountGross, isGift };
+    unitRatio: def.ratio, unitPriceGross, discountGross, isGift, sendTax: item.sendTax !== false && l.zBill !== true };
 }
 
 /** Báo giá cả đơn: mỗi dòng tròn riêng rồi cộng. Lỗi ở dòng nào nói đúng dòng đó. */

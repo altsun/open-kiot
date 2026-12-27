@@ -4,7 +4,7 @@
 //   → chuyển động kho. Số dư khoá bằng SELECT … FOR UPDATE theo thứ tự item_id (ADR-0009 §2, G09: hai thu ngân bán món cuối ⇒ một người được).
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
-import type { Buyer, PaymentInput, Quote, Settlement } from '@open-kiot/retail-kernel';
+import { splitBillZ, type Buyer, type PaymentInput, type Quote, type Settlement } from '@open-kiot/retail-kernel';
 import type { QuayBan, Tx } from './nap.js';
 
 export type StockPolicy = 'block' | 'allow_negative';
@@ -76,12 +76,13 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
             ${qr ? 'awaiting_payment' : 'confirmed'}, ${qr ? 'waiting' : ''}, ${qr?.amount ?? '0'}::numeric, ${qr ? ids[qr.index]! : null}, ${qr?.expiresAt ?? null}, ${h.note}, ${h.source.code}, ${h.source.name})
     RETURNING id::text`.execute(tx);
   const saleId = rows[0]!.id;
+  const z = splitBillZ(q.lines);
   for (const l of q.lines) {
     await sql`INSERT INTO kiot_sale_line (tenant_id, sale_id, line_key, item_id, sku, name, unit, unit_qty, unit_ratio, qty_base,
-                unit_price_gross, discount_gross, tax_code, gross, net, tax, is_gift, manual_reason)
+                unit_price_gross, discount_gross, tax_code, gross, net, tax, is_gift, manual_reason, send_tax, bill_z)
       VALUES (${t}::bigint, ${saleId}::bigint, ${l.lineKey}, ${l.itemId}, ${l.sku}, ${l.name}, ${l.unit}, ${l.unitQty}::numeric, ${l.unitRatio}::numeric,
               ${l.qtyBase}::numeric, ${l.unitPriceGross}::numeric, ${l.discountGross}::numeric, ${l.taxCode}, ${l.gross}::numeric, ${l.net}::numeric,
-              ${l.tax}::numeric, ${l.isGift}, ${h.reasons.get(l.lineKey) ?? ''})`.execute(tx);
+              ${l.tax}::numeric, ${l.isGift}, ${h.reasons.get(l.lineKey) ?? ''}, ${l.sendTax}, ${z.has(l.lineKey)})`.execute(tx);
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
       VALUES (${t}::bigint, ${l.itemId}, ${h.quay.kho}, -(${l.qtyBase}::numeric), 'sale', ${h.docRef}, ${l.lineKey}, ${h.actor})`.execute(tx);
   }
