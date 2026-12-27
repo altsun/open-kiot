@@ -46,6 +46,8 @@ export const HANG_RIENG = {
   BILLBO_2: { sku: 'MAYSAY', name: 'Máy sấy', unit: 'Cái', barcode: '8931000000092', tax: 'R10', price: '189000', stock: '500' },
   TRAQUA_1: { sku: 'DEPTREEM', name: 'Dép trẻ em', unit: 'Cái', barcode: '8931000000108', tax: 'R08', price: '100000', stock: '500' },
   TRAQUA_2: { sku: 'QUATNAN', name: 'Quạt nan', unit: 'Cái', barcode: '8931000000115', tax: 'R08', price: '40000', stock: '500' },
+  CTKM_1: { sku: 'BONTAM', name: 'Bồn tắm', unit: 'Cái', barcode: '8931000000122', tax: 'R08', price: '100000', stock: '500' },
+  CTKM_2: { sku: 'VITNHUA', name: 'Vịt nhựa', unit: 'Cái', barcode: '8931000000139', tax: 'R08', price: '40000', stock: '500' },
 } as const;
 
 export const search = (p: Page) => p.getByRole('combobox', { name: 'Tìm sản phẩm' });
