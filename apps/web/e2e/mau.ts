@@ -23,6 +23,19 @@ export const HANG = {
   chuaGia: { sku: 'MOI02', name: 'Hàng mới chưa có giá', unit: 'Cái', barcode: '8930000000079', tax: 'R08', price: '', stock: '5' },
 } as const;
 
+// [2026-12-27 06:53 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ-DON — ca nào đổi giá, tồn, thuế thẳng trong CSDL thì dùng mặt hàng riêng: tiến trình bị dừng giữa ca (L-189) thì không ca nào khác hỏng theo.
+/** Mỗi mặt hàng chỉ một ca dùng, ghi theo tên quầy của ca đó; ca khác không được dùng. */
+export const HANG_RIENG = {
+  GIADOI: { sku: 'NOIDIEN', name: 'Nôi điện', unit: 'Cái', barcode: '8930000000147', tax: 'R10', price: '189000', stock: '500' },
+  CAPGIA: { sku: 'QUANDAI', name: 'Quần dài bé', unit: 'Cái', barcode: '8930000000154', tax: 'R08', price: '100000', stock: '500' },
+  KIEMTON: { sku: 'NUOCEP', name: 'Nước ép táo', unit: 'Hộp', barcode: '8930000000161', tax: 'R08', price: '8000', stock: '10', loc: { unit: 'Lốc', ratio: 4, price: '30000' } },
+  KIEMGIA: { sku: 'VAYHOA', name: 'Váy hoa bé', unit: 'Cái', barcode: '8930000000178', tax: 'R08', price: '100000', stock: '500' },
+  KIEMHET: { sku: 'THUNHUN', name: 'Thú nhún', unit: 'Con', barcode: '8930000000185', tax: 'R08', price: '60000', stock: '3' },
+  MATGIA_THUE: { sku: 'GHEAN', name: 'Ghế ăn dặm', unit: 'Cái', barcode: '8930000000192', tax: 'R08', price: '60000', stock: '3' },
+  MATGIA_GIA: { sku: 'CHAOTUOI', name: 'Cháo tươi', unit: 'Hộp', barcode: '8930000000208', tax: 'R08', price: '8000', stock: '10', loc: { unit: 'Lốc', ratio: 4, price: '30000' } },
+  BILLZ: { sku: 'TATLEN', name: 'Tất len', unit: 'Đôi', barcode: '8930000000215', tax: 'R08', price: '40000', stock: '500' },
+} as const;
+
 export const search = (p: Page) => p.getByRole('combobox', { name: 'Tìm sản phẩm' });
 export const dialog = (p: Page) => p.getByRole('dialog');
 export const confirm = (p: Page) => dialog(p).getByRole('button', { name: 'Xác nhận (Enter)' });
