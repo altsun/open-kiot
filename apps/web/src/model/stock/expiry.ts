@@ -9,7 +9,7 @@ import { byColumns, type Filters } from './rows';
 import { num, type Cell } from './sheet';
 
 export interface Entry { lot_no: string; exp_date: string | null; quantity: string; days_remaining: number | null }
-export interface Expiring { item_id: string; sku: string; name: string; unit: string; sale_price: string; total_qty: string; actual_stock: string; max_qty: string | null; earliest_exp_date: string | null; min_days_remaining: number | null; entries: Entry[] }
+export interface Expiring { item_id: string; sku: string; name: string; unit: string; sale_price: string; total_qty: string; actual_stock: string; max_qty: string | null; earliest_exp_date: string | null; min_days_remaining: number | null; strategic_group: { code: string; label: string } | null; entries: Entry[] }
 export interface ExpiryList { khos: string[]; summary: { total_products: number; total_entries: number; total_qty: string }; products: Expiring[] }
 /** 0 = không giới hạn. */
 export const DAYS = [0, 7, 15, 30, 60, 90, 180] as const;
@@ -24,6 +24,17 @@ export const EXPIRY_COLS = ['sku', 'name', 'price', 'qty', 'max', 'exp'] as cons
 export function viewExpiry(rows: readonly Expiring[], filters: Filters, t: ShellT, f: Fmt): Expiring[] {
   const seen = rows.map((r) => ({ r, sku: r.sku, name: r.name, price: showMoney(r.sale_price, f), qty: showQty(r.total_qty, f), max: r.max_qty === null ? '' : showQty(r.max_qty, f), exp: `${vnDay(r.earliest_exp_date)} ${daysText(r.min_days_remaining, t)}` }));
   return byColumns(seen, filters).map((x) => x.r);
+}
+/** Các nhóm chiến lược có trong danh sách, giữ thứ tự máy chủ đã xếp, kèm số mặt hàng. */
+export function strategicGroups(rows: readonly Expiring[]): { code: string; label: string; n: number }[] {
+  const m = new Map<string, { code: string; label: string; n: number }>();
+  for (const { strategic_group: g } of rows) if (g) m.set(g.code, { ...g, n: (m.get(g.code)?.n ?? 0) + 1 });
+  return [...m.values()];
+}
+/** Chọn nhiều nhóm là lấy hàng của một trong các nhóm đó; không chọn, hoặc nhóm đã chọn không còn trong danh sách, thì lấy hết. */
+export function inGroups(rows: readonly Expiring[], picked: readonly string[]): readonly Expiring[] {
+  const on = strategicGroups(rows).filter((g) => picked.includes(g.code)).map((g) => g.code);
+  return on.length ? rows.filter((r) => r.strategic_group && on.includes(r.strategic_group.code)) : rows;
 }
 /** Các lô cùng số, cùng hạn gộp lại; hạn gần trước, không hạn cuối. */
 export function byDate(entries: readonly Entry[]): Entry[] {

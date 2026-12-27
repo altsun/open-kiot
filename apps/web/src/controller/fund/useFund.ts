@@ -6,13 +6,14 @@ import type { KeyedCall } from '../../model/http';
 import { fundApi, type Fund } from '../../model/fund/api';
 import { branchesToPick, fixRange, type FundRange } from '../../model/fund/rules';
 import { saleApi, type Identity } from '../../model/sale/api';
+import { useTabShown } from '../shell/usePageTabs';
 import { useCounter } from '../sale/useCounter';
 import { useLoaded } from '../useLoaded';
 
 export const REFRESH_MS = 60_000;
 const SLOT = 'open-kiot-chi-nhanh';
 /** Chi nhánh đang xem là tuỳ chọn hiển thị, không phải dữ liệu giao dịch. */
-const remembered = (tenant: string) => { try { return localStorage.getItem(`${SLOT}:${tenant}`); } catch { return null; } };
+export const remembered = (tenant: string) => { try { return localStorage.getItem(`${SLOT}:${tenant}`); } catch { return null; } };
 const remember = (tenant: string, b: string) => { try { localStorage.setItem(`${SLOT}:${tenant}`, b); } catch { /* nuot-loi: không nhớ được thì lần sau chọn lại */ } };
 
 /** Chi nhánh đang xem: cửa hàng một chi nhánh thì không hỏi; nhiều chi nhánh thì chọn một lần, máy nhớ. */
@@ -44,11 +45,12 @@ export function useFund(call: KeyedCall, known?: Identity) {
   const error = got && 'error' in got ? got.error : null;
   const mustPick = error !== null && branchesToPick(error) !== null;
   useEffect(() => { if (error) learn(error); }, [error, learn]);
-  const refresh = useCallback(() => setTurn((n) => n + 1), []);
+  const refresh = useCallback(() => setTurn((n) => n + 1), []), shown = useTabShown();
   useEffect(() => {
+    if (!shown) return;
     const i = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, REFRESH_MS);
     return () => clearInterval(i);
-  }, [refresh]);
+  }, [refresh, shown]);
   return { ...counter, api, fund, busy, error: mustPick ? null : error, mustPick: mustPick && !busy, branch, branches, pick, refresh,
     setRange: (r: FundRange) => setRange(fixRange(r)) };
 }

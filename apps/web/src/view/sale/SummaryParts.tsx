@@ -24,8 +24,8 @@ export function NoteField({ s, t }: { s: Sale; t: ShellT }) {
   );
 }
 
-/** `due`: số khách trả đã định dạng sẵn; `quote` trống khi giỏ trống hoặc chưa tính được. */
-export function MoneySummary({ s, quote, due, show, stale, t }: { s: Sale; quote: Quote | undefined; due: string; show: (v: string | undefined) => string; stale: boolean; t: ShellT }) {
+/** `due`: số khách trả đã định dạng sẵn; `part`: voucher hãng trả một phần; `quote` trống khi giỏ trống hoặc chưa tính được. */
+export function MoneySummary({ s, quote, due, part, show, stale, t }: { s: Sale; quote: Quote | undefined; due: string; part: boolean; show: (v: string | undefined) => string; stale: boolean; t: ShellT }) {
   const [mini, setMini] = useState(false);
   const m = quote && goodsAndDiscount(quote.lines);
   return (
@@ -37,7 +37,7 @@ export function MoneySummary({ s, quote, due, show, stale, t }: { s: Sale; quote
           <div><dt>{t('sum_discount')}</dt><dd data-testid="sum-discount">{m && sign(m.discount) > 0 ? '−' : ''}{show(m?.discount)}</dd></div>
           <div><dt>{t('sum_tax')}</dt><dd>{show(quote?.totals.tax)}</dd></div>
         </>}
-        <div className="ks-total"><dt>{t(s.tab.exchange ? 'exchange_due' : 'total')}</dt><dd data-testid="total">{due}</dd></div>
+        <div className="ks-total"><dt>{t(s.tab.exchange ? 'exchange_due' : part ? 'vc_customer_pays' : 'total')}</dt><dd data-testid="total">{due}</dd></div>
       </dl>
     </>
   );

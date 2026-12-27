@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { baoCao, chan, gieo, khoang, NGAY, vn, type Phieu } from './bao-cao-mau';
 import { btn, cells, file, line } from './kho-mau';
+import { query } from './csdl';
 import { dialog } from './mau';
 
 let p: Phieu;
@@ -138,12 +139,13 @@ test('tổng hợp bán hàng: một dòng một phiếu, đủ cột; lọc lo�
 });
 
 test('thu tiền bán hàng: tiền thu lúc bán và thu nợ, tổng từng hình thức, bấm để lọc; Excel; bấm dòng xem đơn', async ({ page }) => {
+  await query("INSERT INTO kiot_tai_khoan_thu (tenant_id, chi_nhanh, hinh_thuc, tai_khoan) VALUES (9001, 'CNBC', 'CK', 'VCB 0011')"); // L4-NH
   await baoCao(page, 'Báo cáo thu tiền bán hàng');
-  await expect(cot(page)).toHaveText(['STT', 'Số phiếu thu tiền', 'Ngày thu tiền', 'Số phiếu bán hàng', 'Ngày phiếu bán hàng', 'Số tiền đã thanh toán', 'Mã khách hàng', 'Tên khách hàng', 'Chi nhánh', 'Hình thức TT', 'Mã CN phiếu bán', 'Lý do thu', 'Ghi chú phiếu thu', 'Loại phiếu', 'User tạo PTT']);
+  await expect(cot(page)).toHaveText(['STT', 'Số phiếu thu tiền', 'Ngày thu tiền', 'Số phiếu bán hàng', 'Ngày phiếu bán hàng', 'Tổng tiền', 'Số tiền đã thanh toán', 'Mã khách hàng', 'Tên khách hàng', 'Chi nhánh', 'Ngân hàng', 'Hình thức TT', 'Mã CN phiếu bán', 'Lý do thu', 'Ghi chú phiếu thu', 'Loại phiếu', 'User tạo PTT']);
   const ht = page.getByRole('group', { name: 'Tổng theo hình thức' });
   await expect(ht.getByRole('button')).toHaveText(['Mọi hình thức', 'Tiền mặt: 50.000', 'Chuyển khoản: 42.000']);
   const c = await cells(page, p.no);
-  expect([c[3], c[5], c.slice(7)]).toEqual([p.s2, '30.000', ['Chị Bưởi', 'CNBC', 'Chuyển khoản', 'CNBC', 'TTBHK', 'trả bớt', 'Thu nợ', 'Quản lý']]);
+  expect([c[3], c[5], c[6], c.slice(8)]).toEqual([p.s2, '30.000', '30.000', ['Chị Bưởi', 'CNBC', 'VCB 0011', 'Chuyển khoản', 'CNBC', 'TTBHK', 'trả bớt', 'Thu nợ', 'Quản lý']]);
   await ht.getByRole('button', { name: 'Chuyển khoản' }).click();
   await expect(line(page)).toHaveCount(2);
   await expect(chan(page).nth(5)).toHaveText('42.000');

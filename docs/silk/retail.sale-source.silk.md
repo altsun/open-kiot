@@ -7,7 +7,7 @@ keywords: [nguồn bán, kênh bán hàng, ghi chú hoá đơn, bán online, sà
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8c11d6017571ed02d45646bde35a2fc4637b1c24
+commit: 3168acba4d7ef964a32e3ab0f4e09cf95c0bde90
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,8 @@ contributors: [gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc L2-NB); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 04:42 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — đọc lại và ghim 2cc4e5616: nối R01, R02 với ca màn bán -->
+
+<!-- [2026-12-27 09:35 PM Johnny Chu - Chu Hoàng Anh] L1-KM-KHACH — đọc lại và ghim 87594a8ab: ghi.ts chỉ thêm phần lô hàng, chỗ ghi nguồn bán không đổi; thêm ca màn bán -->
 
 # Silk — Nguồn bán và ghi chú của đơn
 
@@ -69,6 +71,7 @@ Biết đơn đến từ đâu (gần shop, Zalo, sàn…) để lọc và báo 
 | R05 | negative | `apps/api/test/nguon-ban.test.ts` | không sửa được đơn của chi nhánh khác, cửa hàng khác |
 | R01 | positive | `apps/web/e2e/ghi-chu.e2e.ts` | ghi chú tổng và nguồn bán đi vào đơn, ghi chú in trên bill; ô ghi chú mở rộng; đơn kế tiếp trở về mặc định |
 | R02 | negative | `apps/web/e2e/ghi-chu.e2e.ts` | nguồn bán ngừng dùng giữa chừng: máy chủ từ chối, danh sách tải lại, bán lại với nguồn đang dùng |
+| R02 | detects | `apps/web/e2e/km-khach.e2e.ts` | chương trình cho kênh online: đổi nguồn bán thì báo giá lại, đơn chốt đúng giá của nguồn đang chọn |
 
 ## Nguồn
 

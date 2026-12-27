@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-VOUCHER",
+  "ref": "L1-VOUCHER",
+  "target_branch": "main",
+  "base_sha": "26a7624f0edb01cada06136b6bfd265366a51e7e",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "chọn voucher của khách ở màn bán",
+      "status": "OK",
+      "ids": [
+        "retail.e-invoice",
+        "retail.shop-voucher",
+        "retail.sale-receipt",
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:1b5e35ed07334d8d89bf582f40b9c7f0faa1d35d374b32ac595d878eda29a9f1",
+      "at": "2026-12-27T12:13:51.981Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "chọn voucher của khách ở màn bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:13:51.981Z"
+    },
+    {
+      "op": "library.search",
+      "query": "chọn voucher của khách ở màn bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T12:13:51.981Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

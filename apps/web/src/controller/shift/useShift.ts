@@ -7,6 +7,7 @@ import { cartScope } from '../../model/sale/cart';
 import type { Identity } from '../../model/sale/api';
 import { sum } from '../../model/sale/money';
 import { shiftApi, type CloseBody, type ShiftReport, type ShiftSummary } from '../../model/shift/api';
+import { useTabReturn } from '../shell/usePageTabs';
 import { peekCart } from '../sale/useCart';
 
 /** Trên máy này: hoá đơn còn giữ (chuyển ca sau) và đơn đã gửi mà chưa rõ kết quả (tiền có thể đã nằm trong két). */
@@ -25,6 +26,7 @@ export function useShift(call: KeyedCall, quay: string, who: Identity | null, on
   /** Một biểu mẫu = một khoá: mất mạng rồi bấm lại vẫn là một lần mở / một lần chốt. */
   const key = useRef(newId());
   const reload = useCallback(() => setTurn((n) => n + 1), []);
+  useTabReturn(reload);
 
   useEffect(() => {
     let off = false;

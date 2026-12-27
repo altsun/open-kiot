@@ -69,6 +69,7 @@ test('nguồn bán ngừng dùng giữa chừng: máy chủ từ chối, danh s�
   await open(page, 'GHICHU');
   await source(page).selectOption('HOTLINE');
   await scan(page, HANG.khan.barcode);
+  await expect(page.getByTestId('total')).toHaveText('35.000'); // báo giá xong rồi nguồn mới ngừng dùng
   for (const [i, [code, name, on]] of ([['GAN_SHOP', 'Gần shop', true], ['ZALO', 'Zalo', true], ['HOTLINE', 'Hotline', false]] as const).entries()) {
     await query(`INSERT INTO kiot_nguon_ban (tenant_id, code, name, kind, sort_order, active, created_by, updated_by) VALUES (9001, $1, $2, 'offline', $3, $4, 'e2e', 'e2e')`, [code, name, i * 10, on]);
   }

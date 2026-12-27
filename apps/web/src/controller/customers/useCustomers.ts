@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { KeyedCall } from '../../model/http';
 import { LIST_MAX, customersApi, type Customer, type CustomerOrders } from '../../model/customers/api';
-import { customersHash, customersOf } from '../../model/route';
+import { customersHash, customersOf, isCustomersHash } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
 import { useLoaded } from '../useLoaded';
 import { useCounter } from '../sale/useCounter';
@@ -23,9 +23,9 @@ export function useCustomers(call: KeyedCall, hash: string, known?: Identity) {
   const go = (q: string, code: string) => location.replace(customersHash(q, code));
   useEffect(() => {
     if (text.trim() === at.q) return;
-    const timer = setTimeout(() => go(text.trim(), ''), 250);
+    const timer = setTimeout(() => { if (isCustomersHash(location.hash)) go(text.trim(), ''); }, 250);
     return () => clearTimeout(timer);
-  }, [text]); // eslint-disable-line react-hooks/exhaustive-deps -- chỉ chữ vừa gõ mới đổi địa chỉ
+  }, [text]); // eslint-disable-line react-hooks/exhaustive-deps -- chỉ chữ vừa gõ mới đổi địa chỉ; đã sang tab khác thì không kéo về
   const n = page.code === at.code ? page.n : 1;
   const list = useLoaded<Customer[]>(JSON.stringify([at.q, turn]), () => api.search(at.q, LIST_MAX));
   const history = useLoaded<CustomerOrders>(at.code ? JSON.stringify([at.code, n, turn]) : null, () => api.orders(at.code, n));
