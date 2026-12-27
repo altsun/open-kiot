@@ -7,7 +7,7 @@ keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặ
 version: 0.8.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: d44b205001cba78cb1a85c2f67b7910e1c4578ff
+commit: 3f9da9fb83c12fe846ead228e73a1946c5c7e08a
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -29,6 +29,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-28 03:32 AM Johnny Chu - Chu Hoàng Anh] L1-HAN-MUC — đọc lại và ghim db295d216: màn bán hiện câu hết hạn mức do máy chủ trả; luật không đổi -->
 
 <!-- [2026-12-28 03:50 AM Johnny Chu - Chu Hoàng Anh] L1-LY-DO-QUA — đọc lại và ghim d44b20500: thêm R26 và mã giữ luật; các luật khác không đổi -->
+
+<!-- [2026-12-28 04:28 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — đọc lại và ghim 3f9da9fb8: thêm R27, R28; tách điều kiện đầu chương trình, luật cũ không đổi -->
 
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
