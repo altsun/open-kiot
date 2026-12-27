@@ -52,7 +52,7 @@ function splitByProgram(shares: readonly { key: string; weight: bigint }[], xu: 
 
 /** Tiền theo mã chia tiếp cho các dòng cùng mã; mỗi dòng không giảm quá tiền dòng. */
 function lineDiscounts(applied: readonly Applied[], lines: readonly PromoLine[]): Record<string, LineDiscount> {
-  const shares = applied.map((e) => ({ id: e.program.id, bySku: discountOf(e) })), out: Record<string, LineDiscount> = {};
+  const shares = applied.map((e) => ({ id: e.program.id, bySku: new Map([...discountOf(e)].filter(([sku]) => !e.lotShares?.has(sku))) })), out: Record<string, LineDiscount> = {};
   for (const sku of new Set(shares.flatMap((s) => [...s.bySku.keys()]))) {
     const same = lines.filter((l) => l.sku === sku).map((l) => ({ key: l.key, weight: lineTotal(l) }));
     const mine = shares.map((s) => ({ key: s.id, weight: s.bySku.get(sku) ?? 0n }));
@@ -65,12 +65,26 @@ function lineDiscounts(applied: readonly Applied[], lines: readonly PromoLine[])
   return out;
 }
 
+/** Cộng thêm một khoản vào dòng, không quá tiền còn lại của dòng. */
+function addTo(out: Record<string, LineDiscount>, l: PromoLine, programId: string, want: bigint): void {
+  const cur = out[l.key] ?? { total: '0', programs: [] }, have = toScaled(cur.total, 2), xu = min(want, lineTotal(l) / 10n ** 10n - have);
+  if (xu > 0n) out[l.key] = { total: fromScaled(have + xu, 2), programs: [...cur.programs, { programId, amount: fromScaled(xu, 2) }] };
+}
+
+// [2026-12-27 06:22 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — giảm theo lô: tiền vào đúng dòng có hàng thuộc lô, theo phần tiền thuộc lô của từng dòng
+function addLots(applied: readonly Applied[], lines: readonly PromoLine[], out: Record<string, LineDiscount>): Record<string, LineDiscount> {
+  for (const e of applied) for (const [sku, target] of e.lotShares ? discountOf(e) : []) {
+    const parts = allocate(e.lotShares!.get(sku) ?? [], target);
+    for (const l of lines) addTo(out, l, e.program.id, (parts.get(l.key) ?? 0n) * 100n);
+  }
+  return out;
+}
+
 // [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — tiền giảm của bộ combo đã chia theo dòng nên cộng thẳng, dòng không giảm quá tiền dòng
 function addBundles(applied: readonly Applied[], lines: readonly PromoLine[], out: Record<string, LineDiscount>): Record<string, LineDiscount> {
   for (const e of applied) for (const l of e.bundles ? lines : []) {
     const want = e.bundles!.flatMap((b) => b.parts).reduce((t, p) => (p.lineKey === l.key ? t + p.amount * 100n : t), 0n);
-    const cur = out[l.key] ?? { total: '0', programs: [] }, have = toScaled(cur.total, 2), xu = min(want, lineTotal(l) / 10n ** 10n - have);
-    if (xu > 0n) out[l.key] = { total: fromScaled(have + xu, 2), programs: [...cur.programs, { programId: e.program.id, amount: fromScaled(xu, 2) }] };
+    addTo(out, l, e.program.id, want);
   }
   return out;
 }
@@ -93,14 +107,16 @@ export function computePromotions(input: PromoInput): PromoOutcome {
   // Mã nhập tay thắng dòng tự áp của cùng chương trình.
   const typed = new Set(coupons.map((c) => c.program.id));
   const applied: Applied[] = [...coupons, ...keepSelected(evaluated.filter((e) => !typed.has(e.program.id)), rows, selected).map((e) => ({ ...e, viaCoupon: false }))];
+  const lotParts = applied.flatMap((e) => [...(e.lotShares ?? [])].flatMap(([sku, s]) => (e.bySku.has(sku) ? s.map((x) => ({ programId: e.program.id, lineKey: x.key, qtyBase: fromScaled(divRound(x.base, 1_000_000n), 4), filter: x.filter })) : [])));
   return {
     rows: rows.map((r) => ({ key: r.key, programId: r.programId, code: r.code, name: r.name, type: r.type, sku: r.sku, unit: r.unit, giftQty: r.giftQty,
       ...(r.choiceGroup !== undefined ? { choiceGroup: r.choiceGroup } : {}), selected: selected.has(r.key), blocked: blockedReason(r, selected, rows) })),
     selected: rows.filter((r) => selected.has(r.key)).map((r) => r.key),
     applied: applied.map((e) => ({ programId: e.program.id, code: e.program.code, name: e.program.name, viaCoupon: e.viaCoupon, discount: roundDong(e.discount).toString() })),
     couponErrors,
-    lineDiscounts: addBundles(applied, lines, lineDiscounts(applied, lines)),
+    lineDiscounts: addBundles(applied, lines, addLots(applied, lines, lineDiscounts(applied, lines))),
     gifts: buildGifts(applied, selected, input),
+    ...(lotParts.length ? { lotParts } : {}),
     bundles: applied.flatMap((e) => (e.bundles ?? []).map((b) => ({ programId: e.program.id, code: b.code, name: b.name, times: Number(b.times), discount: b.discount.toString(),
       parts: b.parts.map((p) => ({ lineKey: p.lineKey, qtyBase: fromScaled(divRound(p.base, 1_000_000n), 4), amount: p.amount.toString() })) }))),
     hints: running.flatMap((p) => bundleReasons(p, input, lines, cartTotal).map((text) => ({ programId: p.id, code: p.code, text }))),

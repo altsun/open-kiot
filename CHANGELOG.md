@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Thêm (hoá đơn điện tử, đổi điểm, xuất điều chỉnh, kệ kiểm kho)
+- 2026-12-27 — <!-- [2026-12-27 08:55 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-7 --> **Hoá đơn điện tử** (#152, #156, #158): phát hành chạy ngầm, không phát hành hai lần; màn Gửi thuế và hộp hoá đơn. **Chỉ có nhà cung cấp giả lập**, chưa dùng được ở cửa hàng thật. Migration 0235.
+- **Đổi điểm lấy quà hoặc voucher** (#153). Mới có API. Migration 0224.
+- **Kiểm giỏ trước khi thu tiền** (#155): tồn, đơn vị tính, giá, thuế.
+- **Màn Phiếu xuất điều chỉnh** (#149) và **màn Sắp xếp kệ kiểm kho** (#159).
+- **Gửi Open Kế toán**: xuất điều chỉnh, chênh lệch kiểm kê, lô chuyển kho (#151). Migration 0234. Tám lý do xuất chưa có mục đích bên Kế toán thì chặn, màn báo rõ phải nhập tay ở Kế toán (#162).
+- **Voucher cửa hàng và voucher hãng** (#160): phát mã, dùng trên đơn, tự phát cho lần mua sau, thu hồi khi trả hàng. Mới có phần máy chủ. Migration 0225.
+- **Màn Hàng sắp hết hạn** (#165); kệ kiểm kho đọc được tệp .xls đời cũ (#166).
+
+### Sửa
+- Gửi khoản tiền mà mất trả lời rồi làm lại thì không ghi hai lần (#163).
+
 ### Đổi (lõi)
 - 2026-12-27 — <!-- [2026-12-27 07:04 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.17 --> **Lên lõi Open Silk 0.9.17** từ 0.9.15 (thêm vào, không phá vỡ): `bizcity upgrade plan/apply`, `opensilk.lock.json` theo `SHA256SUMS`. Một migration lõi mới từ 0.9.16: `0036_platform_han_ho_phien.sql` (SSO-HAN, thêm cột `user_sessions.family_expires_at`), chạy bằng bước chuẩn bị CSDL như mọi migration lõi. Quyền lõi mới `devtools:write` (ghi `bizcity.authz.json`); app không có vai nào dùng devtools nên không đổi vai. Lõi mới có `bizcity owner create` cho chủ đầu tiên lúc cài.
 
