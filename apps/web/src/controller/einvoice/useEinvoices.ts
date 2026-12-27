@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
-import { einvoiceApi, running, type Adjustment, type Amendment, type Buyer, type Einvoice, type EinvoiceApi, type EinvoiceList, type EinvoiceLog, type Group, type Issuer } from '../../model/einvoice/api';
+import { einvoiceApi, running, type Adjustment, type Amendment, type Buyer, type Einvoice, type EinvoiceApi, type EinvoiceList, type EinvoiceLog, type Group } from '../../model/einvoice/api';
 import { adjustmentOf, einvoiceOf } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
 import { useCounter } from '../sale/useCounter';
@@ -20,8 +20,7 @@ export function useEinvoices(call: KeyedCall, hash: string, known?: Identity) {
   const refresh = () => setTurn((n) => n + 1);
   return {
     ...counter, api, range, setRange: (from: string, to: string) => { if (from && to) setRange({ from, to }); }, today: () => { const d = todayIso(); setRange({ from: d, to: d }); refresh(); },
-    group, setGroup, list, openId: einvoiceOf(hash), openReturn: adjustmentOf(hash), refresh, canSetIssuer: Boolean(counter.who?.permissions?.includes('kiot:cau-hinh-sua')),
-    setIssuer: async (i: Issuer, reason: string) => { await api.setIssuer(i, reason); refresh(); },
+    group, setGroup, list, openId: einvoiceOf(hash), openReturn: adjustmentOf(hash), refresh,
   };
 }
 export type Einvoices = ReturnType<typeof useEinvoices>;

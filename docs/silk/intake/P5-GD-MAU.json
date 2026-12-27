@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P5-GD-MAU",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "17142fab644791a31788b2ccb0175a4ed82ba07c",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màu chủ đạo của máy bán, chi nhánh nào dùng giao diện nào",
+      "status": "OK",
+      "ids": [
+        "retail.shop-profile",
+        "retail.activity-log",
+        "retail.counter-scope",
+        "retail.counter-access",
+        "retail.sale-receipt"
+      ],
+      "result_digest": "sha256:6b58b8620e14ada8fcfeff44d04ce097796b3cc7577482b5732d8eba19be2617",
+      "at": "2026-12-27T16:01:24.700Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màu chủ đạo của máy bán, chi nhánh nào dùng giao diện nào",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:01:24.700Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màu chủ đạo của máy bán, chi nhánh nào dùng giao diện nào",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:01:24.700Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.shop-profile"
+    ]
+  }
+}
