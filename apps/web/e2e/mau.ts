@@ -48,6 +48,7 @@ export const HANG_RIENG = {
   TRAQUA_2: { sku: 'QUATNAN', name: 'Quạt nan', unit: 'Cái', barcode: '8931000000115', tax: 'R08', price: '40000', stock: '500' },
   CTKM_1: { sku: 'BONTAM', name: 'Bồn tắm', unit: 'Cái', barcode: '8931000000122', tax: 'R08', price: '100000', stock: '500' },
   CTKM_2: { sku: 'VITNHUA', name: 'Vịt nhựa', unit: 'Cái', barcode: '8931000000139', tax: 'R08', price: '40000', stock: '500' },
+  THUECT: { sku: 'CHUONGGO', name: 'Chuông gỗ', unit: 'Cái', barcode: '8932000000022', tax: 'R08', price: '40000', stock: '500' },
   DUOI24: { sku: 'SUASO1', name: 'Sữa số 1', unit: 'Lon', barcode: '8932000000015', tax: 'R08', price: '400000', stock: '500' },
 } as const;
 

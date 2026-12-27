@@ -14,6 +14,7 @@ import { cashierError } from '../../model/sale/errors';
 import { showMoney, showQty, sum, type Fmt } from '../../model/sale/money';
 import { useTaxpayer } from '../../controller/einvoice/useTaxpayer';
 import { BuyerForm } from './BuyerForm';
+import { SaleCard } from './DocCard';
 import { EinvoiceFix } from './EinvoiceFix';
 import { EinvoicePaper } from './EinvoicePaper';
 import { toneOf } from './EinvoicesPage';
@@ -72,6 +73,7 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f 
       {!x || !buyer ? (err ? <State kind="error" error={{ message: err.title, hint: err.hint, code: err.code }} action={afterPay ? undefined : <Btn tone="primary" onClick={() => void e.reload()}>{t('retry')}</Btn>} /> : <State kind="loading" />) : (
         <div className="ks-form ks-return" data-testid="einvoice" data-state={x.state}>
           <Status x={x} t={t} f={f} />
+          {afterPay ? null : <SaleCard no={x.sale_no} doc={x.doc} t={t} f={f} />}
           {exits.includes('fail') ? <p className="ks-warn" role="alert">{t('ei_after_fail')}</p> : null}
           <BuyerForm form={form} buyer={buyer} readOnly={!x.can_issue} bad={bad?.field ?? null} tax={tax} onChange={(k, v) => { setBuyer({ ...buyer, [k]: v }); setBad(null); }} onSubmit={() => void submit()} t={t} />
           {bad ? <p className="ks-warn" role="alert">{bad.message}</p> : null}
@@ -115,7 +117,7 @@ function Status({ x, t, f }: { x: Einvoice; t: ShellT; f: Fmt }) {
 }
 
 function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<string>; onSkip: (key: string) => void; t: ShellT; f: Fmt }) {
-  const on = (l: Einvoice['lines'][number]) => (l.lock === null ? !skip.has(l.line_key) : l.send), sent = x.lines.filter(on);
+  const on = (l: Einvoice['lines'][number]) => (l.lock === null ? !skip.has(l.line_key) : l.send), sent = x.lines.filter(on), billZ = x.lines.filter((l) => l.lock === 'z');
   const total = x.can_issue ? { net: sum(sent.map((l) => l.net)), tax: sum(sent.map((l) => l.tax)), gross: sum(sent.map((l) => l.gross)) } : x.totals;
   return (
     <>
@@ -123,7 +125,7 @@ function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<strin
         <table>
           <thead><tr><th>{t('ei_send')}</th><th>{t('item')}</th><th className="ks-num">{t('qty')}</th><th className="ks-num">{t('ei_unit_price')}</th><th className="ks-num">{t('ei_net')}</th><th className="ks-num">{t('ei_vat')}</th><th className="ks-num">{t('amount')}</th></tr></thead>
           <tbody>
-            {x.lines.map((l) => (
+            {x.lines.filter((l) => l.lock !== 'z').map((l) => (
               <tr key={l.line_key}>
                 <td><input type="checkbox" checked={on(l)} disabled={l.lock !== null || !x.can_issue} title={l.lock ? t(`ei_lock.${l.lock}`) : undefined} aria-label={t('ei_send_line', { name: l.name })} onChange={() => onSkip(l.line_key)} /></td>
                 <td>{l.name} {l.is_gift ? <em>{t('o_gift')}</em> : null}{l.under24 ? <em>{t('ei_young')}</em> : null}<small>{l.sku} · {l.unit}</small></td>
@@ -135,6 +137,12 @@ function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<strin
       </div>
       {x.can_issue && sent.length === 0 ? <p className="ks-warn">{t('ei_no_line')}</p> : null}
       <p className="ks-due"><span>{t('ei_totals', { net: showMoney(total.net, f), tax: showMoney(total.tax, f) })}</span><b data-testid="einvoice-total">{showMoney(total.gross, f)}</b></p>
+      {billZ.length === 0 ? null : (
+        <section className="ks-lines" aria-label={t('ei_bill_z', { z: x.z_code })}>
+          <b>{t('ei_bill_z', { z: x.z_code })}</b>
+          <table><tbody>{billZ.map((l) => <tr key={l.line_key}><td>{l.name}<small>{l.sku} · {l.unit}</small></td><td className="ks-num">{showQty(l.qty, f)}</td><td className="ks-num">{showMoney(l.gross, f)}</td></tr>)}</tbody></table>
+        </section>
+      )}
     </>
   );
 }

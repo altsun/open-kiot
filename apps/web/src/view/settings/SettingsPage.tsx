@@ -15,16 +15,20 @@ import { ActivitySection } from './ActivitySection';
 import { BookCloseSection } from './BookCloseSection';
 import { CounterUsersSection } from './CounterUsersSection';
 import { DocCodeSection } from './DocCodeSection';
+import { EinvoiceSection } from './EinvoiceSection';
+import { GiftTaxSection } from './GiftTaxSection';
 import { MinTotalSection } from './MinTotalSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
 import { ThemeSection } from './ThemeSection';
 import { Under24Section } from './Under24Section';
 
-export interface SectionProps { call: KeyedCall; /** Đơn vị và người đang đăng nhập: chỗ giữ ý định gửi dở. */ scope: string; quay: string; canEdit: boolean; t: ShellT; f: Fmt }
+export interface SectionProps { call: KeyedCall; /** Đơn vị và người đang đăng nhập: chỗ giữ ý định gửi dở. */ scope: string; quay: string; canEdit: boolean; /** Xem được cấu hình của cả cửa hàng. */ canRead: boolean; t: ShellT; f: Fmt }
 const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>, open?: boolean])[] = [
   ['ma-phieu', 'dc_title', DocCodeSection],
   ['cua-hang', 'si_title', ShopInfoSection],
+  ['hoa-don', 'ei_issuer_label', EinvoiceSection],
+  ['qua-tang', 'gt_title', GiftTaxSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
   ['nguoi-quay', 'nq_title', CounterUsersSection],
@@ -43,7 +47,7 @@ export function SettingsPage({ call, identity, hash, onSignedOut }: CounterPageP
       {(quay) => (
         <main className="ks-orders">
           <nav className="ks-chips" aria-label={t('settings')}>{SECTIONS.map(([s, label]) => <a key={s} className="bz-btn" href={`${SETTINGS_HASH}/${s}`} aria-current={s === here ? 'page' : undefined}>{t(label)}</a>)}</nav>
-          {open || can(SETTINGS_READ) ? <Section call={call} scope={c.scope} quay={quay} canEdit={can(SETTINGS_WRITE)} t={t} f={f} /> : <State kind="denied" title={t('st_forbidden')} />}
+          {open || can(SETTINGS_READ) ? <Section call={call} scope={c.scope} quay={quay} canEdit={can(SETTINGS_WRITE)} canRead={can(SETTINGS_READ)} t={t} f={f} /> : <State kind="denied" title={t('st_forbidden')} />}
         </main>
       )}
     </CounterFrame>
