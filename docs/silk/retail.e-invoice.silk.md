@@ -4,11 +4,11 @@ id: retail.e-invoice
 title: Hoá đơn điện tử của đơn bán tại cửa hàng
 intent: Hoá đơn khai đúng số khách đã trả, đúng người mua, và không khai hàng không gửi thuế; thiếu thông tin thì báo đúng ô phải sửa trước khi phát hành.
 keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số khai, e-invoice, bill Z]
-version: 0.7.0
+version: 0.8.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 30b76dadd47a0b49aa397d805e47b3481eb880b7
-updated: 2026-12-27
+commit: db1840f0bcf8c6bdbde1524357540267253de80d
+updated: 2026-12-28
 origin: retrospective
 spec: proposed
 implementation: partial
@@ -54,6 +54,8 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R21 | Hoá đơn đã gửi hoặc chưa rõ kết quả thì hiện đúng dòng đã gửi, dù danh sách mã đổi sau đó | `apps/api/src/hoa-don/xem-truoc.ts#isFrozen` |
 | R22 | Kế toán phát hành thì máy bán không có màn Gửi thuế: mục trên đầu trang ẩn, mở thẳng địa chỉ thì về màn bán; nơi phát hành đổi ở Thiết lập, kèm lý do | `apps/api/src/cua-hang/thong-tin-in.ts` · `apps/web/src/view/einvoice/EinvoicesPage.tsx` |
 | R23 | Hộp hoá đơn kèm chứng từ gốc: phiếu bán đủ giờ, khách, thu ngân, thanh toán, hàng không gửi thuế ở bill Z riêng; phiếu trả đủ mọi dòng khách trả dù không có trên hoá đơn | `apps/api/src/hoa-don/actions.ts#einvoiceGetAction` · `apps/web/src/view/einvoice/DocCard.tsx` |
+| R24 | Việc làm được với một hoá đơn theo trạng thái là do máy chủ cho; đã có số thì xem PDF, sửa số, xong hẳn mới gửi email; lỗi vì người mua thì sửa ô rồi gửi, không có nút gửi lại y nguyên. Gửi lại không nói gì thêm thì dùng đúng dòng và người mua lần đầu | `apps/web/src/model/einvoice/api.ts#docActions` · `apps/api/src/hoa-don/actions.ts#einvoiceRetryAction` |
+| R25 | Trước khi gửi, người bán thấy bản xem trước theo đúng ô đang gõ và dòng đang chọn; có mã số thuế mà chưa có tên người mua thật thì bản xem trước nói thiếu tên | `apps/web/src/model/einvoice/api.ts#previewBuyer` |
 
 ## Khác biệt đã biết
 
@@ -72,6 +74,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 ## Lịch sử
 
+- 2026-12-28: 0.8.0, thêm R24, R25; câu lỗi dễ hiểu đủ các loại của hệ cũ.
 - 2026-12-27: 0.7.0, thêm R22–R23. Ghim lại `658369674`.
 - 0.6.0 (2026-12-27): thêm R19–R21, hàng dưới 24 tháng.
 - 0.5.1 (2026-12-27): nhận bản sửa R13 của 0.4.1.
@@ -120,6 +123,9 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | nhà cung cấp cấp đúng số đã ghi nhầm ở đơn khác: dừng ở lỗi nói rõ số và đơn đang giữ, đơn sau vẫn chạy, gửi lại không phát hành thêm; sửa đơn kia xong thì lấy được số |
 | R13 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | tự ghi số và nhà cung cấp trả số cùng lúc: chỉ một đơn giữ số, không lượt nào hỏng |
 | R14 | negative | `apps/api/test/hoa-don-sua-so.test.ts` | hoá đơn thay thế, sửa ngày: quản lý, có lý do, không ngày tương lai, không trùng số; nhật ký ghi số cũ và số mới |
+| R24 | positive | `apps/api/test/hoa-don-nut.test.ts` | chưa gửi, đang gửi, lỗi phát hành, lỗi gửi thuế, xong: máy chủ cho đúng việc của trạng thái đó; sửa số chỉ dành cho quản lý |
+| R24 | positive | `apps/api/test/hoa-don-nut.test.ts` | gửi lại không nói gì thêm thì dùng đúng dòng và người mua của lần đầu |
+| R25 | positive | `apps/web/test/einvoice.test.ts` | bản xem trước: ô trống không hiện; không tên không mã số thuế thì in "Bán cho người tiêu dùng"; có mã số thuế mà chưa có tên thật thì báo thiếu tên |
 
 ## Nguồn
 
