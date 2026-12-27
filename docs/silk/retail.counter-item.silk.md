@@ -4,7 +4,7 @@ id: retail.counter-item
 title: Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 intent: Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầu, thấy đúng đơn vị và giá bán được, và dòng hàng tự biết có lên hoá đơn hay không.
 keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
-version: 0.3.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 4695c43ea86022257996a8ca140f831334b90eba
