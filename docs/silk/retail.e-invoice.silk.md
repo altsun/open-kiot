@@ -7,7 +7,7 @@ keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số 
 version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 2b7016e37ce27456344ab17625e292f4d3f1800f
+commit: d3ed7483ddbbd95fec1f2c62d7f7423143511c7d
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
