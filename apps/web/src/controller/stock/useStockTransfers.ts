@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { todayIso } from '@bizcity/web-shell/date-model';
 import type { KeyedCall } from '../../model/http';
 import { branchesToPick } from '../../model/fund/rules';
-import { stockMoveOf } from '../../model/route';
+import { stockMoveOf, stockMoveTodo } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
 import { buildFlow, nearDays } from '../../model/stock/flow';
 import { stockTransferApi, type Days, type Rows, type StockRequest, type Ticket } from '../../model/stock/transfer-api';
@@ -22,7 +22,8 @@ export function useStockTransfers(call: KeyedCall, hash: string, known?: Identit
   const [today] = useState(todayIso);
   const [days, setDays] = useState<Days>(() => nearDays(today));
   /** Chỉ các dòng đang chờ chi nhánh mình, mọi ngày. */
-  const [focus, setFocus] = useState(false);
+  const [focus, setFocus] = useState(() => stockMoveTodo(hash));
+  useEffect(() => { if (stockMoveTodo(hash)) setFocus(true); }, [hash]); // bấm tab đang nháy số khi đã ở màn này
   const [turn, setTurn] = useState(0);
   const range = focus ? ANY : days;
   const list = useLoaded<Rows>(counter.quay ? JSON.stringify([branch, range, turn]) : null, () => api.rows(branch, range));

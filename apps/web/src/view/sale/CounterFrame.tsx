@@ -1,19 +1,22 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — VIEW khung chung của các màn quầy: đầu trang (chọn quầy, chuyển màn, thu ngân) và các trạng thái trước khi có quầy (tách từ SalePage).
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { LocaleSwitch } from '@bizcity/web-shell/i18n';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import type { CounterState } from '../../controller/sale/useCounter';
+import { PageTabsContext } from '../../controller/shell/usePageTabs';
+import { tabKey } from '../../model/page-tabs';
 import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import { AccountCard, type ShiftButton } from '../shell/AccountCard';
+import { TabStrip } from '../shell/TabStrip';
 import { AdminMenu } from '../shell/AdminMenu';
 import './sale.css';
 
@@ -35,12 +38,13 @@ type Screen = (typeof MENU)[number][0];
 interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCounter?: boolean; /** Nút Mở ca / Chốt ca (chỉ màn bán). */ shift?: ShiftButton; t: ShellT; f: Fmt; /** Hiện cả khi chưa chọn quầy. */ overlay?: ReactNode; children: (quay: string) => ReactNode }
 
 export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, children }: Props) {
+  const tabs = useContext(PageTabsContext);
   return (
     <div className="ks">
       <style>{TOKENS_CSS}{UI_KIT_CSS}</style>
       <header className="ks-top">
         <b>{c.who?.tenantName ?? 'Open-Kiot'}</b>
-        <nav aria-label={t('screens')}>{MENU.map(([key, href, label]) => <a key={key} href={href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
+        <nav aria-label={t('screens')}>{MENU.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
             <select value={c.quay ?? ''} disabled={lockCounter} onChange={(e) => c.chooseCounter(e.target.value)}>
@@ -54,6 +58,7 @@ export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t
         <AdminMenu call={call} t={t} />
         {c.who ? <AccountCard who={c.who} call={call} shift={shift} onSignedOut={onSignedOut} t={t} /> : null}
       </header>
+      <TabStrip t={t} labelOf={(key) => t(MENU.find(([, href]) => tabKey(href) === key)?.[2] ?? key)} />
       <Gate c={c} t={t} f={f}>{children}</Gate>
       {overlay}
     </div>
