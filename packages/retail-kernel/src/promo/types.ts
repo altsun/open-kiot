@@ -148,7 +148,7 @@ export interface PromoOutcome {
   lineDiscounts: Record<string, LineDiscount>;
   gifts: PromoGift[];
   /** Số lượng (ĐVT nhỏ nhất) của dòng được giảm theo lô; dòng giảm thường không có ở đây. */
-  lotParts?: { programId: string; lineKey: string; qtyBase: string }[];
+  lotParts?: { programId: string; lineKey: string; qtyBase: string; filter: LotFilter }[];
   /** Bộ combo đã áp: dòng góp hàng, số lượng thuộc bộ (ĐVT nhỏ nhất), tiền giảm chia vào dòng. */
   bundles: { programId: string; code: string; name: string; times: number; discount: string; parts: { lineKey: string; qtyBase: string; amount: string }[] }[];
   /** Vì sao bộ combo chưa thành ("Thiếu 0,02 kg … để thành bộ …"). */

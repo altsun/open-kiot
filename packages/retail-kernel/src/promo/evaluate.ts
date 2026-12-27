@@ -23,7 +23,7 @@ export interface Evaluated {
   /** Combo theo bộ: tiền giảm đã chia tới từng dòng, không qua bySku. */
   bundles?: BundleHit[];
 }
-export interface LotShare { key: string; weight: bigint; base: bigint }
+export interface LotShare { key: string; weight: bigint; base: bigint; filter: LotFilter }
 interface CartSku { base: bigint; saleQty: bigint; total: bigint }
 
 export const lineTotal = (l: Pick<PromoLine, 'unitPrice' | 'qty'>): bigint => toScaled(l.unitPrice, 2) * toScaled(l.qty, 4) * 10n ** 6n;
@@ -46,7 +46,7 @@ function lotCart(lines: readonly PromoLine[], f: LotFilter, date: string): { car
     if (base <= 0n) continue;
     const total = divRound(lineTotal(l) * base, all), c = cart.get(l.sku) ?? { base: 0n, saleQty: 0n, total: 0n };
     cart.set(l.sku, { base: c.base + base, saleQty: c.saleQty + divRound(toScaled(l.qty, 4) * base, all), total: c.total + total });
-    shares.set(l.sku, [...(shares.get(l.sku) ?? []), { key: l.key, weight: total, base }]);
+    shares.set(l.sku, [...(shares.get(l.sku) ?? []), { key: l.key, weight: total, base, filter: f }]);
   }
   return { cart, shares };
 }

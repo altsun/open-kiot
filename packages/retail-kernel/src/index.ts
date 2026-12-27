@@ -61,7 +61,7 @@ export type { TransferShot, TransferChange, TransferChangeKind, TransferLogEvent
 // [2026-12-27 12:31 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuyến mại tự động, mã giảm giá, quà (thuần)
 export { computePromotions } from './promo/compute.js';
 export { promoOrderLines } from './promo/lines.js';
-export { CUSTOMER_FIELDS, CUSTOMER_FIELD_LABEL, lotMatches, matchedQty, missingCustomer, projectLots } from './promo/lots.js';
+export { CUSTOMER_FIELDS, CUSTOMER_FIELD_LABEL, lotMatches, matchedQty, missingCustomer, projectLots, shareLots } from './promo/lots.js';
 export type { CustomerField, LineLot, LotFilter } from './promo/lots.js';
 export type { PromoUse, PromoLineBase } from './promo/lines.js';
 export { applyPromoLimits, budgetLevel, countsAsGift, limitNote, remainingOf, type LimitCut, type PromoLimits, type Remaining } from './promo/limits.js';

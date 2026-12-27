@@ -2,7 +2,7 @@
 // @bizcity-layer kernel
 // [2026-12-27 06:22 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — khuyến mại theo lô / hạn dùng, theo kênh bán và thông tin khách bắt buộc (thuần).
 import { describe, expect, it } from 'vitest';
-import { computePromotions, lotMatches, missingCustomer, projectLots, promoOrderLines, type LineLot, type PromoLine, type PromoProgram, type PromoRule } from '../src/index.js';
+import { computePromotions, lotMatches, missingCustomer, projectLots, promoOrderLines, shareLots, type LineLot, type PromoLine, type PromoProgram, type PromoRule } from '../src/index.js';
 
 const NOW = { ms: Date.parse('2026-12-27T03:00:00Z'), weekday: 7, time: '10:00', date: '2026-12-27' };
 const CT = (rules: PromoRule[], o: Partial<PromoProgram> = {}): PromoProgram => ({ id: 'P1', code: 'CT', name: 'CT', kind: 'percent', active: true, autoApply: true, priority: 1, startAt: null, endAt: null, branches: [], allowStack: false, rules, ...o });
@@ -23,7 +23,7 @@ describe('L2-KM5 lô khớp', () => {
   it('lô dự kiến: hạn gần trước, các dòng cùng mặt hàng lấy nối tiếp, bỏ lô đã hết hạn; mặt hàng không có lô thì không có phần lô', () => {
     const ton = new Map([['I1', [{ lotId: '2', lotNo: 'B', expDate: '2027-06-01', firstDate: '2026-01-01', qty: '5' }, { lotId: '1', lotNo: 'A', expDate: '2027-01-05', firstDate: '2026-01-01', qty: '3' }, { lotId: '3', lotNo: 'CU', expDate: '2026-12-26', firstDate: '2026-01-01', qty: '9' }]]]);
     const r = projectLots([{ key: 'a', itemId: 'I1', qtyBase: '2' }, { key: 'b', itemId: 'I1', qtyBase: '4' }, { key: 'c', itemId: 'I2', qtyBase: '1' }, { key: 'd', itemId: 'I1', qtyBase: '9' }], ton, '2026-12-27');
-    expect(Object.fromEntries(r)).toEqual({ a: [lo('A', '2027-01-05', '2')], b: [lo('A', '2027-01-05', '1'), lo('B', '2027-06-01', '3')], d: [lo('B', '2027-06-01', '2')] });
+    expect(Object.fromEntries(r)).toEqual({ a: [{ lotId: '1', ...lo('A', '2027-01-05', '2') }], b: [{ lotId: '1', ...lo('A', '2027-01-05', '1') }, { lotId: '2', ...lo('B', '2027-06-01', '3') }], d: [{ lotId: '2', ...lo('B', '2027-06-01', '2') }] });
   });
 });
 
@@ -69,5 +69,16 @@ describe('L2-KM5 quà theo lô, kênh bán, khách', () => {
 
   it('thông tin khách bắt buộc: khách lẻ thiếu hết, chỉ có khoảng trắng cũng là thiếu', () => {
     expect([missingCustomer(['phone', 'tax_code', 'phone'], null), missingCustomer(['phone', 'address', 'birthday'], { phone: '0977000001', address: ' ', birthday: null }), missingCustomer(['name'], { name: 'Lan' })]).toEqual([['phone', 'tax_code'], ['address', 'birthday'], []]);
+  });
+});
+
+describe('L2-KM5 chia lô của dòng cho phần tách', () => {
+  const chia = (parts: [string, string][], first: (l: LineLot) => boolean) => Object.fromEntries([...shareLots(HAI_LO, parts.map(([key, qtyBase]) => ({ key, qtyBase })), first)].map(([k, v]) => [k, v.map((l) => `${l.lotNo}:${l.qty}`)]));
+  it('lô được giảm giá ở lại phần còn bán, phần tách nhận lô còn lại; không lô nào chia hai lần', () => {
+    expect(chia([['1', '2'], ['KM-1', '1']], () => false)).toEqual({ 1: ['L1:1', 'L2:1'], 'KM-1': ['L2:1'] });
+    expect(chia([['1', '2'], ['KM-1', '1']], (l) => l.lotNo === 'L2')).toEqual({ 1: ['L2:2'], 'KM-1': ['L1:1'] });
+  });
+  it('phần 0 hoặc quá số lô thì không có lô thừa', () => {
+    expect(chia([['1', '0'], ['KM-1', '2.5'], ['KM-2', '9']], () => false)).toEqual({ 1: [], 'KM-1': ['L1:1', 'L2:1.5'], 'KM-2': ['L2:0.5'] });
   });
 });

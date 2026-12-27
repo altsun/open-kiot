@@ -15,7 +15,7 @@ export interface LotFilter {
   lotNos?: readonly string[];
 }
 /** Phần của dòng bán thuộc một lô, theo ĐVT nhỏ nhất. */
-export interface LineLot { lotNo: string; expDate: string | null; qty: string }
+export interface LineLot { lotId?: string; lotNo: string; expDate: string | null; qty: string }
 
 const up = (v: string) => v.trim().toUpperCase();
 export function lotMatches(l: LineLot, f: LotFilter, date: string): boolean {
@@ -38,10 +38,20 @@ export function projectLots(lines: readonly { key: string; itemId: string; qtyBa
     const lots = left.get(l.itemId);
     if (!lots) continue;
     const took = new Map(pickLots(l.qtyBase, lots, { saleDate: date }).map((p) => [p.lotId, p.qty]));
-    out.set(l.key, lots.flatMap((x) => (took.has(x.lotId) ? [{ lotNo: x.lotNo ?? '', expDate: x.expDate, qty: took.get(x.lotId)! }] : [])));
+    out.set(l.key, lots.flatMap((x) => (took.has(x.lotId) ? [{ lotId: x.lotId, lotNo: x.lotNo ?? '', expDate: x.expDate, qty: took.get(x.lotId)! }] : [])));
     left.set(l.itemId, lots.map((x) => ({ ...x, qty: fromScaled(toScaled(x.qty, SCALE.qty) - toScaled(took.get(x.lotId) ?? '0', SCALE.qty), SCALE.qty) })));
   }
   return out;
+}
+
+// [2026-12-27 07:35 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — dòng bị tách món rẻ nhất vẫn dùng đúng các lô đã tính cho dòng gốc, không giành lô của dòng khác
+/** Chia lô của một dòng cho các phần đã tách, theo thứ tự `parts` (phần còn bán đứng trước); `first` = lô được giảm giá, xếp vào phần còn bán trước. */
+export function shareLots(lots: readonly LineLot[], parts: readonly { key: string; qtyBase: string }[], first: (l: LineLot) => boolean): Map<string, LineLot[]> {
+  const left = [...lots.filter(first), ...lots.filter((l) => !first(l))].map((l) => ({ l, q: toScaled(l.qty, SCALE.qty) }));
+  return new Map(parts.map((p) => {
+    let need = toScaled(p.qtyBase, SCALE.qty);
+    return [p.key, left.flatMap((x) => { const q = x.q < need ? x.q : need; if (q <= 0n) return []; x.q -= q; need -= q; return [{ ...x.l, qty: fromScaled(q, SCALE.qty) }]; })];
+  }));
 }
 
 export const CUSTOMER_FIELDS = ['phone', 'name', 'address', 'tax_code', 'email', 'birthday'] as const;
