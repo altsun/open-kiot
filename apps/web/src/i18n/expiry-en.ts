@@ -28,4 +28,5 @@ export const expiryEn: Record<keyof typeof expiryVi, string> = {
   hh_lots: '{qty} {unit} in {n} lots / dates',
   hh_lots_of: 'Lots of {sku}',
   st_exp: 'Expiry',
+  hh_groups: 'Strategic groups',
 };
