@@ -13,7 +13,7 @@ test.beforeAll(async () => {
 test('mã phiếu: chủ đổi kiểu cho chi nhánh, đơn kế tiếp ra mã mới; số thấp hơn sổ thì báo; trả về kiểu theo năm', async ({ page, request }) => {
   await open(page, 'QUYA', CHU);
   await page.getByRole('link', { name: 'Thiết lập' }).click();
-  const row = page.getByRole('row').filter({ hasText: 'CNQ' }), box = dialog(page), save = box.getByRole('button', { name: 'Lưu' });
+  const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'CNQ', exact: true }) }), box = dialog(page), save = box.getByRole('button', { name: 'Lưu' });
   await expect(row).toContainText('HD theo năm');
   await row.getByRole('button', { name: 'Đổi' }).click();
   await box.getByRole('radio', { name: /^Nối tiếp phần mềm cũ/ }).check();
@@ -49,6 +49,6 @@ test('thu ngân không xem được thiết lập', async ({ page }) => {
 test('quản lý xem được mà không đổi được', async ({ page }) => {
   await open(page, 'QUYA', 'quan-ly@vi-du.test');
   await page.goto('/#/thiet-lap/ma-phieu');
-  await expect(page.getByRole('row').filter({ hasText: 'CNQ' })).toContainText('Theo năm');
+  await expect(page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'CNQ', exact: true }) })).toContainText('Theo năm');
   await expect(page.getByRole('button', { name: 'Đổi', exact: true })).toHaveCount(0);
 });

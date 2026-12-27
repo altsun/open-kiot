@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-26 11:59 PM Johnny Chu - Chu Hoàng Anh] SR-K1B — phiên web Kiot: khung sau đăng nhập, gắn vé, 401 ⇒ làm mới một lần, làm mới hỏng ⇒ hết phiên, core.auth.* không tự làm mới.
 import { describe, expect, it } from 'vitest';
-import { createSessionCall, inTurn, MAX_RETRIES, restore, stageAfter } from '../src/model/session';
+import { createSessionCall, expelReason, inTurn, MAX_RETRIES, restore, stageAfter } from '../src/model/session';
 
 const login = (t: string, must = false) => ({ accessToken: t, user: { id: '1', email: 'a@vi-du.test' }, mustChangePassword: must });
 const unauth = Object.assign(new Error('401'), { status: 401, code: 'UNAUTHORIZED' });
@@ -115,6 +115,14 @@ describe('SR-K1B phiên web', () => {
     const job = (n: string) => () => { log.push(`+${n}`); return Promise.resolve().then(() => { log.push(`-${n}`); }); };
     await Promise.all([inTurn(job('1'), locks), inTurn(job('2'), locks)]);
     expect(log).toEqual(['+1', '-1', '+2', '-2']);
+  });
+
+  it('hết phiên: báo lời gọi châm ngòi và lý do máy chủ từ chối làm mới; không tới được máy chủ thì là mất mạng', async () => {
+    const seen: unknown[] = [], why = { status: 401, code: 'UNAUTHORIZED', details: { reason: 'AUTH_REFRESH_REUSED' } };
+    const call = createSessionCall({ makeCall: () => async () => { throw unauth; }, getToken: () => 'cu', refresh: (failed) => restore(async () => { throw why; }, failed), onToken: () => {}, onExpired: (id, e) => { seen.push(id, expelReason(e)); } });
+    await expect(call('kiot.sale.list', {})).rejects.toBe(unauth);
+    expect(seen).toEqual(['kiot.sale.list', 'AUTH_REFRESH_REUSED']);
+    expect([expelReason({ status: 401, code: 'UNAUTHORIZED' }), expelReason({ status: 502 }), expelReason(new TypeError('Failed to fetch')), expelReason(null)]).toEqual(['UNAUTHORIZED', '502', 'NETWORK', 'NETWORK']);
   });
 
   it('khôi phục: cookie còn ⇒ kết quả đăng nhập; không ⇒ null', async () => {

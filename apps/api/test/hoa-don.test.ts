@@ -152,6 +152,14 @@ describe('P5-HDDT-MC người mua, dòng, nơi phát hành', () => {
     expect([q.dem.issue, (await xem(cho.sale_id)).state, (await xem(lo.sale_id)).state, await soCua(s.sale_id)]).toEqual([0, 'accounting', 'done', 0]);
   });
 
+  // [2026-12-27 10:27 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-CT
+  it('hộp hoá đơn kèm phiếu bán: giờ, khách, thu ngân, thanh toán; danh sách kèm mã bill Z của đơn có hàng không gửi thuế', async () => {
+    await noi('kiot');
+    const z = await ban([dong(AO, '1'), dong(QUA, '2', { is_gift: true, manual_reason: 'tặng' })], 'ql'), thuong = await ban();
+    expect((await xem(z.sale_id)).doc).toEqual({ created_at: expect.stringMatching(/^\d{4}-.*Z$/), customer: '', phone: '', cashier: 'ql', total: '100000', debt: '0', payments: [{ method: 'TM', amount: '100000' }] });
+    const { items } = await k.ok(k.goi('tn', 'GET', `/kiot/hoa-don?from=${day(0)}&to=${day(0)}`)), dongCua = (s: Row) => { const x = items.find((r: Row) => r.sale_id === s.sale_id); return [x.has_z, x.z_code, x.all_z]; };
+    expect([dongCua(z), dongCua(thuong)]).toEqual([[true, `${z.sale_no}Z`, false], [false, '', false]]);
+  });
   it('quầy còn chạy hệ thống cũ thì Kiot không phát hành; bản chạy thật không dùng nhà cung cấp giả lập', async () => {
     await noi('kiot');
     const s = await ban();

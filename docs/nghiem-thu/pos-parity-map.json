@@ -6012,6 +6012,1097 @@
         "retail.counter-access"
       ],
       "decision": "PORT"
+    },
+    "POS-UIB-194": {
+      "tests": [
+        "apps/web/e2e/gui-thue.e2e.ts::gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà cung cấp từ chối thì sửa lại được, xong có số, tải lại vẫn đúng đơn"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-022": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-053": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-207": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-209": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-210": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-211": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-213": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-214": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-215": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-216": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-217": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/api/test/cau-hinh-qr.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-212": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "packages/retail-kernel/test/qr-config.test.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-044": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-045": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-130": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-263": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-342": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-306": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-128": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-276": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-277": {
+      "tests": [
+        "apps/api/test/cau-hinh-qr.test.ts",
+        "apps/web/e2e/cau-hinh-qr.e2e.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-262": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-264": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-267": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-268": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-269": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-270": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-271": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-272": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-273": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-274": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-275": {
+      "tests": [
+        "apps/web/e2e/cau-hinh-qr.e2e.ts",
+        "apps/web/test/qr-config.test.ts"
+      ],
+      "silk": [
+        "retail.qr-setup"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-156": {
+      "tests": [
+        "apps/api/test/bao-cao-ban.test.ts::một dòng một mặt hàng: bán, trả, tất cả; dòng trả ghi số dương nhưng doanh thu âm; đơn huỷ, đơn chờ tiền và đơn chi nhánh khác không có; tổng tính trên cả khoảng lọc",
+        "apps/api/test/bao-cao-ban.test.ts::tìm theo phiếu, mã, tên, khách trên cả khoảng; ký tự đại diện là chữ thường; chia trang nối tiếp, tổng không đổi theo trang",
+        "apps/api/test/bao-cao-ban.test.ts::chỉ xem chi nhánh mình: chi nhánh khác 403, quản lý phải chọn chi nhánh, thiếu quyền 403, cửa hàng khác không thấy gì"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-157": {
+      "tests": [
+        "apps/api/test/bao-cao-ban.test.ts::một dòng một phiếu: còn nợ đã trừ phần khách trả sau; phiếu trả ghi tổng âm, không còn nợ; đơn có quà tặng tay được đánh dấu",
+        "apps/api/test/bao-cao-ban.test.ts::chỉ xem chi nhánh mình: chi nhánh khác 403, quản lý phải chọn chi nhánh, thiếu quyền 403, cửa hàng khác không thấy gì"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-124": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::menu chia cột Kho, Bán hàng, Khách hàng, Thuế; báo cáo bán hàng mặc định hôm nay với đủ cột; đổi loại; tìm trên cả khoảng khi bấm Enter; bấm dòng mở đơn, quay lại còn nguyên ô lọc"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-125": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::khoảng ngày sai thì báo ngay và không gọi máy chủ: thiếu ngày, đến trước từ, quá 92 ngày"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-126": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::menu chia cột Kho, Bán hàng, Khách hàng, Thuế; báo cáo bán hàng mặc định hôm nay với đủ cột; đổi loại; tìm trên cả khoảng khi bấm Enter; bấm dòng mở đơn, quay lại còn nguyên ô lọc"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-127": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::lọc cột trên trang đang xem, chân bảng cộng phần khớp; chuyển trang; Excel tải đủ mọi trang và theo ô lọc cột; quá 20.000 dòng, không có dòng, mất mạng thì báo",
+        "apps/web/test/report.test.ts::chân bảng lấy tổng máy chủ của cả khoảng; đang lọc cột thì cộng các dòng đang hiện; cột SL theo ĐVT bán không cộng"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-128": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::lọc cột trên trang đang xem, chân bảng cộng phần khớp; chuyển trang; Excel tải đủ mọi trang và theo ô lọc cột; quá 20.000 dòng, không có dòng, mất mạng thì báo"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-129": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::lọc cột trên trang đang xem, chân bảng cộng phần khớp; chuyển trang; Excel tải đủ mọi trang và theo ô lọc cột; quá 20.000 dòng, không có dòng, mất mạng thì báo",
+        "apps/web/test/report.test.ts::tải đủ mọi trang theo thứ tự; quá 20.000 dòng thì dừng ngay ở trang đầu, đúng 20.000 thì vẫn xuất"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-130": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::menu chia cột Kho, Bán hàng, Khách hàng, Thuế; báo cáo bán hàng mặc định hôm nay với đủ cột; đổi loại; tìm trên cả khoảng khi bấm Enter; bấm dòng mở đơn, quay lại còn nguyên ô lọc"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-131": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::menu chia cột Kho, Bán hàng, Khách hàng, Thuế; báo cáo bán hàng mặc định hôm nay với đủ cột; đổi loại; tìm trên cả khoảng khi bấm Enter; bấm dòng mở đơn, quay lại còn nguyên ô lọc"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-132": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::menu chia cột Kho, Bán hàng, Khách hàng, Thuế; báo cáo bán hàng mặc định hôm nay với đủ cột; đổi loại; tìm trên cả khoảng khi bấm Enter; bấm dòng mở đơn, quay lại còn nguyên ô lọc"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-133": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::menu chia cột Kho, Bán hàng, Khách hàng, Thuế; báo cáo bán hàng mặc định hôm nay với đủ cột; đổi loại; tìm trên cả khoảng khi bấm Enter; bấm dòng mở đơn, quay lại còn nguyên ô lọc",
+        "apps/web/test/report.test.ts::cột Trả lại chỉ có khi xem Tất cả; không báo cáo nào có cột giá vốn",
+        "apps/web/test/report.test.ts::dòng một lô chỉ ghi số lô, nhiều lô kèm số lượng; hạn dùng trùng chỉ ghi một lần, lô không hạn bỏ qua",
+        "apps/web/test/report.test.ts::chân bảng lấy tổng máy chủ của cả khoảng; đang lọc cột thì cộng các dòng đang hiện; cột SL theo ĐVT bán không cộng"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-134": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::menu chia cột Kho, Bán hàng, Khách hàng, Thuế; báo cáo bán hàng mặc định hôm nay với đủ cột; đổi loại; tìm trên cả khoảng khi bấm Enter; bấm dòng mở đơn, quay lại còn nguyên ô lọc"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-135": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::lọc cột trên trang đang xem, chân bảng cộng phần khớp; chuyển trang; Excel tải đủ mọi trang và theo ô lọc cột; quá 20.000 dòng, không có dòng, mất mạng thì báo",
+        "apps/web/test/report.test.ts::Excel: STT, mã giữ số 0 đầu, ô số mang giá trị gốc, tỉ trọng là chữ, dòng cuối là tổng của các dòng xuất"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-136": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::tổng hợp bán hàng: một dòng một phiếu, đủ cột; lọc loại và tìm; Excel; bấm dòng xem đơn"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-137": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::tổng hợp bán hàng: một dòng một phiếu, đủ cột; lọc loại và tìm; Excel; bấm dòng xem đơn"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-138": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::tổng hợp bán hàng: một dòng một phiếu, đủ cột; lọc loại và tìm; Excel; bấm dòng xem đơn",
+        "apps/web/test/report.test.ts::phiếu trả: Tổng tiền dương, Doanh thu âm, có Shop bán gốc, lý do NTH1; phiếu bán thì để trống hai ô trả"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-139": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::tổng hợp bán hàng: một dòng một phiếu, đủ cột; lọc loại và tìm; Excel; bấm dòng xem đơn"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-140": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::thu tiền bán hàng: tiền thu lúc bán và thu nợ, tổng từng hình thức, bấm để lọc; Excel; bấm dòng xem đơn"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-141": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::thu tiền bán hàng: tiền thu lúc bán và thu nợ, tổng từng hình thức, bấm để lọc; Excel; bấm dòng xem đơn"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-143": {
+      "tests": [
+        "apps/web/e2e/bao-cao-ban.e2e.ts::thu tiền bán hàng: tiền thu lúc bán và thu nợ, tổng từng hình thức, bấm để lọc; Excel; bấm dòng xem đơn"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-144": {
+      "tests": [
+        "apps/web/e2e/bao-cao-tong.e2e.ts::theo danh mục: đã trừ hàng trả, nhóm hiện đường cây; chọn nhóm cha gồm nhóm con; kiểu hiển thị chỉ ẩn cột; Excel"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-145": {
+      "tests": [
+        "apps/web/e2e/bao-cao-tong.e2e.ts::theo danh mục: đã trừ hàng trả, nhóm hiện đường cây; chọn nhóm cha gồm nhóm con; kiểu hiển thị chỉ ẩn cột; Excel"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-146": {
+      "tests": [
+        "apps/web/e2e/bao-cao-tong.e2e.ts::theo danh mục: đã trừ hàng trả, nhóm hiện đường cây; chọn nhóm cha gồm nhóm con; kiểu hiển thị chỉ ẩn cột; Excel",
+        "apps/web/test/report.test.ts::kiểu hiển thị chỉ ẩn cột số"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-147": {
+      "tests": [
+        "apps/web/e2e/bao-cao-tong.e2e.ts::theo danh mục: đã trừ hàng trả, nhóm hiện đường cây; chọn nhóm cha gồm nhóm con; kiểu hiển thị chỉ ẩn cột; Excel"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-148": {
+      "tests": [
+        "apps/web/e2e/bao-cao-tong.e2e.ts::doanh số theo ngày: mặc định tháng này, chọn nhanh, mỗi ngày một dòng, tỉ trọng trên cả khoảng, lọc danh mục, Excel"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "ADAPT",
+      "reason": "Kiot hỏi thẳng cả khoảng một lần thay vì từng tháng rồi ghép; tỉ trọng vẫn tính trên cả khoảng"
+    },
+    "POS-UIB-149": {
+      "tests": [
+        "apps/web/e2e/bao-cao-tong.e2e.ts::doanh số theo ngày: mặc định tháng này, chọn nhanh, mỗi ngày một dòng, tỉ trọng trên cả khoảng, lọc danh mục, Excel",
+        "apps/web/test/report.test.ts::chọn nhanh: hôm nay, 7 ngày tính cả hôm nay, tháng này tới hôm nay, trọn tháng trước kể cả qua năm"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-150": {
+      "tests": [
+        "apps/web/e2e/bao-cao-tong.e2e.ts::doanh số theo ngày: mặc định tháng này, chọn nhanh, mỗi ngày một dòng, tỉ trọng trên cả khoảng, lọc danh mục, Excel"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-151": {
+      "tests": [
+        "apps/web/e2e/bao-cao-tong.e2e.ts::doanh số theo ngày: mặc định tháng này, chọn nhanh, mỗi ngày một dòng, tỉ trọng trên cả khoảng, lọc danh mục, Excel"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-253": {
+      "tests": [
+        "apps/web/e2e/bao-cao-cskh.e2e.ts::chính sách bán hàng: thẻ chương trình đang chạy, tìm, mở chi tiết bằng chuột và bàn phím, báo chương trình lỗi, làm mới, Excel",
+        "apps/api/test/chinh-sach-cskh.test.ts::chỉ chương trình bật, đúng chi nhánh, còn hiệu lực trong hôm nay theo giờ cửa hàng, có áp cho đơn lẻ; ưu tiên trước"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-254": {
+      "tests": [
+        "apps/web/e2e/bao-cao-cskh.e2e.ts::chính sách bán hàng: thẻ chương trình đang chạy, tìm, mở chi tiết bằng chuột và bàn phím, báo chương trình lỗi, làm mới, Excel",
+        "apps/web/test/report-policy.test.ts::giá đặc biệt và giảm giá: mỗi sản phẩm một dòng, ghép các bậc, có ĐVT, từ mấy cái và mức tối đa",
+        "apps/web/test/report-policy.test.ts::mua tặng: một trong các món mua; nhiều quà thì chọn một, một quà thì tặng thẳng; tặng theo đơn ghi mức đơn",
+        "apps/web/test/report-policy.test.ts::combo và mã giảm giá: bậc theo mã, đủ mã khác nhau, giá trọn bộ, món rẻ nhất, mã theo đơn",
+        "apps/web/test/report-policy.test.ts::hạn: còn từ 3 ngày trở xuống là sắp hết; ngày cuối ghi hết hôm nay; không có ngày cuối là không thời hạn",
+        "apps/web/test/report-policy.test.ts::điều kiện: khung giờ và thứ, sinh nhật, mã giảm giá, chi nhánh; đơn từ 0 coi như không có",
+        "apps/web/test/report-policy.test.ts::điều kiện lô, kênh bán, thông tin khách bắt buộc đều hiện; khai nhiều điều kiện lô thì ghi đủ; kênh lạ ghi mã"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-255": {
+      "tests": [
+        "apps/web/e2e/bao-cao-cskh.e2e.ts::chính sách bán hàng: thẻ chương trình đang chạy, tìm, mở chi tiết bằng chuột và bàn phím, báo chương trình lỗi, làm mới, Excel",
+        "apps/web/test/report-policy.test.ts::tìm bỏ dấu theo mã, tên, loại, nội dung, tên và mã sản phẩm kể cả quà, chi nhánh"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-256": {
+      "tests": [
+        "apps/web/e2e/bao-cao-cskh.e2e.ts::chính sách bán hàng: thẻ chương trình đang chạy, tìm, mở chi tiết bằng chuột và bàn phím, báo chương trình lỗi, làm mới, Excel"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-257": {
+      "tests": [
+        "apps/web/e2e/bao-cao-cskh.e2e.ts::chính sách bán hàng: thẻ chương trình đang chạy, tìm, mở chi tiết bằng chuột và bàn phím, báo chương trình lỗi, làm mới, Excel",
+        "apps/web/test/report-policy.test.ts::Excel giữ đủ cột tham số và số bản; chương trình lỗi ghi câu báo lỗi thay nội dung"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "ADAPT",
+      "reason": "Kiot không lưu mã băm nội dung nên tệp Excel có số bản, không có cột băm và khuôn luật"
+    },
+    "POS-UIB-258": {
+      "tests": [
+        "apps/web/e2e/bao-cao-cskh.e2e.ts::chính sách bán hàng: thẻ chương trình đang chạy, tìm, mở chi tiết bằng chuột và bàn phím, báo chương trình lỗi, làm mới, Excel",
+        "apps/api/test/chinh-sach-cskh.test.ts::luật không đọc được hoặc mặt hàng không còn trong danh mục thì vẫn hiện chương trình kèm mã lỗi, không ném lỗi"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-259": {
+      "tests": [
+        "apps/web/e2e/bao-cao-cskh.e2e.ts::sổ chăm sóc khách hàng: mặc định hôm nay, đủ cột, số khách và tổng số lượng; lọc cột; làm mới; Excel theo ô lọc; bấm dòng xem đơn"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-260": {
+      "tests": [
+        "apps/web/e2e/bao-cao-cskh.e2e.ts::sổ chăm sóc khách hàng: mặc định hôm nay, đủ cột, số khách và tổng số lượng; lọc cột; làm mới; Excel theo ô lọc; bấm dòng xem đơn"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-261": {
+      "tests": [
+        "apps/web/e2e/bao-cao-cskh.e2e.ts::sổ chăm sóc khách hàng: mặc định hôm nay, đủ cột, số khách và tổng số lượng; lọc cột; làm mới; Excel theo ô lọc; bấm dòng xem đơn"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-001": {
+      "tests": [
+        "apps/api/test/chinh-sach-cskh.test.ts::một dòng một mặt hàng đã bán, số lượng quy về ĐVT cơ bản, kèm địa chỉ và ngày sinh trong hồ sơ; phiếu trả, đơn chờ tiền và chi nhánh khác không có",
+        "apps/api/test/chinh-sach-cskh.test.ts::tìm theo phiếu, hàng, khách trên cả khoảng; chia trang nối tiếp, tổng không đổi theo trang"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-155": {
+      "tests": [
+        "apps/api/test/chinh-sach-cskh.test.ts::một dòng một mặt hàng đã bán, số lượng quy về ĐVT cơ bản, kèm địa chỉ và ngày sinh trong hồ sơ; phiếu trả, đơn chờ tiền và chi nhánh khác không có",
+        "apps/api/test/chinh-sach-cskh.test.ts::tìm theo phiếu, hàng, khách trên cả khoảng; chia trang nối tiếp, tổng không đổi theo trang",
+        "apps/api/test/chinh-sach-cskh.test.ts::có thông tin khách nên cần quyền lập đơn; chi nhánh khác 403; cửa hàng khác không thấy gì"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-050": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::mặc định hôm nay của chi nhánh: bốn ô số, hai bảng tiền; đổi khoảng ngày; làm mới tải lại cả kỳ so; khoảng sai thì báo"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-152": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::mặc định hôm nay của chi nhánh: bốn ô số, hai bảng tiền; đổi khoảng ngày; làm mới tải lại cả kỳ so; khoảng sai thì báo"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-153": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::mặc định hôm nay của chi nhánh: bốn ô số, hai bảng tiền; đổi khoảng ngày; làm mới tải lại cả kỳ so; khoảng sai thì báo"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-154": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::mặc định hôm nay của chi nhánh: bốn ô số, hai bảng tiền; đổi khoảng ngày; làm mới tải lại cả kỳ so; khoảng sai thì báo",
+        "apps/api/test/tong-quan.test.ts::một ngày: số đơn, tiền bán, thuế, khuyến mãi, hình thức thu và phần ghi nợ; đơn chờ tiền và chi nhánh khác không tính"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-155": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::mặc định hôm nay của chi nhánh: bốn ô số, hai bảng tiền; đổi khoảng ngày; làm mới tải lại cả kỳ so; khoảng sai thì báo",
+        "apps/web/test/overview.test.ts::kết quả bán hàng: tiền bán trừ hàng trả là tổng doanh thu"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-156": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::mặc định hôm nay của chi nhánh: bốn ô số, hai bảng tiền; đổi khoảng ngày; làm mới tải lại cả kỳ so; khoảng sai thì báo",
+        "apps/web/test/overview.test.ts::tiền thanh toán: ghi nợ và đối trừ hiện riêng, không cộng vào tiền thực nhận; chỉ trừ tiền thật đã trả khách",
+        "apps/api/test/tong-quan.test.ts::hàng trả vào kênh của đơn gốc, kể cả đơn gốc của chi nhánh khác; đổi hàng thì phần đối trừ không phải tiền trả khách"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-157": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::khung giờ: đủ 24 cột, giờ cao điểm, trỏ hoặc dùng bàn phím xem số đơn và doanh thu; ngày không bán thì báo chưa có đơn",
+        "apps/web/test/overview.test.ts::đủ 24 giờ; giờ cao điểm là giờ nhiều đơn nhất, bằng nhau thì nhiều tiền hơn; không có đơn thì không có giờ cao điểm"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-158": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::theo kênh so với kỳ trước, chọn kỳ so giữ trên địa chỉ; kỳ so lỗi thì báo và vẫn xem được",
+        "apps/web/test/overview.test.ts::theo kênh: thuần trừ hàng trả, trung bình trên đơn, tỉ trọng, phần trăm so kỳ trước; kênh chỉ có ở kỳ so vẫn hiện; nhiều nhất trước",
+        "apps/api/test/tong-quan.test.ts::hàng trả vào kênh của đơn gốc, kể cả đơn gốc của chi nhánh khác; đổi hàng thì phần đối trừ không phải tiền trả khách"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-159": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::theo kênh so với kỳ trước, chọn kỳ so giữ trên địa chỉ; kỳ so lỗi thì báo và vẫn xem được",
+        "apps/web/test/overview.test.ts::kỳ so sánh: tháng trước, năm trước giữ ngày cuối tháng; kỳ liền trước cùng số ngày"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-160": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::thống kê sản phẩm lọc theo cột và xuất Excel; bảng chương trình khuyến mãi",
+        "apps/api/test/tong-quan.test.ts::theo giờ cửa hàng, theo kênh, theo chương trình kèm số quà, 10 mặt hàng bán chạy theo tiền"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-161": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::thống kê sản phẩm lọc theo cột và xuất Excel; bảng chương trình khuyến mãi"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-162": {
+      "tests": [
+        "apps/web/e2e/tong-quan.e2e.ts::thống kê sản phẩm lọc theo cột và xuất Excel; bảng chương trình khuyến mãi",
+        "apps/api/test/tong-quan.test.ts::theo giờ cửa hàng, theo kênh, theo chương trình kèm số quà, 10 mặt hàng bán chạy theo tiền"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-189": {
+      "tests": [
+        "apps/api/test/tong-quan.test.ts::một ngày: số đơn, tiền bán, thuế, khuyến mãi, hình thức thu và phần ghi nợ; đơn chờ tiền và chi nhánh khác không tính",
+        "apps/api/test/tong-quan.test.ts::theo giờ cửa hàng, theo kênh, theo chương trình kèm số quà, 10 mặt hàng bán chạy theo tiền",
+        "apps/api/test/tong-quan.test.ts::hàng trả vào kênh của đơn gốc, kể cả đơn gốc của chi nhánh khác; đổi hàng thì phần đối trừ không phải tiền trả khách",
+        "apps/api/test/tong-quan.test.ts::khoảng sai 400; chi nhánh khác 403, thiếu quyền 403, quản lý phải chọn chi nhánh; cửa hàng khác không thấy gì"
+      ],
+      "silk": [
+        "retail.sales-report"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-109": {
+      "tests": [
+        "apps/web/e2e/tien-chuyen-nhan.e2e.ts::chi nhánh nhận thấy phiếu gửi tới mình và chỉ xem; phiếu lập hôm trước thì bên gửi cũng không sửa được",
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-110": {
+      "tests": [
+        "apps/web/e2e/tien-chuyen-nhan.e2e.ts::quầy chưa khai chi nhánh: báo vì sao không có phiếu và chỗ khai mã, không lẫn phiếu của chi nhánh khác",
+        "apps/web/e2e/chuyen-tien.e2e.ts::chưa nối Kế toán thì màn và form đều báo thiếu danh mục, không lập được phiếu"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "ADAPT",
+      "reason": "OpenPOS hiện phiếu của mọi chi nhánh kèm cảnh báo; Kiot không hiện phiếu nào, nói rõ quầy chưa khai chi nhánh và chỗ khai mã"
+    },
+    "POS-UIB-113": {
+      "tests": [
+        "apps/web/e2e/tien-chuyen-nhan.e2e.ts::chi nhánh nhận thấy phiếu gửi tới mình và chỉ xem; phiếu lập hôm trước thì bên gửi cũng không sửa được"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-114": {
+      "tests": [
+        "apps/web/e2e/tien-chuyen-nhan.e2e.ts::chi nhánh nhận thấy phiếu gửi tới mình và chỉ xem; phiếu lập hôm trước thì bên gửi cũng không sửa được",
+        "apps/web/e2e/chuyen-tien.e2e.ts::sửa trong ngày: giữ số phiếu, mất trả lời bấm lại vẫn một lần sửa; Kế toán xác nhận thì khoá, mở lại chỉ lập được phiếu mới",
+        "apps/api/test/quy-chuyen-tien.test.ts::sửa trong ngày: cùng mã, version + 1, quỹ theo số mới; bản cũ ⇒ 409; chi nhánh nhận hoặc ngoài phạm vi không sửa được"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-123": {
+      "tests": [
+        "apps/web/e2e/tien-chuyen-nhan.e2e.ts::mở thẳng địa chỉ lập phiếu: lưu xong về danh sách, lập tiếp thì form trống, không dính phiếu vừa lưu"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-058": {
+      "tests": [
+        "apps/api/test/quy-chuyen-tien.test.ts::form: ngày hôm nay, chi nhánh gửi, lý do mặc định, diễn giải \"mã tên nộp tiền doanh số ngày dd/mm/yyyy\""
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-168": {
+      "tests": [
+        "apps/api/test/quy-chuyen-tien.test.ts::form: ngày hôm nay, chi nhánh gửi, lý do mặc định, diễn giải \"mã tên nộp tiền doanh số ngày dd/mm/yyyy\""
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-282": {
+      "tests": [
+        "apps/web/e2e/tim-hang.e2e.ts::tìm bỏ dấu, theo từng từ, đúng thứ tự; mã vạch nào của mặt hàng cũng quét được; nội bộ 0đ ở mọi ĐVT; bỏ khai thuế thì không lên hoá đơn",
+        "apps/api/test/hang-o-quay.test.ts::trùng mã, rồi mã bắt đầu bằng chuỗi gõ, rồi tên đủ mọi từ và tên bắt đầu bằng từ đầu đứng trước; không phân biệt hoa thường, dấu, thứ tự từ",
+        "apps/api/test/hang-o-quay.test.ts::mặc định tối đa 20 dòng"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-283": {
+      "tests": [
+        "apps/web/e2e/tim-hang.e2e.ts::tìm bỏ dấu, theo từng từ, đúng thứ tự; mã vạch nào của mặt hàng cũng quét được; nội bộ 0đ ở mọi ĐVT; bỏ khai thuế thì không lên hoá đơn",
+        "apps/api/test/hang-o-quay.test.ts::mặt hàng có nhiều mã vạch: quét mã nào cũng ra đúng hàng, kể cả khi một ô ghi hai mã cách nhau \"/\"; gõ thiếu số không phải là khớp"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-284": {
+      "tests": [
+        "apps/web/e2e/tim-hang.e2e.ts::tìm bỏ dấu, theo từng từ, đúng thứ tự; mã vạch nào của mặt hàng cũng quét được; nội bộ 0đ ở mọi ĐVT; bỏ khai thuế thì không lên hoá đơn",
+        "apps/api/test/hang-o-quay.test.ts::ĐVT bán được gồm ĐVT gốc và các ĐVT đã khai kèm giá riêng; chưa khai ĐVT nào thì chỉ có ĐVT gốc theo giá niêm yết"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-285": {
+      "tests": [
+        "apps/web/e2e/tim-hang.e2e.ts::tìm bỏ dấu, theo từng từ, đúng thứ tự; mã vạch nào của mặt hàng cũng quét được; nội bộ 0đ ở mọi ĐVT; bỏ khai thuế thì không lên hoá đơn",
+        "apps/api/test/hang-o-quay.test.ts::hàng nội bộ bán 0đ ở mọi ĐVT dù đã khai giá hay chưa, dòng không lên hoá đơn; bán chung với hàng thường được"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-286": {
+      "tests": [
+        "apps/web/e2e/tim-hang.e2e.ts::tìm bỏ dấu, theo từng từ, đúng thứ tự; mã vạch nào của mặt hàng cũng quét được; nội bộ 0đ ở mọi ĐVT; bỏ khai thuế thì không lên hoá đơn",
+        "apps/api/test/hang-o-quay.test.ts::dòng lên hoá đơn chỉ khi vừa Gửi lên thuế vừa Khai thuế; bỏ một trong hai thì vẫn thu tiền nhưng không lên hoá đơn"
+      ],
+      "silk": [
+        "retail.counter-item"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-273": {
+      "tests": [
+        "apps/web/e2e/dao-tao.e2e.ts::chưa có bài thì nhắc liên hệ quản lý; có bài thì chọn bên trái, xem bên phải: video nhúng, mô tả, câu hỏi bấm mới mở, tài liệu mở tab mới"
+      ],
+      "silk": [
+        "retail.staff-training"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-274": {
+      "tests": [
+        "apps/web/e2e/dao-tao.e2e.ts::chưa có bài thì nhắc liên hệ quản lý; có bài thì chọn bên trái, xem bên phải: video nhúng, mô tả, câu hỏi bấm mới mở, tài liệu mở tab mới"
+      ],
+      "silk": [
+        "retail.staff-training"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-019": {
+      "tests": [
+        "apps/web/e2e/dao-tao.e2e.ts::chưa có bài thì nhắc liên hệ quản lý; có bài thì chọn bên trái, xem bên phải: video nhúng, mô tả, câu hỏi bấm mới mở, tài liệu mở tab mới",
+        "apps/web/test/training.test.ts::địa chỉ giữ bài đang xem; không chọn hoặc bài đã bỏ thì mở bài đầu; chưa có bài thì không có gì"
+      ],
+      "silk": [
+        "retail.staff-training"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-007": {
+      "tests": [
+        "apps/api/test/dao-tao.test.ts::chưa có bài thì danh sách rỗng; bài đang bật xếp theo thứ tự rồi mã, bài tắt không hiện; ghi lại cùng mã là sửa",
+        "apps/api/test/dao-tao.test.ts::mã video lấy được từ cả hai dạng liên kết YouTube; bài học trả đủ mô tả, câu hỏi, tài liệu",
+        "apps/api/test/dao-tao.test.ts::thu ngân đọc được nhưng không ghi được; thiếu quyền xem thì 403; cửa hàng khác không thấy"
+      ],
+      "silk": [
+        "retail.staff-training"
+      ],
+      "decision": "ADAPT",
+      "reason": "OpenPOS dùng một bảng chung cả mạng website; Kiot mỗi cửa hàng một bộ bài"
+    },
+    "POS-SRV-385": {
+      "tests": [
+        "apps/api/test/dao-tao.test.ts::chưa có bài thì danh sách rỗng; bài đang bật xếp theo thứ tự rồi mã, bài tắt không hiện; ghi lại cùng mã là sửa",
+        "apps/api/test/dao-tao.test.ts::mã video lấy được từ cả hai dạng liên kết YouTube; bài học trả đủ mô tả, câu hỏi, tài liệu",
+        "apps/api/test/dao-tao.test.ts::liên kết không phải http(s), video không nhận ra, bài không có chủ đề đều bị từ chối và bài cũ giữ nguyên"
+      ],
+      "silk": [
+        "retail.staff-training"
+      ],
+      "decision": "ADAPT",
+      "reason": "bảng kiot_dao_tao theo từng cửa hàng thay bảng chung wp_global_training_content"
+    },
+    "POS-SRV-079": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::tìm hàng: theo mã hoặc tên, kèm ĐVT quy đổi và tồn kho bán; hàng ngừng dùng không có; ô tìm trống vẫn ra danh sách",
+        "apps/api/test/xuat-dieu-chinh.test.ts::mặt hàng tắt Cho xuất điều chỉnh: không ra ở ô tìm, gửi thẳng vẫn bị chặn cả phiếu, tồn không đổi; màn bán vẫn tìm thấy; bật lại thì xuất được"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT",
+      "reason": "OpenPOS lấy cờ loại vật tư từ HTsoft; Kiot có ô Cho xuất điều chỉnh từng mặt hàng, mặc định cho"
+    },
+    "POS-SRV-151": {
+      "tests": [
+        "apps/api/test/xuat-dieu-chinh.test.ts::tìm hàng: theo mã hoặc tên, kèm ĐVT quy đổi và tồn kho bán; hàng ngừng dùng không có; ô tìm trống vẫn ra danh sách",
+        "apps/api/test/xuat-dieu-chinh.test.ts::mặt hàng tắt Cho xuất điều chỉnh: không ra ở ô tìm, gửi thẳng vẫn bị chặn cả phiếu, tồn không đổi; màn bán vẫn tìm thấy; bật lại thì xuất được"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT",
+      "reason": "như POS-SRV-079, cùng một action"
+    },
+    "POS-SRV-083": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::danh sách lọc loại, trạng thái, chữ; chi nhánh khác và cửa hàng khác không thấy; bối cảnh nêu chi nhánh và ai duyệt được"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-377": {
+      "tests": [
+        "apps/api/test/dinh-muc-ton.test.ts::gợi ý: bán trong 7 ngày gồm hôm nay theo giờ Việt Nam, bỏ đơn huỷ, không trừ hàng trả; mã không bán gợi ý 0; mã bán nhiều đứng trước",
+        "apps/api/test/dinh-muc-ton.test.ts::gửi phiếu chưa đổi định mức; công ty duyệt với số chốt mới đổi; báo cáo tồn hiện định mức và số cần nhập"
+      ],
+      "silk": [
+        "retail.stock-issue"
+      ],
+      "decision": "ADAPT",
+      "reason": "bảng định mức và tốc độ bán của Kiot thay ba nhóm bảng chung của mạng website; tốc độ bán tính thẳng từ sổ kho"
+    },
+    "POS-UIB-196": {
+      "tests": [
+        "apps/web/e2e/thue-duoi-24.e2e.ts::chủ dán mã: mã lạ thì báo và không thêm gì, đúng thì có tên hàng, bỏ được; gửi thuế đơn có hàng đó thì nhắc lần đầu, quà bị khoá, bấm lần nữa mới gửi"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-RULE-130": {
+      "tests": [
+        "packages/retail-kernel/test/hoa-don.test.ts::hàng không gửi thuế: bỏ và khoá, kể cả có tiền",
+        "packages/retail-kernel/test/hoa-don.test.ts::dòng 0 đồng khác: bật tắt được, nhớ lần trước; dòng có tiền luôn gửi",
+        "apps/api/test/hoa-don-duoi-24.test.ts::quà của hàng dưới 24 tháng bị bỏ và khoá; quà của hàng thường trong cùng đơn vẫn bật tắt được",
+        "apps/api/test/hoa-don-duoi-24.test.ts::quà không gắn mặt hàng nào: bỏ và khoá khi đơn có hàng dưới 24 tháng; mã quà nằm trong danh sách mà hàng bán thì không thì vẫn bật tắt được"
+      ],
+      "silk": [
+        "retail.e-invoice"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-035": {
+      "tests": [
+        "apps/api/test/khoa-so.test.ts::đơn đã khoá: không gửi, không gửi lại, không tra, gắn hay sửa số; hộp báo lý do và ẩn việc ghi; danh sách kèm mốc",
+        "apps/api/test/khoa-so.test.ts::đơn lập ngay trước và đúng giây của mốc thì khoá, ngay sau mốc thì mở; chưa đặt hoặc đã bỏ mốc thì như cũ"
+      ],
+      "silk": [
+        "retail.book-close"
+      ],
+      "decision": "PORT"
     }
   }
 }
