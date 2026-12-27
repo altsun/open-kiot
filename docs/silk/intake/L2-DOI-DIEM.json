@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-DOI-DIEM",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "5563a3cfc7c434b786e8442a6c5cabf4f6397aa4",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đổi điểm lấy quà voucher",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:21:52.833Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đổi điểm lấy quà voucher",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:21:52.833Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đổi điểm lấy quà voucher",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:21:52.833Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.point-redemption"
+    ]
+  }
+}

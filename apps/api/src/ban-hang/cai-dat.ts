@@ -25,6 +25,8 @@ export const MANUAL_PROMO_ALL_KEY = 'bizcity.kiot.manual_promo_all';
 export const GIFT_TAX_BLOCK_KEY = 'bizcity.kiot.gift_tax_block';
 // [2026-12-27 03:02 PM Johnny Chu - Chu Hoàng Anh] L2-KSN — sửa thông tin khách tại máy bán, mặc định tắt (open-ketoan bizcity.pos.feature_customer_edit)
 export const CUSTOMER_EDIT_KEY = 'bizcity.kiot.customer_edit';
+// [2026-12-27 05:19 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MC — ai phát hành hoá đơn điện tử: chưa dùng, Kiot, hoặc Kế toán (open-pos công tắc BH17 "kế toán phát hành hoá đơn"); một đơn chỉ một nơi phát hành
+export const EINVOICE_ISSUER_KEY = 'bizcity.kiot.einvoice_issuer';
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -64,6 +66,11 @@ const ENTRIES: SettingEntry[] = [{
   key: CUSTOMER_EDIT_KEY, label: 'Sửa thông tin khách tại máy bán', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.customer_edit', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.customer.update' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
+},
+{
+  key: EINVOICE_ISSUER_KEY, label: 'Nơi phát hành hoá đơn điện tử', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.einvoice_issuer', default: '"none"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(none|kiot|accounting)', usedBy: [{ kind: 'action', ref: 'kiot.einvoice.issue' }, { kind: 'action', ref: 'kiot.einvoice-rule.set' }],
 },
 ...AXES.map((axis): SettingEntry => ({
   key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],

@@ -5,7 +5,7 @@
 import type { QuotedLine } from './api';
 import { isLocked, tabById, type CartState } from './cart';
 
-export function seePrices(s: CartState, tabId: string, quoted: readonly Pick<QuotedLine, 'line_key' | 'unit' | 'unit_price_gross'>[]): { state: CartState; repriced: string[] } {
+export function seePrices(s: CartState, tabId: string, quoted: readonly (Pick<QuotedLine, 'line_key' | 'unit' | 'unit_price_gross'> & { tax_code?: string })[]): { state: CartState; repriced: string[] } {
   const tab = tabById(s, tabId);
   if (!tab || isLocked(tab)) return { state: s, repriced: [] };
   const now = new Map(quoted.map((q) => [q.line_key, q]));
@@ -13,10 +13,10 @@ export function seePrices(s: CartState, tabId: string, quoted: readonly Pick<Quo
   let changed = false;
   const lines = tab.lines.map((l) => {
     const q = now.get(l.key);
-    if (l.gift || !q || q.unit !== l.unit || (l.seen?.unit === q.unit && l.seen.price === q.unit_price_gross)) return l;
-    if (l.seen?.unit === q.unit) repriced.add(l.sku); // đổi ĐVT thì giá khác là lẽ thường, không báo
-    changed = true;
-    return { ...l, seen: { unit: q.unit, price: q.unit_price_gross } };
+    if (l.gift || !q || q.unit !== l.unit || (l.seen?.unit === q.unit && l.seen.price === q.unit_price_gross && (l.seen.tax || !q.tax_code))) return l;
+    if (l.seen?.unit === q.unit && l.seen.price !== q.unit_price_gross) repriced.add(l.sku); // đổi ĐVT thì giá khác là lẽ thường, không báo
+    changed = true; // thuế giữ số thấy lần đầu, để lần kiểm giỏ báo cho thu ngân (verify.ts)
+    return { ...l, seen: { unit: q.unit, price: q.unit_price_gross, tax: l.seen?.tax ?? q.tax_code } };
   });
   return changed ? { state: { ...s, tabs: s.tabs.map((t) => (t.id === tabId ? { ...t, lines } : t)) }, repriced: [...repriced] } : { state: s, repriced: [] };
 }

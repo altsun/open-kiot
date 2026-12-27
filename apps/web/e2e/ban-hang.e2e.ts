@@ -171,9 +171,10 @@ test('thiếu tồn: máy bán chặn khi giỏ đã lấy hết; máy chủ ch�
   await scan(page, HANG.cuoi.barcode, HANG.cuoi.barcode, HANG.cuoi.barcode);
   await expect(page.getByRole('alert').filter({ hasText: 'Đã lấy hết tồn Xe đẩy vào giỏ (tồn 2): Hoá đơn 1 đang giữ 2.' })).toBeVisible();
   await expect(row(page, HANG.cuoi.name).getByLabel(/^Số lượng/)).toHaveValue('2');
-  await query('UPDATE kiot_stock_balance SET qty_base = 1 WHERE item_id = (SELECT id FROM cc_items WHERE code = $1)', [HANG.cuoi.sku]);
   await page.keyboard.press('F7');
   await expect(confirm(page)).toBeEnabled();
+  // quầy khác bán trong lúc hộp tiền đã mở: máy chủ chặn lúc chốt
+  await query('UPDATE kiot_stock_balance SET qty_base = 1 WHERE item_id = (SELECT id FROM cc_items WHERE code = $1)', [HANG.cuoi.sku]);
   await page.keyboard.press('Enter');
   await expect(page.getByRole('alert').filter({ hasText: 'Không đủ tồn: Xe đẩy cần 2, tồn 1' })).toBeVisible();
   expect(await salesOf('THIEUTON')).toHaveLength(0);

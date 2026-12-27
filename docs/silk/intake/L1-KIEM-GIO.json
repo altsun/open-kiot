@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-KIEM-GIO",
+  "ref": "L1-KIEM-GIO",
+  "target_branch": "main",
+  "base_sha": "d621a6a8f9517909ab0bd6960301c3ac19938346",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "kiểm giỏ trước khi thu tiền: tồn, đơn vị tính, giá, thuế mới nhất",
+      "status": "OK",
+      "ids": [
+        "retail.shift-cash"
+      ],
+      "result_digest": "sha256:888d84245ec1a22f88e708408d5ec41ba7cdfb7c829d9cbb9bc547ffc426654d",
+      "at": "2026-12-27T10:18:01.898Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "kiểm giỏ trước khi thu tiền: tồn, đơn vị tính, giá, thuế mới nhất",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T10:18:01.898Z"
+    },
+    {
+      "op": "library.search",
+      "query": "kiểm giỏ trước khi thu tiền: tồn, đơn vị tính, giá, thuế mới nhất",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price"
+      ],
+      "result_digest": "sha256:9fd080fbca0da1f95fc21a2fe583f95ed73d7befe69c2acd5aa865dd564a7867",
+      "at": "2026-12-27T10:18:01.898Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}
