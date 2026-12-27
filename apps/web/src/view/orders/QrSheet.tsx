@@ -6,6 +6,7 @@ import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Confirm, Sheet } from '@bizcity/web-shell/ui-kit';
 import { topOnly } from '../top-only';
+import { ClockWarning } from '../ClockWarning';
 import { useQr, type QrEvents } from '../../controller/orders/useQr';
 import type { OrdersApi } from '../../model/orders/api';
 import type { Receipt } from '../../model/sale/api';
@@ -42,6 +43,7 @@ export function QrSheet({ api, order: first, canCancel, onClose, t, f, ...on }: 
           <p data-big><span>{t('qr_amount')}</span><b data-testid="qr-amount">{showMoney(amount, f)}</b></p>
           <p><span>{t('qr_content')}</span><b data-testid="qr-content">{code?.content ?? order.sale_no}</b></p>
           <p className="ks-qr-status" data-testid="qr-status" data-over={q.left === 0 || undefined}>{q.left > 0 ? t('qr_waiting', { time: mmss(q.left) }) : t('qr_expired')}</p>
+          <ClockWarning t={t} />
           {q.mismatch ? <p className="ks-err" role="alert" data-testid="qr-mismatch">{q.mismatch}</p> : null}
           {q.code === null ? null : <small>{'error' in q.code ? t('qr_code_off', { why: cashierError(q.code.error, [], t, f).title }) : t(q.code.data.auto_check ? 'qr_auto' : 'qr_no_auto')}</small>}
           {note === null ? null : (
