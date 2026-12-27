@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P4-4",
+  "ref": "BACKLOG P4-4 (tự kiểm kết nối, đối soát ngày)",
+  "target_branch": "main",
+  "base_sha": "a5f82e66d81a4d6c72563ec05da9236bea7c42e6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Truy vết chứng từ bán tới sổ kế toán và đối soát",
+      "status": "OK",
+      "ids": [
+        "retail.sale-receipt",
+        "retail.store-cutover"
+      ],
+      "result_digest": "sha256:8095c816b63931ef70047de02daa70e63b3ffa7d5786e07967e582a53a9594c3",
+      "at": "2026-12-27T05:21:55.124Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Truy vết chứng từ bán tới sổ kế toán và đối soát",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T05:21:55.124Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Truy vết chứng từ bán tới sổ kế toán và đối soát",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:accounting.posting-traceability",
+        "hoanganh8389/open-ketoan:accounting.debt-reconciliation"
+      ],
+      "result_digest": "sha256:d7076b18cc87329beaeb3c014a8cc24a2a143ea7bf1a6f0e0d55a358007018ed",
+      "at": "2026-12-27T05:21:55.124Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": [
+      "hoanganh8389/open-ketoan:accounting.posting-traceability"
+    ]
+  }
+}
