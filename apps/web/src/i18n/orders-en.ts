@@ -8,7 +8,7 @@ export const ordersEn: Record<keyof typeof ordersVi, string> = {
   o_loading: 'Loading orders…', o_none: 'No orders in this period.', o_failed: 'Could not load the orders',
   o_cut: 'This period has many orders; only the latest {n} are loaded. Narrow the dates to filter them all.', o_refresh: 'Refresh', o_refreshing: 'Loading…',
   o_code: 'Order no.', o_customer: 'Customer', o_total: 'Total', o_status: 'Payment', o_date: 'Sale date', o_count: '{n} orders',
-  o_detail: 'Order {no}', o_detail_loading: 'Order', o_created: 'Created', o_phone: 'Phone', o_seller: 'Cashier', o_gift: 'Gift', o_paid: 'Collected', o_debt: 'On credit', o_close: 'Close',
+  o_detail: 'Order {no}', o_detail_loading: 'Order', o_created: 'Created', o_phone: 'Phone', o_seller: 'Cashier', o_gift: 'Gift', o_paid: 'Collected', o_debt: 'On credit', o_offset: 'Returned goods credit', o_close: 'Close',
   o_not_found: 'This order was not found',
   'pay.paid': 'Paid', 'pay.partially_paid': 'Partly on credit', 'pay.unpaid': 'Unpaid',
 };

@@ -14,7 +14,7 @@ const line = (x: Partial<QuotedLine>): QuotedLine => ({ line_key: 'a', item_id: 
   tax_code: 'R08', gross: '800000', net: '740741', tax: '59259', is_gift: false, ...x });
 const don = (x: Partial<BillSource> = {}): BillSource => ({ quay: 'Q1', sale_id: 'kiot.sale:1', sale_no: 'BL-1', business_date: '2026-12-27', created_at: '2026-12-27T04:05:06Z', partner_name: '', payment_status: 'paid', accounting_status: '',
   lines: [line({}), line({ line_key: 'b', sku: 'TAM40', name: 'Tã dán', unit: 'Gói', qty: '1', unit_price_gross: '215000', discount_gross: '0', tax_code: 'R10', gross: '215000', net: '195455', tax: '19545' })],
-  totals: { before_tax: '936196', tax: '78804', total: '1015000' }, paid_total: '1015000', debt: '0', change: '5000', payments: [{ method: 'TM', amount: '1015000', tendered: '1020000' }], ...x });
+  totals: { before_tax: '936196', tax: '78804', total: '1015000' }, paid_total: '1015000', debt: '0', offset: '0', change: '5000', payments: [{ method: 'TM', amount: '1015000', tendered: '1020000' }], ...x });
 const of = (rows: BillRow[]) => Object.fromEntries(rows.map((r) => [r.label, r.value]));
 const C = { store: 'Cửa hàng A', cashier: 'Lan' };
 
@@ -34,6 +34,10 @@ describe('L1-BILL nội dung bill', () => {
     const part = of(buildBill(don({ paid_total: s.paidTotal, debt: s.debt, change: s.change, payments: [{ method: 'TM', amount: '15000', tendered: null }] }), C).payment);
     expect(part).toEqual({ 'Tiền mặt': '15.000', 'Khách thanh toán': '15.000', 'Còn nợ': '1.000.000' });
     expect(of(buildBill(don({ payments: [], debt: '1015000', change: '0' }), C).payment)).toEqual({ 'Chưa thanh toán': '1.015.000' });
+  });
+  it('đơn đổi hàng: tiền hàng trả đối trừ là một dòng, đối trừ hết thì không ghi chưa thanh toán', () => {
+    expect(of(buildBill(don({ payments: [], offset: '1015000', change: '0' }), C).payment)).toEqual({ 'Đối trừ hàng trả': '1.015.000' });
+    expect(of(buildBill(don({ payments: [{ method: 'CK', amount: '15000', tendered: null }], offset: '1000000', change: '0' }), C).payment)).toEqual({ 'Đối trừ hàng trả': '1.000.000', 'Chuyển khoản': '15.000' });
   });
   it('nhiều hình thức: mỗi hình thức một dòng; chỉ chuyển khoản thì không có tiền trả lại', () => {
     const split = buildBill(don({ change: '0', payments: [{ method: 'TM', amount: '15000', tendered: null }, { method: 'CK', amount: '1000000', tendered: null }] }), C).payment;

@@ -54,6 +54,7 @@ function Detail({ d, seller, t, f }: { d: OrderDetail; seller?: string; t: Shell
       </div>
       {row(t('goods_and_tax'), `${showMoney(d.totals.before_tax, f)} / ${showMoney(d.totals.tax, f)}`)}
       {row(t('sum'), showMoney(d.totals.total, f), true)}
+      {sign(d.offset) > 0 ? row(t('o_offset'), showMoney(d.offset, f)) : null}
       {d.payments.map((p) => row(t(`method.${p.method}`), showMoney(p.amount, f)))}
       {sign(d.debt) > 0 ? row(t('o_paid'), showMoney(d.paid_total, f)) : null}
       {sign(d.debt) > 0 ? row(t('o_debt'), showMoney(d.debt, f)) : null}

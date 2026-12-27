@@ -36,8 +36,9 @@ export function taxRows(lines: readonly Pick<QuotedLine, 'tax_code' | 'tax'>[]):
 function paymentRows(o: BillSource): BillRow[] {
   const owed = sign(o.debt) > 0;
   const cash = o.payments.some((p) => p.method === 'TM');
-  if (o.payments.length === 0) return [{ label: 'Chưa thanh toán', value: vnd(o.totals.total) }];
-  const rows = o.payments.map((p) => ({ label: METHOD[p.method] ?? p.method, value: vnd(p.amount) }));
+  const offset = sign(o.offset) > 0 ? [{ label: 'Đối trừ hàng trả', value: vnd(o.offset) }] : [];
+  if (o.payments.length === 0 && offset.length === 0) return [{ label: 'Chưa thanh toán', value: vnd(o.totals.total) }];
+  const rows = [...offset, ...o.payments.map((p) => ({ label: METHOD[p.method] ?? p.method, value: vnd(p.amount) }))];
   if (cash || o.payments.length > 1) rows.push({ label: 'Khách thanh toán', value: vnd(sum(o.payments.map((p) => p.tendered ?? p.amount))) });
   if (owed) rows.push({ label: 'Còn nợ', value: vnd(o.debt) });
   else if (cash) rows.push({ label: 'Tiền trả lại khách', value: vnd(o.change) });
