@@ -5,9 +5,9 @@
 //   quầy đã gán người ⇒ người khác bị 403 QUAY_NOT_ASSIGNED; thu ngân không tự gán; tenant khác không thấy danh sách gán.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
+import { testDbUrl } from '../../../tests/csdl-test.js';
 
-const url = process.env.TEST_DATABASE_URL ?? 'postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test';
-if (!/test/.test(new URL(url).pathname)) throw new Error(`Từ chối chạy test trên CSDL không phải test: ${url}`);
+const url = testDbUrl();
 process.env.DATABASE_URL = url;
 process.env.KIOT_APP_ROLE = 'kiot_app';
 process.env.DB_SET_ROLE = 'kiot_app';

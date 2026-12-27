@@ -75,7 +75,7 @@ Thêm fixture vào `tests/golden/legacy/G-Lxx-*.json` có `source.repo/commit/fi
 
 ### 3.4 Viết test
 
-- Chạy trên `kiot_test` (test tự từ chối CSDL không chứa chữ `test`). API test chạy vai `kiot_app` (`DB_SET_ROLE`) — **superuser bỏ qua RLS**, test cách ly bằng superuser là đạt giả.
+- <!-- [2026-12-27 04:54 PM Johnny Chu - Chu Hoàng Anh] KHOA-CSDL --> Phải đặt `TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test` (không có mặc định); tên chỉ được là `kiot_test` hoặc `kiot_test_*`. Cấu hình Vitest / Playwright luôn đè `DATABASE_URL` (`tests/csdl-test.ts`), vì lõi có mặc định `localhost:5434/ketoan`: thiếu biến thì chỉ test không cần CSDL chạy được. API test chạy vai `kiot_app` (`DB_SET_ROLE`) — **superuser bỏ qua RLS**, test cách ly bằng superuser là đạt giả.
 - Khoá `Idempotency-Key` trong test phải khác nhau mỗi lần chạy (bảng `action_requests` giữ khoá cũ).
 - Tên `describe` mở đầu bằng mã phiếu nghiệm thu khi có (`NT-…`).
 
@@ -99,7 +99,7 @@ Thêm fixture vào `tests/golden/legacy/G-Lxx-*.json` có `source.repo/commit/fi
 ## 5. Trước khi mở PR
 
 ```bash
-pnpm typecheck && pnpm kiem-loi && pnpm test && node tests/conformance/selfcheck.mjs
+pnpm typecheck && pnpm kiem-loi && TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test pnpm test && node tests/conformance/selfcheck.mjs
 node ../bizcity-platform/tools/standard-check.mjs --repo .
 node ../bizcity-platform/tools/users-check.mjs --repo .      # khi đổi quyền
 ```

@@ -7,7 +7,7 @@ keywords: [bill, in lại bill, phiếu bán hàng, biên lai, receipt, thuế t
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e043d189cac4fca3017aeb680092c1028fd62d57
+commit: e303bb5dc97c2d2404c0b01e0d8fe87450033b62
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

@@ -4,9 +4,9 @@
 //   (2 hộp 324.000 thuế 8% + 1 gói 215.000 thuế 10%; trả 1 hộp ⇒ 300.000 + 24.000; đổi lấy 2 gói 430.000 = 390.909 + 39.091; thu thêm 106.000).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
+import { testDbUrl } from '../../../tests/csdl-test.js';
 
-const url = process.env.TEST_DATABASE_URL ?? 'postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test';
-if (!/test/.test(new URL(url).pathname)) throw new Error(`Từ chối chạy test trên CSDL không phải test: ${url}`);
+const url = testDbUrl();
 Object.assign(process.env, { DATABASE_URL: url, KIOT_APP_ROLE: 'kiot_app', DB_SET_ROLE: 'kiot_app', BIZCITY_INSTANCE: 'kiot-test' });
 process.env.JWT_SECRET ??= 'kiot-test-secret-khong-dung-o-ban-that';
 

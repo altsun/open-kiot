@@ -138,6 +138,7 @@ Chạy bộ test (động cơ tiền, quyền, danh mục, lược đồ bán) t
 ```bash
 corepack enable pnpm && pnpm install
 docker compose up -d db      # PostgreSQL 16 ở 127.0.0.1:55530 (kiot + kiot_test)
+export TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test   # test không có CSDL mặc định
 pnpm test                    # test chạy trên kiot_test
 ```
 
@@ -227,7 +228,7 @@ env -u DB_SET_ROLE pnpm api:migrate     # migrate + seed chạy bằng chủ CSD
 env -u DB_SET_ROLE pnpm api:seed        # đơn vị giả lập "cua-hang-mau"
 pnpm api:dev                            # API http://127.0.0.1:8130 (vai kiot_app, RLS bật)
 pnpm web:dev                            # web http://127.0.0.1:5180 — màn "Quầy bán" (cấu hình quầy)
-pnpm test                               # test trên kiot_test (PostgreSQL thật)
+TEST_DATABASE_URL=postgres://kiot:kiot-dev@127.0.0.1:55530/kiot_test pnpm test   # test trên kiot_test (PostgreSQL thật)
 ```
 
 ### Kiểm

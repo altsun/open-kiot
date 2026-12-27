@@ -1453,7 +1453,8 @@
     },
     "POS-UIB-037": {
       "tests": [
-        "apps/web/e2e/hoan-hang.e2e.ts::từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu"
+        "apps/web/e2e/hoan-hang.e2e.ts::từ chi tiết đơn: thiếu số lượng, thiếu lý do thì báo; hoàn 1 rồi hoàn nốt đúng số còn lại, quà trả theo, hình thức và ghi chú vào phiếu",
+        "apps/web/e2e/hoan-theo-ma.e2e.ts::gõ mã đơn rồi bấm \"Hoàn / đổi\" thì mở hộp hoàn của đúng đơn đó; mã không có thì báo, không mở nhầm"
       ],
       "silk": [
         "retail.sale-return"
@@ -2940,6 +2941,514 @@
       ],
       "silk": [
         "retail.shelf-layout"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-090": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-091": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::cài đặt mốc nhắc đổi tình trạng quỹ; màn tự làm mới mỗi phút; ghi mà mất trả lời rồi bấm lại vẫn một khoản"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-093": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số",
+        "apps/web/test/fund.test.ts::từ ngày vượt đến ngày thì đến ngày theo"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-094": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số",
+        "apps/web/test/fund.test.ts::Hôm nay / 7 ngày / 30 ngày tính lùi từ ngày máy chủ, qua tháng và năm nhuận"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-095": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo",
+        "apps/web/e2e/quy.e2e.ts::cài đặt mốc nhắc đổi tình trạng quỹ; màn tự làm mới mỗi phút; ghi mà mất trả lời rồi bấm lại vẫn một khoản"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-097": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-098": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo",
+        "apps/web/e2e/quy.e2e.ts::khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-099": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-100": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-102": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-103": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo",
+        "apps/web/test/fund.test.ts::nút cộng nhanh cộng dồn; chỉ nhắc ở tồn két đầu và nộp ngân hàng"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-104": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo",
+        "apps/web/test/fund.test.ts::số tiền lớn hơn 0, chia hết 1.000, không ghi cho ngày mai"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-105": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo",
+        "apps/web/e2e/quy.e2e.ts::khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số",
+        "apps/web/test/fund.test.ts::số tiền lớn hơn 0, chia hết 1.000, không ghi cho ngày mai"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-106": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::chọn chi nhánh một lần; tiền bán, tiền hoàn tự vào sổ; ghi tay sai thì báo; ghi đúng thì số dư, sổ theo ngày và lịch sử đổi theo",
+        "apps/web/test/fund.test.ts::nút cộng nhanh cộng dồn; chỉ nhắc ở tồn két đầu và nộp ngân hàng"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-107": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::cài đặt mốc nhắc đổi tình trạng quỹ; màn tự làm mới mỗi phút; ghi mà mất trả lời rồi bấm lại vẫn một khoản"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-108": {
+      "tests": [
+        "apps/web/e2e/quy.e2e.ts::khoản ghi cho ngày trước kỳ nằm trong tồn đầu ngày; nút nhanh đổi khoảng; xoá có hỏi lại và tính lại số dư; Excel cùng số"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIA-427": {
+      "tests": [
+        "apps/web/e2e/khuyen-mai.e2e.ts::Enter trong nửa giây đầu của bảng khuyến mại bị bỏ qua; đủ nửa giây thì Enter là Tiến hành thanh toán"
+      ],
+      "silk": [
+        "retail.promotion"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-096": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-101": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-111": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-112": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn",
+        "apps/web/e2e/chuyen-tien.e2e.ts::sửa trong ngày: giữ số phiếu, mất trả lời bấm lại vẫn một lần sửa; Kế toán xác nhận thì khoá, mở lại chỉ lập được phiếu mới"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-115": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-116": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-117": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::chưa nối Kế toán thì màn và form đều báo thiếu danh mục, không lập được phiếu"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-118": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn",
+        "apps/web/test/transfer.test.ts::khớp mã, tên hoặc nhãn, không phân biệt dấu và hoa thường; gõ dở thì chưa khớp"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-119": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn",
+        "apps/web/e2e/chuyen-tien.e2e.ts::sửa trong ngày: giữ số phiếu, mất trả lời bấm lại vẫn một lần sửa; Kế toán xác nhận thì khoá, mở lại chỉ lập được phiếu mới",
+        "apps/web/test/transfer.test.ts::phiếu mới lấy mặc định máy chủ; đổi chi nhánh gửi thì diễn giải đổi theo, tự gõ rồi thì giữ"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-120": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-121": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn",
+        "apps/web/test/transfer.test.ts::thiếu chi nhánh, trùng nhau, số tiền 0, ngân hàng lạ thì báo đúng lỗi"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-122": {
+      "tests": [
+        "apps/web/e2e/chuyen-tien.e2e.ts::nộp ngân hàng từ màn quỹ: form điền sẵn, kiểm từng ô, lưu xong thì két giảm ngay và phiếu hiện ở cả hai màn",
+        "apps/web/e2e/chuyen-tien.e2e.ts::sửa trong ngày: giữ số phiếu, mất trả lời bấm lại vẫn một lần sửa; Kế toán xác nhận thì khoá, mở lại chỉ lập được phiếu mới",
+        "apps/web/test/transfer.test.ts::đủ thì ra dữ liệu gửi theo mã; ngân hàng để trống là tiền mặt"
+      ],
+      "silk": [
+        "retail.cash-book"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-227": {
+      "tests": [
+        "apps/api/test/doc-cho-man.test.ts"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-329": {
+      "tests": [
+        "apps/api/test/tra-hang.test.ts",
+        "apps/api/test/doi-hang.test.ts"
+      ],
+      "silk": [
+        "retail.sale-return"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-184": {
+      "tests": [
+        "apps/api/test/thu-no.test.ts"
+      ],
+      "silk": [
+        "retail.sell-on-credit"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-186": {
+      "tests": [
+        "apps/api/test/thu-no.test.ts",
+        "packages/retail-kernel/test/collect-debt.test.ts"
+      ],
+      "silk": [
+        "retail.sell-on-credit"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-145": {
+      "tests": [
+        "apps/api/test/sap-het-han.test.ts::mặc định: mọi hàng còn tồn, gồm hàng không hạn; mỗi hàng các lô gần hạn trước, cùng lô ở hai kho của chi nhánh gộp lại; hết tồn thì không có; xếp theo tên",
+        "apps/api/test/sap-het-han.test.ts::30 ngày, chỉ hàng có hạn: gồm hàng đã quá hạn, bỏ lô xa và hàng không hạn; đúng 31 ngày thì có khi hỏi 31; số tổng theo phần đang hiện",
+        "apps/api/test/sap-het-han.test.ts::có định mức tồn đang áp dụng của các kho; bán hết lô thì lô rời danh sách; kho bán quá phần lô còn hạn không trừ vào phần không lô của kho kia",
+        "apps/api/test/sap-het-han.test.ts::một kho; chi nhánh khác 403, cửa hàng khác không thấy; số ngày ngoài 0–365 hoặc bộ lọc lạ ⇒ 400",
+        "packages/retail-kernel/test/han-dung.test.ts::lọc số ngày: còn đúng 7 ngày thì có, 8 ngày thì không; quá hạn và hết hạn hôm nay vẫn có; 0 = không giới hạn",
+        "packages/retail-kernel/test/han-dung.test.ts::hàng không hạn: lọc \"tất cả\" thì có dù đặt số ngày, xếp sau cùng, phần không lô trước lô có số; \"chỉ hàng có hạn\" thì bỏ"
+      ],
+      "silk": [
+        "retail.stock-lot"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-222": {
+      "tests": [
+        "apps/api/test/sua-hinh-thuc.test.ts"
+      ],
+      "silk": [
+        "retail.sell-on-credit"
+      ],
+      "decision": "PORT"
+    },
+    "POS-SRV-223": {
+      "tests": [
+        "apps/api/test/sua-hinh-thuc.test.ts",
+        "packages/retail-kernel/test/payment-fix.test.ts"
+      ],
+      "silk": [
+        "retail.sell-on-credit"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-275": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước",
+        "apps/web/test/stock-move.test.ts::đề nghị có phiếu trong danh sách thì thành một dòng, lấy số và trạng thái của phiếu; phiếu lập thẳng là dòng riêng; mới nhất trước"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-278": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::thu ngân: ghi chú phiếu và từng dòng, bộ lọc nhanh, tìm, khoảng ngày sai thì báo, Excel đúng các dòng đang lọc; không có nút duyệt xuất hay huỷ"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-281": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::thu ngân: ghi chú phiếu và từng dòng, bộ lọc nhanh, tìm, khoảng ngày sai thì báo, Excel đúng các dòng đang lọc; không có nút duyệt xuất hay huỷ"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-282": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::thu ngân: ghi chú phiếu và từng dòng, bộ lọc nhanh, tìm, khoảng ngày sai thì báo, Excel đúng các dòng đang lọc; không có nút duyệt xuất hay huỷ",
+        "apps/web/test/stock-move.test.ts::khoảng ngày mặc định ba ngày hai phía; từ ngày sau đến ngày là sai, để trống thì được"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-283": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::thu ngân: ghi chú phiếu và từng dòng, bộ lọc nhanh, tìm, khoảng ngày sai thì báo, Excel đúng các dòng đang lọc; không có nút duyệt xuất hay huỷ",
+        "apps/web/test/stock-move.test.ts::đếm theo bước; lọc theo bước và chữ tìm"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-284": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước",
+        "apps/web/test/stock-move.test.ts::cần xử lý: chỉ phiếu về đang chờ nhận và đề nghị chờ mình duyệt"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-285": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::thu ngân: ghi chú phiếu và từng dòng, bộ lọc nhanh, tìm, khoảng ngày sai thì báo, Excel đúng các dòng đang lọc; không có nút duyệt xuất hay huỷ",
+        "apps/web/test/stock-move.test.ts::đếm theo bước; lọc theo bước và chữ tìm"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-288": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-290": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-291": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::từ chối: đề nghị phải ghi lý do đủ 5 ký tự; phiếu về từ chối nhận thì hàng quay lại kho gửi; huỷ phiếu phải có lý do"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-293": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-295": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-296": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước",
+        "apps/web/test/stock-move.test.ts::trống, vượt số chờ, hoặc mọi dòng bằng 0 thì chưa nhận được"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-297": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước",
+        "apps/web/test/stock-move.test.ts::nhận đủ thì không gửi dòng nào; nhận thiếu thì chỉ gửi dòng khác và liệt kê phần thiếu"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-298": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::từ chối: đề nghị phải ghi lý do đủ 5 ký tự; phiếu về từ chối nhận thì hàng quay lại kho gửi; huỷ phiếu phải có lý do"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-299": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::đề nghị đi hết đường: duyệt, duyệt xuất, nhận thiếu có cảnh báo, nhận nốt; tồn hai kho đúng từng bước"
+      ],
+      "silk": [
+        "retail.stock-transfer"
+      ],
+      "decision": "PORT"
+    },
+    "POS-UIB-303": {
+      "tests": [
+        "apps/web/e2e/chuyen-kho.e2e.ts::thu ngân: ghi chú phiếu và từng dòng, bộ lọc nhanh, tìm, khoảng ngày sai thì báo, Excel đúng các dòng đang lọc; không có nút duyệt xuất hay huỷ"
+      ],
+      "silk": [
+        "retail.stock-transfer"
       ],
       "decision": "PORT"
     }
