@@ -17,6 +17,7 @@ import { MaxForm } from './MaxForm';
 import { Empty, Stale, Waiting } from './parts';
 import type { TabProps } from './StockPage';
 
+const SAID = { send: 'mx_sent', cancel: 'mx_cancelled', approve: 'mx_r_done', drop: 'mx_r_dropped', link: 'mx_r_linked' } as const;
 type Pane = 'list' | 'edit' | 'detail';
 const STATUS: readonly MaxStatus[] = ['draft', 'submitted', 'approved', 'cancelled'];
 export function MaxTab({ v, t, f, kind }: TabProps & { kind: MaxKind }) {
@@ -43,7 +44,7 @@ export function MaxTab({ v, t, f, kind }: TabProps & { kind: MaxKind }) {
       {said ? <p className="st-note" role="status">{said}</p> : null}
       {pane === 'list' ? <List k={k} kind={kind} onOpen={(ref) => { setSaid(''); show(ref); }} t={t} f={f} /> : null}
       {form ? <div className="st-pane" hidden={pane !== 'edit'}><MaxForm key={form.n} v={v} kind={kind} of={form.of} onDirty={setDirty} onDone={(ref, sent) => { setSaid(t(sent ? 'mx_sent' : 'mx_saved')); setForm(null); setDirty(false); k.r.again(); show(ref); }} onClose={() => { if (dirty) setAsk(() => shut); else shut(); }} t={t} f={f} /></div> : null}
-      {open && pane === 'detail' ? <MaxDetail key={open} v={v} of={open} onEdit={(d) => start(d.doc_ref, d.doc_no)} editing={form?.of === open} onDone={(act) => { setSaid(t(act === 'send' ? 'mx_sent' : 'mx_cancelled')); k.r.again(); }} t={t} f={f} /> : null}
+      {open && pane === 'detail' ? <MaxDetail key={open} v={v} of={open} onEdit={(d) => start(d.doc_ref, d.doc_no)} editing={form?.of === open} onDone={(act) => { setSaid(t(SAID[act])); k.r.again(); }} t={t} f={f} /> : null}
       {ask ? <Confirm open title={t('mx_leave')} consequence={t('mx_leave_text')} confirmLabel={t('mx_leave_yes')} onCancel={() => setAsk(null)} onConfirm={() => { setAsk(null); ask(); }} /> : null}
     </>
   );
