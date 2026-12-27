@@ -13,7 +13,7 @@ export function dupActions(modulesTs) {
 /** Cùng một mã ở hai chỗ defineAction. `files`: [{ path, text }]. */
 export function dupActionIds(files) {
   const at = new Map();
-  for (const { path, text } of files) for (const m of text.matchAll(/defineAction\(\{\s*id: '([^']+)'/g)) at.set(m[1], [...(at.get(m[1]) ?? []), path]);
+  for (const { path, text } of files) for (const m of text.matchAll(/defineAction\(\{(?:(?!defineAction)[\s\S]){0,400}?\bid:\s*['"]([^'"]+)['"]/g)) at.set(m[1], [...(at.get(m[1]) ?? []), path]);
   return [...at].filter(([, p]) => p.length > 1).map(([id, p]) => `${id} (${p.join(', ')})`);
 }
 
