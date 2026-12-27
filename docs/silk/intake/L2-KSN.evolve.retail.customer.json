@@ -1,0 +1,16 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "L2-KSN",
+  "id": "retail.customer",
+  "tool": "silk.evolve",
+  "base_sha": "d8b6d68072599ec172db5ec2f06289a577eaa252",
+  "before_version": "0.1.0",
+  "after_version": "0.2.0",
+  "rules_added": [
+    "R06",
+    "R07",
+    "R08"
+  ],
+  "origin": "retrospective",
+  "digest": "sha256:755e6cb3b292ce371ea927d11b001d6f31e410a921c9e1aa3bfa82e638f65e03"
+}

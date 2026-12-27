@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer kernel
-// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — combo giá cố định theo bộ (NT-BH-144): port evaluateComboV2 của open-ketoan rule-contracts/sale-promo-v2.ts, vector V1–V7, B2–B5 giữ nguyên số.
+// [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — combo giá cố định theo bộ (NT-BH-144): port evaluateComboV2 của open-ketoan rule-contracts/sale-promo-v2.ts, vector V1–V7, B2–B5 giữ nguyên số.
 //   Bộ xét theo thứ tự khai; hàng đã vào bộ trước không dùng lại; tiền giảm chia về dòng hàng thật nên combo không phải mặt hàng.
 import { divRound, toScaled } from '../decimal.js';
 import { amt, baseQty, cmp, min, ratioQty, roundDong } from './calc.js';

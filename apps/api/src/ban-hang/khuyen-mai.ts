@@ -8,6 +8,7 @@ import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { applyPromoLimits, bundleGroups, computePromotions, limitNote, fromScaled, normalizePhone, promoOrderLines, toScaled, WALK_IN, type PromoOutcome, type PromoUse, type Quote, type QuoteLineInput, type SaleItem } from '@open-kiot/retail-kernel';
 import { loadPrograms, type LoadedPrograms } from '../khuyen-mai/nap.js';
+import { buyerByCode } from './ho-so-khach.js';
 import { loadItems, type QuayBan, type Tx } from './nap.js';
 
 const KEY = z.string().min(1).max(200);
@@ -24,7 +25,7 @@ export const promoIn = z.object({
 export type PromoIn = z.infer<typeof promoIn>;
 const use = z.object({ line_key: z.string(), program_id: z.string(), code: z.string(), name: z.string(), via_coupon: z.boolean(), discount: z.string(), gift: z.boolean() });
 export const promoUses = z.array(use);
-// [[2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 Johnny Chu - Chu Hoàng Anh] L2-KM3 — đơn gom theo bộ combo để in: phần của từng dòng trong bộ, và phần dư ngoài bộ (dòng không góp bộ nào thì không có ở đây)
+// [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — đơn gom theo bộ combo để in: phần của từng dòng trong bộ, và phần dư ngoài bộ (dòng không góp bộ nào thì không có ở đây)
 const part = z.object({ line_key: z.string(), qty: z.string(), gross: z.string(), total: z.string() });
 export const bundlesOut = z.object({ groups: z.array(z.object({ program_id: z.string(), code: z.string(), name: z.string(), times: z.number(), parts: z.array(part) })), rest: z.array(part) });
 export const promoOut = z.object({
@@ -76,7 +77,8 @@ export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn,
   const stock = new Map((await sql<{ item_id: string; q: string }>`SELECT item_id, qty_base::text AS q FROM kiot_stock_balance WHERE tenant_id = ${t}::bigint AND kho = ${quay.kho} AND item_id = ANY(${[...items.keys()]}::text[])`.execute(tx)).rows.map((r) => [r.item_id, r.q]));
   const priced = new Map(base.lines.map((l) => [l.lineKey, l]));
   const full = computePromotions({
-    programs: loaded.programs((id) => items.get(id)?.sku ?? id), now, branch: quay.chiNhanh, ...(customer === undefined ? {} : { customer: { code: customer } }),
+    programs: loaded.programs((id) => items.get(id)?.sku ?? id), now, branch: quay.chiNhanh, orderType: 'retail',
+    ...(customer === undefined ? {} : { customer: { code: customer, birthday: loaded.needsBirthday ? (await buyerByCode(tx, t, customer))?.birthday ?? null : null } }),
     lines: base.lines.map((l) => ({ key: l.lineKey, sku: l.sku, unit: l.unit, unitRatio: l.unitRatio, unitPrice: l.unitPriceGross, qty: l.unitQty, excluded: l.isGift || /[1-9]/.test(l.discountGross) })),
     selected: input.selected, autoSelect: !confirm && input.auto_select, coupons: input.coupons, giftQty: input.gift_qty,
     lookups: {
