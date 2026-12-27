@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
-// [undefined Johnny Chu - Chu Hoàng Anh] P5-QUET — việc máy chủ cho làm ở từng trạng thái hoá đơn; gửi lại dùng đúng danh sách dòng lần đầu. Nhà cung cấp GIẢ LẬP; API và PostgreSQL thử là thật.
+// [2026-12-28 12:44 AM Johnny Chu - Chu Hoàng Anh] P5-QUET — việc máy chủ cho làm ở từng trạng thái hoá đơn; gửi lại dùng đúng danh sách dòng lần đầu. Nhà cung cấp GIẢ LẬP; API và PostgreSQL thử là thật.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { khung, pgq } from './quy-khung.js';
 

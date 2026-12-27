@@ -67,7 +67,7 @@ test('đăng nhập và đăng xuất đều có dòng nhật ký', async ({ pag
   await expect(log.getByRole('row').filter({ hasText: 'Đăng nhập' }).first()).toBeVisible();
 });
 
-// [undefined Johnny Chu - Chu Hoàng Anh] P5-QUET
+// [2026-12-28 12:44 AM Johnny Chu - Chu Hoàng Anh] P5-QUET
 test('xem tổng quan, xuất danh sách đơn: mỗi việc một dòng nhật ký đúng tên', async ({ page }) => {
   await open(page, 'QUYA');
   await scan(page, HANG.ao.barcode);

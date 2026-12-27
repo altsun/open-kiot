@@ -40,7 +40,7 @@ export class KetoanApiAdapter implements AccountingPort {
     const out = new Map<string, DeliveryOutcome>();
     const r = await this.batch(docs);
     if (r.ok) return fill(out, docs, r.data);
-    // [undefined Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — Kế toán gác quyền theo loại chứng từ và một loại thiếu quyền thì cả lô bị 403 (open-ketoan document.routes.ts:337-352) ⇒ gửi lại theo từng loại
+    // [2026-12-28 02:30 AM Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — Kế toán gác quyền theo loại chứng từ và một loại thiếu quyền thì cả lô bị 403 (open-ketoan document.routes.ts:337-352) ⇒ gửi lại theo từng loại
     if (r.failure.kind === 'http' && r.failure.status === 403) {
       const types = [...new Set(docs.map((d) => d.docType))];
       for (const type of types) {
