@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-QUY",
+  "ref": "L1-QUY",
+  "target_branch": "main",
+  "base_sha": "53a2510a9f8e5a6ba5a762abda568a4b594b4a1d",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "sổ quỹ két, ghi thu chi tiền mặt, tồn quỹ",
+      "status": "OK",
+      "ids": [
+        "retail.cash-book",
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:da3e018245931fd3ff4b34086ee48976ad294dc7f8eed44bf1e33f133fa41acc",
+      "at": "2026-12-27T08:01:40.697Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "sổ quỹ két, ghi thu chi tiền mặt, tồn quỹ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:01:40.697Z"
+    },
+    {
+      "op": "library.search",
+      "query": "sổ quỹ két, ghi thu chi tiền mặt, tồn quỹ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T08:01:40.697Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
