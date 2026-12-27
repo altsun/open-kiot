@@ -12,7 +12,7 @@ import { documentSpine } from '@bizcity/platform/core/document-spine';
 import { quoteSale, settlePayments, stockNeeds, SaleRuleError, type Quote, type QuoteLineInput } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE, saleDocRef } from '@open-kiot/module-ban-hang';
 import { assertCounterStaff, loadItems, loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
-import { insertSale, takeStock } from '../ban-hang/ghi.js';
+import { collectionIds, insertSale, takeStock } from '../ban-hang/ghi.js';
 // [2026-12-15 02:31 PM Johnny Chu - Chu Hoàng Anh] P3-1b — khoá cài đặt chính sách tồn
 import { asStockPolicy, STOCK_POLICY_KEY } from '../ban-hang/cai-dat.js';
 // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — cổng một người ghi theo cửa hàng
@@ -46,7 +46,7 @@ const lineOut = z.object({
 });
 const totalsOut = z.object({ before_tax: z.string(), tax: z.string(), total: z.string() });
 const quoteOut = z.object({ quay: z.string(), lines: z.array(lineOut), totals: totalsOut });
-const confirmOut = quoteOut.extend({
+export const confirmOut = quoteOut.extend({
   sale_id: z.string(), sale_no: z.string(), business_date: z.string(), version: z.number(),
   paid_total: z.string(), change: z.string(), payment_status: z.string(), accounting_status: z.string(),
   payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable() })),
@@ -150,7 +150,9 @@ export const saleConfirmAction = defineAction({
       paid_total: pay.paidTotal, change: pay.change, payment_status: pay.paymentStatus, accounting_status: 'not_configured',
       payments: input.payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null })),
     };
-    const version = await ctx.documents.saveVersion(docRef as never, { ...out, partner_code: partnerCode });
+    // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — bản chứng từ lưu mang mã khoản thu (collection_id) cho bên gửi Kế toán
+    const ids = collectionIds(docRef, out.payments.length);
+    const version = await ctx.documents.saveVersion(docRef as never, { ...out, partner_code: partnerCode, payments: out.payments.map((p, i) => ({ ...p, collection_id: ids[i] })) });
     // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — ledger: quyết định lúc xác nhận; bên gửi Kế toán chỉ gửi khi ledger = post VÀ trạng thái lúc gửi còn cho gửi sổ
     await ctx.events.emit('kiot.sale.confirmed', { doc_ref: docRef, sale_no: saleNo, version, total: quote.totals.total, business_date: businessDate,
       ledger: cap.post ? 'post' : 'hold', cutover },

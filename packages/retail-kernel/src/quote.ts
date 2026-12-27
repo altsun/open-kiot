@@ -72,6 +72,13 @@ function toMoney(price: string): string {
   return fromScaled(divRound(toScaled(price, 4), 100n), SCALE.money);
 }
 
+// [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — một chỗ tính giá niêm yết của một ĐVT, dùng cho cả báo giá và tìm hàng (màn hình và đơn không lệch giá)
+/** Giá gồm VAT của một ĐVT theo DM14, tròn về xu; chưa khai giá ⇒ null. */
+export function unitPriceOf(item: Pick<SaleItem, 'isMain' | 'units' | 'shopPrices' | 'companyPrices'>, unit: string): string | null {
+  const price = resolveUnitPrices({ isMain: item.isMain, units: item.units, shop: item.shopPrices, company: item.companyPrices })[unit];
+  return price === null || price === undefined ? null : toMoney(price);
+}
+
 function quoteLine(l: QuoteLineInput, item: SaleItem | undefined): QuotedLine {
   if (!LINE_KEY_RE.test(l.lineKey)) throw new SaleRuleError('LINE_KEY_INVALID', `Mã dòng "${l.lineKey}" không hợp lệ`, l.lineKey);
   if (!item) throw new SaleRuleError('ITEM_NOT_SELLABLE', 'Mặt hàng không có hoặc chưa khai thuế / giá bán ở cửa hàng', l.lineKey);
@@ -82,9 +89,9 @@ function quoteLine(l: QuoteLineInput, item: SaleItem | undefined): QuotedLine {
   const isGift = l.isGift === true;
   let unitPriceGross = '0';
   if (!isGift) {
-    const price = resolveUnitPrices({ isMain: item.isMain, units: item.units, shop: item.shopPrices, company: item.companyPrices })[unit];
-    if (price === null || price === undefined) throw new SaleRuleError('PRICE_MISSING', `Chưa có giá bán cho ${item.name} (${unit})`, l.lineKey);
-    unitPriceGross = toMoney(price);
+    const price = unitPriceOf(item, unit);
+    if (price === null) throw new SaleRuleError('PRICE_MISSING', `Chưa có giá bán cho ${item.name} (${unit})`, l.lineKey);
+    unitPriceGross = price;
   }
   const discountGross = isGift ? '0' : (l.discountGross ?? '0');
   const r = priceLine({ unitPriceGross, unitQty: l.qty, unitRatio: def.ratio, discountGross, taxRate: rateOfTaxCode(item.taxCode) });

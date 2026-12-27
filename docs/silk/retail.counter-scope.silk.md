@@ -4,11 +4,11 @@ id: retail.counter-scope
 title: Quầy bán theo chi nhánh và người đứng quầy
 intent: Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc và ở quầy mình được gán; phạm vi lấy từ lớp phân quyền ở máy chủ, không tin chi nhánh hay quầy do máy khách tự khai.
 keywords: [quay, counter, branch, chi-nhanh, scope]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 35a3cf92ead8bf52c48c4971831f6d0323c5c0ba
-updated: 2026-12-26
+commit: 4ca8b3d78ccb9e3f44343cab064d3001b7c031ec
+updated: 2026-12-27
 origin: native
 spec: proposed
 implementation: partial
@@ -32,9 +32,11 @@ Thu ngân chỉ bán ở quầy thuộc chi nhánh mình được làm việc v�
 | R01 | Đơn bán khai chi nhánh của quầy cho lõi so với phạm vi chi nhánh của người gọi; ngoài phạm vi bị từ chối BRANCH_OUT_OF_SCOPE; phạm vi rỗng nghĩa là mọi chi nhánh | `apps/api/src/ban-hang/nap.ts#quayBranch` · `apps/api/src/actions/ban-hang.ts#saleConfirmAction` |
 | R02 | Quầy đã gán người thì chỉ người trong danh sách được bán, người khác bị từ chối QUAY_NOT_ASSIGNED; quầy chưa gán ai thì mọi người có quyền bán | `apps/api/src/ban-hang/nap.ts#assertCounterStaff` |
 | R03 | Gán người đứng quầy cần quyền kiot:cau-hinh-sua; thu ngân không tự gán | `modules/quay/module.ts#QuayNguoi` |
+| R04 | Đọc cũng qua cùng cửa với bán: tìm hàng, danh sách đơn, xem đơn theo chi nhánh của quầy và người đứng quầy; đơn của quầy đã lưu trữ vẫn so theo chi nhánh quầy đó; quầy của tôi chỉ gồm quầy đang bán mà người gọi đứng được | `apps/api/src/ban-hang/doc.ts#counterForRead` · `apps/api/src/ban-hang/doc.ts#saleBranch` · `apps/api/src/ban-hang/doc.ts#countersOf` |
 
 ## Nguồn
 
 - `apps/api/src/ban-hang/nap.ts`
 - `apps/api/src/actions/ban-hang.ts`
+- `apps/api/src/ban-hang/doc.ts`
 - `modules/quay/module.ts`

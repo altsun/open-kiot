@@ -1,0 +1,108 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer app
+// [2026-12-27 11:04 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — truy vấn chỉ đọc cho màn bán: tìm hàng ở quầy, danh sách đơn theo con trỏ, một đơn đầy đủ, quầy của người gọi.
+import { sql } from 'kysely';
+import { Errors } from '@bizcity/platform/core/errors';
+import { fromScaled, SCALE, toScaled } from '@open-kiot/retail-kernel';
+import { assertCounterStaff, type Tx } from './nap.js';
+
+export const money = (v: string) => fromScaled(toScaled(v, SCALE.money), SCALE.money);
+export const qty = (v: string) => fromScaled(toScaled(v, SCALE.qty), SCALE.qty);
+/** Chuỗi người dùng gõ ⇒ mẫu ILIKE "chứa", ký tự đại diện coi là chữ thường. */
+const like = (q: string) => `%${q.replace(/[\\%_]/g, '\\$&')}%`;
+
+/** Quầy để XEM (đơn cũ của quầy đang tắt bán vẫn xem được); quầy đã lưu trữ ⇒ 404; người ngoài danh sách đứng quầy ⇒ 403. */
+export async function counterForRead(tx: Tx, tenantId: string, code: string, actor: string): Promise<{ id: string; code: string }> {
+  const { rows } = await sql<{ id: string; code: string }>`SELECT id::text, code FROM kiot_quay
+    WHERE tenant_id = ${tenantId}::bigint AND code = ${code} AND archived_at IS NULL`.execute(tx);
+  if (!rows[0]) throw Errors.notFound(`quầy ${code}`);
+  await assertCounterStaff(tx, tenantId, code, actor);
+  return rows[0];
+}
+
+export interface ItemHit { id: string; exact: boolean; barcodes: string[]; qty: string }
+/** Mặt hàng khớp chuỗi tìm: mã vạch / SKU đang hiệu lực trùng tuyệt đối đứng đầu, rồi mã bắt đầu bằng, rồi chứa trong mã / tên. */
+export async function findItems(tx: Tx, tenantId: string, kho: string, q: string, limit: number): Promise<ItemHit[]> {
+  const p = like(q);
+  return (await sql<ItemHit>`
+    WITH m AS (
+      SELECT i.id, i.name, i.code,
+             i.code = ${q} OR EXISTS (SELECT 1 FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id AND c.kind IN ('sku', 'barcode')
+               AND c.valid_to IS NULL AND c.code = ${q}) AS exact
+        FROM cc_items i
+       WHERE i.tenant_id = ${tenantId}::bigint AND i.status <> 'retired'
+         AND (i.name ILIKE ${p} OR i.code ILIKE ${p} OR EXISTS (SELECT 1 FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id
+               AND c.kind IN ('barcode', 'alias') AND c.valid_to IS NULL AND c.code ILIKE ${p})))
+    SELECT m.id, m.exact, coalesce(b.qty_base, 0)::text AS qty,
+           ARRAY(SELECT c.code FROM cc_item_codes c WHERE c.tenant_id = ${tenantId}::bigint AND c.item_id = m.id AND c.kind = 'barcode' AND c.valid_to IS NULL ORDER BY c.id) AS barcodes
+      FROM m LEFT JOIN kiot_stock_balance b ON b.tenant_id = ${tenantId}::bigint AND b.item_id = m.id AND b.kho = ${kho}
+     ORDER BY m.exact DESC, (m.code ILIKE ${p.slice(1)}) DESC, m.name, m.id LIMIT ${limit}`.execute(tx)).rows;
+}
+
+export interface SaleListRow {
+  id: string; sale_id: string; sale_no: string; business_date: string; partner_name: string; total: string; payment_status: string; accounting_status: string;
+}
+/** Đơn của một quầy, mới nhất trước; con trỏ là mốc id nên đơn mới chen vào không làm lặp / sót trang sau. Lấy dư một dòng để biết còn trang. */
+export async function listSales(tx: Tx, tenantId: string, quayId: string, f: { from: string; to: string; q: string; cursor?: string; limit: number }): Promise<SaleListRow[]> {
+  const p = like(f.q);
+  return (await sql<SaleListRow>`
+    SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, accounting_status
+      FROM kiot_sale
+     WHERE tenant_id = ${tenantId}::bigint AND quay_id = ${quayId}::bigint AND business_date BETWEEN ${f.from}::date AND ${f.to}::date
+       AND (${f.cursor ?? null}::bigint IS NULL OR id < ${f.cursor ?? null}::bigint)
+       AND (${f.q} = '' OR sale_no ILIKE ${p} OR partner_name ILIKE ${p} OR partner_code ILIKE ${p})
+     ORDER BY id DESC LIMIT ${f.limit + 1}`.execute(tx)).rows;
+}
+
+/** Chi nhánh của quầy đã bán đơn này — kể cả quầy đã lưu trữ, để đơn cũ không lọt phạm vi. Đơn không có ⇒ null, handler báo 404. */
+export async function saleBranch(tx: Tx, tenantId: string, docRef: string): Promise<string | null> {
+  const { rows } = await sql<{ chi_nhanh: string }>`SELECT q.chi_nhanh FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
+    WHERE s.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef}`.execute(tx);
+  return rows[0]?.chi_nhanh || null;
+}
+
+interface HeadRow {
+  id: string; sale_no: string; quay: string; business_date: string; version: number; before_tax: string; tax: string; total: string; paid_total: string;
+  payment_status: string; accounting_status: string; partner_code: string; partner_name: string; created_by: string; created_at: Date;
+}
+/** Một đơn đọc lại từ sổ bán, cùng hình với biên nhận lúc xác nhận + khách, người bán, chuyển động kho. */
+export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: string) {
+  const h = (await sql<HeadRow>`
+    SELECT s.id::text, s.sale_no, q.code AS quay, to_char(s.business_date, 'YYYY-MM-DD') AS business_date, s.version, s.before_tax::text, s.tax::text, s.total::text,
+           s.paid_total::text, s.payment_status, s.accounting_status, s.partner_code, s.partner_name, s.created_by, s.created_at
+      FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id
+     WHERE s.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef}`.execute(tx)).rows[0];
+  if (!h) throw Errors.notFound(`đơn bán ${docRef}`);
+  await assertCounterStaff(tx, tenantId, h.quay, actor);
+  const lines = (await sql<Record<'line_key' | 'item_id' | 'sku' | 'name' | 'unit' | 'qty' | 'qty_base' | 'unit_price_gross' | 'discount_gross' | 'tax_code' | 'gross' | 'net' | 'tax', string> & { is_gift: boolean }>`
+    SELECT line_key, item_id, sku, name, unit, unit_qty::text AS qty, qty_base::text, unit_price_gross::text, discount_gross::text, tax_code, gross::text, net::text, tax::text, is_gift
+      FROM kiot_sale_line WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
+  const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string }>`
+    SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change
+      FROM kiot_sale_payment WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
+  const moves = (await sql<{ line_key: string; item_id: string; kho: string; qty_base: string }>`
+    SELECT source_line_key AS line_key, item_id, kho, qty_base::text FROM kiot_stock_move
+     WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} ORDER BY id`.execute(tx)).rows;
+  const change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), 0n);
+  return {
+    sale_id: docRef, sale_no: h.sale_no, business_date: h.business_date, quay: h.quay, version: h.version,
+    lines: lines.map((l) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
+      gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
+    totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
+    paid_total: money(h.paid_total), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, accounting_status: h.accounting_status,
+    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered) })),
+    partner_code: h.partner_code, partner_name: h.partner_name, created_by: h.created_by, created_at: h.created_at.toISOString(),
+    moves: moves.map((m) => ({ ...m, qty_base: qty(m.qty_base) })),
+  };
+}
+
+/** Quầy đang bán mà người gọi đứng được: chưa gán ai hoặc có tên mình; trong phạm vi chi nhánh (quầy chưa khai chi nhánh: lõi không so, như báo giá). */
+export async function countersOf(tx: Tx, tenantId: string, actor: string, scope: readonly string[] | null): Promise<{ code: string; name: string; kho: string }[]> {
+  return (await sql<{ code: string; name: string; kho: string }>`
+    SELECT q.code, q.name, q.kho FROM kiot_quay q
+     WHERE q.tenant_id = ${tenantId}::bigint AND q.archived_at IS NULL AND q.cho_phep_ban
+       AND (${scope === null} OR q.chi_nhanh = '' OR q.chi_nhanh = ANY(${[...(scope ?? [])]}::text[]))
+       AND (NOT EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL)
+            OR EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL AND n.nguoi = ${actor}))
+     ORDER BY q.code`.execute(tx)).rows;
+}
