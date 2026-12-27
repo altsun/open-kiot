@@ -53,6 +53,11 @@ export const TRANSFER_HASH = '#/chuyen-tien', NEW_TRANSFER_HASH = `${TRANSFER_HA
 export const isTransferHash = (hash: string): boolean => /^#\/?chuyen-tien(\/|\?|$)/.test(hash);
 export const editTransferHash = (ref: string): string => `${TRANSFER_HASH}?${new URLSearchParams({ sua: ref })}`;
 export const transferOf = (hash: string): { form: boolean; edit: string | null } => { const p = new URLSearchParams(hash.split('?')[1] ?? ''), edit = p.get('sua'); return { form: p.has('tao') || edit !== null, edit }; };
+/** Màn Phiếu chuyển kho: #/chuyen-kho?don=<đề nghị>&phieu=<phiếu>; có một trong hai thì mở sẵn lần chuyển đó. */
+export const STOCK_MOVE_HASH = '#/chuyen-kho';
+export const isStockMoveHash = (hash: string): boolean => /^#\/?chuyen-kho(\/|\?|$)/.test(hash);
+export const stockMoveHash = (request: string | null, ticket: string | null): string => `${STOCK_MOVE_HASH}?${new URLSearchParams({ ...(request ? { don: request } : {}), ...(ticket ? { phieu: ticket } : {}) })}`;
+export const stockMoveOf = (hash: string): { request: string | null; ticket: string | null } | null => { const p = new URLSearchParams(hash.split('?')[1] ?? ''), request = p.get('don'), ticket = p.get('phieu'); return request || ticket ? { request, ticket } : null; };
 export const orderHash = (saleId: string): string => `${ORDERS_HASH}/${encodeURIComponent(saleId)}`;
 export const orderOf = (hash: string): string | null => { const m = /^#\/?don-hang\/([^?/]+)/.exec(hash); return m ? decodeURIComponent(m[1]!) : null; };
 export const isSaleHash = (hash: string): boolean => /^#\/?ban-hang(\/|\?|$)/.test(hash);
