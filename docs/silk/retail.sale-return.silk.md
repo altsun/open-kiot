@@ -7,7 +7,7 @@ keywords: [trả hàng, hoàn tiền, hạn đổi trả, quà tặng, return, r
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 4721bd5a651be28040f936cf06b230344d290754
+commit: 6c1e8da1c12f38fc0df763575fec5e8c2f7e6678
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -22,6 +22,8 @@ contributors: [gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc POS-TR); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 02:41 PM Johnny Chu - Chu Hoàng Anh] L1-TRA — đọc lại và ghim 4721bd5a6: thêm test màn hoàn hàng cho R01, R03, R04, R05, R09; mã máy chủ không đổi -->
+
+<!-- [2026-12-27 02:55 PM Johnny Chu - Chu Hoàng Anh] L1-DOI — đọc lại và ghim 6c1e8da1c: thêm test đổi hàng ở màn bán cho R07; mã máy chủ không đổi -->
 
 # Silk — Phiếu trả hàng tại quầy
 
@@ -83,6 +85,9 @@ Khách trả hàng ở quầy: hoàn đúng tiền đã trả cho phần hàng t
 | R05 | positive | `apps/web/test/returns.test.ts` | còn giữ hàng mua thì quà ở lại; trả hết hàng mua thì quà tự vào phiếu với tiền hoàn 0 |
 | R09 | positive | `apps/web/e2e/hoan-hang.e2e.ts` | quà của chương trình: trả một phần hàng mua thì số quà phải trả theo tự điền theo tỉ lệ, máy chủ nhận đúng số đó |
 | R01 | detects | `apps/web/test/returns.test.ts` | dòng 100.000 bán 3, trả từng cái: 33.333 · 33.333 · 33.334, cộng lại đúng tiền dòng và khớp máy chủ từng lần |
+| R07 | positive | `apps/web/e2e/doi-hang.e2e.ts` | đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả phần chênh, chặn QR, một lần ghi cả phiếu hoàn và đơn mới |
+| R07 | negative | `apps/web/e2e/doi-hang.e2e.ts` | hàng mới chưa đủ bù thì không thanh toán được; đủ đúng giá thì xong không thu tiền; Bỏ phần hoàn thì thành đơn bán thường |
+| R07 | detects | `apps/web/e2e/doi-hang.e2e.ts` | khách quen đổi hàng: đơn mới giữ khách của đơn gốc, ghi nợ phần chênh; mất trả lời rồi gửi lại vẫn một phiếu hoàn, một đơn |
 
 ## Nguồn
 

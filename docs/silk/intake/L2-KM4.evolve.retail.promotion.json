@@ -1,0 +1,18 @@
+{
+  "schema_version": "bizcity_silk_evolve@1",
+  "task_id": "L2-KM4",
+  "id": "retail.promotion",
+  "tool": "silk.evolve",
+  "base_sha": "e74c4bf302690a3856da1399ca0e3b647f32429c",
+  "before_version": "0.3.0",
+  "after_version": "0.4.0",
+  "rules_added": [
+    "R15",
+    "R16",
+    "R17",
+    "R18",
+    "R19"
+  ],
+  "origin": "retrospective",
+  "digest": "sha256:dc831aa45aa9a16f9b2dd36ee95f69a6c665c4eda32e0b97c3a704519ff832bf"
+}

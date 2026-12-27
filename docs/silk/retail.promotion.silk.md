@@ -4,10 +4,10 @@ id: retail.promotion
 title: Khuyến mại, combo và mã giảm giá tại quầy
 intent: Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.
 keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặng, mua X tặng Y]
-version: 0.3.0
+version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9244fe25250fae33e2a8cfde457ead3e1c4fbc26
+commit: 61d1cba821f7efb51e0077c0320596282d8c36c5
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -46,13 +46,18 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R12 | Giảm của bộ không quá trần phần trăm tính trên giá lẻ cả bộ (mặc định 50, chương trình miễn trần thì bỏ); tiền giảm chia về dòng theo tỉ lệ tiền, đồng dư cho dòng tiền lớn nhất | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` |
 | R13 | Bộ chưa thành thì báo thiếu gì, bao nhiêu, hoặc hàng đã vào bộ nào | `packages/retail-kernel/src/promo/bundle.ts#evaluateBundles` · `packages/retail-kernel/src/promo/evaluate.ts#bundleReasons` |
 | R14 | Combo không phải mặt hàng: đơn và tồn đi theo từng dòng hàng, mỗi dòng chụp phần thuộc từng bộ; bill gom theo bộ, cộng các phần đúng bằng tiền dòng | `packages/retail-kernel/src/promo/lines.ts#promoOrderLines` · `packages/retail-kernel/src/promo/bundle-bill.ts#bundleGroups` |
+| R15 | Hạn mức quà và hàng được giảm đếm theo ĐVT nhỏ nhất: số còn lại là số nhỏ hơn giữa phần còn của cả chương trình và của cửa hàng, bỏ phần lẻ; mức riêng của cửa hàng thắng mức chung mỗi cửa hàng | `packages/retail-kernel/src/promo/limits.ts#remainingOf` |
+| R16 | Vượt hạn mức thì vẫn bán: quà hạ về phần còn lại, hàng chỉ phần còn lại được giảm và tiền giảm chia theo tỉ lệ; hết phần thì dòng về giá thường và không mang chương trình | `packages/retail-kernel/src/promo/limits.ts#applyPromoLimits` |
+| R17 | Combo giá cố định có hạn mức thì kẹp trọn bộ, không giảm nửa bộ | `packages/retail-kernel/src/promo/limits.ts#applyPromoLimits` |
+| R18 | Phần đã dùng đếm từ đơn chưa huỷ và chưa trả hết; hai quầy lấy phần cuối cùng lúc thì một nơi được, nơi kia phải báo giá lại | `apps/api/src/khuyen-mai/nap.ts#loadPrograms` |
+| R19 | Ngân sách của chương trình chỉ cảnh báo, không chặn bán: từ 80% là sắp hết, quá 100% là vượt | `packages/retail-kernel/src/promo/limits.ts#budgetLevel` |
 
 ## Khác biệt đã biết
 
 <!-- [2026-12-27 12:43 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 -->
 - POS tính bằng số thực: khoản giảm đúng nửa đồng có lúc tròn xuống (thiếu 1 đồng, 14/100.000 giỏ khi dò). Kiot giữ cách tròn của ADR-0011: bigint, nửa đồng luôn tròn lên.
 - Dòng cân lẻ tiền (4,25 kg × 110.727) giảm 100%: POS ghi giảm 470.590, lớn hơn tiền dòng 0,25 đồng; Kiot giảm đúng 470.589,75. Tổng phải trả như nhau.
-- Chưa port: giá theo lô, lọc theo hạn dùng, hạng thành viên, hạn mức số lượng, combo giá cố định theo bộ. Sinh nhật và loại đơn có trong máy tính nhưng API chưa nhận vì danh mục khách của lõi chưa có ngày sinh.
+- Chưa port: giá theo lô, lọc theo hạn dùng và hạng thành viên. Bán khi mất mạng (kẹp theo số lưu gần nhất) chưa có. Sinh nhật và loại đơn có trong máy tính nhưng API chưa nhận vì danh mục khách của lõi chưa có ngày sinh.
 - POS tính khuyến mại ở máy bán rồi gửi kết quả; Kiot chỉ nhận lựa chọn (dòng chọn, mã nhập, số quà hạ tay) và máy chủ tính lại (2026-12-27 01:24 PM).
 - POS so id chương trình bằng số; Kiot dùng ULID nên so chuỗi, nghĩa vẫn là "tạo sau thắng".
 - Trả hàng có quà theo chương trình: chưa chia quà phải trả theo tỉ lệ, đang theo luật quà tay (`retail.sale-return`).
@@ -63,9 +68,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R08–R10 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R11–R14 trong hoanganh8389/open-ketoan@e387cf7f4
+- gh:H-Joyy — làm ra R15–R19 trong hoanganh8389/open-ketoan@e387cf7f4
 
 ## Lịch sử
 
+- 2026-12-27: 0.4.0, thêm R15–R19 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `e74c4bf30`.
 - 2026-12-27: 0.3.0, thêm R11–R14 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `9244fe252`.
 - 2026-12-27: 0.2.0, thêm R08–R10 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `a47fe3f2f`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b).
@@ -104,6 +111,16 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R12 | negative | `apps/api/test/combo-bo.test.ts` | bỏ chọn thì bán giá thường; giảm quá 50% giá lẻ của bộ bị kẹp, chương trình miễn trần thì không |
 | R13 | positive | `apps/api/test/combo-bo.test.ts` | chưa đủ bộ thì nói thiếu gì, kể cả mã chưa có trong giỏ; bán theo Kg vẫn tính đúng bộ |
 | R14 | positive | `packages/retail-kernel/test/combo-bo.test.ts` | bill gom theo bộ: phần dư ngoài bộ in riêng, cộng các phần = tiền dòng; làm tròn dồn vào phần cuối |
+| R08 | detects | `apps/web/e2e/khuyen-mai.e2e.ts` | chương trình đổi sau khi báo giá: đơn bị từ chối, không bán theo số cũ, tính lại rồi bán được |
+| R05 | detects | `apps/web/e2e/khuyen-mai.e2e.ts` | giảm giá: máy tự chọn chương trình mới nhất, bấm thanh toán thì xem bảng trước; lọc không dấu, dòng trùng báo lý do, bỏ rồi chọn lại, Enter đi tiếp |
+| R06 | detects | `apps/web/e2e/khuyen-mai.e2e.ts` | quà: máy không tự chọn; mỗi nhóm phải chọn một quà mới đi tiếp; hạ số quà; quà trừ tồn, dòng quà 0đ |
+| R07 | positive | `apps/web/e2e/khuyen-mai.e2e.ts` | mã giảm giá: gõ chữ thường vẫn nhận, mã sai báo riêng và không chặn bán, bỏ mã thì hết giảm; mỗi khách một lượt |
+| R15 | positive | `apps/api/test/han-muc.test.ts` | quà: mức mỗi cửa hàng và mức riêng; đếm theo cửa hàng; trả cả đơn thì trả lại phần đã dùng |
+| R15 | positive | `apps/api/test/han-muc.test.ts` | bán theo hộp đếm theo ĐVT gốc: còn 15 thì 1 hộp rưỡi được giảm |
+| R16 | negative | `apps/api/test/han-muc.test.ts` | hàng được giảm: tổng 5, bán 3 còn 2; đơn sau chỉ 2 được giảm; hết thì bán giá thường; trả cả đơn thì được dùng lại |
+| R17 | negative | `apps/api/test/han-muc.test.ts` | combo theo bộ: còn 3 mà mỗi bộ 2 món thì giữ trọn 1 bộ, bill in 1 bộ |
+| R18 | negative | `apps/api/test/han-muc.test.ts` | phần cuối: hai quầy chốt cùng lúc thì chỉ một đơn được giảm, quầy kia phải báo giá lại |
+| R19 | positive | `packages/retail-kernel/test/han-muc.test.ts` | ngân sách chỉ báo mức: đúng 80% là sắp hết, đúng 100% chưa vượt, hơn 1 xu là vượt; ngân sách 0 vượt ngay khi có tiền giảm; không khai thì không báo |
 
 ## Nguồn
 
@@ -120,3 +137,4 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - `packages/retail-kernel/src/promo/lines.ts`
 - `packages/retail-kernel/src/promo/bundle.ts`
 - `packages/retail-kernel/src/promo/bundle-bill.ts`
+- `packages/retail-kernel/src/promo/limits.ts`

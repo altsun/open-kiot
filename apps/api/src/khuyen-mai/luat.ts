@@ -30,6 +30,9 @@ const bundle = z.object({ type: z.literal('bundle'), code: z.string().trim().min
 export const ruleIn = z.union([fixedPrice, percent, buyGet, orderGift, cheapest, pool, bundle, voucher]);
 export type RuleIn = z.infer<typeof ruleIn>;
 
+// [2026-12-27 02:49 PM Johnny Chu - Chu Hoàng Anh] L2-KM4 — hạn mức số lượng theo ĐVT gốc (tổng cả chương trình, mỗi cửa hàng, riêng từng cửa hàng) và ngân sách; ngân sách chỉ cảnh báo
+const MAX_QTY = z.string().regex(/^\d{1,9}(\.\d{1,4})?$/, 'Hạn mức dạng chuỗi, không âm, tối đa 4 số lẻ');
+const limitPart = z.object({ total: MAX_QTY.optional(), per_shop: MAX_QTY.optional(), shops: z.record(z.string().regex(/^[A-Z0-9_.-]{1,20}$/), MAX_QTY).optional() });
 const HHMM = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Giờ dạng HH:MM');
 export const optionsIn = z.object({
   weekdays: z.array(z.number().int().min(1).max(7)).max(7).optional(), time_start: HHMM.optional(), time_end: HHMM.optional(),
@@ -38,6 +41,7 @@ export const optionsIn = z.object({
   gift_pool: z.object({ shared: z.boolean(), key: z.string().min(1).max(64) }).optional(),
   /** Trần giảm của cả bộ combo; không khai = 50%, null = miễn trần. */
   legal_cap_pct: PCT.nullable().optional(),
+  limits: z.object({ gift: limitPart.optional(), discount_qty: limitPart.optional(), budget: MONEY.optional() }).optional(),
 }).refine((o) => (o.time_start === undefined) === (o.time_end === undefined), 'Khung giờ phải có đủ giờ đầu và giờ cuối');
 export type OptionsIn = z.infer<typeof optionsIn>;
 

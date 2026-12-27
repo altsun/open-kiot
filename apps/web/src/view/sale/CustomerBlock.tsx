@@ -13,7 +13,7 @@ import type { Fmt } from '../../model/sale/money';
 export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const { customer: box, tab } = s;
   const c = tab.customer;
-  const locked = isLocked(tab);
+  const locked = isLocked(tab) || Boolean(tab.exchange); // đơn đổi giữ khách của đơn gốc
   const field = (label: string, value: string) => <label className="ks-field"><span>{label}</span><input readOnly tabIndex={-1} value={value} /></label>;
   return (
     <div className="ks-customer">
