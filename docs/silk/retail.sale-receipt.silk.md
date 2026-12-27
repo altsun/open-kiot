@@ -7,7 +7,7 @@ keywords: [bill, in lại bill, phiếu bán hàng, biên lai, receipt, thuế t
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: e303bb5dc97c2d2404c0b01e0d8fe87450033b62
+commit: 79ac109ef8b125dfa0e4acce39eb3ea759d58d67
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -25,6 +25,8 @@ related: [retail.line-money, retail.sell-on-credit]
 <!-- [2026-12-27 04:42 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — đọc lại và ghim 2cc4e5616: bill thêm dòng Ghi chú lấy từ đơn đã lưu (R01); cách in nợ không đổi (R03) -->
 
 <!-- [2026-12-27 05:06 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim e043d189c: bill chính bỏ dòng bill Z (0đ), thêm phiếu bill Z, vẫn dựng từ đơn đã lưu (R01); phần tiền trả của R03 không đổi. -->
+
+<!-- [2026-12-27 08:40 PM Johnny Chu - Chu Hoàng Anh] L1-IN-BILL — đọc lại và ghim 79ac109ef: R01, R05 giữ nguyên: bill vẫn dựng từ đơn đã lưu; thêm R06 về lệnh in -->
 
 # Silk — Bill bán hàng in từ đơn đã lưu
 
@@ -56,6 +58,10 @@ Bill in lúc bán và in lại sau này cùng một nội dung, lấy từ số 
 | R05 | negative | `apps/web/e2e/don-hang.e2e.ts` | người khác in lại: không ghi tên thu ngân thay người bán; đơn không có thì báo không tìm thấy |
 | R01 | positive | `apps/web/test/extras.test.ts` | L1-BAN2 bill in ghi chú khi có, không có thì không để dòng trống |
 | R01 | positive | `apps/web/test/bill-z.test.ts` | đơn có hàng bill Z ra hai phiếu: bill chính không còn dòng quà và không tính giá quà vào giảm giá; phiếu Z không có tiền |
+| R06 | positive | `apps/web/test/print-jobs.test.ts` | hai đơn cùng chờ: mỗi đơn in đúng bill của mình, đơn nào có bill trước in trước |
+| R06 | negative | `apps/web/test/print-jobs.test.ts` | đang chờ bill mà bấm nữa thì vẫn in một bản; in xong bấm nữa là in lại |
+| R06 | detects | `apps/web/e2e/in-bill.e2e.ts` | bấm P rồi Enter khi bill còn đang tải: đơn mới mở ngay, bill của đơn trước vẫn in đúng một bản, đơn sau không bị in theo |
+| R06 | detects | `apps/web/e2e/in-bill.e2e.ts` | không đọc lại được đơn thì in từ biên nhận; máy in lỗi thì báo đúng số đơn ở màn bán, vẫn bán tiếp được, In lại thì hết báo |
 
 ## Nguồn
 
