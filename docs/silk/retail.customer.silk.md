@@ -4,10 +4,10 @@ id: retail.customer
 title: Khách hàng tại quầy: tìm, kiểm trùng, lịch sử mua
 intent: Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và khoản đã ghi nợ; một SĐT không thành hai khách; khách mới không cần khai trước khi bán.
 keywords: [khách hàng, tìm khách, số điện thoại, lịch sử mua, khách quen, trùng SĐT]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 2605732525d995b37053e0755dc0f0b12026a3ff
+commit: d8b6d68072599ec172db5ec2f06289a577eaa252
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -37,6 +37,9 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R03 | Số đơn, tiền đã mua và lần mua gần nhất chỉ tính đơn hoàn tất, không tính đơn chờ tiền và đơn đã huỷ; đơn huỷ vẫn hiện trong lịch sử nhưng không còn nợ | `apps/api/src/ban-hang/khach.ts#findCustomers` · `apps/api/src/ban-hang/khach.ts#customerOrders` |
 | R04 | Mỗi SĐT là một khách: SĐT đã có thì mở khách cũ và giữ tên cũ; SĐT của nhà cung cấp hoặc khách đã lưu trữ thì báo, không tạo | `apps/api/src/actions/khach.ts#customerCheckAction` · `apps/api/src/ban-hang/khach.ts#blockedPartner` |
 | R05 | Khách mới có mã bằng SĐT 10 số bắt đầu bằng 0 và chỉ được lưu cùng đơn đầu tiên | `apps/api/src/actions/khach.ts#customerCheckAction` · `packages/retail-kernel/src/quote.ts#resolveBuyer` |
+| R06 | Thu ngân thêm được khách khi chưa có đơn: SĐT đã có thì trả khách cũ và không đổi thông tin, kể cả hai quầy cùng thêm một lúc; khách chỉ có trên đơn cũ thì giữ tên cũ và nhận thông tin mới | `apps/api/src/actions/khach-sua.ts#customerCreateAction` · `apps/api/src/ban-hang/ho-so-khach.ts#addCustomer` |
+| R07 | Sửa khách tại quầy chỉ khi cửa hàng bật; không đổi SĐT, ô trống giữ giá trị cũ, đơn đã bán giữ tên lúc bán | `apps/api/src/actions/khach-sua.ts#customerUpdateAction` · `apps/api/src/ban-hang/ho-so-khach.ts#editCustomer` |
+| R08 | Danh mục đối tác là chủ: trường nào danh mục đổi sau lần quầy sửa thì lấy theo danh mục, trường khác vẫn theo quầy | `apps/api/src/ban-hang/ho-so-khach.ts#profiles` |
 
 ## Khác biệt đã biết
 
@@ -49,9 +52,11 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 ## Ghi công
 
 - gh:H-Joyy — làm ra luật trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
+- gh:H-Joyy — làm ra R06–R08 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 
 ## Lịch sử
 
+- 2026-12-27: 0.2.0, thêm R06–R08 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `d8b6d6807`.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -76,3 +81,5 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 - `apps/api/src/ban-hang/khach.ts`
 - `apps/api/src/actions/khach.ts`
 - `packages/retail-kernel/src/quote.ts`
+- `apps/api/src/actions/khach-sua.ts`
+- `apps/api/src/ban-hang/ho-so-khach.ts`

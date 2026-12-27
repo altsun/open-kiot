@@ -4,10 +4,10 @@ id: retail.promotion
 title: Khuyến mại, combo và mã giảm giá tại quầy
 intent: Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.
 keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặng, mua X tặng Y]
-version: 0.4.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 61d1cba821f7efb51e0077c0320596282d8c36c5
+commit: d8b6d68072599ec172db5ec2f06289a577eaa252
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -51,6 +51,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R17 | Combo giá cố định có hạn mức thì kẹp trọn bộ, không giảm nửa bộ | `packages/retail-kernel/src/promo/limits.ts#applyPromoLimits` |
 | R18 | Phần đã dùng đếm từ đơn chưa huỷ và chưa trả hết; hai quầy lấy phần cuối cùng lúc thì một nơi được, nơi kia phải báo giá lại | `apps/api/src/khuyen-mai/nap.ts#loadPrograms` |
 | R19 | Ngân sách của chương trình chỉ cảnh báo, không chặn bán: từ 80% là sắp hết, quá 100% là vượt | `packages/retail-kernel/src/promo/limits.ts#budgetLevel` |
+| R20 | Chương trình sinh nhật chỉ áp khi hồ sơ khách có ngày sinh hợp ngày, tuần hoặc tháng bán; quầy luôn là bán lẻ nên chương trình chỉ cho loại đơn khác thì không áp; máy chủ kiểm lại khi chốt | `packages/retail-kernel/src/promo/gate.ts#headerMatches` · `apps/api/src/ban-hang/khuyen-mai.ts#promote` |
 
 ## Khác biệt đã biết
 
@@ -69,9 +70,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - gh:H-Joyy — làm ra R08–R10 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R11–R14 trong hoanganh8389/open-ketoan@e387cf7f4
 - gh:H-Joyy — làm ra R15–R19 trong hoanganh8389/open-ketoan@e387cf7f4
+- gh:H-Joyy — làm ra R20 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 
 ## Lịch sử
 
+- 2026-12-27: 0.5.0, thêm R20 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `d8b6d6807`.
 - 2026-12-27: 0.4.0, thêm R15–R19 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `e74c4bf30`.
 - 2026-12-27: 0.3.0, thêm R11–R14 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b). Ghim lại `9244fe252`.
 - 2026-12-27: 0.2.0, thêm R08–R10 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586; không tính là bằng chứng native (UIU-05b). Ghim lại `a47fe3f2f`.
