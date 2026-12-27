@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-DON-VIEC",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "3738289663ea1cb2ce862d2f858305f5b703cce2",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đánh dấu đơn đã in, sửa ghi chú đơn sau khi bán",
+      "status": "OK",
+      "ids": [
+        "retail.sale-source",
+        "retail.sale-receipt",
+        "retail.sales-report"
+      ],
+      "result_digest": "sha256:edf3b6a389859eb2a1f0e4ff634010a01867c2c6652be6108a6424a41aab8d92",
+      "at": "2026-12-27T18:19:46.063Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đánh dấu đơn đã in, sửa ghi chú đơn sau khi bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:19:46.063Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đánh dấu đơn đã in, sửa ghi chú đơn sau khi bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:19:46.063Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}
