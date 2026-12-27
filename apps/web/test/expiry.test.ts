@@ -15,8 +15,8 @@ describe('L4-MAN-HAN', () => {
     expect([-3, 0, 5, null].map((d) => daysText(d, t))).toEqual(['hh_over:3', 'hh_today', 'hh_left:5', 'hh_no_date']);
   });
   it('gộp cùng số lô và cùng hạn; cùng hạn khác số lô thì tách; hạn gần trước, không hạn cuối', () => {
-    const r = byDate([lo('', null, '2', null), lo('B', '2027-01-09', '1.5', 9), lo('A', '2027-01-09', '1', 9), lo('B', '2027-01-09', '0.125', 9), lo('C', '2026-12-30', '4', -1)]);
-    expect(r.map((x) => [x.lot_no, x.quantity])).toEqual([['C', '4'], ['A', '1'], ['B', '1.625'], ['', '2']]);
+    const r = byDate([lo('', null, '2', null), lo('B', '2027-01-09', '1.5', 9), lo('A', '2027-01-09', '1', 9), lo('B', '2027-01-09', '0.125', 9), lo('C', '2026-12-30', '4', -1), lo('B', '2027-02-01', '3', 32)]);
+    expect(r.map((x) => [x.lot_no, x.quantity])).toEqual([['C', '4'], ['A', '1'], ['B', '1.625'], ['B', '3'], ['', '2']]);
   });
   it('lọc theo chữ hiện trên màn, không dấu: tiền và số có dấu chấm, ngày kiểu Việt, câu còn lại', () => {
     const rows = [hang('X1', 'Sữa đặc', [lo('A', '2027-01-09', '1', 9)], '40'), hang('X2', 'Kẹo', [lo('', null, '1', null)])];
