@@ -84,6 +84,7 @@ test('combo giá cố định: bill gom món dưới tên bộ, giá lẻ và s�
     await expect(confirm(page)).toBeEnabled();
     await page.keyboard.press('Enter');
     await expect(receipt(page)).toBeVisible();
+    await expect(bills(page).locator('tbody tr')).toHaveCount(5);
     const rows = (await bills(page).locator('tbody tr').allInnerTexts()).map((x) => x.replace(/\s+/g, ' ').trim());
     expect(rows).toEqual(['Bộ khăn + bình × 2', 'Khăn ướt 100 tờ KHAN100 · Gói 2 70.000', 'Bình sữa 240ml BINH240 · Cái 2 378.000', 'Giá lẻ 448.000 - giảm 48.000', 'Khăn ướt 100 tờ KHAN100 · Gói 1 35.000 0 35.000']);
     await expect(bills(page).locator('.b-row').filter({ hasText: 'TỔNG THANH TOÁN' })).toContainText('435.000');
