@@ -37,8 +37,7 @@ type Tr = ReturnType<typeof useSaleT>;
 function Body({ s, t, f }: { s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f'>) {
   if (s.cart.phase === 'waiting') return <State kind="empty" title={t('other_window')} desc={t('other_window_hint')} />;
   if (s.cart.phase === 'loading') return <State kind="loading" />;
-  const { manual } = s;
-  const asked = manual?.kind === 'discount' ? s.tab.lines.find((l) => l.key === manual.key) : undefined;
+  const asked = s.discounting;
   const failure = s.checkout.failure?.tabId === s.tab.id ? cashierError(s.checkout.failure.error, s.tab.lines, t, f) : null;
   const quoteError = s.quote.status === 'error' ? cashierError(s.quote.error, s.tab.lines, t, f) : null;
   const done = s.checkout.receipt;

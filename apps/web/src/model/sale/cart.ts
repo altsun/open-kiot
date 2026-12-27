@@ -32,6 +32,9 @@ export function emptyCart(env: Env): CartState {
 }
 
 export const activeTab = (s: CartState): CartTab => s.tabs.find((t) => t.id === s.activeId) ?? s.tabs[0]!;
+export const tabById = (s: CartState, id: string): CartTab | undefined => s.tabs.find((t) => t.id === id);
+/** Hoá đơn đang giữ một dòng, dù thu ngân đang xem hoá đơn nào. */
+export const tabOfLine = (s: CartState, key: string): CartTab | undefined => s.tabs.find((t) => t.lines.some((l) => l.key === key));
 export const isLocked = (t: CartTab): boolean => t.attempt !== undefined;
 
 /** Hoá đơn mới lấy số nhỏ nhất còn trống: đóng "Hóa đơn 2" rồi mở mới thì lại là 2 (cartLogic.ts newTab). */
@@ -57,10 +60,10 @@ export function closeTab(s: CartState, id: string, env: Env): CartState {
 
 const mapTab = (s: CartState, id: string, f: (t: CartTab) => CartTab): CartState => ({ ...s, tabs: s.tabs.map((t) => (t.id === id ? f(t) : t)) });
 
-/** Sửa dòng của tab đang mở; tab khoá ⇒ giữ nguyên. */
-function editLines(s: CartState, env: Env, f: (lines: CartLine[]) => CartLine[]): CartState {
-  const t = activeTab(s);
-  return isLocked(t) ? s : mapTab(s, t.id, (x) => ({ ...x, lines: f(x.lines), touchedAt: env.now }));
+/** Sửa dòng của một tab (bỏ trống = tab đang mở); tab khoá hoặc không còn ⇒ giữ nguyên. */
+function editLines(s: CartState, env: Env, f: (lines: CartLine[]) => CartLine[], tabId?: string): CartState {
+  const t = tabId === undefined ? activeTab(s) : tabById(s, tabId);
+  return !t || isLocked(t) ? s : mapTab(s, t.id, (x) => ({ ...x, lines: f(x.lines), touchedAt: env.now }));
 }
 
 const plus = (a: string, b: string) => fromScaled(toScaled(a, SCALE.qty) + toScaled(b, SCALE.qty), SCALE.qty);
@@ -73,7 +76,7 @@ export function validQty(q: string): boolean {
 export const defaultUnit = (units: readonly SaleUnit[]): string => (units.find((u) => u.price_gross !== null) ?? units[0])?.unit ?? '';
 
 /** Thêm hàng: cùng mặt hàng cùng ĐVT thì cộng 1, không thì thêm dòng cuối. Dòng giảm tay và dòng quà không cộng dồn (cartLogic.ts:452). */
-export function addItem(s: CartState, it: FoundItem, env: Env): CartState {
+export function addItem(s: CartState, it: FoundItem, env: Env, tabId?: string): CartState {
   const unit = defaultUnit(it.units);
   const same = (l: CartLine) => l.itemId === it.item_id && l.unit === unit && !l.discount && !l.gift;
   return editLines(s, env, (lines) => {
@@ -81,7 +84,7 @@ export function addItem(s: CartState, it: FoundItem, env: Env): CartState {
       return lines.map((l) => (same(l) ? { ...l, qty: plus(l.qty, '1'), available: it.qty_available } : l));
     }
     return [...lines, { key: env.id(), itemId: it.item_id, sku: it.sku, name: it.name, unit, units: it.units, qty: '1', available: it.qty_available }];
-  });
+  }, tabId);
 }
 
 export const setQty = (s: CartState, key: string, qty: string, env: Env): CartState =>

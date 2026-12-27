@@ -3,11 +3,11 @@
 // [2026-12-27 12:13 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH — CONTROLLER ô khách hàng: tìm trong danh mục, chọn, dùng khách mới theo SĐT, bỏ chọn. ADAPT open-pos@104b3075:react/src/features/sale/legacy/LegacyCustomerSearch.tsx.
 import { useEffect, useRef, useState } from 'react';
 import type { SaleApi } from '../../model/sale/api';
-import { activeTab } from '../../model/sale/cart';
+import { activeTab, isLocked, tabById } from '../../model/sale/cart';
 import { fullPhone, setCustomer, type CartCustomer, type FoundPartner } from '../../model/sale/customer';
 import type { CartHandle } from './useCart';
 
-export function useCustomer(api: SaleApi, cart: CartHandle) {
+export function useCustomer(api: SaleApi, cart: CartHandle, lost: (name: string, no: number) => void) {
   const tab = activeTab(cart.state);
   const [q, setQText] = useState('');
   const [open, setOpen] = useState(false);
@@ -32,13 +32,17 @@ export function useCustomer(api: SaleApi, cart: CartHandle) {
   }, [api, text]);
 
   const put = (c: CartCustomer | undefined) => { cart.apply((s) => setCustomer(s, c)); reset(); };
-  /** Danh sách không trả SĐT nên đọc lại khách vừa chọn; hoá đơn đã chuyển trong lúc đọc thì thôi. */
+  /** Danh sách không trả SĐT nên đọc lại khách vừa chọn, rồi gắn vào đúng hoá đơn lúc chọn; hoá đơn đó hết nhận được thì báo. */
   const choose = async (p: FoundPartner) => {
-    const tabId = tab.id;
+    const to = { id: tab.id, no: tab.no };
+    const here = () => activeTab(cart.current()).id === to.id;
     try {
       const c = await api.customer(p.id);
-      if (activeTab(cart.current()).id === tabId) put({ code: c.code, name: c.name, phone: c.phone || (fullPhone(c.code) ?? '') });
-    } catch (e) { setError(e); }
+      const at = tabById(cart.current(), to.id);
+      const who = { code: c.code, name: c.name, phone: c.phone || (fullPhone(c.code) ?? '') };
+      if (!at || isLocked(at) || !cart.apply((s) => setCustomer(s, who, to.id))) lost(c.name, to.no);
+      else if (here()) reset();
+    } catch (e) { if (here()) setError(e); else lost(p.name, to.no); }
   };
   return {
     q, items, cursor, creating, error, phone, ref,

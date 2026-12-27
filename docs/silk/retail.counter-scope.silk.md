@@ -7,7 +7,7 @@ keywords: [quay, counter, branch, chi-nhanh, scope]
 version: 0.3.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3eaf2afb7c58f194ea6eea4d1905206808e13beb
+commit: 9b4192aec15ce82896ea67acecc5469ec7dfd34f
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -20,8 +20,8 @@ contributors: [gh:H-Joyy]
 
 <!-- sinh bằng silk.mjs new (việc SR-K3); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 <!-- [2026-12-27 12:26 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại e3ecaae18: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
-
 <!-- [2026-12-27 12:38 PM Johnny Chu - Chu Hoàng Anh] L1-QR — đọc lại và ghim 0500c9a41: R05 không đổi, lap-don.ts chỉ thêm tên người lập đơn -->
+<!-- [2026-12-27 01:33 PM Johnny Chu - Chu Hoàng Anh] MAT-16d — ghim lại 9b4192aec: tệp nguồn đổi nhưng không chạm quy tắc nào (silk reconcile) -->
 
 # Silk — Quầy bán theo chi nhánh và người đứng quầy
 
