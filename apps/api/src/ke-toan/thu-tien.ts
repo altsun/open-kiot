@@ -17,13 +17,16 @@ export interface ReceiptLedgerSource {
   allocations: readonly { saleDocRef: string; amount: string }[];
   /** Mã lần thu. Phiếu thu QR dùng lại đúng mã của khoản QR trên đơn, để Kế toán không ghi tiền hai lần. */
   collectionId?: string | null;
+  /** Hình thức đã được sửa sau khi thu: phần QR có thể thành hình thức khác. */
+  fixed?: boolean;
 }
 
 /** Hình thức thu được phép: QR về là QR; thu nợ chỉ tiền mặt / chuyển khoản / thẻ (debt.ts:115). */
 const ALLOWED = { qr: ['QR'], debt: ['TM', 'CK', 'POS'] } as const;
 
 export function toCustomerPaymentDocument(s: ReceiptLedgerSource): MappedDocument {
-  if (!(ALLOWED[s.kind] as readonly string[]).includes(s.method)) {
+  const allowed: readonly string[] = s.kind === 'qr' && s.fixed ? Object.keys(PAYMENT_METHODS) : ALLOWED[s.kind];
+  if (!allowed.includes(s.method)) {
     throw new LedgerBlockedError('MAP_METHOD_UNKNOWN', `Không thu bằng "${s.method}" cho phiếu ${s.kind === 'qr' ? 'thu QR' : 'thu nợ'}`, 'methodCode');
   }
   if (s.kind === 'qr' && !s.collectionId) throw new LedgerBlockedError('MAP_COLLECTION_MISSING', 'Phiếu thu QR chưa có mã khoản thu của đơn', 'collectionId');
