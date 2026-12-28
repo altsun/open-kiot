@@ -7,7 +7,7 @@ keywords: [ý định trả tiền, chống bấm đôi, gửi lại cùng khoá
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 6325a35d595a5ffe32fd91662168d2e0a5ce2b44
+commit: c85ef1d57f72a4c5a6933d181978e08798b41945
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -35,6 +35,8 @@ related: [retail.store-cutover]
 <!-- [2026-12-28 03:23 AM Johnny Chu - Chu Hoàng Anh] L1-HET-GIO — đọc lại và ghim 9a51a453b: R01–R07 giữ nguyên; hết giờ chờ được đọc là mất kết nối, thêm một ca cho R03. -->
 
 <!-- [2026-12-28 07:43 PM Johnny Chu - Chu Hoàng Anh] L1-HOI-HINH-THUC — đọc lại và ghim 57b50d4fa: thêm R08 hỏi lại hình thức thu; luật cũ không đổi -->
+
+<!-- [2026-12-28 10:36 PM Johnny Chu - Chu Hoàng Anh] L1-DON-DA-GHI — đọc lại và ghim c85ef1d57: R03 thêm trường hợp máy chủ báo khoá đã có đơn -->
 
 # Silk — Một ý định trả tiền ở màn bán
 
@@ -82,6 +84,8 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 | R08 | negative | `apps/web/test/sale-money.test.ts` | hộp mở thẳng vào hình thức có câu hỏi thì chưa tick, chờ trả lời; đồng ý thì nhận cả tổng; hình thức khác thì mở như cũ |
 | R08 | positive | `apps/api/test/hoi-hinh-thuc.test.ts` | chưa khai thì không có câu nào; khai từng hình thức, câu khác giữ nguyên; bỏ trống là xoá; công tắc khác không đổi |
 | R08 | negative | `apps/api/test/hoi-hinh-thuc.test.ts` | thu ngân không đổi được; câu quá dài hoặc không có gì để đổi thì từ chối, câu đang có còn nguyên |
+| R03 | negative | `apps/web/test/sale-checkout.test.ts` | máy chủ báo khoá này đã có đơn ⇒ không phải từ chối, dù là lần gửi đầu; nêu mã đơn thì mở đúng đơn đó |
+| R03 | detects | `apps/web/e2e/don-da-ghi.e2e.ts` | khoá đã có đơn: mở đúng đơn đã ghi, giỏ trống, không trả tiền lần hai; chưa đọc được đơn thì giỏ vẫn khoá |
 
 ## Nguồn
 
