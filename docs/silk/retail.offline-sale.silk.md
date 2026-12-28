@@ -4,7 +4,7 @@ id: retail.offline-sale
 title: Bán hàng khi máy bán mất mạng
 intent: Quầy vẫn bán được khi không tới được máy chủ; đơn nằm bền trên máy, mỗi đơn một khoá, có mạng thì gửi bù theo thứ tự lập mà không mất đơn và không tạo đơn thứ hai.
 keywords: [mất mạng, bán dự phòng, gửi bù, hàng đợi trên máy, dải số phiếu, offline sale, outbox, POS]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 79b0cf4ab977f8a4b70bc242cd74288459212a1a
@@ -38,6 +38,10 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 | R06 | Mỗi dải số thuộc một quầy, một người, một ca, có hạn riêng; lấy số là bỏ khỏi dải ngay nên không in trùng; hết số hoặc hết hạn thì in mã tạm nhưng vẫn nêu dải; đổi người hoặc ca thì trả số chưa dùng | `apps/web/src/model/offline/code-pool.ts#codePool` |
 | R07 | Lúc mất mạng không đổi hàng, ghi nợ, thu hộ ship, đổi điểm, voucher, QR | `apps/web/src/model/offline/allowed.ts#offlineBlock` |
 | R08 | Tìm hàng trên máy ra cùng thứ tự với máy chủ: trùng mã, mã bắt đầu bằng, tên bắt đầu bằng, có chứa; hai mặt hàng cùng mã vạch thì để thu ngân chọn | `apps/web/src/model/offline/catalog.ts#searchLocal` |
+| R09 | Bản dữ liệu đang dùng chỉ bị thay khi đã nhận đủ các trang của cùng một phiên bản; máy chủ đổi giữa chừng thì tải lại từ đầu; phiên bản chưa đổi thì cập nhật giờ xác nhận, ca và hạn mức; quá 30 phút thì tải lại cả gói để có tồn mới | `apps/web/src/model/offline/bundle.ts#bundleStore` |
+| R10 | Giá, thuế, khuyến mại, làm tròn trên máy do chính retail-kernel tính, không viết luật riêng; tồn trừ phần các đơn chưa gửi đã bán; chương trình cần máy chủ thì không áp và nêu lý do | `apps/web/src/model/offline/local-quote.ts#localQuote` · `packages/retail-kernel/src/promo/order.ts#promoteOrder` |
+| R11 | Chương trình lưu trên máy chỉ dùng khi máy chủ xác nhận cùng ngày bán và không quá 60 phút; quá thì bán giá thường, không quà | `apps/web/src/model/offline/local-quote.ts#promoFresh` |
+| R12 | Đơn dự phòng lấy đúng số khách đã thấy lúc trả tiền: bill, đơn gửi bù và tiền thu là một số, kể cả khi dữ liệu trên máy đã khác; đơn sai luật bán thì không lập | `apps/web/src/model/offline/local-order.ts#sellOffline` |
 
 ## Kiểm chứng
 
@@ -58,6 +62,18 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 | R07 | negative | `apps/web/test/offline.test.ts` | bán dự phòng chặn đổi hàng, ghi nợ, ship thu hộ, đổi điểm, voucher, QR; tiền mặt, thẻ, chuyển khoản thì bán được |
 | R08 | positive | `apps/web/test/offline.test.ts` | trùng mã đứng đầu, rồi mã bắt đầu bằng, tên bắt đầu bằng, tên hoặc mã có chứa; gõ không dấu vẫn thấy |
 | R08 | detects | `apps/web/test/offline.test.ts` | một ô mã vạch nhiều mã thì mã nào cũng quét được; hai mặt hàng cùng mã vạch thì trả cả hai để thu ngân chọn |
+| R09 | positive | `apps/web/test/offline-order.test.ts` | nhận đủ các trang mới thay bản đang dùng; mất mạng giữa chừng thì bản cũ còn nguyên |
+| R09 | negative | `apps/web/test/offline-order.test.ts` | dữ liệu đổi giữa chừng thì bỏ các trang đã lấy, tải lại từ đầu; đổi mãi thì báo lỗi |
+| R09 | detects | `apps/web/test/offline-order.test.ts` | phiên bản còn đúng thì chỉ ghi giờ xác nhận, ca và hạn mức mới, không ghi lại danh mục |
+| R09 | limit | `apps/web/test/offline-order.test.ts` | gói quá 30 phút thì tải lại cả gói để lấy tồn mới; bản lưu của phiên bản cũ thì coi như chưa có |
+| R10 | positive | `apps/web/test/offline-order.test.ts` | giá, thuế, khuyến mại ra như máy chủ; hàng tìm được có ĐVT bán chính đứng đầu và tồn đã trừ đơn chưa gửi |
+| R10 | positive | `apps/web/test/offline-order.test.ts` | chọn quà: dòng quà 0đ không gửi thuế nằm ở bill Z; tồn quà tính cả đơn chưa gửi, kho quà riêng thì theo tồn kho quà |
+| R10 | negative | `apps/web/test/offline-order.test.ts` | chương trình cần máy chủ thì không áp và nêu lý do; mã giảm giá báo chưa dùng được; thiếu thông tin khách thì báo |
+| R10 | limit | `packages/retail-kernel/test/promo-don.test.ts` | hạn mức còn 0 thì chương trình coi như không áp |
+| R11 | negative | `apps/web/test/offline-order.test.ts` | chương trình lưu quá 60 phút hoặc sang ngày khác thì bán giá thường, không quà |
+| R12 | positive | `apps/web/test/offline-order.test.ts` | bill, đơn gửi bù và tiền thu là một số; lựa chọn khuyến mại gửi kèm để máy chủ tính lại |
+| R12 | negative | `apps/web/test/offline-order.test.ts` | đơn sai luật thì không lập: ngoài khung giờ, dưới mức tối thiểu, thu thiếu, sai hình thức, giá đã đổi, có phần chỉ làm được khi có mạng |
+| R12 | detects | `apps/web/test/offline-order.test.ts` | đơn gửi mạng chưa rõ kết quả: giữ đúng số khách đã thấy dù giá trên máy khác; không dựng lại được thì vẫn nêu chương trình |
 
 ## Nguồn
 
@@ -65,7 +81,10 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 - `open-pos@104b3075:react/src/features/fallback/store.ts`
 - `open-pos@104b3075:react/src/features/fallback/codePool.ts`
 - `open-pos@104b3075:react/src/features/catalog/searchCatalog.ts`
+- `open-pos@104b3075:react/src/features/promotions/offlinePromo.ts`
+- `open-pos@104b3075:react/src/features/fallback/localOrder.ts`
 
 ## Lịch sử
 
+- 2026-12-28: 0.2.0, thêm R09–R12: gói lưu trên máy, báo giá và lập đơn trên máy (L1-MAT-MANG-2).
 - 2026-12-28: 0.1.0, lập từ L1-MAT-MANG-1.

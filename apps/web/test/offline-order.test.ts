@@ -57,7 +57,7 @@ describe('gói lưu trên máy', () => {
     const { s, m } = kho(), ca = () => may(() => trang({ head: dau(), items: HANG }));
     await bundleStore(s, '1:Q1').sync(ca().f, 'Q1', T);
     const x = ca(); await bundleStore(s, '1:Q1').sync(x.f, 'Q1', T + STOCK_MAX_MS);
-    m.set('1:Q1:goi', { version: 'v1', items: HANG });
+    m.set('1:Q1:goi', { ...goi(), v: 0 });
     const y = ca(); await bundleStore(s, '1:Q1').sync(y.f, 'Q1', T);
     expect([x.hoi, y.hoi]).toEqual([[{ quay: 'Q1' }], [{ quay: 'Q1' }]]);
   });
@@ -125,7 +125,7 @@ describe('lập đơn trên máy', () => {
     expect([thu({ debt: '1000' }), thu({ redeem: ['x'] }), thu({ vouchers: ['x'] }), thu({ ship_collect: '1000' }), thu({ online_id: '5' }), thu({}, { shown: coMa })]).toEqual(Array(6).fill('OFFLINE_NOT_ALLOWED'));
   });
   it('đơn gửi mạng chưa rõ kết quả: giữ đúng số khách đã thấy dù giá trên máy khác; không dựng lại được thì vẫn nêu chương trình', () => {
-    const a = ban(), khac = openShop(goi({}, HANG.map((i) => (i.sku === 'SUA' ? { ...i, company_prices: { Hộp: '999000' } } : i))));
+    const a = ban(), khac = openShop(goi({ programs: [] }, HANG.map((i) => (i.sku === 'SUA' ? { ...i, company_prices: { Hộp: '999000' } } : i))));
     expect(usesOf(s, a.body, a.shown, T + 90 * PHUT)).toEqual(a.uses);
     const uses = usesOf(khac, a.body, a.shown, T), { body } = sellOffline(khac, { ...a, uses });
     expect([body.result.total, body.result.lines.map((l) => [l.unit_price_gross, l.program_ids])]).toEqual(['194400', [['108000', ['1']], ['0', ['2']]]]);
