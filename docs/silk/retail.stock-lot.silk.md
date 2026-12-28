@@ -106,6 +106,8 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 | R13 | positive | `apps/api/test/ma-vach-lo.test.ts` | lô đã quá hạn hoặc chưa có ở kho vẫn ra mặt hàng, nói rõ số ngày âm hoặc tồn lô bằng 0 |
 | R13 | negative | `apps/api/test/ma-vach-lo.test.ts` | mã lạ, mã gõ dở, mã đã ngừng dùng và cửa hàng khác: không ra; tìm theo mã hàng hay tên thì không kèm lô |
 | R13 | negative | `apps/api/test/ma-vach-lo.test.ts` | khai sai: trùng mã lô, trùng mã hàng, mặt hàng lạ, không số lô không hạn, mã có khoảng trắng; thu ngân không khai được |
+| R13 | positive | `apps/web/e2e/hang-lo.e2e.ts` | quét mã lô: món vào giỏ, hiện số lô, hạn dùng và tồn của lô; lô quá hạn thì cảnh báo; quét mã thường thì hết câu về lô |
+| R13 | positive | `apps/web/test/lot.test.ts` | nêu số lô, hạn dùng, số ngày còn lại và tồn của lô; quá hạn hoặc hết tồn lô thì cảnh báo |
 
 ## Nguồn
 

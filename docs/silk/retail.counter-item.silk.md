@@ -105,6 +105,8 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R16 | positive | `packages/retail-kernel/test/quote.test.ts` | mã không gửi thuế chưa khai giá thì bán 0đ, đã khai thì theo giá khai; hàng gửi thuế khai giá 0 ở quầy là chưa có giá |
 | R16 | negative | `apps/api/test/hang-o-quay.test.ts` | mã không gửi thuế chưa khai giá: hiện 0đ và bán kèm được; hàng gửi thuế chưa khai giá hoặc khai giá 0 thì hiện chưa có giá, chưa khai giá thì máy chủ từ chối |
 | R16 | positive | `apps/web/e2e/tim-hang.e2e.ts` | mã không gửi thuế chưa khai giá vẫn vào giỏ 0đ và bán được; hàng gửi thuế khai giá 0 thì không vào giỏ; mã đó vừa phải gửi thuế thì không thanh toán được |
+| R08 | negative | `apps/web/test/sale-cart.test.ts` | mặt hàng không được bán thì chặn trước mọi lý do khác, kể cả khi đủ thuế, giá và tồn |
+| R08 | negative | `apps/web/e2e/hang-lo.e2e.ts` | mặt hàng không được bán: tìm vẫn thấy kèm ghi chú, không thêm được vào giỏ; bị cấm lúc đang ở giỏ thì tô dòng đó và không bán |
 
 ## Nguồn
 
