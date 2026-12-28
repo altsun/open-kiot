@@ -159,6 +159,9 @@ describe('P5-HDDT-MC người mua, dòng, nơi phát hành', () => {
     expect((await xem(z.sale_id)).doc).toEqual({ created_at: expect.stringMatching(/^\d{4}-.*Z$/), customer: '', phone: '', cashier: 'ql', total: '100000', debt: '0', payments: [{ method: 'TM', amount: '100000' }] });
     const { items } = await k.ok(k.goi('tn', 'GET', `/kiot/hoa-don?from=${day(0)}&to=${day(0)}`)), dongCua = (s: Row) => { const x = items.find((r: Row) => r.sale_id === s.sale_id); return [x.has_z, x.z_code, x.all_z]; };
     expect([dongCua(z), dongCua(thuong)]).toEqual([[true, `${z.sale_no}Z`, false], [false, '', false]]);
+    // [2026-12-28 09:11 AM Johnny Chu - Chu Hoàng Anh] L3-HDDT-NOT
+    const tim = async (q: string) => (await k.ok(k.goi('tn', 'GET', `/kiot/hoa-don?from=${day(0)}&to=${day(0)}&q=${q}`))).items.map((r: Row) => r.sale_no);
+    expect([await tim(`${z.sale_no}Z`), await tim(`${z.sale_no}z`), await tim(`${thuong.sale_no}Z`)]).toEqual([[z.sale_no], [z.sale_no], []]);
   });
   it('quầy còn chạy hệ thống cũ thì Kiot không phát hành; bản chạy thật không dùng nhà cung cấp giả lập', async () => {
     await noi('kiot');

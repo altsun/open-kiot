@@ -42,7 +42,7 @@ export interface EinvoiceLog { step: string; outcome: string; code: string; mess
 const READ = { timeoutMs: 10_000 }, WRITE = { timeoutMs: 20_000 };
 export const LIST_MAX = 2000;
 export const einvoiceApi = (call: KeyedCall) => ({
-  list: (from: string, to: string): Promise<EinvoiceList> => call('kiot.einvoice.list', { from, to }, READ),
+  list: (from: string, to: string, q = ''): Promise<EinvoiceList> => call('kiot.einvoice.list', { from, to, ...(q ? { q } : {}) }, READ),
   get: (sale_id: string): Promise<Einvoice> => call('kiot.einvoice.get', { sale_id }, READ),
   log: async (sale_id: string, return_no?: string): Promise<EinvoiceLog[]> => ((await call('kiot.einvoice.log', { sale_id, ...(return_no ? { return_no } : {}) }, READ)) as { items: EinvoiceLog[] }).items,
   issue: (sale_id: string, buyer: Buyer, skip: string[], confirm_under24: boolean): Promise<Einvoice> => call('kiot.einvoice.issue', { sale_id, buyer, skip, confirm_under24 }, { key: newId(), ...WRITE }),
@@ -86,8 +86,9 @@ const FRIENDLY: readonly (readonly [RegExp, string])[] = [
   [/BUYER|TAX_CODE|MÃ SỐ THUẾ|MST/, 'ei_err_buyer'],
   [/HTTP 400/, 'ei_err_data'],
 ];
-/** Cột Ghi chú: chứng từ liên quan (hoá đơn điều chỉnh của đơn nào, bill Z nào). */
-export const relatedKey = (x: Pick<EinvoiceRow, 'kind' | 'sale_no' | 'z_code'>): readonly [string, Record<string, string>] | null => (x.kind === 'adjustment' ? ['ei_for_sale', { no: x.sale_no }] : x.z_code ? ['ei_has_bill_z', { z: x.z_code }] : null);
+/** Cột Ghi chú: chứng từ liên quan (hoá đơn điều chỉnh của đơn nào, bill Z nào). Đang tìm đúng mã bill Z thì nói đó là phiếu mã Z của đơn nào. */
+// [2026-12-28 09:11 AM Johnny Chu - Chu Hoàng Anh] L3-HDDT-NOT
+export const relatedKey = (x: Pick<EinvoiceRow, 'kind' | 'sale_no' | 'z_code'>, q = ''): readonly [string, Record<string, string>] | null => (x.kind === 'adjustment' ? ['ei_for_sale', { no: x.sale_no }] : !x.z_code ? null : q.trim().toUpperCase() === x.z_code.toUpperCase() ? ['ei_is_bill_z', { z: x.z_code, no: x.sale_no }] : ['ei_has_bill_z', { z: x.z_code }]);
 /** Cột Lỗi: đơn không có dòng nào gửi thuế thì nói thẳng. */
 export const errorNote = (x: Pick<EinvoiceRow, 'code' | 'message' | 'all_z'>): { key: string } | { text: string } => { const k = x.message ? friendlyKey(x.code, x.message) : null; return k ? { key: k } : x.message ? { text: x.message } : x.all_z ? { key: 'ei_all_z' } : { text: '' }; };
 /** Khoá câu dễ hiểu cho lỗi của nhà cung cấp; null = giữ nguyên câu gốc. */

@@ -18,9 +18,9 @@ async function pdfWhenReady<T>(ask: () => Promise<T>): Promise<T> {
     await new Promise((ok) => { setTimeout(ok, PDF_EVERY_MS); });
   }
 }
-interface Props { api: EinvoiceApi; saleId: string; /** Có thì là hoá đơn điều chỉnh của phiếu trả này. */ returnNo?: string; canMail: boolean; mail?: Mail | null; /** Địa chỉ của thư còn đang gửi. */ mailing?: string; firstEmail?: string; onMailed?: () => void; t: ShellT; f: Fmt }
+interface Props { api: EinvoiceApi; saleId: string; /** Có thì là hoá đơn điều chỉnh của phiếu trả này. */ returnNo?: string; canMail: boolean; /** Mở ra là lấy PDF luôn. */ auto?: boolean; mail?: Mail | null; /** Địa chỉ của thư còn đang gửi. */ mailing?: string; firstEmail?: string; onMailed?: () => void; t: ShellT; f: Fmt }
 
-export function EinvoicePaper({ api, saleId, returnNo, canMail, mail, mailing = '', firstEmail = '', onMailed, t, f }: Props) {
+export function EinvoicePaper({ api, saleId, returnNo, canMail, auto = false, mail, mailing = '', firstEmail = '', onMailed, t, f }: Props) {
   const [pdf, setPdf] = useState<{ url: string; name: string } | null>(null), [emails, setEmails] = useState<string[] | null>(null);
   const [busy, setBusy] = useState<'pdf' | 'mail' | null>(null), [error, setError] = useState('');
   const key = useRef({ body: '', id: '' });
@@ -34,6 +34,7 @@ export function EinvoicePaper({ api, saleId, returnNo, canMail, mail, mailing = 
     const r = await pdfWhenReady(() => api.pdf(saleId, returnNo));
     setPdf({ url: URL.createObjectURL(new Blob([Uint8Array.from(atob(r.content), (c) => c.charCodeAt(0))], { type: r.content_type })), name: r.filename });
   });
+  useEffect(() => { if (auto) void view(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- chỉ lần mở đầu
   const send = () => {
     const c = cleanEmails(emails ?? []);
     if (c.problem) { setError(t(c.problem, { list: c.bad.join(', ') })); return; }

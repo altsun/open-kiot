@@ -4,7 +4,7 @@ id: retail.e-invoice
 title: Hoá đơn điện tử của đơn bán tại cửa hàng
 intent: Hoá đơn khai đúng số khách đã trả, đúng người mua, và không khai hàng không gửi thuế; thiếu thông tin thì báo đúng ô phải sửa trước khi phát hành.
 keywords: [hoá đơn điện tử, HĐĐT, mã số thuế, người mua, số khai, e-invoice, bill Z]
-version: 0.9.0
+version: 0.10.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 97d54b5fe12f9dfab33e84c1b131fe5e31a4ea5b
@@ -68,6 +68,8 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R25 | Trước khi gửi, người bán thấy bản xem trước theo đúng ô đang gõ và dòng đang chọn; có mã số thuế mà chưa có tên người mua thật thì bản xem trước nói thiếu tên | `apps/web/src/model/einvoice/api.ts#previewBuyer` |
 | R26 | Không gọi nhà cung cấp trong giao dịch cơ sở dữ liệu: gửi email tay chỉ ghi việc rồi vòng nền gửi; PDF và tra mã số thuế chờ ngắn, chưa xong thì trả lời đang làm và lần hỏi sau đọc kết quả | `apps/api/src/hoa-don/thu.ts#sendMails` · `apps/api/src/hoa-don/cho-ngan.ts#shortWait` |
 | R27 | Không rõ thư đã đi hay chưa (nhà cung cấp không trả lời, tiến trình chết) thì không tự gửi lại, báo người bán hỏi khách trước | `apps/api/src/hoa-don/thu.ts#sendMails` |
+| R28 | Mã bill Z trên giấy dẫn về đơn bán gốc: tìm bằng mã đó ra đúng một đơn, cột Ghi chú nói đó là phiếu mã Z, không lên hoá đơn | `apps/api/src/hoa-don/doc.ts#einvoiceListAction` · `apps/web/src/model/einvoice/api.ts#relatedKey` |
+| R29 | Đơn đã đóng vì lỗi kỹ thuật thì vẫn chưa có hoá đơn và gửi lại được từ màn Đơn hàng hoặc màn Gửi thuế; đơn đã có số thì xem PDF ngay từ chi tiết đơn | `apps/web/src/view/orders/OrderTax.tsx#OrderTax` |
 
 ## Khác biệt đã biết
 
@@ -85,6 +87,7 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 
 ## Lịch sử
 
+- 2026-12-28: 0.10.0, thêm R28, R29.
 - 2026-12-28: 0.9.0, thêm R26, R27; thư gửi tay và bản PDF không còn giữ giao dịch trong lúc chờ nhà cung cấp.
 - 2026-12-28: 0.8.0, thêm R24, R25; câu lỗi dễ hiểu đủ các loại của hệ cũ.
 - 2026-12-27: 0.7.0, thêm R22–R23. Ghim lại `658369674`.
@@ -145,6 +148,9 @@ Hoá đơn khai đúng số khách đã trả, đúng người mua, và không k
 | R26 | negative | `apps/api/test/hoa-don-thu.test.ts` | lúc nhà cung cấp đang gửi thư không có giao dịch nào giữ dòng hoá đơn; hai vòng nền chạy cùng lúc chỉ gửi một lần |
 | R26 | limit | `apps/api/test/hoa-don-thu.test.ts` | PDF chậm: trả lời sớm là đang lấy, lần xem sau có tệp, nhà cung cấp chỉ bị gọi một lần; lỗi thì báo và lần sau hỏi lại |
 | R27 | negative | `apps/api/test/hoa-don-thu.test.ts` | không rõ thư đã đi chưa thì không tự gửi lại: nhà cung cấp treo, hoặc tiến trình chết giữa chừng; người bán gửi tay lần nữa thì được |
+| R28 | positive | `apps/web/test/einvoice.test.ts` | cột Ghi chú nói chứng từ liên quan, cột Lỗi nói lỗi; hai cột không lẫn nhau |
+| R28 | positive | `apps/web/e2e/hoa-don-gui-lai.e2e.ts` | tìm bằng mã trên bill Z: ra đơn bán gốc và nói đó là phiếu mã Z; tìm số đơn thì nói đơn có bill Z |
+| R29 | positive | `apps/web/e2e/hoa-don-gui-lai.e2e.ts` | không đọc được đơn thì In bill và đóng; hết lỗi thì gửi lại được ở màn Đơn hàng và ở màn Gửi thuế |
 
 ## Nguồn
 

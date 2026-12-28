@@ -48,6 +48,11 @@ test('Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì i
   await page.keyboard.press('Escape'); // chỉ hộp trên cùng đóng
   await expect(hop(page)).toHaveCount(0);
   await expect(page.getByTestId('order-detail')).toBeVisible();
+  await page.getByRole('button', { name: 'PDF hoá đơn', exact: true }).click(); // [2026-12-28 09:11 AM Johnny Chu - Chu Hoàng Anh] L3-HDDT-NOT
+  await expect(dialog(page).locator('iframe')).toHaveAttribute('src', /^blob:/, { timeout: 15_000 });
+  await expect(dialog(page).locator('iframe')).toHaveAttribute('title', /^hoa-don-GIALAP\d+\.pdf$/);
+  await page.keyboard.press('Escape');
+  await expect(dialog(page).locator('iframe')).toHaveCount(0);
 });
 
 const quaHop = async (p: Page) => { // thu tiền xong hộp hiện, chưa bán đơn mới được

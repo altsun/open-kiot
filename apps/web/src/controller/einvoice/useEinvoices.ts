@@ -16,11 +16,14 @@ export function useEinvoices(call: KeyedCall, hash: string, known?: Identity) {
   const [range, setRange] = useState(() => { const d = todayIso(); return { from: d, to: d }; });
   const [group, setGroup] = useState<Group | null>(null);
   const [turn, setTurn] = useState(0);
-  const list = useLoaded<EinvoiceList>(counter.quay ? JSON.stringify([range, turn]) : null, () => api.list(range.from, range.to));
+  // [2026-12-28 09:11 AM Johnny Chu - Chu Hoàng Anh] L3-HDDT-NOT — ô tìm ở máy chủ, chờ ngừng gõ rồi mới hỏi
+  const [text, setText] = useState(''), [q, setQ] = useState('');
+  useEffect(() => { const w = setTimeout(() => setQ(text.trim()), 300); return () => clearTimeout(w); }, [text]);
+  const list = useLoaded<EinvoiceList>(counter.quay ? JSON.stringify([range, turn, q]) : null, () => api.list(range.from, range.to, q));
   const refresh = () => setTurn((n) => n + 1);
   return {
     ...counter, api, range, setRange: (from: string, to: string) => { if (from && to) setRange({ from, to }); }, today: () => { const d = todayIso(); setRange({ from: d, to: d }); refresh(); },
-    group, setGroup, list, openId: einvoiceOf(hash), openReturn: adjustmentOf(hash), refresh,
+    group, setGroup, text, setText, q, list, openId: einvoiceOf(hash), openReturn: adjustmentOf(hash), refresh,
   };
 }
 export type Einvoices = ReturnType<typeof useEinvoices>;
