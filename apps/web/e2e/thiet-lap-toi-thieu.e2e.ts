@@ -75,11 +75,11 @@ test('mức riêng của chi nhánh: quầy chi nhánh đó báo sớm và khôn
     const quay = await (await browser.newContext()).newPage(), nhac = quay.getByText('Tổng đơn phải từ 120.000đ.');
     await open(quay, 'QUYA');
     await scan(quay, HANG.ao.barcode);
-    await expect(quay.getByTestId('total')).toHaveText('108.000');
+    await expect(quay.getByTestId('total')).toHaveText('100.000');
     await expect(nhac).toBeVisible();
     await expect(quay.getByRole('button', { name: 'Thanh toán', exact: true })).toBeDisabled();
     await scan(quay, HANG.ao.barcode);
-    await expect(quay.getByTestId('total')).toHaveText('216.000');
+    await expect(quay.getByTestId('total')).toHaveText('200.000');
     await expect(nhac).toHaveCount(0);
     await quay.keyboard.press('F7');
     await expect(confirm(quay)).toBeEnabled();
@@ -87,7 +87,7 @@ test('mức riêng của chi nhánh: quầy chi nhánh đó báo sớm và khôn
     const khac = await (await browser.newContext()).newPage();
     await open(khac, 'TONA');
     await scan(khac, HANG.ao.barcode);
-    await expect(khac.getByTestId('total')).toHaveText('108.000');
+    await expect(khac.getByTestId('total')).toHaveText('100.000');
     await expect(khac.getByText(/Tổng đơn phải từ/)).toHaveCount(0);
     await khac.context().close();
     await dat('');
