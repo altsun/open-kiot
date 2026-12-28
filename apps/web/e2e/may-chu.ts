@@ -43,6 +43,8 @@ async function main() {
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'NKA' THEN 'CNL' ELSE 'CNM' END, kho = CASE code WHEN 'NKA' THEN 'KL' ELSE 'KM' END WHERE tenant_id = $1 AND code IN ('NKA', 'NKB')`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNDM', kho = 'KDM' WHERE tenant_id = $1 AND code = 'DMA'`, [TENANT]);
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CN' || code, kho = 'K' || code WHERE tenant_id = $1 AND code IN ('TONA', 'TONB', 'TONC')`, [TENANT]);
+  // [2026-12-28 06:10 PM Johnny Chu - Chu Hoàng Anh] L3-DOI-DUYET — một chi nhánh hai quầy cho ca chuyển tiền trong ca; hai chi nhánh cho ca đổi hàng khác cửa hàng
+  await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'DOIDA' THEN 'CNDA' WHEN 'DOIDB' THEN 'CNDB' ELSE 'CNTK' END WHERE tenant_id = $1 AND code IN ('CTKA', 'CTKB', 'DOIDA', 'DOIDB')`, [TENANT]);
   // chi nhánh đã khai tài khoản QR; chi nhánh mặc định của các quầy khác thì chưa
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'QRKHOA' THEN 'CNQRKHOA' ELSE 'CNCOQR' END WHERE tenant_id = $1 AND code IN ('QR', 'QRCHIA', 'QRHUY', 'QRNGOAI', 'QRKHOA', 'DOICAO', 'DOICK', 'QRGIO', 'SHIPTHU')`, [TENANT]);
   for (const cn of ['CNCOQR', 'CNQRKHOA']) await query(`INSERT INTO kiot_qr_config (tenant_id, chi_nhanh, submitter_name, submitter_role, contact_phone, bank_bin, account_number, account_holder, submitted_by, status, reviewed_by, reviewed_at)

@@ -6,6 +6,8 @@ import { newId, type KeyedCall } from '../../model/http';
 import { cartScope } from '../../model/sale/cart';
 import type { Identity } from '../../model/sale/api';
 import { sum } from '../../model/sale/money';
+import { stockApi } from '../../model/stock/api';
+import { saleApi } from '../../model/sale/api';
 import { shiftApi, type CloseBody, type ShiftReport, type ShiftSummary } from '../../model/shift/api';
 import { useTabReturn } from '../shell/usePageTabs';
 import { peekCart } from '../sale/useCart';
@@ -54,6 +56,11 @@ export function useShift(call: KeyedCall, quay: string, who: Identity | null, on
     shift, report, loadError, error, busy, machine, reload,
     open: (cash: string) => run(async () => { setShift(await api.open(quay, cash, key.current)); }),
     close: (body: CloseBody) => run(async () => { setReport(await api.close(body, key.current)); setShift(null); }),
+    /** Tồn hiện tại ở kho của quầy, cho Excel tồn kho cuối ca. */
+    stock: async () => {
+      const kho = (await saleApi(call).counters()).find((c) => c.code === quay)?.kho ?? '';
+      return { kho, rows: (await stockApi(call).at(kho, (report ?? shift)?.chi_nhanh ?? '')).rows };
+    },
     /** Xem xong kết quả ⇒ mở ca mới. */
     done: () => setReport(null),
   };

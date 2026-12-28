@@ -60,7 +60,8 @@ function Form({ r, quay, info, form, onClose, t, f }: Props & { info: Returnable
     if (blocked || need) return;
     const c = info.order ? customerOf(info.order) : undefined;
     const part = { sale_no: info.saleNo, lines, reason: reason.trim(), ...(note.trim() ? { note: note.trim() } : {}), ...approved };
-    handOver({ quay, exchange: { credit: plan.total, part, ...(c ? { customer: c } : {}) } });
+    const goods = plan.picked.map((x, i) => ({ name: x.line.name, unit: x.line.unit, qty: x.qty, condition: lines[i]!.condition }));
+    handOver({ quay, exchange: { credit: plan.total, part, goods, ...(c ? { customer: c } : {}) } });
     location.hash = SALE_HASH;
   };
   const submit = () => {

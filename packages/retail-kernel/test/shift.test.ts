@@ -39,6 +39,13 @@ describe('POS-CA số liệu ca', () => {
   });
 });
 
+// [2026-12-28 06:03 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN — NT-BH-123 (open-ketoan@e387cf7f4:modules/pos/api/domain/shifts.ts:113)
+it('tiền mặt chuyển khỏi két trong ca trừ vào két phải có, không đụng doanh thu', () => {
+  const n = shiftNumbers({ openingCash: '5000000', sales: [{ status: 'confirmed', total: '300000', payments: [{ method: 'TM', amount: '300000' }] }], transfersOut: [{ amount: '4000000' }, { amount: '1000000.00' }] });
+  expect([n.total, n.cashTransferOut, n.expectedCash]).toEqual(['300000', '5000000', '300000']);
+  expect(shiftNumbers({ openingCash: '100', sales: [] }).cashTransferOut).toBe('0');
+});
+
 // [2026-12-28 01:55 AM Johnny Chu - Chu Hoàng Anh] L2-SHIP
 describe('tiền ship thu hộ trong ca', () => {
   it('vào két và hình thức thu, không vào doanh thu; đơn huỷ, đơn chờ không tính', () => {

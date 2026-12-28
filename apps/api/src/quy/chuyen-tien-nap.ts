@@ -30,9 +30,10 @@ export function pick(list: readonly Muc[], code: string, what: string): Muc {
 export interface Phieu {
   transfer_ref: string; transfer_no: string; version: number; from_code: string; to_code: string; from_bank: string; to_bank: string; amount: string; transfer_date: string;
   shift: string; reason_code: string; recv_reason_code: string; description: string; confirmed_by: string | null; confirmed_at: Date | null; created_by: string;
+  /** Quầy có két bị rút (L3-CA-CHUYEN-TIEN); trống = phiếu cũ hoặc chưa rõ quầy. */ quay: string;
 }
 const COT = sql`transfer_ref, transfer_no, version, from_code, to_code, from_bank, to_bank, amount::text, to_char(transfer_date, 'YYYY-MM-DD') AS transfer_date,
-  shift, reason_code, recv_reason_code, description, confirmed_by, confirmed_at, created_by`;
+  shift, reason_code, recv_reason_code, description, confirmed_by, confirmed_at, created_by, coalesce((SELECT q.code FROM kiot_quay q WHERE q.id = quay_id), '') AS quay`;
 const chuan = (p: Phieu): Phieu => ({ ...p, amount: money(p.amount) });
 
 export async function loadPhieu(tx: Tx, t: string, ref: string, lock = false): Promise<Phieu> {

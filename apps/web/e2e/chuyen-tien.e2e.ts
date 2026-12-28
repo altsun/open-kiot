@@ -3,7 +3,7 @@
 // [2026-12-27 03:10 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-TIEN — E2E màn Phiếu chuyển tiền trên API + PostgreSQL thật: chưa nối Kế toán, lập từ màn quỹ, sửa, mất trả lời, Kế toán xác nhận thì khoá.
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
-import { HANG, client, dialog, itemId, open, vaoChiNhanh } from './mau';
+import { HANG, client, dialog, itemId, open, spyPrint, vaoChiNhanh } from './mau';
 
 const slips = () => query(`SELECT transfer_no AS no, transfer_ref AS ref, version AS v, from_code AS cn_gui, to_code AS cn_nhan, from_bank AS nh_gui, to_bank AS nh_nhan, amount::int AS amount, shift, reason_code AS chi, recv_reason_code AS thu, description AS note,
   to_char(transfer_date, 'YYYY-MM-DD') AS day FROM kiot_quy_chuyen WHERE from_code = 'CNC' ORDER BY id`);
@@ -128,4 +128,38 @@ test('sửa trong ngày: giữ số phiếu, mất trả lời bấm lại vẫn
   await expect(box).toContainText('Phiếu này không còn sửa được');
   await expect(box.getByLabel('Số tiền')).toHaveValue('');
   await expect(save(page)).toBeVisible();
+});
+
+// [2026-12-28 06:06 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN — chi nhánh hai quầy cùng mở ca: chọn két bị rút, màn chốt ca của đúng quầy đó hiện và trừ khoản chuyển
+test('nộp ngân hàng trong ca: chọn quầy có két bị rút, két phải có của quầy đó giảm và phiếu chốt ca in dòng Chuyển tiền; quầy kia giữ nguyên', async ({ page, request }) => {
+  await query(`INSERT INTO kiot_ke_toan_danh_muc (tenant_id, kind, code, name, updated_by) VALUES (9001, 'branch', 'CNTK', 'Cửa hàng hai quầy', 'e2e')`);
+  const post = await client(request), printed = await spyPrint(page);
+  for (const quay of ['CTKA', 'CTKB']) await post('/api/v1/kiot/ca/mo', { quay, opening_cash: '2000000' });
+  await open(page, 'CTKA');
+  await page.getByRole('link', { name: 'Phiếu chuyển tiền' }).click();
+  await vaoChiNhanh(page, 'CNTK', page.getByRole('button', { name: 'Tạo phiếu mới' }));
+  await page.getByRole('button', { name: 'Tạo phiếu mới' }).click();
+  const box = dialog(page), till = box.getByLabel('Rút từ két quầy');
+  await expect(till).toHaveValue('CTKA');
+  await box.getByLabel('Chi nhánh nhận').fill('HO');
+  await box.getByLabel('Số tiền').fill('1500000');
+  await box.getByLabel('Ngân hàng gửi (rút)').fill('VCB');
+  await expect(till).toHaveCount(0);
+  await box.getByLabel('Ngân hàng gửi (rút)').fill('');
+  await till.selectOption('');
+  await save(page).click();
+  await expect(box).toContainText('Chọn quầy có két bị rút tiền.');
+  await till.selectOption('CTKA');
+  await save(page).click();
+  await expect(box).toHaveCount(0);
+  await page.getByRole('link', { name: 'Ca bán' }).click();
+  await expect(page.getByTestId('shift-transfer')).toHaveText('-1.500.000');
+  await expect(page.locator('.ks-stats')).toContainText('Chuyển tiền (1 phiếu)');
+  await expect(page.getByTestId('shift-expected')).toHaveText('500.000');
+  await page.getByLabel('Số tờ 500.000', { exact: true }).fill('1');
+  await page.getByRole('button', { name: 'Chốt ca', exact: true }).click();
+  await expect(page.getByTestId('shift-done')).toContainText('Khớp két');
+  await page.getByRole('button', { name: 'In phiếu chốt ca' }).click();
+  await expect.poll(() => printed.map((x) => x.text).join('|')).toContain('Chuyển tiền (1 phiếu)');
+  expect(await query("SELECT q.code, c.status, c.expected_cash::int AS expected FROM kiot_ca c JOIN kiot_quay q ON q.id = c.quay_id WHERE q.code LIKE 'CTK_' ORDER BY 1")).toEqual([{ code: 'CTKA', status: 'closed', expected: 500000 }, { code: 'CTKB', status: 'open', expected: null }]);
 });
