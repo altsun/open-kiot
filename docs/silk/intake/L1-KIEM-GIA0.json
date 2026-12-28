@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-KIEM-GIA0",
+  "ref": "POS-RULE-031",
+  "target_branch": "main",
+  "base_sha": "321cb43862ca7be118c7c6671a52976dee6e59cf",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đổi đơn vị tính khi kiểm giỏ giữ lượng gốc; bán giá 0 hàng không gửi thuế",
+      "status": "OK",
+      "ids": [
+        "retail.counter-item",
+        "retail.checkout-attempt"
+      ],
+      "result_digest": "sha256:72541e53166fb4ba4837008b4235d501acf50a5436a39a6c3fa06068166f1192",
+      "at": "2026-12-28T11:54:39.964Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đổi đơn vị tính khi kiểm giỏ giữ lượng gốc; bán giá 0 hàng không gửi thuế",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:54:39.964Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đổi đơn vị tính khi kiểm giỏ giữ lượng gốc; bán giá 0 hàng không gửi thuế",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:54:39.964Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

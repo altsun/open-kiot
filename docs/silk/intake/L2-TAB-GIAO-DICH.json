@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-TAB-GIAO-DICH",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "973bd99b980d820e29acdd7e0b79303926e032d8",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "ghim tab giao dịch thanh toán ở máy bán",
+      "status": "OK",
+      "ids": [
+        "retail.bank-transfer-match"
+      ],
+      "result_digest": "sha256:9192fe52c19be84cac36d1a82628d8e26d5055cf62f8f4298daa174536084f86",
+      "at": "2026-12-28T11:57:04.372Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "ghim tab giao dịch thanh toán ở máy bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:57:04.372Z"
+    },
+    {
+      "op": "library.search",
+      "query": "ghim tab giao dịch thanh toán ở máy bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:57:04.372Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}

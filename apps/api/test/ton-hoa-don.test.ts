@@ -92,8 +92,12 @@ describe('L4-TON-Z', () => {
   });
 
   it('quà bill Z lấy từ tồn tổng, dùng phần không hoá đơn trước; không còn phần đó thì ăn vào hàng có hoá đơn', async () => {
-    const h = await hang(10, 2), mua = await hang(100, 0);
+    const h = await hang(10, 2), mua = await hang(100, 0), n = await hang(10, 6);
     await keo();
+    // quà bill Z trong cùng đơn không tính vào phần phải có hoá đơn
+    expect((await ban([dong(n.id, '5'), quaZ(n.id, '1')])).json().error.details).toMatchObject({ code: 'INVOICED_STOCK_SHORT', items: [{ need: '5', available: '4', z: '6' }] });
+    expect(await ma(ban([dong(n.id, '4'), quaZ(n.id, '1')]))).toBe('ok');
+    expect(await so2(n.id)).toEqual(['0', '5']);
     expect(await ma(ban([dong(mua.id, '1'), quaZ(h.id, '1')]))).toBe('ok');
     expect(await so2(h.id)).toEqual(['8', '1']);
     await gui(); await keo(); expect(await so2(h.id)).toEqual(['8', '1']);
