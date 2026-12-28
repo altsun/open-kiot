@@ -61,15 +61,18 @@ test('gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà 
 test('dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc; Kế toán phát hành thì máy bán không có màn này', async ({ page }) => {
   await open(page, 'THUE');
   await page.goto('/#/gui-thue');
+  // [2026-12-28 09:59 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 — ca khác (bao-zalo) cũng để lại hoá đơn đã gửi: đếm theo số thật
+  const n = Number((await query(`SELECT count(*)::int AS n FROM kiot_einvoice WHERE state = 'done'`))[0]!.n);
+  expect(n).toBeGreaterThan(0);
   await chip(page, /^Đã gửi/).click();
-  await expect(chip(page, /^Đã gửi 1$/)).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('.ks-orders')).toContainText('1 đơn');
+  await expect(chip(page, new RegExp(`^Đã gửi ${n}$`))).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.ks-orders')).toContainText(`${n} đơn`);
   await expect(page.getByText(sale.sale_no, { exact: true })).toBeVisible();
   const wait = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Xuất Excel' }).click();
   const text = await readFile((await (await wait).path())!, 'utf8');
   expect(text).toContain(sale.sale_no);
-  expect(text.match(/<tr>/g)).toHaveLength(2); // dòng tiêu đề và một đơn
+  expect(text.match(/<tr>/g)).toHaveLength(n + 1); // dòng tiêu đề và mỗi đơn một dòng
   await chip(page, /^Lỗi 0$/).click();
   await expect(page.getByText('Không có đơn nào trong bộ lọc.')).toBeVisible();
   await noi('accounting');
