@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-MOC-BOT",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "7f7fe6c9560fc2ca343b0f6959873b40230880f7",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "mốc có gì mới cho bot không sót sự kiện khi hai giao dịch đan nhau",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T01:51:00.111Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "mốc có gì mới cho bot không sót sự kiện khi hai giao dịch đan nhau",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T01:51:00.111Z"
+    },
+    {
+      "op": "library.search",
+      "query": "mốc có gì mới cho bot không sót sự kiện khi hai giao dịch đan nhau",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T01:51:00.111Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

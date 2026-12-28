@@ -4,11 +4,11 @@ id: retail.online-order
 title: Đơn online từ bot tới hoá đơn
 intent: Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, giao, thu tiền; việc của khách không mất, không làm hai lần, và ai hay bom hàng thì cửa hàng nào cũng biết.
 keywords: [đơn online, bot bán hàng, khách bom hàng, chia đơn, yêu cầu sửa huỷ, khiếu nại, báo chuyển khoản, hẹn lại, gửi lại không trùng]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3dd1edf3daa09e075728eaea9c9d50b303337689
-updated: 2026-12-27
+commit: ba0c9352ffd8e76b306c65938c41beb4568466f5
+updated: 2026-12-28
 origin: retrospective
 spec: proposed
 implementation: partial
@@ -41,6 +41,7 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 | R09 | Sửa đơn chỉ gửi phần đã đổi, nên nhật ký và tin báo khách nói đúng điều vừa sửa | `apps/web/src/model/online/form.ts#patchOf` |
 | R10 | Tạm tính hỏi giá và khuyến mại của cửa hàng ở máy chủ theo đúng kênh của đơn; giá bot báo khách chỉ để đối chiếu, lệch thì nói rõ | `apps/web/src/model/online/form.ts#askOf` · `apps/web/src/model/online/form.ts#estimateOf` |
 | R11 | Điền sẵn hoá đơn chỉ lấy mã có trong danh mục, nêu các mã bị bỏ; không còn mã nào thì không lập | `apps/web/src/model/online/fill.ts#onlineFill` |
+| R12 | Bot hỏi "có gì mới" theo mốc xếp đúng thứ tự commit, không theo số cấp lúc ghi: việc commit trễ vẫn tới bot, đúng một lần | `db/migrations/0282_kiot_don_online_moc.sql` · `apps/api/src/don-online/actions-bot.ts#botUpdatesAction` |
 
 ## Khác biệt đã biết
 
@@ -55,6 +56,7 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 
 ## Lịch sử
 
+- 2026-12-28: 0.3.0, thêm R12; bản 0.2.0 lấy mốc bằng id nên mất việc khi hai giao dịch đan nhau (người điều phối đọc mã thấy).
 - 2026-12-28: 0.2.0, thêm R09, R10, R11 và màn `#/don-online` — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`react/src/features/online`); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 
@@ -62,6 +64,8 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 
 | Quy tắc | Vai | Tệp | Ca |
 |---|---|---|---|
+| R12 | positive | `apps/api/test/don-online-moc.test.ts` | việc có id nhỏ hơn mà commit sau: bot đọc qua việc kia rồi vẫn nhận được, đúng một lần |
+| R12 | detects | `apps/api/test/don-online-moc.test.ts` | giao dịch bỏ dở không để lại lỗ làm bot dừng; việc của cửa hàng khác không chờ nhau |
 | R01 | positive | `apps/api/test/don-online.test.ts` | thu tiền thì đơn online hoàn tất, đúng một hoá đơn dù hai máy cùng thu; sai cửa hàng thì từ chối |
 | R01 | negative | `packages/retail-kernel/test/online.test.ts` | bước đi tới: đơn mới được đi tắt, không lùi, đơn đã đóng đứng yên |
 | R02 | positive | `apps/api/test/don-online.test.ts` | khách bom đếm theo số điện thoại ở mọi cửa hàng, không đếm chính đơn đó; khách huỷ thì không đếm |
@@ -87,3 +91,5 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 - `apps/api/src/don-online/noi-don.ts`
 - `apps/api/src/don-online/ghi.ts`
 - `apps/api/src/don-online/tep.ts`
+- `db/migrations/0282_kiot_don_online_moc.sql`
+- `apps/api/src/don-online/actions-bot.ts`
