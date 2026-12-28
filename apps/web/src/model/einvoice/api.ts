@@ -15,7 +15,7 @@ export interface EinvoiceRow {
   sale_id: string; sale_no: string; created_at: string; total: string; quay: string; partner_name: string; partner_phone: string; buyer_name: string; buyer_tax_code: string;
   state: EinvoiceState | 'waiting'; group: Group; invoice_no: string; invoice_date: string | null; code: string; message: string; has_z: boolean; z_code: string; all_z: boolean; /** null: hoá đơn điều chỉnh. */ under24: boolean | null;
 }
-export interface Mail { ok: boolean; message: string }
+export interface Mail { ok: boolean; /** Không biết thư đã đi hay chưa. */ unsure: boolean; message: string }
 export interface Taxpayer { code: string; found: boolean; name: string; address: string; /** Câu nhắc hoặc lý do không tra được. */ message: string }
 export interface EinvoiceList { issuer: Issuer; /** Chi nhánh đang khoá sổ. */ books: { branch: string; label: string }[]; counts: Record<Group, number>; items: EinvoiceRow[] }
 export const BUYER_FIELDS = ['tax_code', 'name', 'company', 'address', 'phone', 'email'] as const;
@@ -27,7 +27,7 @@ export interface ReturnDoc { return_no: string; sale_no: string; created_at: str
 export interface Einvoice {
   /** Phiếu bán của hoá đơn. */ doc: SaleDoc;
   sale_id: string; sale_no: string; z_code: string; issuer: Issuer; state: EinvoiceState; simulated: boolean; /** Câu báo khi đơn đã khoá sổ; trống = còn mở. */ book_closed: string; can_issue: boolean; can_retry: boolean; can_lookup: boolean; can_attach: boolean; can_amend: boolean; all_z: boolean;
-  buyer: Buyer; lines: EinvoiceLine[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string; /** Lần gửi thư gần nhất cho khách. */ mail: Mail | null;
+  buyer: Buyer; lines: EinvoiceLine[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string; /** Lần gửi thư gần nhất cho khách. */ mail: Mail | null; /** Địa chỉ của thư còn đang gửi; trống là không có. */ mailing: string;
 }
 /** Hoá đơn điều chỉnh giảm của một phiếu trả; mọi số tiền là số giảm, ghi dương. */
 export interface Adjustment {

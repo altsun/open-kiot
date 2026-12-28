@@ -27,7 +27,9 @@ export type Einvoices = ReturnType<typeof useEinvoices>;
 
 const POLL_MS = 1_500, POLLS = 40;
 /** Một tờ hoá đơn đang mở: đọc, hỏi lại khi còn chạy ngầm, nhật ký, và việc ghi (trả về bản mới). */
-function useOpenInvoice<T extends { state: Parameters<typeof running>[0] }>(load: () => Promise<T>, loadLog: (x: T) => Promise<EinvoiceLog[]>, id: string, onChanged: () => void) {
+type Open = { state: Parameters<typeof running>[0]; mailing?: string };
+const busyInvoice = (x: Open) => running(x.state) || Boolean(x.mailing);
+function useOpenInvoice<T extends Open>(load: () => Promise<T>, loadLog: (x: T) => Promise<EinvoiceLog[]>, id: string, onChanged: () => void) {
   const [x, setX] = useState<T | null>(null);
   const [log, setLog] = useState<EinvoiceLog[] | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -38,12 +40,12 @@ function useOpenInvoice<T extends { state: Parameters<typeof running>[0] }>(load
     try { setX(await f()); setPolls(0); return true; } catch (e) { setError(e); return false; } finally { setBusy(false); }
   };
   useEffect(() => { void run(load); }, [id]); // eslint-disable-line react-hooks/exhaustive-deps -- run không đổi theo dữ liệu
-  const waiting = x !== null && running(x.state);
+  const waiting = x !== null && busyInvoice(x);
   useEffect(() => {
     if (!waiting || polls >= POLLS) return;
     let off = false;
     const t = setTimeout(() => {
-      load().then((next) => { if (off) return; setX(next); setPolls((n) => n + 1); if (!running(next.state)) onChanged(); }, () => { if (!off) setPolls((n) => n + 1); }); // nuot-loi: mất mạng một nhịp thì hỏi lại nhịp sau
+      load().then((next) => { if (off) return; setX(next); setPolls((n) => n + 1); if (!busyInvoice(next)) onChanged(); }, () => { if (!off) setPolls((n) => n + 1); }); // nuot-loi: mất mạng một nhịp thì hỏi lại nhịp sau
     }, POLL_MS);
     return () => { off = true; clearTimeout(t); };
   }, [waiting, polls, id]); // eslint-disable-line react-hooks/exhaustive-deps -- load, onChanged đổi mỗi lần vẽ
