@@ -23,6 +23,4 @@ export const invoicedEn: Record<keyof typeof invoicedVi, string> = {
   tz_turn_on_of: 'Turn on invoiced stock at {branch}',
   tz_turn_off_of: 'Turn off invoiced stock at {branch}',
   tz_ask: 'Once figures arrive, counters of this branch cannot sell beyond the invoiced part. Turn on?',
-  'err.INVOICED_STOCK_SHORT': 'Over the invoiced stock: {items}',
-  'err.INVOICED_STOCK_SHORT.hint': 'The rest of the stock has no purchase invoice yet. Reduce the quantity or wait for the purchase invoice.',
 };

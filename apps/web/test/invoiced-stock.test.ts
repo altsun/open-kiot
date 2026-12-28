@@ -39,6 +39,6 @@ describe('L4-TON-Z', () => {
   it('bị chặn: câu báo nêu mặt hàng, số cần và số có hoá đơn', () => {
     const t = ((k: string, p?: object) => `${k}${JSON.stringify(p ?? {})}`) as never;
     const e = cashierError(Object.assign(new Error('x'), { code: 'CONFLICT', status: 409, details: { code: 'INVOICED_STOCK_SHORT', items: [{ item_id: 'S', sku: 'S', need: '6', available: '4', z: '6' }] } }), [line('6')], t, { locale: 'vi-VN' } as never);
-    expect(e.title).toMatch(/^err.INVOICED_STOCK_SHORT/); expect(e.title).toMatch(/Sữa/); expect(e.title).toMatch(/6.*4/);
+    expect(e.title).toMatch(/^err.INVOICED_STOCK_SHORT/); expect(e.title).toMatch(/Sữa/); expect(e.title).toMatch(/"4\\?".*"6\\?"/);
   });
 });

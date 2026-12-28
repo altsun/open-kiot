@@ -21,6 +21,4 @@ export const invoicedVi = {
   tz_turn_on_of: 'Bật tồn có hoá đơn ở {branch}',
   tz_turn_off_of: 'Tắt tồn có hoá đơn ở {branch}',
   tz_ask: 'Từ lúc lấy được số, quầy của chi nhánh này không bán được hàng vượt phần có hoá đơn. Bật?',
-  'err.INVOICED_STOCK_SHORT': 'Bán quá tồn có hoá đơn: {items}',
-  'err.INVOICED_STOCK_SHORT.hint': 'Phần còn lại trong kho chưa có hoá đơn đầu vào. Giảm số lượng, hoặc chờ kế toán nhập hoá đơn mua.',
 };

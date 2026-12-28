@@ -39,6 +39,8 @@ export const saleVi = {
   'err.stock_item': '{name} cần {need}, tồn {available}',
   'err.OTHER': 'Chưa làm được, thử lại sau.',
   'err.PRICE_CHANGED': 'Giá vừa đổi, tổng mới là {total}', 'err.PRICE_CHANGED.hint': 'Báo lại khách rồi thanh toán.',
+  'err.INVOICED_STOCK_SHORT': 'Bán quá tồn có hoá đơn: {items}',
+  'err.INVOICED_STOCK_SHORT.hint': 'Phần còn lại trong kho chưa có hoá đơn đầu vào. Giảm số lượng, hoặc chờ kế toán nhập hoá đơn mua.',
   'err.STOCK_INSUFFICIENT': 'Không đủ tồn: {items}', 'err.STOCK_INSUFFICIENT.hint': 'Giảm số lượng hoặc bỏ dòng rồi thanh toán lại.',
   'err.SHIFT_REQUIRED': 'Chưa mở ca bán hàng ở quầy {quay}', 'err.SHIFT_REQUIRED.hint': 'Mở ca rồi thanh toán lại; giỏ vẫn giữ.',
   'err.BELOW_MIN_TOTAL': 'Tổng thanh toán phải từ {min}đ trở lên', 'err.BELOW_MIN_TOTAL.hint': 'Đơn chỉ có hàng tặng thì thêm một món có tiền rồi thanh toán lại. Giỏ vẫn giữ.',
