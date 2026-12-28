@@ -5,10 +5,11 @@ export { SCALE, DecimalError, toScaled, fromScaled, divRound } from './decimal.j
 export { priceLine, sumLines, sumAmounts, partialRefunds, taxCodeOf } from './money.js';
 export type { LineInput, LineResult, Totals, TaxRate } from './money.js';
 // [2026-12-02 12:30 AM Johnny Chu - Chu Hoàng Anh] P2-3 — bộ giải giá DM14
-export { resolveUnitPrices } from './price-list.js';
+export { findUnit, resolveUnitPrices } from './price-list.js';
 export type { UnitDef, PriceMap, ResolveInput } from './price-list.js';
 // [2026-12-15 01:55 PM Johnny Chu - Chu Hoàng Anh] P3-1 — báo giá + khớp thanh toán + nhu cầu kho của một đơn bán (thuần)
 export { quoteSale, unitPriceOf, normalizePhone, resolveBuyer, WALK_IN, settlePayments, stockNeeds, rateOfTaxCode, SaleRuleError } from './quote.js';
+export { sellPriceOf, counterPriceOf } from './sell-price.js';
 export type { SaleItem, QuoteLineInput, QuotedLine, Quote, PaymentInput, PaymentStatus, Settlement, Buyer } from './quote.js';
 // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — một người ghi theo cửa hàng (máy trạng thái cắt chuyển)
 export { CUTOVER_STATES, capabilitiesOf, checkTransition, allowedNext, isCutoverState } from './cutover.js';
@@ -69,8 +70,9 @@ export { CUSTOMER_FIELDS, CUSTOMER_FIELD_LABEL, lotMatches, matchedQty, missingC
 export type { CustomerField, LineLot, LotFilter } from './promo/lots.js';
 export type { PromoUse, PromoLineBase } from './promo/lines.js';
 export { applyPromoLimits, budgetLevel, countsAsGift, limitNote, remainingOf, type LimitCut, type PromoLimits, type Remaining } from './promo/limits.js';
+export { giftShortfalls, GIFT_REASON_MAX, type GiftShortfall } from './promo/shortfall.js';
 export { bundleGroups, type BundleGroup, type BillPart, type UseBundle } from './promo/bundle-bill.js';
-export type { BundleRule, PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
+export type { BundleRule, MemberTierRule, PromoProgram, PromoRule, PromoKind, PromoLine, PromoInput, PromoOutcome, PromoLookups, PromoRow, PromoGift, LineDiscount, CouponError, CouponErrorCode } from './promo/types.js';
 // [2026-12-27 03:30 PM Johnny Chu - Chu Hoàng Anh] L2-TNO — thu nợ khách tại quầy
 export { collectDebt, DEBT_METHODS } from './collect-debt.js';
 export type { DebtOrder, DebtReceipt } from './collect-debt.js';
@@ -109,6 +111,14 @@ export type { AdjustedLine, Declared } from './hoa-don-dieu-chinh.js';
 export type { BuyerField, BuyerProblem, InvoiceBuyer, InvoiceLine, LineLock, LineReview, ReviewLine } from './hoa-don.js';
 // [2026-12-27 07:02 PM Johnny Chu - Chu Hoàng Anh] P5-NK — số liệu nhật ký hoạt động
 export { ACTIVITY, activityBand, activityBoard, type HourBucket, dayGoal, daysBetween, hourBuckets, placeActivity, rankBranches, sessionMinutes, summarizeActivity, summarizeBuckets, vnDate, type ActivityBand, type ActivityEvent, type BranchActivity, type DayActivity, type Device } from './activity.js';
+export { SHIP_MAX, splitShip, type ShipPart, type ShipSplit } from './ship.js';
+export { checkPaper, paperFill, paperIssue, type PaperIssue, type PaperVoucherType } from './paper-voucher.js';
 export { autoCampaigns, keepsVoucher, planShopVouchers, qualifyingQty, shopVoucherBlock, voucherExpiry } from './shop-voucher.js';
 export type { AutoRule, ShopLine, ShopVoucherBlock, VoucherCampaign, VoucherCode, VoucherOrder, VoucherPlan, VoucherUse } from './shop-voucher.js';
+// [2026-12-27 11:12 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE — vòng đời đơn online
+export { ONLINE_CANCEL_LABEL, ONLINE_FEEDBACK, ONLINE_MANUAL, ONLINE_STATUS_LABEL, onlineAcceptedCancel, onlineBotActions, onlineCancelKinds, onlineCode, onlineEditable, onlineMayGo, onlineOpen, onlineSaleSource, onlineStep } from './online.js';
+export type { OnlineBotAction, OnlineCancelKind, OnlineSide, OnlineStatus, OnlineStep, OnlineStepAction } from './online.js';
+// [2026-12-28 02:05 AM Johnny Chu - Chu Hoàng Anh] L3-DANH-MUC-BAN — duyệt hàng theo nhóm ở màn bán
+export { backDays, BEST_SELLING_DAYS, bestSellingPeriod, BROWSE_MAX, browseTree, IDLE_CANDIDATES, IDLE_DAYS, IDLE_LOOKBACK_DAYS, idleItems, idlePeriod } from './browse.js';
+export type { BrowseNode, IdleItem, StockedItem } from './browse.js';
 export { QTY_DECIMALS, floorQty, isWholeQty, qtyDecimalsOf, qtyFits, qtyForUnit } from './so-le.js'; // L1-SO-LE

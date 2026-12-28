@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-HET-GIO",
+  "ref": "L1-HET-GIO",
+  "target_branch": "main",
+  "base_sha": "5a6cfcfdc9928fa312a54a24fe13521e43fe49b7",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "gửi đơn hết giờ chờ, chưa rõ kết quả",
+      "status": "OK",
+      "ids": [
+        "retail.checkout-attempt",
+        "retail.unsent-invoice-reminder"
+      ],
+      "result_digest": "sha256:85b584a87f98573dad2745a7632fae587c158d4cd172e982f482d10d2ed8b264",
+      "at": "2026-12-27T20:17:07.803Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "gửi đơn hết giờ chờ, chưa rõ kết quả",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T20:17:07.803Z"
+    },
+    {
+      "op": "library.search",
+      "query": "gửi đơn hết giờ chờ, chưa rõ kết quả",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T20:17:07.803Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-BAO-CHAN",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "323e962a5d157fac24bd5c41b13cb1063441d82d",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đơn bị chặn ngoài khung giờ, báo cho quản lý, sự kiện",
+      "status": "OK",
+      "ids": [
+        "retail.sale-window"
+      ],
+      "result_digest": "sha256:8240c22aa31526411e202137911312ee877cc434a907b2fc9e14db548a150bfb",
+      "at": "2026-12-27T18:46:34.448Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đơn bị chặn ngoài khung giờ, báo cho quản lý, sự kiện",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:46:34.448Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đơn bị chặn ngoài khung giờ, báo cho quản lý, sự kiện",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:46:34.448Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.sale-window"
+    ]
+  }
+}

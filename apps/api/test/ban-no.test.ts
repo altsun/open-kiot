@@ -60,13 +60,13 @@ afterAll(async () => { await server?.close(); });
 const LAN = { partner_name: 'Chị Lan', partner_phone: '+84 909 000 001' };
 describe('L2-NO bán ghi nợ', () => {
   it('mặc định tắt: trả thiếu ⇒ 400 DEBT_OFF dù có khách đủ thông tin, không ghi đơn', async () => {
-    expect((await req('GET', RULE, K.tn)).json().data).toEqual({ sell_on_credit: false, manual_promo_all: false, gift_tax_block: false, customer_edit: false, require_shift: false });
+    expect((await req('GET', RULE, K.tn)).json().data).toEqual({ sell_on_credit: false, manual_promo_all: false, gift_tax_block: false, customer_edit: false, ship_collect: false, require_shift: false });
     expectErr(await sell(K.tn, { payments: [{ method: 'TM', amount: '200000' }], debt: '460000', ...LAN }), 400, 'DEBT_OFF');
     expect((await superSql('SELECT count(*)::int AS n FROM kiot_sale WHERE tenant_id = $1', [A]))[0].n).toBe(0);
   });
 
   it('bật rồi: thu ngân bán nợ được cho khách nhập tên + SĐT; đơn ghi đã thu 200.000, còn nợ 460.000', async () => {
-    expect((await rule({ sell_on_credit: true })).json().data).toEqual({ sell_on_credit: true, manual_promo_all: false, gift_tax_block: false, customer_edit: false, require_shift: false });
+    expect((await rule({ sell_on_credit: true })).json().data).toEqual({ sell_on_credit: true, manual_promo_all: false, gift_tax_block: false, customer_edit: false, ship_collect: false, require_shift: false });
     const r = await sell(K.tn, { payments: [{ method: 'TM', amount: '200000' }], debt: '460000', ...LAN });
     expect(r.statusCode, r.body).toBe(201);
     expect(r.json().data).toMatchObject({ paid_total: '200000', debt: '460000', change: '0', payment_status: 'partially_paid', totals: { total: '660000' } });
@@ -101,14 +101,14 @@ describe('L2-NO bán ghi nợ', () => {
   });
 
   it('công tắc của cửa hàng này không mở cho cửa hàng khác', async () => {
-    expect((await req('GET', RULE, K.adB)).json().data).toEqual({ sell_on_credit: false, manual_promo_all: false, gift_tax_block: false, customer_edit: false, require_shift: false });
+    expect((await req('GET', RULE, K.adB)).json().data).toEqual({ sell_on_credit: false, manual_promo_all: false, gift_tax_block: false, customer_edit: false, ship_collect: false, require_shift: false });
   });
 });
 
 describe('G25 quyền thu ngân kiểm ở máy chủ (P3-4)', () => {
   const PAY = { payments: [{ method: 'TM', amount: '659000' }] };
   it('giảm tay / quà tay: thu ngân 403; quản lý phải ghi lý do, lý do lưu ở dòng', async () => {
-    expect((await sell(K.tn, PAY, { discount_gross: '1000', manual_reason: 'bớt' })).statusCode).toBe(403);
+    expectErr(await sell(K.tn, PAY, { discount_gross: '1000', manual_reason: 'bớt' }), 403, 'MANUAL_DENIED');
     expect((await sell(K.tn, {}, { is_gift: true, manual_reason: 'quà' })).statusCode).toBe(403);
     expectErr(await sell(K.ql, PAY, { discount_gross: '1000', manual_reason: '  ' }), 400, 'MANUAL_REASON_REQUIRED');
     expect((await sell(K.ql, PAY, { discount_gross: '1000', manual_reason: 'x'.repeat(201) })).statusCode).toBe(400);

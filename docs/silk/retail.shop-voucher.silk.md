@@ -4,10 +4,10 @@ id: retail.shop-voucher
 title: Voucher của cửa hàng và của hãng tại quầy
 intent: Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cửa hàng là chiết khấu, voucher hãng là khoản hãng trả thay. Mỗi mã dùng một lần, đúng khách, đúng hạn, và thu hồi được khi khách trả hàng đã làm phát sinh voucher.
 keywords: [voucher, phiếu giảm giá, voucher hãng, gift voucher, coupon một lần, lần mua sau, phát voucher, thu hồi voucher]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3168acba4d7ef964a32e3ab0f4e09cf95c0bde90
+commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -39,6 +39,8 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 | R05 | Đợt đã phát mã thì mức giảm, phạm vi, người phát và đơn tối thiểu không đổi được; đợt đã ngừng hoặc hết hạn không phát thêm | `apps/api/src/voucher/dot-phat.ts#saveCampaign` · `apps/api/src/voucher/dot-phat.ts#issueCodes` |
 | R06 | Voucher lần mua sau phát khi đơn hoàn tất và khách mua đủ số lượng hàng khai; trả hàng còn dưới mức đó thì mã chưa dùng bị thu hồi, mã đã dùng giữ nguyên | `packages/retail-kernel/src/shop-voucher.ts#autoCampaigns` · `apps/api/src/voucher/tren-don.ts#issueAuto` · `apps/api/src/voucher/tren-don.ts#revokeForReturn` |
 | R07 | Huỷ đơn chờ tiền thì mã đã dùng trở lại còn dùng được, và phần voucher hãng không tính vào tiền trả lại khách | `apps/api/src/voucher/tren-don.ts#releaseVouchers` · `apps/api/src/voucher/tren-don.ts#paidByCustomer` |
+| R08 | Voucher giấy có mệnh giá thu theo tờ: ít nhất một tờ, số tiền đúng bội số mệnh giá và khớp số tờ, mỗi loại một phần thu; chỉ nhận loại đang dùng ở chi nhánh của quầy | `packages/retail-kernel/src/paper-voucher.ts#checkPaper` · `apps/api/src/voucher/giay.ts#takePaper` |
+| R09 | Đơn giữ tên loại, số tờ và mệnh giá lúc bán, sau này đổi hay ngừng loại không làm đơn cũ đổi; Kế toán nhận mã hình thức đã khai cho loại, chưa khai thì VOUCHER | `apps/api/src/voucher/giay.ts#recordPaper` · `apps/api/src/ke-toan/nap-chung-tu.ts` |
 
 ## Khác biệt đã biết
 
@@ -48,6 +50,8 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 - Trả hàng của đơn có voucher hãng: hoàn đủ tiền dòng hàng như POS, kể cả phần hãng trả thay.
 - Mã không dùng được thì màn bán báo lý do, đơn bán tiếp không có mã đó, như POS cũ.
 - Chưa có màn quản lý đợt phát.
+- R08: OpenPOS khai cứng hai loại 20.000đ và 37.000đ; Kiot cho cửa hàng khai loại ở màn Voucher giấy. Màn bán chưa có ô chọn loại và số tờ.
+- R08: thu nợ chưa nhận voucher giấy, như Kế toán. Huỷ đơn chờ tiền thì số tiền trả lại khách gồm cả giá trị voucher giấy: thu ngân trả lại tờ voucher.
 
 ## Ghi công
 
@@ -55,6 +59,7 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 
 ## Lịch sử
 
+- 2026-12-28: 0.2.0, thêm R08, R09 (voucher giấy có mệnh giá) — hồi cứu từ hoanganh8389/open-pos@104b3075 (react/packages/pos-core/src/split.ts); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -79,6 +84,11 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 | R03 | positive | `apps/web/e2e/voucher.e2e.ts` | nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau |
 | R04 | positive | `apps/web/e2e/voucher.e2e.ts` | voucher của khách: dùng voucher cửa hàng và voucher hãng ở một đơn, khách trả phần còn lại; bill ghi cả hai; mã đã dùng thì báo ở đơn nào; hãng trả hết thì không thu tiền |
 | R06 | positive | `apps/web/e2e/voucher.e2e.ts` | nhập mã lô: giảm phần trăm có mức tối đa, chưa đủ đơn tối thiểu thì báo mà không áp; quầy khác vừa dùng thì đơn bị từ chối kèm hướng xử lý; đổi khách thì bỏ mã; mua đủ thì phát mã lần sau |
+| R08 | positive | `packages/retail-kernel/test/paper-voucher.test.ts` | bất biến: phần điền sẵn luôn qua được phép kiểm và không vượt phần thiếu; thêm một tờ là vượt |
+| R08 | negative | `apps/api/test/voucher-giay.test.ts` | sai mệnh giá, sai số tờ, loại lạ, loại đã ngừng, loại của chi nhánh khác, lặp loại, gắn loại vào tiền mặt, thừa tiền: từ chối và không ghi đơn |
+| R08 | negative | `apps/api/test/voucher-giay.test.ts` | đổi hàng: khách bù phần chênh bằng voucher giấy và tiền mặt; đối trừ không thành voucher; sai số tờ thì cả phiếu trả cũng không ghi |
+| R09 | positive | `apps/api/test/voucher-giay.test.ts` | hai loại voucher giấy và tiền mặt trong một đơn: xem lại thấy số tờ; Kế toán nhận đúng mã hình thức từng loại, loại chưa khai thì VOUCHER |
+| R09 | negative | `apps/api/test/voucher-giay.test.ts` | voucher giấy cùng phần chờ chuyển khoản: đơn chờ đã thu đúng số voucher, tiền về thì đủ; ngừng nhận loại sau khi bán thì đơn cũ vẫn xem đúng |
 
 ## Nguồn
 

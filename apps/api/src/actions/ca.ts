@@ -49,6 +49,7 @@ const summaryOut = z.object({
   ca_id: z.string(), quay: z.string(), status: z.enum(['open', 'closed']), opened_at: z.string(), opened_by: z.string(), opened_by_name: z.string(), opening_cash: z.string(),
   order_count: z.number(), total: z.string(), by_payment: z.array(methodOut), cash_sales: z.string(), return_count: z.number(), cash_refunds: z.string(), expected_cash: z.string(),
   debt_sales: z.string(), debt_order_count: z.number(), debt_collected: z.array(methodOut), cash_debt_collected: z.string(), // thu nợ: L2-TNO
+  /** Tiền ship thu hộ trong ca, đã nằm trong by_payment; phiếu chốt cũ không có. */ ship_collected: z.string().optional(), // L2-SHIP
   // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — việc dở của ca: đơn còn chờ tiền QR; còn việc dở thì chốt ca phải chọn chốt bất chấp và ghi lý do
   blockers: z.array(z.object({ kind: z.literal('awaiting_payment'), ref: z.string(), message: z.string() })),
 });
@@ -72,10 +73,11 @@ export async function openCaOf(tx: Tx, tenantId: string, quayId: string, lock = 
 }
 
 async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null) {
-  const sales = (await sql<{ sale_no: string; sale_status: string; total: string; debt: string; payments: { method: string; amount: string }[] }>`
+  const sales = (await sql<{ sale_no: string; sale_status: string; total: string; debt: string; payments: { method: string; amount: string }[]; ship: { method: string; amount: string }[] }>`
     SELECT s.sale_no, s.sale_status, s.total::text, s.debt_total::text AS debt,
            coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id, p.n)
-                       FROM kiot_sale_payment_hl p WHERE p.tenant_id = s.tenant_id AND p.sale_id = s.id), '[]'::json) AS payments
+                       FROM kiot_sale_payment_hl p WHERE p.tenant_id = s.tenant_id AND p.sale_id = s.id), '[]'::json) AS payments,
+           coalesce((SELECT json_agg(json_build_object('method', h.method_code, 'amount', h.amount::text) ORDER BY h.seq) FROM kiot_sale_ship h WHERE h.tenant_id = s.tenant_id AND h.sale_id = s.id), '[]'::json) AS ship
       FROM kiot_sale s
      WHERE s.tenant_id = ${tenantId}::bigint AND s.quay_id = ${c.quay_id}::bigint AND s.created_at >= ${c.opened_at}
        AND (${until}::timestamptz IS NULL OR s.created_at <= ${until}::timestamptz)`.execute(tx)).rows;
@@ -86,11 +88,11 @@ async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null)
        AND (${until}::timestamptz IS NULL OR r.created_at <= ${until}::timestamptz) ORDER BY r.id`.execute(tx)).rows;
   const collections = (await sql<{ method: string; amount: string }>`SELECT method_code AS method, amount::text FROM kiot_debt_receipt_hl d
      WHERE d.tenant_id = ${tenantId}::bigint AND d.quay_id = ${c.quay_id}::bigint AND d.created_at >= ${c.opened_at} AND (${until}::timestamptz IS NULL OR d.created_at <= ${until}::timestamptz)`.execute(tx)).rows;
-  const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ ref: s.sale_no, status: s.sale_status, total: s.total, debt: s.debt, payments: s.payments })), refunds, collections });
+  const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ ref: s.sale_no, status: s.sale_status, total: s.total, debt: s.debt, payments: s.payments, ship: s.ship })), refunds, collections });
   return {
     ca_id: c.id, quay: c.quay, status: c.status, opened_at: c.opened_at.toISOString(), opened_by: c.opened_by, opened_by_name: c.opened_by_name, opening_cash: money(c.opening_cash),
     order_count: n.orderCount, total: n.total, by_payment: n.byPayment, cash_sales: n.cashSales, return_count: n.returnCount, cash_refunds: n.cashRefunds, expected_cash: n.expectedCash,
-    debt_sales: n.debtSales, debt_order_count: n.debtOrderCount, debt_collected: n.debtCollected, cash_debt_collected: n.cashDebtCollected, blockers: n.blockers,
+    debt_sales: n.debtSales, debt_order_count: n.debtOrderCount, debt_collected: n.debtCollected, cash_debt_collected: n.cashDebtCollected, ship_collected: n.shipCollected, blockers: n.blockers,
   };
 }
 

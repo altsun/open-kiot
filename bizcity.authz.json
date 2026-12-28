@@ -138,6 +138,24 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:don-online",
+      "label": "Xem, lập, xử lý đơn online của cửa hàng",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:don-online-bot",
+      "label": "Gửi, sửa, huỷ đơn online và hỏi cập nhật (khoá máy của bot bán hàng)",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
+      "key": "kiot:don-online-chia",
+      "label": "Chia đơn online cho cửa hàng, bật tự chia",
+      "risk": "low",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:gia-sua",
       "label": "Sửa giá bán tại quầy",
       "risk": "high",
@@ -301,6 +319,8 @@
         "kiot:de-nghi-chuyen-lap",
         "kiot:de-nghi-chuyen-xem",
         "kiot:don-huy",
+        "kiot:don-online",
+        "kiot:don-online-chia",
         "kiot:gia-sua",
         "kiot:hoa-don-lap",
         "kiot:hoa-don-sua",
@@ -336,6 +356,7 @@
         "kiot:chuyen-kho-xem",
         "kiot:de-nghi-chuyen-lap",
         "kiot:de-nghi-chuyen-xem",
+        "kiot:don-online",
         "kiot:hoa-don-lap",
         "kiot:hoa-don-xem",
         "kiot:ke-kiem-sua",

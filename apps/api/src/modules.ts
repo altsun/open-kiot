@@ -10,8 +10,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineModule, type ModuleManifestLike } from '@bizcity/module-sdk';
 import { KIOT_PERMISSIONS } from './authz.js'; // đứng TRƯỚC module nghiệp vụ: tự đăng ký quyền khi nạp
+import { Gia, HangBan, ManGia, ManHangBan, ManMaVachLo, ManNhomChienLuoc, ManVoucherGiay, MaVachLo, NhomChienLuoc, VoucherGiay } from '@open-kiot/module-ban-hang'; // loại chứng từ kiot.sale + quyền theo loại (P2-5); màn thuế / giá (P2-6)
 import { ManQuay, ManQuayNguoi, ManTaiKhoanThu, ManVung, KhoQua, ManKhoQua, Quay, QuayNguoi, TaiKhoanThu, Vung } from '@open-kiot/module-quay';
-import { Gia, HangBan, ManGia, ManHangBan, ManNhomChienLuoc, NhomChienLuoc } from '@open-kiot/module-ban-hang'; // loại chứng từ kiot.sale + quyền theo loại (P2-5); màn thuế / giá (P2-6)
 // [2026-12-15 02:21 PM Johnny Chu - Chu Hoàng Anh] P2-6 — validator máy chủ của màn thuế / giá
 import { registerGiftKhoValidator } from './kho-qua/kiem.js';
 import { registerPriceValidators } from './ban-hang/kiem-gia.js';
@@ -33,6 +33,7 @@ import { cutoverGetAction, cutoverSetAction } from './actions/cat-chuyen.js';
 import { caCloseAction, caCurrentAction, caOpenAction, caRuleGetAction, caRuleSetAction } from './actions/ca.js';
 import { docCodeListAction, docCodeSetAction } from './ma-phieu/actions.js';
 import { saleWindowListAction, saleWindowSetAction } from './khung-gio/actions.js';
+import { saleBrowseAction, saleGroupsAction, shownGroupsListAction, shownGroupsSetAction } from './duyet-nhom/actions.js'; // L3-DANH-MUC-BAN
 import { minTotalGetAction, minTotalSetAction } from './khung-gio/tong-toi-thieu.js';
 import { activityReportAction, activityTrackAction } from './nhat-ky/actions.js';
 import { accentSetAction, themeReportAction, themeSetAction } from './cua-hang/giao-dien.js';
@@ -51,15 +52,19 @@ import { customerCheckAction, customerOrdersAction, customerSearchAction } from 
 import { customerLookupAction } from './actions/khach-tra-cuu.js';
 import { customerCreateAction, customerUpdateAction } from './actions/khach-sua.js';
 import { customerDebtAction, debtCollectAction } from './actions/thu-no.js'; // L2-TNO
+import { ledgerSaleGetAction, ledgerSaleListAction } from './don-ke-toan/actions.js'; // L2-BH10
 import { paymentFixAction } from './actions/sua-hinh-thuc.js'; // L2-HTT
 import { customerPointsAction, pointProgramGetAction, pointProgramSaveAction } from './diem/actions.js'; // L2-DIEM
 import { bankTxnListAction, qrReadyAction, saleQrCheckAction, saleQrCodeAction, saleQrStatusAction } from './qr/actions-tien.js'; // L2-QR-GD
+import { ONLINE_BOT_ACTIONS } from './don-online/actions-bot.js'; // L2-ONLINE
+import { ONLINE_SHOP_ACTIONS } from './don-online/actions.js';
 import { qrConfigGetAction, qrConfigImageAction, qrConfigOverviewAction, qrConfigReviewAction, qrConfigSubmitAction } from './qr/actions.js';
 import { voucherCampaignListAction, voucherCampaignSaveAction, voucherCodeListAction, voucherIssueAction, voucherReportAction, voucherRevokeAction } from './voucher/actions.js'; // L2-VOUCHER
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — chương trình khuyến mại
 import { promoArchiveAction, promoListAction, promoSaveAction } from './actions/khuyen-mai.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán, ghi chú đơn
 import { saleNoteSetAction, saleSourceCreateAction, saleSourceListAction, saleSourceUpdateAction } from './actions/nguon-ban.js';
+import { salePrintedAction } from './actions/in-bill.js'; // L2-DON-VIEC
 import { saleMoveToZAction } from './actions/bill-z.js'; // L2-Z
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
@@ -77,6 +82,7 @@ import { baoCaoDanhMucAction, baoCaoDongAction, baoCaoNgayAction, baoCaoPhieuAct
 import { chinhSachAction } from './bao-cao/chinh-sach.js';
 import { soCskhAction } from './bao-cao/cskh.js';
 import { tongQuanAction } from './bao-cao/tong-quan.js';
+import { paperVoucherTypesAction } from './voucher/giay.js';
 import { stockDiffStateAction, stockDiffNoteAction, stockDiffSettleAction, stockDiffUploadAction, stockDiffRuleGetAction, stockDiffRuleSetAction } from './doi-chieu-ton/actions.js';
 import { giftStockAction, giftTransferAction } from './kho-qua/actions.js';
 import { tonCungVungAction } from './ton-kho/cung-vung.js';
@@ -116,8 +122,8 @@ registerKiotSettings();
 export const KiotModule = {
   ...defineModule({
     manifest,
-    entities: [Quay, QuayNguoi, Vung, KhoQua, TaiKhoanThu, HangBan, Gia, NhomChienLuoc, AccountingQueue, AccountingConnection],
-    screens: [ManQuay, ManQuayNguoi, ManVung, ManKhoQua, ManTaiKhoanThu, ManHangBan, ManGia, ManNhomChienLuoc, AccountingQueueScreen, AccountingConnectionScreen],
+    entities: [Quay, QuayNguoi, Vung, KhoQua, TaiKhoanThu, HangBan, Gia, NhomChienLuoc, MaVachLo, VoucherGiay, AccountingQueue, AccountingConnection],
+    screens: [ManQuay, ManQuayNguoi, ManVung, ManKhoQua, ManTaiKhoanThu, ManHangBan, ManGia, ManNhomChienLuoc, ManMaVachLo, ManVoucherGiay, AccountingQueueScreen, AccountingConnectionScreen],
     settings: KIOT_SETTINGS,
     permissions: KIOT_PERMISSIONS.map((p) => p.key),
     actions: [ // mỗi nhóm một dòng: nhiều nhánh cùng thêm action mà không đụng nhau
@@ -129,13 +135,15 @@ export const KiotModule = {
       pointProgramGetAction, pointProgramSaveAction, customerPointsAction, // điểm thành viên
       qrReadyAction, saleQrCodeAction, saleQrStatusAction, saleQrCheckAction, bankTxnListAction, // chuyển khoản QR, giao dịch ngân hàng
       qrConfigGetAction, qrConfigSubmitAction, qrConfigImageAction, qrConfigOverviewAction, qrConfigReviewAction,
-      voucherCampaignListAction, voucherCampaignSaveAction, voucherIssueAction, voucherCodeListAction, voucherRevokeAction, voucherReportAction, // voucher
-      saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
+      ...ONLINE_BOT_ACTIONS, ...ONLINE_SHOP_ACTIONS, // đơn online
+      voucherCampaignListAction, voucherCampaignSaveAction, voucherIssueAction, voucherCodeListAction, voucherRevokeAction, voucherReportAction, paperVoucherTypesAction, // voucher
+      saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, salePrintedAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, activityReportAction, activityTrackAction, shopInfoGetAction, shopInfoSetAction, themeSetAction, accentSetAction, themeReportAction, counterUsersAction, counterUserSetAction, counterLimitAction, // ca, mã phiếu, khung giờ, đơn tối thiểu, nhật ký, thông tin in, giao diện
   notificationListAction, notificationReadAction,
       returnRequestCreateAction, returnRequestDecideAction, returnRequestListAction, returnRuleListAction, returnRuleSetAction, // [2026-12-28 12:11 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET — duyệt trả, luật nhận trả
       returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, customerLookupAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, paymentFixAction, // khách tại quầy
+      ledgerSaleListAction, ledgerSaleGetAction, // phiếu bán kế toán lập (chỉ xem)
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, quyBatTatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoBoXuatAction, chuyenKhoKhoiPhucAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho
@@ -152,11 +160,12 @@ export const KiotModule = {
       tonLoAction, sapHetHanAction, // lô và hạn dùng
       einvoicePdfAction, einvoiceEmailAction, taxpayerLookupAction, under24ListAction, under24SetAction, bookCloseListAction, bookCloseSetAction, // bản PDF, email, tra mã số thuế
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
+      saleGroupsAction, saleBrowseAction, shownGroupsListAction, shownGroupsSetAction, // duyệt hàng theo nhóm ở màn bán
       decimalQtyGetAction, decimalQtySetAction, // bán số lượng lẻ
       stockDiffStateAction, stockDiffNoteAction, stockDiffSettleAction, stockDiffUploadAction, stockDiffRuleGetAction, stockDiffRuleSetAction, // lệch tồn
       giftStockAction, giftTransferAction, // kho quà
       tonCungVungAction, // tồn chi nhánh cùng vùng
-      ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(KhoQua.actions), ...Object.values(TaiKhoanThu.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), ...Object.values(NhomChienLuoc.actions), // màn quản trị
+      ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(KhoQua.actions), ...Object.values(TaiKhoanThu.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), ...Object.values(NhomChienLuoc.actions), ...Object.values(MaVachLo.actions), ...Object.values(VoucherGiay.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],
   }),
   dir: MODULES_DIR,

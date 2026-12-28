@@ -89,8 +89,7 @@ export async function resend(tx: Tx, tenantId: string, docRef: string): Promise<
   }
   if (d.sent_count === 0) { await go('send', 'queued'); return say('queued'); }
   if (hash === d.payload_hash) {
-    // Kế toán đang giữ bản lỗi ⇒ hỏi lại trạng thái; bị từ chối (chưa lưu) ⇒ gửi lại đúng bản đó
-    if (d.status === 'accepted_error') { await go('lookup', d.status); return say('checking', '', 'Nội dung không đổi: kiểm lại trạng thái ở Kế toán'); }
+    // [2026-12-28 02:20 AM Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — gửi lại đúng bản đó. Kế toán đang giữ bản lỗi thì định khoản lại, đã ghi sổ rồi thì trả `unchanged` (open-ketoan document.service.ts:504-521), nên không ghi hai lần
     await go('send', 'queued');
     return say('queued');
   }

@@ -52,8 +52,8 @@ export type ItemHead = Omit<SaleItem, 'taxCode'> & { taxCode: string | null; mai
 export async function loadItemHeads(tx: Tx, tenantId: string, ids: readonly string[], kho: string): Promise<Map<string, ItemHead>> {
   const uniq = [...new Set(ids)];
   if (uniq.length === 0) return new Map();
-  const { rows: heads } = await sql<{ id: string; code: string; name: string; uom: string; tax_code: string | null; la_hang_chinh: boolean; gui_thue: boolean; noi_bo: boolean }>`
-    SELECT i.id, i.code, i.name, i.uom, h.tax_code, coalesce(h.la_hang_chinh, false) AS la_hang_chinh, coalesce(h.gui_thue AND h.khai_thue AND NOT h.noi_bo, true) AS gui_thue, coalesce(h.noi_bo, false) AS noi_bo
+  const { rows: heads } = await sql<{ id: string; code: string; name: string; uom: string; tax_code: string | null; la_hang_chinh: boolean; gui_thue: boolean; noi_bo: boolean; khong_ban: boolean }>`
+    SELECT i.id, i.code, i.name, i.uom, h.tax_code, coalesce(h.la_hang_chinh, false) AS la_hang_chinh, coalesce(h.gui_thue AND h.khai_thue AND NOT h.noi_bo, true) AS gui_thue, coalesce(h.noi_bo, false) AS noi_bo, coalesce(h.khong_ban, false) AS khong_ban
       FROM cc_items i LEFT JOIN kiot_hang_ban h ON h.tenant_id = i.tenant_id AND h.item_id = i.id
      WHERE i.tenant_id = ${tenantId}::bigint AND i.id = ANY(${uniq}::text[]) AND i.status <> 'retired'`.execute(tx);
   const { rows: units } = await sql<{ item_id: string; unit: string; ratio: string; is_default: boolean }>`
@@ -71,7 +71,7 @@ export async function loadItemHeads(tx: Tx, tenantId: string, ids: readonly stri
     if (h.noi_bo) for (const u of [h.uom, ...mine.map((x) => x.unit)]) companyPrices[u] = '0'; // L4-DANH-MUC: hàng nội bộ 0đ ở mọi ĐVT, bỏ qua giá đã khai
     else for (const p of prices) if (p.item_id === h.id) (p.kho === '' ? companyPrices : shopPrices)[p.unit] = p.gia;
     out.set(h.id, {
-      itemId: h.id, sku: h.code, name: h.name, taxCode: h.tax_code, isMain: h.la_hang_chinh, sendTax: h.gui_thue,
+      itemId: h.id, sku: h.code, name: h.name, taxCode: h.tax_code, isMain: h.la_hang_chinh, sendTax: h.gui_thue, noSale: h.khong_ban,
       units: [{ unit: h.uom, ratio: '1' }, ...mine], mainUnit: units.find((u) => u.item_id === h.id && u.is_default)?.unit ?? null,
       shopPrices, companyPrices,
     });

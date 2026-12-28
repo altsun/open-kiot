@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-BANG-KM",
+  "ref": "L1-BANG-KM",
+  "target_branch": "main",
+  "base_sha": "cf7cb9a8b280e3d26b81d1b361ef2a20ba2fe87a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "chương trình khuyến mại không áp thì nói lý do",
+      "status": "OK",
+      "ids": [
+        "retail.promotion",
+        "retail.stock-issue"
+      ],
+      "result_digest": "sha256:7ebdbfe4124de9994236a5e89e05058870a460a1655a2e08e171d566625bf78f",
+      "at": "2026-12-27T21:14:35.437Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "chương trình khuyến mại không áp thì nói lý do",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T21:14:35.437Z"
+    },
+    {
+      "op": "library.search",
+      "query": "chương trình khuyến mại không áp thì nói lý do",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T21:14:35.437Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

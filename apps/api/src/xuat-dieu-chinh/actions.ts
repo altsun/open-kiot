@@ -44,7 +44,7 @@ export const xuatDcLapAction = defineAction({
     if (new Set(xin.map((l) => l.line_key)).size !== xin.length) throw Errors.validation('Trùng khoá dòng', { code: 'LINE_DUPLICATE' });
     const ids = xin.map((l) => l.item_id), heads = await loadItemHeads(v.tx, v.t, ids, dau.kho);
     for (const l of xin) if (!heads.has(l.item_id)) throw Errors.validation(`Dòng ${l.line_key}: mặt hàng không có hoặc đã ngừng dùng`, { code: 'ITEM_UNKNOWN', line_key: l.line_key });
-    const cam = (await sql<{ item_id: string }>`SELECT item_id FROM kiot_hang_ban WHERE tenant_id = ${v.t}::bigint AND item_id = ANY(${ids}::text[]) AND NOT cho_xuat_dc ORDER BY item_id LIMIT 1`.execute(v.tx)).rows[0];
+    const cam = (await sql<{ item_id: string }>`SELECT item_id FROM kiot_hang_ban WHERE tenant_id = ${v.t}::bigint AND item_id = ANY(${ids}::text[]) AND NOT cho_xuat_dc AND NOT khong_ban ORDER BY item_id LIMIT 1`.execute(v.tx)).rows[0];
     if (cam) throw Errors.validation(`Mặt hàng ${heads.get(cam.item_id)!.sku} không được phép xuất điều chỉnh`, { code: 'ITEM_NOT_ISSUABLE', item_id: cam.item_id });
     await khoa(v, [dau.kho], ids);
     const ton = await tonKho(v.tx, v.t, dau.kho, ids);

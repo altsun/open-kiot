@@ -45,4 +45,11 @@ test('trả hàng sau khi xuất hoá đơn: xem trước số giảm rồi mớ
   await expect(page.getByRole('row').filter({ hasText: no }).getByRole('button', { name: 'Xem chi tiết' })).toBeVisible();
   await page.getByRole('row').filter({ hasText: tiep }).getByRole('button', { name: 'Xem trước' }).click();
   await expect(page.getByTestId('adjustment-total')).toContainText('−200.000');
+  // L3-TRA-QL — từ chi tiết phiếu ở lịch sử hoàn hàng: phiếu đã có hoá đơn thì xem số, phiếu chưa có thì gửi
+  await page.goto('/#/hoan-hang');
+  for (const [phieu, nut] of [[no, /GIALAP/], [tiep, /điều chỉnh/]] as const) {
+    await page.locator('.ks-orders tbody tr').filter({ hasText: phieu }).click();
+    await expect(dialog(page).getByRole('button', { name: nut })).toBeVisible();
+    await dialog(page).getByRole('button', { name: 'Đóng' }).last().click();
+  }
 });

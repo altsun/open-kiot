@@ -9,7 +9,7 @@ import { DateInput, FilterKitStyles } from '@bizcity/web-shell/filter-kit';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { useStockTransfers, type StockTransfers } from '../../controller/stock/useStockTransfers';
 import { useSaleT } from '../../i18n/sale';
-import { STOCK_MOVE_HASH, STOCK_MOVE_TABS, stockMoveHash, stockMoveTabHash, stockMoveTabOf } from '../../model/route';
+import { STOCK_MOVE_HASH, STOCK_MOVE_TABS, stockMoveHash, stockMoveNew, stockMoveTabHash, stockMoveTabOf } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showQty, type Fmt } from '../../model/sale/money';
@@ -33,20 +33,20 @@ export function StockTransferPage({ call, identity, hash, onSignedOut }: Counter
         <main className="ks-orders ks-fund st">
           <DataGridStyles /><FilterKitStyles />
           <nav className="st-tabs" aria-label={t('ck_title')}>{STOCK_MOVE_TABS.map((x) => <a key={x} href={stockMoveTabHash(x)} aria-current={x === tab ? 'page' : undefined}>{t(`ck_tab_${x || 'phieu'}`)}</a>)}</nav>
-          {v.mustPick ? <BranchPick v={v} t={t} /> : tab === 'nhat-ky' ? <TransferLogTab v={v} t={t} f={f} /> : tab === 'bao-cao' ? <TransferReportTab v={v} t={t} f={f} /> : <Page v={v} t={t} f={f} />}
+          {v.mustPick ? <BranchPick v={v} t={t} /> : tab === 'nhat-ky' ? <TransferLogTab v={v} t={t} f={f} /> : tab === 'bao-cao' ? <TransferReportTab v={v} t={t} f={f} /> : <Page v={v} fresh={stockMoveNew(hash)} t={t} f={f} />}
         </main>
       )}
     </CounterFrame>
   );
 }
 
-function Page({ v, t, f }: { v: StockTransfers; t: ShellT; f: Fmt }) {
+function Page({ v, fresh, t, f }: { v: StockTransfers; /** Địa chỉ yêu cầu mở sẵn hộp lập. */ fresh: boolean; t: ShellT; f: Fmt }) {
   const [draft, setDraft] = useState(v.days);
   const [stage, setStage] = useState<'all' | Stage>('all');
   const [text, setText] = useState('');
   const [empty, setEmpty] = useState(false);
   /** Hộp đề nghị đang mở; `of` null = lập mới. */
-  const [form, setForm] = useState<{ of: string | null } | null>(null);
+  const [picked, setForm] = useState<{ of: string | null } | null>(null);
   const [said, setSaid] = useState(''), [ask, setAsk] = useState<Ask | null>(null);
   const clear = (cn: string) => { setSaid(''); setAsk({ slot: `kho:de-nghi-huy-het:${cn}`, title: t('cl_clear'), text: t('cl_clear_text', { cn }), yes: t('cl_clear'), reason: t('cl_clear_reason'), min: 5, danger: true,
     run: async (key, reason) => { const r = await v.api.clearRequests(cn, reason, key); setSaid(t('cl_cleared', { n: r.cancelled.length })); } }); };
@@ -59,7 +59,8 @@ function Page({ v, t, f }: { v: StockTransfers; t: ShellT; f: Fmt }) {
   const reset = () => { const d = nearDays(v.today); setDraft(d); v.filterDays(d); };
   const edit = v.who?.permissions?.includes('kiot:de-nghi-chuyen-lap') ? (of: string | null) => { setSaid(''); setForm({ of }); } : null;
   // đóng khi chưa rõ kết quả thì đề nghị có thể đã nằm ở máy chủ: đọc lại danh sách
-  const shut = () => { setForm(null); v.refresh(); };
+  const form = picked ?? (fresh && edit && v.data ? { of: null } : null);
+  const shut = () => { setForm(null); if (fresh) location.hash = STOCK_MOVE_HASH; v.refresh(); };
   const pick = (s: 'all' | Stage) => { setStage(s); if (v.focus) reset(); };
   return (
     <>

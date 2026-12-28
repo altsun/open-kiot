@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-BAN-CHUONG-TRINH",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "36cb15f9fa6cc3b23688714b1e0dc01f9796b96e",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đơn ghi bản chương trình khuyến mại đã áp, phiên bản, mã băm",
+      "status": "OK",
+      "ids": [
+        "retail.promotion"
+      ],
+      "result_digest": "sha256:3cf1732465b3a5aac6dda90e68fa5a37fe30faeda3f7555204a469542764b1ff",
+      "at": "2026-12-27T18:53:30.418Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đơn ghi bản chương trình khuyến mại đã áp, phiên bản, mã băm",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:53:30.418Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đơn ghi bản chương trình khuyến mại đã áp, phiên bản, mã băm",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:53:30.418Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.promotion"
+    ]
+  }
+}

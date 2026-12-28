@@ -2,6 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 11:54 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — CONTROLLER bill của đơn vừa chốt: đọc lại đơn đã lưu để in cùng nội dung với in lại; đọc không được thì in từ biên nhận xác nhận.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { newId } from '../../model/http';
 import type { OrderDetail, OrdersApi } from '../../model/orders/api';
 import { buildBills, type BillModel } from '../../model/print/bill';
 import type { Identity, Receipt } from '../../model/sale/api';
@@ -35,6 +36,6 @@ export function useBill(api: OrdersApi, receipt: Receipt | null, who: Identity |
   return {
     bill,
     /** Bấm trước khi đọc xong đơn thì chờ rồi in, kể cả khi hộp kết quả đã đóng hay đơn sau đã mở. */
-    print: () => { if (receipt) void bills.run({ id: receipt.sale_id, no: receipt.sale_no, make: async () => build(await read(receipt.sale_id), receipt) }); },
+    print: () => { if (receipt) void bills.run({ id: receipt.sale_id, no: receipt.sale_no, make: async () => build(await read(receipt.sale_id), receipt), done: () => void api.printed(receipt.sale_id, newId()) }); },
   };
 }

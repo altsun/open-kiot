@@ -12,6 +12,7 @@ import { contentChanged, enqueueVersion } from './ban-ke-tiep.js';
 import { receiptChanged } from './doi-hinh-thuc.js';
 import { shopConnection } from './ket-noi.js';
 import { RECEIPT_PREFIX } from './nap-chung-tu.js';
+import { enqueueShip, shipRefs } from './tien-ship.js';
 
 const CONSUMER = 'kiot.accounting-queue';
 
@@ -58,7 +59,9 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
   const tx = ctx.tx as unknown as Tx;
   if (e.type === 'kiot.sale.voided') { // không cần đang nối: đơn có thể đã gửi từ trước lúc ngắt
     const v = e.data as { doc_ref: string; reason?: string };
-    if ((await followed(tx, ctx.tenantId, v.doc_ref)) !== 'absent') await withdraw(tx, ctx.tenantId, v.doc_ref, v.reason || 'Huỷ đơn chờ thanh toán');
+    if ((await followed(tx, ctx.tenantId, v.doc_ref)) === 'absent') return;
+    // [2026-12-28 02:20 AM Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — khách nhận lại cả tiền ship (open-ketoan modules/pos/api/actions/order-cancel.ts:39)
+    for (const ref of [v.doc_ref, ...await shipRefs(tx, ctx.tenantId, v.doc_ref)]) await withdraw(tx, ctx.tenantId, ref, v.reason || 'Huỷ đơn chờ thanh toán');
     return;
   }
   // [2026-12-27 02:58 PM Johnny Chu - Chu Hoàng Anh] P4-3Z — dòng chuyển sang bill Z sau khi bán: Kế toán phải nhận bản kế tiếp có mã dòng đó
@@ -96,11 +99,16 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
     return;
   }
   // thiếu cờ ledger ⇒ giữ lại: chỉ gửi khi lúc bán đã quyết là Kiot ghi sổ
-  if (d.ledger !== 'post') { await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale', ledger: 'hold', code: 'CUTOVER_NO_POST' }); return; }
+  const ship = { sourceVersion: d.version, businessDate: d.business_date };
+  if (d.ledger !== 'post') {
+    await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale', ledger: 'hold', code: 'CUTOVER_NO_POST' });
+    return enqueueShip(tx, ctx.tenantId, d.doc_ref, { ...ship, ledger: 'hold', code: 'CUTOVER_NO_POST' });
+  }
   const ret = await exchangeReturnOf(tx, ctx.tenantId, d.doc_ref);
   // đơn đổi phải ghi sổ nhưng phiếu trả nó đối trừ không ở Kế toán (đơn gốc bán trước khi nối): chờ người xử lý, không gửi thiếu đối trừ
   const orphan = ret !== null && (await followed(tx, ctx.tenantId, ret)) !== 'post';
   await enqueue(tx, ctx.tenantId, { ...base, docType: 'sale', ledger: 'post', dependsOn: ret ? [ret] : [], ...(orphan ? { blocked: true, code: 'OFFSET_NOT_IN_LEDGER' } : {}) });
+  await enqueueShip(tx, ctx.tenantId, d.doc_ref, { ...ship, ledger: 'post' });
 }
 
 const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created', 'kiot.cash-transfer.sent', 'kiot.debt.collected', 'kiot.sale.payment-method-changed', 'kiot.debt.payment-method-changed',

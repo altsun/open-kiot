@@ -180,7 +180,7 @@ export async function revokeForReturn(tx: Tx, t: string, r: { saleId: string; sa
 /** Voucher đã dùng và đã phát ở một đơn, cho chốt đơn và xem đơn. */
 export async function saleVouchers(tx: Tx, t: string, docRef: string): Promise<z.infer<typeof saleVouchersOut>> {
   const id = await saleIdOf(tx, t, docRef);
-  const u = (await sql<z.infer<typeof used>>`SELECT code, name, kind AS issuer, amount::text FROM kiot_sale_voucher WHERE tenant_id = ${t}::bigint AND sale_id = ${id}::bigint AND kind <> 'points' ORDER BY id`.execute(tx)).rows;
+  const u = (await sql<z.infer<typeof used>>`SELECT code, name, kind AS issuer, amount::text FROM kiot_sale_voucher WHERE tenant_id = ${t}::bigint AND sale_id = ${id}::bigint AND kind IN ('shop', 'brand') ORDER BY id`.execute(tx)).rows;
   const i = (await sql<Row>`SELECT ${MA}, ${CAMPAIGN} FROM kiot_voucher_code v JOIN kiot_voucher_campaign c ON c.id = v.campaign_id AND c.tenant_id = v.tenant_id WHERE v.tenant_id = ${t}::bigint AND v.issued_sale_id = ${id}::bigint ORDER BY v.id`.execute(tx)).rows;
   return { used: u.map((x) => ({ ...x, amount: money(x.amount) })), issued: i.map(cardOf) };
 }

@@ -5,6 +5,7 @@
 import { sql } from 'kysely';
 import type { Tx } from '../ban-hang/nap.js';
 import { mirrorSaleStatus } from './hang-doi.js';
+import { saleOfShip } from './tien-ship.js';
 import { isConfigStatus, isTransient, type DeliveryOutcome, type DeliveryStatus, type NextStep, type Settlement } from './trang-thai.js';
 
 /** Kế toán nói "không có" bao nhiêu lần liền thì tin: lần gửi trước đó có thể còn đang chạy ở đầu kia. */
@@ -36,8 +37,9 @@ export async function withdraw(tx: Tx, tenantId: string, docRef: string, reason:
 
 /** Ngay trước lần gửi đầu: đơn đã huỷ mà sự kiện huỷ chưa tới hàng đợi thì rút luôn, khỏi gửi đi rồi báo huỷ. */
 export async function withdrawIfVoided(tx: Tx, tenantId: string, c: { doc_ref: string; doc_type: string; sent_count: number }): Promise<boolean> {
-  if (c.doc_type !== 'sale' || c.sent_count > 0) return false;
-  const { rows } = await sql<{ reason: string }>`SELECT void_reason AS reason FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${c.doc_ref} AND sale_status = 'voided'`.execute(tx);
+  const saleRef = c.doc_type === 'sale' ? c.doc_ref : saleOfShip(c.doc_ref);
+  if (!saleRef || c.sent_count > 0) return false;
+  const { rows } = await sql<{ reason: string }>`SELECT void_reason AS reason FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${saleRef} AND sale_status = 'voided'`.execute(tx);
   return rows[0] ? withdraw(tx, tenantId, c.doc_ref, rows[0].reason) : false;
 }
 

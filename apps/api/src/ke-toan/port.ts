@@ -6,7 +6,7 @@ import type { IngestDocument } from '@bizcity/contracts';
 import type { DeliveryOutcome } from './trang-thai.js';
 
 /** Chứng từ đã ánh xạ, sẵn sàng gửi. */
-export type LedgerDocument = Extract<IngestDocument, { docType: 'sale' | 'sale_return' | 'customer_payment' | 'cash_transfer' | 'transfer' | 'stock_adjustment' }>;
+export type LedgerDocument = Extract<IngestDocument, { docType: 'sale' | 'sale_return' | 'customer_payment' | 'cash_transfer' | 'transfer' | 'stock_adjustment' | 'manual_journal' }>;
 
 /** Kết quả của một chứng từ trong lần gọi, khoá theo docKey. */
 export type SubmitResult = ReadonlyMap<string, DeliveryOutcome>;

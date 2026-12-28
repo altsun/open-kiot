@@ -49,6 +49,10 @@ describe('P5-NK từng việc có dòng nhật ký', () => {
     await k.ok(k.goi('ql', 'POST', '/kiot/nhat-ky', { quay: Q, device: 'mobile', events: Object.keys(types).map((type) => ({ type, ago: 1 })) }));
     for (const [type, label] of Object.entries(types)) expect(await log(type)).toEqual([expect.objectContaining({ label, device: 'Điện thoại' })]);
   });
+  it('xem tổng quan và xuất định mức tồn: mỗi việc một loại riêng trong nhật ký', async () => {
+    await k.ok(k.goi('ql', 'POST', '/kiot/nhat-ky', { quay: Q, device: 'pc', events: [{ type: 'overview_view', ago: 2 }, { type: 'stock_max_export', ago: 1 }] }));
+    expect([await log('overview_view'), await log('stock_max_export')]).toEqual([[expect.objectContaining({ label: 'Xem tổng quan', device: 'Máy tính' })], [expect.objectContaining({ label: 'Xuất định mức', device: 'Máy tính' })]]);
+  });
   it('máy bị đưa về màn đăng nhập: nhật ký nói lý do và việc đang làm; mã lạ hiện nguyên mã, chữ không đúng dạng thì bỏ', async () => {
     const refs = ['AUTH_REFRESH_REUSED kiot.sale.list', 'NETWORK kiot.sale.confirm', 'MA_LA', '<b>chữ lạ</b>'];
     await k.ok(k.goi('ql', 'POST', '/kiot/nhat-ky', { quay: Q, device: 'pc', events: refs.map((ref, i) => ({ type: 'signed_out', ago: 10 + i, ref })) }));
