@@ -24,7 +24,7 @@ const thu = (o: Row, them: Row = {}, ten = 'tn') => k.goi(ten, 'POST', '/kiot/ba
 const ds = (status: string, q = '', quay = Q, ten = 'tn') => xong(ten, `?${new URLSearchParams({ quay, status, q })}`);
 
 beforeAll(async () => {
-  k = await khung('kiotol', { ql: { tenant: A, role: 'kiot_quan_ly' }, tn: { tenant: A, role: 'kiot_thu_ngan' }, tn2: { tenant: A, role: 'kiot_thu_ngan', branchScope: ['CN2'] }, bot: { tenant: A, role: 'kiot_thu_ngan', them: ['kiot:don-online-bot'], bo: ['kiot:don-online', 'kiot:ban-hang-lap'] }, khac: { tenant: B, role: 'kiot_quan_ly', them: ['kiot:don-online-bot'] } });
+  k = await khung('kiotol', { ql: { tenant: A, role: 'kiot_quan_ly' }, chu: { tenant: A, role: 'kiot_quan_ly', them: ['kiot:cau-hinh-sua'] }, tn: { tenant: A, role: 'kiot_thu_ngan' }, tn2: { tenant: A, role: 'kiot_thu_ngan', branchScope: ['CN2'] }, bot: { tenant: A, role: 'kiot_thu_ngan', them: ['kiot:don-online-bot'], bo: ['kiot:don-online', 'kiot:ban-hang-lap'] }, khac: { tenant: B, role: 'kiot_quan_ly', them: ['kiot:don-online-bot'] } });
   Q = `OA${k.RUN}`; Q2 = `OB${k.RUN}`; QB = `OC${k.RUN}`; SKU = `OL${k.RUN}`;
   await k.quay(A, Q, `KO${k.RUN}`, 'CN1'); await k.quay(A, Q2, `KO${k.RUN}`, 'CN2'); await k.quay(B, QB, `KO${k.RUN}`, 'CN1');
   AO = await k.hang('ql', SKU, `KO${k.RUN}`, '100');
@@ -165,5 +165,23 @@ describe('L2-ONLINE chia đơn và thu tiền', () => {
     await k.ok(k.goi('ql', 'POST', `/kiot/ban-hang/${hd.sale_id}/huy`, {}));
     expect(await xem(o)).toMatchObject({ status: 'shipping', sale_id: null });
     expect((await thu(o)).statusCode).toBe(201);
+  });
+});
+
+describe('L2-ONLINE-TAB công tắc Đơn online', () => {
+  const doi = (ten: string, on: boolean) => k.goi(ten, 'PUT', '/kiot/cai-dat/ban-hang', { online_orders: on, reason: 'thử công tắc' });
+  const dung = async () => [(await k.ok(k.goi('tn', 'GET', '/kiot/cai-dat/ban-hang'))).online_orders, (await k.ok(k.goi('tn', 'GET', '/kiot/cai-dat/cua-hang'))).online_orders];
+  it('mặc định bật; tắt thì không nhận đơn mới từ bot lẫn nhân viên, gửi lại đơn đã có vẫn được; thu ngân không đổi được; bật lại thì nhận', async () => {
+    const cu = don({ external_ref: `TAT-${k.RUN}`, source: 'fb', branch: 'CN1' }), truoc = (await xong('bot', '/bot/don', cu)).order;
+    expect(await dung()).toEqual([true, true]);
+    expect((await doi('tn', false)).statusCode).toBe(403);
+    await k.ok(doi('chu', false));
+    try {
+      expect(await dung()).toEqual([false, false]);
+      expect(await ma(goi('tn', '', { ...don(), quay: Q }))).toEqual([409, 'ONLINE_OFF']);
+      expect(await ma(goi('bot', '/bot/don', { ...cu, external_ref: `TAT2-${k.RUN}` }))).toEqual([409, 'ONLINE_OFF']);
+      expect(await xong('bot', '/bot/don', cu)).toMatchObject({ created: false, order: { id: truoc.id } });
+    } finally { await k.ok(doi('chu', true)); }
+    expect((await xong('tn', '', { ...don(), quay: Q })).status).toBe('new');
   });
 });

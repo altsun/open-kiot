@@ -13,6 +13,8 @@ export const manualEn: Record<keyof typeof manualVi, string> = {
   discount_pct: 'Disc. (%)', discount_of: 'Discount amount {name}', discount_pct_of: 'Discount % {name}', tag_manual: 'MANUAL', tag_gift: 'GIFT',
   manual_denied: 'This account may not give manual discounts or gifts', save: 'Save',
   reason_title: 'Discount reason: {name}', reason: 'Reason (required)', reason_ph: 'E.g. VIP customer, store opening, damaged stock…',
+  gs_title: 'Move to gift stock', gs_intro: 'Creates a stock transfer inside the branch: taken from the sale warehouse and added to the gift warehouse at once.', gs_from: 'From sale warehouse {kho}, {n} in stock', gs_to: 'To gift warehouse {kho}, {n} in stock', gs_note_default: 'Moved to gift stock from the counter',
+  gs_qty: 'Quantity must be more than 0.', gs_over: 'The sale warehouse only has {n}; you cannot move more than that.', gs_done: 'Moved {qty} {unit} {sku} to gift stock, transfer {no}.', gs_stock: 'Gift stock', gs_issue: 'The branch gift warehouse is set up wrongly, so gifts are blocked: {why}.',
   gift_title: 'Add a manual gift', gift_hint: 'A zero-price line that still takes stock. A reason is required.', gift_item: 'Gift item', gift_search_ph: 'Code or name, then Enter', gift_pick: 'Choose the gift item.',
   gift_qty_label: 'Quantity', gift_qty: 'Quantity must be a whole number above 0.', gift_reason_label: 'Gift reason (required)', gift_reason: 'Enter the gift reason.', gift_add: 'Add gift',
   'err.BAD_PHONE': 'The phone number must have 10 digits and start with 0', 'err.MISSING_NAME': 'The customer name is missing', 'err.UNKNOWN_CUSTOMER': 'This customer is no longer in the catalog', 'err.UNKNOWN_CUSTOMER.hint': 'Remove the customer and choose again.',

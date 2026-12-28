@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-DOI-DUYET",
+  "ref": "UIB-DOI",
+  "target_branch": "main",
+  "base_sha": "2f5d616f24e81bfcfb72525cef46df1f9e751423",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Đổi hàng với đơn quá hạn hoặc của cửa hàng khác: xin duyệt rồi đổi theo yêu cầu đã duyệt, đúng tình trạng từng dòng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:10:06.304Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Đổi hàng với đơn quá hạn hoặc của cửa hàng khác: xin duyệt rồi đổi theo yêu cầu đã duyệt, đúng tình trạng từng dòng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:10:06.304Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Đổi hàng với đơn quá hạn hoặc của cửa hàng khác: xin duyệt rồi đổi theo yêu cầu đã duyệt, đúng tình trạng từng dòng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:10:06.304Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.return-approval"
+    ]
+  }
+}

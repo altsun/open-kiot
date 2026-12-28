@@ -13,6 +13,7 @@ export const exchangeEn: Record<keyof typeof exchangeVi, string> = {
   exchange_full: 'All 10 tabs are in use, so the exchange for {no} was not opened. Close one and press Exchange again.',
   exchange_no_qr: 'Exchange: collect the difference in cash or with several methods.',
   exchange_back: 'Return {no}',
+  exchange_approved: 'Exchanged under an approved request.', exchange_redo: 'Press Drop the return, reopen the return of the original sale and start again.',
   exchange_new: 'New goods',
   exchange_due: 'Customer pays',
   exchange_low: 'The new goods do not cover the return yet. Add more, or press "Drop the return".',

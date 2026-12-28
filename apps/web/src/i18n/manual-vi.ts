@@ -11,6 +11,8 @@ export const manualVi = {
   discount_pct: 'CK(%)', discount_of: 'Chiết khấu tiền {name}', discount_pct_of: 'Chiết khấu % {name}', tag_manual: 'GIẢM TAY', tag_gift: 'TẶNG',
   manual_denied: 'Tài khoản này chưa được phép giảm tay hoặc tặng quà ngoài chương trình', save: 'Lưu',
   reason_title: 'Lý do giảm tay: {name}', reason: 'Lý do (bắt buộc)', reason_ph: 'Ví dụ: khách VIP, khai trương, quầy hết hàng lành…',
+  gs_title: 'Chuyển sang kho quà', gs_intro: 'Lập phiếu chuyển kho trong chi nhánh: trừ kho bán, cộng kho quà ngay.', gs_from: 'Từ kho bán {kho}, tồn {n}', gs_to: 'Sang kho quà {kho}, tồn {n}', gs_note_default: 'Chuyển hàng sang kho quà từ máy bán',
+  gs_qty: 'Số lượng phải lớn hơn 0.', gs_over: 'Kho bán chỉ còn {n}, không chuyển quá số tồn.', gs_done: 'Đã chuyển {qty} {unit} {sku} sang kho quà, phiếu {no}.', gs_stock: 'Tồn kho quà', gs_issue: 'Kho quà của chi nhánh khai sai nên chưa tặng được: {why}.',
   gift_title: 'Thêm quà ngoài CTKM', gift_hint: 'Dòng quà 0đ, vẫn trừ tồn. Bắt buộc ghi lý do.', gift_item: 'Hàng tặng', gift_search_ph: 'Gõ mã / tên rồi Enter', gift_pick: 'Chọn hàng tặng.',
   gift_qty_label: 'Số lượng', gift_qty: 'Số lượng phải là số nguyên lớn hơn 0.', gift_reason_label: 'Lý do tặng (bắt buộc)', gift_reason: 'Phải nhập lý do tặng.', gift_add: 'Thêm quà',
   'err.BAD_PHONE': 'SĐT khách phải có 10 số, bắt đầu bằng 0', 'err.MISSING_NAME': 'Thiếu tên khách', 'err.UNKNOWN_CUSTOMER': 'Khách này không còn trong danh mục', 'err.UNKNOWN_CUSTOMER.hint': 'Bỏ chọn khách rồi chọn lại.',

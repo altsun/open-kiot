@@ -3,27 +3,34 @@
 // [2026-12-27 07:54 PM Johnny Chu - Chu Hoàng Anh] L1-TAB — CONTROLLER tab trang: địa chỉ trang là nguồn duy nhất, tab chỉ nhớ các địa chỉ đã mở. Trang con đọc lượt mở của tab mình để lấy số mới và báo thay đổi chưa lưu.
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { KeyedCall } from '../../model/http';
-import { closeAll, closeTab, hashOfTab, moveTab, pinned, SALE_TAB, tabKey, visit, type TabsState } from '../../model/page-tabs';
+import { closeAll, closeTab, hashOfTab, moveTab, pinIf, pinned, SALE_TAB, tabKey, visit, type TabsState } from '../../model/page-tabs';
 import { SALE_HASH, STOCK_MOVE_HASH, STOCK_MOVE_TODO_HASH } from '../../model/route';
 import { POLICY_HASH } from '../../model/report/route';
+import { isOnlineHash, ONLINE_HASH, onlineFeedbackHash } from '../../model/online/api';
+import { useShopInfo } from '../print/shop-info';
+import { useOnlineBadge } from './useOnlineBadge';
 import { useTransferBadge } from './useTransferBadge';
 
 /** `isPage`: địa chỉ thuộc một màn quầy; trang quản trị và địa chỉ lạ không thành tab. */
 export function usePageTabs(call: KeyedCall, hash: string, isPage: (hash: string) => boolean) {
-  const [s, setS] = useState<TabsState>(() => ({ tabs: [pinned(STOCK_MOVE_HASH), pinned(POLICY_HASH)], active: SALE_TAB }));
+  const [s, setS] = useState<TabsState>(() => ({ tabs: [pinned(STOCK_MOVE_HASH), pinned(ONLINE_HASH), pinned(POLICY_HASH)], active: SALE_TAB }));
   const dirty = useRef(new Set<string>());
   const page = isPage(hash);
   const now = page ? visit(s, hash, dirty.current) : s;
   if (now !== s) setS(now); // theo địa chỉ ngay trong lượt vẽ này, không nháy màn cũ
-  const badge = useTransferBadge(call, page);
+  const badge = useTransferBadge(call, page), useOnline = useShopInfo()?.online_orders, online = useOnlineBadge(call, page && useOnline !== false, !isOnlineHash(hash)), looks = useRef(0);
   const setDirty = useCallback((key: string, on: boolean) => { if (on) dirty.current.add(key); else dirty.current.delete(key); }, []);
   /** Đóng tab đang xem thì địa chỉ sang tab liền kề; nút Quay lại không mở lại tab đã đóng. */
   const go = (next: TabsState) => {
     if (next.active !== now.active) { history.replaceState(null, '', hashOfTab(next, next.active)); dispatchEvent(new HashChangeEvent('hashchange')); } // đổi ngay trong lượt này, tab vừa đóng không mở lại
     setS(next);
   };
+  // công tắc Đơn online của cửa hàng (L2-ONLINE-TAB); chưa đọc được thì giữ tab như đang có
+  useEffect(() => { if (useOnline !== undefined) { const next = pinIf(now, ONLINE_HASH, useOnline, STOCK_MOVE_HASH); if (next !== now) go(next); } }, [useOnline, now]); // eslint-disable-line react-hooks/exhaustive-deps -- `go` dựng lại mỗi lượt vẽ
   return {
-    tabs: now.tabs, active: page ? now.active : null, badge, setDirty,
+    tabs: now.tabs, active: page ? now.active : null, badge, online, setDirty,
+    /** Mở đơn có khách phản hồi (nút Xem của lời báo). */
+    seeNews: () => { online.hideNews(); location.hash = onlineFeedbackHash(++looks.current); },
     open: (key: string) => { location.hash = key === SALE_TAB ? SALE_HASH : key === tabKey(STOCK_MOVE_HASH) && badge.total > 0 ? STOCK_MOVE_TODO_HASH : hashOfTab(now, key); },
     /** Địa chỉ của mục trên menu: màn đã mở thì về đúng chỗ đang xem dở; đang ở chính màn đó thì về đầu màn. */
     hrefOf: (base: string) => { const key = tabKey(base), t = now.tabs.find((x) => x.key === key); return t?.seen && now.active !== key ? t.hash : base; },

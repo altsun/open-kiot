@@ -7,7 +7,7 @@ keywords: [đơn tối thiểu, đơn 0 đồng, đơn chỉ có quà, min-sale-
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3423805baaecfc07f2fb71891a1856fa2bf4923c
+commit: d68f0cab9eb36d4739227a897c93f60dcadcae5f
 updated: 2026-12-28
 origin: retrospective
 spec: proposed

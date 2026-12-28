@@ -9,7 +9,7 @@ import { useSend } from '../../controller/useSend';
 import { sendNote } from '../send-note';
 import type { Transfers } from '../../controller/fund/useTransfers';
 import type { CodeName, Transfer, TransferBody, TransferForm } from '../../model/fund/transfer-api';
-import { draftOf, optionLabel, startDraft, toBody, withFrom } from '../../model/fund/transfer';
+import { draftOf, optionLabel, startDraft, tillChoices, toBody, withFrom } from '../../model/fund/transfer';
 import { cashierError } from '../../model/sale/errors';
 import { readMoney, showMoney, type Fmt } from '../../model/sale/money';
 
@@ -31,7 +31,7 @@ interface Sent { body: TransferBody; edit: { transfer_ref: string; version: numb
 
 function Form({ s, v, onSaved, onClose, t, f }: Props & { s: TransferForm }) {
   const editing = s.editing?.can_edit ? s.editing : null;
-  const [d, setD] = useState(() => startDraft(s));
+  const [d, setD] = useState(() => startDraft(s, v.quay ?? ''));
   const [text, setText] = useState(editing ? showMoney(editing.amount, f) : '');
   const [asked, setAsked] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -45,6 +45,7 @@ function Form({ s, v, onSaved, onClose, t, f }: Props & { s: TransferForm }) {
     setAsked(true);
     if ('body' in ready) void x.submit({ body: ready.body, edit: editing ? { transfer_ref: editing.transfer_ref, version: editing.version } : null });
   };
+  const tills = tillChoices(d, s); // L3-CA-CHUYEN-TIEN
   const pick = (label: string, list: string, value: string, on: (x: string) => void, ph: string) => <label>{t(label)}<input list={list} autoComplete="off" value={value} placeholder={t(ph)} onChange={(x) => on(x.target.value)} /></label>;
   const choose = (label: string, value: string, list: CodeName[], on: (x: string) => void) => (
     <label>{t(label)}<select value={value} onChange={(x) => on(x.target.value)}>{list.some((r) => r.code === value) ? null : <option value={value}>{value}</option>}{list.map((r) => <option key={r.code} value={r.code}>{r.name ? optionLabel(r) : r.code}</option>)}</select></label>
@@ -61,6 +62,7 @@ function Form({ s, v, onSaved, onClose, t, f }: Props & { s: TransferForm }) {
           <fieldset className="ks-side"><legend>{t('ct_side_from')}</legend>
             {pick('ct_from', 'ks-branches', d.from, (x) => setD(withFrom(d, s, x)), 'ct_branch_ph')}
             {pick('ct_from_bank', 'ks-banks', d.fromBank, (x) => setD({ ...d, fromBank: x }), 'ct_from_bank_ph')}
+            {tills.length > 0 ? choose('ct_till', tills.some((x) => x.code === d.till) ? d.till : '', [{ code: '', name: '' }, ...tills], (x) => setD({ ...d, till: x })) : null}
           </fieldset>
           <fieldset className="ks-side"><legend>{t('ct_side_to')}</legend>
             {pick('ct_to', 'ks-branches', d.to, (x) => setD({ ...d, to: x }), 'ct_branch_ph')}

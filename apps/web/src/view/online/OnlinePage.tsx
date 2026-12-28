@@ -9,7 +9,7 @@ import { missingSkus } from '../../model/online/form';
 import { onlineBillHash } from '../../model/route';
 import { useEstimates, useOnlineList, useOnlinePage, useOnlineWrite } from '../../controller/online/useOnline';
 import { useSaleT } from '../../i18n/sale';
-import { FILTERS, type Filter, type OnlineApi, type OnlineDetail, type OnlineOrder } from '../../model/online/api';
+import { FILTERS, onlineFilterOf, type Filter, type OnlineApi, type OnlineDetail, type OnlineOrder } from '../../model/online/api';
 import { shortTime, sourceText } from '../../model/online/text';
 import type { Identity, SaleApi } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
@@ -21,14 +21,14 @@ import { FormSheet } from './FormSheet';
 import { Bom, EstimateCell, Status, stepLabel } from './parts';
 import './online.css';
 
-export function OnlinePage({ call, identity, onSignedOut }: CounterPageProps & { identity?: Identity }) {
+export function OnlinePage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const x = useOnlinePage(call, identity), { t, f } = useSaleT();
-  return <CounterFrame c={x} here="online" call={call} onSignedOut={onSignedOut} t={t} f={f}>{(quay) => <List key={quay} api={x.api} sale={x.sale} quay={quay} canDispatch={x.canDispatch} t={t} f={f} />}</CounterFrame>;
+  return <CounterFrame c={x} here="online" call={call} onSignedOut={onSignedOut} t={t} f={f}>{(quay) => <List key={quay} api={x.api} sale={x.sale} quay={quay} first={onlineFilterOf(hash)} canDispatch={x.canDispatch} t={t} f={f} />}</CounterFrame>;
 }
 type Open = { id: string } | { create: true } | { bom: true } | { waiting: true } | null;
 
-function List({ api, sale, quay, canDispatch, t, f }: { api: OnlineApi; sale: SaleApi; quay: string; canDispatch: boolean; t: ShellT; f: Fmt }) {
-  const x = useOnlineList(api, quay), price = useEstimates(sale, quay), [open, setOpen] = useState<Open>(null), [said, setSaid] = useState(''), [lost, setLost] = useState('');
+function List({ api, sale, quay, first, canDispatch, t, f }: { api: OnlineApi; sale: SaleApi; quay: string; first: Filter; canDispatch: boolean; t: ShellT; f: Fmt }) {
+  const x = useOnlineList(api, quay, first), price = useEstimates(sale, quay), [open, setOpen] = useState<Open>(null), [said, setSaid] = useState(''), [lost, setLost] = useState('');
   const w = useOnlineWrite(api, (d) => { setSaid(t('ol_now', { code: d.code, status: t(`ol_s.${d.status}`) })); x.again(); });
   const c = x.data?.counts, e = x.error && !x.data ? cashierError(x.error, [], t, f) : null, bad = w.error ? cashierError(w.error, [], t, f) : null;
   const made = (d: OnlineDetail) => { setSaid([t('ol_created', { code: d.code }), d.bom_count > 0 ? t('ol_bom_warn', { phone: d.phone, n: d.bom_count }) : ''].filter(Boolean).join(' ')); setOpen(null); x.again(); };

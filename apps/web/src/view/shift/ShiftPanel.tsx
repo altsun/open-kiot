@@ -15,6 +15,7 @@ import { abs, readMoney, showMoney, sign, type Fmt } from '../../model/sale/mone
 import type { ShiftReport, ShiftSummary } from '../../model/shift/api';
 import { buildSlip } from '../../model/shift/slip';
 import { CloseForm } from './CloseForm';
+import { StockExport } from './StockExport';
 
 export interface ShiftViewProps { x: ShiftState; who: Identity | null; counter: string; t: ShellT; f: Fmt }
 
@@ -29,7 +30,7 @@ export function ShiftPanel(p: ShiftViewProps & { onOpened?: () => void }) {
     return <State kind="error" error={{ message: t('shift_failed'), hint: l.title, code: l.code }} action={<Btn tone="primary" onClick={x.reload}>{t('retry')}</Btn>} />;
   }
   return x.shift
-    ? <div className="ks-shift"><Summary s={x.shift} who={p.who} t={t} f={f} /><CloseForm key={x.shift.ca_id} x={x} s={x.shift} alert={alert} t={t} f={f} /></div>
+    ? <div className="ks-shift"><Summary s={x.shift} who={p.who} t={t} f={f} /><div className="ks-chips"><StockExport {...p} /></div><CloseForm key={x.shift.ca_id} x={x} s={x.shift} alert={alert} t={t} f={f} /></div>
     : <div className="ks-shift">{alert}<OpenForm {...p} /></div>;
 }
 
@@ -66,6 +67,7 @@ function Summary({ s, who, t, f }: { s: ShiftSummary; who: Identity | null; t: S
         {sign(s.debt_sales) > 0 ? stat('debt', t('shift_debt', { n: s.debt_order_count }), showMoney(s.debt_sales, f)) : null}
         {sign(s.cash_debt_collected) > 0 ? stat('debt-cash', t('shift_debt_cash'), showMoney(s.cash_debt_collected, f)) : null}
         {sign(s.ship_collected ?? '0') > 0 ? stat('ship', t('shift_ship'), showMoney(s.ship_collected!, f)) : null}
+        {sign(s.cash_transfer_out ?? '0') > 0 ? stat('transfer', t('shift_transfer', { n: s.cash_transfers?.length ?? 0 }), `-${showMoney(s.cash_transfer_out!, f)}`) : null}
         {stat('expected', t('shift_expected'), showMoney(s.expected_cash, f))}
       </dl>
       <ul className="ks-by-method" data-testid="shift-methods">
@@ -95,7 +97,7 @@ function Report({ x, r, who, counter, t, f }: ShiftViewProps & { r: ShiftReport 
       </p>
       <Summary s={r} who={who} t={t} f={f} />
       {unprinted ? <p role="alert">{t('shift_print_failed')}</p> : null}
-      <div className="ks-chips"><Btn onClick={print}>{t('shift_print')}</Btn><Btn tone="primary" onClick={x.done}>{t('shift_new')}</Btn></div>
+      <div className="ks-chips"><Btn onClick={print}>{t('shift_print')}</Btn><StockExport x={x} who={who} counter={counter} t={t} f={f} /><Btn tone="primary" onClick={x.done}>{t('shift_new')}</Btn></div>
     </div>
   );
 }

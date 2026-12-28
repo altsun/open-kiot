@@ -26,6 +26,8 @@ import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 import { AccountCard, type ShiftButton } from '../shell/AccountCard';
 import { TabStrip } from '../shell/TabStrip';
+import { PageNewsContext } from '../../controller/shell/usePageNews'; // L4-MENU-MOI
+import { isNewPage } from '../../model/page-news';
 import { AdminMenu } from '../shell/AdminMenu';
 import { CounterBell } from '../CounterBell'; // P5-NHAC
 import './sale.css';
@@ -58,14 +60,15 @@ interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCo
 
 export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
   const shop = useShopInfo(), theme = themeAt(shop, c.quay);
-  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting'); // P5-HDDT-CT
-  const tabs = useContext(PageTabsContext), shown = useTabShown();
+  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting').filter(([key]) => key !== 'online' || shop?.online_orders !== false); // P5-HDDT-CT
+  const tabs = useContext(PageTabsContext), shown = useTabShown(), seen = useContext(PageNewsContext);
+  const fresh = (href: string) => (isNewPage(href, seen) ? { 'data-new': true, title: t('menu_new') } : {});
   return (
     <div className="ks" data-giao-dien={theme}>
       <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}{accentCss(accentAt(shop, c.quay))}</style>
       <header className="ks-top">
         <b>{c.who?.tenantName ?? 'Open-Kiot'}</b>
-        <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined}>{t(label)}</a>)}</nav>
+        <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined} {...fresh(href)}>{t(label)}</a>)}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
             <select value={c.quay ?? ''} disabled={lockCounter} onChange={(e) => c.chooseCounter(e.target.value)}>

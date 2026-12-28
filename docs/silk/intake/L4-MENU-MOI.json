@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-MENU-MOI",
+  "ref": "L4-MENU-MOI",
+  "target_branch": "main",
+  "base_sha": "df462af8a240cd153fa31790afee13174f45fe5e",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "menu đầu trang máy bán, mục mới, số phiếu xuất",
+      "status": "OK",
+      "ids": [
+        "retail.shop-profile",
+        "retail.sales-report",
+        "retail.stock-max"
+      ],
+      "result_digest": "sha256:e8b12563d9dce00cd9347221130988204ddc5a1f978657655116ac4e1acae683",
+      "at": "2026-12-28T11:14:13.934Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "menu đầu trang máy bán, mục mới, số phiếu xuất",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:14:13.934Z"
+    },
+    {
+      "op": "library.search",
+      "query": "menu đầu trang máy bán, mục mới, số phiếu xuất",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:14:13.934Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.counter-landing"
+    ]
+  }
+}

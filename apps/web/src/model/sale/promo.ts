@@ -7,7 +7,7 @@ import type { CustomerField } from '../customers/form';
 import { cleanReason } from './manual';
 import { isLocked, tabById, type CartState, type CartTab } from './cart';
 
-export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest' | 'bundle'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict'; gift_stock?: string | null; list_price?: string | null; promo_price?: string | null }
+export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest' | 'bundle'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict'; gift_stock?: string | null; list_price?: string | null; promo_price?: string | null; /** Mặt hàng và ĐVT quà bằng mấy ĐVT nhỏ nhất (L2-KHO-QUA-BAN). */ item_id?: string; gift_ratio?: string }
 export interface PromoSkip { program_id: string; code: string; name: string; reason: string }
 export interface PromoGift { key: string; line_key: string | null; program_id: string; sku: string; item_name: string; unit: string; qty: string; entitled: string; cut: '' | 'stock' | 'pool' | 'limit' }
 export interface NeedCustomer { program_id: string; code: string; fields: CustomerField[] }

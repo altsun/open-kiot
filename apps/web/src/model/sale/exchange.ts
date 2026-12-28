@@ -4,12 +4,15 @@
 //   Theo open-pos@104b3075:react/src/features/cart/cartLogic.ts:190 (startExchange, cancelExchange).
 import { activeTab, addTab, isLocked, tabById, MAX_TABS, type CartState, type Env } from './cart';
 import type { CartCustomer } from './customer';
+import type { Condition } from '../return-approval/api';
 import { minus, sign, sum } from './money';
 
 /** Phần hàng trả gửi máy chủ. */
-export interface ReturnPart { sale_no: string; lines: { line_key: string; qty: string }[]; reason: string; note?: string; approval_note?: string }
+export interface ReturnPart { sale_no: string; lines: { line_key: string; qty: string; condition?: Condition }[]; reason: string; note?: string; /** Yêu cầu trả quá hạn / khác cửa hàng đã duyệt; phiếu phải đúng nội dung đã duyệt. */ approval_id?: string }
 /** `credit` = tiền hàng trả xem trước; máy chủ tính lại và từ chối nếu lệch. */
-export interface Exchange { part: ReturnPart; credit: string; /** Khách của đơn gốc: đơn đổi luôn mang khách này. */ customer?: CartCustomer }
+export interface Exchange { part: ReturnPart; credit: string; /** Khách của đơn gốc: đơn đổi luôn mang khách này. */ customer?: CartCustomer;
+  // [2026-12-28 06:10 PM Johnny Chu - Chu Hoàng Anh] L3-DOI-DUYET — hàng khách trả kèm tình trạng, chỉ để hiện ở khung thanh toán; hoá đơn đổi mở trước bản này không có
+  goods?: { name: string; unit: string; qty: string; condition: Condition }[] }
 export interface ExchangeStart { quay: string; exchange: Exchange }
 
 /** Mở hoá đơn mới cho lần đổi hàng; đủ số hoá đơn tối đa thì giữ nguyên giỏ. */

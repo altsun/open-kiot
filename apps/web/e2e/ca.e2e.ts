@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 01:03 PM Johnny Chu - Chu Hoàng Anh] L1-CA — E2E ca bán trên API + PostgreSQL thật: mở ca, số liệu ca, đếm két, chặn khi còn việc dở, vẫn chốt có lý do, in phiếu, mở ca mới.
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, KHACH, client, confirm, dialog, itemId, loseReplies, open, row, scan, signIn, spyPrint } from './mau';
@@ -49,6 +50,7 @@ test('ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm k�
   await btn(page, 'Chốt ca').click();
   await expect(page.getByRole('alert')).toContainText('két trống thì ghi 0 ở Tiền lẻ khác');
   expect(await ca('CA')).toMatchObject([{ status: 'open' }]);
+  await expect(btn(page, 'Excel tồn kho')).toBeEnabled(); // trước khi chốt cũng xuất được
   await sheets(page, '500.000').fill('1');
   await expect(page.getByTestId('shift-diff')).toHaveText('Thiếu 360.000');
   await expect(page.getByRole('alert')).toHaveCount(0); // gõ tiếp thì câu nhắc cũ mất
@@ -67,6 +69,13 @@ test('ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm k�
   await expect(page.getByTestId('shift-done')).toContainText(/Đã chốt ca lúc .*Thiếu 500.*Ghi chú: thối thiếu tiền lẻ/);
   expect(await ca('CA')).toEqual([{ status: 'closed', opening: '500000.00', counted: '859500.00', expected: '860000.00', diff: '-500.00', note: 'thối thiếu tiền lẻ', forced: 'false', other: expect.stringMatching(/^9500/),
     count: [{ denom: 500000, qty: 1 }, { denom: 200000, qty: 1 }, { denom: 100000, qty: 1 }, { denom: 50000, qty: 1 }] }]);
+
+  // [2026-12-28 06:24 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN — Excel tồn kho cuối ca: đúng số tồn của kho quầy lúc bấm
+  const [stock] = await Promise.all([page.waitForEvent('download'), btn(page, 'Excel tồn kho').click()]);
+  expect(stock.suggestedFilename()).toMatch(/^ton-kho-cuoi-ca-KE2E-\d{12}\.xls$/);
+  const sheet = readFileSync((await stock.path())!, 'utf8').replace(/<[^>]+>/g, '|');
+  const [left] = await query("SELECT b.qty_base::float::text AS qty FROM kiot_stock_balance b WHERE b.kho = 'KE2E' AND b.item_id = $1", [khan]);
+  for (const s of ['TỒN KHO CUỐI CA', 'Người xuất: Lan', HANG.khan.sku, 'TỔNG CỘNG', String(left!.qty)]) expect(sheet).toContain(s);
 
   await btn(page, 'In phiếu chốt ca').click();
   await expect.poll(() => printed.length).toBe(1);
