@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 04:18 PM Johnny Chu - Chu Hoàng Anh] L2-MAN-TIEN — hợp đồng thu nợ đơn (kiot.debt.collect) và sửa hình thức khoản đã thu (kiot.payment.fix-method); phần tính trên màn chỉ để hiện, máy chủ kiểm lại.
+import type { PaperPaid } from '../sale/vouchers';
 import type { KeyedCall } from '../http';
 import { minus, readMoney, sign, sum, type Fmt } from '../sale/money';
 
-export interface PaidLine { method: string; amount: string; origin_id: string }
+export interface PaidLine { method: string; amount: string; origin_id: string; voucher?: PaperPaid }
 export interface Collection extends PaidLine { receipt_no: string; reference: string; note: string; created_by_name: string; created_at: string }
 export interface PaymentEdit { origin_id: string; before: MethodAmount[]; after: MethodAmount[]; reason: string; created_by_name: string; created_at: string }
-export interface MethodAmount { method: string; amount: string }
+export interface MethodAmount { method: string; amount: string; voucher?: PaperPaid }
 /** Phần thêm vào chi tiết đơn (kiot.sale.get). */
 export interface DebtPart { debt_collected: string; debt_remaining: string; collections: Collection[]; payment_edits: PaymentEdit[] }
 
@@ -33,10 +34,10 @@ export interface OriginPart { origin_id: string; lines: MethodAmount[]; total: s
 /** Gộp các phần đã chia về từng khoản thu gốc, giữ thứ tự. */
 export function byOrigin(lines: readonly PaidLine[]): OriginPart[] {
   const out: OriginPart[] = [];
-  for (const { origin_id, method, amount } of lines) {
+  for (const { origin_id, method, amount, voucher } of lines) {
     let p = out.find((x) => x.origin_id === origin_id);
     if (!p) out.push(p = { origin_id, lines: [], total: '0' });
-    p.lines.push({ method, amount });
+    p.lines.push({ method, amount, ...(voucher ? { voucher } : {}) });
     p.total = sum([p.total, amount]);
   }
   return out;
