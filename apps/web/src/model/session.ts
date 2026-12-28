@@ -60,7 +60,7 @@ const pause = (retries: number) => (retries === 0 ? null : new Promise((r) => { 
 // [2026-12-27 10:33 PM Johnny Chu - Chu Hoàng Anh] L1-PHIEN-2 — hai cửa sổ cùng hết vé: vé vừa nhận có thể bị cửa sổ kia thay trước khi kịp gọi lại, nên gọi lại có giới hạn thay vì đúng một lần.
 export function createSessionCall(o: SessionCallOptions): KeyedCall {
   let renewing: Promise<LoginResult | null> | null = null, why: unknown = null;
-  const renew = () => (renewing ??= o.refresh((e) => { why = e; }).then((r) => { if (r) o.onToken(r); return r; }).finally(() => { renewing = null; }));
+  const renew = () => (renewing ??= (why = null, o.refresh)((e) => { why = e; }).then((r) => { if (r) o.onToken(r); return r; }).finally(() => { renewing = null; }));
   return async (id, input, opts) => {
     // Đổi mật khẩu xong lõi thu hồi mọi vé cũ và trả vé mới: giữ ngay, lần gọi sau không bị coi là hết phiên.
     const keep = (r: unknown) => { if (id === 'core.auth.change-password') o.onToken(r as LoginResult); return r; };

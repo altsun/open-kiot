@@ -45,7 +45,7 @@ describe('SR-K1B phiên web', () => {
     let token = 'cu', loi: unknown = Object.assign(new Error('mạng'), { status: 0 }), expired = 0;
     const call = createSessionCall({
       makeCall: (t) => async () => { if (t === 'cu') throw unauth; return { ok: t }; }, getToken: () => token,
-      refresh: async () => { if (loi) throw loi; return login('moi'); }, onToken: (r) => { token = r.accessToken; }, onExpired: () => { expired++; },
+      refresh: async (failed) => { if (loi) { failed(loi); return null; } return login('moi'); }, onToken: (r) => { token = r.accessToken; }, onExpired: () => { expired++; },
     });
     await expect(call('kiot.quay.list', {})).rejects.toBe(loi);
     loi = Object.assign(new Error('502'), { status: 502 });
