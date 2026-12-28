@@ -85,7 +85,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   const { quay, quote, promo, redeem, vouchers, young } = priced ?? await price(ctx, input, true);
   if (input.online_id) await claimOnline(ctx, input.online_id, quay.chiNhanh); // L2-ONLINE — khoá đơn online trước mọi khoá khác
   await assertSaleWindow(ctx, quay); // P5-KG — ngoài khung giờ thì không ra đơn
-  await assertMinTotal(ctx, quote.totals.total); // P5-TT — đơn 0đ hoặc dưới mức tối thiểu thì không ra
+  await assertMinTotal(ctx, quote.totals.total, quay.chiNhanh); // P5-TT — đơn 0đ hoặc dưới mức tối thiểu thì không ra
   assertManualReasons(input.lines);
   // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z chỉ nhận quà 0đ và phải đi kèm hàng mua; quà mã còn gửi thuế thì chặn nếu cửa hàng bật
   try { await checkBillZ(tx, ctx.tenant.id, quote, new Set(input.lines.filter((l) => l.bill_z).map((l) => l.line_key)), young); } catch (e) { throw saleRuleError(e); }

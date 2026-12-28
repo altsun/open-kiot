@@ -28,7 +28,7 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
   const due = tab.exchange && left !== undefined ? (tooLow(left, tab.exchange) ? '0' : dueOf(left, tab.exchange)) : left;
   const ship = tab.attempt ? tab.attempt.body.ship_collect ?? '0' : s.ship, pays = due !== undefined && sign(ship) > 0 ? sum([due, ship]) : due;
   const show = (v: string | undefined) => showMoney(empty ? '0' : v ?? null, f) || (quote.status === 'error' ? '—' : '…');
-  const why = s.payBlocked ? t(`blocked_${s.payBlocked}`) : undefined;
+  const why = s.payBlocked ? t(`blocked_${s.payBlocked}`, { min: showMoney(s.minTotal, f) }) : undefined;
   return (
     <aside className="ks-pay" aria-label={t('pay')}>
       {tab.attempt ? <Pending s={s} t={t} f={f} /> : null}

@@ -7,6 +7,7 @@ import { useMinTotal } from '../../controller/settings/useMinTotal';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney } from '../../model/sale/money';
 import { readMin } from '../../model/settings/min-total';
+import { BranchMinTable } from './BranchMinTable';
 import type { SectionProps } from './SettingsPage';
 
 export function MinTotalSection({ call, canEdit, t, f }: SectionProps) {
@@ -17,6 +18,7 @@ export function MinTotalSection({ call, canEdit, t, f }: SectionProps) {
     <section aria-label={t('mt_title')}>
       <p>{t('mt_intro')}</p>
       <Editor now={v.got.data} save={v.save} canEdit={canEdit} t={t} f={f} />
+      <BranchMinTable call={call} canEdit={canEdit} t={t} f={f} />
       {canEdit ? null : <p><small>{t('st_read_only')}</small></p>}
     </section>
   );
