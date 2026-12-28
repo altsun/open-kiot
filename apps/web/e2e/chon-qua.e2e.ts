@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import { query } from './csdl';
 import { HANG_RIENG, confirm, dialog, open, receipt, scan } from './mau';
 
-const { KMQUA_1: MUA, KMQUA_2: NO, KMQUA_4: XX, BANGKM_2: KEP } = HANG_RIENG;
+const { KMQUA_1: MUA, KMQUA_2: NO, KMQUA_4: XX, CHONQUA_1: LAC } = HANG_RIENG;
 const CHU = 'chu-chon-qua@vi-du.test';
 test.beforeAll(async () => {
   await query(`INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) SELECT tenant_id, $1, 'Chủ', password_hash, 'owner', now() FROM users WHERE email = 'quan-ly@vi-du.test' ON CONFLICT DO NOTHING`, [CHU]);
@@ -21,7 +21,7 @@ test('khách chọn 2 trong 3 quà: chưa đủ thì chưa thu tiền được v
   await hop.getByLabel('Mã khuyến mại').fill('E2ECHON2');
   await hop.getByLabel('Tên khuyến mại').fill('Mua gối chọn hai quà');
   await chon('Hàng phải mua', MUA.sku);
-  for (const x of [NO, XX, KEP]) await chon('Quà tặng', x.sku);
+  for (const x of [NO, XX, LAC]) await chon('Quà tặng', x.sku);
   await hop.getByLabel('Khách chọn mấy món (trống = 1)').fill('3');
   await hop.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(hop.getByRole('alert')).toContainText('ít hơn số quà đã khai');
@@ -43,8 +43,8 @@ test('khách chọn 2 trong 3 quà: chưa đủ thì chưa thu tiền được v
   await expect(tick(XX.name)).toBeChecked();
   await expect(tick(NO.name)).toBeChecked();
   await expect(bang.getByRole('alert')).toHaveCount(0);
-  await o(KEP.name).click();
-  await expect(tick(KEP.name)).toBeChecked();
+  await o(LAC.name).click();
+  await expect(tick(LAC.name)).toBeChecked();
   await expect(tick(XX.name)).toBeChecked();
   await expect(tick(NO.name)).not.toBeChecked();
   await expect(di).toBeEnabled();
@@ -52,8 +52,8 @@ test('khách chọn 2 trong 3 quà: chưa đủ thì chưa thu tiền được v
   await expect(confirm(page)).toBeEnabled();
   await page.keyboard.press('Enter');
   await expect(receipt(page)).toContainText(XX.name);
-  await expect(receipt(page)).toContainText(KEP.name);
+  await expect(receipt(page)).toContainText(LAC.name);
   await page.keyboard.press('Enter');
   const qua = await query('SELECT l.sku, l.unit_qty::int AS sl FROM kiot_sale_line l JOIN kiot_sale s ON s.id = l.sale_id JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = $1 AND l.is_gift ORDER BY l.sku', ['CHONQUA']);
-  expect(qua).toEqual([{ sku: KEP.sku, sl: 1 }, { sku: XX.sku, sl: 1 }]);
+  expect(qua).toEqual([{ sku: LAC.sku, sl: 1 }, { sku: XX.sku, sl: 1 }]);
 });

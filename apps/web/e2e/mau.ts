@@ -65,6 +65,7 @@ export const HANG_RIENG = {
   HAQUA_2: { sku: 'GACMIENG', name: 'Gạc miệng', unit: 'Cái', barcode: '8931000000252', tax: 'R08', price: '50000', stock: '500' },
   BANGKM_1: { sku: 'YEMSILICON', name: 'Yếm ăn silicon', unit: 'Cái', barcode: '8931000000269', tax: 'R08', price: '100000', stock: '500' },
   BANGKM_2: { sku: 'KEPTOC', name: 'Kẹp tóc nơ', unit: 'Cái', barcode: '8931000000276', tax: 'R08', price: '15000', stock: '20' },
+  CHONQUA_1: { sku: 'LUCLAC', name: 'Lục lạc gỗ', unit: 'Cái', barcode: '8931000000320', tax: 'R08', price: '15000', stock: '500' },
   KHOQUA_1: { sku: 'NONTAI', name: 'Nón tai bèo', unit: 'Cái', barcode: '8931000000986', tax: 'R08', price: '100000', stock: '5' },
   KHOQUA_2: { sku: 'BONGTAY', name: 'Bóng cầm tay', unit: 'Quả', barcode: '8931000000993', tax: 'R08', price: '20000', stock: '5' },
   THUECT: { sku: 'CHUONGGO', name: 'Chuông gỗ', unit: 'Cái', barcode: '8932000000022', tax: 'R08', price: '40000', stock: '500' },

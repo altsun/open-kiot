@@ -232,6 +232,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R33 | limit | `packages/retail-kernel/test/promo-qua.test.ts` | kho quà chung: cả nhóm N món chỉ tiêu một lần quyền lợi |
 | R33 | negative | `packages/retail-kernel/test/promo-qua.test.ts` | chương trình cũ không khai choose: kết quả y như trước, và y như khai 1 |
 | R33 | detects | `apps/web/e2e/chon-qua.e2e.ts` | khách chọn 2 trong 3 quà: chưa đủ thì chưa thu tiền được và chưa có dòng quà; chọn món thứ ba thì thay món chọn sớm nhất; đơn lưu đúng hai quà |
+| R33 | positive | `apps/api/test/khuyen-mai-chon.test.ts` | khách chọn 2 trong 3 quà: chưa đủ thì chưa có quà, đủ thì cả hai trừ tồn; khai số chọn sai thì không lưu; chương trình không khai thì câu trả lời không thêm trường |
 
 ## Nguồn
 
