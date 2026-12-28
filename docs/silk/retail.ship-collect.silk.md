@@ -81,6 +81,9 @@ Khách trả tiền ship cùng lúc với tiền hàng; quầy giữ hộ bên g
 | R08 | positive | `apps/api/test/ke-toan-ship.test.ts` | Kế toán thiếu lý do POS-SHIP-THU-HO: phiếu kế toán nằm ở hàng đợi kèm câu lỗi, đơn và phiếu thu không hỏng; khai xong gửi lại thì ghi sổ một lần |
 | R08 | negative | `apps/api/test/ke-toan-ship.test.ts` | khoá API thiếu quyền lập phiếu kế toán: chỉ phiếu đó dừng kèm mã lỗi, cửa hàng không bị tạm dừng, đơn sau vẫn gửi; cấp quyền rồi gửi lại được |
 | R08 | detects | `apps/api/test/ke-toan-ship.test.ts` | tự kiểm: bật thu hộ tiền ship thì kiểm lý do ở Kế toán; thiếu, ngừng dùng hay chưa đủ hai tài khoản đều báo hỏng |
+| R01 | positive | `apps/web/test/ship.test.ts` | gửi kèm đơn: khách trả gồm ship, tổng đơn không gồm ship, kể cả khi voucher hãng trả một phần |
+| R02 | negative | `apps/web/test/ship.test.ts` | ship phải thu ngay: tiền mặt, chuyển khoản, thẻ tính được; voucher và QR chờ thì không |
+| R03 | positive | `apps/web/test/ship.test.ts` | chỉ thu khi cửa hàng bật và không phải đổi hàng; xoá ô thì không thu; bán xong hoá đơn mới trống |
 
 ## Nguồn
 
