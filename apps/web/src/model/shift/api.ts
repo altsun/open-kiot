@@ -9,6 +9,7 @@ export interface ShiftSummary {
   cash_sales: string; return_count: number; cash_refunds: string; expected_cash: string; debt_sales: string; debt_order_count: number;
   /** Thu nợ cũ trong ca theo hình thức; phần tiền mặt nằm trong két phải có. */
   debt_collected: MethodAmount[]; cash_debt_collected: string; /** Tiền ship thu hộ, đã nằm trong by_payment (L2-SHIP). */ ship_collected?: string;
+  /** Tiền mặt chuyển khỏi két trong ca, đã trừ ở expected_cash (L3-CA-CHUYEN-TIEN); phiếu chốt cũ không có. */ cash_transfer_out?: string; cash_transfers?: { transfer_ref: string; transfer_no: string; amount: string }[];
   /** Việc dở chặn chốt ca (đơn còn chờ tiền QR). */
   blockers: { kind: string; ref: string; message: string }[];
 }

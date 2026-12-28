@@ -66,6 +66,7 @@ function Summary({ s, who, t, f }: { s: ShiftSummary; who: Identity | null; t: S
         {sign(s.debt_sales) > 0 ? stat('debt', t('shift_debt', { n: s.debt_order_count }), showMoney(s.debt_sales, f)) : null}
         {sign(s.cash_debt_collected) > 0 ? stat('debt-cash', t('shift_debt_cash'), showMoney(s.cash_debt_collected, f)) : null}
         {sign(s.ship_collected ?? '0') > 0 ? stat('ship', t('shift_ship'), showMoney(s.ship_collected!, f)) : null}
+        {sign(s.cash_transfer_out ?? '0') > 0 ? stat('transfer', t('shift_transfer', { n: s.cash_transfers?.length ?? 0 }), `-${showMoney(s.cash_transfer_out!, f)}`) : null}
         {stat('expected', t('shift_expected'), showMoney(s.expected_cash, f))}
       </dl>
       <ul className="ks-by-method" data-testid="shift-methods">

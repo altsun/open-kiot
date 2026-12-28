@@ -7,6 +7,7 @@ import type { Transfer, TransferForm } from '../src/model/fund/transfer-api';
 import { editTransferHash, isFundHash, isTransferHash, NEW_TRANSFER_HASH, transferOf } from '../src/model/route';
 
 const s: TransferForm = {
+  tills: [{ code: 'Q1', name: 'Quầy 1', branch: 'CN1', open: true }],
   branches: [{ code: 'CN1', name: 'Cửa hàng Đống Đa' }, { code: 'HO', name: 'Văn phòng' }], banks: [{ code: 'VCB', name: 'Vietcombank' }],
   reasons_payment: [{ code: 'CPCT', name: 'Chi' }], reasons_receipt: [{ code: 'TPCT', name: 'Thu' }], shifts: ['Ca 1', 'Ca 2'], catalog_ready: true,
   defaults: { from_code: 'CN1', shift: 'Ca 2', date: '2026-12-27', reason_code: 'CPCT', recv_reason_code: 'TPCT', description: 'CN1 Cửa hàng Đống Đa nộp tiền doanh số ngày 27/12/2026' }, editing: null,
@@ -40,6 +41,16 @@ describe('L1-CHUYEN-TIEN kiểm phiếu', () => {
     expect([bad({ from: 'xx' }), bad({ to: '' }), bad({ to: 'cn1' }), bad({ amount: null }), bad({ amount: '0' }), bad({ fromBank: 'Viet' }), bad({ toBank: 'Viet' })])
       .toEqual(['ct_need_from', 'ct_need_to', 'ct_same', 'ct_need_amount', 'ct_need_amount', 'ct_bad_bank', 'ct_bad_bank'].map((issue) => ({ issue })));
   });
+});
+
+// [2026-12-28 06:03 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN
+it('chi nhánh gửi nhiều quầy: tiền mặt phải chọn két, mặc định quầy đang đứng; rút từ ngân hàng hoặc chi nhánh một quầy thì không hỏi', () => {
+  const two = { ...s, tills: [...s.tills, { code: 'Q2', name: 'Quầy 2', branch: 'CN1', open: true }, { code: 'Q9', name: 'Quầy 9', branch: 'HO', open: true }] };
+  const body = (d: Draft) => { const r = toBody({ ...d, to: 'HO', amount: '1000' }, two); return 'issue' in r ? r.issue : r.body.quay; };
+  expect([body(startDraft(two)), body(startDraft(two, 'Q9')), body(startDraft(two, 'Q2')), body({ ...startDraft(two), fromBank: 'VCB' })]).toEqual(['ct_need_till', 'ct_need_till', 'Q2', undefined]);
+  const one = toBody({ ...startDraft(s, 'Q1'), to: 'HO', amount: '1000' }, s);
+  expect('body' in one && 'quay' in one.body).toBe(false);
+  expect(startDraft({ ...two, editing: { ...saved, quay: 'Q2' } }, 'Q1').till).toBe('Q2');
 });
 
 it('L1-CHUYEN-TIEN địa chỉ: danh sách, lập mới, sửa một phiếu', () => {

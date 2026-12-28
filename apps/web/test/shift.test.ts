@@ -72,3 +72,11 @@ describe('L2-SHIP phiếu chốt ca', () => {
     expect([nhan({ ...report, ship_collected: '0' }), nhan(report)]).toEqual([[], []]);
   });
 });
+
+// [2026-12-28 06:06 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN
+it('phiếu chốt ca: có chuyển tiền thì thêm dòng âm trước Két phải có; phiếu chốt cũ hoặc không chuyển thì không có dòng', () => {
+  const rows = (r: ShiftReport) => buildSlip(r, { store: 'A', counter: 'Q', warnings: [] }).payment;
+  const x = rows({ ...report, cash_transfer_out: '1500000', cash_transfers: [{ transfer_ref: 'r', transfer_no: 'CT-1', amount: '1500000' }] }), i = x.findIndex((l) => l.label === 'Két phải có');
+  expect(x[i - 1]).toEqual({ label: 'Chuyển tiền (1 phiếu)', value: '-1.500.000' });
+  expect([rows(report), rows({ ...report, cash_transfer_out: '0', cash_transfers: [] })].map((l) => l.some((z) => z.label.startsWith('Chuyển tiền')))).toEqual([false, false]);
+});

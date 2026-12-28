@@ -7,6 +7,7 @@ import { sql } from 'kysely';
 import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
 import { CASH_DIFF_KEY, switchOn } from '../ban-hang/cai-dat.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { missedTransfers } from '../quy/ket-quay.js';
 import { header, parse } from './chung-tu.js';
 import { mayPost } from './duoc-ghi.js';
 import { enqueue } from './hang-doi.js';
@@ -21,13 +22,11 @@ export const OVER_REASON = 'POS-THUA-KET';
 /** Đối tượng nội bộ của chi nhánh (Kế toán đặt `CN-<mã>`): 1381, 3381 theo dõi theo đối tượng. */
 export const branchPartner = (branch: string) => `CN-${branch}`;
 
-interface ShiftCash { quay: string; quay_id: string; branch: string; date: string; hm: string; from: string; cashier: string; expected: string; counted: string; diff: string; transfers: string[] }
+interface ShiftCash { quay: string; quay_id: string; branch: string; date: string; hm: string; from: string; cashier: string; expected: string; counted: string; diff: string }
 async function shiftCash(tx: Tx, t: string, id: string): Promise<ShiftCash | undefined> {
   return (await sql<ShiftCash>`SELECT q.code AS quay, q.id::text AS quay_id, q.chi_nhanh AS branch, to_char(x.closed, 'YYYY-MM-DD') AS date, to_char(x.closed, 'HH24:MI') AS hm,
       to_char(x.opened, CASE WHEN x.opened::date = x.closed::date THEN 'HH24:MI' ELSE 'HH24:MI YYYY-MM-DD' END) AS from, c.opened_by_name AS cashier,
-      c.expected_cash::text AS expected, c.counted_cash::text AS counted, c.difference::text AS diff,
-      coalesce((SELECT array_agg(m.transfer_no ORDER BY m.id) FROM kiot_quy_chuyen m WHERE m.tenant_id = c.tenant_id AND m.from_code = q.chi_nhanh AND m.from_bank = ''
-                 AND m.created_at BETWEEN c.opened_at AND c.closed_at), '{}') AS transfers
+      c.expected_cash::text AS expected, c.counted_cash::text AS counted, c.difference::text AS diff
     FROM kiot_ca c JOIN kiot_quay q ON q.id = c.quay_id AND q.tenant_id = c.tenant_id
     CROSS JOIN LATERAL (SELECT c.opened_at AT TIME ZONE 'Asia/Ho_Chi_Minh' AS opened, c.closed_at AT TIME ZONE 'Asia/Ho_Chi_Minh' AS closed) x
    WHERE c.tenant_id = ${t}::bigint AND c.id = ${id}::bigint AND c.status = 'closed' AND c.difference <> 0`.execute(tx)).rows[0];
@@ -45,10 +44,11 @@ export async function onShiftClosed(tx: Tx, t: string, id: string): Promise<void
 }
 
 export async function loadShiftCash(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedDocument> {
-  const s = await shiftCash(tx, t, r.docRef.slice(SHIFT_CASH_PREFIX.length));
+  const id = r.docRef.slice(SHIFT_CASH_PREFIX.length), s = await shiftCash(tx, t, id);
   if (!s) throw new LedgerBlockedError('MAP_SCHEMA', `Không có ca lệch két ${r.docRef}`, 'docKey');
-  // két phải có của ca chưa trừ phiếu chuyển tiền (pos thì trừ: shifts.ts shiftTransfers, NT-BH-123); gửi cả hai là trừ tiền mặt hai lần
-  if (s.transfers.length) throw new LedgerBlockedError('SHIFT_CASH_TRANSFER', `Trong ca có phiếu chuyển tiền mặt ${s.transfers.join(', ')}, số lệch két chưa trừ khoản này. Kế toán xem lại rồi nhập tay`.slice(0, 500), 'lines');
+  // [2026-12-28 06:00 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN — két phải có đã trừ phiếu chuyển tiền trong ca nên gửi bình thường; chỉ dừng khi biên bản chốt còn sót phiếu (gửi là trừ tiền mặt hai lần)
+  const missed = await missedTransfers(tx, t, id);
+  if (missed.length) throw new LedgerBlockedError('SHIFT_CASH_TRANSFER', `Biên bản chốt ca chưa trừ phiếu chuyển tiền mặt ${missed.join(', ')}. Kế toán xem lại rồi nhập tay`.slice(0, 500), 'lines');
   const short = s.diff.startsWith('-'), amount = exactNumber(s.diff.replace('-', ''), 'totals.total');
   return { scope: { quayId: s.quay_id }, openAmount: '0', doc: parse({ docType: 'manual_journal',
     ...header({ docRef: r.docRef, docNo: docNo(s), businessDate: s.date, version: r.version, sourceVersion: r.sourceVersion, branchCode: s.branch }, 'kiot.shift_cash'),

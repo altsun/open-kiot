@@ -21,6 +21,8 @@ export const transferEn: Record<keyof typeof transferVi, string> = {
   ct_to: 'Receiving branch',
   ct_from_bank: 'Sending bank (withdraw)',
   ct_to_bank: 'Receiving bank (deposit)',
+  ct_till: 'Cash taken from till', ct_need_till: 'Choose the till the cash was taken from.',
+  'err.TILL_REQUIRED': 'Several tills in this branch have an open shift', 'err.TILL_REQUIRED.hint': 'Choose the till the cash was taken from.', 'err.TILL_NOT_IN_BRANCH': 'That till is not in the sending branch',
   ct_from_bank_col: 'From bank',
   ct_to_bank_col: 'To bank',
   ct_amount: 'Amount',
