@@ -67,6 +67,14 @@ describe('L2-DIEM điểm thành viên', () => {
     expect((await k.goi('khac', 'GET', `/kiot/khach/${BA}/diem`)).statusCode).toBe(404);
   });
 
+  it('danh sách khách ghi tên hạng theo tổng đã tích; khách chưa tích thì hạng đầu; cửa hàng chưa khai chương trình thì để trống', async () => {
+    await k.ok(k.goi('tn', 'POST', '/kiot/khach', { phone: '0977000009', name: 'Khách chưa mua' }));
+    const hang = async (ten: string) => (await k.ok(k.goi(ten, 'GET', '/kiot/khach?q=0977000'))).items.map((c: Row) => [c.code, c.tier]).sort();
+    expect(await hang('tn')).toEqual([[BA, 'Vàng'], ['0977000009', 'Mới']]);
+    await k.ok(k.goi('khac', 'POST', '/kiot/khach', { phone: BA, name: 'Khách nơi khác' }));
+    expect(await hang('khac')).toEqual([[BA, '']]);
+  });
+
   it('điểm theo mã hàng không tính dòng quà; tổng tính điểm là tổng sau giảm giá', async () => {
     const v = await ct(), policies = [...v.content.policies, CT({ code: 'MA', title: 'Theo mã', kind: 'item', items: [{ item_id: QUA, points: '7' }] })];
     await k.ok(luu({ ...v.content, policies }, v.version));

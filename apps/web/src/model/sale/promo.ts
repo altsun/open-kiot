@@ -22,6 +22,8 @@ export interface PromoQuote {
   skipped?: PromoSkip[];
   /** Chương trình đang áp mà khách của hoá đơn còn thiếu thông tin bắt buộc. */
   need_customer?: NeedCustomer[];
+  /** Chương trình đang áp mà đã hết lượt; câu do máy chủ viết. */
+  spent?: { program_id: string; code: string; text: string }[];
 }
 /** `cart` = giỏ lúc thu ngân tự chọn; giỏ còn y vậy thì máy không tự chọn thêm. */
 export interface PromoPick { selected: string[]; cart?: string; coupons: string[]; giftQty: Record<string, number>; /** Lý do hạ quà, theo khoá suất quà. */ giftReason?: Record<string, string> }

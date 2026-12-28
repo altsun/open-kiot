@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-TIEN-SHIP",
+  "ref": "L1-TIEN-SHIP",
+  "target_branch": "main",
+  "base_sha": "2fbb5bab3e69f74373e9ee2294fe77af7a905c63",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tiền ship thu hộ ở quầy",
+      "status": "OK",
+      "ids": [
+        "retail.ship-collect",
+        "retail.sell-on-credit",
+        "retail.min-sale-total",
+        "retail.sale-window"
+      ],
+      "result_digest": "sha256:55378db016547d18caf17bea5ce17e01b9a300b8f960c5461fcebe4cc87aa100",
+      "at": "2026-12-28T10:08:39.948Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tiền ship thu hộ ở quầy",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:08:39.948Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tiền ship thu hộ ở quầy",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:08:39.948Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

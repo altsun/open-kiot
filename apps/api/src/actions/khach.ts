@@ -8,6 +8,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { normalizePhone } from '@open-kiot/retail-kernel';
 import { blockedPartner, customerOrders, findCustomers, type Customer } from '../ban-hang/khach.js';
 import { money } from '../ban-hang/doc.js';
+import { tierNames } from '../diem/so-diem.js';
 import type { Tx } from '../ban-hang/nap.js';
 
 export const customer = z.object({ code: z.string(), name: z.string(), phone: z.string(), address: z.string(), tax_code: z.string(), email: z.string(), birthday: z.string().nullable(), in_catalog: z.boolean(),
@@ -19,9 +20,14 @@ export const customerSearchAction = defineAction({
   id: 'kiot.customer.search', title: 'Tìm khách tại quầy (SĐT, tên không dấu, mã)',
   permission: 'kiot:ban-hang-lap', effect: 'read', idempotency: 'natural',
   input: z.object({ q: z.string().trim().max(100).default(''), today: z.enum(['0', '1']).default('0'), limit: z.coerce.number().int().min(1).max(200).default(20) }),
-  output: z.object({ items: z.array(customer) }),
+  /** `tier` = tên hạng thành viên; '' khi cửa hàng chưa khai chương trình điểm. */
+  output: z.object({ items: z.array(customer.extend({ tier: z.string() })) }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/khach' }, mcp: false, ai: 'read' },
-  handler: async (ctx, i) => ({ items: await findCustomers(ctx.data.tx as unknown as Tx, ctx.tenant.id, { q: i.q, limit: i.limit, ...(i.today === '1' ? { day: today() } : {}) }) }),
+  async handler(ctx, i) {
+    const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, found = await findCustomers(tx, t, { q: i.q, limit: i.limit, ...(i.today === '1' ? { day: today() } : {}) });
+    const tiers = await tierNames(tx, t, found.map((c) => c.code));
+    return { items: found.map((c) => ({ ...c, tier: tiers.get(c.code) ?? '' })) };
+  },
 });
 
 export const customerCheckAction = defineAction({

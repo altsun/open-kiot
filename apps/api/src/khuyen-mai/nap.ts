@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { sql } from 'kysely';
 import { remainingOf, type CustomerField, type PromoKind, type PromoProgram, type Remaining } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
+import { quotasAt, type Quota } from './luot.js';
 import { itemsOf, lotItems, toKernelRule, type OptionsIn, type RuleIn } from './luat.js';
 
 export interface ProgramRow {
@@ -43,6 +44,8 @@ export interface LoadedPrograms {
   required: Map<string, readonly CustomerField[]>;
   /** Phần còn lại của hạn mức số lượng, chỉ có chương trình khai hạn mức. */
   remaining: Map<string, Remaining>;
+  /** Hạn mức lượt và số lượt đã dùng (L1-LUOT-KM). */
+  quotas: Map<string, Quota[]>;
   programs: (skuOf: (itemId: string) => string) => PromoProgram[];
   /** Mặt hàng làm quà và thành phần của bộ combo: phải nạp thêm vì có thể không nằm trong giỏ. */
   extraItems: string[];
@@ -88,6 +91,7 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: s
     lotItems: (cart) => { const l = rows.map((r) => lotItems(r.rules)); return [...new Set(l.some((x) => x.all) ? cart : l.flatMap((x) => x.items))]; },
     required: new Map(rows.map((r) => [r.id, r.options.require_customer ?? []])),
     remaining: await remainingAt(tx, tenantId, branch, rows),
+    quotas: await quotasAt(tx, tenantId, branch, customer, rows),
     programs: (skuOf) => rows.map((r) => toKernel(r, skuOf)),
     extraItems: [...new Set(rows.flatMap((r) => { const i = itemsOf(r.rules); return [...i.gifts, ...i.bundles]; }))],
     used: new Map(used.map((u) => [u.program_id, { total: u.total, byCustomer: u.mine }])),

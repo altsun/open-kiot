@@ -8,7 +8,8 @@ import type { Sale } from '../../controller/sale/useSale';
 import type { Quote } from '../../model/sale/api';
 import { isLocked } from '../../model/sale/cart';
 import { goodsAndDiscount, NOTE_MAX } from '../../model/sale/extras';
-import { sign } from '../../model/sale/money';
+import { showMoney, sign, type Fmt } from '../../model/sale/money';
+import { readShip } from '../../model/sale/ship';
 
 export function NoteField({ s, t }: { s: Sale; t: ShellT }) {
   const note = s.tab.note ?? '', locked = isLocked(s.tab);
@@ -21,6 +22,18 @@ export function NoteField({ s, t }: { s: Sale; t: ShellT }) {
         <div className="ks-field ks-note-total"><small>{t('note_desc')}</small>{box(t('note_big'), 10)}<small>{t('note_count', { n: note.length, max: NOTE_MAX })}</small></div>
       </Sheet>
     </div>
+  );
+}
+
+/** Tiền ship thu hộ, chỉ khi cửa hàng bật. Để trống = shop trả ship hoặc không có ship. */
+export function ShipField({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
+  if (!s.shipShown) return null;
+  const v = s.tab.attempt?.body.ship_collect ?? s.ship;
+  return (
+    <label className="ks-field"><span>{t('ship_pays')}</span>
+      <input inputMode="numeric" autoComplete="off" placeholder="0" readOnly={isLocked(s.tab)} value={sign(v) > 0 ? showMoney(v, f) : ''} onChange={(e) => s.writeShip(readShip(e.target.value))} />
+      <small>{t('ship_hint')}</small>
+    </label>
   );
 }
 

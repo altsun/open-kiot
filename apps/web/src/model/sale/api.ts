@@ -33,7 +33,7 @@ export interface Receipt extends Omit<Quote, 'vouchers'> {
 }
 
 /** Công tắc của cửa hàng: bán ghi nợ, giảm tay cho mọi nhân viên, sửa khách tại quầy. */
-export interface SaleRule { sell_on_credit: boolean; manual_promo_all: boolean; customer_edit: boolean }
+export interface SaleRule { sell_on_credit: boolean; manual_promo_all: boolean; customer_edit: boolean; require_shift?: boolean; ship_collect?: boolean }
 export type Shift = { opened_at: string } | null;
 
 const READ = { timeoutMs: 10_000 };

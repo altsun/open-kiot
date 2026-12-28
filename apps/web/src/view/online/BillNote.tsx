@@ -9,7 +9,7 @@ import type { CartTab } from '../../model/sale/cart';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, type Fmt } from '../../model/sale/money';
 
-export function BillNote({ x, tab, t, f }: { x: OnlineBillState; tab: CartTab; t: ShellT; f: Fmt }) {
+export function BillNote({ x, tab, shipShown, t, f }: { x: OnlineBillState; tab: CartTab; /** Cửa hàng thu hộ tiền ship: phí đã nằm ở ô tiền ship, khỏi nhắc. */ shipShown: boolean; t: ShellT; f: Fmt }) {
   const { refused: r } = x, o = tab.online, e = r?.kind === 'failed' ? cashierError(r.error, [], t, f) : null;
   return (
     <>
@@ -21,7 +21,7 @@ export function BillNote({ x, tab, t, f }: { x: OnlineBillState; tab: CartTab; t
           <em>{t('ol_b_tag', { code: o.code })}</em> <span>{t('ol_b_hint')}</span>
           {o.missing.length ? <b className="ks-err">{t('ol_b_missing', { skus: o.missing.join(', ') })}</b> : null}
           {o.notice ? <b>{t(o.notice.reference ? 'ol_b_paid_ref' : 'ol_b_paid', { amount: showMoney(o.notice.amount, f), ref: o.notice.reference })}</b> : null}
-          {tab.ship ? <b>{t('ol_b_ship', { amount: showMoney(tab.ship, f) })}</b> : null}
+          {tab.ship && !shipShown ? <b>{t('ol_b_ship', { amount: showMoney(tab.ship, f) })}</b> : null}
         </div>
       ) : null}
     </>

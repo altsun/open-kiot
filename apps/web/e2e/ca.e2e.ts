@@ -3,7 +3,7 @@
 // [2026-12-27 01:03 PM Johnny Chu - Chu Hoàng Anh] L1-CA — E2E ca bán trên API + PostgreSQL thật: mở ca, số liệu ca, đếm két, chặn khi còn việc dở, vẫn chốt có lý do, in phiếu, mở ca mới.
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
-import { HANG, KHACH, client, confirm, dialog, itemId, loseReplies, open, row, scan, spyPrint } from './mau';
+import { HANG, KHACH, client, confirm, dialog, itemId, loseReplies, open, row, scan, signIn, spyPrint } from './mau';
 
 const ca = (quay: string) => query(`SELECT c.status, c.opening_cash::text AS opening, c.counted_cash::text AS counted, c.expected_cash::text AS expected, c.difference::text AS diff, c.note, c.report->>'forced' AS forced, c.report->'cash_count' AS count, c.report->>'cash_other' AS other
   FROM kiot_ca c JOIN kiot_quay q ON q.id = c.quay_id AND q.tenant_id = c.tenant_id WHERE q.code = $1 ORDER BY c.id`, [quay]);
@@ -135,18 +135,37 @@ test('máy chủ báo lệch bảng đếm thì ca vẫn mở; mất phản hồ
   expect(await ca('CALECH')).toMatchObject([{ status: 'closed', counted: '30000.00', diff: '30000.00' }]);
 });
 
-test('cửa hàng bắt buộc mở ca: bán khi chưa mở thì hộp Mở ca bật lên, giỏ còn nguyên, mở xong bán được; đơn chưa rõ kết quả phải có lý do mới chốt', async ({ page }) => {
+test('cửa hàng bắt buộc mở ca: vào màn bán được nhắc một lần, chưa mở thì không thu tiền, giỏ còn nguyên, mở xong bán được; ca bị chốt ở máy khác thì máy chủ từ chối và hộp Mở ca bật lên; đơn chưa rõ kết quả phải có lý do mới chốt', async ({ page }) => {
   const rule = (v: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,require_shift}', to_jsonb($1::text)) WHERE code = 'e2e'`, [v]);
   await rule('on');
   try {
-    await open(page, 'CABUOC');
-    const sell = async () => { await page.keyboard.press('F7'); await expect(confirm(page)).toBeEnabled(); await page.keyboard.press('Enter'); };
+    await signIn(page);
+    await page.route('**/api/v1/kiot/ca?*', (r) => r.abort());
+    await page.getByRole('combobox', { name: 'Quầy', exact: true }).selectOption('CABUOC');
     await scan(page, HANG.khan.barcode);
-    await expect(page.getByTestId('total')).toContainText('35.000');
-    await sell();
-    await expect(dialog(page).getByLabel('Tiền đầu ca')).toBeVisible();
-    await dialog(page).getByRole('button', { name: 'Mở ca', exact: true }).click();
+    await expect(btn(page, 'Thanh toán')).toBeDisabled();
+    await expect(page.getByText('Chưa tải xong thông tin ca bán')).toBeVisible();
+    await page.unroute('**/api/v1/kiot/ca?*');
+    const mo = dialog(page).getByLabel('Tiền đầu ca'); // tự hỏi lại, biết chưa có ca thì nhắc
+    await expect(mo).toBeVisible();
+    await page.keyboard.press('Escape');
     await expect(dialog(page)).toHaveCount(0);
+    await expect(page.getByText('Chưa mở ca bán hàng', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Đơn hàng' }).click();
+    await page.getByRole('link', { name: 'Bán hàng', exact: true }).click();
+    await expect(row(page, HANG.khan.name)).toHaveCount(1);
+    await expect(dialog(page)).toHaveCount(0); // chỉ nhắc một lần
+    const sell = async () => { await page.keyboard.press('F7'); await expect(confirm(page)).toBeEnabled(); await page.keyboard.press('Enter'); };
+    await expect(page.getByTestId('total')).toContainText('35.000');
+    await page.keyboard.press('F7');
+    await expect(mo).toBeVisible();
+    await expect(confirm(page)).toHaveCount(0);
+    const openShift = async () => { await dialog(page).getByRole('button', { name: 'Mở ca', exact: true }).click(); await expect(dialog(page)).toHaveCount(0); };
+    await openShift();
+    await query("UPDATE kiot_ca SET status = 'closed', closed_at = now() WHERE quay_id = (SELECT id FROM kiot_quay WHERE code = 'CABUOC')"); // máy khác vừa chốt
+    await sell();
+    await expect(mo).toBeVisible();
+    await openShift();
     await expect(row(page, HANG.khan.name)).toHaveCount(1);
     const net = await loseReplies(page, 99);
     await sell();
@@ -156,6 +175,6 @@ test('cửa hàng bắt buộc mở ca: bán khi chưa mở thì hộp Mở ca b
     await page.getByLabel('Tiền lẻ khác').fill('0');
     await btn(page, 'Vẫn chốt ca').click();
     await expect(page.getByRole('alert').filter({ hasText: 'ghi lý do vẫn chốt' })).toBeVisible();
-    expect(await ca('CABUOC')).toMatchObject([{ status: 'open' }]);
+    expect(await ca('CABUOC')).toMatchObject([{ status: 'closed' }, { status: 'open' }]);
   } finally { await rule('off'); }
 });

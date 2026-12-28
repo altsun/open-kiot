@@ -5,8 +5,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { query, salesOf } from './csdl';
 import { client, confirm, HANG, itemId, loseReplies, open, receipt, row, scan, spy } from './mau';
 
-type Q = 'OLTHU' | 'OLNHIEU' | 'OLMAT' | 'OLHAI';
-test.beforeAll(async () => { await query("UPDATE kiot_quay SET chi_nhanh = 'CN-' || code WHERE tenant_id = 9001 AND code IN ('OLTHU', 'OLNHIEU', 'OLMAT', 'OLHAI')"); });
+type Q = 'OLTHU' | 'OLNHIEU' | 'OLMAT' | 'OLHAI' | 'OLSHIP';
+test.beforeAll(async () => { await query("UPDATE kiot_quay SET chi_nhanh = 'CN-' || code WHERE tenant_id = 9001 AND code IN ('OLTHU', 'OLNHIEU', 'OLMAT', 'OLHAI', 'OLSHIP')"); });
 const don = async (quay: Q, code: string, x: { name?: string; ship?: number; skus?: string[]; notice?: object } = {}) => String((await query(`INSERT INTO kiot_online_order (tenant_id, code, chi_nhanh, source, customer_name, phone, address, ship_fee, lines, status, payment_notice, created_by)
   VALUES (9001, $1, $2, 'FB', $3, '091200000' || right($1, 1), '12 Lê Lợi', $4, $5::jsonb, 'shipping', $6::jsonb, 'bot') RETURNING id::text`,
 [code, `CN-${quay}`, x.name ?? 'Chị Mai', x.ship ?? 0, JSON.stringify((x.skus ?? [HANG.khan.sku]).map((sku) => ({ sku, name: sku, unit: 'Gói', qty: '2', price: '30000' }))), x.notice ? JSON.stringify(x.notice) : null]))[0]!.id);
@@ -112,4 +112,22 @@ test('quầy khác đã thu đơn: chốt bị từ chối, không có hoá đơ
   await page.goto(`/#/ban-hang?don-online=${id}`);
   await expect(page.getByTestId('online-refused')).toContainText('Đơn OLB6 đang ở trạng thái Hoàn tất');
   await expect(page.locator('.ks-lines tbody tr')).toHaveCount(0);
+});
+
+test('cửa hàng thu hộ tiền ship: phí ship của đơn online vào ô tiền ship, khách trả gồm cả ship, tổng đơn không gồm', async ({ page }) => {
+  const id = await don('OLSHIP', 'OLB7', { ship: 30000 });
+  await query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,ship_collect}', to_jsonb('on'::text)) WHERE code = 'e2e'`);
+  try {
+    await open(page, 'OLSHIP');
+    const sent = spy(page);
+    await hoanTat(page, 'OLB7');
+    await expect(dai(page)).toContainText('OLB7');
+    await expect(page.getByLabel('Tiền ship khách trả')).toHaveValue('30.000');
+    await expect(dai(page)).not.toContainText('chưa nằm trong tổng');
+    await expect(page.getByTestId('total')).toContainText('70.000');
+    await traTien(page);
+    await expect(receipt(page)).toBeVisible();
+    expect(JSON.parse(sent[0]!.body)).toMatchObject({ online_id: id, ship_collect: '30000', expected_total: '70000', payments: [{ method: 'TM', amount: '100000' }] });
+    expect((await trang(id)).status).toBe('done');
+  } finally { await query(`UPDATE tenants SET settings = settings #- '{kiot,ship_collect}' WHERE code = 'e2e'`); }
 });

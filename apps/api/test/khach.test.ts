@@ -39,7 +39,7 @@ describe('L2-KH tìm khách', () => {
     expect(await ma('ncc01')).toEqual([]);
     expect(await ma('%')).toEqual([]);
     expect(await ma('_____')).toEqual([]);
-    expect((await tim('kh001'))[0]).toEqual({ code: 'KH001', name: 'Nguyễn Thị Đào', phone: '0911 222.333', address: '1 Lê Lợi', tax_code: '0101234567', email: 'dao@example.com', birthday: null, in_catalog: true, order_count: 0, total_spent: '0', credit_sold: '0', last_order_at: null });
+    expect((await tim('kh001'))[0]).toEqual({ code: 'KH001', name: 'Nguyễn Thị Đào', phone: '0911 222.333', address: '1 Lê Lợi', tax_code: '0101234567', email: 'dao@example.com', birthday: null, in_catalog: true, order_count: 0, total_spent: '0', credit_sold: '0', last_order_at: null, tier: '' });
   });
 
   it('SĐT: một phần, có dấu ngăn, +84; trùng đúng đứng đầu; khách chỉ có trên đơn cũng ra', async () => {
