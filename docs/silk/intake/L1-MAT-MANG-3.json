@@ -10,7 +10,7 @@
       "query": "màn bán chuyển sang bán dự phòng khi mất mạng, gửi bù, dải cảnh báo",
       "status": "OK",
       "ids": [
-        "retail.offline-sale",
+        "retail.offline-counter",
         "retail.stock-transfer"
       ],
       "result_digest": "sha256:7123ee48f29cab85be96974ea689f6a07f6c38a3eccddf8e682fba860aee4b5f",

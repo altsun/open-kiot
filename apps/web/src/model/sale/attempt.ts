@@ -38,7 +38,7 @@ export interface ConfirmBody extends PartnerFields {
   ship_collect?: string;
   expected_total: string;
 }
-export interface Attempt { key: string; body: ConfirmBody; startedAt: number; /** Số lần đã rời máy (ghi xuống trước khi gửi). */ sends: number; /** Báo giá khách đã thấy lúc bấm trả tiền; chỉ giữ khi cửa hàng cho bán lúc mất mạng (retail.offline-sale R12). */ shown?: Quote; /** Đổi hàng: phiếu hoàn ghi cùng một lần với đơn (retail.sale-return R07). */ exchange?: ReturnPart; /** Phần voucher hãng trả thay: khách trả tổng đơn trừ phần này. */ brandPaid?: string }
+export interface Attempt { key: string; body: ConfirmBody; startedAt: number; /** Số lần đã rời máy (ghi xuống trước khi gửi). */ sends: number; /** Báo giá khách đã thấy lúc bấm trả tiền; chỉ giữ khi cửa hàng cho bán lúc mất mạng (retail.offline-counter R12). */ shown?: Quote; /** Đổi hàng: phiếu hoàn ghi cùng một lần với đơn (retail.sale-return R07). */ exchange?: ReturnPart; /** Phần voucher hãng trả thay: khách trả tổng đơn trừ phần này. */ brandPaid?: string }
 
 /** Ngắn hơn hạn giữ khoá 7 ngày của lõi một ngày. */
 export const KEY_SAFE_MS = 6 * 24 * 3600_000;
