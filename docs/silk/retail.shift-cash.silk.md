@@ -7,7 +7,7 @@ keywords: [ca-ban, shift, dem-ket, cash-count, pos]
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 5258a42f570e83762d6f9ec0e0bb168554ef6f59
+commit: 7101111cbb8c3327cb7fb5b656d822ea013a55ca
 updated: 2026-12-28
 origin: native
 spec: proposed
@@ -23,6 +23,10 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 01:08 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đọc lại và ghim f5ecd0495: R05 confirmSale chỉ thêm tên người lập đơn, chặn SHIFT_REQUIRED không đổi; R01–R07 giữ nguyên, thêm ca kiểm ở màn -->
 
 <!-- [2026-12-27 01:36 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đọc lại và ghim 10d5b1774: luật và mã máy chủ không đổi từ lần ghim ở main; thêm ca kiểm ở màn cho R01, R02, R03, R05, R06, R07 -->
+
+<!-- [2026-12-28 10:37 AM Johnny Chu - Chu Hoàng Anh] L1-DOI-CHIEU-2 — đọc lại và ghim 6c362898b: luật máy chủ không đổi; màn bán chặn thanh toán ngay khi chưa mở ca hoặc chưa biết ca, ca E2E của R05 đổi tên -->
+
+<!-- [2026-12-28 11:04 AM Johnny Chu - Chu Hoàng Anh] L1-DOI-CHIEU-2 — đọc lại và ghim 75f4eaf4f: gộp main sau #271 (tiền ship vào két đứng dòng riêng), luật không đổi -->
 
 # Silk — Ca bán theo quầy và đếm két
 
@@ -71,7 +75,7 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 | R06 | positive | `apps/web/e2e/ca.e2e.ts` | ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới |
 | R02 | negative | `apps/web/e2e/ca.e2e.ts` | máy chủ báo lệch bảng đếm thì ca vẫn mở; mất phản hồi lúc chốt rồi bấm lại vẫn một biên bản |
 | R03 | positive | `apps/web/e2e/ca.e2e.ts` | máy chủ báo lệch bảng đếm thì ca vẫn mở; mất phản hồi lúc chốt rồi bấm lại vẫn một biên bản |
-| R05 | negative | `apps/web/e2e/ca.e2e.ts` | cửa hàng bắt buộc mở ca: bán khi chưa mở thì hộp Mở ca bật lên, giỏ còn nguyên, mở xong bán được; đơn chưa rõ kết quả phải có lý do mới chốt |
+| R05 | negative | `apps/web/e2e/ca.e2e.ts` | cửa hàng bắt buộc mở ca: vào màn bán được nhắc một lần, chưa mở thì không thu tiền, giỏ còn nguyên, mở xong bán được; ca bị chốt ở máy khác thì máy chủ từ chối và hộp Mở ca bật lên; đơn chưa rõ kết quả phải có lý do mới chốt |
 | R07 | negative | `apps/web/e2e/ca.e2e.ts` | còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị chặn, giữ số đã đếm, vẫn chốt phải có lý do; hoá đơn giữ chỉ nhắc |
 | R02 | positive | `apps/web/test/shift.test.ts` | mệnh giá 500k đến 1k, cộng tiền lẻ, chỉ giữ dòng có tờ; tổng bằng tổng máy chủ tự tính |
 | R08 | positive | `apps/api/test/thu-no.test.ts` | ca: tiền mặt thu nợ cộng vào két phải có, không tính là doanh thu; chuyển khoản hiện riêng |

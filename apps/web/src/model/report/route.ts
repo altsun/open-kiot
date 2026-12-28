@@ -5,6 +5,9 @@ import type { ReportRange } from './range';
 
 export const REPORT_HASH = '#/bao-cao';
 export const isReportHash = (hash: string): boolean => /^#\/?bao-cao(\/|\?|$)/.test(hash);
+/** Tab ghim Chính sách bán hàng. */
+export const POLICY_HASH = '#/chinh-sach';
+export const isPolicyHash = (hash: string): boolean => /^#\/?chinh-sach(\/|\?|$)/.test(hash);
 export const REPORTS = ['dong', 'phieu', 'thu', 'nhom', 'ngay', 'cs', 'cskh'] as const;
 export type ReportId = (typeof REPORTS)[number];
 export const KINDS = ['sale', 'return', 'all'] as const;

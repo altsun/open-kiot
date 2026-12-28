@@ -18,6 +18,7 @@ import { BranchPick, BranchSelect } from '../fund/FundPage';
 import { saveFile } from '../save-file';
 import { sheet } from '../sheet';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { AskSheet, type Ask } from './AskSheet';
 import { RequestForm } from './RequestForm';
 import { TransferDetail } from './TransferDetail';
 import { TransferLogTab } from './TransferLogTab';
@@ -46,7 +47,9 @@ function Page({ v, fresh, t, f }: { v: StockTransfers; /** Địa chỉ yêu c�
   const [empty, setEmpty] = useState(false);
   /** Hộp đề nghị đang mở; `of` null = lập mới. */
   const [picked, setForm] = useState<{ of: string | null } | null>(null);
-  const [said, setSaid] = useState('');
+  const [said, setSaid] = useState(''), [ask, setAsk] = useState<Ask | null>(null);
+  const clear = (cn: string) => { setSaid(''); setAsk({ slot: `kho:de-nghi-huy-het:${cn}`, title: t('cl_clear'), text: t('cl_clear_text', { cn }), yes: t('cl_clear'), reason: t('cl_clear_reason'), min: 5, danger: true,
+    run: async (key, reason) => { const r = await v.api.clearRequests(cn, reason, key); setSaid(t('cl_cleared', { n: r.cancelled.length })); } }); };
   const all = v.focus ? v.flows.filter(needsAction) : v.flows, rows = filterFlow(all, v.focus ? 'all' : stage, text), counts = stageCounts(v.flows), bad = badDays(draft);
   const excel = () => {
     setEmpty(rows.length === 0);
@@ -71,6 +74,7 @@ function Page({ v, fresh, t, f }: { v: StockTransfers; /** Địa chỉ yêu c�
         <Btn aria-pressed={v.focus} onClick={() => (v.focus ? reset() : v.setFocus(true))}>{t(v.focus ? 'ck_see_all' : 'ck_focus')}</Btn>
         <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
         <Btn disabled={!v.data} onClick={excel}>{t('fund_excel')}</Btn>
+        {v.data && v.who?.permissions?.includes('kiot:de-nghi-chuyen-duyet') ? <Btn onClick={() => clear(v.data!.branch)}>{t('cl_clear')}</Btn> : null}
         {edit ? <Btn tone="primary" disabled={!v.data} onClick={() => edit(null)}>{t('dn_add')}</Btn> : null}
       </div>
       {bad ? <p className="ks-warn" role="alert">{t('ck_bad_days')}</p> : null}
@@ -82,6 +86,7 @@ function Page({ v, fresh, t, f }: { v: StockTransfers; /** Địa chỉ yêu c�
       {v.data?.cut ? <p className="ks-warn" role="alert">{t('ck_cut')}</p> : null}
       {said ? <p className="st-note" role="status">{said}</p> : null}
       <List v={v} rows={rows} onEdit={edit} t={t} f={f} />
+      {ask ? <AskSheet key={ask.slot} ask={ask} scope={v.scope} onDone={() => { setAsk(null); v.refresh(); }} onClose={() => setAsk(null)} t={t} f={f} /> : null}
       {form ? <RequestForm v={v} of={form.of} onDone={(no) => { setSaid(t(form.of ? 'dn_edited' : 'dn_done', { no })); shut(); }} onClose={shut} t={t} f={f} /> : null}
       {v.open && !form ? <TransferDetail key={v.open.request ?? v.open.ticket} v={v} onEdit={edit} onClose={() => { location.hash = STOCK_MOVE_HASH; }} t={t} f={f} /> : null}
     </>

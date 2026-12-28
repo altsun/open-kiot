@@ -29,6 +29,8 @@ export function usePromo(cart: CartHandle, tab: CartTab, quote: QuoteState) {
     isGone: (key: string) => gone.includes(key),
     /** Báo giá đúng giỏ này đang đòi thông tin khách: không mở hộp trả tiền, không lập đơn chờ chuyển khoản. */
     lacks: ready && (got?.need_customer?.length ?? 0) > 0,
+    /** Còn chương trình hết lượt: báo, không mở hộp trả tiền (SaleScreen.tsx:233 của OpenPOS). */
+    spent: ready && (got?.spent?.length ?? 0) > 0,
     /** Có báo giá đúng giỏ này và khuyến mại chưa được xem xong. */
     due: ready && (gone.length > 0 || needsReview(rows, seen[tab.id])),
     togglePanel: () => setPanel((x) => !x),

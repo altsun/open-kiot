@@ -115,5 +115,5 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
 
 const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created', 'kiot.cash-transfer.sent', 'kiot.debt.collected', 'kiot.sale.payment-method-changed', 'kiot.debt.payment-method-changed',
   'kiot.stock-issue.posted', 'kiot.stock-issue.cancelled', 'kiot.stock.counted', 'kiot.shift.closed',
-  'kiot.transfer.shipped', 'kiot.transfer.received', 'kiot.transfer.unreceived', 'kiot.transfer.settled', 'kiot.transfer.rejected', 'kiot.transfer.cancelled'], handle: onDocument });
+  'kiot.transfer.shipped', 'kiot.transfer.unshipped', 'kiot.transfer.received', 'kiot.transfer.unreceived', 'kiot.transfer.settled', 'kiot.transfer.rejected', 'kiot.transfer.cancelled'], handle: onDocument });
 export const registerAccountingEvents = (): void => registerSubscribers([accountingQueue]);

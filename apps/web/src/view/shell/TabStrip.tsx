@@ -5,7 +5,8 @@ import { useContext, useState, type DragEvent } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Confirm } from '@bizcity/web-shell/ui-kit';
 import { PageTabsContext } from '../../controller/shell/usePageTabs';
-import { SALE_TAB, type PageTab } from '../../model/page-tabs';
+import { SALE_TAB, tabKey, type PageTab } from '../../model/page-tabs';
+import { STOCK_MOVE_HASH } from '../../model/route';
 
 export function TabStrip({ labelOf, t }: { labelOf: (key: string) => string; t: ShellT }) {
   const tabs = useContext(PageTabsContext);
@@ -17,7 +18,7 @@ export function TabStrip({ labelOf, t }: { labelOf: (key: string) => string; t: 
   const closeAll = () => { const all = tabs.tabs.filter((x) => !x.pinned && tabs.isDirty(x.key)).length; if (all) setAsking({ all }); else tabs.closeAll(); };
   const drop = (key: string) => ({ onDragOver: (e: DragEvent) => { if (drag) e.preventDefault(); }, onDrop: (e: DragEvent) => { e.preventDefault(); if (drag) tabs.move(drag, key); setDrag(null); } });
   const Tab = (x: Pick<PageTab, 'key' | 'pinned'>) => {
-    const label = labelOf(x.key), hot = x.pinned && x.key !== SALE_TAB && badge.total > 0, count = t('tabs_waiting', { receipts: badge.receipts, approvals: badge.approvals });
+    const label = labelOf(x.key), hot = x.key === tabKey(STOCK_MOVE_HASH) && badge.total > 0, count = t('tabs_waiting', { receipts: badge.receipts, approvals: badge.approvals });
     return (
       <span key={x.key} className="ks-page" data-on={tabs.active === x.key || undefined} data-hot={hot || undefined} draggable={!x.pinned} onDragStart={() => setDrag(x.key)} onDragEnd={() => setDrag(null)} {...drop(x.key)}>
         <button type="button" role="tab" aria-selected={tabs.active === x.key} title={t(x.pinned ? 'tabs_fixed' : 'tabs_drag', { name: label })} onClick={() => tabs.open(x.key)}>

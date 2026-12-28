@@ -1,0 +1,9 @@
+{
+  "schema_version": "bizcity_silk_scaffold@1",
+  "task_id": "L4-VAO-MAY-BAN",
+  "id": "retail.counter-landing",
+  "tool": "silk.new",
+  "base_sha": "1ddcf0f44cca006431719b0f0832b90e4154fe25",
+  "rules": 4,
+  "digest": "sha256:23ca65e6f6265fb01eb8691db68c00095897b2189b498ab9366383aa6af1439f"
+}

@@ -11,6 +11,8 @@ export const extrasVi = {
   note_desc: 'Ghi chú của hoá đơn, in trên bill và gửi kèm đơn.',
   note_count: '{n}/{max} ký tự',
   note_done: 'Xong',
+  ship_pays: 'Tiền ship khách trả', ship_hint: 'Thu hộ bên giao, không vào tổng đơn và hoá đơn. Shop trả ship thì để trống.', ship_outside: 'Tiền ship thu hộ (ngoài tổng)',
+  ship_no_qr: 'Có tiền ship khách trả: thu bằng Tiền mặt hoặc Đa hình thức (QR chờ tiền không thu được ship).', ship_short: 'Tiền ship phải thu ngay bằng tiền mặt, chuyển khoản hoặc thẻ: còn thiếu {amount}',
   sum_goods: 'Tiền hàng',
   sum_discount: 'Chiết khấu',
   sum_tax: 'Trong đó thuế',

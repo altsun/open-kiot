@@ -55,7 +55,7 @@ export async function khung(tienTo: string, nguoi: Record<string, Nguoi>) {
     return x.json().data;
   };
   return {
-    RUN, goi, ok, dong: () => server.close(),
+    RUN, goi, ok, app: server.app, dong: () => server.close(),
     quay: (tenant: number, code: string, kho: string, chiNhanh = '') =>
       pgq(`INSERT INTO kiot_quay (tenant_id, code, name, kho, chi_nhanh, created_by) VALUES ($1, $2, 'Quầy', $3, $4, 'test')`, [tenant, code, kho, chiNhanh]),
     /** Mặt hàng 100.000đ / Chai (8%), tồn đầu ở kho; trả item_id. */

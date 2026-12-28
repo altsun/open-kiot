@@ -6,6 +6,7 @@ import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { abs, minus, readMoney, showMoney, sign, type Fmt } from '../../model/sale/money';
+import { shipShort } from '../../model/sale/ship';
 import { balanceOf, initialSplit, remaining, setAmount, splitIssue, splitMethods, splitParts, toggleRow, type PayChoice, type PayMethod, type SplitRow } from '../../model/sale/split';
 
 export function SplitSheet({ s, choice, t, f }: { s: Sale; choice: PayChoice; t: ShellT; f: Fmt }) {
@@ -18,7 +19,7 @@ export function SplitSheet({ s, choice, t, f }: { s: Sale; choice: PayChoice; t:
 }
 
 function SplitForm({ total, s, choice, t, f }: { total: string; s: Sale; choice: PayChoice; t: ShellT; f: Fmt }) {
-  const [{ methods, balance }] = useState(() => { const list = splitMethods(s.qrReady, Boolean(s.exchange)); return { methods: list, balance: balanceOf(choice, list, s.qrReady) }; }); // hộp đang mở không đổi dòng giữa chừng
+  const [{ methods, balance }] = useState(() => { const list = splitMethods(s.qrReady, Boolean(s.exchange)); return { methods: list, balance: balanceOf(choice, list, s.ship === '0' && s.qrReady) }; }); // hộp đang mở không đổi dòng giữa chừng
   const [rows, setRows] = useState<SplitRow[]>(() => initialSplit(total, balance, methods));
   const [cashText, setCashText] = useState('');
   const cash = rows.find((r) => r.method === 'TM' && r.active);
@@ -27,13 +28,14 @@ function SplitForm({ total, s, choice, t, f }: { total: string; s: Sale; choice:
   const issue = splitIssue(rows, total, given);
   const left = remaining(rows, total);
   const method = (m: PayMethod) => t(`method.${m}`);
-  const why = badCash ? t('bad_amount') : !issue ? null
+  const parts = splitParts(rows, given), noShip = issue ? '0' : shipShort(parts, s.ship);
+  const why = badCash ? t('bad_amount') : !issue ? (sign(noShip) > 0 ? t('ship_short', { amount: showMoney(noShip, f) }) : null)
     : issue.code === 'none' ? t('issue_none') : issue.code === 'zero' ? t('issue_zero', { method: method(issue.method) })
     : issue.code === 'tendered' ? t('issue_tendered') : t(issue.code === 'short' ? 'short_by' : 'over', { amount: showMoney(issue.amount, f) });
   const submit = () => {
-    if (issue || badCash || sign(total) <= 0) return;
+    if (why !== null || sign(total) <= 0) return;
     s.closePay();
-    s.checkout.pay(splitParts(rows, given), total);
+    s.checkout.pay(parts, total);
   };
   return (
     <Sheet open title={t('split_title')} onClose={s.closePay} error={why}

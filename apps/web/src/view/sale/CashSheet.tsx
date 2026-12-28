@@ -8,6 +8,7 @@ import { Btn, Chip, Sheet } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { abs, minus, quickCash, readMoney, showMoney, sign, type Fmt } from '../../model/sale/money';
 import { canOwe, fullPhone, type CartCustomer } from '../../model/sale/customer';
+import { shipShort } from '../../model/sale/ship';
 import { cashParts, owedCashParts } from '../../model/sale/split';
 
 export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
@@ -24,7 +25,9 @@ export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   // đơn đổi hàng luôn mang khách của đơn gốc: khách đó thiếu tên hoặc SĐT thì không ghi nợ được
   const mayOwe = s.sellOnCredit && (!s.exchange || Boolean(known));
   const owe = owing && short && mayOwe;
-  const ok = change !== null && (sign(total!) > 0 || s.covered) && (!short || (owe && canOwe(debtor)));
+  // Ship là tiền giữ hộ, không ghi nợ được: khách phải đưa ít nhất bằng tiền ship
+  const shipLeft = owe && given !== null ? shipShort([{ method: 'TM', amount: given }], s.ship) : '0';
+  const ok = sign(shipLeft) === 0 && change !== null && (sign(total!) > 0 || s.covered) && (!short || (owe && canOwe(debtor)));
   const submit = () => {
     if (!ok || total === null) return;
     s.closePay();
@@ -32,7 +35,7 @@ export function CashSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
     else s.checkout.pay(cashParts(total, given), total);
   };
   return (
-    <Sheet open title={t('cash_title')} onClose={s.closePay} error={text.trim() && given === null ? t('bad_amount') : null}
+    <Sheet open title={t('cash_title')} onClose={s.closePay} error={text.trim() && given === null ? t('bad_amount') : sign(shipLeft) > 0 ? t('ship_short', { amount: showMoney(shipLeft, f) }) : null}
       footer={<><Btn onClick={s.closePay}>{t('cancel')}</Btn><Btn onClick={() => s.payWith('SPLIT')}>{t('to_split')}</Btn><Btn type="submit" form="ks-cash" tone="primary" disabled={!ok}>{t(owe ? 'owe_confirm' : 'confirm')}</Btn></>}>
       <form id="ks-cash" className="ks-form" onSubmit={(e) => { e.preventDefault(); submit(); }}>
         <small>{t('tendered_hint')}</small>

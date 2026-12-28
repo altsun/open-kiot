@@ -13,6 +13,8 @@ export const extrasEn: Record<keyof typeof extrasVi, string> = {
   note_desc: 'Printed on the receipt and saved with the order.',
   note_count: '{n}/{max} characters',
   note_done: 'Done',
+  ship_pays: 'Shipping the customer pays', ship_hint: 'Collected for the carrier, outside the order total and the invoice. Leave empty when the shop pays.', ship_outside: 'Shipping collected (outside the total)',
+  ship_no_qr: 'The customer pays shipping: take cash or use Several methods (a pending QR transfer cannot collect shipping).', ship_short: 'Shipping must be collected now in cash, by transfer or card: {amount} short',
   sum_goods: 'Goods',
   sum_discount: 'Discount',
   sum_tax: 'Tax included',

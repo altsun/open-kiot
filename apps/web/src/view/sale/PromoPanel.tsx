@@ -54,8 +54,13 @@ function Coupons({ s, t, f }: Props) {
 
 // [2026-12-28 03:25 AM Johnny Chu - Chu Hoàng Anh] L1-HAN-MUC — chương trình hết hạn mức số lượng: còn tặng / còn giảm bao nhiêu (SaleScreen.tsx:418 của OpenPOS)
 export function LimitNote({ s }: { s: Sale }) {
-  const limits = s.promo.got?.limits ?? [];
-  return limits.length === 0 ? null : <p className="ks-warn" role="status" data-testid="promo-limit">{limits.map((x) => x.text).join('. ')}.</p>;
+  const limits = s.promo.got?.limits ?? [], spent = s.promo.got?.spent ?? [];
+  return (
+    <>
+      {spent.length === 0 ? null : <p className="ks-err" role="alert" data-testid="promo-spent">{spent.map((x) => x.text).join('. ')}.</p>}
+      {limits.length === 0 ? null : <p className="ks-warn" role="status" data-testid="promo-limit">{limits.map((x) => x.text).join('. ')}.</p>}
+    </>
+  );
 }
 
 /** Các dòng quà của chương trình, nối dưới dòng hàng của hoá đơn. */

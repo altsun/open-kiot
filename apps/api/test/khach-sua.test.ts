@@ -36,7 +36,7 @@ describe('L2-KSN thêm khách không cần đơn', () => {
     const r = await k.ok(them({ phone: '+84 944 000 001', name: ' Chị Lan ', address: '5 Hai Bà Trưng', tax_code: '001234567890', email: 'lan@example.com', birthday: '1990-02-28' }));
     expect(r).toEqual({ status: 'new', message: 'Đã thêm khách Chị Lan (0944000001)', customer: { code: '0944000001', name: 'Chị Lan', phone: '0944000001', address: '5 Hai Bà Trưng', tax_code: '001234567890', email: 'lan@example.com',
       birthday: '1990-02-28', in_catalog: false, order_count: 0, total_spent: '0', credit_sold: '0', last_order_at: null } });
-    expect(await tim('chi lan')).toEqual([r.customer]);
+    expect(await tim('chi lan')).toEqual([{ ...r.customer, tier: '' }]);
     expect(await dem()).toEqual({ quay: (n.quay as number) + 1, dm: n.dm });
     await ban({ partner_code: '0944000001', payments: [], debt: '100000' });
     expect(await tim('0944000001')).toMatchObject([{ name: 'Chị Lan', address: '5 Hai Bà Trưng', order_count: 1, credit_sold: '100000' }]);
@@ -78,7 +78,7 @@ describe('L2-KSN sửa khách tại quầy', () => {
     expect((await k.ok(k.goi('ql', 'PUT', '/kiot/cai-dat/ban-hang', { customer_edit: true, reason: 'cho sửa khách' }))).customer_edit).toBe(true);
     const r = await k.ok(sua('KH001', { name: 'Nguyễn Thị Đào Hồng', address: '', email: 'hong@example.com', phone: '0999999999' }));
     expect(r).toMatchObject({ code: 'KH001', name: 'Nguyễn Thị Đào Hồng', phone: '0911222333', address: '1 Lê Lợi', tax_code: '0101234567', email: 'hong@example.com', in_catalog: true, order_count: 1 });
-    expect(await tim('dao hong')).toEqual([r]);
+    expect(await tim('dao hong')).toEqual([{ ...r, tier: '' }]);
     const moi = await ban({ partner_code: 'KH001' }), ten = async (id: string) => (await pgq('SELECT partner_name FROM kiot_sale WHERE doc_ref = $1', [id]))[0]!.partner_name;
     expect([await ten(cu.sale_id), await ten(moi.sale_id)]).toEqual(['Nguyễn Thị Đào', 'Nguyễn Thị Đào Hồng']);
     await k.ok(sua('KH001', { name: 'Nguyễn Thị Đào Hồng', birthday: '1988-05-01' }));
