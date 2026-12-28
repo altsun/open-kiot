@@ -73,3 +73,10 @@
 <!-- [2026-12-28 08:58 AM Johnny Chu - Chu Hoàng Anh] L3-LECH-KET -->
 - **Chênh lệch két:** chốt ca không chờ Kế toán. Ở Kế toán cần hai lý do `POS-THIEU-KET`, `POS-THUA-KET` (migration 0185 thêm sẵn khi đơn vị có đủ tài khoản), đối tượng `CN-<chi nhánh>` và hai quyền phiếu kế toán nêu trên; tự kiểm báo dòng `CASH_DIFF` khi cửa hàng có dùng ca. Module `pos` bỏ trống đối tượng khi danh mục chưa có, Kiot luôn nêu đối tượng nên thiếu thì phiếu dừng ở hàng đợi.
 - **Két phải có của ca chưa trừ phiếu chuyển tiền** (Kế toán đã trừ: NT-BH-123). Gửi cả phiếu chuyển tiền lẫn phiếu lệch két là trừ tiền mặt hai lần, nên ca có phiếu chuyển tiền mặt của chi nhánh thì chặn, chờ người. Bỏ chặn khi số liệu ca trừ khoản này.
+
+<!-- [2026-12-28 07:40 PM Johnny Chu - Chu Hoàng Anh] L4-TON-Z -->
+- **Tồn có hoá đơn (phần Z)** đọc `GET /api/v1/m/pos/stock` của Kế toán, mặc định **tắt**, bật từng chi nhánh ở Thiết lập › Tồn có hoá đơn. Trước khi bật cần đủ ba điều:
+  1. **Khoá API có thêm quyền `pos:sell`** (open-ketoan@e387cf7f4:`modules/pos/api/actions/stock-get.ts:17`). Thiếu quyền thì chi nhánh hiện "Đã bật, chưa lấy được số" kèm câu lỗi, quầy bán như khi tắt; việc gửi chứng từ không bị ảnh hưởng.
+  2. Chi nhánh bán từ **đúng một kho riêng**, ứng với kho bán của chi nhánh đó ở Kế toán. Nhiều kho hoặc chung kho thì Kiot không lấy số.
+  3. Chi nhánh đang ở trạng thái cắt chuyển cho Kiot ghi sổ (ADR-0010).
+- **Khác Open POS:** Open POS nối Kế toán là chặn luôn, hỏi số tại lúc bán. Kiot có công tắc riêng, lấy số 4 phút một lần và tự cộng trừ phần Kế toán chưa ghi, nên Kế toán tắt máy thì quầy vẫn bán; số quá 15 phút thì thôi hiện và thôi chặn.

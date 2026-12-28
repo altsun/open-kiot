@@ -41,6 +41,8 @@ export const saleEn: Record<keyof typeof saleVi, string> = {
   'err.stock_item': '{name} needs {need}, stock {available}',
   'err.OTHER': 'That did not work, try again later.',
   'err.PRICE_CHANGED': 'Prices just changed, the new total is {total}', 'err.PRICE_CHANGED.hint': 'Tell the customer, then take the payment.',
+  'err.INVOICED_STOCK_SHORT': 'Over the invoiced stock: {items}',
+  'err.INVOICED_STOCK_SHORT.hint': 'The rest of the stock has no purchase invoice yet. Reduce the quantity or wait for the purchase invoice.',
   'err.STOCK_INSUFFICIENT': 'Not enough stock: {items}', 'err.STOCK_INSUFFICIENT.hint': 'Reduce the quantity or remove the line, then pay again.',
   'err.SHIFT_REQUIRED': 'No shift is open at counter {quay}', 'err.SHIFT_REQUIRED.hint': 'Open a shift and pay again; the cart is kept.',
   'err.BELOW_MIN_TOTAL': 'The total must be at least {min} VND', 'err.BELOW_MIN_TOTAL.hint': 'If the order only has gifts, add one paid item and try again. The cart is kept.',
