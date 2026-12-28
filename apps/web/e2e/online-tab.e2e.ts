@@ -64,18 +64,25 @@ test('đang bán: tab ghim hiện số việc chờ và nhấp nháy; khách ph�
   await expect(bao(page)).toHaveCount(0);
 });
 
+/** Đơn dở do các ca trước để lại: khép hết để số "còn đơn chưa xong" của cửa hàng về 0. */
+const khep = async () => {
+  await query("UPDATE kiot_online_request SET status = 'rejected' WHERE tenant_id = 9001 AND status = 'open'");
+  await query("UPDATE kiot_online_complaint SET status = 'resolved', result = 'xong bài thử' WHERE tenant_id = 9001 AND status <> 'resolved'");
+  await query("UPDATE kiot_online_order SET status = 'cancelled', cancel_kind = 'shop', cancel_reason = 'xong bài thử' WHERE tenant_id = 9001 AND status IN ('new', 'confirmed', 'shipping')");
+};
+const doi = async (page: Page, ten: RegExp) => {
+  await page.goto('/#/thiet-lap/don-online');
+  await page.getByRole('radio', { name: ten }).check();
+  await page.getByLabel('Lý do đổi').fill('thử công tắc');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Đã lưu' })).toBeVisible();
+};
 test('cửa hàng tắt đơn online: tab và mục menu mất ngay, địa chỉ cũ về màn bán; bật lại thì có', async ({ page }) => {
+  await khep();
   await open(page, 'OLTAB', CHU);
   const menu = page.locator('.ks-top').getByRole('link', { name: 'Đơn online', exact: true });
-  const doi = async (ten: RegExp) => {
-    await page.goto('/#/thiet-lap/don-online');
-    await page.getByRole('radio', { name: ten }).check();
-    await page.getByLabel('Lý do đổi').fill('thử công tắc');
-    await page.getByRole('button', { name: 'Lưu', exact: true }).click();
-    await expect(page.getByRole('status').filter({ hasText: 'Đã lưu' })).toBeVisible();
-  };
   await expect(ghim(page)).toBeVisible();
-  await doi(/^Tắt/);
+  await doi(page, /^Tắt/);
   await expect(ghim(page)).toHaveCount(0);
   await expect(menu).toHaveCount(0);
   await page.reload();
@@ -84,7 +91,32 @@ test('cửa hàng tắt đơn online: tab và mục menu mất ngay, địa ch�
   await page.goto('/#/don-online');
   await expect(page.getByRole('tab', { name: 'Bán hàng', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(ghim(page)).toHaveCount(0);
-  await doi(/^Bật/);
+  await doi(page, /^Bật/);
   await expect(menu).toBeVisible();
   await expect(page.getByRole('tablist', { name: 'Trang đang mở' }).getByRole('tab')).toHaveText([/^Bán hàng/, /^Phiếu chuyển kho/, /^Đơn online/, /^Chính sách/, /^Thiết lập/]);
+});
+
+test('tắt khi còn đơn đang xử lý: báo số đơn, tab vẫn còn để mở và huỷ đơn; xử lý hết thì lần mở sau mất tab', async ({ page }) => {
+  await khep();
+  await don('OLTAB9');
+  await open(page, 'OLTAB', CHU);
+  await page.goto('/#/thiet-lap/don-online');
+  await expect(page.getByRole('note')).toContainText('Còn 1 đơn online chưa xong. Tắt bây giờ');
+  await doi(page, /^Tắt/);
+  await expect(page.getByRole('note')).toContainText('nên tab Đơn online vẫn hiện');
+  await page.reload();
+  await expect(ghim(page)).toBeVisible();
+  await ghim(page).click();
+  await page.getByTestId('ol-OLTAB9').getByRole('button', { name: 'Chi tiết' }).click();
+  await expect(page.getByTestId('ol-detail')).toBeVisible();
+  await page.getByRole('dialog').getByRole('button', { name: 'Khách không nhận / Huỷ' }).click();
+  const huy = page.getByRole('dialog', { name: 'Huỷ đơn OLTAB9' });
+  await huy.getByRole('button', { name: 'Khách huỷ', exact: true }).click();
+  await huy.getByLabel(/Lý do/).fill('Khách đổi ý');
+  await huy.getByRole('button', { name: 'Huỷ đơn' }).click();
+  await expect.poll(async () => (await query("SELECT status FROM kiot_online_order WHERE tenant_id = 9001 AND code = 'OLTAB9'"))[0]).toEqual({ status: 'cancelled' });
+  await page.reload();
+  await expect(page.getByRole('tab', { name: 'Bán hàng', exact: true })).toBeVisible();
+  await expect(ghim(page)).toHaveCount(0);
+  await doi(page, /^Bật/);
 });

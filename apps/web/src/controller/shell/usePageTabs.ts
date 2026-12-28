@@ -7,6 +7,7 @@ import { closeAll, closeTab, hashOfTab, moveTab, pinIf, pinned, SALE_TAB, tabKey
 import { SALE_HASH, STOCK_MOVE_HASH, STOCK_MOVE_TODO_HASH } from '../../model/route';
 import { POLICY_HASH } from '../../model/report/route';
 import { isOnlineHash, ONLINE_HASH, onlineFeedbackHash } from '../../model/online/api';
+import { onlineShown } from '../../model/print/shop';
 import { useShopInfo } from '../print/shop-info';
 import { useOnlineBadge } from './useOnlineBadge';
 import { useTransferBadge } from './useTransferBadge';
@@ -18,7 +19,7 @@ export function usePageTabs(call: KeyedCall, hash: string, isPage: (hash: string
   const page = isPage(hash);
   const now = page ? visit(s, hash, dirty.current) : s;
   if (now !== s) setS(now); // theo địa chỉ ngay trong lượt vẽ này, không nháy màn cũ
-  const badge = useTransferBadge(call, page), useOnline = useShopInfo()?.online_orders, online = useOnlineBadge(call, page && useOnline !== false, !isOnlineHash(hash)), looks = useRef(0);
+  const badge = useTransferBadge(call, page), useOnline = onlineShown(useShopInfo()), online = useOnlineBadge(call, page && useOnline !== false, !isOnlineHash(hash)), looks = useRef(0);
   const setDirty = useCallback((key: string, on: boolean) => { if (on) dirty.current.add(key); else dirty.current.delete(key); }, []);
   /** Đóng tab đang xem thì địa chỉ sang tab liền kề; nút Quay lại không mở lại tab đã đóng. */
   const go = (next: TabsState) => {

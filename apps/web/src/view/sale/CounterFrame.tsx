@@ -7,6 +7,7 @@ import { LocaleSwitch } from '@bizcity/web-shell/i18n';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
+import { onlineShown } from '../../model/print/shop';
 import { useShopInfo } from '../../controller/print/shop-info'; // P5-GD
 import type { CounterState } from '../../controller/sale/useCounter';
 import { PageTabsContext, useTabShown } from '../../controller/shell/usePageTabs';
@@ -58,7 +59,7 @@ interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCo
 
 export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
   const shop = useShopInfo(), theme = themeAt(shop, c.quay);
-  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting').filter(([key]) => key !== 'online' || shop?.online_orders !== false); // P5-HDDT-CT
+  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting').filter(([key]) => key !== 'online' || onlineShown(shop) !== false); // P5-HDDT-CT
   const tabs = useContext(PageTabsContext), shown = useTabShown();
   return (
     <div className="ks" data-giao-dien={theme}>

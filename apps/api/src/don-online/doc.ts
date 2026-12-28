@@ -86,6 +86,11 @@ export async function listOnline(tx: Tx, t: string, branch: string, filter: (typ
     FROM (SELECT o.status, (${OPEN_REQ}) AS req, (${OPEN_COMPLAINT}) AS comp, ${unseen} AS fb FROM kiot_online_order o WHERE ${mine}) x`.execute(tx)).rows[0]!;
   return { rows: rows.map(view), counts: c };
 }
+// [2026-12-28 07:00 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE-CON-DO
+/** Số đơn còn việc phải làm (chưa xong, hoặc còn yêu cầu, khiếu nại) ở các chi nhánh người xem đứng được; `waiting`: người chia đơn thì tính cả đơn chờ chia. */
+export const onlineLeft = async (tx: Tx, t: string, scope: readonly string[] | null | undefined, waiting: boolean): Promise<number> =>
+  (await sql<{ n: number }>`SELECT count(*)::int AS n FROM kiot_online_order o WHERE o.tenant_id = ${t}::bigint AND (o.status IN ('new', 'confirmed', 'shipping') OR (${OPEN_REQ}) > 0 OR (${OPEN_COMPLAINT}) > 0)
+    AND CASE WHEN o.waiting THEN ${waiting}::boolean ELSE ${scope ? sql`o.chi_nhanh = ANY(${[...scope]}::text[])` : sql`TRUE`} END`.execute(tx)).rows[0]!.n;
 /** Đơn chờ chia, cũ trước. */
 export const waitingOnline = async (tx: Tx, t: string): Promise<OrderOut[]> => (await sql<Row>`${SELECT} WHERE o.tenant_id = ${t}::bigint AND o.waiting AND o.status = 'new' ORDER BY o.id LIMIT 300`.execute(tx)).rows.map(view);
 
