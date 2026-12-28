@@ -8,7 +8,7 @@ version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 8c0a682dc66373dcdce2445ebdfc440571129858
-updated: 2026-12-27
+updated: 2026-12-28
 origin: retrospective
 spec: proposed
 implementation: partial
