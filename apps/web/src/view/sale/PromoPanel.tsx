@@ -74,9 +74,10 @@ export function GiftRows({ s, t, f }: Props) {
         return (
           <tr key={g.key} data-testid="promo-gift">
             <td /><td>{g.sku}</td>
-            <td><span className="ks-tag">{t('tag_gift')}</span><b>{g.item_name}</b><small>{nameOf(g)}{!own ? ` · ${t('promo_from_cart')}` : less && why ? ` · ${t('promo_lowered', of)} — ${why}` : less ? ` · ${t(g.cut === 'stock' ? 'promo_cut_stock' : g.cut === 'limit' ? 'promo_cut_limit' : g.cut === 'pool' ? 'promo_cut_pool' : 'promo_lowered', of)}` : ''}</small></td>
+            <td><span className="ks-tag">{t('tag_gift')}</span><b>{g.item_name}</b></td>
             <td>{own ? <GiftQty g={g} label={t('promo_gift_qty', { name: g.item_name })} disabled={locked} f={f} onSave={(n) => s.promo.askGift(g, n)} /> : of.qty}</td>
-            <td>{g.unit}</td><td className="ks-num">0</td><td /><td /><td /><td /><td className="ks-num"><b>0</b></td><td />
+            <td>{g.unit}</td><td className="ks-num">0</td><td /><td /><td /><td /><td className="ks-num"><b>0</b></td><td>—</td>
+            <td className="ks-note"><span>{nameOf(g)}{!own ? ` · ${t('promo_from_cart')}` : less && why ? ` · ${t('promo_lowered', of)} — ${why}` : less ? ` · ${t(g.cut === 'stock' ? 'promo_cut_stock' : g.cut === 'limit' ? 'promo_cut_limit' : g.cut === 'pool' ? 'promo_cut_pool' : 'promo_lowered', of)}` : ''}</span></td>
           </tr>
         );
       })}

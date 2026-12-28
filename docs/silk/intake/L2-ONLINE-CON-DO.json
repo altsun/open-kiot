@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-ONLINE-CON-DO",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "e731975ae872df77f8ce223fd795caf556fde04a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tắt đơn online khi còn đơn đang xử lý",
+      "status": "OK",
+      "ids": [
+        "retail.order-list",
+        "retail.return-approval"
+      ],
+      "result_digest": "sha256:28096d576292126c2c785262260313ae76a8ca48360ded7ec89d73ac236b449d",
+      "at": "2026-12-28T11:41:26.697Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tắt đơn online khi còn đơn đang xử lý",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:41:26.697Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tắt đơn online khi còn đơn đang xử lý",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:41:26.697Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

@@ -21,6 +21,7 @@ import { EinvoiceSection } from './EinvoiceSection';
 import { MinTotalSection } from './MinTotalSection';
 import { GiftTaxSection, OnlineSection, ShipSection } from './SaleSwitchSection';
 import { VoucherSection } from '../voucher/VoucherSection';
+import { PaperSection } from '../voucher/PaperSection';
 import { LoyaltySection } from '../loyalty/LoyaltySection';
 import { PromoSection } from '../promo-admin/PromoSection';
 import { SaleSourceSection } from '../sale-source/SaleSourceSection';
@@ -40,6 +41,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['qua-tang', 'gt_title', GiftTaxSection],
   ['khuyen-mai', 'pa_title', PromoSection],
   ['voucher', 'va_title', VoucherSection],
+  ['voucher-giay', 'vg_title', PaperSection],
   ['tich-diem', 'la_title', LoyaltySection],
   ['nguon-ban', 'nb_title', SaleSourceSection],
   ['tien-ship', 'sh_title', ShipSection],

@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW bảng hàng của hoá đơn. ADAPT open-pos@104b3075:react/src/features/sale/legacy/LegacyCartTable.tsx (thứ tự cột, dòng tổng hợp, không bớt dưới 1).
-//   Đơn giá, thuế, chiết khấu, thành tiền là số máy chủ báo giá; chưa có báo giá của đúng giỏ này thì hiện mờ số cũ hoặc "…". Bỏ cột HSD, Ghi chú: chưa có nguồn số ở máy chủ.
+//   Đơn giá, thuế, chiết khấu, thành tiền là số máy chủ báo giá; chưa có báo giá của đúng giỏ này thì hiện mờ số cũ hoặc "…".
 // [2026-12-28 01:26 AM Johnny Chu - Chu Hoàng Anh] L1-TON-GIO — bấm số tồn mở hộp Tồn cửa hàng cùng vùng (LegacyCartTable.tsx:165 của OpenPOS).
 // [2026-12-28 02:09 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — ĐVT bán số lẻ gõ tới 3 chữ số lẻ, bớt được khi còn hơn 1; đổi ĐVT làm số lượng đổi thì báo (LegacyCartTable.tsx:99-137 của OpenPOS).
 // [2026-12-28 07:05 PM Johnny Chu - Chu Hoàng Anh] L4-TON-Z — tồn có hoá đơn và phần Z: "4 (+6 Z)" (LegacyCartTable.tsx:170 của OpenPOS).
 // [2026-12-28 02:23 AM Johnny Chu - Chu Hoàng Anh] L1-DONG-GIO — nêu rõ dòng chưa khai giá, chưa khai thuế (LegacyCartTable.tsx:155-180 của OpenPOS).
+// [2026-12-28 06:34 PM Johnny Chu - Chu Hoàng Anh] L1-BANG-HANG — đủ 13 cột như LegacyCartTable.tsx:411 của OpenPOS: HSD luôn "—", Ghi chú là lý do quà tay, tên chương trình và lý do hạ quà; nút xoá dòng nằm trong ô Ghi chú.
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { State } from '@bizcity/web-shell/ui-kit';
@@ -45,8 +46,8 @@ export function LinesTable({ call, quay, s, bad, t, f }: Props) {
       {rounded && tab.lines.some((l) => l.key === rounded.key && l.unit === rounded.unit) ? <p className="ks-warn" role="status">{rounded.text}</p> : null}
       <table>
         <thead><tr>
-          <th>{t('stt')}</th><th>{t('sku')}</th><th>{t('item')}</th><th>{t('qty')}</th><th>{t('unit')}</th><th className="ks-num">{t('price')}</th><th className="ks-num">{t('stock')}</th>
-          <th className="ks-num">{t('tax_col')}</th><th className="ks-num">{t('discount_pct')}</th><th className="ks-num">{t('discount')}</th><th className="ks-num">{t('amount')}</th><th />
+          <th>{t('stt')}</th><th>{t('sku')}</th><th>{t('item')}</th><th>{t('qty')}</th><th>{t('unit')}</th><th className="ks-num">{t('price')}</th><th className="ks-num" title={t('stock_hint')}>{t('stock_col')}</th>
+          <th className="ks-num">{t('tax_col')}</th><th className="ks-num">{t('discount_pct')}</th><th className="ks-num">{t('discount')}</th><th className="ks-num">{t('amount')}</th><th>{t('expiry_col')}</th><th>{t('note')}</th>
         </tr></thead>
         <tbody data-stale={quote.status !== 'ok' || undefined}>
           {tab.lines.map((l, i) => {
@@ -71,7 +72,8 @@ export function LinesTable({ call, quay, s, bad, t, f }: Props) {
                   <td key={kind} className="ks-num"><Discount kind={kind} line={l} shown={kind === 'amount' ? (p && sign(p.discount_gross) > 0 ? showMoney(p.discount_gross, f) : '') : l.discount?.kind === 'percent' ? showQty(l.discount.value, f) : ''} s={s} locked={locked} t={t} f={f} /></td>
                 ))}
                 <td className="ks-num"><b>{p ? showMoney(p.gross, f) : quote.status === 'ok' ? '0' : '…'}</b></td>
-                <td><button type="button" className="ks-x" disabled={locked} title={t('remove_line')} aria-label={t('remove', { name: l.name })} onClick={() => apply((c, e) => removeLine(c, l.key, e))}>×</button></td>
+                <td>—</td>
+                <td className="ks-note"><span>{l.gift ? t('gift_why', { reason: l.reason ?? '' }) : null}</span><button type="button" className="ks-x" disabled={locked} title={t('remove_line')} aria-label={t('remove', { name: l.name })} onClick={() => apply((c, e) => removeLine(c, l.key, e))}>×</button></td>
               </tr>
             );
           })}
@@ -81,7 +83,7 @@ export function LinesTable({ call, quay, s, bad, t, f }: Props) {
         <tfoot><tr>
           <td colSpan={2}>{t('sum_row')}</td><td data-testid="item-total">{t('sum_items', { n: new Set([...tab.lines.map((l) => l.sku), ...gifts.map((g) => g.sku), ...s.redeemLines.map((l) => l.sku)]).size })}</td><td className="ks-mid" data-testid="qty-total">{showQty(sumQty([...tab.lines.map((l) => l.qty), ...gifts.map((g) => g.qty), ...s.redeemLines.map((l) => l.qty)]), f)}</td><td colSpan={5} />
           <td className="ks-num">{q ? showMoney(goodsAndDiscount(q.lines).discount, f) : '…'}</td>
-          <td className="ks-num">{q ? showMoney(q.totals.total, f) : '…'}</td><td />
+          <td className="ks-num">{q ? showMoney(q.totals.total, f) : '…'}</td><td colSpan={2} />
         </tr></tfoot>
       </table>
     </div>

@@ -13,6 +13,8 @@ export interface VerifyReport { changes: Issue[]; blockers: Issue[] }
 
 const Q = (v: string) => toScaled(v, SCALE.qty), R = (v: string) => toScaled(v, SCALE.ratio), ONE = 10n ** BigInt(SCALE.ratio);
 const q = (v: bigint) => fromScaled(v, SCALE.qty);
+/** Chênh dưới 1đ không báo (pos-core/src/verify.ts:119). */
+const differs = (a: string, b: string) => { const d = toScaled(a, SCALE.money) - toScaled(b, SCALE.money); return (d < 0n ? -d : d) >= 10n ** BigInt(SCALE.money); };
 /** Lượng theo ĐVT gốc (thang số lượng). */
 const inBase = (qty: string, u: Pick<SaleUnit, 'ratio'>) => (Q(qty) * R(u.ratio)) / ONE;
 const unitOf = (l: CartLine, units = l.units) => units.find((u) => u.unit === l.unit);
@@ -66,7 +68,7 @@ export function verifyCart(s: CartState, tabId: string, fresh: readonly FoundIte
       l.qty = max();
     }
     if (l.gift || !old.seen) return l;
-    if (old.seen.unit === u.unit && old.seen.price !== u.price_gross) say(report.changes, 'price', { from: old.seen.price, to: u.price_gross!, unit: u.unit });
+    if (old.seen.unit === u.unit && differs(old.seen.price, u.price_gross!)) say(report.changes, 'price', { from: old.seen.price, to: u.price_gross!, unit: u.unit });
     if (old.seen.tax && old.seen.tax !== f.tax_code) say(report.changes, 'tax', { from: old.seen.tax, to: f.tax_code });
     return { ...l, seen: { unit: u.unit, price: u.price_gross!, tax: f.tax_code } };
   });
