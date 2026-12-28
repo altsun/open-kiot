@@ -7,7 +7,7 @@ keywords: [mất mạng, bán dự phòng, gửi bù, hàng đợi trên máy, d
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 79b0cf4ab977f8a4b70bc242cd74288459212a1a
+commit: ea0ed819db2134b0dea32765d4f48210a3b4425c
 updated: 2026-12-28
 origin: native
 spec: proposed
@@ -19,6 +19,8 @@ related: [retail.checkout-attempt, retail.document-number, retail.shift-cash]
 ---
 
 <!-- [2026-12-28 10:30 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-1 — phần thuần của máy bán, chưa nối vào màn; trạng thái để mức thấp nhất -->
+
+<!-- [2026-12-28 10:57 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-2 — đọc lại và ghim ea0ed819d: thêm gói lưu trên máy, báo giá và lập đơn trên máy -->
 
 # Silk — Bán hàng khi máy bán mất mạng
 
