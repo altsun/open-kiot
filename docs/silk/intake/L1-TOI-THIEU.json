@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-TOI-THIEU",
+  "ref": "L1-TOI-THIEU",
+  "target_branch": "main",
+  "base_sha": "91872b1e6783cde8496006ec818f2fa5f35db31b",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tổng đơn tối thiểu theo chi nhánh, chặn thanh toán ở quầy",
+      "status": "OK",
+      "ids": [
+        "retail.min-sale-total"
+      ],
+      "result_digest": "sha256:15e93abee7feec543ecb05cd9f3e8096266cba811d3538541a68e9bf2b381f7b",
+      "at": "2026-12-28T11:04:54.577Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tổng đơn tối thiểu theo chi nhánh, chặn thanh toán ở quầy",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:04:54.577Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tổng đơn tối thiểu theo chi nhánh, chặn thanh toán ở quầy",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:04:54.577Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}
