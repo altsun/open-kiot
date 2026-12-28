@@ -4,10 +4,10 @@ id: retail.shift-cash
 title: Ca bán theo quầy và đếm két
 intent: Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phải có tính từ đơn trong ca, chênh lệch ghi vào biên bản; cửa hàng có thể bắt buộc mở ca trước khi bán.
 keywords: [ca-ban, shift, dem-ket, cash-count, pos]
-version: 0.5.0
+version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: fb78310f4035b8bff0f909cbc08ea8ea6a12680e
+commit: d68f0cab9eb36d4739227a897c93f60dcadcae5f
 updated: 2026-12-28
 origin: native
 spec: proposed
@@ -47,11 +47,15 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 | R07 | Đơn chờ tiền QR không vào số liệu ca, kể cả phần đã thu; còn đơn chờ thì chốt ca bị chặn (409 SHIFT_BLOCKED), chốt bất chấp phải ghi lý do và biên bản ghi rõ; đơn đổi trạng thái sau khi chốt không sửa biên bản | `packages/retail-kernel/src/shift.ts#shiftNumbers` · `apps/api/src/actions/ca.ts#caCloseAction` |
 | R08 | Tiền mặt thu nợ cũ trong ca cộng vào két phải có nhưng không phải doanh thu; ca hiện riêng thu nợ theo hình thức | `packages/retail-kernel/src/shift.ts#shiftNumbers` · `apps/api/src/actions/ca.ts#caCurrentAction` |
 | R09 | Cửa hàng nối Kế toán: chốt ca lệch két thì xếp một phiếu kế toán số dương, thiếu lý do POS-THIEU-KET, thừa lý do POS-THUA-KET, đối tượng CN của chi nhánh; đếm khớp thì không có phiếu; chốt ca không chờ và không hỏng vì phiếu này | `apps/api/src/ke-toan/lech-ket.ts#loadShiftCash` · `apps/api/src/ke-toan/su-kien.ts#onDocument` |
-| R10 | Trong ca có phiếu chuyển tiền mặt của chi nhánh thì phiếu lệch két bị chặn, không gửi: số lệch chưa trừ khoản đã chuyển, gửi là trừ tiền mặt hai lần | `apps/api/src/ke-toan/lech-ket.ts#loadShiftCash` |
+| R10 | Biên bản chốt ca còn sót phiếu chuyển tiền mặt (ca chốt trước khi phiếu ghi quầy, hoặc phiếu đổi sang tiền mặt sau khi chốt) thì phiếu lệch két bị chặn, không gửi: gửi là trừ tiền mặt hai lần. Không sót thì gửi bình thường | `apps/api/src/ke-toan/lech-ket.ts#loadShiftCash` · `apps/api/src/quy/ket-quay.ts#missedTransfers` |
 | R11 | Tắt công tắc hoặc hệ khác đang ghi sổ thì phiếu giữ lại kèm lý do, đối soát ngày vẫn thấy | `apps/api/src/ke-toan/lech-ket.ts#onShiftClosed` · `apps/api/src/ke-toan/doi-soat.ts#kiotDay` |
+| R12 | Tiền mặt mang ra khỏi két bằng phiếu chuyển tiền lập trong ca trừ vào két phải có; lập trước khi mở ca, rút từ ngân hàng, tiền chi nhánh khác chuyển tới thì không tính; sửa phiếu khi ca còn mở thì két theo bản mới | `packages/retail-kernel/src/shift.ts#shiftNumbers` · `apps/api/src/quy/ket-quay.ts#shiftTransfers` |
+| R13 | Phiếu chuyển tiền ghi quầy và ca lúc lập, một phiếu chỉ trừ ở một két; chi nhánh nhiều quầy đang mở ca mà không nêu quầy thì 400 TILL_REQUIRED, không đoán | `apps/api/src/quy/ket-quay.ts#tillOf` · `apps/api/src/quy/chuyen-tien.ts#chuyenTienLapAction` |
+| R14 | Biên bản ca đã chốt không đổi khi phiếu chuyển tiền bị sửa sau đó, và ca mở sau không trừ lại phiếu đó | `apps/api/src/quy/ket-quay.ts#tillOf` · `apps/api/src/actions/ca.ts#caCloseAction` |
 
 ## Lịch sử
 
+- 2026-12-28: 0.6.0, sửa R10, thêm R12–R14 (NT-BH-123) — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Khác bản gốc: Kế toán một chi nhánh một két, Kiot một quầy một két.
 - 2026-12-28: 0.5.0, thêm R09–R11 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.4.0, thêm R08 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `57569f14b`.
 - 2026-12-27: đọc lại ở 0.3.0 sau khi nguồn đổi (`lap-don.ts` thêm tên người lập); luật không đổi. Ghim lại `3eaf2afb7`.
@@ -83,7 +87,13 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 | R09 | positive | `apps/api/test/ke-toan-lech-ket.test.ts` | thiếu két: một phiếu kế toán lý do POS-THIEU-KET, số dương, đối tượng nội bộ của chi nhánh, số phiếu theo quầy; sự kiện tới lặp không thêm phiếu |
 | R09 | negative | `apps/api/test/ke-toan-lech-ket.test.ts` | thừa két: lý do POS-THUA-KET; đếm khớp thì không có phiếu |
 | R09 | limit | `apps/api/test/ke-toan-lech-ket.test.ts` | Kế toán chưa khai lý do, hoặc khoá thiếu quyền: ca vẫn chốt, chỉ phiếu này dừng kèm lỗi; sửa xong gửi lại ghi một lần |
-| R10 | negative | `apps/api/test/ke-toan-lech-ket.test.ts` | trong ca có phiếu chuyển tiền mặt của chi nhánh: chặn, không gửi, gửi lại cũng không; phiếu chuyển từ ngân hàng thì không ảnh hưởng |
+| R10 | negative | `apps/api/test/ke-toan-lech-ket.test.ts` | trong ca có phiếu chuyển tiền mặt: két đã trừ nên lệch thật gửi bình thường; biên bản sót phiếu (phiếu cũ chưa ghi quầy) thì vẫn chặn, gửi lại cũng không |
+| R12 | positive | `apps/api/test/ca-chuyen-tien.test.ts` | nộp ngân hàng trước khi mở ca không trừ; nộp trong ca trừ đúng số; rút từ ngân hàng và tiền chi nhánh khác chuyển tới không đụng két |
+| R12 | limit | `apps/api/test/ca-chuyen-tien.test.ts` | sửa phiếu khi ca còn mở thì két theo bản mới: đổi số tiền, đổi sang rút ngân hàng thì thôi trừ, đổi lại tiền mặt thì trừ lại |
+| R12 | positive | `apps/web/e2e/chuyen-tien.e2e.ts` | nộp ngân hàng trong ca: chọn quầy có két bị rút, két phải có của quầy đó giảm và phiếu chốt ca in dòng Chuyển tiền; quầy kia giữ nguyên |
+| R13 | negative | `apps/api/test/ca-chuyen-tien.test.ts` | chi nhánh hai quầy cùng mở ca: không chọn quầy thì 400, chọn rồi chỉ két đó bị trừ; đổi quầy thì trừ chuyển sang két kia, không trừ hai lần |
+| R13 | limit | `apps/api/test/ca-chuyen-tien.test.ts` | lập phiếu và chốt ca cùng lúc: phiếu hoặc nằm trong biên bản, hoặc không gắn vào ca đã chốt |
+| R14 | negative | `apps/api/test/ca-chuyen-tien.test.ts` | ca đã chốt giữ nguyên số khi phiếu sửa sau đó; ca mở sau không trừ lại phiếu cũ |
 | R11 | positive | `apps/api/test/ke-toan-lech-ket.test.ts` | tắt công tắc, hoặc hệ khác đang ghi sổ: phiếu giữ lại kèm lý do; cửa hàng không nối Kế toán thì không xếp gì |
 | R11 | detects | `apps/api/test/ke-toan-lech-ket.test.ts` | đối soát ngày: ca lệch chưa gửi thì nêu ra, gửi rồi thì khớp; không cộng vào tổng bán, thu, chuyển tiền |
 
@@ -96,3 +106,6 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 - `apps/api/src/ke-toan/lech-ket.ts`
 - `apps/api/src/ke-toan/su-kien.ts`
 - `apps/api/src/ke-toan/doi-soat.ts`
+- `apps/api/src/quy/ket-quay.ts`
+- `apps/api/src/quy/chuyen-tien.ts`
+- `db/migrations/0306_kiot_chuyen_tien_quay.sql`

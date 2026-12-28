@@ -30,6 +30,7 @@ export function buildSlip(r: ShiftReport, ctx: SlipContext): BillModel {
     ],
     payment: [
       { label: 'Tiền đầu ca', value: vnd(r.opening_cash) }, { label: 'Tiền mặt bán', value: vnd(r.cash_sales) }, ...(sign(r.cash_debt_collected) > 0 ? [{ label: 'Thu nợ tiền mặt', value: vnd(r.cash_debt_collected) }] : []),
+      ...(sign(r.cash_transfer_out ?? '0') > 0 ? [{ label: `Chuyển tiền (${r.cash_transfers?.length ?? 0} phiếu)`, value: `-${vnd(r.cash_transfer_out!)}` }] : []), // L3-CA-CHUYEN-TIEN
       { label: 'Két phải có', value: vnd(r.expected_cash), strong: true }, { label: 'Đếm được', value: vnd(r.counted_cash), strong: true }, { label: 'Chênh lệch', value: vnd(r.difference) },
     ],
     extra: [

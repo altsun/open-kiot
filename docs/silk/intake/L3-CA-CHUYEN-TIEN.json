@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-CA-CHUYEN-TIEN",
+  "ref": "NT-BH-123",
+  "target_branch": "main",
+  "base_sha": "ac9c8516d5fbe9b5b207c17c00678a2956581db1",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "Két phải có của ca bán trừ tiền mặt đã chuyển khỏi quầy bằng phiếu chuyển tiền trong ca",
+      "status": "OK",
+      "ids": [
+        "retail.cash-book",
+        "retail.shift-cash",
+        "retail.awaiting-transfer",
+        "retail.stock-issue"
+      ],
+      "result_digest": "sha256:0b37ae3dbd6653819e3d52ba4a4f992096092f1f7c6614032fa1fce26d5074ac",
+      "at": "2026-12-28T10:59:07.507Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "Két phải có của ca bán trừ tiền mặt đã chuyển khỏi quầy bằng phiếu chuyển tiền trong ca",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:59:07.507Z"
+    },
+    {
+      "op": "library.search",
+      "query": "Két phải có của ca bán trừ tiền mặt đã chuyển khỏi quầy bằng phiếu chuyển tiền trong ca",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:59:07.507Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.shift-cash"
+    ]
+  }
+}

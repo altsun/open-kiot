@@ -4,6 +4,7 @@
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { errorCode, type ServerError } from '../sale/attempt';
 import { cashierError, type CashierError } from '../sale/errors';
+import type { CartTab } from '../sale/cart';
 import type { Fmt } from '../sale/money';
 
 /** Mã có một câu; mã có nhiều nguyên nhân thì câu ở `err.<MÃ>.<nguyên nhân>`. */
@@ -21,6 +22,10 @@ export function returnError(err: unknown, t: ShellT, f: Fmt = {}): CashierError 
   if (many?.causes.includes(cause)) return { code, title: t(`err.${code}.${cause}`, { shop: String((d as Record<string, unknown>).sale_branch || '') || t('ra_common') }), lineKeys: [] };
   if (ONE.includes(code)) return { code, title: t(`err.${code}`), lineKeys: [] };
   return cashierError(err, [], t, f);
+}
+// [2026-12-28 06:12 PM Johnny Chu - Chu Hoàng Anh] L3-DOI-DUYET — thanh toán hoá đơn đổi mà phần hoàn bị từ chối (yêu cầu duyệt đã dùng, đã bị từ chối, khác nội dung…): nói đúng lý do và lối ra
+export function saleError(err: unknown, tab: Pick<CartTab, 'lines' | 'exchange'>, t: ShellT, f: Fmt = {}): CashierError {
+  return tab.exchange && errorCode(err).startsWith('RETURN_') ? { ...returnError(err, t, f), hint: t('exchange_redo') } : cashierError(err, tab.lines, t, f);
 }
 /** Lỗi lúc tải danh sách, đơn hoặc phiếu: mất mạng thì nói rõ phải chờ có mạng mới hoàn được. */
 export function returnLoadError(err: unknown, t: ShellT, f: Fmt = {}): CashierError {

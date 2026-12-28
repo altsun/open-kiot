@@ -11,6 +11,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { checkCashTransfer, DEFAULT_REASON, DEFAULT_RECV_REASON, defaultTransferNote, TRANSFER_SHIFTS, transferShift } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { fundBranch, fundLedger, today } from './nap.js';
+import { listTills, lockShifts, tillOf } from './ket-quay.js';
 import { branchOf, CN, rule } from './actions.js';
 import { editable, listPhieu, loadCatalog, loadPhieu, pick, viewPhieu, type Muc, type Phieu } from './chuyen-tien-nap.js';
 
@@ -19,11 +20,13 @@ const Ma = z.string().trim().max(40);
 export const phieuOut = z.object({ transfer_ref: z.string(), transfer_no: z.string(), version: z.number(), from_code: z.string(), to_code: z.string(), from_bank: z.string(), to_bank: z.string(),
   amount: z.string(), transfer_date: z.string(), shift: z.string(), reason_code: z.string(), recv_reason_code: z.string(), description: z.string(), confirmed_by: z.string().nullable(),
   confirmed_at: z.string().nullable(), created_by: z.string(), from_label: z.string(), to_label: z.string(), from_bank_label: z.string(), to_bank_label: z.string(),
-  status: z.enum(['pending', 'confirmed']), status_label: z.string(), can_edit: z.boolean() });
+  status: z.enum(['pending', 'confirmed']), status_label: z.string(), can_edit: z.boolean(), quay: z.string() });
 const muc = z.array(z.object({ code: z.string(), name: z.string() }));
 const body = z.object({ from_code: Ma.optional().describe('Bỏ trống = chi nhánh của cửa hàng'), to_code: Ma.default(''), from_bank: Ma.default('').describe('Rỗng = tiền mặt két'),
   to_bank: Ma.default('').describe('Rỗng = nhận tiền mặt'), amount: z.string(), shift: z.enum(TRANSFER_SHIFTS).optional(), reason_code: Ma.default(''), recv_reason_code: Ma.default(''),
-  description: z.string().trim().max(500).default('') });
+  description: z.string().trim().max(500).default(''),
+  // [2026-12-28 06:00 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN — két bị rút là két của quầy nào
+  quay: Ma.default('').describe('Quầy có két bị rút tiền mặt. Bỏ trống: quầy duy nhất đang mở ca của chi nhánh; nhiều quầy đang mở ca thì phải chọn') });
 type Body = z.infer<typeof body>;
 
 const gio = () => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', hour12: false }).format(new Date())) % 24;
@@ -76,7 +79,7 @@ export const chuyenTienFormAction = defineAction({
   input: z.object({ chi_nhanh: CN, transfer_ref: TransferRef.optional() }),
   output: z.object({ branches: muc, banks: muc, reasons_payment: muc, reasons_receipt: muc, shifts: z.array(z.string()), catalog_ready: z.boolean(),
     defaults: z.object({ from_code: z.string(), shift: z.string(), date: z.string(), reason_code: z.string(), recv_reason_code: z.string(), description: z.string() }),
-    editing: phieuOut.nullable() }),
+    tills: z.array(z.object({ code: z.string(), name: z.string(), branch: z.string(), open: z.boolean() })), editing: phieuOut.nullable() }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/quy/chuyen-tien/form' }, mcp: false, ai: 'deny' },
   branchOf,
   async handler(ctx, i) {
@@ -89,7 +92,7 @@ export const chuyenTienFormAction = defineAction({
       reasons_payment: dm.reason_payment.length ? dm.reason_payment : [{ code: DEFAULT_REASON, name: 'Phiếu Chi chuyển tiền' }],
       reasons_receipt: dm.reason_receipt.length ? dm.reason_receipt : [{ code: DEFAULT_RECV_REASON, name: 'Phiếu Thu chuyển tiền' }],
       defaults: { from_code: me?.code ?? '', shift: transferShift(gio()), date: now, reason_code: DEFAULT_REASON, recv_reason_code: DEFAULT_RECV_REASON, description: me ? defaultTransferNote(me, now) : '' },
-      editing: p && viewPhieu(p, dm, cn),
+      tills: await listTills(tx, t), editing: p && viewPhieu(p, dm, cn),
     };
   },
 });
@@ -104,10 +107,11 @@ export const chuyenTienLapAction = defineAction({
   async handler(ctx, i) {
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, { dm, v } = await noiDung(tx, t, i), date = today(), who = ctx.actor.id;
     const ref = `kiot.cash-transfer:${ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)))}`;
+    const k = await tillOf(tx, t, { branch: v.from_code, quay: i.quay, cash: !v.from_bank, at: null }), open = await lockShifts(tx, t, [k.ca_id]);
     const no = await ctx.documents.nextNumber('CT', { date });
-    await sql`INSERT INTO kiot_quy_chuyen (tenant_id, transfer_ref, transfer_no, from_code, to_code, from_bank, to_bank, amount, transfer_date, shift, reason_code, recv_reason_code, description, created_by, updated_by)
+    await sql`INSERT INTO kiot_quy_chuyen (tenant_id, transfer_ref, transfer_no, from_code, to_code, from_bank, to_bank, amount, transfer_date, shift, reason_code, recv_reason_code, description, quay_id, ca_id, created_by, updated_by)
       VALUES (${t}::bigint, ${ref}, ${no}, ${v.from_code}, ${v.to_code}, ${v.from_bank}, ${v.to_bank}, ${v.amount}::numeric, ${date}::date, ${v.shift}, ${v.reason_code}, ${v.recv_reason_code},
-        ${v.description}, ${who}, ${who})`.execute(tx);
+        ${v.description}, ${k.quay_id}::bigint, ${k.ca_id && open.has(k.ca_id) ? k.ca_id : null}::bigint, ${who}, ${who})`.execute(tx);
     const p = await loadPhieu(tx, t, ref);
     await phat(ctx, tx, p);
     return viewPhieu(p, dm, p.from_code);
@@ -130,8 +134,12 @@ export const chuyenTienSuaAction = defineAction({
     if (cu.version !== i.version) throw Errors.conflict('Phiếu vừa được sửa ở nơi khác, tải lại rồi sửa tiếp.', { code: 'VERSION_STALE', version: cu.version });
     const { dm, v } = await noiDung(tx, t, { ...i, from_code: i.from_code || cu.from_code, shift: i.shift ?? (cu.shift as Body['shift']) });
     await fundLedger(tx, t, cu.from_code);
+    // cùng quầy thì giữ nguyên ca đã ghi, kể cả ca đã chốt (biên bản không đổi); đổi quầy thì ca đang mở của quầy mới, mở trước lúc lập phiếu
+    const cur = (await sql<{ quay_id: string | null; ca_id: string | null; at: Date }>`SELECT quay_id::text, ca_id::text, created_at AS at FROM kiot_quy_chuyen WHERE tenant_id = ${t}::bigint AND transfer_ref = ${i.transfer_ref}`.execute(tx)).rows[0]!;
+    const same = cur.quay_id !== null && v.from_code === cu.from_code && (!i.quay || i.quay === cu.quay);
+    const k = same ? cur : await tillOf(tx, t, { branch: v.from_code, quay: i.quay, cash: !v.from_bank, at: cur.at }), open = await lockShifts(tx, t, [cur.ca_id, k.ca_id]);
     await sql`UPDATE kiot_quy_chuyen SET version = version + 1, from_code = ${v.from_code}, to_code = ${v.to_code}, from_bank = ${v.from_bank}, to_bank = ${v.to_bank}, amount = ${v.amount}::numeric,
-        shift = ${v.shift}, reason_code = ${v.reason_code}, recv_reason_code = ${v.recv_reason_code}, description = ${v.description}, updated_by = ${ctx.actor.id}, updated_at = now()
+        shift = ${v.shift}, reason_code = ${v.reason_code}, recv_reason_code = ${v.recv_reason_code}, description = ${v.description}, quay_id = ${k.quay_id}::bigint, ca_id = ${same || (k.ca_id && open.has(k.ca_id)) ? k.ca_id : null}::bigint, updated_by = ${ctx.actor.id}, updated_at = now()
       WHERE tenant_id = ${t}::bigint AND transfer_ref = ${i.transfer_ref}`.execute(tx);
     const p = await loadPhieu(tx, t, i.transfer_ref);
     await phat(ctx, tx, p);

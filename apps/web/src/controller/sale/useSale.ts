@@ -24,6 +24,7 @@ import { useExchange } from './useExchange';
 import { useExtras } from './useExtras';
 import { useNeed } from './useNeed';
 import { useNextCustomer } from './useNextCustomer';
+import { useMinSale } from './useMinSale';
 import { usePaperVouchers } from './usePaperVouchers';
 import { usePoints } from './usePoints';
 import { usePromo } from './usePromo';
@@ -36,7 +37,7 @@ import { useUntaxed } from './useUntaxed';
 import { useVerify } from './useVerify';
 
 /** Vì sao nút Thanh toán đang tắt. */
-export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | 'redeem' | 'gift_reason' | 'verifying' | 'shift_none' | 'shift_loading' | null;
+export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'min_total' | 'exchange_low' | 'redeem' | 'gift_reason' | 'verifying' | 'shift_none' | 'shift_loading' | null;
 
 /** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
 export type QrNotice = { kind: 'next_found' | 'next_new' | 'next_unsure' | 'open' | 'cancelled' | 'busy' | 'exchange' | 'exchange_full' | 'exchange_qr' | 'qr_off' | 'ship_qr'; no: string; refund: string };
@@ -114,8 +115,9 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => { if (search.note?.kind === 'not-found') searchRef.current?.select(); }, [search.note]);
   useEffect(() => { setNotAdded((x) => (x?.code === 'gone' ? x : null)); setPayMissing(0); }, [tab.id]);
 
+  const minSale = useMinSale(api, quay, quote.status === 'ok' ? quote.quote.totals.total : null, wrong);
   const payBlocked: PayBlocked = isLocked(tab) ? 'pending' : quote.status === 'empty' ? 'empty' : shiftBlocks ? shiftBlocks : quote.status === 'error' ? 'no_quote'
-    : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : swap.low ? 'exchange_low' : points.problems.length ? 'redeem' : promo.noReason.length ? 'gift_reason' : gate.verifying ? 'verifying' : null;
+    : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : minSale.low ? 'min_total' : swap.low ? 'exchange_low' : points.problems.length ? 'redeem' : promo.noReason.length ? 'gift_reason' : gate.verifying ? 'verifying' : null;
   const choose = useCallback((c: PayChoice) => { setPayMissing(0); setNotice((n) => (n?.kind === 'qr_off' || n?.kind === 'ship_qr' ? null : n)); apply((s) => choosePay(s, c)); }, [apply]);
   /** F7 / F8 / F9: chọn thẳng hình thức rồi mở hộp thanh toán. Quét xong bấm liền tay thì chờ mã vừa quét vào giỏ đã. */
   const payWith = (c: PayChoice) => {
@@ -124,6 +126,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     if (payLocked(c, qrReady)) return setNotice({ kind: 'qr_off', no: '', refund: '0' }); // SaleScreen.tsx:193 của OpenPOS
     choose(c);
     if (payBlocked === 'shift_none') return setShiftOpen(true);
+    if (payBlocked === 'min_total') return void minSale.load(); // mức có thể vừa hạ: hỏi lại, được thì nút tự mở
     if (search.waiting > 0) setPayNext({ tabId: tab.id, choice: c });
     else if (!payBlocked && !checkout.receipt) { setNotAdded(null); void verify(() => setDialogOf({ tabId: tab.id, choice: c })); }
   };
@@ -165,7 +168,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const papers = usePaperVouchers(api, quay, checkout.receipt?.receipt.sale_id ?? null, wrong);
 
   return {
-    ...counter, papers, ...till, orders, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
+    ...counter, minTotal: minSale.min, papers, ...till, orders, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
     promo, repriced, ...swap, ...extras, ...gate,
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },

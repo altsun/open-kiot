@@ -80,7 +80,7 @@ describe('L2-KM2 quà', () => {
   it('mua 2 tặng 1: thu ngân chọn mới có quà; quà là dòng giá 0, trừ tồn, không cần lý do; hạ được số quà', async () => {
     const p = await ct('M2T1', 'buy_get', [{ type: 'buy_get', buy: [{ item_id: AO, qty: '2' }], gifts: [{ item_id: QUA, qty: 1 }] }]);
     const chua = await gia([dong(AO, '4')]);
-    expect([chua.lines.length, chua.promo.rows[0]]).toMatchObject([1, { type: 'gift', gift_qty: '2', selected: false, item_name: `Hàng QUA${k.RUN}` }]);
+    expect([chua.lines.length, chua.promo.rows[0]]).toMatchObject([1, { type: 'gift', gift_qty: '2', selected: false, item_name: `Hàng QUA${k.RUN}`, item_id: QUA, gift_ratio: '1' }]); // item_id, gift_ratio: L2-KHO-QUA-BAN
     const key = chua.promo.rows[0].key as string;
     const g = await gia([dong(AO, '4')], { selected: [key] });
     expect(tien(g)).toEqual([['1', '4', '0', '400000', false], ['KM-1', '2', '0', '0', true]]);

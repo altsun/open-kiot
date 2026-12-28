@@ -11,6 +11,7 @@ export const exchangeVi = {
   exchange_full: 'Đã đủ 10 hoá đơn nên chưa mở được hoá đơn đổi cho {no}. Đóng bớt rồi bấm Đổi hàng lại.',
   exchange_no_qr: 'Đổi hàng: thanh toán phần chênh bằng tiền mặt hoặc nhiều hình thức.',
   exchange_back: 'Phiếu hoàn {no}',
+  exchange_approved: 'Đổi theo yêu cầu đã duyệt.', exchange_redo: 'Bấm Bỏ phần hoàn, mở lại Hoàn hàng của đơn gốc rồi làm lại.',
   exchange_new: 'Hàng bán mới',
   exchange_due: 'Khách phải trả',
   exchange_low: 'Hàng bán mới chưa đủ bù phiếu hoàn. Chọn thêm hàng cho đủ, hoặc bấm "Bỏ phần hoàn".',

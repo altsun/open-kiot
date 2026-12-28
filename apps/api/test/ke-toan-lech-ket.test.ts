@@ -77,9 +77,14 @@ describe('L3-LECH-KET chênh lệch két sang Kế toán (đầu Kế toán gi�
     expect([(await deliveryOf(A.tenant, d.ref))?.code, last?.status]).toEqual(['LEDGER_PERMISSION', 'posted']);
   });
 
-  it('trong ca có phiếu chuyển tiền mặt của chi nhánh: chặn, không gửi, gửi lại cũng không; phiếu chuyển từ ngân hàng thì không ảnh hưởng', async () => {
-    const move = (id: string, bank: string) => () => q(`INSERT INTO kiot_quy_chuyen (tenant_id, transfer_ref, transfer_no, from_code, to_code, from_bank, amount, transfer_date, shift, reason_code, recv_reason_code, created_by, updated_by)
-      VALUES ($1, $2, $3, '00000', 'CN02', $4, 100000, $5, 'Ca 1', 'X', 'Y', 'test', 'test')`, [A.tenant, `kiot.cash-transfer:${id.padEnd(26, '0')}`, `PCT-${id}`, bank, today()]);
+  // [2026-12-28 06:03 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN
+  it('trong ca có phiếu chuyển tiền mặt: két đã trừ nên lệch thật gửi bình thường; biên bản sót phiếu (phiếu cũ chưa ghi quầy) thì vẫn chặn, gửi lại cũng không', async () => {
+    const move = (id: string, bank: string, known = false) => () => q(`INSERT INTO kiot_quy_chuyen (tenant_id, transfer_ref, transfer_no, from_code, to_code, from_bank, amount, transfer_date, shift, reason_code, recv_reason_code, created_by, updated_by, quay_id, ca_id)
+      SELECT $1::bigint, $2, $3, '00000', 'CN02', $4, 100000, $5, 'Ca 1', 'X', 'Y', 'test', 'test', c.quay_id, c.id FROM (SELECT 1) x LEFT JOIN kiot_ca c ON ${known} AND c.tenant_id = $1::bigint AND c.status = 'open'`, [A.tenant, `kiot.cash-transfer:${id.padEnd(26, '0')}`, `PCT-${id}`, bank, today()]);
+    const g = await shift(A, '500000', move('K0', '', true));
+    expect(g.report).toMatchObject({ expected_cash: '508000', difference: '-8000', cash_transfer_out: '100000' });
+    await round(2);
+    expect(await deliveryOf(A.tenant, g.ref)).toMatchObject({ status: 'posted', payload: { lines: [{ reasonCode: 'POS-THIEU-KET', amount: 8000 }] } });
     const c = await shift(A, '508000', move('K1', ''));
     await round(2);
     expect(await deliveryOf(A.tenant, c.ref)).toMatchObject({ status: 'rejected_blocked', code: 'SHIFT_CASH_TRANSFER', sent_count: 0 });

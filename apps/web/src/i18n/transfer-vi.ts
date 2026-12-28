@@ -19,6 +19,8 @@ export const transferVi = {
   ct_to: 'Chi nhánh nhận',
   ct_from_bank: 'Ngân hàng gửi (rút)',
   ct_to_bank: 'Ngân hàng nhận (nộp)',
+  ct_till: 'Rút từ két quầy', ct_need_till: 'Chọn quầy có két bị rút tiền.',
+  'err.TILL_REQUIRED': 'Chi nhánh có nhiều quầy đang mở ca', 'err.TILL_REQUIRED.hint': 'Chọn quầy có két bị rút tiền.', 'err.TILL_NOT_IN_BRANCH': 'Quầy không thuộc chi nhánh gửi',
   ct_from_bank_col: 'NH gửi',
   ct_to_bank_col: 'NH nhận',
   ct_amount: 'Số tiền',

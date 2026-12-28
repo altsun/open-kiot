@@ -4,7 +4,7 @@
 //   Port từ open-ketoan modules/pos/api/domain/shifts.ts (shiftNumbers) và open-pos react/src/features/shift/cashCount.ts (DENOMS, cashCountOf).
 //   Tiền là chuỗi thập phân 2 số lẻ, tính bằng bigint (ADR-0011) — không dùng number như bản gốc.
 //   Két phải có = tiền đầu ca + tiền mặt bán (đã trừ thối) − tiền mặt chi hoàn. Chênh lệch = đếm được − phải có (âm = thiếu).
-//   Chưa port (ghi ở bảng điểm): phiếu chuyển tiền trong ca.
+// [2026-12-28 06:00 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN — trừ thêm tiền mặt mang ra khỏi két bằng phiếu chuyển tiền trong ca (NT-BH-123; open-ketoan@e387cf7f4:modules/pos/api/domain/shifts.ts:44-90, 113).
 import { SCALE, fromScaled, toScaled } from './decimal.js';
 
 /** Mệnh giá đếm két (VND) — open-pos cashCount.ts:6. */
@@ -45,11 +45,12 @@ export interface ShiftNumbers {
   // [2026-12-27 03:30 PM Johnny Chu - Chu Hoàng Anh] L2-TNO — thu nợ cũ trong ca, theo hình thức; phần tiền mặt cộng vào két phải có, không phải doanh thu (open-ketoan domain/shifts.ts:97-112)
   debtCollected: MethodAmount[]; cashDebtCollected: string;
   /** Tiền ship thu hộ trong ca, đã nằm trong byPayment (open-ketoan domain/shifts.ts:29, 42, 113). */ shipCollected: string;
+  /** Tiền mặt chuyển khỏi két trong ca (nộp ngân hàng, chuyển chi nhánh khác), đã trừ ở expectedCash. */ cashTransferOut: string;
   blockers: { kind: 'awaiting_payment'; ref: string; message: string }[];
 }
 
 export function shiftNumbers(input: {
-  openingCash: string; sales: readonly ShiftSale[]; refunds?: readonly { method: string; amount: string }[]; collections?: readonly MethodAmount[]; cashCode?: string;
+  openingCash: string; sales: readonly ShiftSale[]; refunds?: readonly { method: string; amount: string }[]; collections?: readonly MethodAmount[]; transfersOut?: readonly { amount: string }[]; cashCode?: string;
 }): ShiftNumbers {
   const cash = input.cashCode ?? 'TM';
   const done = input.sales.filter((s) => s.status !== 'voided' && s.status !== 'awaiting_payment');
@@ -67,6 +68,7 @@ export function shiftNumbers(input: {
   const coll = new Map<string, bigint>();
   for (const c of input.collections ?? []) coll.set(c.method, (coll.get(c.method) ?? 0n) + M(c.amount));
   const cashDebt = coll.get(cash) ?? 0n;
+  const moved = (input.transfersOut ?? []).reduce((t, x) => t + M(x.amount), 0n);
   const sorted = (m: Map<string, bigint>) => [...m].sort((a, b) => (b[1] > a[1] ? 1 : b[1] < a[1] ? -1 : a[0].localeCompare(b[0]))).map(([method, amount]) => ({ method, amount: S(amount) }));
   return {
     orderCount: done.length,
@@ -75,12 +77,13 @@ export function shiftNumbers(input: {
     cashSales: S(cashSales),
     returnCount: refunds.length,
     cashRefunds: S(cashRefunds),
-    expectedCash: S(M(input.openingCash) + cashSales + cashDebt - cashRefunds),
+    expectedCash: S(M(input.openingCash) + cashSales + cashDebt - cashRefunds - moved),
     debtSales: S(indebted.reduce((t, s) => t + M(s.debt!), 0n)),
     debtOrderCount: indebted.length,
     debtCollected: sorted(coll),
     cashDebtCollected: S(cashDebt),
     shipCollected: S(ship),
+    cashTransferOut: S(moved),
     blockers: input.sales.filter((s) => s.status === 'awaiting_payment').map((s) => ({ kind: 'awaiting_payment', ref: s.ref ?? '', message: `Đơn ${s.ref ?? ''} còn chờ trả tiền` })),
   };
 }
