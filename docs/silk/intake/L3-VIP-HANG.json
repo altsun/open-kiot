@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-VIP-HANG",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "6f2ed2fc0fe4db2caba5b53802db80fa79eb5599",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "khuyến mại theo hạng thành viên, giảm phần trăm có trần, điểm theo hệ số",
+      "status": "OK",
+      "ids": [
+        "retail.loyalty-points"
+      ],
+      "result_digest": "sha256:4940832243ff98869d865a8f7ce7588432e77e4d630bb3dfa2d9f9865d206cad",
+      "at": "2026-12-27T18:41:49.342Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "khuyến mại theo hạng thành viên, giảm phần trăm có trần, điểm theo hệ số",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:41:49.342Z"
+    },
+    {
+      "op": "library.search",
+      "query": "khuyến mại theo hạng thành viên, giảm phần trăm có trần, điểm theo hệ số",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:41:49.342Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.promotion"
+    ]
+  }
+}

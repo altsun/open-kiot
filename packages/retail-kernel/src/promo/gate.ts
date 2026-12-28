@@ -19,10 +19,10 @@ export function onSchedule(p: PromoProgram, now: Now): boolean {
   return timeStart <= timeEnd ? now.time >= timeStart && now.time <= timeEnd : now.time >= timeStart || now.time <= timeEnd;
 }
 
-/** Chương trình tự áp đang chạy; mã giảm giá chỉ áp khi nhập. Ưu tiên nhỏ trước, cùng ưu tiên thì chương trình mới trước. */
+/** Chương trình tự áp đang chạy; mã giảm giá và ưu đãi theo hạng chỉ áp khi nhập mã. Ưu tiên nhỏ trước, cùng ưu tiên thì chương trình mới trước. */
 export function runningPrograms(programs: readonly PromoProgram[], input: Pick<PromoInput, 'now' | 'branch'>): PromoProgram[] {
   return programs
-    .filter((p) => isRunning(p, input.now) && p.autoApply && p.kind !== 'voucher' && inBranch(p, input.branch) && onSchedule(p, input.now))
+    .filter((p) => isRunning(p, input.now) && p.autoApply && p.kind !== 'voucher' && p.kind !== 'member_tier' && inBranch(p, input.branch) && onSchedule(p, input.now))
     .sort((a, b) => a.priority - b.priority || cmp(b.id, a.id));
 }
 
@@ -52,6 +52,11 @@ export function saleScope(p: PromoProgram, input: Pick<PromoInput, 'orderType' |
   if (channelKinds.length > 0 && !channelKinds.includes(input.channel?.kind ?? '')) return false;
   return true;
 }
+/** Khách đúng hạng của chương trình; khách lẻ không có hạng. */
+export function tierOk(p: PromoProgram, input: Pick<PromoInput, 'customer'>): boolean {
+  const tiers = p.conditions?.memberTiers ?? [];
+  return tiers.length === 0 || tiers.includes(input.customer?.tier ?? '');
+}
 export function birthdayOk(p: PromoProgram, input: Pick<PromoInput, 'now' | 'customer'>): boolean {
   const birthday = p.conditions?.birthday;
   return !birthday || (!!input.customer && birthdayMatches(birthday, input.customer.birthday, input.now.date));
@@ -59,5 +64,5 @@ export function birthdayOk(p: PromoProgram, input: Pick<PromoInput, 'now' | 'cus
 
 export function headerMatches(p: PromoProgram, input: Pick<PromoInput, 'now' | 'orderType' | 'customer' | 'channel'>, cartTotal: bigint): boolean {
   const floor = amt(p.conditions?.minOrderTotal ?? '0');
-  return (floor <= 0n || cartTotal >= floor) && saleScope(p, input) && birthdayOk(p, input);
+  return (floor <= 0n || cartTotal >= floor) && saleScope(p, input) && tierOk(p, input) && birthdayOk(p, input);
 }

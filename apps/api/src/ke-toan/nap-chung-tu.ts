@@ -12,6 +12,7 @@ import { loadStockAdjustment } from './dieu-chinh-kho.js';
 import type { LedgerScope } from './duoc-ghi.js';
 import { LedgerBlockedError } from './loi.js';
 import { toCustomerPaymentDocument } from './thu-tien.js';
+import { loadShip, saleOfShip } from './tien-ship.js';
 
 // [2026-12-27 04:24 PM Johnny Chu - Chu Hoàng Anh] P4-3HT — phiếu thu đã chia hình thức: phần đầu giữ mã phiếu gốc, phần sau thêm ':s<n>' (cùng đuôi với mã khoản thu)
 export const pieceRef = (ref: string, n: number): string => (n === 1 ? ref : `${ref}:s${n}`);
@@ -43,7 +44,7 @@ async function sale(tx: Tx, t: string, r: DocumentRequest): Promise<LoadedDocume
       FROM kiot_sale_line l WHERE tenant_id = ${t}::bigint AND sale_id = ${h.id}::bigint ORDER BY l.id`.execute(tx)).rows.map(withTax);
   const payments = (await sql<{ method: string; amount: string; reference: string; ledgerMethod: string | null; collectionId: string; origin_id: string; paid_at: Date }>`
     SELECT method_code AS method, amount::text, reference, collection_id AS "collectionId", origin_id, created_at AS paid_at,
-           (SELECT v.payment_method FROM kiot_sale_voucher v WHERE v.tenant_id = p.tenant_id AND v.sale_id = p.sale_id AND v.kind = 'brand' AND p.method_code = 'VOUCHER' AND v.code = p.reference) AS "ledgerMethod" -- L2-VOUCHER
+           (SELECT v.payment_method FROM kiot_sale_voucher v WHERE v.tenant_id = p.tenant_id AND v.sale_id = p.sale_id AND v.kind IN ('brand', 'paper') AND p.method_code = 'VOUCHER' AND v.code = p.reference) AS "ledgerMethod" -- L2-VOUCHER
       FROM kiot_sale_payment_hl p WHERE tenant_id = ${t}::bigint AND sale_id = ${h.id}::bigint ORDER BY p.id, p.n`.execute(tx)).rows;
   // [2026-12-27 12:32 PM Johnny Chu - Chu Hoàng Anh] P4-2 — phần QR chờ lúc bán luôn là công nợ mở trên phiếu bán, kể cả khi tiền đã về (qr-receipt.ts:3): nội dung phiếu bán không phụ thuộc lúc gửi. Tiền về là phiếu thu riêng.
   const received = payments.filter((p) => p.origin_id !== h.qr_collection_id || !h.qr_collection_id).map(({ paid_at, origin_id: _o, ...p }) => ({ ...p, paidAt: paid_at.toISOString() }));
@@ -57,9 +58,9 @@ async function saleReturn(tx: Tx, t: string, r: DocumentRequest): Promise<Loaded
     FROM kiot_return r JOIN kiot_sale s ON s.id = r.sale_id AND s.tenant_id = r.tenant_id JOIN kiot_quay q ON q.id = r.quay_id AND q.tenant_id = r.tenant_id
    WHERE r.tenant_id = ${t}::bigint AND r.doc_ref = ${r.docRef}`.execute(tx)).rows[0];
   if (!h) throw new LedgerBlockedError('MAP_SCHEMA', `Không có phiếu trả ${r.docRef}`, 'docKey');
-  const lines = (await sql<ZCols & { lineKey: string; sku: string; name: string; unit: string; unitQty: string; unitRatio: string; qtyBase: string; taxCode: string; net: string; tax: string; isGift: boolean }>`
+  const lines = (await sql<ZCols & { lineKey: string; sku: string; name: string; unit: string; unitQty: string; unitRatio: string; qtyBase: string; taxCode: string; net: string; tax: string; isGift: boolean; warehouseCode?: string }>`
     SELECT b.line_key AS "lineKey", l.sku, l.name, l.unit, b.unit_qty::text AS "unitQty", l.unit_ratio::text AS "unitRatio", b.qty_base::text AS "qtyBase",
-           l.tax_code AS "taxCode", b.net::text, b.tax::text, b.is_gift AS "isGift", ${Z_COLS}
+           l.tax_code AS "taxCode", b.net::text, b.tax::text, b.is_gift AS "isGift", CASE WHEN b.condition = 'bad' THEN b.kho END AS "warehouseCode", ${Z_COLS}
       FROM kiot_return_line b JOIN kiot_return r ON r.id = b.return_id JOIN kiot_sale_line l ON l.sale_id = r.sale_id AND l.line_key = b.line_key
      WHERE b.tenant_id = ${t}::bigint AND b.return_id = ${h.id}::bigint ORDER BY b.id`.execute(tx)).rows.map(withTax);
   const payments = /[1-9]/.test(h.total) ? [{ method: h.refund_method, amount: h.total, collectionId: h.collection_id }] : []; // trả toàn hàng tặng: không có tiền
@@ -104,6 +105,7 @@ export async function loadDocument(tx: Tx, tenantId: string, r: DocumentRequest)
   if (r.docType === 'sale_return') return saleReturn(tx, tenantId, r);
   if (r.docType === 'customer_payment' && r.docRef.startsWith(RECEIPT_PREFIX)) return qrReceipt(tx, tenantId, r);
   if (r.docType === 'customer_payment' && r.docRef.startsWith(DEBT_RECEIPT_PREFIX)) return debtReceipt(tx, tenantId, r);
+  if (saleOfShip(r.docRef)) return loadShip(tx, tenantId, r);
   if (r.docType === 'cash_transfer') { const p = await loadCashTransfer(tx, tenantId, r.docRef, r.sourceVersion); return { scope: { branch: p.from_code }, ...toCashTransferDocument(p, r.version) }; }
   if (r.docType === 'stock_adjustment') return loadStockAdjustment(tx, tenantId, r);
   if (r.docType === 'transfer') return loadStockTransfer(tx, tenantId, r);

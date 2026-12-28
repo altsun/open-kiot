@@ -79,6 +79,25 @@ test('khách lẻ thấy điểm dự kiến và lời mời; chọn khách th�
   await expect(khung(page)).toContainText('(×2 hạng Vàng)');
 });
 
+// [2026-12-28 01:15 AM Johnny Chu - Chu Hoàng Anh] L3-TRA-QL
+test('hoàn đơn có quà đổi điểm: dòng quà không cho nhập, trả hết hàng mua cũng không kéo quà theo', async ({ page, request }) => {
+  const { post } = await chuongTrinh(request), khach = { partner_code: '0900000779', partner_name: 'Cô Quà', partner_phone: '0900000779' }, ao = await itemId(HANG.ao.sku);
+  const ban = (qty: string, them: object = {}) => post('/api/v1/kiot/ban-hang', { quay: 'DDQUA', ...khach, lines: [{ line_key: '1', item_id: ao, qty }], payments: [{ method: 'TM', amount: `${Number(qty) * 100000}` }], ...them });
+  await ban('3');
+  const s = await ban('1', { redeem: ['DOI.MU'] });
+  await open(page, 'DDQUA', 'quan-ly@vi-du.test');
+  await page.goto(`/#/hoan-hang?don=${s.sale_no}`);
+  const dongQua = page.getByTestId('return').locator('tbody tr').filter({ hasText: 'Quà đổi điểm, không trả' });
+  await expect(dongQua).toHaveCount(1);
+  await expect(dongQua).toContainText(HANG.mu.name);
+  await expect(dongQua.locator('input')).toHaveCount(0);
+  await page.getByLabel(`Hoàn ${HANG.ao.name}`).fill('1');
+  await page.getByLabel('Lý do', { exact: true }).fill('chật');
+  await page.getByRole('button', { name: 'Xác nhận hoàn' }).click();
+  await expect(page.getByTestId('return-total')).toHaveText('100.000');
+  expect(await query('SELECT l.is_gift FROM kiot_return_line l JOIN kiot_return r ON r.id = l.return_id JOIN kiot_sale s ON s.id = r.sale_id WHERE s.sale_no = $1', [s.sale_no])).toEqual([{ is_gift: false }]);
+});
+
 test('đổi voucher rồi dùng ở đơn sau như mã giảm giá: chưa đủ đơn tối thiểu thì báo lý do; quà đã chọn mà khách hết điểm thì không cho thanh toán; đổi khách thì bỏ', async ({ page, request }) => {
   const { post } = await chuongTrinh(request), ao = await itemId(HANG.ao.sku);
   await post('/api/v1/kiot/khach', TU);

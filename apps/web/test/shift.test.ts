@@ -63,3 +63,12 @@ describe('L1-CA phiếu chốt ca', () => {
     expect(text).toContain('Chuyển ca sau</span><span>Còn 1 hoá đơn');
   });
 });
+
+// [2026-12-28 01:55 AM Johnny Chu - Chu Hoàng Anh] L2-SHIP
+describe('L2-SHIP phiếu chốt ca', () => {
+  const nhan = (r: ShiftReport) => buildSlip(r, { store: 'A', counter: 'Q', warnings: [] }).summary.filter((x) => x.label.includes('ship'));
+  it('có tiền ship thì ghi riêng một dòng; không có, hoặc phiếu chốt cũ, thì không có dòng', () => {
+    expect(nhan({ ...report, ship_collected: '30000' })).toEqual([{ label: 'Trong đó tiền ship thu hộ', value: '30.000' }]);
+    expect([nhan({ ...report, ship_collected: '0' }), nhan(report)]).toEqual([[], []]);
+  });
+});

@@ -60,11 +60,12 @@ export const isExpired = (a: Attempt, now: number): boolean => now - a.startedAt
 export interface ServerError { status?: number; code?: string; message?: string; details?: Record<string, unknown> }
 
 /** Mã nghiệp vụ: details.code; không có thì mã trong ngoặc cuối câu (Errors.forbidden của lõi chưa nhận details); cuối cùng là mã phong bì. */
+// [2026-12-28 03:17 AM Johnny Chu - Chu Hoàng Anh] L1-HET-GIO — hết giờ chờ là DOMException, code của nó là SỐ 23: coi như mất kết nối; trả số ra thì màn đọc mã bị hỏng cả trang
 export function errorCode(e: unknown): string {
   const x = (e ?? {}) as ServerError;
   const d = x.details?.code;
   if (typeof d === 'string') return d;
-  return /\(([A-Z][A-Z0-9_]{3,})\)\s*$/.exec(x.message ?? '')?.[1] ?? x.code ?? 'NETWORK_ERROR';
+  return /\(([A-Z][A-Z0-9_]{3,})\)\s*$/.exec(x.message ?? '')?.[1] ?? (typeof x.code === 'string' ? x.code : 'NETWORK_ERROR');
 }
 /** Dòng hàng máy chủ nêu trong lỗi. */
 export const errorLine = (e: unknown): unknown => ((e ?? {}) as ServerError).details?.line_key;

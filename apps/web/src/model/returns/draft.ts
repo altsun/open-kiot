@@ -6,7 +6,7 @@ import { parseNum } from '@bizcity/web-shell/format';
 import { SCALE, fromScaled, refundFor, requiredGiftReturns, toScaled, type ProgramGift, type ReturnableLine } from '@open-kiot/retail-kernel';
 import type { Fmt } from '../sale/money';
 
-export interface ReturnLine { key: string; itemId: string; name: string; sku: string; unit: string; gift: boolean; sold: string; returned: string; /** Còn trả được. */ left: string; /** Tiền dòng đã trả. */ total: string; refunded: string; /** Tỉ lệ ĐVT bán ra ĐVT gốc. */ ratio?: string; /** Quà của chương trình nào; không có = quà tay. */ program?: ProgramGift }
+export interface ReturnLine { key: string; itemId: string; name: string; sku: string; unit: string; gift: boolean; sold: string; returned: string; /** Còn trả được. */ left: string; /** Tiền dòng đã trả. */ total: string; refunded: string; /** Tỉ lệ ĐVT bán ra ĐVT gốc. */ ratio?: string; /** Quà của chương trình nào; không có = quà tay. */ program?: ProgramGift; /** Quà đổi điểm: không trả được. */ pointGift?: boolean }
 export interface Picked { line: ReturnLine; qty: string; refund: string; /** Quà phải trả theo hàng mua. */ forced: boolean }
 
 const Q = (v: string) => toScaled(v, SCALE.qty);
@@ -39,10 +39,8 @@ export function planReturn(lines: readonly ReturnLine[], typed: Readonly<Record<
 
 /** Đơn huỷ hoặc còn chờ tiền thì không trả hàng được. */
 export const cannotReturn = (status: string): boolean => status === 'voided' || status === 'awaiting_payment';
-export const APPROVAL_MIN = 3;
 /** Thiếu gì thì báo cái đó, theo đúng thứ tự của OpenPOS. */
-export function missing(x: { picked: number; reason: string; late: boolean; approval: string }): 'return_need_qty' | 'return_need_reason' | 'return_need_approval' | null {
+export function missing(x: { picked: number; reason: string }): 'return_need_qty' | 'return_need_reason' | null {
   if (x.picked === 0) return 'return_need_qty';
-  if (!x.reason.trim()) return 'return_need_reason';
-  return x.late && x.approval.trim().length < APPROVAL_MIN ? 'return_need_approval' : null;
+  return x.reason.trim() ? null : 'return_need_reason';
 }

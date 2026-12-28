@@ -6,7 +6,7 @@ import { sql } from 'kysely';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { setSetting } from '@bizcity/platform/core/settings';
-import { QTY_DECIMALS, qtyDecimalsOf, qtyFits, type SaleItem } from '@open-kiot/retail-kernel';
+import { QTY_DECIMALS, findUnit, qtyDecimalsOf, qtyFits, type SaleItem } from '@open-kiot/retail-kernel';
 import { DECIMAL_QTY_KEY, switchOn } from './cai-dat.js';
 import type { Tx } from './nap.js';
 
@@ -29,7 +29,7 @@ export async function assertQtyDecimals(tx: Tx, tenantId: string, lines: readonl
   if (odd.length === 0) return;
   const may = await decimalUnits(tx, tenantId, odd.map((l) => l.item_id));
   for (const l of odd) {
-    const it = items.get(l.item_id), unit = l.unit ?? it?.units[0]?.unit;
+    const it = items.get(l.item_id), unit = it && (findUnit(it.units, l.unit)?.unit ?? l.unit); // tên ĐVT gửi lên khớp như báo giá (L3-QUET-MAY-CHU)
     if (!it || !unit || !/^\d+\.\d{1,4}$/.test(l.qty)) continue;
     const allowed = may(l.item_id, unit);
     if (qtyFits(l.qty, qtyDecimalsOf(allowed))) continue;

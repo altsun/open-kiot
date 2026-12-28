@@ -91,4 +91,11 @@ describe('P5-MP mã phiếu theo chi nhánh', () => {
     expect((await env.req('PUT', PATH, A.cashier, { branch: BR, style: 'kiot' })).statusCode).toBe(403);
     expect((await list()).map((x) => [x.branch, x.style])).toEqual([[BR, 'bt'], ['CN02', 'kiot']]);
   });
+
+  // [2026-12-28 01:28 AM Johnny Chu - Chu Hoàng Anh] L3-QUET-MAY-CHU
+  it('mã riêng nối tiếp số của phần mềm cũ: đặt số cuối cho phiếu bán và phiếu trả, phiếu sau là số kế tiếp', async () => {
+    expect((await set({ style: 'bt', last_sale: 25_000, last_return: 700 })).data).toMatchObject({ next_sale: '26001BT25001', next_return: '26001.B00701' });
+    const x = await A.sell('2');
+    expect([x.no, await returnNo(await A.giveBack(x.no, '1'))]).toEqual(['26001BT25001', '26001.B00701']);
+  });
 });

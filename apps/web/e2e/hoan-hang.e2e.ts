@@ -83,7 +83,7 @@ test('phiếu hoàn đã ghi mà trả lời bị mất: bấm lại cùng khoá
   expect(await returnsOf(sale.sale_no!)).toHaveLength(1);
 });
 
-test('quá hạn: quản lý phải ghi lý do duyệt; đơn huỷ không hoàn được; thu ngân không lập được phiếu hoàn', async ({ page, request }) => {
+test('quá hạn: quản lý cũng phải gửi yêu cầu, chưa duyệt thì không có phiếu; đơn huỷ không hoàn được; mã lạ thì báo', async ({ page, request }) => {
   const post = await client(request);
   const sell = async (payments: object[], rest = {}) => post('/api/v1/kiot/ban-hang', { quay: 'TRACHAM', lines: [{ line_key: 'a', item_id: await itemId(HANG.khan.sku), unit: 'Gói', qty: '1' }], payments, ...rest });
   const old = await sell([{ method: 'TM', amount: '35000' }]);
@@ -95,13 +95,12 @@ test('quá hạn: quản lý phải ghi lý do duyệt; đơn huỷ không hoàn
   await page.goto(`/#/hoan-hang?don=${old.sale_no}`);
   await qty(page, HANG.khan.name).fill('1');
   await dialog(page).getByLabel('Lý do', { exact: true }).fill('hàng lỗi');
-  await submit(page).click();
-  await expect(dialog(page)).toContainText('Quá hạn đổi trả: ghi lý do duyệt.');
-  await dialog(page).getByLabel('Quá hạn đổi trả, lý do duyệt').fill('chủ đồng ý');
-  await submit(page).click();
-  await expect(page.getByTestId('return-total')).toHaveText('35.000');
-  expect(await returnsOf(old.sale_no!)).toMatchObject([{ late: true, approval_note: 'chủ đồng ý' }]);
-  await close(page);
+  await expect(submit(page)).toHaveCount(0);
+  await dialog(page).getByRole('button', { name: 'Gửi yêu cầu duyệt' }).click();
+  await expect(page.getByTestId('approval')).toHaveAttribute('data-step', 'wait');
+  await expect(submit(page)).toHaveCount(0);
+  expect(await returnsOf(old.sale_no!)).toEqual([]);
+  await dialog(page).getByRole('button', { name: 'Huỷ' }).click();
   await page.goto(`/#/hoan-hang?don=${gone.sale_no}`);
   await expect(dialog(page)).toContainText('Đơn đã huỷ, không hoàn hàng được.');
   await expect(submit(page)).toBeDisabled();
@@ -120,7 +119,7 @@ test('danh sách phiếu hoàn: lọc theo khoảng ngày, lọc cột, dòng c�
   await open(page, 'TRADS', 'lan@vi-du.test');
   await page.getByRole('link', { name: 'Hoàn hàng' }).click();
   const rows = page.locator('.ks-orders tbody tr');
-  const col = (h: string) => page.locator('.bz-grid-filter input').nth(['STT', 'Mã hoàn', 'Đơn gốc', 'Quầy'].indexOf(h));
+  const col = (h: string) => page.locator('.bz-grid-filter input').nth(['STT', 'Mã hoàn', 'Đơn gốc', 'Khách hàng', 'SĐT', 'Tổng tiền', 'Số món', 'Ngày tạo', 'Lý do', 'Hoàn bằng', 'Quầy'].indexOf(h));
   await expect(rows.filter({ hasText: a.return_no! })).toContainText('lỗi chỉ');
   const b = await back('2', 'sai màu', 'CK');
   await expect(rows.filter({ hasText: b.return_no! })).toHaveCount(0);
@@ -131,7 +130,7 @@ test('danh sách phiếu hoàn: lọc theo khoảng ngày, lọc cột, dòng c�
   await expect(rows).toHaveCount(2);
   await expect(page.getByTestId('returns-total')).toHaveText('105.000');
   await expect(page.locator('.ks-orders tfoot')).toContainText('2 phiếu');
-  await expect(page.locator('.ks-orders tfoot td').nth(5)).toHaveText('2');
+  await expect(page.locator('.ks-orders tfoot td').nth(6)).toHaveText('3');
   await col('Mã hoàn').fill(b.return_no!);
   await expect(rows).toHaveCount(1);
   await expect(page.getByTestId('returns-total')).toHaveText('70.000');

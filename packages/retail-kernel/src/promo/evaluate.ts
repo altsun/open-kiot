@@ -5,8 +5,9 @@ import { divRound, toScaled } from '../decimal.js';
 import { AMT_ONE, QTY_ONE, allocate, amt, baseQty, cmp, min, pctOf, ratioQty, roundDong } from './calc.js';
 import { evaluateBundles, type BundleHit } from './bundle.js';
 import { headerMatches } from './gate.js';
+import { memberTier } from './member-tier.js';
 import { matchedQty, type LotFilter } from './lots.js';
-import type { BundleRule, BuyGetRule, FixedPriceRule, GiftRef, PercentRule, PoolComboRule, PromoInput, PromoLine, PromoLookups, PromoProgram, VoucherRule } from './types.js';
+import type { BundleRule, BuyGetRule, FixedPriceRule, GiftRef, MemberTierRule, PercentRule, PoolComboRule, PromoInput, PromoLine, PromoLookups, PromoProgram, VoucherRule } from './types.js';
 
 export interface GiftOption { sku: string; unit: string; ratio: string; qty: bigint }
 /** Một lần đủ điều kiện quà. Một lựa chọn = quà cố định; nhiều lựa chọn = chọn 1 trong. */
@@ -22,6 +23,8 @@ export interface Evaluated {
   cheapest?: FreeItem[];
   /** Combo theo bộ: tiền giảm đã chia tới từng dòng, không qua bySku. */
   bundles?: BundleHit[];
+  /** Chương trình theo hạng không giảm tiền: số điểm. */
+  points?: number;
 }
 export interface LotShare { key: string; weight: bigint; base: bigint; filter: LotFilter }
 interface CartSku { base: bigint; saleQty: bigint; total: bigint }
@@ -180,8 +183,10 @@ export function evaluateProgram(p: PromoProgram, input: PromoInput, lines: reado
     const best = bestPercent(rules, (r) => cartOf(r).get(sku), lk);
     if (best) addLots(best, percent(best, cartOf(best).get(sku)!, lk));
   }
-  if (p.kind === 'voucher') {
-    const discount = voucher(p.rules.filter((r): r is VoucherRule => r.type === 'voucher'), cartTotal);
+  if (p.kind === 'voucher' || p.kind === 'member_tier') {
+    const tier = memberTier(p.rules.filter((r): r is MemberTierRule => r.type === 'member_tier'), input.customer?.tier, cartTotal);
+    if (tier.points > 0) return { program: p, discount: 0n, bySku: new Map(), groups, points: tier.points };
+    const discount = p.kind === 'member_tier' ? tier.discount : voucher(p.rules.filter((r): r is VoucherRule => r.type === 'voucher'), cartTotal);
     const parts = allocate([...cart].map(([key, c]) => ({ key, weight: c.total })), roundDong(discount));
     return discount > 0n ? { program: p, discount, bySku: new Map([...parts].map(([k, v]) => [k, v * AMT_ONE])), groups } : null;
   }

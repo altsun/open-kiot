@@ -23,6 +23,7 @@ export function MoneyRows({ d, call, scope, canSell, onChanged, t, f }: Props) {
       {byOrigin(d.payments).map((p) => p.lines.map((l, i) => (
         <p key={`${p.origin_id}-${i}`} data-testid="paid-line"><span>{t(`method.${l.method}`)}</span><b>{showMoney(l.amount, f)} {i === 0 ? fix(p, t(`method.${l.method}`)) : null}</b></p>
       )))}
+      {d.ship ? <p><span>{t('ship_collected')} ({names(d.ship.payments)})</span><b data-testid="ship-collected">{showMoney(d.ship.amount, f)}</b></p> : null}
       {sign(d.debt) > 0 ? (
         <>
           <p><span>{t('o_paid')}</span><b>{showMoney(d.paid_total, f)}</b></p>

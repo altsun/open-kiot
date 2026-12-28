@@ -24,6 +24,7 @@ export function buildSlip(r: ShiftReport, ctx: SlipContext): BillModel {
     summary: [
       { label: 'Số đơn', value: String(r.order_count) }, { label: 'Doanh thu', value: vnd(r.total), strong: true },
       ...r.by_payment.map((m) => ({ label: METHOD_VI[m.method] ?? m.method, value: vnd(m.amount) })),
+      ...(sign(r.ship_collected ?? '0') > 0 ? [{ label: 'Trong đó tiền ship thu hộ', value: vnd(r.ship_collected!) }] : []), // L2-SHIP
       { label: `Hoàn hàng (${r.return_count} phiếu, tiền mặt)`, value: `-${vnd(r.cash_refunds)}` },
       ...(sign(r.debt_sales) > 0 ? [{ label: `Ghi nợ (${r.debt_order_count} đơn)`, value: vnd(r.debt_sales) }] : []),
     ],
