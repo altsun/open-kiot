@@ -9,6 +9,7 @@ import { byOrigin, type MethodAmount, type OriginPart } from '../../model/debt/a
 import type { KeyedCall } from '../../model/http';
 import type { OrderDetail } from '../../model/orders/api';
 import { showMoney, sign, type Fmt } from '../../model/sale/money';
+import { paidName } from '../../model/sale/vouchers';
 import { FixSheet } from './DebtSheets';
 
 interface Props { d: OrderDetail; call: KeyedCall; scope: string; canSell: boolean; onChanged: () => void; t: ShellT; f: Fmt }
@@ -21,7 +22,7 @@ export function MoneyRows({ d, call, scope, canSell, onChanged, t, f }: Props) {
   return (
     <>
       {byOrigin(d.payments).map((p) => p.lines.map((l, i) => (
-        <p key={`${p.origin_id}-${i}`} data-testid="paid-line"><span>{t(`method.${l.method}`)}</span><b>{showMoney(l.amount, f)} {i === 0 ? fix(p, t(`method.${l.method}`)) : null}</b></p>
+        <p key={`${p.origin_id}-${i}`} data-testid="paid-line"><span>{paidName(l, t)}</span><b>{showMoney(l.amount, f)} {i === 0 ? fix(p, paidName(l, t)) : null}</b></p>
       )))}
       {d.ship ? <p><span>{t('ship_collected')} ({names(d.ship.payments)})</span><b data-testid="ship-collected">{showMoney(d.ship.amount, f)}</b></p> : null}
       {sign(d.debt) > 0 ? (

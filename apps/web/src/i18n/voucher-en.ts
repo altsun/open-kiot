@@ -8,5 +8,7 @@ export const voucherEn: Record<keyof typeof voucherVi, string> = {
   vc_line_shop: 'Voucher {code} ({name}): −{amount}', vc_line_brand: 'Voucher {code} ({name}) — brand pays {amount}', vc_customer_pays: 'Customer pays',
   vc_paid: 'Voucher {code} ({name})', vc_next: 'Voucher for next purchase {name}',
   'err.VOUCHER_NEED_CUSTOMER.hint': 'Choose the customer first.', 'err.VOUCHER_NOT_OWNER.hint': 'Choose the customer the voucher was issued to.', 'err.VOUCHER_NO_ROOM.hint': 'Remove a voucher.',
+  pv_sheets: '× {n}', pv_times: '{name} × {n}', pv_one: 'At least one {d}đ voucher is needed', pv_multiple: 'Must be a multiple of {d}đ — nearest: {near}đ',
+  'err.VOUCHER_TYPE_UNKNOWN.hint': 'The order was not created. Reopen the payment box to see the voucher types the shop accepts.',
   'err.VOUCHER.hint': 'The order was not created. Remove that voucher from the order and pay again.',
 };
