@@ -17,6 +17,7 @@ import { shipOf } from '../ban-hang/tien-ship.js'; // L2-SHIP
 import { assertCounterStaff, type Tx } from '../ban-hang/nap.js';
 import { completeSale, undoRedeem } from '../diem/ghi-doi-diem.js';
 import { paidByCustomer, releaseVouchers } from '../voucher/tren-don.js';
+import { reopenOnline } from '../don-online/noi-don.js';
 import { saleOut } from './ban-hang-doc.js';
 
 export const SALE_ID = z.string().regex(/^kiot\.sale:[0-9A-HJKMNP-TV-Z]{26}$/);
@@ -121,6 +122,7 @@ export const saleCancelAction = defineAction({
     await putBackSale(tx, t, i.sale_id, ctx.actor.id);
     await undoRedeem(tx, t, i.sale_id, ctx.actor.id); // L2-DOI-DIEM
     await releaseVouchers(tx, t, i.sale_id, ctx.actor.id); // L2-VOUCHER
+    await reopenOnline(ctx, i.sale_id); // L2-ONLINE
     await sql`UPDATE kiot_sale SET sale_status = 'voided', qr_status = 'cancelled', voided_at = now(), voided_by = ${ctx.actor.id}, void_reason = ${reason}, updated_at = now()
       WHERE tenant_id = ${t}::bigint AND id = ${s.id}::bigint`.execute(tx);
     return { ...(await publish(ctx, i.sale_id, s, 'kiot.sale.voided', { reason, refund_due }, ctx.actor.id)), refund_due };

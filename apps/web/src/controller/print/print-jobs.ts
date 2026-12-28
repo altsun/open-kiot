@@ -3,7 +3,7 @@
 // [2026-12-27 08:36 PM Johnny Chu - Chu Hoàng Anh] L1-IN-BILL — lệnh in bill sống độc lập với hộp kết quả: đóng hộp, đổi màn vẫn in đúng đơn đã bấm; đang chờ in thì bấm nữa không in thêm; in hỏng thì giữ lại để báo và in lại.
 import type { BillModel } from '../../model/print/bill';
 
-export interface PrintJob { id: string; no: string; make: () => Promise<BillModel[]> }
+export interface PrintJob { id: string; no: string; make: () => Promise<BillModel[]>; /** Sau khi in được. */ done?: () => void }
 
 export function printJobs(print: (bill: BillModel[]) => void | Promise<void>) {
   const running = new Set<string>(), on = new Set<() => void>();
@@ -14,7 +14,7 @@ export function printJobs(print: (bill: BillModel[]) => void | Promise<void>) {
     async run(job: PrintJob): Promise<void> {
       if (running.has(job.id)) return;
       running.add(job.id);
-      try { await print(await job.make()); drop(job.id); } catch { put([...failed.filter((j) => j.id !== job.id), job]); } finally { running.delete(job.id); }
+      try { await print(await job.make()); drop(job.id); job.done?.(); } catch { put([...failed.filter((j) => j.id !== job.id), job]); } finally { running.delete(job.id); }
     },
     drop,
     failed: () => failed,

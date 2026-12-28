@@ -156,7 +156,7 @@ describe('tự kiểm và đối soát', () => {
     const kho = (await q<{ kho: string }>('SELECT kho FROM kiot_quay WHERE tenant_id = $1', [B.tenant]))[0]!.kho, house = { code: kho, branchCode: '00000', isActive: true };
     other.lists['/api/v1/warehouses'] = [house, { code: 'KHO-KHAC', branchCode: 'CN9', isActive: true }];
     const run = async () => { const r = (await call(B, 'POST', '/tu-kiem', {})).data; return { ok: r.ok, fail: r.checks.filter((c: { level: string }) => c.level === 'fail').map((c: { code: string }) => c.code), codes: r.checks.map((c: { code: string }) => c.code) }; };
-    expect(await run()).toMatchObject({ ok: true, fail: [], codes: ['SENDING', 'TENANT', 'CLOCK', 'READ_DOCUMENTS', 'BRANCH', 'WAREHOUSE', 'CASH_CATALOG', 'PREFLIGHT', 'QUEUE_AGE', 'QUEUE_BLOCKED', 'EVENTS'] });
+    expect(await run()).toMatchObject({ ok: true, fail: [], codes: ['SENDING', 'TENANT', 'CLOCK', 'READ_DOCUMENTS', 'BRANCH', 'WAREHOUSE', 'CASH_CATALOG', 'READ_SALES', 'PREFLIGHT', 'QUEUE_AGE', 'QUEUE_BLOCKED', 'EVENTS'] });
     other.tenant = 'khac'; other.unknownBranch = '00000';
     expect(await run()).toMatchObject({ ok: false, fail: ['TENANT', 'PREFLIGHT'] });
     await q(`UPDATE kiot_quay SET chi_nhanh = '' WHERE tenant_id = $1`, [B.tenant]);
