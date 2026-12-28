@@ -7,7 +7,7 @@ keywords: [đơn tối thiểu, đơn 0 đồng, đơn chỉ có quà, min-sale-
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8c0a682dc66373dcdce2445ebdfc440571129858
+commit: 3423805baaecfc07f2fb71891a1856fa2bf4923c
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -20,6 +20,8 @@ contributors: [gh:Thuy2k]
 ---
 
 <!-- sinh bằng silk.mjs new (việc P5-TT); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-28 06:22 PM Johnny Chu - Chu Hoàng Anh] L1-TOI-THIEU — đọc lại và ghim 3423805ba: thêm mức theo chi nhánh và báo trước ở quầy (R05); R01–R04 giữ nguyên -->
 
 # Silk — Tổng tối thiểu của một đơn bán
 
