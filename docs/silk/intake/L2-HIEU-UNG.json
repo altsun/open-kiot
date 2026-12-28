@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-HIEU-UNG",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "15a0b790535035f1ea731c502d8d337c6c5d10a4",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "giao diện máy bán theo dịp, hiệu ứng động",
+      "status": "OK",
+      "ids": [
+        "retail.shop-profile"
+      ],
+      "result_digest": "sha256:d6c456862a92711327ce014b779c61b99eda1114724bcaac5a20172078ccec87",
+      "at": "2026-12-28T10:47:54.001Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "giao diện máy bán theo dịp, hiệu ứng động",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:47:54.001Z"
+    },
+    {
+      "op": "library.search",
+      "query": "giao diện máy bán theo dịp, hiệu ứng động",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:47:54.001Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
