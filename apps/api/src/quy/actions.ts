@@ -15,7 +15,7 @@ import { defineAction } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { cashBook, checkFundEntry, fundRange, fundStatus, FundRuleError, FUND_ENTRY_TYPES, fromScaled, SCALE, toScaled, type FundEntryType } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
-import { asManual, cashDaily, fundBranch, fundLedger, loadKhoan, openSo, today } from './nap.js';
+import { asManual, cashDaily, chanTat, fundBranch, fundLedger, loadKhoan, openSo, today } from './nap.js';
 import { cashIn, cashOut } from './chuyen-tien-nap.js';
 
 export const CN = z.string().regex(/^([A-Z0-9_.-]{1,20})?$/).optional().describe('Chi nhánh của sổ; bỏ trống khi cửa hàng chỉ có một chi nhánh');
@@ -82,6 +82,7 @@ export const quyGhiAction = defineAction({
   async handler(ctx, input) {
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, now = today(), date = input.entry_date ?? now;
     const cn = await fundBranch(tx, t, input.chi_nhanh);
+    await chanTat(tx, t, cn);
     const amount = rule(() => checkFundEntry({ type: input.entry_type, amount: input.amount, date, today: now }));
     const ledger = await fundLedger(tx, t, cn);
     const type = input.entry_type as FundEntryType, { direction, label } = FUND_ENTRY_TYPES[type];
@@ -109,6 +110,7 @@ export const quyXoaAction = defineAction({
     const r = await sql<{ chi_nhanh: string }>`UPDATE kiot_quy_khoan SET deleted_at = now(), deleted_by = ${ctx.actor.id}, delete_reason = ${input.reason}
       WHERE tenant_id = ${t}::bigint AND entry_ref = ${input.entry_ref} AND deleted_at IS NULL RETURNING chi_nhanh`.execute(tx);
     if (!r.rows[0]) throw Errors.notFound(`bút toán ${input.entry_ref} (không tồn tại hoặc đã được xoá)`);
+    await chanTat(tx, t, r.rows[0].chi_nhanh);
     const cn = r.rows[0].chi_nhanh, ledger = await fundLedger(tx, t, cn);
     await ctx.events.emit('kiot.fund.entry.deleted', { entry_ref: input.entry_ref, chi_nhanh: cn, reason: input.reason, ledger }, { subject: input.entry_ref, dedupeKey: `${input.entry_ref}@deleted` });
     return { entry_ref: input.entry_ref, deleted: true as const };

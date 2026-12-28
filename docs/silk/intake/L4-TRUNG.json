@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-TRUNG",
+  "ref": "L4-TRUNG",
+  "target_branch": "main",
+  "base_sha": "4bb08a20eab6f5f5d18d7cc42b6161eca4520224",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phép kiểm action khai trùng trong modules.ts",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:36:54.466Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phép kiểm action khai trùng trong modules.ts",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:36:54.466Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phép kiểm action khai trùng trong modules.ts",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:36:54.466Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}

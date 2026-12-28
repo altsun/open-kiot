@@ -8,6 +8,7 @@ import { defineAction } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { SALE_DOC_TYPE, saleDocRef } from '@open-kiot/module-ban-hang';
 import { confirmSale, newSaleKey, price } from '../ban-hang/lap-don.js';
+import { canTru } from '../kho-qua/kho.js';
 import { createReturn } from '../ban-hang/lap-phieu-tra.js';
 import { quayBranch, type Tx } from '../ban-hang/nap.js';
 import { loadSale } from '../ban-hang/tra-hang-nap.js';
@@ -40,7 +41,7 @@ export const exchangeCreateAction = defineAction({
     //   Điểm bị trừ lại, voucher bị thu hồi vì phiếu trả thì bước ghi (recordRedeem, recordVouchers) kiểm lại và từ chối cả giao dịch.
     const order = { ...input.order, quay: input.quay, partner_code: buyer.code, partner_name: buyer.name }, priced = await price(ctx, order, true);
     const ret = await createReturn(ctx, { ...input.return, quay: input.quay, refund_method: 'DOI_TRU' },
-      { saleDocRef: saleDocRef(key), itemIds: priced.quote.lines.map((l) => l.itemId) });
+      { saleDocRef: saleDocRef(key), stock: canTru(priced.quay, priced.quote.lines) });
     const sale = await confirmSale(ctx, order,
       { key, credit: ret.out.total, returnId: ret.id, returnDocRef: ret.out.return_id, buyer }, priced);
     return { return: ret.out, sale };

@@ -8,7 +8,7 @@ import type { OrderDetail } from '../orders/api';
 import type { QuotedLine, Receipt } from '../sale/api';
 import { billItems, type BillItem } from './bill-items';
 import { saleT } from '../../i18n/sale';
-import { voucherDay, voucherValue, withoutBrand } from '../sale/vouchers';
+import { voucherDay, voucherValue, withoutBrand, type PaperPaid } from '../sale/vouchers';
 import { showMoney, showQty, sign, sum, sumQty } from '../sale/money';
 import type { BillShop } from './shop'; // P5-TC
 
@@ -38,11 +38,13 @@ export function taxRows(lines: readonly Pick<QuotedLine, 'tax_code' | 'tax'>[]):
 }
 
 // [2026-12-28 01:54 AM Johnny Chu - Chu Hoàng Anh] L2-SHIP — tiền ship thu hộ: hai dòng riêng, rồi mỗi hình thức một dòng gồm cả phần ship (open-ketoan NT-BH-111, OpenPOS POS-RULE-140)
+/** Voucher giấy mỗi loại một dòng, ghi số tờ. */
+const kindOf = (p: { method: string; voucher?: PaperPaid }): string => (p.voucher ? `${p.voucher.name} × ${p.voucher.count} tờ` : p.method);
 function paymentRows(o: BillSource): BillRow[] {
   const owed = sign(o.debt) > 0;
   const used = o.vouchers?.used ?? [], paid = withoutBrand(o.payments, used);
-  const ship = o.ship && sign(o.ship.amount) > 0 ? o.ship : null, methods = [...new Set([...paid, ...(ship?.payments ?? [])].map((p) => p.method))];
-  const of = (xs: readonly { method: string; amount: string }[], m: string) => xs.filter((p) => p.method === m).map((p) => p.amount);
+  const ship = o.ship && sign(o.ship.amount) > 0 ? o.ship : null, methods = [...new Set([...paid, ...(ship?.payments ?? [])].map(kindOf))];
+  const of = (xs: readonly { method: string; amount: string; voucher?: PaperPaid }[], m: string) => xs.filter((p) => kindOf(p) === m).map((p) => p.amount);
   const cash = methods.includes('TM');
   const offset = sign(o.offset) > 0 ? [{ label: 'Đối trừ hàng trả', value: vnd(o.offset) }] : [];
   const waiting = o.sale_status === 'awaiting_payment' && o.qr ? [{ label: 'Chờ chuyển khoản QR', value: vnd(o.qr.amount) }] : [];

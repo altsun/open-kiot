@@ -102,6 +102,8 @@ export interface PromoInput {
   selected?: readonly string[];
   /** Tự chọn chương trình đổi giá cho mã chưa có lựa chọn (mặc định có). Tắt khi thu ngân vừa bỏ chọn, và khi chốt đơn. */
   autoSelect?: boolean;
+  /** `lookups.stock` là tồn của kho quà riêng: hàng cùng mã đang bán trong giỏ không dùng chung tồn với quà. */
+  giftStockSeparate?: boolean;
   coupons?: readonly string[];
   /** Số quà thu ngân hạ tay, theo khoá suất quà. */
   giftQty?: Readonly<Record<string, number>>;

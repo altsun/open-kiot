@@ -23,6 +23,7 @@ export const saleEn: Record<keyof typeof saleVi, string> = {
   qty_of: 'Quantity of {name}', unit_of: 'Unit of {name}', tax_col: 'Tax (%)', discount: 'Discount', sum_row: 'Summary', remove_line: 'Remove line',
   empty: 'The cart is empty', empty_hint: 'Scan a barcode or type an item name to add.',
   before_tax: 'Goods (before tax)', tax: 'Tax', total: 'Total due', quoting: 'Calculating…', pay: 'Pay', due: 'Customer pays', entered: 'Entered',
+  blocked_shift_none: 'No shift is open', blocked_shift_loading: 'Shift details are still loading',
   blocked_pending: 'This invoice is waiting for the server', blocked_empty: 'The cart is empty', blocked_no_quote: 'The total is not available yet', blocked_zero: 'The total is 0, nothing to pay', to_split: 'Several methods (F9)',
   cash_title: 'Cash payment', tendered: 'Cash received', tendered_hint: 'Leave empty for the exact amount.', change: 'Change', short: 'Short by',
   split_title: 'Pay with several methods', split_hint: 'Tick the methods used; the rest goes to the balancing line.', matched: 'Matched', over: 'Over by {amount}', short_by: 'Short by {amount}',

@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { useSale } from '../../controller/sale/useSale';
 import { useSaleT } from '../../i18n/sale';
-import { sellNextOf, sellToOf } from '../../model/route';
+import { onlineBillOf, sellNextOf, sellToOf } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign } from '../../model/sale/money';
@@ -17,6 +17,7 @@ import { useIssuer } from '../../controller/sale/useAfterSale';
 import { einvoiceApi } from '../../model/einvoice/api';
 import type { KeyedCall } from '../../model/http';
 import { ClockWarning } from '../ClockWarning';
+import { BrowseSheet } from './BrowseSheet';
 import { CashSheet } from './CashSheet';
 import { CounterFrame, type CounterPageProps } from './CounterFrame';
 import { LinesTable } from './LinesTable';
@@ -30,15 +31,20 @@ import { GiftSheet, LowerGiftSheet, ReasonSheet } from './ManualSheets';
 import { SplitSheet } from './SplitSheet';
 import { VerifySheet } from './VerifySheet';
 import { ShiftSheet } from '../shift/ShiftPage';
+import { useOnlineBill } from '../../controller/online/useOnlineBill';
+import { ThemeEffects } from './hieu-ung/ThemeEffects'; // L2-HIEU-UNG
+import { BillNote } from '../online/BillNote';
 
 export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const s = useSale(call, identity, sellNextOf(hash), sellToOf(hash));
+  const online = useOnlineBill(call, s.cart, s.quay, s.customers, onlineBillOf(hash)); // L2-ONLINE-BAN
   const { t, f } = useSaleT();
   return (
     <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} shift={s.quay ? { open: s.shift === undefined ? undefined : s.shift !== null, onClick: s.openShift } : undefined} call={call} onSignedOut={onSignedOut} t={t} f={f}>
       {(quay) => (
         <>
           <PrintNotice t={t} />
+          <BillNote x={online} tab={s.tab} shipShown={s.shipShown} t={t} f={f} />
           <Body call={call} quay={quay} s={s} t={t} f={f} />
           {s.shiftOpen ? <ShiftSheet key={quay} call={call} quay={quay} who={s.who} counter={s.counterName ?? quay} onChange={s.refreshShift} onClose={s.closeShift} t={t} f={f} /> : null}
         </>
@@ -50,6 +56,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
 type Tr = ReturnType<typeof useSaleT>;
 
 function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f'>) {
+  const [browsing, setBrowsing] = useState(false);
   const [focus, setFocus] = useState(false); // Toàn cảnh: thu gọn phần đầu, giữ khu thanh toán (LegacyInvoiceTabs của OpenPOS)
   const api = useMemo(() => einvoiceApi(call), [call]), issuer = useIssuer(api, s.tab.id);
   if (s.cart.phase === 'waiting') return <State kind="empty" title={t('other_window')} desc={t('other_window_hint')} />;
@@ -62,13 +69,15 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
   const { notice } = s;
   return (
     <>
-      <SaleToolbar s={s} t={t} f={f} />
+      <SaleToolbar s={s} onBrowse={() => setBrowsing(true)} t={t} f={f} />
+      {browsing ? <BrowseSheet call={call} quay={quay} s={s} onClose={() => { setBrowsing(false); s.searchRef.current?.focus(); }} t={t} f={f} /> : null}
       <ClockWarning t={t} />
       <SaleTabs s={s} t={t} focus={focus} onFocus={() => setFocus((x) => !x)} />
       <div className="ks-body">
         <section className="ks-left">
+          <ThemeEffects quay={quay} />
           {s.cart.saved ? null : <p className="ks-warn" role="alert">{t('not_saved')}</p>}
-          {notice ? <p className="ks-warn" role="status">{t(notice.kind.startsWith('next_') ? notice.kind : notice.kind === 'busy' ? 'next_busy' : notice.kind === 'exchange' ? 'exchange_started' : notice.kind === 'exchange_full' ? 'exchange_full' : notice.kind === 'exchange_qr' ? 'exchange_no_qr' : notice.kind === 'qr_off' ? 'qr_off_pay' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f), why: s.qrOff ?? '' })}</p> : null}
+          {notice ? <p className="ks-warn" role="status">{t(notice.kind.startsWith('next_') ? notice.kind : notice.kind === 'busy' ? 'next_busy' : notice.kind === 'exchange' ? 'exchange_started' : notice.kind === 'exchange_full' ? 'exchange_full' : notice.kind === 'exchange_qr' ? 'exchange_no_qr' : notice.kind === 'qr_off' ? 'qr_off_pay' : notice.kind === 'ship_qr' ? 'ship_no_qr' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f), why: s.qrOff ?? '' })}</p> : null}
           {s.exchange ? <p className="ks-swap-banner" data-testid="exchange-banner"><em>{t('exchange_tag')}</em> <span>{t('exchange_for', { no: s.exchange.part.sale_no, amount: showMoney(s.exchange.credit, f) })}</span> {s.tab.attempt ? null : <Btn size="sm" title={t('exchange_drop_title')} onClick={s.dropExchange}>{t('exchange_drop')}</Btn>}</p> : null}
           {s.repriced.length ? <p className="ks-warn" role="status">{t('repriced', { n: s.repriced.length, skus: s.repriced.join(', ') })}</p> : null}
           {s.unchecked ? <p className="ks-warn" role="status">{t('kt_unchecked')}</p> : null}

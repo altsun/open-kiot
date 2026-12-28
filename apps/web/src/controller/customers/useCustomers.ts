@@ -6,6 +6,7 @@ import type { KeyedCall } from '../../model/http';
 import { LIST_MAX, customersApi, type Customer, type CustomerOrders } from '../../model/customers/api';
 import { customersHash, customersOf, isCustomersHash } from '../../model/route';
 import { saleApi, type Identity } from '../../model/sale/api';
+import type { PointAccount } from '../../model/sale/points';
 import { useLoaded } from '../useLoaded';
 import { useCounter } from '../sale/useCounter';
 
@@ -29,8 +30,9 @@ export function useCustomers(call: KeyedCall, hash: string, known?: Identity) {
   const n = page.code === at.code ? page.n : 1;
   const list = useLoaded<Customer[]>(JSON.stringify([at.q, turn]), () => api.search(at.q, LIST_MAX));
   const history = useLoaded<CustomerOrders>(at.code ? JSON.stringify([at.code, n, turn]) : null, () => api.orders(at.code, n));
+  const points = useLoaded<PointAccount>(at.code ? JSON.stringify([at.code, turn]) : null, () => api.points(at.code));
   return {
-    ...counter, api, canEdit, editing, setEditing, text, setText, list, history: history.got, code: at.code, page: n,
+    ...counter, api, canEdit, editing, setEditing, text, setText, list, history: history.got, points: points.got && 'data' in points.got ? points.got.data : null, code: at.code, page: n,
     /** Địa chỉ của chỗ đang xem, để mở một đơn rồi bấm quay lại vẫn đúng khách. */
     pick: (c: Customer) => go(at.q, c.code),
     toPage: (x: number) => setPage({ code: at.code, n: x }),

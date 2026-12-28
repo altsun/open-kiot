@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-DOI-CHIEU-2",
+  "ref": "L1-DOI-CHIEU-2",
+  "target_branch": "main",
+  "base_sha": "485607f70941c89601de47af7cd57e3352271cad",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "bắt buộc mở ca trước khi thanh toán",
+      "status": "OK",
+      "ids": [
+        "retail.shift-cash",
+        "retail.activity-log"
+      ],
+      "result_digest": "sha256:394da65b063b8f518d7399f1acc579c135293868480baf2504d4ff2eb9306cbd",
+      "at": "2026-12-28T03:16:51.731Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "bắt buộc mở ca trước khi thanh toán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T03:16:51.731Z"
+    },
+    {
+      "op": "library.search",
+      "query": "bắt buộc mở ca trước khi thanh toán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T03:16:51.731Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}

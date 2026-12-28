@@ -79,9 +79,9 @@ test('màn vẽ hỏng: báo lỗi thay cho trang trắng, bấm Tải lại th�
 });
 
 test('đầu trang: tên cửa hàng, thẻ nhân viên; menu mở / đóng, bấm ngoài, Esc trả con trỏ, không tràn mép', async ({ page }) => {
-  await open(page, 'KHUNG');
+  await open(page, 'KHUNG', 'quan-ly@vi-du.test'); // người bán không có menu Quản trị (L4-VAO-MAY-BAN)
   await expect(page.locator('.ks-top > b')).toHaveText('Cửa hàng E2E');
-  await expect(card(page)).toContainText('Lan');
+  await expect(card(page)).toContainText('Quản lý');
   const quanTri = btn(page, 'Quản trị'), moTrang = page.getByRole('link', { name: 'Mở trang quản trị' }), doi = btn(page, 'Đổi mật khẩu');
   await expect(doi).toBeHidden();
   await card(page).click();

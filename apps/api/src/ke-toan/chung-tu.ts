@@ -35,7 +35,7 @@ interface LedgerLineBase {
   /** false = dòng không lên hoá đơn thuế (mặt hàng không gửi thuế hoặc dòng ở bill Z). */
   sendTax: boolean;
   // [2026-12-28 12:53 AM Johnny Chu - Chu Hoàng Anh] L3-TRA-QL — như module pos (open-ketoan@e387cf7f4:modules/pos/api/domain/returns.ts:441,487): hàng nguyên vẹn không ghi kho, Kế toán dùng kho mặc định của chi nhánh
-  /** Kho hàng trả lại đã nhận hàng lỗi, hết hạn; chỉ có ở dòng trả tình trạng lỗi. */
+  /** Kho phải nêu ở dòng: kho quà của chi nhánh (L4-KHO-QUA), kho nhận hàng lỗi khi trả; trống = Kế toán tự lấy kho bán của chi nhánh. */
   warehouseCode?: string | undefined;
 }
 export interface SaleLedgerLine extends LedgerLineBase { unitPriceGross: string }

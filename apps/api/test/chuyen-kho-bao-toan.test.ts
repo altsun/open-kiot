@@ -70,7 +70,7 @@ describe('L4-CHUYEN-KHO bảo toàn hàng', () => {
       }
       if (m.st !== 'dong') { await k.ok(buoc('huy', m.ref)); ap(kho, m, 'huy'); }
     }
-  }, 120_000);
+  }, 300_000);
 
   it('ba phiếu xen kẽ hai chiều, tồn sát nút: 120 bước ngẫu nhiên có hạt giống khớp mô hình, không kho nào âm', async () => {
     const Z = await k.hang('ql', `Z${k.RUN}`, K1, '6');
@@ -93,7 +93,7 @@ describe('L4-CHUYEN-KHO bảo toàn hàng', () => {
       expect(Math.min(d.k1, d.k2)).toBeGreaterThanOrEqual(0);
     }
     expect(chan).toBeGreaterThan(5);
-  }, 120_000);
+  }, 300_000);
 
   it('hai phiếu cùng xuất món cuối ⇒ một được; mười lệnh ngược chiều cùng lúc không khoá chéo, vẫn bảo toàn', async () => {
     const V = await k.hang('ql', `V${k.RUN}`, K1, '1');

@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-HANG-LO",
+  "ref": "L1-HANG-LO",
+  "target_branch": "main",
+  "base_sha": "036ca2294775d833c488aa87f41c84d139425e5a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn bán chặn mặt hàng không được bán, quét mã lô hiện hạn dùng",
+      "status": "OK",
+      "ids": [
+        "retail.counter-item",
+        "retail.return-approval",
+        "retail.counter-access",
+        "retail.stock-issue"
+      ],
+      "result_digest": "sha256:f8d70be94f8b32316b050fbad71d6023202e7cdaf5dbd828ba9342015be82244",
+      "at": "2026-12-28T10:38:48.743Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn bán chặn mặt hàng không được bán, quét mã lô hiện hạn dùng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:38:48.743Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn bán chặn mặt hàng không được bán, quét mã lô hiện hạn dùng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:38:48.743Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

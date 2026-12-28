@@ -88,3 +88,33 @@ test('combo hết hạn mức: giữ trọn một bộ, bill in một bộ, món
   expect(printed[0]!.text).toContain('Giá lẻ 100.000 - giảm 10.000'); // đúng một bộ; hai bộ là 200.000 - 20.000
   expect(printed[0]!.text).not.toContain('× 2');
 });
+
+test('chương trình hết lượt ở cửa hàng: báo rõ đã dùng bao nhiêu, F7 không mở hộp tiền; lượt cuối vừa bị quầy khác lấy lúc hộp tiền đang mở thì đơn không tạo; bỏ chương trình rồi bán được', async ({ page, request }) => {
+  const id = await itemId(A.sku), het = page.getByTestId('promo-spent');
+  const post = await km(request, { code: 'HMLUOT', name: 'Áo mưa giảm có lượt', kind: 'percent', rules: [{ type: 'percent', item_id: id, pct: '10' }], options: { limits: { uses: { per_shop: 1 } } } });
+  await open(page, 'HANMUC');
+  await scan(page, A.barcode);
+  await expect(total(page)).toHaveText('90.000');
+  await expect(het).toHaveCount(0);
+  await thu(page);
+  const lines = [{ line_key: '1', item_id: id, qty: '1' }], g = await post('/api/v1/kiot/ban-hang/bao-gia', { quay: 'HANMUC', lines, promo: {} });
+  await post('/api/v1/kiot/ban-hang', { quay: 'HANMUC', lines, payments: [{ method: 'TM', amount: '90000' }], promo: { selected: g.promo.selected, fingerprint: g.promo.fingerprint } });
+  const dem = async () => Number((await query("SELECT count(*)::int AS n FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = 'HANMUC'"))[0]!.n), truoc = await dem();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('alert').filter({ hasText: 'Khuyến mại HMLUOT đã hết lượt ở cửa hàng (đã dùng 1/1)' }).first()).toBeVisible();
+  await expect(het).toHaveText('Khuyến mại HMLUOT đã hết lượt ở cửa hàng (đã dùng 1/1). Bỏ khuyến mại đó khỏi đơn hoặc chọn khuyến mại khác rồi thanh toán lại.');
+  await expect(confirm(page)).toHaveCount(0);
+  await page.keyboard.press('F7');
+  await expect(het).toBeVisible();
+  await expect(confirm(page)).toHaveCount(0);
+  expect(await dem()).toBe(truoc);
+
+  await page.getByRole('button', { name: /^Khuyến mãi \(/ }).click();
+  await page.getByRole('checkbox', { name: /Áo mưa giảm có lượt/ }).click();
+  await expect(total(page)).toHaveText('100.000');
+  await expect(het).toHaveCount(0);
+  await thu(page);
+  await page.keyboard.press('Enter');
+  await expect(receipt(page)).toBeVisible();
+  expect(await dem()).toBe(truoc + 1);
+});

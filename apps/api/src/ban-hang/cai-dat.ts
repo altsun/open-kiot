@@ -33,6 +33,8 @@ export const MIN_TOTAL_KEY = 'bizcity.kiot.min_sale_total';
 export const SHIP_COLLECT_KEY = 'bizcity.kiot.ship_collect';
 // [2026-12-28 02:06 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — bán số lượng lẻ, mặc định tắt (open-pos features.decimalQty)
 export const DECIMAL_QTY_KEY = 'bizcity.kiot.decimal_qty';
+// [2026-12-28 08:53 AM Johnny Chu - Chu Hoàng Anh] L3-LECH-KET — chốt ca lệch két thì lập phiếu kế toán, mặc định bật (open-ketoan modules/pos/api/settings.ts:76 cashDiffJournal)
+export const CASH_DIFF_KEY = 'bizcity.kiot.cash_diff_journal';
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -92,6 +94,11 @@ const ENTRIES: SettingEntry[] = [{
   key: DECIMAL_QTY_KEY, label: 'Bán số lượng lẻ', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.decimal_qty', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.quote' }, { kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.decimal-qty.set' }],
+},
+{
+  key: CASH_DIFF_KEY, label: 'Gửi chênh lệch két khi chốt ca sang Kế toán', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.cash_diff_journal', default: '"on"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.ca.close' }, { kind: 'action', ref: 'kiot.ke-toan.lech-ket.set' }],
 },
 ...AXES.map((axis): SettingEntry => ({
   key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],

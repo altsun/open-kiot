@@ -10,11 +10,11 @@ import { isExpired } from '../../model/sale/attempt';
 import { addTab } from '../../model/sale/cart';
 import { dueOf, tooLow } from '../../model/sale/exchange';
 import type { CashierError } from '../../model/sale/errors';
-import { minus, showMoney, sign, type Fmt } from '../../model/sale/money';
+import { minus, showMoney, sum, sign, type Fmt } from '../../model/sale/money';
 import { PointsPanel, RedeemProblems } from './PointsPanel';
 import { PromoPanel } from './PromoPanel';
 import { VoucherLines, VoucherPanel } from './VoucherPanel';
-import { MoneySummary, NoteField } from './SummaryParts';
+import { MoneySummary, NoteField, ShipField } from './SummaryParts';
 
 interface Props { s: Sale; failure: CashierError | null; quoteError: CashierError | null; t: ShellT; f: Fmt }
 
@@ -26,6 +26,7 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
   /** Voucher hãng trả thay một phần; đơn đổi thì khách chỉ trả phần chênh. */
   const brandPaid = tab.attempt ? tab.attempt.brandPaid ?? '0' : s.voucherQuote?.brand_paid ?? '0', left = all === undefined ? undefined : minus(all, brandPaid);
   const due = tab.exchange && left !== undefined ? (tooLow(left, tab.exchange) ? '0' : dueOf(left, tab.exchange)) : left;
+  const ship = tab.attempt ? tab.attempt.body.ship_collect ?? '0' : s.ship, pays = due !== undefined && sign(ship) > 0 ? sum([due, ship]) : due;
   const show = (v: string | undefined) => showMoney(empty ? '0' : v ?? null, f) || (quote.status === 'error' ? '—' : '…');
   const why = s.payBlocked ? t(`blocked_${s.payBlocked}`) : undefined;
   return (
@@ -36,7 +37,8 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
       <Btn aria-expanded={s.promo.panel} disabled={empty} title={empty ? t('promo_need_lines') : undefined} onClick={s.promo.togglePanel}>{t('promo_button', { n: s.promo.count })}</Btn>
       {s.promo.panel && !empty ? <><PointsPanel s={s} t={t} f={f} /><VoucherPanel key={tab.id} s={s} t={t} f={f} /><PromoPanel s={s} t={t} f={f} /></> : <RedeemProblems s={s} t={t} f={f} />}
       <NoteField s={s} t={t} />
-      <MoneySummary s={s} quote={empty ? undefined : priced} due={show(due)} part={sign(brandPaid) > 0} show={show} stale={quote.status === 'loading'} t={t} />
+      <ShipField s={s} t={t} f={f} />
+      <MoneySummary s={s} quote={empty ? undefined : priced} due={show(pays)} part={sign(brandPaid) > 0 || sign(ship) > 0} show={show} stale={quote.status === 'loading'} t={t} />
       <VoucherLines s={s} t={t} f={f} />
       {tab.exchange ? (
         <div className="ks-swap" data-testid="exchange-money">
@@ -48,7 +50,7 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
       {s.sourceGone && s.source ? <p className="ks-warn" role="alert">{t('source_gone', { name: s.sourceGone, to: s.sources.find((x) => x.code === s.source)?.name ?? s.source })}</p> : null}
       {s.untaxed.size > 0 ? <p className="ks-warn" role="status">{t('untaxed_n', { n: s.untaxed.size })}</p> : null}
       <NeedCustomer s={s} t={t} />
-      <Btn tone="primary" className="ks-submit" disabled={s.payBlocked !== null} title={why} onClick={s.pay}>{t('pay')}</Btn>
+      <Btn tone="primary" className="ks-submit" disabled={s.payBlocked !== null && s.payBlocked !== 'shift_none'} title={why} onClick={s.pay}>{t('pay')}</Btn>
       <small className="ks-why" role="status">{checkout.sending[tab.id] ? '' : why ?? ''}</small>
     </aside>
   );

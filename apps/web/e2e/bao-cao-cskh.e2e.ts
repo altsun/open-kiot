@@ -38,7 +38,7 @@ test('chính sách bán hàng: thẻ chương trình đang chạy, tìm, mở ch
   await tao('BCTANG', 'Mua mũ tặng kẹo', 'buy_get', [{ type: 'buy_get', buy: [{ item_id: hang['0BC2'], qty: '2' }], gifts: [{ item_id: hang['0BC3'], qty: 1 }] }], { priority: 2, options: { birthday: 'month' } });
   await tao('BCMAI', 'Chưa tới ngày', 'percent', [{ type: 'percent', item_id: hang['0BC1'], pct: '5' }], { start_at: new Date(`${NGAY(-1)}T00:00:00+07:00`).toISOString() });
   await baoCao(page);
-  await page.getByRole('link', { name: 'Chính sách bán hàng' }).click();
+  await page.getByRole('navigation', { name: 'Các báo cáo' }).getByRole('link', { name: 'Chính sách bán hàng' }).click();
   const the = page.getByRole('article').or(page.getByRole('button', { name: /^Xem chi tiết/ })), dem = page.getByTestId('cs-count');
   await expect(dem).toHaveText('2 chương trình đang chạy');
   const giam = page.getByRole('button', { name: 'Xem chi tiết Giảm áo len' }), tang = page.getByRole('button', { name: 'Xem chi tiết Mua mũ tặng kẹo' });

@@ -37,10 +37,15 @@ export const voucherPay = (t: Pick<CartTab, 'vouchers'>, q: VoucherQuote | null 
   return codes.length ? { codes, paid: q!.brand_paid } : undefined;
 };
 
+/** Phần thu bằng voucher giấy của đơn đã lập. */
+export interface PaperPaid { name: string; count: number; denomination: string }
+/** Tên một phần thu: voucher giấy ghi loại và số tờ. */
+export const paidName = (p: { method: string; voucher?: PaperPaid }, t: ShellT): string => (p.voucher ? t('pv_times', { name: p.voucher.name, n: p.voucher.count }) : t(`method.${p.method}`));
+
 /** Bỏ khỏi danh sách khoản tiền các dòng do voucher hãng trả, để ghi riêng theo mã và tên đợt. */
-export function withoutBrand<P extends { method: string; amount: string }>(payments: readonly P[], used: readonly VoucherUsed[]): P[] {
+export function withoutBrand<P extends { method: string; amount: string; voucher?: PaperPaid }>(payments: readonly P[], used: readonly VoucherUsed[]): P[] {
   const brand = used.filter((u) => u.issuer === 'brand').map((u) => u.amount);
-  return payments.filter((p) => { const i = p.method === 'VOUCHER' ? brand.indexOf(p.amount) : -1; if (i >= 0) brand.splice(i, 1); return i < 0; });
+  return payments.filter((p) => { const i = p.method === 'VOUCHER' && !p.voucher ? brand.indexOf(p.amount) : -1; if (i >= 0) brand.splice(i, 1); return i < 0; });
 }
 
 /** "50.000đ" hoặc "Giảm 10%, tối đa 50.000đ". */

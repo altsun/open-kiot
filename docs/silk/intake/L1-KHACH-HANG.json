@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-KHACH-HANG",
+  "ref": "L1-KHACH-HANG",
+  "target_branch": "main",
+  "base_sha": "b8b6b0dcaed834d92616c3687d38ce14d71575ba",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hạng thành viên của khách trong danh sách khách hàng",
+      "status": "OK",
+      "ids": [
+        "retail.loyalty-points",
+        "retail.bank-transfer-match",
+        "retail.shelf-layout"
+      ],
+      "result_digest": "sha256:779dceb8d59630c3f58c88075fd0ebd2097f331d6f880614fbaaca21c2fb2072",
+      "at": "2026-12-28T01:51:42.995Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hạng thành viên của khách trong danh sách khách hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T01:51:42.995Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hạng thành viên của khách trong danh sách khách hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T01:51:42.995Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

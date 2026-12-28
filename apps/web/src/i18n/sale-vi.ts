@@ -21,6 +21,7 @@ export const saleVi = {
   qty_of: 'Số lượng {name}', unit_of: 'Đơn vị tính {name}', tax_col: 'Thuế(%)', discount: 'CK(VNĐ)', sum_row: 'Tổng hợp', remove_line: 'Xóa dòng',
   empty: 'Giỏ hàng trống', empty_hint: 'Quét mã vạch hoặc gõ tên hàng để thêm.',
   before_tax: 'Tiền hàng (chưa thuế)', tax: 'Thuế', total: 'Tổng thanh toán', quoting: 'Đang tính…', pay: 'Thanh toán', due: 'Khách phải trả', entered: 'Đã nhập',
+  blocked_shift_none: 'Chưa mở ca bán hàng', blocked_shift_loading: 'Chưa tải xong thông tin ca bán',
   blocked_pending: 'Hoá đơn đang chờ máy chủ xác nhận', blocked_empty: 'Giỏ hàng trống', blocked_no_quote: 'Chưa tính được tiền', blocked_zero: 'Tổng bằng 0, chưa thanh toán được',
   cash_title: 'Thanh toán tiền mặt', to_split: 'Đa hình thức (F9)', tendered: 'Khách đưa', tendered_hint: 'Để trống ô tiền khách đưa = khách đưa đúng số tiền.', change: 'Tiền thối', short: 'Còn thiếu',
   split_title: 'Thanh toán nhiều hình thức', split_hint: 'Tick hình thức khách dùng; phần còn lại tự dồn về dòng cân bằng.', matched: 'Đã khớp', over: 'Thừa {amount}', short_by: 'Còn thiếu {amount}',

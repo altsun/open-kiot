@@ -5,11 +5,12 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { KeyedCall } from '../../model/http';
 import { closeAll, closeTab, hashOfTab, moveTab, pinned, SALE_TAB, tabKey, visit, type TabsState } from '../../model/page-tabs';
 import { SALE_HASH, STOCK_MOVE_HASH, STOCK_MOVE_TODO_HASH } from '../../model/route';
+import { POLICY_HASH } from '../../model/report/route';
 import { useTransferBadge } from './useTransferBadge';
 
 /** `isPage`: địa chỉ thuộc một màn quầy; trang quản trị và địa chỉ lạ không thành tab. */
 export function usePageTabs(call: KeyedCall, hash: string, isPage: (hash: string) => boolean) {
-  const [s, setS] = useState<TabsState>(() => ({ tabs: [pinned(STOCK_MOVE_HASH)], active: SALE_TAB }));
+  const [s, setS] = useState<TabsState>(() => ({ tabs: [pinned(STOCK_MOVE_HASH), pinned(POLICY_HASH)], active: SALE_TAB }));
   const dirty = useRef(new Set<string>());
   const page = isPage(hash);
   const now = page ? visit(s, hash, dirty.current) : s;

@@ -7,7 +7,7 @@ keywords: [lo-hang, han-dung, fefo, ton-theo-lo, dem-theo-lo, sap-het-han, stock
 version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
+commit: c0ee75ba91167aec21cb69df4c7270ded4a7cdf1
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -21,6 +21,10 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L4-LO-1); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-28 05:53 PM Johnny Chu - Chu Hoàng Anh] L1-HANG-LO — đọc lại và ghim 0598357ea: màn bán hiện lô vừa quét, luật không đổi -->
+
+<!-- [2026-12-28 06:09 PM Johnny Chu - Chu Hoàng Anh] L1-HANG-LO — đọc lại và ghim 1c1014fad: gộp hai nhánh cùng ghim, luật hai bên đủ -->
 
 # Silk — Lô và hạn dùng của hàng tồn trong Kiot
 
@@ -106,6 +110,8 @@ Mỗi chuyển động kho biết lấy từ lô nào, hàng gần hết hạn r
 | R13 | positive | `apps/api/test/ma-vach-lo.test.ts` | lô đã quá hạn hoặc chưa có ở kho vẫn ra mặt hàng, nói rõ số ngày âm hoặc tồn lô bằng 0 |
 | R13 | negative | `apps/api/test/ma-vach-lo.test.ts` | mã lạ, mã gõ dở, mã đã ngừng dùng và cửa hàng khác: không ra; tìm theo mã hàng hay tên thì không kèm lô |
 | R13 | negative | `apps/api/test/ma-vach-lo.test.ts` | khai sai: trùng mã lô, trùng mã hàng, mặt hàng lạ, không số lô không hạn, mã có khoảng trắng; thu ngân không khai được |
+| R13 | positive | `apps/web/e2e/hang-lo.e2e.ts` | quét mã lô: món vào giỏ, hiện số lô, hạn dùng và tồn của lô; lô quá hạn thì cảnh báo; quét mã thường thì hết câu về lô |
+| R13 | positive | `apps/web/test/lot.test.ts` | nêu số lô, hạn dùng, số ngày còn lại và tồn của lô; quá hạn hoặc hết tồn lô thì cảnh báo |
 
 ## Nguồn
 

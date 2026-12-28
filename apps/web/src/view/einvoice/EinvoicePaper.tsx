@@ -6,13 +6,21 @@ import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn } from '@bizcity/web-shell/ui-kit';
 import { cleanEmails, type EinvoiceApi, type Mail } from '../../model/einvoice/api';
 import { newId } from '../../model/http';
+import { errorCode } from '../../model/sale/attempt';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
 
-const EMAILS_MAX = 10;
-interface Props { api: EinvoiceApi; saleId: string; /** Có thì là hoá đơn điều chỉnh của phiếu trả này. */ returnNo?: string; canMail: boolean; mail?: Mail | null; firstEmail?: string; onMailed?: () => void; t: ShellT; f: Fmt }
+const EMAILS_MAX = 10, PDF_ASKS = 8, PDF_EVERY_MS = 2_000;
+/** Nhà cung cấp còn đang làm bản PDF thì hỏi lại, không bắt người bán bấm tiếp. */
+async function pdfWhenReady<T>(ask: () => Promise<T>): Promise<T> {
+  for (let n = 1; ; n++) try { return await ask(); } catch (e) {
+    if (errorCode(e) !== 'PDF_PENDING' || n >= PDF_ASKS) throw e;
+    await new Promise((ok) => { setTimeout(ok, PDF_EVERY_MS); });
+  }
+}
+interface Props { api: EinvoiceApi; saleId: string; /** Có thì là hoá đơn điều chỉnh của phiếu trả này. */ returnNo?: string; canMail: boolean; /** Mở ra là lấy PDF luôn. */ auto?: boolean; mail?: Mail | null; /** Địa chỉ của thư còn đang gửi. */ mailing?: string; firstEmail?: string; onMailed?: () => void; t: ShellT; f: Fmt }
 
-export function EinvoicePaper({ api, saleId, returnNo, canMail, mail, firstEmail = '', onMailed, t, f }: Props) {
+export function EinvoicePaper({ api, saleId, returnNo, canMail, auto = false, mail, mailing = '', firstEmail = '', onMailed, t, f }: Props) {
   const [pdf, setPdf] = useState<{ url: string; name: string } | null>(null), [emails, setEmails] = useState<string[] | null>(null);
   const [busy, setBusy] = useState<'pdf' | 'mail' | null>(null), [error, setError] = useState('');
   const key = useRef({ body: '', id: '' });
@@ -23,9 +31,10 @@ export function EinvoicePaper({ api, saleId, returnNo, canMail, mail, firstEmail
     try { await work(); } catch (e) { const x = cashierError(e, [], t, f); setError([x.title, x.hint].filter(Boolean).join('. ')); } finally { setBusy(null); }
   };
   const view = () => run('pdf', async () => {
-    const r = await api.pdf(saleId, returnNo);
+    const r = await pdfWhenReady(() => api.pdf(saleId, returnNo));
     setPdf({ url: URL.createObjectURL(new Blob([Uint8Array.from(atob(r.content), (c) => c.charCodeAt(0))], { type: r.content_type })), name: r.filename });
   });
+  useEffect(() => { if (auto) void view(); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- chỉ lần mở đầu
   const send = () => {
     const c = cleanEmails(emails ?? []);
     if (c.problem) { setError(t(c.problem, { list: c.bad.join(', ') })); return; }
@@ -39,7 +48,8 @@ export function EinvoicePaper({ api, saleId, returnNo, canMail, mail, firstEmail
         {pdf ? <a className="bz-btn" href={pdf.url} download={pdf.name}>{t('ei_pdf_save')}</a> : <Btn size="sm" disabled={busy !== null} onClick={() => void view()}>{t(busy === 'pdf' ? 'ei_pdf_loading' : 'ei_pdf_view')}</Btn>}
         {canMail ? <Btn size="sm" aria-pressed={emails !== null} onClick={() => { setError(''); setEmails(emails ? null : [firstEmail]); }}>{t('ei_mail')}</Btn> : null}
       </div>
-      {mail ? <small className={mail.ok ? undefined : 'ks-warn'} role="status">{t(mail.ok ? 'ei_mail_ok' : 'ei_mail_failed', { to: mail.message })}</small> : null}
+      {mailing ? <small role="status">{t('ei_mail_waiting', { to: mailing })}</small>
+        : mail ? <small className={mail.ok ? undefined : 'ks-warn'} role="status">{t(mail.ok ? 'ei_mail_ok' : mail.unsure ? 'ei_mail_unsure' : 'ei_mail_failed', { to: mail.message })}</small> : null}
       {emails ? (
         <form className="ks-ei-buyer" onSubmit={(ev) => { ev.preventDefault(); send(); }}>
           {emails.map((v, n) => (

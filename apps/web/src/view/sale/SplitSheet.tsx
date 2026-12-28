@@ -6,7 +6,8 @@ import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { abs, minus, readMoney, showMoney, sign, type Fmt } from '../../model/sale/money';
-import { balanceOf, initialSplit, remaining, setAmount, splitIssue, splitMethods, splitParts, toggleRow, type PayChoice, type PayMethod, type SplitRow } from '../../model/sale/split';
+import { shipShort } from '../../model/sale/ship';
+import { balanceOf, initialSplit, remaining, setAmount, sheetIssue, sheetsOf, splitIssue, splitMethods, splitParts, toggleRow, type PayChoice, type SplitRow } from '../../model/sale/split';
 
 export function SplitSheet({ s, choice, t, f }: { s: Sale; choice: PayChoice; t: ShellT; f: Fmt }) {
   const total = s.due;
@@ -18,22 +19,24 @@ export function SplitSheet({ s, choice, t, f }: { s: Sale; choice: PayChoice; t:
 }
 
 function SplitForm({ total, s, choice, t, f }: { total: string; s: Sale; choice: PayChoice; t: ShellT; f: Fmt }) {
-  const [{ methods, balance }] = useState(() => { const list = splitMethods(s.qrReady, Boolean(s.exchange)); return { methods: list, balance: balanceOf(choice, list, s.qrReady) }; }); // hộp đang mở không đổi dòng giữa chừng
-  const [rows, setRows] = useState<SplitRow[]>(() => initialSplit(total, balance, methods));
+  const [{ methods, balance, papers }] = useState(() => { const list = splitMethods(s.qrReady, Boolean(s.exchange)); return { methods: list, papers: s.papers, balance: balanceOf(choice, list, s.ship === '0' && s.qrReady) }; }); // hộp đang mở không đổi dòng giữa chừng
+  const [rows, setRows] = useState<SplitRow[]>(() => initialSplit(total, balance, methods, papers));
   const [cashText, setCashText] = useState('');
   const cash = rows.find((r) => r.method === 'TM' && r.active);
   const given = cash && cashText.trim() ? readMoney(cashText, f) : null;
   const badCash = Boolean(cash && cashText.trim() && given === null);
   const issue = splitIssue(rows, total, given);
   const left = remaining(rows, total);
-  const method = (m: PayMethod) => t(`method.${m}`);
-  const why = badCash ? t('bad_amount') : !issue ? null
-    : issue.code === 'none' ? t('issue_none') : issue.code === 'zero' ? t('issue_zero', { method: method(issue.method) })
+  const method = (m: SplitRow['method']) => t(`method.${m}`), nameOf = (r: SplitRow) => r.voucher?.name ?? method(r.method);
+  const sheet = (r: SplitRow) => { const e = sheetIssue(r), d = showMoney(r.voucher?.denomination, f); return !e ? null : e.code === 'none' ? t('pv_one', { d }) : t('pv_multiple', { d, near: showMoney(e.nearest, f) }); };
+  const parts = splitParts(rows, given), noShip = issue ? '0' : shipShort(parts, s.ship);
+  const why = badCash ? t('bad_amount') : !issue ? (sign(noShip) > 0 ? t('ship_short', { amount: showMoney(noShip, f) }) : null)
+    : issue.code === 'sheets' ? sheet(rows.find((r) => sheetIssue(r))!) : issue.code === 'none' ? t('issue_none') : issue.code === 'zero' ? t('issue_zero', { method: method(issue.method) })
     : issue.code === 'tendered' ? t('issue_tendered') : t(issue.code === 'short' ? 'short_by' : 'over', { amount: showMoney(issue.amount, f) });
   const submit = () => {
-    if (issue || badCash || sign(total) <= 0) return;
+    if (why !== null || sign(total) <= 0) return;
     s.closePay();
-    s.checkout.pay(splitParts(rows, given), total);
+    s.checkout.pay(parts, total);
   };
   return (
     <Sheet open title={t('split_title')} onClose={s.closePay} error={why}
@@ -43,9 +46,10 @@ function SplitForm({ total, s, choice, t, f }: { total: string; s: Sale; choice:
         <p className="ks-due"><span>{t('due')}</span><b>{showMoney(total, f)}</b></p>
         <ul className="ks-split">
           {rows.map((r, i) => (
-            <li key={r.method} data-on={r.active || undefined}>
-              <label><input type="checkbox" checked={r.active} onChange={() => setRows((x) => toggleRow(x, i, total, balance))} /> {method(r.method)}</label>
-              <AmountInput label={t('amount_of', { method: method(r.method) })} row={r} f={f} onValue={(v) => setRows((x) => setAmount(x, i, v, total, balance))} />
+            <li key={r.voucher ? `v:${r.voucher.code}` : r.method} data-on={r.active || undefined}>
+              <label><input type="checkbox" checked={r.active} onChange={() => setRows((x) => toggleRow(x, i, total, balance))} /> {nameOf(r)}{sheetsOf(r) ? <small> {t('pv_sheets', { n: sheetsOf(r)! })}</small> : null}</label>
+              <AmountInput label={t('amount_of', { method: nameOf(r) })} row={r} f={f} onValue={(v) => setRows((x) => setAmount(x, i, v, total, balance))} />
+              {sheetIssue(r) ? <small className="ks-row-bad" role="alert">{sheet(r)}</small> : null}
             </li>
           ))}
         </ul>

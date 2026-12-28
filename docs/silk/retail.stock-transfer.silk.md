@@ -4,11 +4,11 @@ id: retail.stock-transfer
 title: Chuyển kho giữa kho và chi nhánh của cửa hàng
 intent: Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho gửi giảm khi xuất, kho nhận chỉ tăng theo số thực nhận, phần chưa nhận nhìn thấy được là đang trên đường.
 keywords: [chuyen-kho, dieu-chuyen, nhan-hang, hang-di-duong, kho-qua, nhan-thieu, de-nghi-dieu-chuyen, phieu-tra, bien-ban-chenh-lech, nhat-ky-chuyen-kho, stock-transfer]
-version: 0.9.0
+version: 0.10.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 8c11d6017571ed02d45646bde35a2fc4637b1c24
-updated: 2026-12-27
+commit: c0ee75ba91167aec21cb69df4c7270ded4a7cdf1
+updated: 2026-12-28
 origin: retrospective
 spec: proposed
 implementation: partial
@@ -57,6 +57,10 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R17 | Nhập đề nghị từ Excel: mỗi mã khớp đúng một mặt hàng theo mã hàng hoặc mã vạch, tổng cả lưới lẫn tệp không quá tồn; còn một lỗi thì không thêm dòng nào; gộp dòng trùng mã khi cùng lô | `apps/web/src/model/stock/request-import.ts#matchImport` · `apps/api/src/de-nghi-chuyen/doc.ts` |
 | R18 | Lưu đề nghị mà mất trả lời thì chỉ gửi lại được đúng nội dung và khoá đã gửi, kể cả sau khi tải lại trang; không ra đề nghị thứ hai | `apps/web/src/controller/stock/useRequestForm.ts#useRequestForm` · `apps/web/src/controller/useSend.ts#useSend` |
 | R19 | Báo cáo chuyển kho nội bộ: mỗi dòng hàng một dòng, chi nhánh đối ứng tính theo phía đang xem, bên nhận không thấy phiếu nháp; giá là giá bán đang dùng ở kho gửi; mỗi trang 50 phiếu, tổng là tổng của trang | `apps/api/src/chuyen-kho/bao-cao.ts#chuyenKhoBaoCaoAction` |
+| R20 | Phiếu đã xuất mà chưa nhận dòng nào quay lại chờ duyệt được: hàng về đúng lô ở kho gửi, phiếu thành nháp sửa được, người duyệt xuất lại; mỗi lần xuất lại là một đợt có mã chuyển động riêng. CSDL chặn đưa về nháp khi còn lần nhận hoặc không tăng đợt | `apps/api/src/chuyen-kho/lam-lai.ts` · `packages/retail-kernel/src/chuyen-kho.ts#roundKey` · `db/migrations/0290_kiot_chuyen_kho_lam_lai.sql` |
+| R21 | Phiếu bị từ chối khôi phục được bởi bên nhận có quyền huỷ phiếu: kho gửi trừ lại đúng lô đã gửi, bên nhận có đủ hàng. Kho gửi thiếu tồn, hoặc phiếu trả mà hàng đó đã trả bằng phiếu khác hay phiếu gốc đã huỷ, thì không ghi gì. Phiếu đã huỷ không mở lại | `apps/api/src/chuyen-kho/lam-lai.ts` · `db/migrations/0290_kiot_chuyen_kho_lam_lai.sql` |
+| R22 | Sang Kế toán theo đợt: đợt đầu bị rút thì chứng từ báo huỷ, đợt sau mang mã riêng và số mới, lần nhận chờ đúng đợt của nó; đối soát ngày không tính đợt đã rút là lệch | `apps/api/src/ke-toan/chuyen-kho.ts` · `apps/api/src/ke-toan/doi-soat.ts` |
+| R23 | Huỷ hết đề nghị đang chờ của chi nhánh mình lập, kể cả ngày trước: phải có quyền duyệt đề nghị và lý do; phiếu còn nguyên cùng người huỷ; đề nghị đã duyệt hoặc đã thành phiếu thì giữ | `apps/api/src/de-nghi-chuyen/actions.ts` |
 
 ## Ghi công
 
@@ -64,6 +68,7 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 
 ## Lịch sử
 
+- 2026-12-28: 0.10.0, thêm R20 tới R23 (quay lại chờ duyệt, khôi phục phiếu bị từ chối, Kế toán theo đợt, huỷ hết đề nghị chờ) từ hoanganh8389/open-pos@104b3075.
 - 2026-12-27: 0.7.1, R14 thêm lô người lập đã chọn (P4-3XK), từ hoanganh8389/open-ketoan@11cc2b1e0.
 - 2026-12-27: 0.6.0, thêm R14 (gửi từng đầu sang Kế toán) — hồi cứu từ hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
@@ -140,6 +145,16 @@ Hàng rời kho này sang kho kia không bao giờ mất hay nhân đôi: kho g�
 | R19 | positive | `apps/api/test/chuyen-kho-bao-cao.test.ts` | lọc chiều và nhóm trạng thái: chờ = nháp, đang chuyển, đang nhận; duyệt = đã nhận đủ; huỷ = huỷ hoặc từ chối |
 | R19 | negative | `apps/api/test/chuyen-kho-bao-cao.test.ts` | khoảng ngày tính cả hai đầu; mỗi trang 50 phiếu, trang vượt quá thì về trang đầu; chi nhánh khác bị chặn |
 | R19 | positive | `apps/web/e2e/chuyen-kho-nhat-ky.e2e.ts` | báo cáo: từng dòng hàng có giá, tổng, lọc chiều và trạng thái, khoảng ngày sai thì chặn, Excel đúng dòng đang xem, bấm dòng mở phiếu |
+| R20 | positive | `apps/api/test/chuyen-kho-lam-lai.test.ts` | quay lại chờ duyệt: hàng về đủ lô ở kho gửi, phiếu thành nháp sửa được; người khác duyệt xuất lại, nhận đủ; mỗi đợt một mã chuyển động |
+| R20 | invariant | `apps/api/test/chuyen-kho-lam-lai.test.ts` | 60 bước ngẫu nhiên có hạt giống trên ba phiếu, gồm cả làm lại: tổng tồn và hàng đang đi không đổi, không lô nào âm; huỷ hết thì đúng như đầu |
+| R20 | negative | `apps/api/test/chuyen-kho-lam-lai.test.ts` | CSDL: không ai đưa phiếu về nháp mà bỏ qua đợt mới, khi còn lần nhận, hay mở lại phiếu đã huỷ |
+| R21 | positive | `apps/api/test/chuyen-kho-lam-lai.test.ts` | khôi phục phiếu bị từ chối: kho gửi trừ lại đúng lô, bên nhận có đủ hàng; chỉ bên nhận có quyền huỷ phiếu làm được; kho gửi thiếu tồn thì không ghi gì |
+| R21 | negative | `apps/api/test/chuyen-kho-lam-lai.test.ts` | phiếu trả bị từ chối: hàng đó đã trả bằng phiếu khác, hoặc phiếu gốc đã huỷ thì không khôi phục được |
+| R21 | positive | `apps/web/e2e/chuyen-kho-lam-lai.e2e.ts` | phiếu đã xuất quay lại chờ duyệt, hàng về kho gửi; phiếu bị từ chối khôi phục thì bên nhận có đủ hàng; mỗi việc hỏi lại trước |
+| R22 | positive | `apps/api/test/ke-toan-chuyen-kho-lam-lai.test.ts` | quay lại chờ duyệt rồi xuất lại: chứng từ đợt đầu báo huỷ, đợt sau mã riêng với số mới, lần nhận chờ đúng đợt đó; đối soát ngày không lệch |
+| R22 | positive | `apps/api/test/ke-toan-chuyen-kho-lam-lai.test.ts` | khôi phục phiếu bị từ chối: chứng từ cũ đã huỷ, đầu xuất và lần nhận mới; huỷ phiếu thì huỷ hết |
+| R23 | positive | `apps/api/test/chuyen-kho-lam-lai.test.ts` | huỷ hết đề nghị chờ: chỉ của chi nhánh mình lập, chỉ đề nghị đang chờ, kể cả ngày trước; còn nguyên phiếu, lý do, người huỷ; phải có quyền duyệt |
+| R23 | negative | `apps/web/e2e/chuyen-kho-lam-lai.e2e.ts` | huỷ hết đề nghị chờ của chi nhánh: phải ghi lý do, báo số đã huỷ; thu ngân không có nút |
 
 ## Nguồn
 
@@ -183,8 +198,9 @@ Hai luật đó cũng giữ nguyên cho phiếu trả: phiếu trả là phiếu
 
 - Phiếu đọc và ghi trên tồn của Kiot (`kiot_stock_move`, `kiot_stock_balance`). Chứng từ sang Kế toán (R14) mới kiểm với đầu Kế toán giả lập. Mã kho ở Kiot phải trùng mã kho ở Kế toán; chưa có bước tự đối chiếu danh mục kho. Lô và hạn dùng chưa gửi.
 - Màn OpenPOS không có chữ cho phiếu nhận một phần và hiện "Đã huỷ"; Kiot hiện "Đang nhận".
-- OpenPOS bản PHP cũ đòi mật khẩu khi huỷ và cho khôi phục phiếu đã huỷ; đường React nối Kế toán đã bỏ cả hai, Kiot theo đường React và dùng quyền.
+- OpenPOS bản PHP cũ đòi mật khẩu khi huỷ và cho khôi phục phiếu đã huỷ. Kiot dùng quyền; phiếu bị từ chối khôi phục được (R21), phiếu đã huỷ thì không.
 - Kế toán bắt chọn Mục đích xuất cho phần mất vì cần tài khoản đối ứng; Kiot chỉ ghi nguyên nhân, nên biên bản mất hàng dừng ở hàng đợi với mã `MAP_LOSS_PURPOSE`. OpenPOS không có màn cho phiếu trả và biên bản.
 - Form đề nghị: gõ quá tồn thì Kiot kéo số về và nói rõ, OpenPOS kéo về không báo. Nhập Excel: OpenPOS gộp dòng trùng mã dù khác lô và bỏ qua hạn dùng không đọc được; Kiot giữ riêng theo lô và báo dòng lỗi.
 - Báo cáo: phiếu chuyển của Kiot không mang giá nên cột giá là giá bán hiện tại, không phải giá lúc chuyển. Nhật ký không có mục dấu vết HTsoft vì Kiot không ghi sang HTsoft.
 - Chưa có: tách Z / hoá đơn.
+- Làm lại phiếu và huỷ hết đề nghị: OpenPOS hỏi một mật khẩu dùng chung và xoá hẳn đề nghị; Kiot dùng quyền của tài khoản và huỷ có vết. Người lập hoặc sửa phiếu vẫn không tự duyệt được khi xuất lại.

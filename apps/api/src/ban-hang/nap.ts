@@ -5,11 +5,12 @@
 import { sql, type Transaction } from 'kysely';
 import type { SaleItem } from '@open-kiot/retail-kernel';
 import { Errors } from '@bizcity/platform/core/errors';
+import type { KhoQua } from '../kho-qua/kho.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- kiểu Database của lõi không biết bảng kiot_* / cc_*
 export type Tx = Transaction<any>;
 
-export interface QuayBan { id: string; code: string; kho: string; chiNhanh: string }
+export interface QuayBan { id: string; code: string; kho: string; chiNhanh: string; /** L4-KHO-QUA: kho xuất quà; chỉ có khi lập đơn */ qua?: KhoQua }
 
 /** Quầy đang bán được, có kho xuất. */
 export async function loadQuay(tx: Tx, tenantId: string, code: string): Promise<QuayBan> {

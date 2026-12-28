@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-SOAN-DAO-TAO",
+  "ref": "L4-SOAN-DAO-TAO",
+  "target_branch": "main",
+  "base_sha": "ae1602f9af16ac86399b79920c79659110611e1d",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "soạn bài đào tạo nhân viên",
+      "status": "OK",
+      "ids": [
+        "retail.staff-training"
+      ],
+      "result_digest": "sha256:8a1c8642e7def0a3f9c7ce65b3fac5ed3eac7e5022469aee2481a92e57320872",
+      "at": "2026-12-27T19:55:08.855Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "soạn bài đào tạo nhân viên",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:55:08.855Z"
+    },
+    {
+      "op": "library.search",
+      "query": "soạn bài đào tạo nhân viên",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:55:08.855Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.staff-training"
+    ]
+  }
+}

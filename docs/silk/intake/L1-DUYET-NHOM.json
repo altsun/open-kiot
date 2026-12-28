@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-DUYET-NHOM",
+  "ref": "L1-DUYET-NHOM",
+  "target_branch": "main",
+  "base_sha": "ea2416ebb163f377bcfb858861bf2befac776bc7",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "duyệt hàng theo nhóm ở màn bán: chiến lược, bán chạy, tồn lâu",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:53:56.440Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "duyệt hàng theo nhóm ở màn bán: chiến lược, bán chạy, tồn lâu",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:53:56.440Z"
+    },
+    {
+      "op": "library.search",
+      "query": "duyệt hàng theo nhóm ở màn bán: chiến lược, bán chạy, tồn lâu",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:53:56.440Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

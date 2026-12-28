@@ -13,7 +13,7 @@ import { loadPhieu, phiaXem, qty, viewPhieu } from './nap.js';
 const TT = z.enum(['draft', 'shipped', 'receiving', 'received', 'rejected', 'cancelled']);
 const dong = z.object({ line_key: z.string(), item_id: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty_base: z.string(), note: z.string(), ...loRa, received: z.string(), settled: z.string(), returned: z.string(), pending: z.string() });
 export const phieuOut = z.object({ transfer_ref: z.string(), transfer_no: z.string(), version: z.number(), doc_date: z.string(), from_branch: z.string().nullable(), from_kho: z.string(),
-  to_branch: z.string().nullable(), to_kho: z.string(), status: TT, note: z.string(), close_reason: z.string(), created_by: z.string(), edited_by: z.string(), shipped_by: z.string().nullable(), return_of: z.string().nullable(),
+  to_branch: z.string().nullable(), to_kho: z.string(), status: TT, note: z.string(), close_reason: z.string(), created_by: z.string(), edited_by: z.string(), shipped_by: z.string().nullable(), return_of: z.string().nullable(), dot: z.number().describe('đợt xuất; tăng khi quay lại chờ duyệt hoặc khôi phục'),
   returns: z.array(z.object({ transfer_ref: z.string(), transfer_no: z.string(), status: TT, total_qty: z.string() })),
   direction: z.enum(['in', 'out']), status_label: z.string(), tone: z.string(), lines: z.array(dong), total_qty: z.string(), total_received: z.string(), total_pending: z.string(),
   receipts: z.array(z.object({ n: z.number(), kind: z.enum(['receipt', 'settlement']), note: z.string(), received_by: z.string(), received_at: z.string(), cancelled: z.boolean(), lines: z.array(z.object({ line_key: z.string(), qty: z.string(), cause: z.string() })) })) });
