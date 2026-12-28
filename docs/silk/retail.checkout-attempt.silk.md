@@ -76,6 +76,10 @@ Mỗi lần thu ngân xác nhận trả tiền là một ý định có một kh
 | R07 | negative | `apps/web/e2e/mat-tra-loi.e2e.ts` | hoàn hàng: đóng hộp rồi hoàn lại vẫn đúng một phiếu, kể cả khi lần trước đã hoàn hết đơn |
 | R07 | detects | `apps/web/e2e/mat-tra-loi.e2e.ts` | nhận thiếu hàng chuyển kho: đóng hộp hỏi rồi nhận lại không cộng tồn hai lần; phần còn lại vẫn nhận được |
 | R03 | detects | `apps/web/e2e/het-gio.e2e.ts` | thu tiền mà cả bốn lần gửi đều hết giờ: báo chưa rõ đơn đã tạo hay chưa, giỏ khoá; Gửi lại ra đúng một đơn |
+| R08 | positive | `apps/web/e2e/hoi-hinh-thuc.e2e.ts` | chuyển khoản có câu hỏi: tick, gõ tiền hay bấm F8 đều hỏi trước; Huỷ thì không chọn, đồng ý mới dùng; hình thức không có câu thì không hỏi |
+| R08 | negative | `apps/web/test/sale-money.test.ts` | hộp mở thẳng vào hình thức có câu hỏi thì chưa tick, chờ trả lời; đồng ý thì nhận cả tổng; hình thức khác thì mở như cũ |
+| R08 | positive | `apps/api/test/hoi-hinh-thuc.test.ts` | chưa khai thì không có câu nào; khai từng hình thức, câu khác giữ nguyên; bỏ trống là xoá; công tắc khác không đổi |
+| R08 | negative | `apps/api/test/hoi-hinh-thuc.test.ts` | thu ngân không đổi được; câu quá dài hoặc không có gì để đổi thì từ chối, câu đang có còn nguyên |
 
 ## Nguồn
 
