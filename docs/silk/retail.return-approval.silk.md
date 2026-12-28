@@ -4,10 +4,10 @@ id: retail.return-approval
 title: Duyệt trả hàng quá hạn và nơi được nhận trả
 intent: Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được khi có người thứ hai duyệt đúng món, đúng số; hàng lỗi không quay lại kệ bán; đơn đã lên hoá đơn công ty thì kế toán xử lý.
 keywords: [trả quá hạn, duyệt trả hàng, trả khác cửa hàng, mã số thuế, hàng lỗi, kho hàng trả lại]
-version: 0.1.1
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
+commit: 6fd860862b64e00123e90e8a501a5c2f7b358877
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -37,6 +37,7 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 | R05 | Hàng lỗi hoặc hết hạn về kho hàng trả lại của chi nhánh, không về kho đang bán; chi nhánh chưa khai kho đó thì không nhận hàng lỗi | `apps/api/src/tra-hang/luat.ts#badKhoOf` · `packages/retail-kernel/src/return-gate.ts#conditionsOf` |
 | R06 | Đơn đã lên hoá đơn có mã số thuế người mua thì máy bán không trả, không đổi, không xin duyệt; người có quyền kế toán lập phiếu trả kèm hoá đơn điều chỉnh; hoá đơn chưa rõ đã phát hành hay chưa cũng coi như đã có | `apps/api/src/tra-hang/luat.ts#blocksOf` |
 | R07 | Hạn trả theo chi nhánh nhận trả, 0 đến 60 ngày; chi nhánh không khai thì theo hạn chung của cửa hàng | `apps/api/src/tra-hang/luat.ts#ruleOf` |
+| R08 | Đổi hàng theo đúng luật duyệt của trả hàng: chưa duyệt thì không mở được hoá đơn đổi; hoá đơn đổi mang mã yêu cầu và tình trạng từng dòng; yêu cầu hết hiệu lực lúc thanh toán thì không ghi đơn nào và báo lý do | `apps/api/src/actions/doi-hang.ts#exchangeCreateAction` · `apps/web/src/model/returns/errors.ts#saleError` |
 
 ## Khác biệt đã biết
 
@@ -52,6 +53,7 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 
 ## Lịch sử
 
+- 2026-12-28: 0.2.0, thêm R08: đổi hàng dùng chung khung duyệt — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075 react/src/features/returns/ReturnDialog.tsx:153; không tính là bằng chứng native (UIU-05b).
 <!-- [2026-12-28 Johnny Chu - Chu Hoàng Anh] L3-TRA-QL -->
 - 2026-12-28: 0.1.1, màn trả hàng đã gửi yêu cầu nên không còn đường ghi chú duyệt tại chỗ; thêm bằng chứng của màn. Luật không đổi. Ghim lại `b9c9f1917`.
 - 2026-12-28: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
@@ -74,6 +76,9 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 | R07 | positive | `apps/api/test/duyet-tra.test.ts` | chi nhánh có hạn trả riêng thì theo hạn đó, kể cả 0 ngày; bỏ khai thì về hạn chung |
 | R01 | positive | `apps/web/e2e/hoan-hang-quan-ly.e2e.ts` | quá hạn: gửi yêu cầu, người gửi không tự duyệt được, chủ duyệt, quản lý lập phiếu đúng nội dung đã khoá |
 | R06 | negative | `apps/web/e2e/hoan-hang-quan-ly.e2e.ts` | đơn đã lên hoá đơn có mã số thuế: quản lý thấy câu chuyển kế toán và không lập được phiếu |
+| R08 | positive | `apps/web/e2e/doi-hang-duyet.e2e.ts` | đơn cửa hàng khác: chưa duyệt thì không đổi được; duyệt rồi đổi đúng dòng, đúng tình trạng, hàng lỗi về kho hàng trả lại |
+| R08 | negative | `apps/web/e2e/doi-hang-duyet.e2e.ts` | đơn quá hạn: đang đổi dở mà yêu cầu đã dùng ở máy khác thì báo rõ và chỉ lối làm lại, không ghi đơn nào |
+| R08 | positive | `apps/api/test/duyet-tra.test.ts` | duyệt hàng lỗi thì phải trả đúng hàng lỗi; đổi hàng: hàng lỗi về kho hàng trả lại, đơn mới lấy từ kho bán |
 
 ## Nguồn
 
@@ -81,3 +86,5 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 - `apps/api/src/tra-hang/yeu-cau-actions.ts`
 - `packages/retail-kernel/src/return-gate.ts`
 - `apps/api/src/tra-hang/luat.ts`
+- `apps/web/src/model/returns/errors.ts`
+- `apps/api/src/actions/doi-hang.ts`
