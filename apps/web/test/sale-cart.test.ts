@@ -81,6 +81,12 @@ describe('P3-2 chặn thêm hàng', () => {
     expect(addBlock(s0, { ...SUA, units: [{ unit: 'Hộp', ratio: '1', price_gross: null }] }, false)?.code).toBe('no_price');
   });
 
+  it('mặt hàng không được bán thì chặn trước mọi lý do khác, kể cả khi đủ thuế, giá và tồn', () => {
+    expect(addBlock(s0, { ...SUA, not_for_sale: true }, false)).toEqual({ code: 'not_for_sale', name: 'Sữa' });
+    expect(addBlock(s0, { ...SUA, not_for_sale: true, tax_code: null, qty_available: '0' }, true)).toEqual({ code: 'not_for_sale', name: 'Sữa' });
+    expect(addBlock(s0, { ...SUA, not_for_sale: false }, true)).toBeNull();
+  });
+
   it('tính tồn đang nằm trong mọi hoá đơn, theo hệ số ĐVT', () => {
     let s = addItem(s0, SUA, env());
     s = setUnit(s, activeTab(s).lines[0]!.key, 'Lốc', env());

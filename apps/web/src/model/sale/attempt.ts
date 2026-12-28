@@ -13,7 +13,7 @@ import { minus, sign, sum } from './money';
 import type { PromoAsk } from './promo';
 import type { VoucherPay } from './vouchers';
 
-export interface PaymentPart { method: string; amount: string; tendered?: string }
+export interface PaymentPart { method: string; amount: string; tendered?: string; /** Voucher giấy: mỗi loại một phần, tiền = mệnh giá × số tờ. */ voucher_type?: string; voucher_count?: number }
 export interface ConfirmBody extends PartnerFields {
   quay: string;
   lines: { line_key: string; item_id: string; unit: string; qty: string; discount_gross?: string; is_gift?: true; manual_reason?: string }[];

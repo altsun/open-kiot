@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-VOUCHER-GIAY",
+  "ref": "L1-VOUCHER-GIAY",
+  "target_branch": "main",
+  "base_sha": "18cf7aa5fb2d939e02cba3027f1536104aea9e8d",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "voucher giấy mệnh giá chia tiền",
+      "status": "OK",
+      "ids": [
+        "retail.shift-cash"
+      ],
+      "result_digest": "sha256:888d84245ec1a22f88e708408d5ec41ba7cdfb7c829d9cbb9bc547ffc426654d",
+      "at": "2026-12-28T10:19:13.422Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "voucher giấy mệnh giá chia tiền",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:19:13.422Z"
+    },
+    {
+      "op": "library.search",
+      "query": "voucher giấy mệnh giá chia tiền",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:19:13.422Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

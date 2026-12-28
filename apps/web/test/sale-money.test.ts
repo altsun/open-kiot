@@ -22,7 +22,9 @@ import { transferVi } from '../src/i18n/transfer-vi';
 import { transferEn } from '../src/i18n/transfer-en';
 import { stockMoveVi } from '../src/i18n/stock-move-vi';
 import { stockMoveEn } from '../src/i18n/stock-move-en';
+import { browseVi } from '../src/i18n/browse-vi';
 import { extrasVi } from '../src/i18n/extras-vi';
+import { browseEn } from '../src/i18n/browse-en';
 import { extrasEn } from '../src/i18n/extras-en';
 import { customerVi } from '../src/i18n/customer-vi';
 import { customerEn } from '../src/i18n/customer-en';
@@ -49,8 +51,8 @@ import { minus, quickCash, readMoney, readQty, showMoney, sum } from '../src/mod
 import { commandOf } from '../src/model/sale/shortcut';
 import { balanceOf, cashParts, chosenPay, initialSplit, payKeyOf, payLocked, payMethods, remaining, splitMethods, transferChoice, setAmount, splitIssue, splitParts, toggleRow, type SplitRow } from '../src/model/sale/split';
 
-const saleVi = { ...vn.saleVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...shellVi, ...lookupVi, ...decimalVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi };
-const saleEn = { ...en.saleEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...shellEn, ...lookupEn, ...decimalEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn };
+const saleVi = { ...vn.saleVi, ...browseVi, ...ordersVi, ...manualVi, ...qrVi, ...shiftVi, ...shellVi, ...lookupVi, ...decimalVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi };
+const saleEn = { ...en.saleEn, ...browseEn, ...ordersEn, ...manualEn, ...qrEn, ...shiftEn, ...shellEn, ...lookupEn, ...decimalEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn };
 const vi = { locale: 'vi' };
 const VND = '430000';
 

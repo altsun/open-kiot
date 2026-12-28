@@ -7,7 +7,7 @@ keywords: [voucher, phiếu giảm giá, voucher hãng, gift voucher, coupon m�
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 7101111cbb8c3327cb7fb5b656d822ea013a55ca
+commit: 1c1014fad98ddc31bdff782d69c4b4e9798dd01d
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -21,6 +21,10 @@ contributors: [gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc L2-VOUCHER); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-27 07:29 PM Johnny Chu - Chu Hoàng Anh] L1-VOUCHER — đọc lại và ghim 63272f37e: màn bán dùng R01 đến R04, R06; luật không đổi -->
+
+<!-- [2026-12-28 05:36 PM Johnny Chu - Chu Hoàng Anh] L1-VOUCHER-GIAY — đọc lại và ghim b9aa78094: màn bán có ô chọn loại và số tờ, luật R08 giữ nguyên -->
+
+<!-- [2026-12-28 06:09 PM Johnny Chu - Chu Hoàng Anh] L1-HANG-LO — đọc lại và ghim 1c1014fad: gộp hai nhánh cùng ghim, luật hai bên đủ -->
 
 # Silk — Voucher của cửa hàng và của hãng tại quầy
 
@@ -50,7 +54,7 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 - Trả hàng của đơn có voucher hãng: hoàn đủ tiền dòng hàng như POS, kể cả phần hãng trả thay.
 - Mã không dùng được thì màn bán báo lý do, đơn bán tiếp không có mã đó, như POS cũ.
 - Chưa có màn quản lý đợt phát.
-- R08: OpenPOS khai cứng hai loại 20.000đ và 37.000đ; Kiot cho cửa hàng khai loại ở màn Voucher giấy. Màn bán chưa có ô chọn loại và số tờ.
+- R08: OpenPOS khai cứng hai loại 20.000đ và 37.000đ; Kiot cho cửa hàng khai loại ở màn Voucher giấy.
 - R08: thu nợ chưa nhận voucher giấy, như Kế toán. Huỷ đơn chờ tiền thì số tiền trả lại khách gồm cả giá trị voucher giấy: thu ngân trả lại tờ voucher.
 
 ## Ghi công
@@ -89,6 +93,10 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 | R08 | negative | `apps/api/test/voucher-giay.test.ts` | đổi hàng: khách bù phần chênh bằng voucher giấy và tiền mặt; đối trừ không thành voucher; sai số tờ thì cả phiếu trả cũng không ghi |
 | R09 | positive | `apps/api/test/voucher-giay.test.ts` | hai loại voucher giấy và tiền mặt trong một đơn: xem lại thấy số tờ; Kế toán nhận đúng mã hình thức từng loại, loại chưa khai thì VOUCHER |
 | R09 | negative | `apps/api/test/voucher-giay.test.ts` | voucher giấy cùng phần chờ chuyển khoản: đơn chờ đã thu đúng số voucher, tiền về thì đủ; ngừng nhận loại sau khi bán thì đơn cũ vẫn xem đúng |
+| R08 | positive | `apps/web/test/paper-voucher.test.ts` | mỗi loại một dòng, chưa tick; tick thì điền số tờ tối đa còn vừa, bỏ tick về 0, phần dư dồn về dòng cân bằng |
+| R08 | negative | `apps/web/test/paper-voucher.test.ts` | gõ lẻ mệnh giá thì báo bội số gần nhất phía dưới, chưa đủ một tờ thì báo, và chưa xác nhận được |
+| R08 | positive | `apps/web/e2e/voucher-giay.e2e.ts` | voucher mệnh giá: tick điền số tờ còn vừa, gõ lẻ thì báo dưới dòng; đơn, bill và chi tiết đơn ghi loại và số tờ |
+| R08 | negative | `apps/web/e2e/voucher-giay.e2e.ts` | loại voucher vừa ngừng nhận: máy chủ từ chối, giỏ còn nguyên, mở lại hộp thì hết dòng đó |
 
 ## Nguồn
 

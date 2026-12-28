@@ -26,4 +26,6 @@ export const extrasVi = {
   ot_vat: 'Hoá đơn VAT', ot_tech_fail: 'Đơn {no}: chưa phát hành được hoá đơn do lỗi kỹ thuật. Gửi lại ở màn Gửi thuế hoặc màn Đơn hàng.', ot_send: 'Hoá đơn điện tử', ot_retry: 'Gửi lại hoá đơn', ot_cqt: 'Gửi lại CQT · {no}', ot_done: 'Đã lên thuế · {no}', ot_pdf: 'PDF hoá đơn', ot_pdf_title: 'Hoá đơn {no}',
   source_gone: 'Nguồn bán "{name}" đã ngừng dùng. Hoá đơn chuyển sang "{to}", xem lại tổng tiền.',
   line_no_price: '0 · chưa khai giá', line_no_price_hint: 'ĐVT này chưa khai giá trong bảng giá, chưa bán được', line_no_tax: 'chưa khai', line_no_tax_hint: 'Mã hàng này chưa khai thuế suất trong danh mục, không ra đơn được', untaxed_n: 'Có {n} mã chưa khai thuế, chưa bán được.',
+  not_for_sale: 'Không được bán', add_not_for_sale: '{name} được quy định không được bán, chỉ dùng xuất điều chỉnh.', 'err.ITEM_NOT_FOR_SALE': '{line} được quy định không được bán', 'err.ITEM_NOT_FOR_SALE.hint': 'Mặt hàng chỉ dùng xuất điều chỉnh. Bỏ dòng này rồi thanh toán lại.',
+  lot_scan: '{name}: {lot}', lot_no: 'Lô {no}', lot_no_exp: 'không khai hạn', lot_left: 'HSD {date} (còn {n} ngày)', lot_today: 'HSD {date} (hết hạn hôm nay)', lot_expired: 'HSD {date} (đã quá hạn {n} ngày)', lot_qty: 'tồn lô {qty}', lot_none: 'lô không còn tồn ở kho này',
 } as const;
