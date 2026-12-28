@@ -26,7 +26,7 @@ import { PromoSheet } from './PromoSheet';
 import { SaleTabs } from './SaleTabs';
 import { SaleToolbar } from './SaleToolbar';
 import { CustomerBlock } from './CustomerBlock';
-import { GiftSheet, ReasonSheet } from './ManualSheets';
+import { GiftSheet, LowerGiftSheet, ReasonSheet } from './ManualSheets';
 import { SplitSheet } from './SplitSheet';
 import { VerifySheet } from './VerifySheet';
 import { ShiftSheet } from '../shift/ShiftPage';
@@ -68,7 +68,7 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
       <div className="ks-body">
         <section className="ks-left">
           {s.cart.saved ? null : <p className="ks-warn" role="alert">{t('not_saved')}</p>}
-          {notice ? <p className="ks-warn" role="status">{t(notice.kind === 'busy' ? 'next_busy' : notice.kind === 'exchange' ? 'exchange_started' : notice.kind === 'exchange_full' ? 'exchange_full' : notice.kind === 'exchange_qr' ? 'exchange_no_qr' : notice.kind === 'qr_off' ? 'qr_off_pay' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f), why: s.qrOff ?? '' })}</p> : null}
+          {notice ? <p className="ks-warn" role="status">{t(notice.kind.startsWith('next_') ? notice.kind : notice.kind === 'busy' ? 'next_busy' : notice.kind === 'exchange' ? 'exchange_started' : notice.kind === 'exchange_full' ? 'exchange_full' : notice.kind === 'exchange_qr' ? 'exchange_no_qr' : notice.kind === 'qr_off' ? 'qr_off_pay' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f), why: s.qrOff ?? '' })}</p> : null}
           {s.exchange ? <p className="ks-swap-banner" data-testid="exchange-banner"><em>{t('exchange_tag')}</em> <span>{t('exchange_for', { no: s.exchange.part.sale_no, amount: showMoney(s.exchange.credit, f) })}</span> {s.tab.attempt ? null : <Btn size="sm" title={t('exchange_drop_title')} onClick={s.dropExchange}>{t('exchange_drop')}</Btn>}</p> : null}
           {s.repriced.length ? <p className="ks-warn" role="status">{t('repriced', { n: s.repriced.length, skus: s.repriced.join(', ') })}</p> : null}
           {s.unchecked ? <p className="ks-warn" role="status">{t('kt_unchecked')}</p> : null}
@@ -83,7 +83,8 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
       {s.dialog === 'TM' ? <CashSheet s={s} t={t} f={f} /> : null}
       {s.dialog && s.dialog !== 'TM' && s.dialog !== 'QR' ? <SplitSheet key={s.dialog} s={s} choice={s.dialog} t={t} f={f} /> : null}
       {s.manual?.kind === 'gift' ? <GiftSheet s={s} t={t} f={f} /> : null}
-      {asked ? <ReasonSheet key={asked.key} name={asked.name} initial={asked.reason ?? ''} onSave={s.saveDiscount} onClose={s.closeManual} t={t} /> : null}
+      {asked ? <ReasonSheet key={asked.key} title={t('reason_title', { name: asked.name })} initial={asked.reason ?? ''} onSave={s.saveDiscount} onClose={s.closeManual} t={t} /> : null}
+      <LowerGiftSheet s={s} t={t} f={f} />
       {waiting ? (
         <QrSheet key={waiting.sale_id} api={s.orders} order={waiting} canCancel={Boolean(s.who?.permissions?.includes('kiot:don-huy'))} onPaid={s.checkout.settled}
           onCancelled={(o) => s.leaveQr({ kind: 'cancelled', no: o.sale_no, refund: o.refund_due ?? o.paid_total })} onClose={() => s.leaveQr({ kind: 'open', no: waiting.sale_no, refund: '0' })} t={t} f={f} />

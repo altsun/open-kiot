@@ -2,7 +2,7 @@
 // @bizcity-layer kernel
 // [2026-12-15 01:55 PM Johnny Chu - Chu Hoàng Anh] P3-1 — báo giá đơn bán thuần: G01 (một dòng VAT 8%), G06 (TM + QR), quà, ĐVT quy đổi, lỗi đúng dòng.
 import { describe, expect, it } from 'vitest';
-import { quoteSale, settlePayments, stockNeeds, SaleRuleError, type SaleItem } from '../src/index.js';
+import { counterPriceOf, quoteSale, settlePayments, stockNeeds, SaleRuleError, type SaleItem } from '../src/index.js';
 
 const SUA: SaleItem = {
   itemId: '01JDZ5K8Q2V3X4Y5Z6A7B8C9D0', sku: 'SUA400', name: 'Sữa bột 400g', taxCode: 'R08', isMain: false,
@@ -29,6 +29,16 @@ describe('P3-1 quoteSale', () => {
     expect(q.lines[1]).toMatchObject({ gross: '0', net: '0', tax: '0', isGift: true });
     expect(q.totals.total).toBe('430000');
     expect(stockNeeds(q.lines).get(SUA.itemId)).toBe('2');
+  });
+
+  // L1-KHONG-GIA — open-pos@104b3075:react/src/features/cart/stockGuard.ts:13, checkout/checkout.ts:43
+  it('mã không gửi thuế chưa khai giá thì bán 0đ, đã khai thì theo giá khai; hàng gửi thuế khai giá 0 ở quầy là chưa có giá', () => {
+    const z = { ...SUA, sendTax: false }, q = (x: SaleItem, unit: string) => quoteSale([{ lineKey: '1', itemId: SUA.itemId, unit, qty: '2' }], new Map([[SUA.itemId, x]])).lines[0]!;
+    expect(q({ ...z, shopPrices: {} }, 'Lốc_6')).toMatchObject({ unitPriceGross: '0', gross: '0', tax: '0', isGift: false, sendTax: false, qtyBase: '12' });
+    expect(q(z, 'Lon').gross).toBe('860000');
+    const none = { shopPrices: {} }, zero = { shopPrices: { Lon: '0' } };
+    expect([{ ...z, ...none }, { ...z, ...zero }, z, { ...SUA, ...none }, { ...SUA, ...zero }, SUA].map((x) => counterPriceOf(x, 'Lon'))).toEqual(['0', '0', '430000', null, null, '430000']);
+    expect(counterPriceOf({ ...z, ...none }, 'Thùng')).toBeNull();
   });
 
   it('lỗi nói đúng dòng: không giá, ĐVT lạ, SL 0, trùng dòng, hàng không bán', () => {

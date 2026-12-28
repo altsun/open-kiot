@@ -1,0 +1,48 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-ONLINE-MAN",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "57478deebe9e457fd1b8ad1f54a0c22a0b4f0bfc",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đơn online",
+      "status": "OK",
+      "ids": [
+        "retail.online-order",
+        "retail.sale-source",
+        "retail.awaiting-transfer",
+        "retail.bill-z",
+        "retail.checkout-attempt"
+      ],
+      "result_digest": "sha256:04ee6b427775b3f203df26d6fd89a4359d40546efdeb6729263af9092eceb9a7",
+      "at": "2026-12-27T16:49:11.087Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đơn online",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T16:49:11.087Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đơn online",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price",
+        "hoanganh8389/open-ketoan:sales.pos-line-money"
+      ],
+      "result_digest": "sha256:5c1d37f932fba61881ae7d2111268c429a81715ceaa0992f0f0a4a5c44e01f12",
+      "at": "2026-12-27T16:49:11.087Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.online-order"
+    ]
+  }
+}

@@ -3,7 +3,7 @@
 // [2026-12-27 02:00 PM Johnny Chu - Chu Hoàng Anh] L1-KM — lựa chọn khuyến mại của hoá đơn: tự chọn lại khi giỏ đổi, chọn 1 trong nhóm, mã giảm giá, hạ quà, khi nào phải xem bảng.
 import { describe, expect, it } from 'vitest';
 import { addItem, emptyCart, putAttempt, setQty, activeTab, type CartState, type FoundItem } from '../src/model/sale/cart';
-import { addCoupon, confirmAsk, dropCoupon, filterRows, lowerGift, needFix, needsReview, pendingCount, pickRows, quoteAsk, rowsSig, toggled, type PromoQuote, type PromoRow } from '../src/model/sale/promo';
+import { addCoupon, confirmAsk, dropCoupon, filterRows, giftsNoReason, goneGifts, lowerGift, needFix, needsReview, offPct, pendingCount, pickRows, quoteAsk, rowsSig, toggled, type PromoGift, type PromoQuote, type PromoRow } from '../src/model/sale/promo';
 import type { Attempt } from '../src/model/sale/attempt';
 
 let n = 0;
@@ -38,6 +38,17 @@ describe('L1-KM lựa chọn', () => {
     const locked = putAttempt(low, id, { key: 'x' } as Attempt);
     expect([lowerGift(locked, id, 'q', 0, 3), addCoupon(locked, id, 'A'), pickRows(locked, id, ['z'])]).toEqual([locked, locked, locked]);
   });
+  it('hạ quà: lý do đi cùng số hạ và chỉ gửi khi chốt; đủ mức thì bỏ; quà hạ chưa có lý do thì chặn, quà hết hạn mức thì không hỏi', () => {
+    const s0 = addItem(emptyCart(env), ITEM, env), id = s0.activeId, q = { rows: [], selected: [], gifts: [], applied: [], fingerprint: 'd', coupon_errors: [] } satisfies PromoQuote;
+    const low = lowerGift(lowerGift(s0, id, 'q', 1, 3, '  Quầy   hết '), id, 'k', 0, 2, 'Khách không lấy');
+    expect(confirmAsk(activeTab(low), q).gift_reason).toEqual({ q: 'Quầy hết', k: 'Khách không lấy' });
+    expect(ask(low)).not.toHaveProperty('gift_reason');
+    expect(confirmAsk(activeTab(lowerGift(low, id, 'q', 3, 3)), q)).toMatchObject({ gift_qty: { k: 0 }, gift_reason: { k: 'Khách không lấy' } });
+    const gift = (key: string, qty: string, cut: PromoGift['cut'] = ''): PromoGift => ({ key, line_key: null, program_id: 'P', sku: key, item_name: key, unit: '', qty, entitled: '3', cut });
+    const old = activeTab(lowerGift(low, id, 'x', 1, 3)); // giỏ lưu từ bản chưa hỏi lý do
+    expect(giftsNoReason(old, [gift('q', '1'), gift('x', '1'), gift('y', '1', 'stock')]).map((g) => g.key)).toEqual(['x']);
+    expect(giftsNoReason(old, [gift('x', '1', 'limit')])).toEqual([]);
+  });
   it('chốt đơn gửi đúng dòng đang hiện và dấu báo giá, không gửi mã hỏng, không cho máy tự chọn thêm', () => {
     const s = addCoupon(addCoupon(addItem(emptyCart(env), ITEM, env), `k${n - 1}`, 'TOT'), `k${n - 1}`, 'HONG');
     const t = { ...activeTab(s), promo: { selected: ['cu'], coupons: ['TOT', 'HONG'], giftQty: { q: 1 } } };
@@ -60,6 +71,12 @@ describe('L1-KM phải xem bảng trước khi trả tiền', () => {
     expect(needsReview(rows, undefined)).toBe(true);
     expect(needsReview([...rows].reverse(), rowsSig(rows))).toBe(false);
     expect(needsReview([...rows, row('c')], rowsSig(rows))).toBe(true);
+  });
+  // L1-BANG-KM
+  it('quà đang chọn mà vừa hết tồn thì còn việc phải làm; hết tồn mà chưa chọn thì không; phần trăm giảm tròn số', () => {
+    const rows = [row('a', { blocked: 'out_of_stock' }), row('b', { blocked: 'out_of_stock' }), row('c', { selected: true })];
+    expect(goneGifts(rows, ['a', 'c', 'cu']).map((r) => r.key)).toEqual(['a']);
+    expect([['100000', '80000'], ['30000', '20000'], ['100000', '99800'], ['100000', '100000'], ['0', '0'], [null, null]].map(([a, b]) => offPct({ list_price: a!, promo_price: b! }))).toEqual([20, 33, 0, 0, 0, 0]);
   });
   it('lọc theo mã hoặc tên, không dấu', () => {
     const rows = [row('SUA900', { item_name: 'Sữa bột' }), row('GAU', { item_name: 'Đồ chơi gấu' })];

@@ -10,6 +10,7 @@ import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { quayBranch, type Tx } from '../ban-hang/nap.js';
 import { giftTaxWarnings } from '../ban-hang/bill-z.js';
 import { confirmSale, dueOf, price, viewLines, viewTotals } from '../ban-hang/lap-don.js';
+import { shortfallsOut } from '../ban-hang/tang-thieu.js';
 import { bundlesOut, customerCode, promoIn, promoOut, quoteBundles, promoUses, viewPromo } from '../ban-hang/khuyen-mai.js';
 import { redeemIn, redeemOut, viewRedeem } from '../diem/doi-diem.js';
 import { saleLoyaltyOut } from '../diem/ghi-doi-diem.js';
@@ -53,6 +54,8 @@ export const confirmIn = quoteIn.extend({
   qr_wait: z.boolean().optional(),
   // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — ghi chú hoá đơn (đầu cuối bỏ khoảng trắng); nguồn bán theo mã, không gửi ⇒ Gần shop
   note: z.string().trim().max(1000).optional(),
+  // [2026-12-27 11:12 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE — hoá đơn lập từ đơn online: chốt xong thì đơn online hoàn tất trong cùng giao dịch
+  online_id: z.string().regex(/^\d{1,18}$/).optional(),
   /** Tổng màn hình đang hiện; lệch tổng máy chủ ⇒ PRICE_CHANGED, thu ngân báo giá lại. */
   expected_total: DEC.optional(),
 });
@@ -77,6 +80,8 @@ const qrOut = z.object({ amount: z.string(), status: z.string(), expires_at: z.s
 export const confirmOut = billOut.extend({
   /** Chương trình đã dùng ở từng dòng: khoản giảm, hoặc dòng quà. */
   promotions: promoUses,
+  /** Quà chương trình cho mà đơn tặng ít hơn, kèm lý do (L1-LY-DO-QUA). */
+  gift_shortfalls: shortfallsOut,
   /** Điểm khách đã tích từ đơn này; đơn chờ tiền QR: tích khi tiền về. */
   points_earned: z.string(),
   /** Điểm khách đã đổi, voucher đã dùng, voucher phát cho khách (đơn chờ tiền QR: phát khi tiền về). */

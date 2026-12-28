@@ -97,9 +97,18 @@ test('quà: máy không tự chọn; mỗi nhóm phải chọn một quà mới 
   await expect(gifts).toHaveCount(2);
   await expect(gifts.filter({ hasText: HANG_RIENG.KMQUA_3.name })).toContainText('Tồn quà chỉ đủ 3/4');
   const less = page.getByLabel(`Số lượng quà ${HANG_RIENG.KMQUA_3.name}`);
+  const lyDo = page.getByRole('dialog', { name: `Hạ quà: ${HANG_RIENG.KMQUA_3.name}` });
   await less.fill('2');
   await less.press('Enter');
-  await expect(gifts.filter({ hasText: HANG_RIENG.KMQUA_3.name })).toContainText('Đã hạ 2/4');
+  await expect(lyDo).toContainText('Tặng 2/4 (chương trình cho 4)');
+  await expect(lyDo.getByRole('button', { name: 'Hạ quà' })).toBeDisabled();
+  await lyDo.getByRole('button', { name: 'Huỷ (Esc)' }).click(); // không có lý do thì số quà giữ nguyên
+  await expect(less).toHaveValue('3');
+  await less.fill('2');
+  await less.press('Enter');
+  await lyDo.getByRole('textbox').fill('Một chiếc bị rách hộp');
+  await lyDo.getByRole('button', { name: 'Hạ quà' }).click();
+  await expect(gifts.filter({ hasText: HANG_RIENG.KMQUA_3.name })).toContainText('Đã hạ 2/4 — Một chiếc bị rách hộp');
   await expect(less).toHaveValue('2');
   await page.keyboard.press('F7');
   await expect(confirm(page)).toBeEnabled(); // đã xem bảng, không hỏi lại

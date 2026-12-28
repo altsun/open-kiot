@@ -7,12 +7,12 @@ import { Btn } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { isLocked } from '../../model/sale/cart';
 import { showMoney, showQty, sign, type Fmt } from '../../model/sale/money';
-import type { PromoGift, PromoRow } from '../../model/sale/promo';
+import { offPct, type PromoGift, type PromoRow } from '../../model/sale/promo';
 
 interface Props { s: Sale; t: ShellT; f: Fmt }
 
-export const rowTitle = (r: PromoRow, t: ShellT): string => (r.type === 'cheapest' ? t('promo_cheapest') : r.item_name || r.sku);
-export const rowKind = (r: PromoRow, t: ShellT, f: Fmt): string => (r.blocked === 'out_of_stock' ? t('promo_out') : r.type === 'discount' ? t('promo_discount') : t('promo_gift', { qty: showQty(r.gift_qty, f) }));
+export const rowTitle = (r: PromoRow, t: ShellT): string => (r.type === 'cheapest' ? t('promo_cheapest') : r.item_name || r.sku || r.name);
+export const rowKind = (r: PromoRow, t: ShellT, f: Fmt): string => (r.blocked === 'out_of_stock' ? t('promo_out') : offPct(r) > 0 ? t('promo_off', { pct: offPct(r) }) : r.type === 'discount' || r.type === 'bundle' ? t('promo_discount') : t('promo_gift', { qty: showQty(r.gift_qty, f) }));
 
 export function PromoPanel({ s, t, f }: Props) {
   const p = s.promo, locked = isLocked(s.tab);
@@ -21,9 +21,9 @@ export function PromoPanel({ s, t, f }: Props) {
       <header><b>{t('promo')}</b><Btn size="sm" onClick={() => p.openSheet()}>{t('promo_table')}</Btn></header>
       {p.rows.length === 0 ? <small>{t(p.ready ? 'promo_none' : 'quoting')}</small> : (
         <ul>
-          {p.rows.map((r) => (
-            <li key={r.key} data-on={r.selected || undefined}>
-              <label><input type="checkbox" checked={r.selected} disabled={locked || !p.ready || (r.blocked !== '' && !r.selected)} onChange={() => p.toggle(r.key)} aria-label={`${r.name}, ${rowTitle(r, t)}`} />
+          {p.rows.map((r) => ({ ...r, on: r.selected || p.isGone(r.key) })).map((r) => (
+            <li key={r.key} data-on={r.on || undefined}>
+              <label><input type="checkbox" checked={r.on} disabled={locked || !p.ready || (r.blocked !== '' && !r.on)} onChange={() => p.toggle(r.key)} aria-label={`${r.name}, ${rowTitle(r, t)}`} />
                 <span><b>{r.name}</b><small>{rowKind(r, t, f)} · {rowTitle(r, t)}</small>{r.blocked && !r.selected ? <small className="ks-owed">{t(`promo_block_${r.blocked}`)}</small> : null}</span></label>
             </li>
           ))}
@@ -65,12 +65,12 @@ export function GiftRows({ s, t, f }: Props) {
   return (
     <>
       {gifts.map((g) => {
-        const own = !g.key.startsWith('cheapest:'), less = g.qty !== g.entitled, of = { qty: showQty(g.qty, f), max: showQty(g.entitled, f) };
+        const own = !g.key.startsWith('cheapest:'), less = g.qty !== g.entitled, of = { qty: showQty(g.qty, f), max: showQty(g.entitled, f) }, why = s.promo.reasonOf(g.key);
         return (
           <tr key={g.key} data-testid="promo-gift">
             <td /><td>{g.sku}</td>
-            <td><span className="ks-tag">{t('tag_gift')}</span><b>{g.item_name}</b><small>{nameOf(g)}{!own ? ` · ${t('promo_from_cart')}` : less ? ` · ${t(g.cut === 'stock' ? 'promo_cut_stock' : g.cut === 'limit' ? 'promo_cut_limit' : g.cut === 'pool' ? 'promo_cut_pool' : 'promo_lowered', of)}` : ''}</small></td>
-            <td>{own ? <GiftQty g={g} label={t('promo_gift_qty', { name: g.item_name })} disabled={locked} f={f} onSave={(n) => s.promo.lowerGift(g.key, n, Number(g.entitled))} /> : of.qty}</td>
+            <td><span className="ks-tag">{t('tag_gift')}</span><b>{g.item_name}</b><small>{nameOf(g)}{!own ? ` · ${t('promo_from_cart')}` : less && why ? ` · ${t('promo_lowered', of)} — ${why}` : less ? ` · ${t(g.cut === 'stock' ? 'promo_cut_stock' : g.cut === 'limit' ? 'promo_cut_limit' : g.cut === 'pool' ? 'promo_cut_pool' : 'promo_lowered', of)}` : ''}</small></td>
+            <td>{own ? <GiftQty g={g} label={t('promo_gift_qty', { name: g.item_name })} disabled={locked} f={f} onSave={(n) => s.promo.askGift(g, n)} /> : of.qty}</td>
             <td>{g.unit}</td><td className="ks-num">0</td><td /><td /><td /><td /><td className="ks-num"><b>0</b></td><td />
           </tr>
         );

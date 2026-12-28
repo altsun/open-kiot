@@ -9,6 +9,7 @@ import { collectedOf, collectionsOf, paymentEditsOf } from './cong-no.js'; // L2
 import { saleLoyalty } from '../diem/ghi-doi-diem.js';
 import { saleVouchers } from '../voucher/tren-don.js';
 import { viewBundles } from './khuyen-mai.js';
+import { readShortfalls } from './tang-thieu.js';
 import { fold, folded } from './bo-dau.js';
 import { assertCounterStaff, type Tx } from './nap.js';
 import { shipOf } from './tien-ship.js'; // L2-SHIP
@@ -67,11 +68,13 @@ export interface SaleListRow {
   note: string; source_code: string; source_name: string; // L2-NB
   z_code: string; // L2-Z
   debt_collected: string; debt_remaining: string; // L2-TNO
+  print_count: number; // L2-DON-VIEC
 }
 // [2026-12-27 03:18 PM Johnny Chu - Chu Hoàng Anh] L2-DL — điều kiện lọc dùng chung cho danh sách và dòng tổng
-interface SaleFilter { from: string; to: string; q: string; status?: string; source?: string }
+interface SaleFilter { from: string; to: string; q: string; status?: string; source?: string; /** L2-DON-VIEC: đã in bill chưa */ printed?: 'yes' | 'no' }
 const saleFilter = (tenantId: string, quayId: string, f: SaleFilter) => { const p = like(f.q); return sql`tenant_id = ${tenantId}::bigint AND quay_id = ${quayId}::bigint AND business_date BETWEEN ${f.from}::date AND ${f.to}::date
        AND (${f.q} = '' OR sale_no ILIKE ${p} OR partner_name ILIKE ${p} OR partner_code ILIKE ${p})
+       AND (${f.printed ?? null}::text IS NULL OR (${f.printed ?? null}::text = 'yes') = EXISTS (SELECT 1 FROM kiot_sale_in_bill b WHERE b.tenant_id = kiot_sale.tenant_id AND b.sale_id = kiot_sale.id))
        AND (${f.source ?? null}::text IS NULL OR source_code = ${f.source ?? null})
        AND (${f.status ?? null}::text IS NULL OR ${f.status ?? null}::text = CASE sale_status WHEN 'awaiting_payment' THEN 'awaiting_payment' WHEN 'voided' THEN 'cancelled' ELSE 'completed' END)`; };
 /** Số đơn khớp bộ lọc và tổng tiền các đơn hoàn tất trong đó (đơn chờ tiền, đơn đã huỷ không cộng), không theo trang. */
@@ -91,7 +94,8 @@ export async function listSales(tx: Tx, tenantId: string, quayId: string, f: Sal
            CASE WHEN sale_status = 'voided' THEN 0 ELSE paid_total END::text AS paid_total, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total END::text AS debt,
            ${collectedOf('kiot_sale')}::text AS debt_collected, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total - ${collectedOf('kiot_sale')} END::text AS debt_remaining, offset_total::text AS "offset",
            CASE WHEN qr_status = 'waiting' THEN qr_total ELSE 0 END::text AS qr_waiting,
-           (SELECT coalesce(sum(l.unit_qty), 0)::text FROM kiot_sale_line l WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id) AS items
+           (SELECT coalesce(sum(l.unit_qty), 0)::text FROM kiot_sale_line l WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id) AS items,
+           (SELECT count(*)::int FROM kiot_sale_in_bill b WHERE b.tenant_id = kiot_sale.tenant_id AND b.sale_id = kiot_sale.id) AS print_count
       FROM kiot_sale
      WHERE ${saleFilter(tenantId, quayId, f)} AND (${f.cursor ?? null}::bigint IS NULL OR id < ${f.cursor ?? null}::bigint)
      ORDER BY kiot_sale.id DESC LIMIT ${f.limit + 1}`.execute(tx)).rows;
@@ -146,7 +150,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
       gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
     z_code: zCodeOf(h.sale_no, lines), gift_tax_warnings: giftTaxWarnings(lines),
     points_earned: money(h.points_earned), loyalty: await saleLoyalty(tx, tenantId, docRef), vouchers: await saleVouchers(tx, tenantId, docRef),
-    policy_refs: refs, promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
+    policy_refs: refs, gift_shortfalls: await readShortfalls(tx, tenantId, h.id), promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
     bundles: viewBundles(lines.map((l) => ({ lineKey: l.line_key, unitQty: l.qty, unitRatio: l.unit_ratio, unitPriceGross: l.unit_price_gross, total: l.gross })), promos.map((p) => ({ lineKey: p.line_key, programId: p.program_id, bundles: p.bundles }))), note: h.note, source_code: h.source_code, source_name: h.source_name,
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), returned_total: money(h.returned_total), debt_collected: collected,

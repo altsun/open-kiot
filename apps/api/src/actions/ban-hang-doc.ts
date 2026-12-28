@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { daysLeft, unitPriceOf } from '@open-kiot/retail-kernel';
+import { daysLeft, counterPriceOf } from '@open-kiot/retail-kernel';
 import { paperOut } from '../voucher/giay.js';
 import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type QuayBan, type Tx } from '../ban-hang/nap.js';
 import { counterForRead, countersOf, findItems, itemsById, listSales, saleTotals, money, qty, readSale, saleBranch, type ItemHit } from '../ban-hang/doc.js';
@@ -36,7 +36,7 @@ export async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (t
     const i = items.get(h.id);
     return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact, not_for_sale: i.noSale === true, ...(h.lot ? { lot: { ...h.lot, qty: qty(h.lot.qty), days_left: daysLeft(h.lot.exp_date, today()) } } : {}),
       // L4-DVT: ĐVT bán chính đứng đầu vì máy bán chọn sẵn ĐVT đầu tiên có giá
-      units: [...i.units].sort((a, b) => Number(b.unit === i.mainUnit) - Number(a.unit === i.mainUnit)).map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit), decimal: decimal(h.id, u.unit) })) }] : [];
+      units: [...i.units].sort((a, b) => Number(b.unit === i.mainUnit) - Number(a.unit === i.mainUnit)).map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: counterPriceOf(i, u.unit), decimal: decimal(h.id, u.unit) })) }] : [];
   }) };
 }
 
@@ -67,12 +67,13 @@ export const saleListAction = defineAction({
   input: z.object({ quay: QUAY, from: DAY.optional(), to: DAY.optional(), q: z.string().trim().max(100).default(''), limit: limit(50, 200),
     status: z.enum(['completed', 'awaiting_payment', 'cancelled']).optional(), // Hoàn tất / Chờ QR / Đã huỷ (open-pos orders/status.ts:3)
     source: z.string().regex(/^[A-Z0-9_]{1,32}$/).optional(), // L2-NB — lọc theo nguồn bán
+    printed: z.enum(['yes', 'no']).optional(), // L2-DON-VIEC — đã in bill chưa
     cursor: z.string().regex(/^\d{1,18}$/, 'Con trỏ không hợp lệ').optional() }),
   output: z.object({ items: z.array(z.object({ sale_id: z.string(), sale_no: z.string(), business_date: z.string(), quay: z.string(), partner_name: z.string(),
     total: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(),
     // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — đơn đã huỷ: paid_total và debt là 0; items = tổng số lượng theo đơn vị bán, gồm hàng tặng; qr_waiting = phần QR chưa về
     partner_phone: z.string(), payments: z.array(z.object({ method: z.string(), amount: z.string() })), paid_total: z.string(), debt: z.string(), debt_collected: z.string(), debt_remaining: z.string(), offset: z.string(), qr_waiting: z.string(),
-    items: z.string(), created_at: z.string(), created_by_name: z.string(), note: z.string(), source_code: z.string(), source_name: z.string(), z_code: z.string() })), next_cursor: z.string().nullable(),
+    items: z.string(), created_at: z.string(), created_by_name: z.string(), note: z.string(), source_code: z.string(), source_name: z.string(), z_code: z.string(), /** Số lần đã in bill. */ print_count: z.number() })), next_cursor: z.string().nullable(),
     /** Theo cả bộ lọc, không theo trang; `sum_total` chỉ cộng đơn hoàn tất. */
     total: z.number(), sum_total: z.string() }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang' }, mcp: true, ai: 'read' },
@@ -82,7 +83,7 @@ export const saleListAction = defineAction({
     const to = input.to ?? today(), from = input.from ?? to; // không nói ngày ⇒ hôm nay
     if (from > to) throw Errors.validation('Ngày bắt đầu sau ngày kết thúc', { code: 'RANGE_INVALID' });
     const quay = await counterForRead(tx, ctx.tenant.id, input.quay, ctx.actor.id);
-    const filter = { from, to, q: input.q, status: input.status, source: input.source };
+    const filter = { from, to, q: input.q, status: input.status, source: input.source, printed: input.printed };
     const rows = await listSales(tx, ctx.tenant.id, quay.id, { ...filter, cursor: input.cursor, limit: input.limit });
     const page = rows.slice(0, input.limit);
     return { items: page.map(({ id: _id, ...r }) => ({ ...r, quay: quay.code, total: money(r.total), payments: r.payments.map((p) => ({ method: p.method, amount: money(p.amount) })),

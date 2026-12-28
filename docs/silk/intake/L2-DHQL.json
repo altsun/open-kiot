@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-DHQL",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "5b77327e191b9b17d758ed16911c8f5847f33957",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "danh sách đơn hàng của quầy, lọc cột, xuất Excel",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:33:36.389Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "danh sách đơn hàng của quầy, lọc cột, xuất Excel",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:33:36.389Z"
+    },
+    {
+      "op": "library.search",
+      "query": "danh sách đơn hàng của quầy, lọc cột, xuất Excel",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T17:33:36.389Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.order-list"
+    ]
+  }
+}

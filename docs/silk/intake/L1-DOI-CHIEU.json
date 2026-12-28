@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-DOI-CHIEU",
+  "ref": "L1-DOI-CHIEU",
+  "target_branch": "main",
+  "base_sha": "b0154392baa8203a5f09b4ca452f5be857ac8d74",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "bán tiếp cho khách của đơn cũ",
+      "status": "OK",
+      "ids": [
+        "retail.document-number",
+        "retail.e-invoice",
+        "retail.sale-window",
+        "retail.awaiting-transfer",
+        "retail.sale-receipt"
+      ],
+      "result_digest": "sha256:734a15af283d01e0a757bf917b0951afb81d2e81dcd9a1071b34d1b0ab70fae4",
+      "at": "2026-12-27T20:51:57.482Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "bán tiếp cho khách của đơn cũ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T20:51:57.482Z"
+    },
+    {
+      "op": "library.search",
+      "query": "bán tiếp cho khách của đơn cũ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T20:51:57.482Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}
