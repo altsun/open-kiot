@@ -11,6 +11,7 @@ import { saleVouchers } from '../voucher/tren-don.js';
 import { viewBundles } from './khuyen-mai.js';
 import { fold, folded } from './bo-dau.js';
 import { assertCounterStaff, type Tx } from './nap.js';
+import { shipOf } from './tien-ship.js'; // L2-SHIP
 
 export const money = (v: string) => fromScaled(toScaled(v, SCALE.money), SCALE.money);
 export const qty = (v: string) => fromScaled(toScaled(v, SCALE.qty), SCALE.qty);
@@ -26,7 +27,7 @@ export async function counterForRead(tx: Tx, tenantId: string, code: string, act
   return rows[0];
 }
 
-export interface ItemHit { id: string; exact: boolean; barcodes: string[]; qty: string }
+export interface ItemHit { id: string; exact: boolean; barcodes: string[]; qty: string; /** Có khi chữ tìm là mã vạch dán theo lô; tồn của lô ở kho đang bán. */ lot?: { lot_no: string; exp_date: string | null; qty: string } | null }
 // [2026-12-27 09:36 PM Johnny Chu - Chu Hoàng Anh] L4-DANH-MUC — thứ tự của open-pos@104b3075:react/src/features/catalog/searchCatalog.ts; tên so từng từ, bỏ dấu; một ô mã vạch ghi nhiều mã cách nhau "/" thì mã nào cũng quét được
 /** Mặt hàng khớp chuỗi tìm: mã vạch / SKU trùng tuyệt đối đứng đầu, rồi mã bắt đầu bằng, rồi tên đủ mọi từ (tên bắt đầu bằng từ đầu trước), sau cùng là chứa trong mã. */
 export async function findItems(tx: Tx, tenantId: string, kho: string, q: string, limit: number, xuatDc = false): Promise<ItemHit[]> {
@@ -36,14 +37,16 @@ export async function findItems(tx: Tx, tenantId: string, kho: string, q: string
       SELECT i.id, i.code,
              ${ten} AS ten, ${ten} LIKE ${like(words[0] ?? '').slice(1)} AS dau,
              upper(i.code) = upper(${q}) OR EXISTS (SELECT 1 FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id AND c.kind IN ('sku', 'barcode')
-               AND c.valid_to IS NULL AND ${q} = ANY(string_to_array(c.code, '/'))) AS exact
-        FROM cc_items i
+               AND c.valid_to IS NULL AND ${q} = ANY(string_to_array(c.code, '/'))) OR v.id IS NOT NULL AS exact, v.id AS vach
+        FROM cc_items i LEFT JOIN kiot_ma_vach_lo v ON v.tenant_id = i.tenant_id AND v.item_id = i.id AND v.ma = ${q} AND v.dang_dung
        WHERE i.tenant_id = ${tenantId}::bigint AND i.status <> 'retired'
-         AND (NOT ${xuatDc}::boolean OR NOT EXISTS (SELECT 1 FROM kiot_hang_ban h WHERE h.tenant_id = i.tenant_id AND h.item_id = i.id AND NOT h.cho_xuat_dc))
+         AND (NOT ${xuatDc}::boolean OR NOT EXISTS (SELECT 1 FROM kiot_hang_ban h WHERE h.tenant_id = i.tenant_id AND h.item_id = i.id AND NOT h.cho_xuat_dc AND NOT h.khong_ban))
          AND (${ten} LIKE ALL (${names}::text[]) OR i.code ILIKE ${p} OR EXISTS (SELECT 1 FROM cc_item_codes c WHERE c.tenant_id = i.tenant_id AND c.item_id = i.id
-               AND c.kind IN ('barcode', 'alias') AND c.valid_to IS NULL AND c.code ILIKE ${p})))
+               AND c.kind IN ('barcode', 'alias') AND c.valid_to IS NULL AND c.code ILIKE ${p}) OR v.id IS NOT NULL))
     SELECT m.id, m.exact, coalesce(b.qty_base, 0)::text AS qty,
-           ARRAY(SELECT c.code FROM cc_item_codes c WHERE c.tenant_id = ${tenantId}::bigint AND c.item_id = m.id AND c.kind = 'barcode' AND c.valid_to IS NULL ORDER BY c.id) AS barcodes
+           ARRAY(SELECT c.code FROM cc_item_codes c WHERE c.tenant_id = ${tenantId}::bigint AND c.item_id = m.id AND c.kind = 'barcode' AND c.valid_to IS NULL ORDER BY c.id) AS barcodes,
+           (SELECT json_build_object('lot_no', v.so_lo, 'exp_date', to_char(v.han, 'YYYY-MM-DD'), 'qty', coalesce((SELECT sum(x.qty_base) FROM kiot_lot l JOIN kiot_lot_move x ON x.tenant_id = l.tenant_id AND x.lot_id = l.id
+              WHERE l.tenant_id = v.tenant_id AND l.item_id = v.item_id AND upper(l.lot_no) = upper(v.so_lo) AND l.exp_date IS NOT DISTINCT FROM v.han AND x.kho = ${kho}), 0)::text) FROM kiot_ma_vach_lo v WHERE v.id = m.vach) AS lot
       FROM m LEFT JOIN kiot_stock_balance b ON b.tenant_id = ${tenantId}::bigint AND b.item_id = m.id AND b.kho = ${kho}
      ORDER BY m.exact DESC, (m.code ILIKE ${p.slice(1)}) DESC, m.dau DESC, m.ten, m.id LIMIT ${limit}`.execute(tx)).rows;
 }
@@ -124,9 +127,10 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
   const lines = (await sql<Record<'line_key' | 'item_id' | 'sku' | 'name' | 'unit' | 'unit_ratio' | 'qty' | 'qty_base' | 'unit_price_gross' | 'discount_gross' | 'tax_code' | 'gross' | 'net' | 'tax', string> & { is_gift: boolean; send_tax: boolean; bill_z: boolean }>`
     SELECT line_key, item_id, sku, name, unit, unit_ratio::text, unit_qty::text AS qty, qty_base::text, unit_price_gross::text, discount_gross::text, tax_code, gross::text, net::text, tax::text, is_gift, ${Z_COLS}
       FROM kiot_sale_line l WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id`.execute(tx)).rows;
-  const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string; collection_id: string; origin_id: string }>`
-    SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change, collection_id, origin_id
-      FROM kiot_sale_payment_hl WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id, n`.execute(tx)).rows;
+  const pays = (await sql<{ method: string; amount: string; tendered: string | null; change: string; collection_id: string; origin_id: string; voucher: { name: string; count: number; denomination: string } | null }>`
+    SELECT method_code AS method, amount::text, tendered::text, (coalesce(tendered, amount) - amount)::text AS change, collection_id, origin_id,
+           (SELECT json_build_object('name', v.name, 'count', v.sheets, 'denomination', trunc(v.amount / v.sheets)::text) FROM kiot_sale_voucher v WHERE v.tenant_id = p.tenant_id AND v.sale_id = p.sale_id AND v.kind = 'paper' AND v.code = p.reference AND NOT p.fixed) AS voucher
+      FROM kiot_sale_payment_hl p WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY id, n`.execute(tx)).rows;
   const moves = (await sql<{ line_key: string; item_id: string; kho: string; qty_base: string }>`
     SELECT source_line_key AS line_key, item_id, kho, qty_base::text FROM kiot_stock_move
      WHERE tenant_id = ${tenantId}::bigint AND source_doc_ref = ${docRef} ORDER BY id`.execute(tx)).rows;
@@ -134,21 +138,24 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
   const promos = (await sql<{ line_key: string; program_id: string; code: string; name: string; via_coupon: boolean; discount: string; gift: boolean; bundles: UseBundle[] }>`
     SELECT line_key, program_id, program_code AS code, program_name AS name, via_coupon, discount::text, gift_key <> '' AS gift, bundles FROM kiot_sale_khuyen_mai
      WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint ORDER BY kiot_sale_khuyen_mai.id`.execute(tx)).rows;
+  // [2026-12-28 01:53 AM Johnny Chu - Chu Hoàng Anh] L3-BAN-CHUONG-TRINH — open-pos react/packages/pos-core/src/promo/policyRefs.ts:21-45: mỗi chương trình một lần, theo thứ tự gặp; đơn cũ chưa chụp bản thì không có
+  const refs = (await sql<{ key: string; version: number; hash: string }>`SELECT program_code AS key, program_version AS version, program_hash AS hash FROM kiot_sale_khuyen_mai
+     WHERE tenant_id = ${tenantId}::bigint AND sale_id = ${h.id}::bigint AND program_version IS NOT NULL GROUP BY program_id, 1, 2, 3 ORDER BY min(id)`.execute(tx)).rows;
   const collections = await collectionsOf(tx, tenantId, h.id), collected = sumAmounts(collections.map((c) => money(c.amount)));
-  const change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), 0n);
+  const { ship, change: shipChange } = await shipOf(tx, tenantId, h.id), change = pays.reduce((s, p) => s + toScaled(p.change, SCALE.money), toScaled(shipChange, SCALE.money));
   return {
     sale_id: docRef, sale_no: h.sale_no, business_date: h.business_date, quay: h.quay, version: h.version,
     lines: lines.map(({ unit_ratio: _r, ...l }) => ({ ...l, qty: qty(l.qty), qty_base: qty(l.qty_base), unit_price_gross: money(l.unit_price_gross), discount_gross: money(l.discount_gross),
       gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
     z_code: zCodeOf(h.sale_no, lines), gift_tax_warnings: giftTaxWarnings(lines),
     points_earned: money(h.points_earned), loyalty: await saleLoyalty(tx, tenantId, docRef), vouchers: await saleVouchers(tx, tenantId, docRef),
-    promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
+    policy_refs: refs, promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
     bundles: viewBundles(lines.map((l) => ({ lineKey: l.line_key, unitQty: l.qty, unitRatio: l.unit_ratio, unitPriceGross: l.unit_price_gross, total: l.gross })), promos.map((p) => ({ lineKey: p.line_key, programId: p.program_id, bundles: p.bundles }))), note: h.note, source_code: h.source_code, source_name: h.source_name,
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), returned_total: money(h.returned_total), debt_collected: collected,
     debt_remaining: h.sale_status === 'voided' ? '0' : fromScaled(toScaled(h.debt_total, SCALE.money) - toScaled(collected, SCALE.money), SCALE.money), change: fromScaled(change, SCALE.money), payment_status: h.payment_status, sale_status: h.sale_status, accounting_status: h.accounting_status,
     qr: h.qr_status === '' ? null : { amount: money(h.qr_total), status: h.qr_status, expires_at: h.qr_expires_at!.toISOString(), paid_at: h.qr_paid_at?.toISOString() ?? null, source: h.qr_source, payment_ref: h.qr_ref ?? '' },
-    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered), collection_id: p.collection_id, origin_id: p.origin_id })),
+    payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered), collection_id: p.collection_id, origin_id: p.origin_id, ...(p.voucher ? { voucher: p.voucher } : {}) })), ship,
     payment_edits: await paymentEditsOf(tx, tenantId, h.id),
     collections: collections.map((c) => ({ ...c, amount: money(c.amount), created_at: c.created_at.toISOString() })),
     partner_code: h.partner_code, partner_name: h.partner_name, partner_phone: h.partner_phone, exchange_return_no: h.exchange_return_no, void_reason: h.void_reason, created_by: h.created_by, created_by_name: h.created_by_name, created_at: h.created_at.toISOString(),

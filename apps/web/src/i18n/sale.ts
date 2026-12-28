@@ -80,6 +80,8 @@ import { nearbyVi } from './nearby-vi';
 import { nearbyEn } from './nearby-en';
 import { trainingVi } from './training-vi';
 import { trainingEn } from './training-en';
+import { returnApprovalVi } from './return-approval-vi';
+import { returnApprovalEn } from './return-approval-en';
 import { einvoiceVi } from './einvoice-vi';
 import { einvoiceEn } from './einvoice-en';
 import { orderListVi } from './order-list-vi';
@@ -92,7 +94,7 @@ import { shellVi } from './shell-vi';
 import { shellEn } from './shell-en';
 
 export const SALE_NS = 'kiot-sale';
-const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...orderListVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...debtVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi, ...voucherAdminVi, ...loyaltyAdminVi, ...promoAdminVi, ...saleSourceVi, ...einvoiceVi, ...shelfVi, ...shellVi, ...lookupVi, ...decimalVi, ...expiryVi, ...requestVi, ...stockLogVi, ...maxVi, ...settingsVi, ...activityVi, ...qrConfigVi, ...reportVi, ...policyVi, ...overviewVi, ...trainingVi, ...nearbyVi, ...bankTxnVi, ...onlineVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...orderListEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn, ...voucherAdminEn, ...loyaltyAdminEn, ...promoAdminEn, ...saleSourceEn, ...einvoiceEn, ...shelfEn, ...shellEn, ...lookupEn, ...decimalEn, ...expiryEn, ...requestEn, ...stockLogEn, ...maxEn, ...settingsEn, ...activityEn, ...qrConfigEn, ...reportEn, ...policyEn, ...overviewEn, ...trainingEn, ...nearbyEn, ...bankTxnEn, ...onlineEn } } };
+const CATALOGS = { vi: { [SALE_NS]: { ...saleVi, ...ordersVi, ...orderListVi, ...manualVi, ...qrVi, ...shiftVi, ...promoVi, ...returnsVi, ...exchangeVi, ...fundVi, ...transferVi, ...stockVi, ...stockMoveVi, ...extrasVi, ...billZVi, ...debtVi, ...customerVi, ...verifyVi, ...pointsVi, ...voucherVi, ...voucherAdminVi, ...loyaltyAdminVi, ...promoAdminVi, ...saleSourceVi, ...einvoiceVi, ...shelfVi, ...shellVi, ...lookupVi, ...decimalVi, ...expiryVi, ...requestVi, ...stockLogVi, ...maxVi, ...settingsVi, ...activityVi, ...qrConfigVi, ...reportVi, ...policyVi, ...overviewVi, ...trainingVi, ...nearbyVi, ...bankTxnVi, ...onlineVi, ...returnApprovalVi } }, en: { [SALE_NS]: { ...saleEn, ...ordersEn, ...orderListEn, ...manualEn, ...qrEn, ...shiftEn, ...promoEn, ...returnsEn, ...exchangeEn, ...fundEn, ...transferEn, ...stockEn, ...stockMoveEn, ...extrasEn, ...billZEn, ...debtEn, ...customerEn, ...verifyEn, ...pointsEn, ...voucherEn, ...voucherAdminEn, ...loyaltyAdminEn, ...promoAdminEn, ...saleSourceEn, ...einvoiceEn, ...shelfEn, ...shellEn, ...lookupEn, ...decimalEn, ...expiryEn, ...requestEn, ...stockLogEn, ...maxEn, ...settingsEn, ...activityEn, ...qrConfigEn, ...reportEn, ...policyEn, ...overviewEn, ...trainingEn, ...nearbyEn, ...bankTxnEn, ...onlineEn, ...returnApprovalEn } } };
 
 /** Bộ dịch vùng kiot-sale; khoá không có ⇒ trả lại chính khoá (không kèm tên vùng). */
 export function saleT(locale: ShellLocale): ShellT {

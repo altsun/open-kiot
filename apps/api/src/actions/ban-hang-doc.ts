@@ -5,32 +5,36 @@
 import { z } from 'zod';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { unitPriceOf } from '@open-kiot/retail-kernel';
-import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
+import { daysLeft, unitPriceOf } from '@open-kiot/retail-kernel';
+import { paperOut } from '../voucher/giay.js';
+import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type QuayBan, type Tx } from '../ban-hang/nap.js';
 import { counterForRead, countersOf, findItems, itemsById, listSales, saleTotals, money, qty, readSale, saleBranch, type ItemHit } from '../ban-hang/doc.js';
 import { decimalUnits } from '../ban-hang/so-le.js';
 import { confirmOut } from './ban-hang.js';
 
-const QUAY = z.string().regex(/^[A-Z0-9_.-]{1,20}$/);
+export const QUAY = z.string().regex(/^[A-Z0-9_.-]{1,20}$/);
 const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Ngày dạng YYYY-MM-DD');
 const limit = (def: number, max: number) => z.coerce.number().int().min(1).max(max).default(def);
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
+export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 
-const foundItems = z.object({ items: z.array(z.object({
+export const foundItem = z.object({
   item_id: z.string(), sku: z.string(), barcodes: z.array(z.string()), name: z.string(), tax_code: z.string().nullable(), qty_available: z.string(), exact: z.boolean(),
+  /** Mã quy định không được bán: vẫn tìm thấy để biết, thêm vào đơn thì bị chặn. */ not_for_sale: z.boolean(),
+  /** Có khi quét mã vạch dán theo lô; `qty` là tồn của lô ở kho của quầy, `days_left` âm khi đã quá hạn. */ lot: z.object({ lot_no: z.string(), exp_date: z.string().nullable(), days_left: z.number().nullable(), qty: z.string() }).optional(),
   units: z.array(z.object({ unit: z.string(), ratio: z.string(), price_gross: z.string().nullable(), /** Được bán số lẻ (L1-SO-LE); công tắc cửa hàng tắt thì luôn false. */ decimal: z.boolean() })),
-})) });
+});
+const foundItems = z.object({ items: z.array(foundItem) });
 /** Người đứng quầy hỏi hàng của quầy mình: tồn, ĐVT, giá, thuế cùng cửa với báo giá. */
-async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (tx: Tx, kho: string) => Promise<ItemHit[]>): Promise<z.infer<typeof foundItems>> {
+export async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (tx: Tx, quay: QuayBan) => Promise<ItemHit[]>): Promise<z.infer<typeof foundItems>> {
   const tx = ctx.data.tx as unknown as Tx;
   const quay = await loadQuay(tx, ctx.tenant.id, quayCode);
   await assertCounterStaff(tx, ctx.tenant.id, quay.code, ctx.actor.id);
-  const hits = await hitsOf(tx, quay.kho);
+  const hits = await hitsOf(tx, quay);
   const items = await loadItemHeads(tx, ctx.tenant.id, hits.map((h) => h.id), quay.kho);
   const decimal = await decimalUnits(tx, ctx.tenant.id, [...items.keys()]);
   return { items: hits.flatMap((h) => {
     const i = items.get(h.id);
-    return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact,
+    return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact, not_for_sale: i.noSale === true, ...(h.lot ? { lot: { ...h.lot, qty: qty(h.lot.qty), days_left: daysLeft(h.lot.exp_date, today()) } } : {}),
       // L4-DVT: ĐVT bán chính đứng đầu vì máy bán chọn sẵn ĐVT đầu tiên có giá
       units: [...i.units].sort((a, b) => Number(b.unit === i.mainUnit) - Number(a.unit === i.mainUnit)).map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit), decimal: decimal(h.id, u.unit) })) }] : [];
   }) };
@@ -43,7 +47,7 @@ export const saleSearchItemsAction = defineAction({
   output: foundItems,
   expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang/hang' }, mcp: true, ai: 'read' },
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
-  handler: (ctx, input) => atCounter(ctx, input.quay, (tx, kho) => findItems(tx, ctx.tenant.id, kho, input.q, input.limit)),
+  handler: (ctx, input) => atCounter(ctx, input.quay, (tx, { kho }) => findItems(tx, ctx.tenant.id, kho, input.q, input.limit)),
 });
 
 // [2026-12-27 05:18 PM Johnny Chu - Chu Hoàng Anh] L1-KIEM-GIO — số mới nhất của các mặt hàng trong giỏ, hỏi một lần trước khi mở hộp trả tiền (open-pos features/checkout/verifyCart.ts). Thiếu mã nào là mã đó đã ngừng bán.
@@ -54,7 +58,7 @@ export const saleItemsNowAction = defineAction({
   output: foundItems,
   expose: { http: { method: 'GET', path: '/api/v1/kiot/ban-hang/hang-moi' }, mcp: true, ai: 'read' },
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
-  handler: (ctx, input) => atCounter(ctx, input.quay, (tx, kho) => itemsById(tx, ctx.tenant.id, kho, input.ids.split(','))),
+  handler: (ctx, input) => atCounter(ctx, input.quay, (tx, { kho }) => itemsById(tx, ctx.tenant.id, kho, input.ids.split(','))),
 });
 
 export const saleListAction = defineAction({
@@ -91,9 +95,10 @@ export const saleListAction = defineAction({
 // [2026-12-27 12:03 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — tách saleOut: huỷ / nhận tiền trả cùng hình với xem đơn, thêm lý do huỷ
 const methodAmount = z.object({ method: z.string(), amount: z.string() });
 export const saleOut = confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), exchange_return_no: z.string().nullable(), created_by: z.string(), created_by_name: z.string(), created_at: z.string(),
+  /** Bản chương trình khuyến mại đã dùng để tính đơn. */ policy_refs: z.array(z.object({ key: z.string(), version: z.number(), hash: z.string() })),
   void_reason: z.string(), /** Tổng tiền các phiếu trả hàng của đơn. */ returned_total: z.string(),
   // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — từng khoản thu theo hình thức đang có hiệu lực; origin_id là mã để sửa hình thức (kiot.payment.fix-method)
-  payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable(), collection_id: z.string(), origin_id: z.string() })),
+  payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable(), collection_id: z.string(), origin_id: z.string(), voucher: paperOut.optional() })),
   payment_edits: z.array(z.object({ origin_id: z.string(), before: z.array(methodAmount), after: z.array(methodAmount), reason: z.string(), created_by_name: z.string(), created_at: z.string() })),
   /** Đã thu nợ, còn nợ và từng lần thu (L2-TNO); `debt` là phần nợ lúc bán. */
   debt_collected: z.string(), debt_remaining: z.string(), collections: z.array(z.object({ receipt_no: z.string(), origin_id: z.string(), method: z.string(), amount: z.string(), reference: z.string(), note: z.string(), quay: z.string(), created_by_name: z.string(), created_at: z.string() })), moves: z.array(z.object({ line_key: z.string(), item_id: z.string(), kho: z.string(), qty_base: z.string() })) });

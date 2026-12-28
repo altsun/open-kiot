@@ -11,20 +11,22 @@ import { saleApi, type Identity } from '../../model/sale/api';
 import type { Fmt } from '../../model/sale/money';
 import { SETTINGS_HASH, SETTINGS_READ, SETTINGS_WRITE } from '../../model/settings/doc-code';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { ReturnRuleSection } from '../return-approval/ReturnRuleSection';
 import { ActivitySection } from './ActivitySection';
 import { BookCloseSection } from './BookCloseSection';
 import { CounterUsersSection } from './CounterUsersSection';
 import { DecimalQtySection } from './DecimalQtySection';
 import { DocCodeSection } from './DocCodeSection';
 import { EinvoiceSection } from './EinvoiceSection';
-import { GiftTaxSection } from './GiftTaxSection';
 import { MinTotalSection } from './MinTotalSection';
+import { GiftTaxSection, ShipSection } from './SaleSwitchSection';
 import { VoucherSection } from '../voucher/VoucherSection';
 import { LoyaltySection } from '../loyalty/LoyaltySection';
 import { PromoSection } from '../promo-admin/PromoSection';
 import { SaleSourceSection } from '../sale-source/SaleSourceSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
+import { ShownGroupsSection } from './ShownGroupsSection';
 import { ThemeSection } from './ThemeSection';
 import { Under24Section } from './Under24Section';
 
@@ -38,10 +40,13 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['voucher', 'va_title', VoucherSection],
   ['tich-diem', 'la_title', LoyaltySection],
   ['nguon-ban', 'nb_title', SaleSourceSection],
+  ['tien-ship', 'sh_title', ShipSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
+  ['nhom-hang', 'sg_title', ShownGroupsSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
   ['ban-so-le', 'dq_title', DecimalQtySection],
   ['nguoi-quay', 'nq_title', CounterUsersSection],
+  ['nhan-tra', 'rr_title', ReturnRuleSection],
   ['hang-duoi-24', 'u24_title', Under24Section],
   ['khoa-so', 'ks_title', BookCloseSection],
   ['giao-dien', 'th_title', ThemeSection, true], // ai bán hàng cũng chọn được, như OpenPOS

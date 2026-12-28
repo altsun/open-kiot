@@ -81,3 +81,24 @@ describe('L4-DANH-MUC giá và thuế của mặt hàng', () => {
     expect([s.totals.total, s.lines.map((l: Row) => l.send_tax), s.z_code]).toEqual(['3000', [true, false, false], '']);
   });
 });
+
+// [2026-12-28 01:24 AM Johnny Chu - Chu Hoàng Anh] L3-QUET-MAY-CHU
+describe('L3-QUET-MAY-CHU hàng cấm bán và tên ĐVT', () => {
+  const xuat = (item_id: string) => k.goi('ql', 'POST', '/kiot/xuat-dieu-chinh', { quay: Q, lines: [{ line_key: 'x', item_id, qty: '1' }] });
+  it('mã không được bán: vẫn tìm thấy kèm dấu; báo giá và chốt đơn đều chặn, kể cả là quà; tồn không đổi; vẫn xuất điều chỉnh được dù đã tắt ô cho xuất', async () => {
+    const t = await hang('BT', 'Áo bán thường', { gia: '20000' }), v = await hang('VT', 'Túi đựng vật tư', { gia: '1000', them: { khong_ban: true, cho_xuat_dc: false } });
+    expect([(await tim('Túi đựng vật tư'))[0]!.not_for_sale, (await tim('Áo bán thường'))[0]!.not_for_sale]).toEqual([true, false]);
+    const a = { line_key: 'a', item_id: t, qty: '1' }, b = { line_key: 'b', item_id: v, qty: '1' };
+    const r = [await ban([a, b], '21000'), await k.goi('ql', 'POST', '/kiot/ban-hang', { quay: Q, lines: [a, { ...b, is_gift: true, manual_reason: 'tặng túi' }], payments: [{ method: 'TM', amount: '20000' }] }), await k.goi('tn', 'POST', '/kiot/ban-hang/bao-gia', { quay: Q, lines: [a, b] })];
+    expect(r.map((x) => [x.statusCode, x.json().error.details.code])).toEqual(Array(3).fill([400, 'ITEM_NOT_FOR_SALE']));
+    expect(r[0]!.json().error.message).toContain(`VT${k.RUN}`);
+    expect((await tim('Áo bán thường'))[0]!.qty_available).toBe('100');
+    await k.ok(xuat(v), 201);
+    expect((await tim('Túi đựng vật tư'))[0]!.qty_available).toBe('99');
+  });
+  it('tên ĐVT gửi lên khác hoa thường hoặc thừa khoảng trắng vẫn ra đúng ĐVT, đơn lưu tên của danh mục; tên lạ thì báo', async () => {
+    const h = await hang('TDV', 'Sữa đơn vị', { gia: '10000', loc: '110000' }), dong = (unit: string) => ban([{ line_key: 'a', item_id: h, unit, qty: '1' }], '110000');
+    expect((await k.ok(dong(' THÙNG '))).lines).toMatchObject([{ unit: 'Thùng', gross: '110000', qty_base: '12' }]);
+    expect((await dong('Gói')).json().error.details.code).toBe('UNIT_INVALID');
+  });
+});

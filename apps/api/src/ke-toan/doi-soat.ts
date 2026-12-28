@@ -7,6 +7,7 @@ import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { COUNT_PREFIX, ISSUE_PREFIX } from './dieu-chinh-kho.js';
 import { DEBT_RECEIPT_PREFIX, RECEIPT_PREFIX } from './nap-chung-tu.js';
+import { SHIP_JOURNAL_PREFIX, SHIP_RECEIPT_PREFIX } from './tien-ship.js';
 import type { AccountingPort, LedgerDayRow } from './port.js';
 
 export const DAY_RESULTS = ['posted', 'waiting_approval', 'not_sent', 'held', 'not_queued', 'amount_differs', 'missing_in_ledger', 'ledger_error', 'cancelled_in_ledger', 'voided', 'cancel_waiting', 'only_in_ledger'] as const;
@@ -16,15 +17,15 @@ const FINE: ReadonlySet<DayResult> = new Set(['posted', 'waiting_approval', 'hel
 
 export interface KiotDoc { doc_ref: string; doc_no: string; total: string; ledger: 'post' | 'hold' | null; sent: boolean; /** Đơn chờ tiền đã huỷ: không tính vào doanh thu. */ voided?: boolean }
 export interface DayLine { doc_ref: string; doc_no: string; result: DayResult; kiot_total: string | null; ledger_total: string | null }
-export interface DayReport { date: string; ok: boolean; counts: Record<DayResult, number>; sale_total: string; return_total: string; posted_sale_total: string; posted_return_total: string; /** Phiếu thu: tiền QR về sau lúc bán (theo ngày tiền về) và thu nợ khách. */ receipt_total: string; posted_receipt_total: string; /** Phiếu chuyển tiền lập trong ngày (phiếu kho không có tiền). */ transfer_total: string; posted_transfer_total: string; differences: DayLine[] }
+export interface DayReport { date: string; ok: boolean; counts: Record<DayResult, number>; sale_total: string; return_total: string; posted_sale_total: string; posted_return_total: string; /** Phiếu thu: tiền QR về sau lúc bán (theo ngày tiền về), thu nợ khách và tiền ship thu hộ. */ receipt_total: string; posted_receipt_total: string; /** Phiếu chuyển tiền lập trong ngày (phiếu kho không có tiền). */ transfer_total: string; posted_transfer_total: string; differences: DayLine[] }
 
-const kindOf = (ref: string) => (ref.startsWith('kiot.return:') ? 'ret' : ref.startsWith(RECEIPT_PREFIX) || ref.startsWith(DEBT_RECEIPT_PREFIX) ? 'receipt' : ref.startsWith('kiot.cash-transfer:') || ref.startsWith('kiot.transfer:') || ref.startsWith(ISSUE_PREFIX) || ref.startsWith(COUNT_PREFIX) ? 'transfer' : 'sale');
+const kindOf = (ref: string) => (ref.startsWith('kiot.return:') ? 'ret' : ref.startsWith(SHIP_JOURNAL_PREFIX) ? 'journal' : ref.startsWith(SHIP_RECEIPT_PREFIX) || ref.startsWith(RECEIPT_PREFIX) || ref.startsWith(DEBT_RECEIPT_PREFIX) ? 'receipt' : ref.startsWith('kiot.cash-transfer:') || ref.startsWith('kiot.transfer:') || ref.startsWith(ISSUE_PREFIX) || ref.startsWith(COUNT_PREFIX) ? 'transfer' : 'sale');
 
 /** Thuần: ghép hai danh sách của cùng một ngày. */
 export function compareDay(date: string, kiot: readonly KiotDoc[], ledger: readonly LedgerDayRow[]): DayReport {
   const theirs = new Map(ledger.map((l) => [l.docKey, l]));
   const counts = Object.fromEntries(DAY_RESULTS.map((r) => [r, 0])) as Record<DayResult, number>;
-  const sums = { sale: 0n, ret: 0n, receipt: 0n, transfer: 0n }, posted = { ...sums };
+  const sums = { sale: 0n, ret: 0n, receipt: 0n, transfer: 0n, /** Chuyển tiền ship sang tiền giữ hộ: cùng khoản tiền với phiếu thu nên không cộng vào tổng nào. */ journal: 0n }, posted = { ...sums };
   const differences: DayLine[] = [];
   const add = (l: DayLine) => { counts[l.result]++; if (!FINE.has(l.result)) differences.push(l); };
   for (const k of kiot) {
@@ -54,6 +55,10 @@ export async function kiotDay(tx: Tx, tenantId: string, date: string): Promise<K
           UNION ALL SELECT x.doc_ref, x.doc_no, 0, true FROM (SELECT DISTINCT ON (doc_ref) doc_ref, doc_no, business_date, cancel_requested_at, code FROM kiot_accounting_delivery
              WHERE tenant_id = ${tenantId}::bigint AND doc_type = 'customer_payment' AND doc_ref ~ ':s[0-9]+$' ORDER BY doc_ref, version DESC) x
             WHERE x.business_date = ${date}::date AND (x.cancel_requested_at IS NOT NULL OR x.code = 'VOIDED_BEFORE_SEND')
+          UNION ALL SELECT ${SHIP_RECEIPT_PREFIX} || substr(s.doc_ref, 11) || ':' || h.seq, s.sale_no || '-SH' || CASE WHEN count(*) OVER (PARTITION BY s.id) > 1 THEN '-' || h.seq ELSE '' END, h.amount, s.sale_status = 'voided'
+            FROM kiot_sale s JOIN kiot_sale_ship h ON h.sale_id = s.id AND h.tenant_id = s.tenant_id WHERE s.tenant_id = ${tenantId}::bigint AND s.business_date = ${date}::date
+          UNION ALL SELECT ${SHIP_JOURNAL_PREFIX} || substr(s.doc_ref, 11), s.sale_no || '-SHK', sum(h.amount), s.sale_status = 'voided'
+            FROM kiot_sale s JOIN kiot_sale_ship h ON h.sale_id = s.id AND h.tenant_id = s.tenant_id WHERE s.tenant_id = ${tenantId}::bigint AND s.business_date = ${date}::date GROUP BY s.id
           UNION ALL SELECT transfer_ref, transfer_no, amount, false FROM kiot_quy_chuyen WHERE tenant_id = ${tenantId}::bigint AND transfer_date = ${date}::date
           UNION ALL SELECT issue_ref, issue_no, 0, status = 'cancelled' FROM kiot_xuat_dc WHERE tenant_id = ${tenantId}::bigint AND doc_date = ${date}::date
           UNION ALL SELECT DISTINCT source_doc_ref, 'KK-' || right(source_doc_ref, 10), 0, false FROM kiot_stock_move WHERE tenant_id = ${tenantId}::bigint AND reason = 'adjust' AND starts_with(source_doc_ref, ${COUNT_PREFIX})

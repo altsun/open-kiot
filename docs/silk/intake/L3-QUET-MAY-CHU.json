@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-QUET-MAY-CHU",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "07529429c4c1e3b28c6944e0f6154c622fa28b7f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "mặt hàng không được bán ở quầy, chỉ xuất điều chỉnh; tên đơn vị tính không phân biệt hoa thường",
+      "status": "OK",
+      "ids": [
+        "retail.counter-item",
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:db0934cdb589de3cb276a21d155bd46a9cf2714ed97b2104ba0aea12b1d52869",
+      "at": "2026-12-27T18:24:13.225Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "mặt hàng không được bán ở quầy, chỉ xuất điều chỉnh; tên đơn vị tính không phân biệt hoa thường",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:24:13.225Z"
+    },
+    {
+      "op": "library.search",
+      "query": "mặt hàng không được bán ở quầy, chỉ xuất điều chỉnh; tên đơn vị tính không phân biệt hoa thường",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:24:13.225Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.counter-item"
+    ]
+  }
+}

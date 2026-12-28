@@ -3,7 +3,7 @@
 // [2026-12-27 07:09 PM Johnny Chu - Chu Hoàng Anh] P5-NK — E2E nhật ký hoạt động trên API + PostgreSQL thật: bán, tìm khách, mở lại đơn, in ở quầy rồi xem đúng các việc đó trong Thiết lập.
 import { expect, test } from '@playwright/test';
 import { salesOf } from './csdl';
-import { confirm, dialog, HANG, open, receipt, scan, spyPrint } from './mau';
+import { confirm, dialog, HANG, open, receipt, scan, spyPrint, vaoChiNhanh } from './mau';
 
 test('thu ngân bán, in, mở lại đơn, tìm khách: nhật ký của chi nhánh có đủ, đúng số đơn, đúng người, lọc được', async ({ page }) => {
   const printed = await spyPrint(page);
@@ -65,4 +65,25 @@ test('đăng nhập và đăng xuất đều có dòng nhật ký', async ({ pag
   const log = page.getByRole('table', { name: 'Nhật ký chi tiết' });
   await expect(log.getByRole('row').filter({ hasText: 'Đăng xuất' }).first()).toContainText('Lan');
   await expect(log.getByRole('row').filter({ hasText: 'Đăng nhập' }).first()).toBeVisible();
+});
+
+// [2026-12-28 12:44 AM Johnny Chu - Chu Hoàng Anh] P5-QUET
+test('xem tổng quan, xuất danh sách đơn: mỗi việc một dòng nhật ký đúng tên', async ({ page }) => {
+  await open(page, 'QUYA');
+  await scan(page, HANG.ao.barcode);
+  await page.keyboard.press('F7');
+  await confirm(page).click();
+  await expect(receipt(page)).toBeVisible();
+  await page.keyboard.press('Enter');
+  await page.goto('/#/tong-quan');
+  await vaoChiNhanh(page, 'CNQ', page.getByRole('region', { name: 'Khung giờ đông khách' }));
+  await page.goto('/#/bao-cao/phieu');
+  await vaoChiNhanh(page, 'CNQ', page.getByRole('table', { name: 'Tổng hợp bán hàng' }));
+  const tep = page.waitForEvent('download'), gui = page.waitForResponse((r) => r.url().endsWith('/api/v1/kiot/nhat-ky') && (r.request().postData() ?? '').includes('report_export'));
+  await page.getByRole('button', { name: 'Xuất Excel' }).click();
+  await tep;
+  expect((await gui).status()).toBe(200);
+  await page.goto('/#/thiet-lap/nhat-ky');
+  const log = page.getByRole('table', { name: 'Nhật ký chi tiết' });
+  for (const viec of ['Xem tổng quan', 'Xuất báo cáo']) await expect(log.getByRole('row').filter({ hasText: viec }).first()).toContainText('Lan');
 });
