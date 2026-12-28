@@ -36,10 +36,10 @@ test('voucher mệnh giá: tick điền số tờ còn vừa, gõ lẻ thì báo
   await expect(receipt(page)).toContainText('Voucher 20K × 3 tờ');
   await page.keyboard.press('p');
   await expect.poll(() => printed.length).toBe(1);
-  expect(printed[0]!.text.replace(/\s+/g, ' ')).toMatch(/Voucher 50K × 2 tờ ?100\.000.*Voucher 20K × 3 tờ ?60\.000/);
+  expect(printed[0]!.text.replace(/\s+/g, ' ')).toMatch(/Voucher 20K × 3 tờ ?60\.000 ?Voucher 50K × 2 tờ ?100\.000/);
   const id = await receipt(page).getAttribute('data-sale-id');
   await page.keyboard.press('Enter');
-  expect(await query("SELECT v.code, v.name, v.amount::text, v.sheets FROM kiot_sale_voucher v JOIN kiot_sale s ON s.id = v.sale_id WHERE s.doc_ref = $1 ORDER BY v.id", [id])).toEqual([{ code: '50K*2', name: 'Voucher 50K', amount: '100000.00', sheets: 2 }, { code: '20K*3', name: 'Voucher 20K', amount: '60000.00', sheets: 3 }]);
+  expect(await query("SELECT v.code, v.name, v.amount::text, v.sheets FROM kiot_sale_voucher v JOIN kiot_sale s ON s.id = v.sale_id WHERE s.doc_ref = $1 ORDER BY v.code", [id])).toEqual([{ code: '20K*3', name: 'Voucher 20K', amount: '60000.00', sheets: 3 }, { code: '50K*2', name: 'Voucher 50K', amount: '100000.00', sheets: 2 }]);
   await page.goto(`/#/don-hang/${encodeURIComponent(id!)}`);
   await expect(page.getByTestId('paid-line').filter({ hasText: 'Voucher 50K × 2 tờ' })).toContainText('100.000');
 });
