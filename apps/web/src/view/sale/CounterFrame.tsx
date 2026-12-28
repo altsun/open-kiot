@@ -15,7 +15,7 @@ import type { KeyedCall } from '../../model/http';
 import { CUSTOMERS_HASH, EINVOICES_HASH, FUND_HASH, LOOKUP_HASH, ORDERS_HASH, RETURNS_HASH, SALE_HASH, SHIFT_HASH, STOCK_MOVE_HASH, TRANSFER_HASH } from '../../model/route';
 import { TRAINING_HASH } from '../../model/training';
 import { OVERVIEW_HASH } from '../../model/report/overview';
-import { REPORT_HASH } from '../../model/report/route';
+import { POLICY_HASH, REPORT_HASH } from '../../model/report/route';
 import { STOCK_HASH } from '../../model/stock/route';
 import { SETTINGS_HASH } from '../../model/settings/doc-code';
 import { accentAt, accentCss, themeAt, themeCss } from '../../model/settings/theme';
@@ -44,6 +44,7 @@ const MENU = [
   ['stock-move', STOCK_MOVE_HASH, 'ck_title'],
   ['overview', OVERVIEW_HASH, 'tq_title'],
   ['reports', REPORT_HASH, 'rp_title'],
+  ['policies', POLICY_HASH, 'rp_tab_cs'],
   ['einvoices', EINVOICES_HASH, 'einvoices'],
   ['settings', SETTINGS_HASH, 'settings'],
   ['qr-config', QR_SETUP_HASH, 'qc_title'],

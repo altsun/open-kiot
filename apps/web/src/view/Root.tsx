@@ -10,7 +10,7 @@ import { isBankTxnHash } from '../model/bank-txn/api';
 import { isQrSetupHash } from '../model/qr-config/api';
 import { SalePage } from './sale/SalePage';
 import { isStockHash } from '../model/stock/route';
-import { isReportHash } from '../model/report/route';
+import { isPolicyHash, isReportHash } from '../model/report/route';
 import { isOverviewHash } from '../model/report/overview';
 import { isTrainingHash } from '../model/training';
 import { isSettingsHash } from '../model/settings/doc-code';
@@ -36,6 +36,7 @@ const SettingsPage = lazy(() => import('./settings/SettingsPage').then((m) => ({
 const QrConfigPage = lazy(() => import('./qr-config/QrConfigPage').then((m) => ({ default: m.QrConfigPage })));
 const OverviewPage = lazy(() => import('./report/OverviewPage').then((m) => ({ default: m.OverviewPage })));
 const ReportsPage = lazy(() => import('./report/ReportsPage').then((m) => ({ default: m.ReportsPage })));
+const PoliciesPage = lazy(() => import('./report/PoliciesPage').then((m) => ({ default: m.PoliciesPage })));
 const TrainingPage = lazy(() => import('./training/TrainingPage').then((m) => ({ default: m.TrainingPage })));
 const BankTxnPage = lazy(() => import('./bank-txn/BankTxnPage').then((m) => ({ default: m.BankTxnPage })));
 
@@ -51,6 +52,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isTransferHash, TransferPage],
   [isStockHash, StockPage],
   [isReportHash, ReportsPage],
+  [isPolicyHash, PoliciesPage],
   [isOverviewHash, OverviewPage],
   [isTrainingHash, TrainingPage],
   [isStockMoveHash, StockTransferPage],

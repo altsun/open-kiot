@@ -35,7 +35,7 @@ import { useUntaxed } from './useUntaxed';
 import { useVerify } from './useVerify';
 
 /** Vì sao nút Thanh toán đang tắt. */
-export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | 'redeem' | 'gift_reason' | 'verifying' | null;
+export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'exchange_low' | 'redeem' | 'gift_reason' | 'verifying' | 'shift_none' | 'shift_loading' | null;
 
 /** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
 export type QrNotice = { kind: 'next_found' | 'next_new' | 'next_unsure' | 'open' | 'cancelled' | 'busy' | 'exchange' | 'exchange_full' | 'exchange_qr' | 'qr_off'; no: string; refund: string };
@@ -50,12 +50,12 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const customers = useMemo(() => customersApi(call), [call]);
   const counter = useCounter(api, known);
   const { who, quay } = counter;
-  const { setShiftOpen, ...till } = useShift(api, quay), { shiftOpen, qrReady } = till;
   const [dialogOf, setDialogOf] = useState<{ tabId: string; choice: PayChoice } | null>(null);
   const [payNext, setPayNext] = useState<{ tabId: string; choice: PayChoice } | null>(null);
   const [payMissing, setPayMissing] = useState(0);
   const [notAdded, setNotAdded] = useState<NotAdded | null>(null);
   const [rule, setRule] = useState<SaleRule | null>(null);
+  const { setShiftOpen, ...till } = useShift(api, quay, rule?.require_shift === true), { shiftOpen, qrReady, shiftBlocks } = till;
   /** Hộp giảm tay (chờ lý do) hoặc quà tay đang mở. */
   const [manual, setManual] = useState<ManualAsk | null>(null);
   /** Câu báo sau khi rời hộp chuyển khoản; mất khi thêm hàng cho đơn kế. */
@@ -113,7 +113,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   useEffect(() => { if (search.note?.kind === 'not-found') searchRef.current?.select(); }, [search.note]);
   useEffect(() => { setNotAdded((x) => (x?.code === 'gone' ? x : null)); setPayMissing(0); }, [tab.id]);
 
-  const payBlocked: PayBlocked = isLocked(tab) ? 'pending' : quote.status === 'empty' ? 'empty' : quote.status === 'error' ? 'no_quote'
+  const payBlocked: PayBlocked = isLocked(tab) ? 'pending' : quote.status === 'empty' ? 'empty' : shiftBlocks ? shiftBlocks : quote.status === 'error' ? 'no_quote'
     : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : swap.low ? 'exchange_low' : points.problems.length ? 'redeem' : promo.noReason.length ? 'gift_reason' : gate.verifying ? 'verifying' : null;
   const choose = useCallback((c: PayChoice) => { setPayMissing(0); setNotice((n) => (n?.kind === 'qr_off' ? null : n)); apply((s) => choosePay(s, c)); }, [apply]);
   /** F7 / F8 / F9: chọn thẳng hình thức rồi mở hộp thanh toán. Quét xong bấm liền tay thì chờ mã vừa quét vào giỏ đã. */
@@ -121,6 +121,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     if (c === 'QR' && tab.exchange) return setNotice({ kind: 'exchange_qr', no: '', refund: '0' }); // SaleScreen.tsx:239 của OpenPOS
     if (payLocked(c, qrReady)) return setNotice({ kind: 'qr_off', no: '', refund: '0' }); // SaleScreen.tsx:193 của OpenPOS
     choose(c);
+    if (payBlocked === 'shift_none') return setShiftOpen(true);
     if (search.waiting > 0) setPayNext({ tabId: tab.id, choice: c });
     else if (!payBlocked && !checkout.receipt) { setNotAdded(null); void verify(() => setDialogOf({ tabId: tab.id, choice: c })); }
   };
