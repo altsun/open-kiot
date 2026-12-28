@@ -10,7 +10,7 @@ import { isExpired } from '../../model/sale/attempt';
 import { addTab } from '../../model/sale/cart';
 import { dueOf, tooLow } from '../../model/sale/exchange';
 import type { CashierError } from '../../model/sale/errors';
-import { minus, showMoney, sum, sign, type Fmt } from '../../model/sale/money';
+import { minus, showMoney, showQty, sum, sign, type Fmt } from '../../model/sale/money';
 import { PointsPanel, RedeemProblems } from './PointsPanel';
 import { PromoPanel } from './PromoPanel';
 import { VoucherLines, VoucherPanel } from './VoucherPanel';
@@ -43,6 +43,8 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
       {tab.exchange ? (
         <div className="ks-swap" data-testid="exchange-money">
           <p><span>{t('exchange_back', { no: tab.exchange.part.sale_no })}</span><b>−{showMoney(tab.exchange.credit, f)}</b></p>
+          {tab.exchange.goods?.map((g, i) => <small key={i}>{g.name} · {showQty(g.qty, f)} {g.unit} · {t(g.condition === 'bad' ? 'ra_bad' : 'ra_good')}</small>)}
+          {tab.exchange.part.approval_id ? <small data-testid="exchange-approved">{t('exchange_approved')}</small> : null}
           <p><span>{t('exchange_new')}</span><b>{show(all)}</b></p>
           {!tab.attempt && tooLow(empty ? '0' : left ?? tab.exchange.credit, tab.exchange) ? <small className="ks-warn" role="status">{t('exchange_low')}</small> : null}
         </div>
