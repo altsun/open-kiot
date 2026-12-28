@@ -21,7 +21,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/identity.erp-authority-axis.silk.md",
       "relations": {
         "requires": [],
@@ -99,7 +99,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -145,7 +145,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.bank-transfer-match.silk.md",
       "relations": {
         "requires": [],
@@ -181,7 +181,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.bill-print-mark.silk.md",
       "relations": {
         "requires": [],
@@ -424,7 +424,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.counter-item.silk.md",
       "relations": {
         "requires": [],
@@ -464,7 +464,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -511,7 +511,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.customer.silk.md",
       "relations": {
         "requires": [],
@@ -684,7 +684,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.loyalty-points.silk.md",
       "relations": {
         "requires": [],
@@ -764,7 +764,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.online-order.silk.md",
       "relations": {
         "requires": [],
@@ -801,7 +801,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.order-list.silk.md",
       "relations": {
         "requires": [],
@@ -878,7 +878,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.promotion.silk.md",
       "relations": {
         "requires": [],
@@ -998,7 +998,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.sale-receipt.silk.md",
       "relations": {
         "requires": [],
@@ -1208,7 +1208,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
       "path": "docs/silk/retail.sell-on-credit.silk.md",
       "relations": {
         "requires": [],

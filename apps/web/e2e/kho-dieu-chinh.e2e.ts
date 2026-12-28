@@ -156,7 +156,7 @@ test('chi tiết: đủ dòng, tổng, Excel; thu ngân không có nút huỷ; q
 
 test('danh sách: đủ cột, lọc từng cột ở máy chủ, chia trang 50, Excel lấy mọi trang đang lọc', async ({ page, request }) => {
   const post = await client(request), c = await lap(post, 'XDT_641', '0XDC2', '7');
-  for (let i = 0; i < 50; i++) await lap(post, 'XSD1', '0XDC2', '1');
+  for (let i = 0; i < 10; i++) await Promise.all(Array.from({ length: 5 }, () => lap(post, 'XSD1', '0XDC2', '1'))); // năm phiếu một lượt cho nhanh
   await vao(page);
   await expect(page.locator('.st-table thead tr').first().locator('th')).toHaveText(['Mã phiếu', 'Lý do xuất', 'Trạng thái', 'SL dòng', 'Tổng SL', 'Ngày tạo']);
   const trang = page.getByRole('navigation', { name: 'Phân trang' });
