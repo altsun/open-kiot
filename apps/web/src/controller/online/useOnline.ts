@@ -8,7 +8,9 @@ import { newId, type KeyedCall } from '../../model/http';
 import { saleApi, type Identity, type SaleApi } from '../../model/sale/api';
 import type { SaleSource } from '../../model/sale/extras';
 import { useCounter } from '../sale/useCounter';
+import { useTabShown } from '../shell/usePageTabs';
 import { useFresh } from '../useFresh';
+import { chime, onlineCounts } from './counts';
 
 export const POLL_MS = 30_000;
 export const DISPATCH_PERMISSION = 'kiot:don-online-chia';
@@ -18,32 +20,22 @@ export function useOnlinePage(call: KeyedCall, known?: Identity) {
 }
 /** Gọi lại đều đặn; tab bị ẩn thì nghỉ, mở lại thì lấy ngay. */
 function usePoll(run: () => void) {
-  const last = useRef(run); last.current = run;
+  const last = useRef(run), shown = useTabShown(); last.current = run;
   useEffect(() => {
+    if (!shown) return; // tab trang đang ẩn: tab ghim hỏi thay
     const tick = () => { if (!document.hidden) last.current(); }, id = setInterval(tick, POLL_MS);
     document.addEventListener('visibilitychange', tick);
     return () => { clearInterval(id); document.removeEventListener('visibilitychange', tick); };
-  }, []);
+  }, [shown]);
 }
-/** Tiếng "ting" ngắn; trình duyệt chưa cho phát tiếng thì im, màn vẫn có dấu đỏ. */
-function chime() {
-  try {
-    const ctx = new AudioContext(), osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime;
-    osc.frequency.value = 1320; gain.gain.setValueAtTime(0.25, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
-    osc.connect(gain).connect(ctx.destination); osc.start(t); osc.stop(t + 0.6); osc.onended = () => void ctx.close();
-  } catch { /* nuot-loi: không có loa hoặc chưa được phép */ }
-}
-
-export function useOnlineList(api: OnlineApi, quay: string) {
-  const [filter, setFilter] = useState<Filter>('open'), [text, setText] = useState(''), [q, setQ] = useState(''), [news, setNews] = useState(false);
+export function useOnlineList(api: OnlineApi, quay: string, first: Filter = 'open') {
+  const [filter, setFilter] = useState<Filter>(first), [text, setText] = useState(''), [q, setQ] = useState(''), [news, setNews] = useState(false);
   useEffect(() => { const id = setTimeout(() => setQ(text.trim()), 300); return () => clearTimeout(id); }, [text]);
-  const list = useFresh(JSON.stringify([quay, filter, q]), () => api.list(quay, filter, q)), feedback = list.data?.counts.feedback, seen = useRef<number | null>(null);
+  const list = useFresh(JSON.stringify([quay, filter, q]), () => api.list(quay, filter, q)), counts = list.data?.counts;
   usePoll(list.again);
   useEffect(() => {
-    if (feedback === undefined) return;
-    if (seen.current !== null && feedback > seen.current) { setNews(true); chime(); }
-    seen.current = feedback;
-  }, [feedback]);
+    if (counts && onlineCounts.put(quay, counts) > 0) { setNews(true); chime(); }
+  }, [counts, quay]);
   useEffect(() => { if (!news) return; const id = setTimeout(() => setNews(false), 15_000); return () => clearTimeout(id); }, [news]);
   return { filter, setFilter: (f: Filter) => { setFilter(f); setNews(false); }, text, setText, news, ...list };
 }

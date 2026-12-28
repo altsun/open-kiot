@@ -19,7 +19,7 @@ import { DecimalQtySection } from './DecimalQtySection';
 import { DocCodeSection } from './DocCodeSection';
 import { EinvoiceSection } from './EinvoiceSection';
 import { MinTotalSection } from './MinTotalSection';
-import { GiftTaxSection, ShipSection } from './SaleSwitchSection';
+import { GiftTaxSection, OnlineSection, ShipSection } from './SaleSwitchSection';
 import { VoucherSection } from '../voucher/VoucherSection';
 import { LoyaltySection } from '../loyalty/LoyaltySection';
 import { PromoSection } from '../promo-admin/PromoSection';
@@ -41,6 +41,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['tich-diem', 'la_title', LoyaltySection],
   ['nguon-ban', 'nb_title', SaleSourceSection],
   ['tien-ship', 'sh_title', ShipSection],
+  ['don-online', 'oo_title', OnlineSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['nhom-hang', 'sg_title', ShownGroupsSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],

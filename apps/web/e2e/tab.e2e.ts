@@ -17,7 +17,7 @@ const hoi = (p: Page) => p.getByRole('alertdialog');
 test('mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại', async ({ page }) => {
   await open(page, 'KHUNG');
   await expect(tab(page, 'Bán hàng')).toHaveAttribute('aria-selected', 'true');
-  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Chính sách bán hàng']);
+  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng']);
   await expect(nut(page, 'Đóng tất cả')).toHaveCount(0);
   const don = dem(page, '/api/v1/kiot/ban-hang'), quy = dem(page, '/api/v1/kiot/quy');
   await menu(page, 'Đơn hàng').click();
@@ -29,10 +29,10 @@ test('mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn ngu
   await expect(o(page, 'Khách hàng')).toBeVisible();
   await expect(loc).toHaveCount(0); // tab ẩn không nằm trong trang
   await menu(page, 'Ca bán').click();
-  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Chính sách bán hàng', 'Đơn hàng', 'Khách hàng', 'Ca bán']);
+  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng', 'Đơn hàng', 'Khách hàng', 'Ca bán']);
   expect(don()).toBe(2); // tab ẩn không tự hỏi máy chủ
   await menu(page, 'Đơn hàng').click(); // không mở trùng
-  await expect(thanh(page).getByRole('tab')).toHaveCount(6);
+  await expect(thanh(page).getByRole('tab')).toHaveCount(7);
   await expect(loc).toHaveValue('cancelled');
   await expect.poll(don).toBe(3);
   await tab(page, 'Khách hàng').focus();
@@ -45,18 +45,18 @@ test('mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn ngu
   await expect.poll(don).toBe(4);
 
   await thanh(page).locator('.ks-page').filter({ hasText: 'Ca bán' }).dragTo(thanh(page).locator('.ks-page').filter({ hasText: 'Đơn hàng' }));
-  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Chính sách bán hàng', 'Ca bán', 'Đơn hàng', 'Khách hàng']);
+  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng', 'Ca bán', 'Đơn hàng', 'Khách hàng']);
   await thanh(page).locator('.ks-page').filter({ hasText: 'Khách hàng' }).dragTo(thanh(page).locator('.ks-page').filter({ hasText: 'Phiếu chuyển kho' }));
-  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Chính sách bán hàng', 'Khách hàng', 'Ca bán', 'Đơn hàng']);
+  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng', 'Khách hàng', 'Ca bán', 'Đơn hàng']);
 
   await nut(page, 'Đóng trang Đơn hàng').click(); // đóng tab đang xem: sang tab liền kề
   await expect(o(page, 'Ca bán')).toBeVisible();
-  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Chính sách bán hàng', 'Khách hàng', 'Ca bán']);
+  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng', 'Khách hàng', 'Ca bán']);
   await menu(page, 'Đơn hàng').click();
   await expect(loc).toHaveValue(''); // đóng rồi mở lại là trang mới
   await nut(page, 'Đóng tất cả').click();
   await expect(search(page)).toBeFocused();
-  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Chính sách bán hàng']);
+  await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng']);
   expect(quy()).toBe(0); // chưa mở thì không dựng
 });
 

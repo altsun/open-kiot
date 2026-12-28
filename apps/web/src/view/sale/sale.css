@@ -296,6 +296,8 @@
 @keyframes ks-hot { to { background: var(--destructive-soft); } }
 @media (prefers-reduced-motion: reduce) { .ks-page[data-hot] { animation: none; background: var(--destructive-soft); } }
 .ks:has(.ks-focus[aria-pressed="true"]) > .ks-pages { display: none; }
+/* L2-ONLINE-TAB: khách vừa phản hồi đơn online, đang ở màn khác */
+.ks-news { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-2) var(--space-4); background: var(--warning-soft); flex: none; }
 /* L1-TRA-CUU: chi nhánh đã mua bên trái, đơn bên phải */
 .ks-lookup { display: grid; gap: var(--space-4); align-items: start; }
 .ks-lookup > section { display: grid; gap: var(--space-2); min-width: 0; }

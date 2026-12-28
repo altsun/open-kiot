@@ -7,8 +7,11 @@ import { useTabReturn } from '../shell/usePageTabs';
 
 /** Quầy chọn lần trước là tuỳ chọn hiển thị (không phải dữ liệu giao dịch) ⇒ localStorage theo người. */
 const lastKey = (i: Identity) => `open-kiot:quay:${i.tenantId}:${i.userId}`;
-const readLast = (i: Identity) => { try { return localStorage.getItem(lastKey(i)); } catch { return null; } };
+export const readLast = (i: Identity) => { try { return localStorage.getItem(lastKey(i)); } catch { return null; } };
 const writeLast = (i: Identity, q: string) => { try { localStorage.setItem(lastKey(i), q); } catch { /* nuot-loi: không nhớ được quầy ⇒ lần sau chọn lại */ } };
+
+/** Báo cho phần ngoài màn (số trên tab ghim) biết máy vừa đổi quầy. */
+export const COUNTER_EVENT = 'open-kiot:doi-quay';
 
 export function useCounter(api: SaleApi, known?: Identity) {
   const [who, setWho] = useState<Identity | null>(null);
@@ -36,7 +39,7 @@ export function useCounter(api: SaleApi, known?: Identity) {
     scope: `${who?.tenantId}:${who?.userId}`,
     counterName: counters?.find((c) => c.code === quay)?.name,
     reload: () => setTurn((n) => n + 1),
-    chooseCounter: (code: string) => { if (who) writeLast(who, code); setQuay(code); },
+    chooseCounter: (code: string) => { if (who) writeLast(who, code); setQuay(code); dispatchEvent(new Event(COUNTER_EVENT)); },
   };
 }
 export type CounterState = ReturnType<typeof useCounter>;
