@@ -37,10 +37,10 @@ const openForm = async (p: Page, email: string) => {
 };
 /** Mọi bảng của CSDL có dòng nào chứa một trong các khoá. */
 async function tablesHolding(keys: string[]): Promise<string[]> {
-  const out: string[] = [];
-  for (const { t } of await query(`SELECT quote_ident(table_name) AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`))
-    if ((await query(`SELECT 1 FROM ${String(t)} x WHERE to_jsonb(x)::text LIKE ANY ($1) LIMIT 1`, [keys.map((k) => `%${k}%`)])).length) out.push(String(t));
-  return out;
+  const all = await query(`SELECT quote_ident(table_name) AS t FROM information_schema.tables WHERE table_schema = 'public' AND table_type = 'BASE TABLE'`);
+  // một câu cho mọi bảng: mỗi câu là một kết nối mới, hỏi từng bảng thì máy bận là quá giờ của ca
+  const one = all.map(({ t }) => `SELECT '${String(t).replace(/'/g, "''")}' AS t WHERE EXISTS (SELECT 1 FROM ${String(t)} x WHERE to_jsonb(x)::text LIKE ANY ($1))`).join(' UNION ALL ');
+  return (await query(one, [keys.map((k) => `%${k}%`)])).map((r) => String(r.t));
 }
 
 test('quản lý xem được kết nối nhưng không thấy ô nhập khoá', async ({ page }) => {
