@@ -84,11 +84,11 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
         </section>
         <PayPanel s={s} failure={failure} quoteError={quoteError} t={t} f={f} />
       </div>
-      {s.promo.open ? <PromoSheet key={s.tab.id} s={s} t={t} f={f} /> : null}
+      {s.promo.open ? <PromoSheet key={s.tab.id} call={call} quay={quay} s={s} t={t} f={f} /> : null}
       <VerifySheet s={s} t={t} f={f} />
       {s.dialog === 'TM' ? <CashSheet s={s} t={t} f={f} /> : null}
       {s.dialog && s.dialog !== 'TM' && s.dialog !== 'QR' ? <SplitSheet key={s.dialog} s={s} choice={s.dialog} t={t} f={f} /> : null}
-      {s.manual?.kind === 'gift' ? <GiftSheet s={s} t={t} f={f} /> : null}
+      {s.manual?.kind === 'gift' ? <GiftSheet call={call} quay={quay} s={s} t={t} f={f} /> : null}
       {asked ? <ReasonSheet key={asked.key} title={t('reason_title', { name: asked.name })} initial={asked.reason ?? ''} onSave={s.saveDiscount} onClose={s.closeManual} t={t} /> : null}
       <LowerGiftSheet s={s} t={t} f={f} />
       {waiting ? (
