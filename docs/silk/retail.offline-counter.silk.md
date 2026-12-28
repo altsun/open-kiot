@@ -1,6 +1,6 @@
 ---
 silk: bizcity_silk_thread@1
-id: retail.offline-sale
+id: retail.offline-counter
 title: Bán hàng khi máy bán mất mạng
 intent: Quầy vẫn bán được khi không tới được máy chủ; đơn nằm bền trên máy, mỗi đơn một khoá, có mạng thì gửi bù theo thứ tự lập mà không mất đơn và không tạo đơn thứ hai.
 keywords: [mất mạng, bán dự phòng, gửi bù, hàng đợi trên máy, dải số phiếu, offline sale, outbox, POS]
@@ -19,6 +19,8 @@ related: [retail.checkout-attempt, retail.document-number, retail.shift-cash]
 ---
 
 <!-- [2026-12-28 10:30 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-1 — phần thuần của máy bán, chưa nối vào màn; trạng thái để mức thấp nhất -->
+
+<!-- [2026-12-28 11:16 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-1 — đổi tên từ retail.offline-sale: tên đó là sợi phía máy chủ của Lane 2 -->
 
 # Silk — Bán hàng khi máy bán mất mạng
 
