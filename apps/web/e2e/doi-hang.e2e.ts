@@ -44,6 +44,7 @@ test('đổi sang món đắt hơn: thiếu lý do thì báo, khách chỉ trả
   await scan(page, HANG.ta.barcode);
   await expect(money(page)).toContainText('Hàng bán mới215.000');
   await expect(total(page)).toHaveText('180.000');
+  await expect(page.locator('.ks-total dt')).toHaveText('Khách phải trả');
   await page.getByLabel('Hình thức TT').selectOption('QR');
   await page.getByRole('button', { name: 'Thanh toán', exact: true }).click();
   await expect(page.getByText('Đổi hàng: thanh toán phần chênh bằng tiền mặt hoặc nhiều hình thức.')).toBeVisible();

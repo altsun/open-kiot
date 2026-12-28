@@ -69,3 +69,40 @@ test('ĐVT bán chính được chọn sẵn khi quét; đổi sang ĐVT khác t
   await loc.selectOption('Hộp');
   await expect(page.getByTestId('total')).toContainText('20.000');
 });
+
+// L1-KHONG-GIA — open-pos@104b3075:react/src/features/cart/stockGuard.ts:13, checkout/checkout.ts:43
+test('mã không gửi thuế chưa khai giá vẫn vào giỏ 0đ và bán được; hàng gửi thuế khai giá 0 thì không vào giỏ; mã đó vừa phải gửi thuế thì không thanh toán được', async ({ page, request }) => {
+  const post = await client(request), ids: Record<string, string> = {};
+  for (const [code, name, gia, them] of [['KGZ', 'Túi giấy tặng kèm', '', { gui_thue: false }], ['KGT', 'Khung ảnh bé', '50000', {}], ['KG0', 'Lịch để bàn', '0', {}]] as const) {
+    const d = await post('/api/v1/catalog/item', { code, name, uom: 'Cái' }), id = ids[code] = String(d.item_id ?? d.id);
+    await post('/api/v1/kiot/hang-ban', { item_id: id, tax_code: 'R08', ...them });
+    if (gia) await post('/api/v1/kiot/gia', { item_id: id, unit: 'Cái', kho: '', gia });
+    await post('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KE2E', lines: [{ item_id: id, counted: '100' }] });
+  }
+  await open(page, 'KHONGGIA');
+  await scan(page, 'KG0');
+  await expect(page.getByRole('alert').filter({ hasText: 'Lịch để bàn (Cái) chưa bán được: chưa có giá' })).toBeVisible();
+  await scan(page, 'KGT', 'KGZ');
+  const tui = row(page, 'Túi giấy tặng kèm');
+  await expect(tui).toBeVisible();
+  await expect(tui).not.toContainText('chưa khai giá');
+  await expect(page.locator('.ks-lines tbody tr')).toHaveCount(2);
+  await expect(page.getByTestId('total')).toHaveText('50.000');
+
+  await query('UPDATE kiot_hang_ban SET gui_thue = true WHERE item_id = $1', [ids.KGZ]);
+  await page.keyboard.press('F7');
+  await expect(page.getByText('chưa có giá ở cửa hàng').first()).toBeVisible();
+  await expect(confirm(page)).toHaveCount(0);
+  expect(await salesOf('KHONGGIA')).toEqual([]);
+
+  await query('UPDATE kiot_hang_ban SET gui_thue = false WHERE item_id = $1', [ids.KGZ]);
+  await page.reload();
+  await expect(page.getByTestId('total')).toHaveText('50.000');
+  await page.keyboard.press('F7');
+  await expect(confirm(page)).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(receipt(page)).toBeVisible();
+  const sale = (await salesOf('KHONGGIA'))[0]!;
+  expect(await query('SELECT l.sku, l.gross::int AS gross, l.send_tax AS thue, l.is_gift AS qua FROM kiot_sale_line l JOIN kiot_sale s ON s.id = l.sale_id WHERE s.sale_no = $1 ORDER BY l.id', [sale.sale_no])).toEqual([
+    { sku: 'KGT', gross: 50000, thue: true, qua: false }, { sku: 'KGZ', gross: 0, thue: false, qua: false }]);
+});

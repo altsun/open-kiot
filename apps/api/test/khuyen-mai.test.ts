@@ -86,7 +86,12 @@ describe('L2-KM2 quà', () => {
     expect(tien(g)).toEqual([['1', '4', '0', '400000', false], ['KM-1', '2', '0', '0', true]]);
     expect(g.promo.gifts).toMatchObject([{ key, line_key: 'KM-1', qty: '2', entitled: '2', cut: '' }]);
     const [a0, q0] = [await ton(AO), await ton(QUA)];
-    const s = await k.ok(ban([dong(AO, '4')], '400000', { selected: [key], gift_qty: { [key]: 1 } }));
+    const thieu = (await ban([dong(AO, '4')], '400000', { selected: [key], gift_qty: { [key]: 1 }, gift_reason: { [key]: '   ' } })).json();
+    expect(thieu.error).toMatchObject({ details: { code: 'GIFT_REASON_REQUIRED', gift_keys: [key] } });
+    const s = await k.ok(ban([dong(AO, '4')], '400000', { selected: [key], gift_qty: { [key]: 1 }, gift_reason: { [key]: ' Quầy còn một chiếc lành ' } }));
+    const ghi = [{ program_id: p.id, code: 'M2T1', name: 'CT M2T1', sku: `QUA${k.RUN}`, item_name: `Hàng QUA${k.RUN}`, unit: expect.any(String), entitled: '2', given: '1', reason: 'Quầy còn một chiếc lành' }];
+    expect(s.gift_shortfalls).toEqual(ghi);
+    expect((await k.ok(k.goi('tn', 'GET', `/kiot/ban-hang/${encodeURIComponent(s.sale_id)}`))).gift_shortfalls).toEqual(ghi);
     expect(s.promotions).toEqual([{ line_key: 'KM-1', program_id: p.id, code: 'M2T1', name: 'CT M2T1', via_coupon: false, discount: '0', gift: true }]);
     expect([Number(a0) - Number(await ton(AO)), Number(q0) - Number(await ton(QUA))]).toEqual([4, 1]);
     expect(await pgq('SELECT main_items FROM kiot_sale_khuyen_mai WHERE tenant_id = $1 AND program_id = $2', [A, p.id])).toEqual([{ main_items: [AO] }]);

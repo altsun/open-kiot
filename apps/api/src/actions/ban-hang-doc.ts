@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { daysLeft, unitPriceOf } from '@open-kiot/retail-kernel';
+import { daysLeft, counterPriceOf } from '@open-kiot/retail-kernel';
 import { paperOut } from '../voucher/giay.js';
 import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type QuayBan, type Tx } from '../ban-hang/nap.js';
 import { counterForRead, countersOf, findItems, itemsById, listSales, saleTotals, money, qty, readSale, saleBranch, type ItemHit } from '../ban-hang/doc.js';
@@ -36,7 +36,7 @@ export async function atCounter(ctx: ActionContext, quayCode: string, hitsOf: (t
     const i = items.get(h.id);
     return i ? [{ item_id: h.id, sku: i.sku, barcodes: h.barcodes, name: i.name, tax_code: i.taxCode, qty_available: qty(h.qty), exact: h.exact, not_for_sale: i.noSale === true, ...(h.lot ? { lot: { ...h.lot, qty: qty(h.lot.qty), days_left: daysLeft(h.lot.exp_date, today()) } } : {}),
       // L4-DVT: ĐVT bán chính đứng đầu vì máy bán chọn sẵn ĐVT đầu tiên có giá
-      units: [...i.units].sort((a, b) => Number(b.unit === i.mainUnit) - Number(a.unit === i.mainUnit)).map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: unitPriceOf(i, u.unit), decimal: decimal(h.id, u.unit) })) }] : [];
+      units: [...i.units].sort((a, b) => Number(b.unit === i.mainUnit) - Number(a.unit === i.mainUnit)).map((u) => ({ unit: u.unit, ratio: u.ratio, price_gross: counterPriceOf(i, u.unit), decimal: decimal(h.id, u.unit) })) }] : [];
   }) };
 }
 

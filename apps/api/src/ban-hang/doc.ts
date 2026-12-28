@@ -9,6 +9,7 @@ import { collectedOf, collectionsOf, paymentEditsOf } from './cong-no.js'; // L2
 import { saleLoyalty } from '../diem/ghi-doi-diem.js';
 import { saleVouchers } from '../voucher/tren-don.js';
 import { viewBundles } from './khuyen-mai.js';
+import { readShortfalls } from './tang-thieu.js';
 import { fold, folded } from './bo-dau.js';
 import { assertCounterStaff, type Tx } from './nap.js';
 import { shipOf } from './tien-ship.js'; // L2-SHIP
@@ -149,7 +150,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
       gross: money(l.gross), net: money(l.net), tax: money(l.tax) })),
     z_code: zCodeOf(h.sale_no, lines), gift_tax_warnings: giftTaxWarnings(lines),
     points_earned: money(h.points_earned), loyalty: await saleLoyalty(tx, tenantId, docRef), vouchers: await saleVouchers(tx, tenantId, docRef),
-    policy_refs: refs, promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
+    policy_refs: refs, gift_shortfalls: await readShortfalls(tx, tenantId, h.id), promotions: promos.map(({ bundles: _b, ...p }) => ({ ...p, discount: money(p.discount) })),
     bundles: viewBundles(lines.map((l) => ({ lineKey: l.line_key, unitQty: l.qty, unitRatio: l.unit_ratio, unitPriceGross: l.unit_price_gross, total: l.gross })), promos.map((p) => ({ lineKey: p.line_key, programId: p.program_id, bundles: p.bundles }))), note: h.note, source_code: h.source_code, source_name: h.source_name,
     totals: { before_tax: money(h.before_tax), tax: money(h.tax), total: money(h.total) },
     paid_total: money(h.paid_total), debt: money(h.debt_total), offset: money(h.offset_total), returned_total: money(h.returned_total), debt_collected: collected,

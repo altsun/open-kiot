@@ -4,10 +4,10 @@ id: retail.promotion
 title: Khuyến mại, combo và mã giảm giá tại quầy
 intent: Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, giảm bao nhiêu ở từng dòng, tặng mấy món; hai chương trình không giảm chồng lên nhau và quà không vượt mức hay vượt tồn.
 keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặng, mua X tặng Y]
-version: 0.8.0
+version: 0.9.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
+commit: 4b603d92d942bf12afa8b8019a97b708fdfc7625
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -27,6 +27,12 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 09:35 PM Johnny Chu - Chu Hoàng Anh] L1-KM-KHACH — đọc lại và ghim 87594a8ab: mã máy chủ không đổi, thêm ba ca màn bán -->
 
 <!-- [2026-12-28 03:32 AM Johnny Chu - Chu Hoàng Anh] L1-HAN-MUC — đọc lại và ghim db295d216: màn bán hiện câu hết hạn mức do máy chủ trả; luật không đổi -->
+
+<!-- [2026-12-28 03:50 AM Johnny Chu - Chu Hoàng Anh] L1-LY-DO-QUA — đọc lại và ghim d44b20500: thêm R29 và mã giữ luật; các luật khác không đổi -->
+
+<!-- [2026-12-28 04:28 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — đọc lại và ghim 3f9da9fb8: thêm R30, R31; tách điều kiện đầu chương trình, luật cũ không đổi -->
+
+<!-- [2026-12-28 10:58 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — đọc lại và ghim 4b603d92d: gộp main sau #271: luật hai bên giữ nguyên, chỉ xếp lại số bản -->
 
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
@@ -66,6 +72,9 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R26 | Ưu đãi theo hạng thành viên chỉ áp khi nhập mã và khách đúng hạng: giảm phần trăm của tổng đơn, có trần, chia vào dòng theo thành tiền; không khai phần trăm thì ra số điểm = phần nghìn trọn của tổng đơn nhân hệ số, bỏ phần lẻ | `packages/retail-kernel/src/promo/member-tier.ts#memberTier` · `packages/retail-kernel/src/promo/evaluate.ts#evaluateProgram` · `packages/retail-kernel/src/promo/gate.ts#runningPrograms` |
 | R27 | Hạng của khách do máy chủ tính từ tổng điểm đã tích, máy khách không gửi; chương trình nào cũng khai được điều kiện hạng, khách ngoài hạng hoặc khách lẻ thì không áp | `apps/api/src/diem/so-diem.ts#memberTierOf` · `packages/retail-kernel/src/promo/gate.ts#headerMatches` · `apps/api/src/ban-hang/khuyen-mai.ts#promote` |
 | R28 | Đơn ghi mã, số bản và mã băm của từng chương trình đã áp, mỗi chương trình một lần, không sửa được; chương trình đổi sau báo giá thì từ chối chốt đơn; đổi tên không đổi mã băm | `apps/api/src/khuyen-mai/nap.ts#programHash` · `apps/api/src/ban-hang/khuyen-mai.ts#insertPromoUses` |
+| R29 | Đơn tặng ít hơn mức chương trình thì lưu mức cho, số thực tặng và lý do; thu ngân tự hạ quà phải gõ lý do 1–200 ký tự, thiếu thì không ra đơn; máy tự hạ vì hết hạn mức, tồn hoặc kho quà chung thì tự ghi | `packages/retail-kernel/src/promo/shortfall.ts#giftShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#checkShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#insertShortfalls` |
+| R30 | Báo giá nêu mọi chương trình đang chạy ở cửa hàng, đúng kênh, mà giỏ không áp được, kèm một lý do; chương trình của cửa hàng hay kênh khác và mã phải nhập thì không nêu. Màn bán ẩn sẵn phần này, bấm mới hiện | `packages/retail-kernel/src/promo/skipped.ts#skippedPrograms` · `apps/web/src/view/sale/PromoSheet.tsx#PromoSheet` |
+| R31 | Quà thu ngân đang chọn mà vừa hết tồn thì chưa thu tiền được cho tới khi thu ngân tự bỏ dòng đó | `apps/web/src/model/sale/promo.ts#goneGifts` |
 
 ## Khác biệt đã biết
 
@@ -95,9 +104,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - gh:H-Joyy — làm ra R21–R24 trong hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705
 - gh:H-Joyy — làm ra R26–R27 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 - gh:H-Joyy — làm ra R28 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
+- gh:H-Joyy — làm ra R29 trong hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586
 
 ## Lịch sử
 
+- 2026-12-28: 0.9.0, gộp R29–R31 (L1-LY-DO-QUA, L1-BANG-KM) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 lên trên R26–R28.
 - 2026-12-28: 0.8.0, thêm R28 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586:react/packages/pos-core/src/promo/policyRefs.ts:21-60; không tính là bằng chứng native (UIU-05b). Ghim lại `084ea8c67`.
 - 2026-12-28: 0.7.0, thêm R26–R27 — hồi cứu (retrospective) từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586:react/packages/pos-core/src/promo/engine.ts:999-1025; không tính là bằng chứng native (UIU-05b). Ghim lại `b93d414ad`.
 - 2026-12-27: 0.6.0, thêm R21–R25 — hồi cứu (retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b). Ghim lại `098c0df18`.
@@ -187,6 +198,16 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R28 | positive | `apps/api/test/khuyen-mai-ban.test.ts` | đơn ghi mã, số bản, mã băm của từng chương trình đã áp, mỗi chương trình một lần; sửa chương trình thì đơn mới mang bản mới, đơn cũ giữ bản cũ; chỉ đổi tên thì băm không đổi |
 | R28 | negative | `apps/api/test/khuyen-mai-ban.test.ts` | CSDL: số bản và mã băm đi cùng nhau; dòng đã ghi không sửa được |
 | R28 | negative | `apps/api/test/khuyen-mai.test.ts` | chương trình vừa đổi hoặc tắt sau báo giá: từ chối, không bán theo số cũ; tiền giảm máy khách không tự khai được |
+| R29 | positive | `apps/web/e2e/ha-qua.e2e.ts` | hạ quà về 0 phải ghi lý do; nâng đủ mức thì bỏ lý do; đơn lưu mức cho, số tặng, lý do và chi tiết đơn hiện lại |
+| R29 | negative | `apps/web/e2e/ha-qua.e2e.ts` | giỏ lưu từ trước có quà đã hạ mà thiếu lý do: không mở thanh toán, nói cần sửa gì; ghi lý do rồi bán được |
+| R29 | detects | `packages/retail-kernel/test/promo-tang-thieu.test.ts` | vừa hạ tay vừa bị cắt: hết hạn mức thì không hỏi, thiếu tồn thì vẫn hỏi; số hạ tay không dưới mức cho thì không tính là hạ |
+| R29 | positive | `packages/retail-kernel/test/promo-tang-thieu.test.ts` | máy tự hạ vì hết hạn mức, tồn hay kho quà chung thì tự ghi lý do, không hỏi thu ngân |
+| R30 | positive | `packages/retail-kernel/test/promo-bang.test.ts` | nêu đúng lý do đầu tiên: lịch, sinh nhật, tổng đơn, dòng giảm tay, chưa đủ hàng |
+| R30 | negative | `packages/retail-kernel/test/promo-bang.test.ts` | chương trình đang áp được, của cửa hàng khác, kênh khác, đã tắt, hết hạn hoặc phải nhập mã thì không nêu |
+| R30 | positive | `apps/api/test/khuyen-mai-quan-ly.test.ts` | báo giá kèm giá trước và sau giảm, tồn quà, và lý do các chương trình không áp |
+| R30 | positive | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
+| R31 | negative | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
+| R27 | check | `packages/retail-kernel/test/promo-bang.test.ts` | chương trình dành cho hạng thành viên: khách ngoài hạng hoặc khách lẻ thì không áp và nêu lý do; đúng hạng thì áp, không nêu |
 
 ## Nguồn
 
@@ -209,3 +230,5 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - `apps/api/src/diem/so-diem.ts`
 - `apps/api/src/khuyen-mai/dieu-kien.ts`
 - `apps/api/src/actions/doi-hang.ts`
+- `packages/retail-kernel/src/promo/shortfall.ts`
+- `apps/api/src/ban-hang/tang-thieu.ts`

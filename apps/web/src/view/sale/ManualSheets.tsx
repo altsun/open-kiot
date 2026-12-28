@@ -20,15 +20,21 @@ function ReasonField({ label, value, onChange, onEnter, autoFocus, t }: { label:
   );
 }
 
-export function ReasonSheet({ initial, name, onSave, onClose, t }: { initial: string; name: string; onSave: (reason: string) => void; onClose: () => void; t: ShellT }) {
+export function ReasonSheet({ initial, title, note, saveLabel, onSave, onClose, t }: { initial: string; title: string; note?: string; saveLabel?: string; onSave: (reason: string) => void; onClose: () => void; t: ShellT }) {
   const [text, setText] = useState(initial);
   const reason = cleanReason(text);
   const save = () => { if (reason) onSave(reason); };
   return (
-    <Sheet open title={t('reason_title', { name })} onClose={onClose} footer={<><Btn onClick={onClose}>{t('cancel')}</Btn><Btn tone="primary" disabled={!reason} onClick={save}>{t('save')}</Btn></>}>
-      <div className="ks-form"><ReasonField label={t('reason')} value={text} onChange={setText} onEnter={save} autoFocus t={t} /></div>
+    <Sheet open title={title} onClose={onClose} footer={<><Btn onClick={onClose}>{t('cancel')}</Btn><Btn tone="primary" disabled={!reason} onClick={save}>{saveLabel ?? t('save')}</Btn></>}>
+      <div className="ks-form">{note ? <small>{note}</small> : null}<ReasonField label={t('reason')} value={text} onChange={setText} onEnter={save} autoFocus t={t} /></div>
     </Sheet>
   );
+}
+
+/** Hạ quà chương trình: số chỉ đổi khi có lý do (LegacyCartTable.tsx:391 của OpenPOS). */
+export function LowerGiftSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
+  const { lowering: x, reasonOf, saveLower, closeLower } = s.promo;
+  return x ? <ReasonSheet key={x.gift.key} title={t('lower_title', { name: x.gift.item_name })} note={t('lower_note', { qty: x.qty, max: showQty(x.gift.entitled, f) })} saveLabel={t('lower_save')} initial={reasonOf(x.gift.key) ?? ''} onSave={saveLower} onClose={closeLower} t={t} /> : null;
 }
 
 export function GiftSheet({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
