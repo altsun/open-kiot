@@ -33,6 +33,11 @@ describe('P5-NK ghi việc chỉ xem', () => {
     s.run(REPEAT_MS + 1); await open(); await s.call('kiot.sale.get', { sale_id: 'kiot.sale:2' }); s.tr.flush();
     expect(s.sent.flatMap((x) => x.events).filter((e) => e.type === 'order_reopen').map((e) => e.ref)).toEqual(['kiot.sale:1', 'kiot.sale:1', 'kiot.sale:2']);
   });
+  it('mở Tổng quan là một dòng xem tổng quan, kỳ so sánh tải kèm không tính thêm', async () => {
+    const s = setup();
+    await s.call('kiot.report.overview', { from: '2026-12-28', to: '2026-12-28' }); await s.call('kiot.report.overview', { from: '2026-11-28', to: '2026-11-28' }); s.tr.flush();
+    expect(s.types()).toEqual(['app_open', 'overview_view']);
+  });
   it('lệnh ghi và lời gọi hỏng không ghi thêm; gửi nhật ký hỏng thì việc của quầy vẫn chạy', async () => {
     const s = setup(true);
     await expect(s.call('hong', {})).rejects.toThrow('hỏng');

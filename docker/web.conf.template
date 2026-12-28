@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+# [2026-12-28 02:53 AM Johnny Chu - Chu Hoàng Anh] L1-DUONG-CU — mẫu nginx phục vụ bản web đã build và chuyển /api sang API cùng gốc (không CORS).
+#   Ảnh nginx tự thay ${KIOT_API} khi đặt tệp này ở /etc/nginx/templates/. Ca duong-cu.e2e.ts đọc chính các dòng location, try_files dưới đây: sửa quy tắc ở đây là ca chạy theo quy tắc mới.
+server {
+  listen 80;
+  root /usr/share/nginx/html;
+
+  location /api/ {
+    proxy_pass http://${KIOT_API};
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $remote_addr;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  # Tệp có mã băm trong tên. Thiếu thì phải 404: trả index.html thì máy bán không nhận ra bản mới để tự tải lại.
+  location /assets/ {
+    try_files $uri =404;
+    add_header Cache-Control "public, max-age=31536000, immutable";
+  }
+
+  # Địa chỉ cũ của OpenPOS (/pos/orders, /pos/shift…) trả về cùng một trang; web tự đổi sang màn đúng.
+  location / {
+    try_files $uri /index.html;
+    add_header Cache-Control "no-cache";
+  }
+}

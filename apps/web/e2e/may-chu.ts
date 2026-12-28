@@ -51,6 +51,7 @@ async function main() {
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNK', kho = CASE code WHEN 'KHOA' THEN 'KKA' ELSE 'KKB' END WHERE tenant_id = $1 AND code IN ('KHOA', 'KHOB')`, [TENANT]);
   // hai chi nhánh riêng cho các ca mất trả lời (quỹ, chuyển tiền, chuyển kho)
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'MATQUY' THEN 'CNM' ELSE 'CNN' END, kho = CASE code WHEN 'MATQUY' THEN 'KM' ELSE 'KN' END WHERE tenant_id = $1 AND code IN ('MATQUY', 'MATNHAN')`, [TENANT]);
+  await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'TRAQA' THEN 'CNTA' ELSE 'CNTB' END WHERE tenant_id = $1 AND code IN ('TRAQA', 'TRAQB')`, [TENANT]); // L3-TRA-QL
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CNBC', kho = 'KBC' WHERE tenant_id = $1 AND code = 'BCA'`, [TENANT]);
   const login = await server.app.inject({ method: 'POST', url: '/api/v1/auth/login', payload: { email: 'quan-ly@vi-du.test', password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
   const token = login.json().data.accessToken as string;

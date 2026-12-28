@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
 // [2026-12-27 06:39 PM Johnny Chu - Chu Hoàng Anh] P5-KG — ngoài khung giờ thì không ra đơn. Ca của luật tự truyền giờ; ca qua API đặt khung cách giờ hiện tại hai tiếng nên chạy lúc nào cũng như nhau.
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkWindow, vnTime, windowOf } from '../src/khung-gio/luat.js';
 import { openShops, q, type Shop } from './gia-lap/cua-hang.js';
 
@@ -77,6 +77,22 @@ describe('P5-KG ra đơn ngoài giờ', () => {
     expect(no.statusCode, no.body).toBe(201);
     const thu = await env.req('POST', '/api/v1/kiot/thu-no', A.key, { quay: A.quay, partner_code: no.json().data.partner_code ?? '0900000333', payments: [{ method: 'TM', amount: '108000' }] });
     expect(thu.statusCode, thu.body).toBeLessThan(300);
+  });
+
+  // [2026-12-28 01:48 AM Johnny Chu - Chu Hoàng Anh] L3-BAO-CHAN
+  it('đơn bị chặn thì phát sự kiện nêu quầy, giờ, khung giờ; quản lý được báo chuông một lần mỗi giờ; lệnh đúng giờ không phát gì', async () => {
+    const su = () => q<Row>("SELECT data, subject FROM event_outbox WHERE tenant_id = $1 AND type = 'kiot.sale.blocked' ORDER BY seq", [A.tenant]);
+    const chuong = () => q<Row>("SELECT title, body, link, audience_permission AS cho FROM notifications WHERE tenant_id = $1 AND source = 'kiot.sale-blocked'", [A.tenant]);
+    const giao = async () => { const { dispatchOnce } = await import('@bizcity/platform/core/events'); while ((await dispatchOnce({ consumers: ['kiot.sale-blocked-notice'], tenantId: A.tenant })).done) { /* giao hết */ } };
+    await giao(); await q("DELETE FROM notifications WHERE tenant_id = $1 AND source = 'kiot.sale-blocked'", [A.tenant]);
+    const truoc = (await su()).length; await A.sell();
+    const w = await close();
+    for (const _ of [1, 2]) expect((await env.req('POST', '/api/v1/kiot/ban-hang', A.cashier, body())).statusCode).toBe(403);
+    await vi.waitFor(async () => expect((await su()).length).toBe(truoc + 2), { timeout: 5000 });
+    const [e] = (await su()).slice(-1);
+    expect(e).toEqual({ subject: `kiot.branch:${BR}`, data: { branch: BR, counter: A.quay, reason: 'hours', ...w, now: expect.stringMatching(/^\d\d:\d\d$/), date: expect.stringMatching(/^\d{4}-\d\d-\d\d$/) } });
+    await giao();
+    expect([(await chuong()).slice(-1), await chuong().then((c) => c.length), await q("SELECT 1 FROM notifications WHERE tenant_id = $1 AND source = 'kiot.sale-blocked'", [B.tenant])]).toEqual([[{ title: `Chi nhánh ${BR}: có đơn bị chặn ngoài khung giờ bán`, body: `Lúc ${e!.data.now} · Quầy ${A.quay} · Khung giờ ${w.open} – ${w.close}`, link: '/thiet-lap/khung-gio', cho: 'kiot:cau-hinh-sua' }], new Set((await su()).slice(-2).map((x) => x.data.now.slice(0, 2))).size, []]);
   });
 
   it('đổi khung: giờ gõ thiếu số 0 vẫn nhận, giờ sai thì báo đúng ô, bỏ trống thì về mặc định; thu ngân và chi nhánh lạ bị từ chối', async () => {

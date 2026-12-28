@@ -86,6 +86,8 @@ export const HangBan = defineEntity({
     noi_bo: field.bool('Hàng nội bộ (bán 0đ, không lên hoá đơn)', { default: false }),
     // [2026-12-27 10:01 PM Johnny Chu - Chu Hoàng Anh] L4-KHO-R — open-pos@104b3075:functions/class-tgs-pos-material-policy.php:607; OpenPOS lấy cờ từ HTsoft (chỉ vật tư, tài sản), Kiot mặc định cho xuất và cửa hàng tự tắt
     cho_xuat_dc: field.bool('Cho xuất điều chỉnh', { default: true }),
+    // [2026-12-28 01:24 AM Johnny Chu - Chu Hoàng Anh] L3-QUET-MAY-CHU — open-pos@104b3075:functions/class-tgs-pos-material-policy.php:541-550: vật tư cấm bán thì luôn được xuất điều chỉnh, kể cả khi ô trên tắt
+    khong_ban: field.bool('Không được bán (vật tư, tài sản; chỉ xuất điều chỉnh)', { default: false }),
     // [2026-12-27 11:30 PM Johnny Chu - Chu Hoàng Anh] L4-HCL — trống = không thuộc nhóm chiến lược
     nhom_cl: field.code('Nhóm hàng chiến lược (mã nhóm)', { upper: true, default: '', pattern: /^$|^[A-Z0-9_.-]{1,20}$/, patternMessage: 'Mã ở màn Nhóm hàng chiến lược, hoặc để trống' }),
   },
@@ -107,7 +109,7 @@ export const Gia = defineEntity({
 });
 
 export const ManHangBan = defineScreen({
-  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh', 'gui_thue', 'khai_thue', 'noi_bo', 'cho_xuat_dc', 'nhom_cl'],
+  entity: 'kiot.hang-ban', views: ['list', 'form', 'detail'], searchable: ['item_id'], filters: ['tax_code', 'la_hang_chinh', 'gui_thue', 'khai_thue', 'noi_bo', 'cho_xuat_dc', 'khong_ban', 'nhom_cl'],
   actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Thuế suất mặt hàng', order: 30 },
 });
 
@@ -115,3 +117,5 @@ export const ManGia = defineScreen({
   entity: 'kiot.gia', views: ['list', 'form', 'detail'], searchable: ['item_id', 'unit'], filters: ['kho'],
   actions: ['create', 'update'], export: true, activities: true, menu: { group: 'kiot', label: 'Giá bán', order: 31 },
 });
+export { ManMaVachLo, MaVachLo } from './ma-vach-lo.js';
+export { ManVoucherGiay, VoucherGiay } from './voucher-giay.js';

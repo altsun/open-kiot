@@ -41,6 +41,7 @@ describe('L1-SO-LE bán số lượng lẻ', () => {
     await congTac(true);
     const g = await k.ok(gia([kg('0.325')]));
     expect([g.lines[0].qty, g.lines[0].qty_base, g.totals.total]).toEqual(['0.325', '3.25', '325000']);
+    expect((await k.ok(gia([kg('0.325', { unit: 'KG' })]))).totals.total).toBe('325000'); // tên ĐVT khác hoa thường vẫn là ĐVT đã đánh dấu
     expect(await loi(gia([kg('0.3255')]))).toEqual([400, 'QTY_DECIMALS', '1']);
     expect(await loi(gia([dong(RAU, '1.5')]))).toEqual([400, 'QTY_WHOLE', '1']); // cùng mặt hàng, ĐVT gốc không đánh dấu
     expect(await loi(gia([dong(KHAN, '1'), dong(KHAN, '0.5', { line_key: 'b' })]))).toEqual([400, 'QTY_WHOLE', 'b']);

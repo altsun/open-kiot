@@ -20,6 +20,17 @@ describe('L1-BANG-KM chương trình không áp', () => {
     expect(why({}, [ln('a', 'AO', '1', '99000', { excluded: true })])).toEqual(['các dòng hàng đều đã giảm tay hoặc là quà tay']);
     expect(why({}, [ln('a', 'BUT', '1', '99000')])).toEqual(['giỏ chưa đủ hàng của chương trình']);
   });
+  // [2026-12-28 10:40 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — điều kiện hạng (R27) giữ ở cả hai đường: không áp, và nêu lý do
+  it('chương trình dành cho hạng thành viên: khách ngoài hạng hoặc khách lẻ thì không áp và nêu lý do; đúng hạng thì áp, không nêu', () => {
+    const vip = { conditions: { memberTiers: ['gold', 'diamond'] } }, k = (tier?: string) => ({ customer: { code: 'K', birthday: '1990-05-06', ...(tier ? { tier } : {}) } });
+    for (const over of [{}, k(), k('silver')] as Partial<PromoInput>[]) {
+      expect(why(vip, undefined, over)).toEqual([over.customer ? 'khách chưa đúng hạng thành viên của chương trình' : 'cần chọn khách đúng hạng thành viên']);
+      expect(run([pg('1', vip)], [ln('a', 'AO', '1', '99000')], over).applied).toEqual([]);
+    }
+    expect(why(vip, undefined, k('gold'))).toEqual([]);
+    expect(run([pg('1', vip)], [ln('a', 'AO', '1', '99000')], k('gold')).applied.map((a) => a.programId)).toEqual(['1']);
+    expect(why({ kind: 'member_tier', rules: [{ type: 'member_tier', tier: 'gold', pct: '5' }] } as Partial<PromoProgram>)).toEqual([]); // ưu đãi hạng phải nhập mã
+  });
   it('chương trình đang áp được, của cửa hàng khác, kênh khác, đã tắt, hết hạn hoặc phải nhập mã thì không nêu', () => {
     const no = [ln('a', 'BUT', '1', '99000')];
     expect(why({})).toEqual([]);
