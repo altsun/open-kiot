@@ -5,6 +5,7 @@ import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Confirm } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
+import { EffectsButton } from './hieu-ung/ThemeEffects'; // L2-HIEU-UNG
 import { MAX_TABS, activeTab, addTab, closeTab, isLocked, resetTab, selectTab, type CartTab } from '../../model/sale/cart';
 
 type Asking = { kind: 'close' | 'clear'; tab: CartTab };
@@ -30,6 +31,7 @@ export function SaleTabs({ s, t, focus, onFocus }: { s: Sale; t: ShellT; focus: 
       <button type="button" className="ks-add" title={full ? t('tab_max', { n: MAX_TABS }) : t('tab_new')} aria-label={t('tab_new')} disabled={full} onClick={() => cart.apply((s, e) => addTab(s, e))}>+</button>
       <span className="ks-gap" />
       <Btn size="sm" className="ks-focus" aria-pressed={focus} title={t(focus ? 'focus_off' : 'focus_hint')} onClick={onFocus}>{t(focus ? 'focus_off' : 'focus_on')}</Btn>
+      <EffectsButton quay={s.quay} t={t} />
       {active.exchange ? null : <Btn size="sm" disabled={!s.canManual || isLocked(active)} title={s.canManual ? undefined : t('manual_denied')} onClick={s.openGift}>{t('gift_title')}</Btn>}
       <Btn size="sm" disabled={active.lines.length === 0 || isLocked(active)} onClick={() => setAsking({ kind: 'clear', tab: active })}>{t('clear')}</Btn>
       <Confirm open={asking !== null} title={asking?.kind === 'clear' ? t('clear_title') : t('close_title', { no: asking?.tab.no ?? '' })}

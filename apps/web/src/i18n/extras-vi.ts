@@ -29,4 +29,6 @@ export const extrasVi = {
   blocked_min_total: 'Tổng đơn phải từ {min}đ.',
   not_for_sale: 'Không được bán', add_not_for_sale: '{name} được quy định không được bán, chỉ dùng xuất điều chỉnh.', 'err.ITEM_NOT_FOR_SALE': '{line} được quy định không được bán', 'err.ITEM_NOT_FOR_SALE.hint': 'Mặt hàng chỉ dùng xuất điều chỉnh. Bỏ dòng này rồi thanh toán lại.',
   lot_scan: '{name}: {lot}', lot_no: 'Lô {no}', lot_no_exp: 'không khai hạn', lot_left: 'HSD {date} (còn {n} ngày)', lot_today: 'HSD {date} (hết hạn hôm nay)', lot_expired: 'HSD {date} (đã quá hạn {n} ngày)', lot_qty: 'tồn lô {qty}', lot_none: 'lô không còn tồn ở kho này',
+  // [2026-12-28 10:47 AM Johnny Chu - Chu Hoàng Anh] L2-HIEU-UNG
+  fx_on: 'Hiệu ứng: Bật', fx_off: 'Hiệu ứng: Tắt', fx_off_hint: 'Tắt hiệu ứng động. Máy này nhớ lựa chọn.', fx_on_hint: 'Bật hiệu ứng động của giao diện (tuyết rơi, trống đồng xoay…).',
 } as const;
