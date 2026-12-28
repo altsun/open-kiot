@@ -7,7 +7,7 @@ keywords: [danh sách đơn hàng, xuất Excel đơn hàng, lọc đơn, đã t
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 08a290d6728d1af44a8b81394142c5a6df36b242
+commit: db1fdd98c791cc411ce8ff6e2888f5a97b266df1
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
