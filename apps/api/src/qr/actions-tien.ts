@@ -66,7 +66,7 @@ export const saleQrCodeAction = defineAction({
   },
 });
 
-const checkOut = z.object({ /** off = chưa nối cổng; none = chưa thấy; mismatch = có chuyển khoản đúng mã mà sai số tiền */ state: z.enum(['off', 'none', 'mismatch', 'match', 'paid', 'closed']),
+const checkOut = z.object({ /** off = chưa nối cổng; checking = ngân hàng chưa trả lời kịp, hỏi lại; none = chưa thấy; mismatch = có chuyển khoản đúng mã mà sai số tiền */ state: z.enum(['off', 'checking', 'none', 'mismatch', 'match', 'paid', 'closed']),
   message: z.string(), txn: z.object({ number: z.string(), amount: z.string(), time: z.string() }).nullable() });
 async function look(ctx: ActionContext, ref: string): Promise<z.infer<typeof checkOut>> {
   const s = await dueOf(ctx, ref), none = { message: '', txn: null };
@@ -77,6 +77,7 @@ async function look(ctx: ActionContext, ref: string): Promise<z.infer<typeof che
   const r = await readyOf(ctx, s.branch);
   if (!r.account || !r.auto_check) return { state: 'off', ...none };
   const m = (await findTransfer({ tenantId: ctx.tenant.id, branch: s.branch, bin: r.account.bank_bin, account: r.account.account_number, from: s.date, to: today() }, s.sale_no, s.amount))!;
+  if (m === 'checking') return { state: 'checking', ...none };
   if (m.state === 'none') return { state: 'none', ...none };
   const vnd = (v: string) => Number(v).toLocaleString('vi-VN');
   return { state: m.state, txn: { number: m.txn.number || m.txn.id, amount: m.txn.amount, time: m.txn.time },

@@ -7,7 +7,7 @@ keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặ
 version: 0.10.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c58518497c358250ea63ec1ba6bea456af209809
+commit: 08a290d6728d1af44a8b81394142c5a6df36b242
 updated: 2026-12-28
 origin: retrospective
 spec: proposed

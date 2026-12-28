@@ -51,15 +51,19 @@ import { customerCheckAction, customerOrdersAction, customerSearchAction } from 
 import { customerLookupAction } from './actions/khach-tra-cuu.js';
 import { customerCreateAction, customerUpdateAction } from './actions/khach-sua.js';
 import { customerDebtAction, debtCollectAction } from './actions/thu-no.js'; // L2-TNO
+import { ledgerSaleGetAction, ledgerSaleListAction } from './don-ke-toan/actions.js'; // L2-BH10
 import { paymentFixAction } from './actions/sua-hinh-thuc.js'; // L2-HTT
 import { customerPointsAction, pointProgramGetAction, pointProgramSaveAction } from './diem/actions.js'; // L2-DIEM
 import { bankTxnListAction, qrReadyAction, saleQrCheckAction, saleQrCodeAction, saleQrStatusAction } from './qr/actions-tien.js'; // L2-QR-GD
+import { ONLINE_BOT_ACTIONS } from './don-online/actions-bot.js'; // L2-ONLINE
+import { ONLINE_SHOP_ACTIONS } from './don-online/actions.js';
 import { qrConfigGetAction, qrConfigImageAction, qrConfigOverviewAction, qrConfigReviewAction, qrConfigSubmitAction } from './qr/actions.js';
 import { voucherCampaignListAction, voucherCampaignSaveAction, voucherCodeListAction, voucherIssueAction, voucherReportAction, voucherRevokeAction } from './voucher/actions.js'; // L2-VOUCHER
 // [2026-12-27 01:10 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — chương trình khuyến mại
 import { promoArchiveAction, promoListAction, promoSaveAction } from './actions/khuyen-mai.js';
 // [2026-12-27 01:40 PM Johnny Chu - Chu Hoàng Anh] L2-NB — nguồn bán, ghi chú đơn
 import { saleNoteSetAction, saleSourceCreateAction, saleSourceListAction, saleSourceUpdateAction } from './actions/nguon-ban.js';
+import { salePrintedAction } from './actions/in-bill.js'; // L2-DON-VIEC
 import { saleMoveToZAction } from './actions/bill-z.js'; // L2-Z
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
@@ -125,13 +129,15 @@ export const KiotModule = {
       pointProgramGetAction, pointProgramSaveAction, customerPointsAction, // điểm thành viên
       qrReadyAction, saleQrCodeAction, saleQrStatusAction, saleQrCheckAction, bankTxnListAction, // chuyển khoản QR, giao dịch ngân hàng
       qrConfigGetAction, qrConfigSubmitAction, qrConfigImageAction, qrConfigOverviewAction, qrConfigReviewAction,
+      ...ONLINE_BOT_ACTIONS, ...ONLINE_SHOP_ACTIONS, // đơn online
       voucherCampaignListAction, voucherCampaignSaveAction, voucherIssueAction, voucherCodeListAction, voucherRevokeAction, voucherReportAction, paperVoucherTypesAction, // voucher
-      saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
+      saleSourceListAction, saleSourceCreateAction, saleSourceUpdateAction, saleNoteSetAction, salePrintedAction, saleMoveToZAction, // nguồn bán, ghi chú, bill Z
       caCurrentAction, caOpenAction, caCloseAction, caRuleGetAction, caRuleSetAction, docCodeListAction, docCodeSetAction, saleWindowListAction, saleWindowSetAction, minTotalGetAction, minTotalSetAction, activityReportAction, activityTrackAction, shopInfoGetAction, shopInfoSetAction, themeSetAction, accentSetAction, themeReportAction, counterUsersAction, counterUserSetAction, counterLimitAction, // ca, mã phiếu, khung giờ, đơn tối thiểu, nhật ký, thông tin in, giao diện
   notificationListAction, notificationReadAction,
       returnRequestCreateAction, returnRequestDecideAction, returnRequestListAction, returnRuleListAction, returnRuleSetAction, // [2026-12-28 12:11 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET — duyệt trả, luật nhận trả
       returnPrepareAction, returnCreateAction, returnListAction, returnGetAction, exchangeCreateAction, // trả hàng, đổi hàng
       customerSearchAction, customerCheckAction, customerOrdersAction, customerLookupAction, customerCreateAction, customerUpdateAction, customerDebtAction, debtCollectAction, paymentFixAction, // khách tại quầy
+      ledgerSaleListAction, ledgerSaleGetAction, // phiếu bán kế toán lập (chỉ xem)
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho

@@ -49,7 +49,7 @@ export function useQr(api: OrdersApi, first: Receipt, on: QrEvents) {
       if (over.current || !auto.current) return;
       const c = await api.qrStatus(id);
       if (off) return;
-      setMismatch(c.state === 'mismatch' ? c.message : '');
+      if (c.state !== 'checking') setMismatch(c.state === 'mismatch' ? c.message : '');
       if (c.state !== 'match') return;
       const r = await api.qrCheck(id, newId()); // máy chủ đọc lại ngân hàng; gọi nhiều lần vẫn một khoản thu
       if (!off && r.sale) settle(r.sale);

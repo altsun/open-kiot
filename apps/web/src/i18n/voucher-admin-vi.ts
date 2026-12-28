@@ -1,0 +1,24 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-28 02:37 AM Johnny Chu - Chu Hoàng Anh] L2-VOUCHER-MAN — chữ mục Voucher ở Thiết lập, tiếng Việt.
+export const voucherAdminVi = {
+  va_title: 'Voucher', va_intro: 'Lập đợt voucher, phát mã cho khách, tra và thu hồi mã. Mỗi mã dùng một lần ở quầy.', va_denied: 'Cần quyền sửa giá để quản lý voucher', va_search: 'Mã hoặc tên đợt', va_find: 'Tìm', va_new: 'Lập đợt mới', va_none: 'Chưa có đợt nào.',
+  va_code: 'Mã đợt', va_name: 'Tên đợt', va_type: 'Mức giảm', va_valid: 'Hiệu lực', va_counts: 'Số mã', va_count_of: 'phát {issued} · dùng {used} · còn {active}', va_used_amount: 'Đã giảm', va_is_stopped: 'đã ngừng', va_forever: 'không hạn',
+  va_edit: 'Sửa đợt {code}', va_edit_short: 'Sửa', va_stop: 'Ngừng', va_stop_of: 'Ngừng đợt {code}', va_resume: 'Mở lại', va_resume_of: 'Mở lại đợt {code}', va_stopped: 'Đã ngừng đợt {code}.', va_resumed: 'Đã mở lại đợt {code}.', va_saved: 'Đã lưu đợt {code}.', va_close: 'Đóng hộp',
+  va_fixed: 'Đợt đã phát {n} mã: mức giảm, phạm vi, người phát và đơn tối thiểu giữ nguyên. Muốn khác thì lập đợt mới.',
+  va_kind: 'Loại', 'va_kind.cash': 'Trừ cả đơn', 'va_kind.next_purchase': 'Lần mua sau, chỉ trừ hàng áp dụng', va_items: 'Hàng áp dụng', va_issuer: 'Người phát', 'va_issuer.shop': 'Cửa hàng', 'va_issuer.brand': 'Hãng trả thay',
+  va_partner: 'Hãng', va_method: 'Mã hình thức thanh toán ở Kế toán', 'va_discount_type.amount': 'Số tiền', 'va_discount_type.percent': 'Phần trăm', va_amount: 'Số tiền giảm', va_percent: 'Phần trăm giảm', va_max: 'Giảm tối đa (trống = không giới hạn)', va_min: 'Đơn tối thiểu',
+  va_per: 'Mỗi khách dùng tối đa mấy mã (trống = không giới hạn)', va_branches: 'Chi nhánh nhận, cách nhau dấu phẩy (trống = mọi chi nhánh)', va_from: 'Từ ngày', va_to: 'Đến ngày', va_days: 'Số ngày dùng được kể từ khi phát (trống = theo hạn của đợt)',
+  va_auto: 'Tự phát cho khách khi đơn mua đủ hàng', va_auto_items: 'Hàng để được phát', va_auto_qty: 'Mua từ', va_note: 'Ghi chú',
+  va_item_find: 'gõ mã hoặc tên hàng', va_item_drop: 'Bỏ hàng {name}', va_drop: 'Bỏ', va_found: 'Hàng tìm được', va_find_none: 'Không thấy hàng nào.', va_find_failed: 'Không tìm được hàng, thử lại.',
+  va_codes: 'Mã voucher', va_codes_of: 'Mã của đợt {code}', va_stopped_hint: 'Đợt đã ngừng nên không phát thêm mã.', va_issue: 'Phát mã', va_mode: 'Cách phát', 'va_mode.generate': 'Theo số điện thoại', 'va_mode.batch': 'Theo lô, không gắn khách', 'va_mode.import': 'Nạp mã đã in',
+  va_phones: 'Số điện thoại, mỗi dòng một số', va_per_phone: 'Số mã mỗi khách', va_prefix: 'Chữ đầu mã (trống = V)', va_qty: 'Số lượng mã', va_rows: 'Mỗi dòng: mã, số điện thoại (số điện thoại bỏ trống được)',
+  va_issued: 'Đã phát {n} mã.', va_issued_codes: 'Mã vừa phát', va_skipped: 'Dòng bị bỏ qua', va_skip_row: 'Dòng {row} ({what})', 'va_skip.BAD_PHONE': 'số điện thoại sai', 'va_skip.BAD_CODE': 'mã chỉ gồm chữ không dấu, số, _ và -, từ 3 ký tự', 'va_skip.DUPLICATE': 'trùng dòng trên', 'va_skip.EXISTS': 'mã đã có',
+  va_code_find: 'Mã hoặc số điện thoại', va_code_one: 'Mã', va_phone: 'Khách', va_status: 'Tình trạng', 'va_st.active': 'Còn dùng được', 'va_st.used': 'Đã dùng', 'va_st.expired': 'Hết hạn', 'va_st.revoked': 'Đã thu hồi', va_no_code: 'Chưa có mã nào.', va_failed: 'Không tải được danh sách mã.',
+  va_revoke: 'Thu hồi', va_revoke_of: 'Thu hồi mã {code}', va_revoke_why: 'Lý do thu hồi mã {code}', va_keep: 'Giữ lại',
+  'va_bad.code': 'Mã đợt: chữ không dấu, số, dấu _ . -', 'va_bad.name': 'Nhập tên đợt.', 'va_bad.value': 'Mức giảm phải lớn hơn 0; phần trăm tối đa 100.', 'va_bad.max': 'Giảm tối đa không đọc được.', 'va_bad.items': 'Chọn ít nhất một hàng áp dụng.', 'va_bad.partner': 'Nhập tên hãng.', 'va_bad.method': 'Nhập mã hình thức thanh toán Kế toán đã khai.',
+  'va_bad.min': 'Đơn tối thiểu không đọc được.', 'va_bad.per': 'Số mã mỗi khách: số nguyên tới 1.000.', 'va_bad.from': 'Chọn ngày bắt đầu.', 'va_bad.to': 'Ngày kết thúc trước ngày bắt đầu.', 'va_bad.days': 'Số ngày: số nguyên tới 3.650.', 'va_bad.auto_items': 'Chọn hàng để được phát.', 'va_bad.auto_qty': 'Số lượng mua phải lớn hơn 0.',
+  'va_bad.i_prefix': 'Chữ đầu mã: tối đa 12 chữ hoặc số.', 'va_bad.i_qty': 'Số lượng từ 1 tới 5.000.', 'va_bad.i_per': 'Mỗi khách từ 1 tới 20 mã.', 'va_bad.i_phones': 'Nhập từ 1 tới 5.000 mã cho các số điện thoại.', 'va_bad.i_rows': 'Dán từ 1 tới 5.000 mã.',
+  'err.VOUCHER_CAMPAIGN': 'Đợt voucher còn ô chưa đúng', 'err.VOUCHER_CAMPAIGN_EXISTS': 'Mã đợt này đã có', 'err.VOUCHER_CAMPAIGN_ISSUED': 'Đợt đã phát mã nên không đổi được mức giảm, phạm vi, người phát, đơn tối thiểu', 'err.VOUCHER_CAMPAIGN_STOPPED': 'Đợt đã ngừng: mở lại rồi mới phát mã', 'err.VOUCHER_CAMPAIGN_EXPIRED': 'Đợt đã hết hạn',
+  'err.VOUCHER_ISSUE_EMPTY': 'Chưa có gì để phát', 'err.VOUCHER_ISSUE_TOO_MANY': 'Mỗi lần phát tối đa 5.000 mã', 'err.VOUCHER_REVOKED': 'Mã này đã thu hồi rồi',
+} as const;
