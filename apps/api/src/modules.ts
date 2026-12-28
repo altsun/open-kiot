@@ -38,6 +38,9 @@ import { minTotalGetAction, minTotalSetAction } from './khung-gio/tong-toi-thieu
 import { branchMinListAction, branchMinSetAction, saleMinTotalAction } from './khung-gio/toi-thieu-chi-nhanh.js';
 import { activityReportAction, activityTrackAction } from './nhat-ky/actions.js';
 import { accentSetAction, themeReportAction, themeSetAction } from './cua-hang/giao-dien.js';
+import { offlineRuleGetAction, offlineRuleSetAction } from './ban-mat-mang/cong-tac.js';
+import { offlineRangeAction } from './ban-mat-mang/dai-so.js';
+import { offlineBundleAction } from './ban-mat-mang/goi.js';
 import { shopInfoGetAction, shopInfoSetAction } from './cua-hang/thong-tin-in.js';
 import { notificationListAction, notificationReadAction } from './cua-hang/thong-bao.js'; // P5-NHAC
 import { zaloListAction, zaloSetAction } from './bao-zalo/actions.js';
@@ -166,6 +169,7 @@ export const KiotModule = {
       einvoiceGetAction, einvoiceIssueAction, einvoiceRetryAction, einvoiceListAction, einvoiceLogAction, einvoiceRuleGetAction, einvoiceRuleSetAction, einvoiceAdjustmentGetAction, einvoiceAdjustmentIssueAction, einvoiceLookupAction, einvoiceAttachAction, einvoiceAmendAction, // hoá đơn điện tử
       saleGroupsAction, saleBrowseAction, shownGroupsListAction, shownGroupsSetAction, // duyệt hàng theo nhóm ở màn bán
       decimalQtyGetAction, decimalQtySetAction, // bán số lượng lẻ
+      offlineRuleGetAction, offlineRuleSetAction, offlineBundleAction, offlineRangeAction, // bán khi mất mạng
       stockDiffStateAction, stockDiffNoteAction, stockDiffSettleAction, stockDiffUploadAction, stockDiffRuleGetAction, stockDiffRuleSetAction, // lệch tồn
       giftStockAction, giftTransferAction, // kho quà
       invoicedStockAction, invoicedStockRuleGetAction, invoicedStockRuleSetAction, // tồn có hoá đơn, phần Z

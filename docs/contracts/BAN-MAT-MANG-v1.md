@@ -2,7 +2,7 @@
 
 <!-- [2026-12-28 10:22 PM Johnny Chu - Chu Hoàng Anh] P-OFF-MAY-CHU — hợp đồng API của P-OFF, chốt trước khi viết mã để Lane 1 làm phần máy bán -->
 
-Trạng thái: **PROPOSED**, máy chủ chưa có mã. Căn cứ: ADR-0007 phần bổ sung 28/12/2026 (PR #304).
+Trạng thái: **PROPOSED**. Đã có mã: mục 1, 3, 4. Căn cứ: ADR-0007 phần bổ sung 28/12/2026 (PR #304).
 
 Nguồn luật: `open-ketoan@e387cf7f4:modules/pos/api/domain/offline-review.ts` (lý do chờ duyệt), `open-ketoan@e387cf7f4:docs/nghiem-thu/ban-hang/NT-BH-077-ban-khi-mat-mang.md` (đã chốt 01/12/2026), `open-pos@104b3075:react/src/features/fallback/` (hàng đợi, dải số).
 
@@ -12,7 +12,7 @@ Nguồn luật: `open-ketoan@e387cf7f4:modules/pos/api/domain/offline-review.ts`
 - Phong bì trả lời như các action khác: `{ ok, data }` hoặc `{ ok: false, error: { code, message, details } }`. Mã nghiệp vụ ở `error.details.code`.
 - Mọi lệnh ở đây kiểm quyền, đơn vị, phạm vi chi nhánh và danh sách người đứng quầy như bán có mạng.
 - Công tắc của cửa hàng `bizcity.kiot.offline_sale`, mặc định **tắt**. Máy bán đọc ở `kiot.shop-info.get`, trường `offline_sale`.
-- Tắt công tắc thì không lấy được gói và dải số mới. **Gửi bù vẫn nhận**, vì hàng đã giao cho khách.
+- Tắt công tắc thì không lấy được gói và dải số mới (`409 OFFLINE_OFF`). **Gửi bù vẫn nhận**, vì hàng đã giao cho khách.
 
 | Action | Đường dẫn | Quyền |
 |---|---|---|
@@ -45,20 +45,21 @@ Nguồn luật: `open-ketoan@e387cf7f4:modules/pos/api/domain/offline-review.ts`
 
 Vào: `quay`; `have?` (phiên bản máy đang giữ); `version?` và `cursor?` (lấy trang tiếp theo); `limit?` (mặc định 1000, tối đa 2000 mặt hàng một trang).
 
-- `have` còn đúng ⇒ `{ unchanged: true, version, server_time }`.
+- `have` còn đúng ⇒ `{ unchanged: true, version, server_time, live }`.
+- `live: { shift | null, remaining: { [program_id]: Remaining } }` có ở mọi lần trả lời: ca đang mở và hạn mức còn lại, để máy cập nhật mà không tải lại gói.
 - Trang đầu có `head` và `items`; trang sau chỉ có `items`. Mọi trang cùng `version`. Dữ liệu đổi giữa chừng ⇒ `409 BUNDLE_CHANGED`: bỏ các trang đã lấy, làm lại từ đầu.
 - Máy chỉ thay bản đang dùng khi đã nhận đủ các trang.
 - Đổi giá, thuế, danh mục, chương trình, cài đặt, quầy ⇒ đổi `version`. **Tồn, ca đang mở và hạn mức còn lại không làm đổi `version`.**
 
 ```
-{ unchanged: false, version, server_time, next_cursor | null, total_items,
+{ unchanged: false, version, server_time, live, next_cursor | null, total_items,
   head?: {
     counter: { code, name, branch, kho }, shop: <như kiot.shop-info.get>,
     shift: { ca_id, opened_at, opened_by_name } | null, require_shift: bool,
     stock_policy: "block" | "allow_negative", min_total: string, sale_window: { open, close },
     sources: [{ code, name, kind, is_default }], gift_kho: { kho, separate } | null,
     payment_methods: ["TM", "CK", "POS"],
-    programs: [{ program: <PromoProgram của retail-kernel>, version, hash, remaining | null, offline: bool, offline_reason: string }],
+    programs: [{ program: <PromoProgram của retail-kernel>, version, hash, remaining | null, require_customer: CustomerField[], offline: bool, offline_reason: string }],
     limits: { max_age_hours: 168, future_minutes: 5 }
   },
   items: [{ item_id, sku, name, barcodes: [], main_unit | null, units: [{ unit, ratio, decimal: bool }],
@@ -66,8 +67,10 @@ Vào: `quay`; `have?` (phiên bản máy đang giữ); `version?` và `cursor?` 
     is_main, tax_code | null, send_tax, no_sale, internal, stock, stock_at }] }
 ```
 
+- `gift_kho` khác `null` ⇒ mỗi mặt hàng có thêm `gift_stock`: tồn ở kho quà, dùng để xét quà. `barcodes` gồm cả mã vạch theo lô.
+- `head.shop` không có `online_left`.
 - `items` đủ trường để chạy `quoteSale` của `retail-kernel`. `tax_code` trống ⇒ chưa bán được. Hàng nội bộ đã có giá `0` sẵn ở mọi ĐVT.
-- `programs[].offline = false`: chương trình cần máy chủ, **không áp lúc mất mạng**. Gồm mã giảm giá, voucher, ưu đãi theo hạng, theo ngày sinh, theo lô hoặc hạn dùng, có hạn mức lượt. `offline_reason` là câu để hiện.
+- `programs[].offline = false`: chương trình cần máy chủ, **không áp lúc mất mạng**. Gồm mã giảm giá, voucher, ưu đãi theo hạng, theo ngày sinh, theo lô hoặc hạn dùng, có hạn mức lượt, cần hồ sơ khách (địa chỉ, MST, email, ngày sinh). Chỉ cần SĐT hoặc tên thì áp được, máy kiểm theo `require_customer`. Chương trình có hạn mức số lượng áp được theo `remaining`. `offline_reason` là câu để hiện.
 - Báo giá có mạng (`kiot.sale.quote`) sẽ thêm `version`, `hash` vào `promo.applied[]`, để máy kiểm kết quả đã lưu còn đúng bản hay không. Kết quả lưu dùng tối đa 60 phút, cùng ngày bán (NT-BH-077 S1).
 
 ## 4. Dải số phiếu: `POST /dai-so`
@@ -120,6 +123,7 @@ Ra (`200`):
 1. Dựng lại báo giá từ `cart` theo dữ liệu **tại `created_at`**, so với `result`: từng dòng (đơn giá, giảm, quà, mã thuế, tỉ lệ ĐVT) và tổng.
 2. Khớp hết ⇒ ghi như đơn thường, `outcome: "posted"`, chứng từ sang Kế toán như thường.
 3. Có bất kỳ lý do nào ở 5.2 ⇒ ghi đơn theo `result`, **đúng số đã thu**, `outcome: "pending_approval"`. Tồn trừ ngay, điểm tích ngay. Chưa phát sự kiện `kiot.sale.confirmed`, nên chưa có chứng từ nào sang Kế toán.
+   Khác `bill_z` ở dòng quà không phải lý do chờ duyệt: máy bán không biết tuổi sản phẩm nên máy chủ tự xếp quà của hàng dưới 24 tháng vào bill Z.
 4. Thuế của dòng tách theo mã thuế trên máy chủ tại `created_at`; tổng tiền không đổi. Khác mã thuế máy đã dùng ⇒ `TAX_MISMATCH`. Máy chủ không có thì dùng mã của máy, kèm lý do.
 5. Ngày bán là ngày Việt Nam của `created_at`.
 
