@@ -6,19 +6,22 @@ import type { KeyedCall } from '../../model/http';
 import { closeAll, closeTab, hashOfTab, moveTab, pinIf, pinned, SALE_TAB, tabKey, visit, type TabsState } from '../../model/page-tabs';
 import { SALE_HASH, STOCK_MOVE_HASH, STOCK_MOVE_TODO_HASH } from '../../model/route';
 import { POLICY_HASH } from '../../model/report/route';
+import { BANK_TXN_HASH } from '../../model/bank-txn/api';
 import { isOnlineHash, ONLINE_HASH, onlineFeedbackHash } from '../../model/online/api';
+import { onlineShown } from '../../model/print/shop';
 import { useShopInfo } from '../print/shop-info';
 import { useOnlineBadge } from './useOnlineBadge';
 import { useTransferBadge } from './useTransferBadge';
 
 /** `isPage`: địa chỉ thuộc một màn quầy; trang quản trị và địa chỉ lạ không thành tab. */
 export function usePageTabs(call: KeyedCall, hash: string, isPage: (hash: string) => boolean) {
-  const [s, setS] = useState<TabsState>(() => ({ tabs: [pinned(STOCK_MOVE_HASH), pinned(ONLINE_HASH), pinned(POLICY_HASH)], active: SALE_TAB }));
+  // [2026-12-28 07:30 PM Johnny Chu - Chu Hoàng Anh] L2-TAB-GIAO-DICH — ghim thêm Giao dịch thanh toán, đứng cuối cụm ghim như màn cũ
+  const [s, setS] = useState<TabsState>(() => ({ tabs: [pinned(STOCK_MOVE_HASH), pinned(ONLINE_HASH), pinned(POLICY_HASH), pinned(BANK_TXN_HASH)], active: SALE_TAB }));
   const dirty = useRef(new Set<string>());
   const page = isPage(hash);
   const now = page ? visit(s, hash, dirty.current) : s;
   if (now !== s) setS(now); // theo địa chỉ ngay trong lượt vẽ này, không nháy màn cũ
-  const badge = useTransferBadge(call, page), useOnline = useShopInfo()?.online_orders, online = useOnlineBadge(call, page && useOnline !== false, !isOnlineHash(hash)), looks = useRef(0);
+  const badge = useTransferBadge(call, page), useOnline = onlineShown(useShopInfo()), online = useOnlineBadge(call, page && useOnline !== false, !isOnlineHash(hash)), looks = useRef(0);
   const setDirty = useCallback((key: string, on: boolean) => { if (on) dirty.current.add(key); else dirty.current.delete(key); }, []);
   /** Đóng tab đang xem thì địa chỉ sang tab liền kề; nút Quay lại không mở lại tab đã đóng. */
   const go = (next: TabsState) => {

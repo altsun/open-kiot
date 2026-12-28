@@ -8,7 +8,7 @@ import type { Sale } from '../../controller/sale/useSale';
 import { abs, minus, readMoney, showMoney, sign, type Fmt } from '../../model/sale/money';
 import type { MethodAsk } from '../../model/sale/api';
 import { shipShort } from '../../model/sale/ship';
-import { balanceOf, initialSplit, remaining, setAmount, sheetIssue, sheetsOf, splitIssue, splitMethods, splitParts, toggleRow, type PayChoice, type SplitRow } from '../../model/sale/split';
+import { askFirst, balanceOf, initialSplit, remaining, setAmount, sheetIssue, sheetsOf, splitIssue, splitMethods, splitParts, toggleRow, type PayChoice, type SplitRow } from '../../model/sale/split';
 
 export function SplitSheet({ s, choice, t, f }: { s: Sale; choice: PayChoice; t: ShellT; f: Fmt }) {
   const total = s.due;
@@ -23,7 +23,7 @@ function SplitForm({ total, s, choice, t, f }: { total: string; s: Sale; choice:
   const [{ methods, balance, papers }] = useState(() => { const list = splitMethods(s.qrReady, Boolean(s.exchange)); return { methods: list, papers: s.papers, balance: balanceOf(choice, list, s.ship === '0' && s.qrReady) }; }); // hộp đang mở không đổi dòng giữa chừng
   const askOf = (r: SplitRow | undefined) => (r && r.method in s.methodAsk ? s.methodAsk[r.method as keyof MethodAsk] : undefined);
   // [2026-12-28 07:24 PM Johnny Chu - Chu Hoàng Anh] L1-HOI-HINH-THUC — hình thức có câu hỏi lại thì hỏi trước khi dùng: lúc tick, lúc gõ tiền vào dòng chưa tick, và lúc hộp mở thẳng vào hình thức đó (SplitDialog.tsx:54 của OpenPOS)
-  const [first] = useState(() => { const list = initialSplit(total, balance, methods, papers), i = list.findIndex((r) => r.active); return askOf(list[i]) ? { rows: list.map((r) => ({ ...r, active: false, amount: '0' })), asking: i } : { rows: list, asking: null }; });
+  const [first] = useState(() => askFirst(initialSplit(total, balance, methods, papers), (r) => Boolean(askOf(r))));
   const [rows, setRows] = useState<SplitRow[]>(first.rows), [asking, setAsking] = useState<number | null>(first.asking);
   const tick = (i: number) => setRows((x) => toggleRow(x, i, total, balance)), mustAsk = (i: number) => !rows[i]!.active && Boolean(askOf(rows[i]));
   const [cashText, setCashText] = useState('');
@@ -70,7 +70,7 @@ function SplitForm({ total, s, choice, t, f }: { total: string; s: Sale; choice:
         {rows.some((r) => r.active && r.method !== 'TM' && r.method !== 'QR') ? <small>{t('received_note')}</small> : null}
       </form>
     </Sheet>
-    <Confirm open={asking !== null} title={t('method_ask', { method: asking === null ? '' : nameOf(rows[asking]!) })} consequence={asking === null ? '' : askOf(rows[asking]) ?? ''} confirmLabel={t('method_ask_yes')} onCancel={() => setAsking(null)} onConfirm={() => { if (asking !== null) tick(asking); setAsking(null); }} />
+    <Confirm open={asking !== null} danger={false} title={t('method_ask', { method: asking === null ? '' : nameOf(rows[asking]!) })} consequence={asking === null ? '' : askOf(rows[asking]) ?? ''} confirmLabel={t('method_ask_yes')} onCancel={() => setAsking(null)} onConfirm={() => { if (asking !== null) tick(asking); setAsking(null); }} />
     </>
   );
 }
