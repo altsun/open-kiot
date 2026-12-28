@@ -10,7 +10,7 @@
       "query": "báo giá và lập đơn trên máy bán khi mất mạng từ gói dữ liệu lưu sẵn",
       "status": "OK",
       "ids": [
-        "retail.offline-sale"
+        "retail.offline-counter"
       ],
       "result_digest": "sha256:e1012809ce9dad34927326fbfa7c9984c18b5b237222ee1706d0d220d08f7f14",
       "at": "2026-12-28T15:41:40.747Z"
