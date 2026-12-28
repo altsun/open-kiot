@@ -132,12 +132,7 @@ const moneyOf = (v: string, code: string): bigint => {
   try { return toScaled(v, SCALE.money); } catch { throw new SaleRuleError(code, `Số tiền "${v}" không hợp lệ (tối đa 2 số lẻ)`); }
 };
 /** [2026-12-28 08:27 PM Johnny Chu - Chu Hoàng Anh] L2-CA-DON-ONLINE — tổng đơn tròn đồng thì từng phần thu cũng phải tròn (open-pos react/packages/pos-core/src/split.ts:114): hai phần lẻ xu cộng lại vừa tổng cũng không nhận. Hàng cân có thể ra tổng lẻ xu: khi đó phần lẻ của tổng vẫn thu được, không thì đơn không thu tiền được. */
-const partOf = (v: string, due: bigint): bigint => {
-  const n = moneyOf(v, 'PAYMENT_AMOUNT_INVALID');
-  if (n % 100n !== 0n && due % 100n === 0n) throw new SaleRuleError('PAYMENT_AMOUNT_INVALID', `Số tiền "${v}" phải là đồng nguyên`);
-  return n;
-};
-
+const partOf = (v: string, due: bigint): bigint => { const n = moneyOf(v, 'PAYMENT_AMOUNT_INVALID'); if (n % 100n !== 0n && due % 100n === 0n) throw new SaleRuleError('PAYMENT_AMOUNT_INVALID', `Số tiền "${v}" phải là đồng nguyên`); return n; };
 /**
  * Khớp thanh toán với tổng: Σ số thu + nợ = tổng; chỉ tiền mặt có tiền khách đưa, tiền thừa trả lại.
  * Port open-ketoan@e387cf7f4:modules/pos/api/domain/order.ts:368-396 — nợ không quá số phải trả; ghi nợ thì không có tiền thối; mỗi hình thức một dòng.
