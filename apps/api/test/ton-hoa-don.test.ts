@@ -112,6 +112,17 @@ describe('L4-TON-Z', () => {
     await k.ok(k.goi('ql', 'POST', `/kiot/ban-hang/${cho.sale_id}/huy`, { reason: 'Khách bỏ' })); await pump(T); await ca('5');
   });
 
+  it('đơn đã ghi sổ rồi huỷ ở quầy: Kế toán chưa huỷ xong thì giữ số cũ, không lấy nhầm số còn thiếu hàng của đơn đó', async () => {
+    const h = await hang(10, 4), con = async (v: string, chuaRo: number) => { await keo(); expect([await so2(h.id), (await nhanh()).unsure]).toEqual([[v, '4'], chuaRo]); };
+    await keo();
+    const s = await k.ok(ban([dong(h.id, '2')], Q, { payments: [{ method: 'QR', amount: '200000' }], qr_wait: true })); await gui(); await con('4', 0);
+    expect(so.ton(h.sku).total).toBe(8);
+    await k.ok(k.goi('ql', 'POST', `/kiot/ban-hang/${s.sale_id}/huy`, { reason: 'Khách bỏ' }));
+    await con('6', 1); // hàng đợi gửi chưa biết đơn đã huỷ
+    await pump(T); await con('6', 1); // đã xếp việc báo huỷ, chưa báo
+    await gui(); expect(so.ton(h.sku).total).toBe(10); await con('6', 0);
+  });
+
   it('hai quầy bán cùng lúc phần có hoá đơn còn lại: tổng bán ra không quá, kể cả khi vòng hỏi Kế toán chạy xen vào', async () => {
     for (const lan of [1, 2, 3]) {
       const h = await hang(20, 13);
