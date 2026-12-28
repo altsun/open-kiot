@@ -7,7 +7,7 @@ keywords: [tiền ship thu hộ, khách trả phí giao hàng, ship trả cùng 
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
+commit: 3bfcddfde3808722c7e4b2ea72286b3060cbb503
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-SHIP); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-28 05:31 PM Johnny Chu - Chu Hoàng Anh] L1-TIEN-SHIP — đọc lại và ghim 3bfcddfde: màn bán có ô nhập tiền ship, luật giữ nguyên -->
 
 # Silk — Tiền ship thu hộ khách trả cùng đơn
 
