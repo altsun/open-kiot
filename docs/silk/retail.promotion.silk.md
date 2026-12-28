@@ -205,6 +205,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R30 | positive | `apps/api/test/khuyen-mai-quan-ly.test.ts` | báo giá kèm giá trước và sau giảm, tồn quà, và lý do các chương trình không áp |
 | R30 | positive | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
 | R31 | negative | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
+| R27 | check | `packages/retail-kernel/test/promo-bang.test.ts` | chương trình dành cho hạng thành viên: khách ngoài hạng hoặc khách lẻ thì không áp và nêu lý do; đúng hạng thì áp, không nêu |
 
 ## Nguồn
 
