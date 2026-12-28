@@ -4,10 +4,10 @@ id: retail.cash-book
 title: Sổ quỹ két của cửa hàng
 intent: Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi tay cộng trừ từ đầu, tiền bán và hoàn tự cộng trừ từ ngày mở sổ.
 keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, thu-no, phieu-chuyen-tien]
-version: 0.8.0
+version: 0.9.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 29c7c84e030b22c54dafa822bf08bbad9b968437
+commit: 8671e01f462e0d4e8c9a898d1a27a1b91a8443f4
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -54,6 +54,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R17 | Danh mục chi nhánh, ngân hàng, lý do của phiếu chuyển tiền lấy từ Kế toán; đọc lỗi thì giữ danh mục đang có. Xác nhận đã nhận tiền chỉ tính cho đúng phiên bản Kế toán đang giữ và còn khớp nội dung; Kế toán bỏ xác nhận thì phiếu mở khoá, còn đọc lỗi thì không coi là bỏ | `apps/api/src/ke-toan/keo-ve.ts#readCatalog` · `apps/api/src/quy/chuyen-tien-ke-toan.ts#setConfirmation` |
 | R18 | Quầy chưa khai chi nhánh là một chi nhánh rỗng: chọn nó khác với chưa chọn, màn vẫn mở được và nói rõ vì sao chưa có phiếu chuyển tiền; muốn lập phiếu phải khai mã chi nhánh trước | `apps/web/src/model/http.ts#keepBlankBranch` · `apps/api/src/quy/chuyen-tien.ts` |
 | R19 | Sổ quỹ tắt, bật theo từng chi nhánh, mặc định bật; chỉ người sửa được cấu hình. Tắt thì xem, xuất, ghi, xoá, cài đặt đều 403 `FUND_OFF`, số liệu giữ nguyên, bán hàng và chuyển tiền không bị ảnh hưởng; bật lại thì sổ gồm cả tiền trong lúc tắt | `apps/api/src/quy/nap.ts#chanTat` · `apps/api/src/quy/bat-tat.ts#quyBatTatAction` · `db/migrations/0291_kiot_quy_bat_tat.sql` |
+| R20 | Tiền ship thu hộ khách trả bằng tiền mặt nằm trong két nên vào cột doanh thu tiền mặt của ngày bán, thuộc chi nhánh của quầy; phần ship trả bằng hình thức khác và tiền thối không vào; huỷ đơn thì cả phần ship rời sổ | `apps/api/src/quy/nap.ts#cashDaily` · `db/migrations/0281_kiot_ship_thu_ho.sql` |
 
 ## Ghi công
 
@@ -61,6 +62,7 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 
 ## Lịch sử
 
+- 2026-12-28: 0.9.0, thêm R20 (tiền ship thu hộ bằng tiền mặt) để sổ quỹ khớp két phải có của ca.
 - 2026-12-28: 0.8.0, thêm R19 (tắt, bật sổ quỹ từng chi nhánh) từ hoanganh8389/open-pos@104b3075.
 - 2026-12-27: 0.5.0 thêm R15 tiền mặt thu nợ khách, R16 hình thức đã sửa (L4-QUY-NO) từ hoanganh8389/open-pos@104b3075, không phải bằng chứng native.
 - 2026-12-27: 0.6.0, thêm R17 (kéo danh mục và xác nhận nhận tiền từ Kế toán) — hồi cứu từ hoanganh8389/open-pos@104b3075, hoanganh8389/open-ketoan@e387cf7f4; không tính là bằng chứng native (UIU-05b).
@@ -123,6 +125,8 @@ Biết ngay lúc này trong két phải có bao nhiêu tiền mặt: khoản ghi
 | R19 | positive | `apps/api/test/quy-bat-tat.test.ts` | tắt: xem, xuất Excel, ghi, xoá, cài đặt đều 403 FUND_OFF và không đổi gì; chi nhánh khác, cửa hàng khác, bán hàng, chuyển tiền vẫn chạy; bật lại thì đủ số cũ và tiền bán lúc tắt |
 | R19 | negative | `apps/api/test/quy-bat-tat.test.ts` | chỉ người có quyền sửa cấu hình, trong phạm vi chi nhánh; bấm lại không đổi thêm; tắt trước lần xem đầu cũng được |
 | R19 | positive | `apps/web/e2e/quy-bat-tat.e2e.ts` | chủ tắt sổ quỹ sau khi hỏi lại; thu ngân thấy sổ đang tắt, không có nút bật, vẫn sang Chuyển tiền; chủ bật lại thì đủ số cũ |
+| R20 | positive | `apps/api/test/quy-ship.test.ts` | tiền ship thu bằng tiền mặt vào quỹ trong ngày, đúng chi nhánh của quầy; phần chuyển khoản và tiền thối thì không |
+| R20 | negative | `apps/api/test/quy-ship.test.ts` | huỷ đơn thì cả tiền hàng lẫn tiền ship rời quỹ, sổ quỹ lại bằng két của ca |
 
 ## Nguồn
 
