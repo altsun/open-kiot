@@ -24,7 +24,7 @@ const period = (p: Period) => ({ ...(p.from ? { from: p.from } : {}), ...(p.to ?
 
 export const stockApi = (call: KeyedCall) => ({
   /** Tồn của đúng một kho (kho của quầy). */
-  at: (kho: string): Promise<Report> => call('kiot.stock.report', { kho }, READ),
+  at: (kho: string, branch: string): Promise<Report> => call('kiot.stock.report', { kho, chi_nhanh: branch }, READ),
   report: (b: string | null): Promise<Report> => call('kiot.stock.report', at(b), READ),
   ledger: (b: string | null, p: Period): Promise<Ledger> => call('kiot.stock.ledger', { ...at(b), ...period(p) }, READ),
   moved: (b: string | null, p: Period): Promise<Moved> => call('kiot.stock.moved', { ...at(b), ...period(p) }, READ),

@@ -59,7 +59,7 @@ export function useShift(call: KeyedCall, quay: string, who: Identity | null, on
     /** Tồn hiện tại ở kho của quầy, cho Excel tồn kho cuối ca. */
     stock: async () => {
       const kho = (await saleApi(call).counters()).find((c) => c.code === quay)?.kho ?? '';
-      return { kho, rows: (await stockApi(call).at(kho)).rows };
+      return { kho, rows: (await stockApi(call).at(kho, (report ?? shift)?.chi_nhanh ?? '')).rows };
     },
     /** Xem xong kết quả ⇒ mở ca mới. */
     done: () => setReport(null),

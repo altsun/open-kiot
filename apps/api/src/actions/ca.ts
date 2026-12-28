@@ -52,7 +52,7 @@ const summaryOut = z.object({
   debt_sales: z.string(), debt_order_count: z.number(), debt_collected: z.array(methodOut), cash_debt_collected: z.string(), // thu nợ: L2-TNO
   /** Tiền ship thu hộ trong ca, đã nằm trong by_payment; phiếu chốt cũ không có. */ ship_collected: z.string().optional(), // L2-SHIP
   // [2026-12-28 06:00 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN — tiền mặt chuyển khỏi két trong ca, đã trừ ở expected_cash; phiếu chốt cũ không có
-  cash_transfer_out: z.string().optional(), cash_transfers: z.array(z.object({ transfer_ref: z.string(), transfer_no: z.string(), amount: z.string() })).optional(),
+  /** Chi nhánh của quầy; phiếu chốt cũ không có. */ chi_nhanh: z.string().optional(), cash_transfer_out: z.string().optional(), cash_transfers: z.array(z.object({ transfer_ref: z.string(), transfer_no: z.string(), amount: z.string() })).optional(),
   // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — việc dở của ca: đơn còn chờ tiền QR; còn việc dở thì chốt ca phải chọn chốt bất chấp và ghi lý do
   blockers: z.array(z.object({ kind: z.literal('awaiting_payment'), ref: z.string(), message: z.string() })),
 });
@@ -61,16 +61,16 @@ const reportOut = summaryOut.extend({
   cash_count: z.array(z.object({ denom: z.number(), qty: z.number() })).nullable(), cash_other: z.string().nullable(),
 });
 
-interface CaRow { id: string; quay_id: string; quay: string; status: 'open' | 'closed'; opened_at: Date; opened_by: string; opened_by_name: string; opening_cash: string; closed_at: Date | null; report: unknown }
+interface CaRow { id: string; quay_id: string; quay: string; chi_nhanh: string; status: 'open' | 'closed'; opened_at: Date; opened_by: string; opened_by_name: string; opening_cash: string; closed_at: Date | null; report: unknown }
 
 const caSelect = (tx: Tx, tenantId: string, where: ReturnType<typeof sql>) => sql<CaRow>`
-  SELECT c.id::text, c.quay_id::text, q.code AS quay, c.status, c.opened_at, c.opened_by, c.opened_by_name, c.opening_cash::text, c.closed_at, c.report
+  SELECT c.id::text, c.quay_id::text, q.code AS quay, q.chi_nhanh, c.status, c.opened_at, c.opened_by, c.opened_by_name, c.opening_cash::text, c.closed_at, c.report
     FROM kiot_ca c JOIN kiot_quay q ON q.id = c.quay_id AND q.tenant_id = c.tenant_id
    WHERE c.tenant_id = ${tenantId}::bigint AND ${where}`.execute(tx);
 
 /** Ca đang mở của một quầy (theo id quầy) — dùng cả ở bán hàng (bắt buộc mở ca). */
 export async function openCaOf(tx: Tx, tenantId: string, quayId: string, lock = false): Promise<CaRow | null> {
-  const r = await sql<CaRow>`SELECT c.id::text, c.quay_id::text, '' AS quay, c.status, c.opened_at, c.opened_by, c.opened_by_name, c.opening_cash::text, c.closed_at, c.report
+  const r = await sql<CaRow>`SELECT c.id::text, c.quay_id::text, '' AS quay, '' AS chi_nhanh, c.status, c.opened_at, c.opened_by, c.opened_by_name, c.opening_cash::text, c.closed_at, c.report
     FROM kiot_ca c WHERE c.tenant_id = ${tenantId}::bigint AND c.quay_id = ${quayId}::bigint AND c.status = 'open' ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx);
   return r.rows[0] ?? null;
 }
@@ -94,7 +94,7 @@ async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null)
   const transfers = await shiftTransfers(tx, tenantId, c.id);
   const n = shiftNumbers({ openingCash: c.opening_cash, sales: sales.map((s): ShiftSale => ({ ref: s.sale_no, status: s.sale_status, total: s.total, debt: s.debt, payments: s.payments, ship: s.ship })), refunds, collections, transfersOut: transfers });
   return {
-    ca_id: c.id, quay: c.quay, status: c.status, opened_at: c.opened_at.toISOString(), opened_by: c.opened_by, opened_by_name: c.opened_by_name, opening_cash: money(c.opening_cash),
+    ca_id: c.id, quay: c.quay, chi_nhanh: c.chi_nhanh, status: c.status, opened_at: c.opened_at.toISOString(), opened_by: c.opened_by, opened_by_name: c.opened_by_name, opening_cash: money(c.opening_cash),
     order_count: n.orderCount, total: n.total, by_payment: n.byPayment, cash_sales: n.cashSales, return_count: n.returnCount, cash_refunds: n.cashRefunds, expected_cash: n.expectedCash,
     debt_sales: n.debtSales, debt_order_count: n.debtOrderCount, debt_collected: n.debtCollected, cash_debt_collected: n.cashDebtCollected, ship_collected: n.shipCollected, cash_transfer_out: n.cashTransferOut, cash_transfers: transfers, blockers: n.blockers,
   };
