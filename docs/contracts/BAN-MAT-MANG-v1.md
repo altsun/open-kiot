@@ -28,7 +28,7 @@ Nguồn luật: `open-ketoan@e387cf7f4:modules/pos/api/domain/offline-review.ts`
 
 ## 2. Khoá ý định, dùng chung cho cả hai đường
 
-- `intent_key`: chính là `Idempotency-Key` máy bán đã sinh khi thu ngân bấm trả tiền. Đơn lập mới lúc mất mạng dùng UUID v7. Dài 8 đến 200 ký tự.
+- `intent_key`: chính là `Idempotency-Key` máy bán đã sinh khi thu ngân bấm trả tiền. Đơn lập mới lúc mất mạng dùng UUID v7. Dài 8 đến 128 ký tự, theo giới hạn của lõi.
 - `kiot.sale.confirm` ghi khoá này vào đơn. `kiot.offline.submit` cũng ghi vào cùng cột. Mỗi cửa hàng chỉ có **một** đơn cho một khoá (ràng buộc duy nhất), hai yêu cầu cùng khoá tới một lúc thì xếp hàng chờ nhau.
 
 | Tình huống | Kết quả |
@@ -77,7 +77,7 @@ Vào: `{ quay, count (1–50), device (mã máy, tối đa 64 ký tự), return_
 Ra: `{ range_id, quay, codes: string[], issued_at, expires_at, cashier: { id, name }, ca_id | null }`.
 
 - Dải thuộc về **một quầy, một người lập, một ca**, do máy chủ ghi lúc cấp. Đơn gửi bù chỉ nêu `range_id`; máy chủ lấy người lập và ca từ đây, không nhận từ máy bán.
-- Đổi người hoặc đổi ca thì xin dải mới. `return_codes` là các số máy chưa gắn vào đơn nào; máy chủ chuyển sang dải mới, đỡ nhảy số. Số đã dùng hoặc của quầy khác thì bị bỏ qua, không báo lỗi. Máy **không** được trả số đang nằm trong hàng đợi.
+- Đổi người hoặc đổi ca thì xin dải mới. `return_codes` là các số máy chưa gắn vào đơn nào; máy chủ chuyển sang dải mới, đỡ nhảy số. `count` gồm cả số trả lại: xin 50, trả 12 số hợp lệ thì dải mới có 50 số, trong đó 12 số cũ; trả nhiều hơn `count` thì phần dư bị bỏ. Số đã dùng hoặc của quầy khác thì bị bỏ qua, không báo lỗi. Máy **không** được trả số đang nằm trong hàng đợi.
 - Cửa hàng bắt buộc mở ca mà chưa mở ⇒ `409 SHIFT_REQUIRED`.
 - `expires_at` là 7 ngày sau khi cấp, nhưng không quá hết ngày 31/12, vì số `HD-<năm>-…` theo năm. Hết hạn thì máy bỏ số còn lại.
 - Số cấp ra là số thật của quầy. Số không dùng thì bỏ, dãy số nhảy cách (ADR-0007, đã chấp nhận).
@@ -96,6 +96,7 @@ Ra: `{ range_id, quay, codes: string[], issued_at, expires_at, cashier: { id, na
 ```
 
 - `cart` giống thân `kiot.sale.quote`: giỏ trước khuyến mại, dùng để máy chủ tính lại. `result` là đúng những gì đã in và đã thu, đóng băng từ lúc chốt.
+- `created_at` là giờ in trên phiếu. Đơn bán có mạng chưa rõ kết quả rồi chuyển sang dự phòng: là lúc thu ngân bấm "Bán dự phòng", giữ nguyên khoá ý định.
 - `created_at`, `sent_at` đã chỉnh theo độ lệch giờ máy tính từ `server_time` lần đồng bộ gần nhất.
 - `seq` là số tăng dần trên máy, theo thứ tự lập. Gửi theo thứ tự này. Máy chủ không từ chối khi thiếu một số ở giữa.
 - `sale_no` là số lấy từ dải, `null` khi in mã tạm. `printed_no` là chữ đã in trên bill.
@@ -168,7 +169,7 @@ Mã `hold`, trả `400` nếu không ghi khác:
 |---|---|
 | `OFFLINE_TIME_TOO_OLD` | Lập quá 7 ngày (168 giờ) |
 | `OFFLINE_TIME_BEFORE_RANGE` | Lập trước lúc cấp dải quá 5 phút |
-| `OFFLINE_RANGE_UNKNOWN` (404) | Không có dải này, hoặc dải của quầy khác |
+| `OFFLINE_RANGE_UNKNOWN` (404) | Không có dải này, hoặc dải của quầy khác. Dải hết hạn hoặc hết số vẫn được nhận, kèm `sale_no = null` |
 | `OFFLINE_PAYMENT_METHOD` | Hình thức không phải trả ngay: QR, voucher, ghi nợ |
 | `OFFLINE_PAYMENT_MISMATCH` | Tổng thu khác `result.total`, hoặc tiền khách đưa ít hơn số thu |
 | `OFFLINE_RESULT_BROKEN` | Các dòng cộng lại không ra `result.total`. Đây là lỗi máy, không phải lệch giá |
@@ -191,7 +192,7 @@ Mã `hold`, trả `400` nếu không ghi khác:
 
 - Đơn mang giờ lập, nên tính vào ca đang mở lúc lập.
 - `kiot.ca.close` thêm trường `offline_pending?: { count, total, reason }`. `count > 0` thì `reason` bắt buộc, 3 đến 300 ký tự. Số này do máy bán khai, máy chủ không tự biết. Biên bản ca lưu lại cả ba.
-- **Gửi bù sau khi ca đã chốt:** đơn vẫn gắn ca lúc bán. Biên bản đã chốt **không đổi**, đơn cũng không vào ca đang mở. Bản xem ca đã chốt thêm `late_offline: { count, total, by_payment }` để quản lý đối chiếu két với phần đã khai lúc chốt.
+- **Gửi bù sau khi ca đã chốt:** đơn vẫn gắn ca lúc bán. Biên bản đã chốt **không đổi**, đơn cũng không vào ca đang mở. Thêm action đọc `kiot.ca.get` (`GET /api/v1/kiot/ca/xem?ca_id`) trả biên bản đã chốt kèm `late_offline: { count, total, by_payment }` để quản lý đối chiếu két với phần đã khai lúc chốt.
 
 ## 9. Chưa làm ở v1
 

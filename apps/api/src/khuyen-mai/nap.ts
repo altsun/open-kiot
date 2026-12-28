@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { sql } from 'kysely';
 import { remainingOf, type CustomerField, type PromoKind, type PromoProgram, type Remaining } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
+import { programsAt } from '../ban-mat-mang/lich-su.js';
 import { quotasAt, type Quota } from './luot.js';
 import { itemsOf, lotItems, toKernelRule, type OptionsIn, type RuleIn } from './luat.js';
 
@@ -71,11 +72,11 @@ async function remainingAt(tx: Tx, tenantId: string, branch: string, rows: reado
 }
 
 /** Mã giảm giá chỉ nạp khi được nhập. `lock`: khoá dòng chương trình của mã, và chương trình có hạn mức đang chọn, trước khi đếm; hai quầy cùng dùng phần cuối thì một nơi được. */
-export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: string, coupons: readonly string[], selected: readonly string[], customer: string | undefined, lock: boolean): Promise<LoadedPrograms> {
+export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: string, coupons: readonly string[], selected: readonly string[], customer: string | undefined, lock: boolean, /** P-OFF: lấy nội dung chương trình như ở giờ `at`. */ past = false): Promise<LoadedPrograms> {
   const codes = coupons.map((c) => c.trim()).filter(Boolean);
   if (lock && codes.length + selected.length) await sql`SELECT 1 FROM kiot_khuyen_mai p WHERE tenant_id = ${tenantId}::bigint AND archived_at IS NULL
     AND (code = ANY(${codes}::text[]) OR (options ? 'limits' AND EXISTS (SELECT 1 FROM unnest(${selected}::text[]) k WHERE strpos(k, p.id) > 0))) ORDER BY id FOR UPDATE`.execute(tx);
-  const { rows } = await sql<ProgramRow>`SELECT ${PROGRAM_COLS} FROM kiot_khuyen_mai
+  const { rows } = await sql<ProgramRow>`SELECT ${PROGRAM_COLS} FROM ${past ? programsAt(tenantId, at) : sql`kiot_khuyen_mai`} p
     WHERE tenant_id = ${tenantId}::bigint AND active AND archived_at IS NULL AND (start_at IS NULL OR start_at <= ${at}) AND (end_at IS NULL OR end_at >= ${at})
       AND ((auto_apply AND kind NOT IN ('voucher', 'member_tier')) OR code = ANY(${codes}::text[])) ORDER BY id`.execute(tx);
   const limited = rows.filter((r) => r.kind === 'voucher').map((r) => r.id);

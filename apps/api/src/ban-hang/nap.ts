@@ -6,6 +6,7 @@ import { sql, type Transaction } from 'kysely';
 import type { SaleItem } from '@open-kiot/retail-kernel';
 import { Errors } from '@bizcity/platform/core/errors';
 import type { KhoQua } from '../kho-qua/kho.js';
+import { goodsAt, pricesAt } from '../ban-mat-mang/lich-su.js';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- kiểu Database của lõi không biết bảng kiot_* / cc_*
 export type Tx = Transaction<any>;
@@ -41,26 +42,27 @@ export async function assertCounterStaff(tx: Tx, tenantId: string, code: string,
 }
 
 /** Mặt hàng bán được tại kho: còn dùng, có mã thuế. Thiếu thì không có trong Map (báo đúng dòng ở quoteSale). */
-export async function loadItems(tx: Tx, tenantId: string, ids: readonly string[], kho: string): Promise<Map<string, SaleItem>> {
-  const all = await loadItemHeads(tx, tenantId, ids, kho);
+export async function loadItems(tx: Tx, tenantId: string, ids: readonly string[], kho: string, at?: Date): Promise<Map<string, SaleItem>> {
+  const all = await loadItemHeads(tx, tenantId, ids, kho, at);
   return new Map([...all].filter((e): e is [string, SaleItem] => e[1].taxCode !== null));
 }
 
 // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — tách phần nạp để màn tìm hàng thấy cả mặt hàng chưa khai thuế (taxCode null: chưa bán được)
 // [2026-12-27 11:39 PM Johnny Chu - Chu Hoàng Anh] L4-DVT — mainUnit: ĐVT đánh dấu bán chính ở danh mục (open-pos@104b3075:react/packages/pos-core/src/units.ts:95); null = ĐVT gốc
 export type ItemHead = Omit<SaleItem, 'taxCode'> & { taxCode: string | null; mainUnit?: string | null };
-export async function loadItemHeads(tx: Tx, tenantId: string, ids: readonly string[], kho: string): Promise<Map<string, ItemHead>> {
+// [2026-12-28 10:25 PM Johnny Chu - Chu Hoàng Anh] P-OFF-MAY-CHU — `at`: giá, thuế và cờ bán như ở giờ đó (đơn lập lúc mất mạng); tên, ĐVT, trạng thái mặt hàng luôn là hiện hành
+export async function loadItemHeads(tx: Tx, tenantId: string, ids: readonly string[], kho: string, at?: Date): Promise<Map<string, ItemHead>> {
   const uniq = [...new Set(ids)];
   if (uniq.length === 0) return new Map();
   const { rows: heads } = await sql<{ id: string; code: string; name: string; uom: string; tax_code: string | null; la_hang_chinh: boolean; gui_thue: boolean; noi_bo: boolean; khong_ban: boolean }>`
     SELECT i.id, i.code, i.name, i.uom, h.tax_code, coalesce(h.la_hang_chinh, false) AS la_hang_chinh, coalesce(h.gui_thue AND h.khai_thue AND NOT h.noi_bo, true) AS gui_thue, coalesce(h.noi_bo, false) AS noi_bo, coalesce(h.khong_ban, false) AS khong_ban
-      FROM cc_items i LEFT JOIN kiot_hang_ban h ON h.tenant_id = i.tenant_id AND h.item_id = i.id
+      FROM cc_items i LEFT JOIN ${at ? goodsAt(tenantId, uniq, at) : sql`kiot_hang_ban`} h ON h.tenant_id = i.tenant_id AND h.item_id = i.id
      WHERE i.tenant_id = ${tenantId}::bigint AND i.id = ANY(${uniq}::text[]) AND i.status <> 'retired'`.execute(tx);
   const { rows: units } = await sql<{ item_id: string; unit: string; ratio: string; is_default: boolean }>`
     SELECT item_id, unit, ratio::text, is_default FROM cc_item_units
      WHERE tenant_id = ${tenantId}::bigint AND item_id = ANY(${uniq}::text[]) AND retired_at IS NULL ORDER BY cc_item_units.ratio, id`.execute(tx);
   const { rows: prices } = await sql<{ item_id: string; unit: string; kho: string; gia: string }>`
-    SELECT item_id, unit, kho, gia::text FROM kiot_gia
+    SELECT item_id, unit, kho, gia::text FROM ${at ? pricesAt(tenantId, uniq, at) : sql`kiot_gia`} g
      WHERE tenant_id = ${tenantId}::bigint AND item_id = ANY(${uniq}::text[]) AND kho IN ('', ${kho})`.execute(tx);
 
   const out = new Map<string, ItemHead>();
