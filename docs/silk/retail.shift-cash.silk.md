@@ -67,7 +67,7 @@ Mỗi quầy một ca mở; chốt ca đếm két theo mệnh giá, tiền phả
 | R06 | positive | `apps/web/e2e/ca.e2e.ts` | ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới |
 | R02 | negative | `apps/web/e2e/ca.e2e.ts` | máy chủ báo lệch bảng đếm thì ca vẫn mở; mất phản hồi lúc chốt rồi bấm lại vẫn một biên bản |
 | R03 | positive | `apps/web/e2e/ca.e2e.ts` | máy chủ báo lệch bảng đếm thì ca vẫn mở; mất phản hồi lúc chốt rồi bấm lại vẫn một biên bản |
-| R05 | negative | `apps/web/e2e/ca.e2e.ts` | cửa hàng bắt buộc mở ca: bán khi chưa mở thì hộp Mở ca bật lên, giỏ còn nguyên, mở xong bán được; đơn chưa rõ kết quả phải có lý do mới chốt |
+| R05 | negative | `apps/web/e2e/ca.e2e.ts` | cửa hàng bắt buộc mở ca: vào màn bán được nhắc một lần, chưa mở thì không thu tiền, giỏ còn nguyên, mở xong bán được; ca bị chốt ở máy khác thì máy chủ từ chối và hộp Mở ca bật lên; đơn chưa rõ kết quả phải có lý do mới chốt |
 | R07 | negative | `apps/web/e2e/ca.e2e.ts` | còn việc dở: đơn chờ QR phát sinh lúc đang đếm thì bị chặn, giữ số đã đếm, vẫn chốt phải có lý do; hoá đơn giữ chỉ nhắc |
 | R02 | positive | `apps/web/test/shift.test.ts` | mệnh giá 500k đến 1k, cộng tiền lẻ, chỉ giữ dòng có tờ; tổng bằng tổng máy chủ tự tính |
 | R08 | positive | `apps/api/test/thu-no.test.ts` | ca: tiền mặt thu nợ cộng vào két phải có, không tính là doanh thu; chuyển khoản hiện riêng |
