@@ -181,6 +181,14 @@ describe('L2-ONLINE-TAB công tắc Đơn online', () => {
       expect(await ma(goi('tn', '', { ...don(), quay: Q }))).toEqual([409, 'ONLINE_OFF']);
       expect(await ma(goi('bot', '/bot/don', { ...cu, external_ref: `TAT2-${k.RUN}` }))).toEqual([409, 'ONLINE_OFF']);
       expect(await xong('bot', '/bot/don', cu)).toMatchObject({ created: false, order: { id: truoc.id } });
+      // L2-ONLINE-CON-DO: đang tắt vẫn đếm và xử lý được đơn dở
+      const con = async (ten: string) => (await k.ok(k.goi(ten, 'GET', '/kiot/cai-dat/cua-hang'))).online_left as number, n1 = await con('tn'), n2 = await con('tn2');
+      expect(n1).toBeGreaterThan(0);
+      expect((await ds('open')).rows.map((r: Row) => r.id)).toContain(truoc.id);
+      await k.ok(buoc(truoc, 'confirmed')); await k.ok(buoc(truoc, 'shipping'));
+      expect(await con('tn')).toBe(n1); // đang giao vẫn là đơn dở
+      await k.ok(thu(truoc));
+      expect([await con('tn'), await con('tn2')]).toEqual([n1 - 1, n2]); // xong thì hết đếm; chi nhánh khác chỉ đếm đơn của mình
     } finally { await k.ok(doi('chu', true)); }
     expect((await xong('tn', '', { ...don(), quay: Q })).status).toBe('new');
   });

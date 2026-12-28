@@ -82,8 +82,8 @@ export function RedeemRows({ s, t, f }: Props) {
     <>
       {s.redeemLines.map((l) => (
         <tr key={l.line_key} data-testid="redeem-gift">
-          <td /><td>{l.sku}</td><td><span className="ks-tag">{t('tag_gift')}</span><b>{l.name}</b><small>{t('pt_gift_row')}</small></td><td>{showQty(l.qty, f)}</td><td>{l.unit}</td>
-          <td className="ks-num">0</td><td /><td /><td /><td /><td className="ks-num"><b>0</b></td><td />
+          <td /><td>{l.sku}</td><td><span className="ks-tag">{t('tag_gift')}</span><b>{l.name}</b></td><td>{showQty(l.qty, f)}</td><td>{l.unit}</td>
+          <td className="ks-num">0</td><td /><td /><td /><td /><td className="ks-num"><b>0</b></td><td>—</td><td className="ks-note"><span>{t('pt_gift_row')}</span></td>
         </tr>
       ))}
     </>

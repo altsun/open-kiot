@@ -9,6 +9,7 @@ export const manualEn: Record<keyof typeof manualVi, string> = {
   customer_use_new: 'Use new customer', customer_code: 'Code', customer_name: 'Name', customer_is_new: 'New customer', customer_walk_code: 'WALK-IN', customer_walk_name: 'Walk-in customer',
   owe_rest: 'Put the missing {amount} on credit', owe_title: 'On credit {amount}', owe_who: 'Customer', owe_name: 'Customer name', owe_phone: 'Phone', owe_confirm: 'Sell on credit (Enter)',
   owe_note: 'Collect {amount} in cash; the rest goes to the customer account.',
+  expiry_col: 'Expiry', gift_why: 'Reason: {reason}', stock_hint: 'Stock in the shop\'s selling warehouse, gift warehouse not included. The stock ledger and stock report list each warehouse.',
   discount_pct: 'Disc. (%)', discount_of: 'Discount amount {name}', discount_pct_of: 'Discount % {name}', tag_manual: 'MANUAL', tag_gift: 'GIFT',
   manual_denied: 'This account may not give manual discounts or gifts', save: 'Save',
   reason_title: 'Discount reason: {name}', reason: 'Reason (required)', reason_ph: 'E.g. VIP customer, store opening, damaged stock…',
