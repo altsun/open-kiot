@@ -7,7 +7,7 @@ keywords: [lo-hang, han-dung, fefo, ton-theo-lo, dem-theo-lo, sap-het-han, stock
 version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 0598357ea1f39bd2db084a034edc93575564639f
+commit: 1c1014fad98ddc31bdff782d69c4b4e9798dd01d
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -23,6 +23,8 @@ contributors: [gh:Thuy2k, gh:H-Joyy]
 <!-- sinh bằng silk.mjs new (việc L4-LO-1); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
 
 <!-- [2026-12-28 05:53 PM Johnny Chu - Chu Hoàng Anh] L1-HANG-LO — đọc lại và ghim 0598357ea: màn bán hiện lô vừa quét, luật không đổi -->
+
+<!-- [2026-12-28 06:09 PM Johnny Chu - Chu Hoàng Anh] L1-HANG-LO — đọc lại và ghim 1c1014fad: gộp hai nhánh cùng ghim, luật hai bên đủ -->
 
 # Silk — Lô và hạn dùng của hàng tồn trong Kiot
 

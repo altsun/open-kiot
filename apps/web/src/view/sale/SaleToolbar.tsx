@@ -37,7 +37,7 @@ export function SaleToolbar({ s, onBrowse, t, f }: { s: Sale; onBrowse: () => vo
       </label>
       {s.sources.length > 0 ? (
         <label className="ks-field"><span>{t('source')}</span>
-          <select value={s.source} disabled={Boolean(s.tab.attempt)} onChange={(e) => s.chooseSource(e.target.value)}>{s.sources.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select>
+          <select value={s.source} disabled={Boolean(s.tab.attempt || s.tab.online)} onChange={(e) => s.chooseSource(e.target.value)}>{s.sources.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select>
         </label>
       ) : null}
       <Btn className="ks-browse-open" onClick={onBrowse}>{t('bw_open')}</Btn>

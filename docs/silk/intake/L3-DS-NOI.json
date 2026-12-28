@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-DS-NOI",
+  "ref": "P4-4",
+  "target_branch": "main",
+  "base_sha": "c7d686925dfd835114ddee9e0ab51b2595a901f6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "danh sách mọi cửa hàng đã nối hay chưa nối kế toán",
+      "status": "OK",
+      "ids": [
+        "retail.return-approval",
+        "retail.sales-report",
+        "retail.sale-receipt",
+        "retail.store-cutover",
+        "retail.sell-on-credit"
+      ],
+      "result_digest": "sha256:0c0f27d473c5c7b69d2a9a1209f0d56fbe7204443996b1bf69d4cbba34de43c6",
+      "at": "2026-12-28T03:18:49.204Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "danh sách mọi cửa hàng đã nối hay chưa nối kế toán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T03:18:49.204Z"
+    },
+    {
+      "op": "library.search",
+      "query": "danh sách mọi cửa hàng đã nối hay chưa nối kế toán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T03:18:49.204Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}

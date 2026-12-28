@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-QUY-SHIP",
+  "ref": "L4-QUY-SHIP",
+  "target_branch": "main",
+  "base_sha": "220ebbafde65267e94ae921b201b20b56b23bedf",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tiền ship thu hộ trong sổ quỹ két",
+      "status": "OK",
+      "ids": [
+        "retail.cash-book",
+        "retail.ship-collect"
+      ],
+      "result_digest": "sha256:6ab0d4ab0b933aa8bbc5357f5a5ffbc44ea68ff0ff6154a2b9a53b577c31e727",
+      "at": "2026-12-28T03:39:32.810Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tiền ship thu hộ trong sổ quỹ két",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T03:39:32.810Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tiền ship thu hộ trong sổ quỹ két",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T03:39:32.810Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.cash-book"
+    ]
+  }
+}

@@ -19,6 +19,7 @@ import { showMoney, sign, type Fmt } from '../../model/sale/money';
 import { saveFile } from '../save-file';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { EntrySheet, FundSettingsSheet } from './FundSheets';
+import { FundOff, FundSwitch } from './FundSwitch';
 
 type P = { v: FundView; s: Fund; t: ShellT; f: Fmt };
 
@@ -45,6 +46,7 @@ function Page({ v, t, f }: Omit<P, 's'>) {
   const [fileError, setFileError] = useState<unknown>(null);
   const s = v.fund;
   if (v.mustPick) return <BranchPick v={v} t={t} />;
+  if (v.off !== null) return <><div className="ks-filters"><BranchSelect v={v} t={t} /></div><FundOff key={v.off} v={v} branch={v.off} t={t} f={f} /></>;
   if (!s) {
     if (!v.error) return <State kind="loading" title={t('fund_loading')} />;
     const e = cashierError(v.error, [], t, f);
@@ -63,6 +65,7 @@ function Page({ v, t, f }: Omit<P, 's'>) {
         <span className="ks-gap" />
         <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
         <Btn onClick={() => { setFileError(null); v.api.file(s.chi_nhanh, s).then(saveFile).catch(setFileError); }}>{t('fund_excel')}</Btn>
+        <FundSwitch key={s.chi_nhanh} v={v} branch={s.chi_nhanh} on={false} t={t} f={f} />
         {canWrite ? <><Btn onClick={() => setOpen('settings')}>{t('fund_settings')}</Btn><Btn tone="primary" onClick={() => setOpen('entry')}>{t('fund_add')}</Btn></> : null}
       </div>
       {stale ? <p className="ks-warn" role="alert">{t(v.error ? 'fund_stale' : 'fund_excel_failed')} {cashierError(stale, [], t, f).title}</p> : null}

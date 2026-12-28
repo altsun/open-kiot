@@ -97,3 +97,6 @@ export const sellNextHash = (saleId: string): string => `${SALE_HASH}?khach=${en
 export const sellNextOf = (hash: string): string | null => (isSaleHash(hash) ? new URLSearchParams(hash.split('?')[1] ?? '').get('khach') : null);
 export const sellToHash = (code: string): string => `${SALE_HASH}?ma-khach=${encodeURIComponent(code)}`;
 export const sellToOf = (hash: string): string | null => (isSaleHash(hash) ? new URLSearchParams(hash.split('?')[1] ?? '').get('ma-khach') : null);
+/** Hoàn tất một đơn online: màn bán mở hoá đơn điền sẵn (L2-ONLINE-BAN). */
+export const onlineBillHash = (id: string): string => `${SALE_HASH}?don-online=${encodeURIComponent(id)}`;
+export const onlineBillOf = (hash: string): string | null => (isSaleHash(hash) ? new URLSearchParams(hash.split('?')[1] ?? '').get('don-online') : null);

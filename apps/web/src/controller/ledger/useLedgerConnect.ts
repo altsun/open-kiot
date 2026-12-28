@@ -18,6 +18,7 @@ export function useLedgerConnect(call: KeyedCall, onSaved: () => void) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<FormProblem | null>(null);
   const [failure, setFailure] = useState<ConnectFailure | null>(null);
+  const [switched, setSwitched] = useState<boolean | null>(null), [cashDiffError, setCashDiffError] = useState('');
   const state = after ?? loaded?.state ?? null;
   const form: ConnectForm = { base_url: typed.base_url ?? state?.base_url ?? '', remote_tenant: typed.remote_tenant ?? state?.remote_tenant ?? '' };
 
@@ -30,6 +31,12 @@ export function useLedgerConnect(call: KeyedCall, onSaved: () => void) {
     setBusy(true);
     try { setAfter(await api.connect(form, key)); setTyped({}); onSaved(); } catch (e) { setFailure(failureOf(e, key)); } finally { setBusy(false); }
   };
-  return { loading, loadError: got && 'error' in got ? got.error : null, state, allowed: loaded?.allowed ?? false, saved: after !== null && !busy && !failure && !problem,
+  // [2026-12-28 08:54 AM Johnny Chu - Chu Hoàng Anh] L3-LECH-KET — công tắc gửi chênh lệch két; hiện theo trả lời của máy chủ, hỏng thì giữ nguyên và báo
+  const setCashDiff = async (on: boolean): Promise<void> => {
+    if (busy) return;
+    setBusy(true); setCashDiffError('');
+    try { const s = await api.setCashDiff(on); setSwitched(s.cash_diff_journal); } catch (e) { setCashDiffError(failureOf(e, '').message || '?'); } finally { setBusy(false); }
+  };
+  return { cashDiff: switched ?? state?.cash_diff_journal ?? false, setCashDiff, cashDiffError, loading, loadError: got && 'error' in got ? got.error : null, state, allowed: loaded?.allowed ?? false, saved: after !== null && !busy && !failure && !problem,
     form, set: (x: Partial<ConnectForm>) => { setTyped((t) => ({ ...t, ...x })); }, keepsKey: state !== null && keepsSavedKey(state, form), busy, problem, failure, submit };
 }

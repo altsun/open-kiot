@@ -9,20 +9,25 @@ import { useSaleT } from '../../i18n/sale';
 import { saleApi, type Identity } from '../../model/sale/api';
 import type { Words } from '../../model/report/grid';
 import { loadTraining, trainingAt, trainingHash, videoUrl, type Lesson, type Training } from '../../model/training';
+import { EDIT_HASH, isEditHash } from '../../model/training-edit';
+import { SETTINGS_WRITE } from '../../model/settings/doc-code';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { Waiting } from '../stock/parts';
+import { TrainingEditor } from './TrainingEditor';
 import './training.css';
 
 export function TrainingPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const c = useCounter(useMemo(() => saleApi(call), [call]), identity), w = useSaleT();
-  const r = useFresh('dao-tao', () => loadTraining(call));
+  const edit = isEditHash(hash), canEdit = Boolean(c.who?.permissions?.includes(SETTINGS_WRITE));
+  const r = useFresh(edit ? null : 'dao-tao', () => loadTraining(call));
+  const compose = canEdit ? <a className="bz-btn" href={EDIT_HASH}>{w.t('sd_compose')}</a> : null;
   const items = r.data?.items ?? [], now = trainingAt(items, hash);
   return (
     <CounterFrame c={c} here="training" call={call} onSignedOut={onSignedOut} t={w.t} f={w.f}>{() => (
       <main className="ks-orders dt">
-        {!r.data ? <Waiting error={r.error} title="dao_failed" retry={r.again} t={w.t} f={w.f} /> : !now ? <State kind="empty" title={w.t('dao_empty')} /> : (
+        {edit ? (canEdit ? <TrainingEditor call={call} scope={c.scope} w={w} /> : <State kind="denied" title={w.t('sd_denied')} />) : !r.data ? <Waiting error={r.error} title="dao_failed" retry={r.again} t={w.t} f={w.f} /> : !now ? <State kind="empty" title={w.t('dao_empty')} action={compose} /> : (
           <>
-            <nav aria-label={w.t('dao_list')}>{items.map((x) => <a key={x.code} href={trainingHash(x.code)} aria-current={x === now ? 'page' : undefined}>{x.title}</a>)}</nav>
+            <nav aria-label={w.t('dao_list')}>{items.map((x) => <a key={x.code} href={trainingHash(x.code)} aria-current={x === now ? 'page' : undefined}>{x.title}</a>)}{compose}</nav>
             <Body key={now.code} x={now} w={w} />
           </>
         )}

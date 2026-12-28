@@ -31,6 +31,8 @@ export interface ConfirmBody extends PartnerFields {
   /** Ghi chú tổng, nguồn bán. */
   note?: string;
   source?: string;
+  /** Đơn online của hoá đơn này. */
+  online_id?: string;
   /** Tiền ship thu hộ; payments gồm cả phần này, expected_total thì không. */
   ship_collect?: string;
   expected_total: string;
@@ -52,7 +54,7 @@ export interface Owe { amount: string; customer: CartCustomer }
 /** `due` = tiền khách trả lần này; tổng đơn = due − tiền ship + tiền hàng trả (đơn đổi) + voucher hãng trả thay. */
 export function newAttempt(quay: string, tab: CartTab, payments: PaymentPart[], due: string, env: { now: number; id: () => string }, owe?: Owe, promo?: PromoAsk, source?: string, voucher?: VoucherPay, ship = '0'): Attempt {
   const own = sign(ship) > 0 ? minus(due, ship) : due;
-  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), ...(promo ? { promo } : {}), ...redeemFields(tab), ...(voucher ? { vouchers: voucher.codes } : {}), ...(tab.note?.trim() ? { note: tab.note.trim() } : {}), ...(source ? { source } : {}), ...(sign(ship) > 0 ? { ship_collect: ship } : {}), expected_total: voucher ? sum([fullTotal(own, tab.exchange), voucher.paid]) : fullTotal(own, tab.exchange) }, startedAt: env.now, sends: 0, ...(voucher && voucher.paid !== '0' ? { brandPaid: voucher.paid } : {}), ...(tab.exchange ? { exchange: tab.exchange.part } : {}) };
+  return { key: env.id(), body: { quay, lines: saleLines(tab), payments, ...(owe ? { debt: owe.amount } : {}), ...(payments.some((p) => p.method === 'QR') ? { qr_wait: true as const } : {}), ...partnerFields(owe?.customer ?? tab.customer), ...(promo ? { promo } : {}), ...redeemFields(tab), ...(voucher ? { vouchers: voucher.codes } : {}), ...(tab.note?.trim() ? { note: tab.note.trim() } : {}), ...(source ? { source } : {}), ...(tab.online ? { online_id: tab.online.id } : {}), ...(sign(ship) > 0 ? { ship_collect: ship } : {}), expected_total: voucher ? sum([fullTotal(own, tab.exchange), voucher.paid]) : fullTotal(own, tab.exchange) }, startedAt: env.now, sends: 0, ...(voucher && voucher.paid !== '0' ? { brandPaid: voucher.paid } : {}), ...(tab.exchange ? { exchange: tab.exchange.part } : {}) };
 }
 
 export const markSent = (a: Attempt): Attempt => ({ ...a, sends: a.sends + 1 });
