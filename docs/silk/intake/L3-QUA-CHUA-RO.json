@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-QUA-CHUA-RO",
+  "ref": "POS-RULE-131",
+  "target_branch": "main",
+  "base_sha": "deff3723ebcd2704f14b401b6aa4060c859694a1",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "quà không rõ hàng chính dưới 24 tháng: không tự bỏ khỏi hoá đơn, cảnh báo",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:49:54.414Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "quà không rõ hàng chính dưới 24 tháng: không tự bỏ khỏi hoá đơn, cảnh báo",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:49:54.414Z"
+    },
+    {
+      "op": "library.search",
+      "query": "quà không rõ hàng chính dưới 24 tháng: không tự bỏ khỏi hoá đơn, cảnh báo",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:49:54.414Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.e-invoice"
+    ]
+  }
+}
