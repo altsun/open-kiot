@@ -99,6 +99,7 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 | R18 | positive | `apps/web/test/offline-engine.test.ts` | khoá đơn do máy bán sinh là UUID v7: xếp theo khoá là xếp theo giờ lập |
 | R19 | negative | `apps/web/test/offline-engine.test.ts` | cửa hàng tắt công tắc: không xin gói, không xin số, mất mạng thì lỗi như cũ; đơn đã lập vẫn được gửi |
 | R19 | detects | `apps/web/test/offline-engine.test.ts` | gói của quầy cũ về muộn không lọt sang quầy mới; nhịp giữ gói hỏng ba lần cũng tự bật |
+| R17 | detects | `apps/web/test/session.test.ts` | mất mạng lúc làm mới vé, có mạng lại mà vé đã bị thu hồi thì vẫn về màn đăng nhập, kèm đúng lý do |
 
 ## Nguồn
 
