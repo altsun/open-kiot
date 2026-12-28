@@ -57,7 +57,7 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 
 ## Lịch sử
 
-- 2026-12-28: 0.4.0, thêm R13: nút Hoàn tất đổ đơn vào màn bán — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`react/src/features/cart/cartLogic.ts`); không tính là bằng chứng native (UIU-05b).
+- 2026-12-28: 0.4.0, thêm R13: nút Hoàn tất đổ đơn vào màn bán — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`react/src/features/cart`); không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.3.0, thêm R12; bản 0.2.0 lấy mốc bằng id nên mất việc khi hai giao dịch đan nhau (người điều phối đọc mã thấy).
 - 2026-12-28: 0.2.0, thêm R09, R10, R11 và màn `#/don-online` — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`react/src/features/online`); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
