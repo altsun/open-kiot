@@ -90,13 +90,14 @@ describe('P-OFF — công tắc, dải số, gói dữ liệu', () => {
   });
 
   it('gói đủ hàng, giá theo ĐVT, thuế, tồn, và chia trang cùng một phiên bản', async () => {
+    const sale = await k.ban('tn', Q1, X, [{ method: 'TM', amount: '100000' }]);
     const first = await k.ok(bundle('&limit=1')), seen: Row[] = [...first.items];
     for (let c = first.next_cursor; c;) { const p = await k.ok(bundle(`&limit=2000&cursor=${c}&version=${first.version}`)); expect(p.head).toBeUndefined(); expect(p.version).toBe(first.version); seen.push(...p.items); c = p.next_cursor; }
     expect(seen).toHaveLength(first.total_items);
     expect(new Set(seen.map((i) => i.item_id)).size).toBe(seen.length);
     expect(seen.find((i) => i.item_id === X)).toMatchObject({ sku: `DA${k.RUN}`, tax_code: 'R08', no_sale: false, internal: false, units: [{ unit: 'Chai', ratio: '1', decimal: false }, { unit: 'Thùng', decimal: false }], company_prices: { Chai: '100000.0000' } });
     expect(first.head).toMatchObject({ counter: { code: Q1, branch: 'CN01', kho: 'KD' }, stock_policy: 'block', min_total: '1000', payment_methods: ['TM', 'CK', 'POS'], limits: { max_age_hours: 168, future_minutes: 5 } });
-    expect(first.head.sources.filter((s: Row) => s.is_default)).toHaveLength(1);
+    expect(first.head.sources.filter((s: Row) => s.is_default).map((s: Row) => s.code)).toEqual([sale.source_code]);
   });
 
   it('phiên bản đổi khi giá đổi, không đổi khi bán hàng; đang tải dở mà giá đổi thì phải tải lại', async () => {

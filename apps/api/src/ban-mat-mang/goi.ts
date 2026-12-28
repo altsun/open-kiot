@@ -6,7 +6,7 @@ import { sql } from 'kysely';
 import { z } from 'zod';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import type { SaleWindow } from '@open-kiot/retail-kernel';
+import { matchSaleSource, type SaleWindow } from '@open-kiot/retail-kernel';
 import { openCaOf, requireShift } from '../actions/ca.js';
 import { asStockPolicy, DECIMAL_QTY_KEY, STOCK_POLICY_KEY, switchOn } from '../ban-hang/cai-dat.js';
 import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type QuayBan, type Tx } from '../ban-hang/nap.js';
@@ -41,12 +41,12 @@ async function headOf(ctx: ActionContext, quay: QuayBan, name: string, at: Date)
   const tx = ctx.data.tx as unknown as Tx, db = tx as never, t = ctx.tenant.id;
   const ca = await openCaOf(tx, t, quay.id), qua = await khoQua(tx, t, quay);
   const hours = (await sql<SaleWindow>`SELECT open, close FROM kiot_khung_gio WHERE tenant_id = ${t}::bigint AND chi_nhanh = ${quay.chiNhanh}`.execute(tx)).rows[0];
-  const { online_left: _left, ...shop } = await shopInfo(ctx);
+  const { online_left: _left, ...shop } = await shopInfo(ctx), sources = (await saleSources(tx, t)).filter((s) => s.active), first = matchSaleSource(sources, undefined);
   return {
     counter: { code: quay.code, name, branch: quay.chiNhanh, kho: quay.kho }, shop,
     shift: ca && { ca_id: ca.id, opened_at: ca.opened_at.toISOString(), opened_by_name: ca.opened_by_name }, require_shift: await requireShift(db, t),
     stock_policy: asStockPolicy(await ctx.settings.get(STOCK_POLICY_KEY)), min_total: String(await minAt(ctx, quay.chiNhanh)), sale_window: windowOf(hours),
-    sources: (await saleSources(tx, t)).filter((s) => s.active).map((s, i) => ({ code: s.code, name: s.name, kind: s.kind, is_default: i === 0 })),
+    sources: sources.map((s) => ({ code: s.code, name: s.name, kind: s.kind, is_default: first.ok && s.code === first.source.code })),
     gift_kho: qua.rieng ? { kho: qua.kho, separate: true } : null, payment_methods: ['TM', 'CK', 'POS'],
     programs: await programsFor(tx, t, quay.chiNhanh, at), limits: { max_age_hours: MAX_AGE_HOURS, future_minutes: FUTURE_MINUTES },
   };
