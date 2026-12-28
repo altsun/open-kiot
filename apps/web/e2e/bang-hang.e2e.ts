@@ -29,3 +29,17 @@ test('bảng hàng đủ 13 cột đúng thứ tự: dòng bán, dòng quà tay 
   await expect(qua).toHaveCount(0);
   await expect(ban).toHaveCount(1);
 });
+
+test('giỏ trống: nút Thanh toán khoá kèm lý do, F7 không mở hộp; có hàng thì mở, bỏ hết hàng thì khoá lại', async ({ page }) => {
+  await open(page, 'BANGHANG', 'quan-ly@vi-du.test');
+  const nut = page.getByRole('button', { name: 'Thanh toán', exact: true });
+  await expect(nut).toBeDisabled();
+  await expect(page.locator('.ks-pay')).toContainText('Giỏ hàng trống');
+  await page.keyboard.press('F7');
+  await expect(dialog(page)).toHaveCount(0);
+  await scan(page, HANG.ao.barcode);
+  await expect(row(page, HANG.ao.name)).toHaveCount(1);
+  await expect(nut).toBeEnabled();
+  await page.getByRole('button', { name: `Bỏ ${HANG.ao.name}` }).click();
+  await expect(nut).toBeDisabled();
+});
