@@ -7,6 +7,7 @@ import { SCALE, fromScaled, isWholeQty, qtyDecimalsOf, qtyForUnit, toScaled } fr
 import type { Attempt } from './attempt';
 import type { CartCustomer } from './customer';
 import type { Exchange } from './exchange';
+import type { OnlineBill } from '../online/bill';
 import type { ManualDiscount } from './manual';
 import type { PromoPick } from './promo';
 import type { PayChoice } from './split';
@@ -21,7 +22,7 @@ export interface FoundItem {
 }
 export interface CartLine { key: string; itemId: string; sku: string; name: string; unit: string; units: SaleUnit[]; qty: string; available: string; /** Giảm tay / quà tay luôn đi kèm lý do (manual.ts). */ discount?: ManualDiscount; gift?: true; reason?: string; /** Giá máy chủ báo lần gần nhất, chỉ để báo mã vừa đổi giá (reprice.ts). */ seen?: { unit: string; price: string; tax?: string } }
 /** `payMethod`: ô "Hình thức TT" của hoá đơn; không có = chưa chọn (hoá đơn mới luôn trống, không mặc định Tiền mặt — cartLogic.ts:104). */
-export interface CartTab { id: string; no: number; lines: CartLine[]; touchedAt: number; payMethod?: PayChoice; customer?: CartCustomer; promo?: PromoPick; /** Phần thưởng đổi bằng điểm (points.ts). */ redeem?: string[]; /** Mã voucher cửa hàng / hãng (vouchers.ts). */ vouchers?: string[]; /** Ghi chú tổng, nguồn bán đã chọn (extras.ts). */ note?: string; source?: string; /** Hoá đơn đổi hàng: phần hàng trả đi cùng. */ exchange?: Exchange; attempt?: Attempt }
+export interface CartTab { id: string; no: number; lines: CartLine[]; touchedAt: number; payMethod?: PayChoice; customer?: CartCustomer; promo?: PromoPick; /** Phần thưởng đổi bằng điểm (points.ts). */ redeem?: string[]; /** Mã voucher cửa hàng / hãng (vouchers.ts). */ vouchers?: string[]; /** Ghi chú tổng, nguồn bán đã chọn (extras.ts). */ note?: string; source?: string; /** Hoá đơn đổi hàng: phần hàng trả đi cùng. */ exchange?: Exchange; /** Hoá đơn của một đơn online: chốt đơn gửi kèm mã, máy chủ hoàn tất đơn online cùng lúc (L2-ONLINE-BAN). */ online?: OnlineBill; /** Tiền ship khách trả, ngoài tổng đơn. */ ship?: string; attempt?: Attempt }
 export interface CartState { v: 1; tabs: CartTab[]; activeId: string }
 
 export interface Env { now: number; id: () => string }
