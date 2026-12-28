@@ -69,4 +69,11 @@ describe('L3-TRA-QL chi tiết phiếu trả', () => {
     expect(d.status).toBe('posted');
     expect((d.payload as Row).lines.map((l: Row) => [l.lineKey, l.warehouseCode])).toEqual([['1', LOI], ['2', undefined]]);
   });
+
+  it('phiếu trả hàng lỗi lập trước khi dòng trả có cột kho của sổ: chứng từ vẫn nêu kho hàng trả lại', async () => {
+    const s = await A.sell('1'), r = await tra(s.no, [{ line_key: '1', qty: '1', condition: 'bad' }]), { deliverShop } = await import('../src/ke-toan/gui.js');
+    await q(`BEGIN; SET LOCAL session_replication_role = replica; UPDATE kiot_return_line SET kho_so = '' WHERE return_id = (SELECT id FROM kiot_return WHERE tenant_id = ${A.tenant} AND doc_ref = '${r.return_id}'); COMMIT`); // cột chỉ có từ 0268
+    for (let i = 0; i < 4; i++) { await pump(A.tenant); await skipWait(A.tenant); await deliverShop(A.tenant); }
+    expect(((await deliveryOf(A.tenant, r.return_id))!.payload as Row).lines.map((l: Row) => l.warehouseCode)).toEqual([LOI]);
+  });
 });
