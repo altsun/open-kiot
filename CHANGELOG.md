@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Kiểm (dùng lại Silk của lõi)
+- 2026-12-28 — <!-- [2026-12-28 10:12 PM Johnny Chu - Chu Hoàng Anh] SILK-I18N-R01 --> **Bộ chữ màn bán theo luật hai ngôn ngữ của lõi**: test gọi bộ kiểm của lõi (`messageErrors`, Silk `hoanganh8389/open-silk:platform.i18n-locale-invariants` luật R01, ghim open-backend v0.9.17) trên đúng bộ chữ `saleT` dùng lúc chạy: câu tiếng Anh có khoá lạ hoặc tham số khác tiếng Việt thì test đỏ. Bộ chữ hiện tại đã đạt, không đổi chữ nào. Biên nhận dùng lại: `docs/receipts/SILK-I18N-R01.json`.
+
 ### Thêm (màn bán, QR, hoá đơn, kho)
 - 2026-12-28 — <!-- [2026-12-28 03:51 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-11 --> **Màn bán**: hộp hoá đơn điện tử sau khi thu tiền, voucher của khách, khuyến mại theo nguồn bán và chương trình đòi thông tin khách (#217, #218, #222).
 - **Khung ứng dụng** (#219, #220): địa chỉ trống mở màn bán, trang quản trị ở `#/quan-tri`; đổi mật khẩu ở quầy; tab trang giữ bộ lọc đang xem.
