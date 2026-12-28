@@ -30,4 +30,6 @@ export const extrasEn: Record<keyof typeof extrasVi, string> = {
   line_no_price: '0 · no price', line_no_price_hint: 'This unit has no price yet and cannot be sold', line_no_tax: 'not set', line_no_tax_hint: 'This item has no tax rate in the catalog, so it cannot be sold', untaxed_n: '{n} items have no tax rate yet and cannot be sold.',
   not_for_sale: 'Not for sale', add_not_for_sale: '{name} is marked as not for sale; use a stock adjustment instead.', 'err.ITEM_NOT_FOR_SALE': '{line} is marked as not for sale', 'err.ITEM_NOT_FOR_SALE.hint': 'It can only leave stock through an adjustment. Remove this line and pay again.',
   lot_scan: '{name}: {lot}', lot_no: 'Lot {no}', lot_no_exp: 'no expiry date', lot_left: 'expires {date} ({n} days left)', lot_today: 'expires {date} (today)', lot_expired: 'expired {date} ({n} days ago)', lot_qty: 'lot stock {qty}', lot_none: 'this lot has no stock in this warehouse',
+  // [2026-12-28 10:47 AM Johnny Chu - Chu Hoàng Anh] L2-HIEU-UNG
+  fx_on: 'Effects: On', fx_off: 'Effects: Off', fx_off_hint: 'Turn off the moving effects. This device remembers the choice.', fx_on_hint: 'Turn on the moving effects of this theme (snow, turning drum…).',
 };
