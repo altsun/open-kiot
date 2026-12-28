@@ -7,7 +7,7 @@ keywords: [ca-ban, shift, dem-ket, cash-count, pos]
 version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
+commit: 75f4eaf4fb2f11e8457aa46e1c6d059c45f070c8
 updated: 2026-12-27
 origin: native
 spec: proposed
@@ -25,6 +25,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 01:36 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đọc lại và ghim 10d5b1774: luật và mã máy chủ không đổi từ lần ghim ở main; thêm ca kiểm ở màn cho R01, R02, R03, R05, R06, R07 -->
 
 <!-- [2026-12-28 10:37 AM Johnny Chu - Chu Hoàng Anh] L1-DOI-CHIEU-2 — đọc lại và ghim 6c362898b: luật máy chủ không đổi; màn bán chặn thanh toán ngay khi chưa mở ca hoặc chưa biết ca, ca E2E của R05 đổi tên -->
+
+<!-- [2026-12-28 11:04 AM Johnny Chu - Chu Hoàng Anh] L1-DOI-CHIEU-2 — đọc lại và ghim 75f4eaf4f: gộp main sau #271 (tiền ship vào két đứng dòng riêng), luật không đổi -->
 
 # Silk — Ca bán theo quầy và đếm két
 
