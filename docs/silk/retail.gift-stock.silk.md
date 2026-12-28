@@ -7,7 +7,7 @@ keywords: [kho-qua, KKM, qua-tang, khuyen-mai, ton-kho, gift-stock]
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 7101111cbb8c3327cb7fb5b656d822ea013a55ca
+commit: a13f17351167b1818165f57d7539fb1ba2b4a7be
 updated: 2026-12-28
 origin: native
 spec: proposed
