@@ -7,7 +7,7 @@ keywords: [đã in bill, in lại bill, chưa in, QR phần còn nợ]
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 57be0d09087262700bd25e07f5068dd791010298
+commit: 08a290d6728d1af44a8b81394142c5a6df36b242
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
