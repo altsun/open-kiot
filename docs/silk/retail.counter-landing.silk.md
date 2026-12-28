@@ -7,7 +7,7 @@ keywords: [dang-nhap, dang-xuat, phien, khung-quan-tri, thu-ngan, may-ban]
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: cb8c6fd33862bc5969d5bed6bc29e488b5f1e993
+commit: 7101111cbb8c3327cb7fb5b656d822ea013a55ca
 updated: 2026-12-28
 origin: native
 spec: proposed

@@ -7,7 +7,7 @@ keywords: [lech-ton, doi-chieu-ton, giai-trinh, can-hang, chan-ban, stock-reconc
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 09d6a56bfde48c990202cf67e4e5792f3d751da6
+commit: 7101111cbb8c3327cb7fb5b656d822ea013a55ca
 updated: 2026-12-28
 origin: native
 spec: proposed
