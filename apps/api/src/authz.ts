@@ -53,6 +53,8 @@ export const KIOT_PERMISSIONS: readonly ModulePermissionDef[] = [
   { key: 'kiot:hoa-don-xem', label: 'Xem hoá đơn điện tử, danh sách gửi thuế', risk: 'low' },
   { key: 'kiot:hoa-don-lap', label: 'Phát hành, gửi lại hoá đơn điện tử của đơn bán', risk: 'low' },
   { key: 'kiot:hoa-don-sua', label: 'Tự ghi số hoá đơn, nhập hoá đơn thay thế, sửa ngày hoá đơn', risk: 'high' },
+  // [2026-12-28 11:05 PM Johnny Chu - Chu Hoàng Anh] P-OFF-MAY-CHU — đơn lập lúc mất mạng lệch số hoặc thiếu tồn: quản lý xem rồi mới sang Kế toán
+  { key: 'kiot:mat-mang-duyet', label: 'Duyệt đơn bán lúc mất mạng bị lệch', risk: 'high' },
   { key: 'kiot:ca-mo', label: 'Mở ca, khai tiền đầu ca', risk: 'low' },
   { key: 'kiot:ca-khoa', label: 'Đóng ca, đếm tiền', risk: 'low' },
   { key: 'kiot:danh-muc-sua', label: 'Sửa danh mục hàng, bảng giá của cửa hàng', risk: 'high' },
@@ -76,7 +78,7 @@ export const KIOT_ROLES = [
   {
     key: 'kiot_quan_ly',
     label: 'Quản lý cửa hàng',
-    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:don-online-chia', 'kiot:tra-hang-lap', 'kiot:tra-hang-duyet', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua', 'kiot:chuyen-kho-duyet', 'kiot:chuyen-kho-huy', 'kiot:chuyen-kho-chenh-lech', 'kiot:ton-max-duyet', 'kiot:de-nghi-chuyen-duyet', 'kiot:xuat-dc-huy', 'kiot:hoa-don-sua',
+    permissions: [...CASHIER, 'kiot:gia-sua', 'kiot:chiet-khau-sua', 'kiot:don-huy', 'kiot:don-online-chia', 'kiot:tra-hang-lap', 'kiot:tra-hang-duyet', 'kiot:mat-mang-duyet', 'kiot:danh-muc-sua', 'kiot:ton-kho-sua', 'kiot:chuyen-kho-duyet', 'kiot:chuyen-kho-huy', 'kiot:chuyen-kho-chenh-lech', 'kiot:ton-max-duyet', 'kiot:de-nghi-chuyen-duyet', 'kiot:xuat-dc-huy', 'kiot:hoa-don-sua',
       'kiot:cau-hinh-xem', 'kiot:ke-toan-xem', 'catalog:write'],
   },
 ] as const;

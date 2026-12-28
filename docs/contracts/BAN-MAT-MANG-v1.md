@@ -2,7 +2,7 @@
 
 <!-- [2026-12-28 10:22 PM Johnny Chu - Chu Hoàng Anh] P-OFF-MAY-CHU — hợp đồng API của P-OFF, chốt trước khi viết mã để Lane 1 làm phần máy bán -->
 
-Trạng thái: **PROPOSED**. Đã có mã: mục 1 đến 6, và tra theo khoá ở mục 7. Căn cứ: ADR-0007 phần bổ sung 28/12/2026 (PR #304).
+Trạng thái: **PROPOSED**. Đã có mã phía máy chủ: mục 1 đến 8. Căn cứ: ADR-0007 phần bổ sung 28/12/2026 (PR #304).
 
 Nguồn luật: `open-ketoan@e387cf7f4:modules/pos/api/domain/offline-review.ts` (lý do chờ duyệt), `open-ketoan@e387cf7f4:docs/nghiem-thu/ban-hang/NT-BH-077-ban-khi-mat-mang.md` (đã chốt 01/12/2026), `open-pos@104b3075:react/src/features/fallback/` (hàng đợi, dải số).
 
@@ -23,6 +23,7 @@ Nguồn luật: `open-ketoan@e387cf7f4:modules/pos/api/domain/offline-review.ts`
 | `kiot.offline.find` | `GET /don/theo-khoa` | `kiot:ban-hang-xem` |
 | `kiot.offline.list` | `GET /don` | `kiot:ban-hang-xem` |
 | `kiot.offline.approve` | `POST /don/duyet` | `kiot:mat-mang-duyet` (mới, vai quản lý) |
+| `kiot.ca.get` | `GET /api/v1/kiot/ca/xem` (không theo tiền tố trên) | `kiot:ban-hang-xem` |
 
 `PUT /cong-tac` nhận `{ on, reason }`, lý do từ 3 ký tự.
 
@@ -99,7 +100,7 @@ Ra: `{ range_id, quay, codes: string[], issued_at, expires_at, cashier: { id, na
 ```
 
 - `cart` giống thân `kiot.sale.quote`: giỏ trước khuyến mại, dùng để máy chủ tính lại. `result` là đúng những gì đã in và đã thu, đóng băng từ lúc chốt.
-- `created_at` là giờ in trên phiếu. Đơn bán có mạng chưa rõ kết quả rồi chuyển sang dự phòng: là lúc thu ngân bấm "Bán dự phòng", giữ nguyên khoá ý định.
+- `created_at` là giờ in trên phiếu. Sớm hơn giờ máy chủ tới 5 phút (đồng hồ máy bán chạy nhanh) thì đơn mang giờ máy chủ lúc nhận, để không rơi ra ngoài ca đang mở. Đơn bán có mạng chưa rõ kết quả rồi chuyển sang dự phòng: là lúc thu ngân bấm "Bán dự phòng", giữ nguyên khoá ý định.
 - `created_at`, `sent_at` đã chỉnh theo độ lệch giờ máy tính từ `server_time` lần đồng bộ gần nhất.
 - `seq` là số tăng dần trên máy, theo thứ tự lập. Gửi theo thứ tự này. Máy chủ không từ chối khi thiếu một số ở giữa.
 - `sale_no` là số lấy từ dải, `null` khi in mã tạm. `printed_no` là chữ đã in trên bill.
@@ -189,16 +190,19 @@ Mã `hold`, trả `400` nếu không ghi khác:
 ## 7. Tra, liệt kê, duyệt
 
 - `GET /don/theo-khoa?quay&intent_key` ⇒ cùng hình với mục 5, tìm cả đơn lập bằng confirm. Không có ⇒ `404`.
-- `GET /don?status=pending|approved|all&unverified=true|false&from&to&branch&q&limit&cursor` ⇒ `{ items, next_cursor, pending }`. Mỗi dòng: `sale_id, sale_no, printed_no, quay, branch, business_date, created_at, received_at, cashier_name, sent_by_name, seller_unverified, total, recomputed_total | null, reasons, review_status, decided_by_name, decided_at, note`. Đơn chờ duyệt đứng trước. `status=all` gồm cả đơn gửi bù khớp, không cần duyệt.
+- `GET /don?status=pending|approved|all&unverified=true|false&from&to&branch&q&limit&cursor` ⇒ `{ items, next_cursor, pending }`. Mỗi dòng: `sale_id, sale_no, printed_no, quay, branch, business_date, created_at, received_at, cashier_name, sent_by_name, seller_unverified, total, recomputed_total | null, reasons, review_status, decided_by_name, decided_at, note`. Đơn chờ duyệt đứng trước. `status=all` gồm cả đơn gửi bù khớp, không cần duyệt. Không gửi `status` ⇒ `pending`. `limit` mặc định 50, tối đa 200.
+  - Phạm vi: người có quyền `kiot:mat-mang-duyet` thấy mọi quầy trong phạm vi chi nhánh của mình. Người khác chỉ thấy quầy mình được đứng.
+  - `pending` là số đơn đang chờ duyệt trong phạm vi đó, không theo bộ lọc, dùng cho số đếm trên nút.
 - `kiot.sale.get` thêm `offline: { created_at, received_at, printed_no, cashier_name, sent_by_name, seller_unverified, reasons, review_status } | null`.
-- `POST /don/duyet` nhận `{ sale_id, note? }`. Duyệt là xác nhận đã xem và chấp nhận số đã thu. Không có "từ chối", vì khách đã cầm hàng (NT-BH-077 S2); cần điều chỉnh thì lập phiếu trả sau khi duyệt. Duyệt xong mới phát `kiot.sale.confirmed`, đúng một lần. Duyệt lại ⇒ kết quả cũ.
-- Khi còn chờ duyệt, đơn xem và in được. Trả, đổi, huỷ, sửa hình thức thu, chuyển bill Z, phát hành hoá đơn điện tử ⇒ `409 SALE_PENDING_REVIEW`.
+- `POST /don/duyet` nhận `{ sale_id, note? }`. Duyệt là xác nhận đã xem và chấp nhận số đã thu. Không có "từ chối", vì khách đã cầm hàng (NT-BH-077 S2); cần điều chỉnh thì lập phiếu trả sau khi duyệt. Duyệt xong mới phát `kiot.sale.confirmed`, đúng một lần. Duyệt lại ⇒ kết quả cũ, ghi chú gửi lần sau không ghi đè. Trả về một dòng cùng hình với danh sách. Đơn gửi bù khớp ⇒ `409 OFFLINE_NOT_PENDING`; đơn có mạng ⇒ `404`. Người duyệt cần đúng chi nhánh, không cần đứng quầy.
+- Khi còn chờ duyệt, đơn xem và in được. Trả, đổi, huỷ, sửa hình thức thu, chuyển bill Z, phát hành, gửi lại, sửa số hoá đơn điện tử ⇒ `409 SALE_PENDING_REVIEW`. `kiot.return.prepare` có `quay` thì báo trước ở `blocks`, `code` là `SALE_PENDING_REVIEW`. Sửa ghi chú vẫn được.
 
 ## 8. Ca bán
 
 - Đơn mang giờ lập, nên tính vào ca đang mở lúc lập.
-- `kiot.ca.close` thêm trường `offline_pending?: { count, total, reason }`. `count > 0` thì `reason` bắt buộc, 3 đến 300 ký tự. Số này do máy bán khai, máy chủ không tự biết. Biên bản ca lưu lại cả ba.
-- **Gửi bù sau khi ca đã chốt:** đơn vẫn gắn ca lúc bán. Biên bản đã chốt **không đổi**, đơn cũng không vào ca đang mở. Thêm action đọc `kiot.ca.get` (`GET /api/v1/kiot/ca/xem?ca_id`) trả biên bản đã chốt kèm `late_offline: { count, total, by_payment }` để quản lý đối chiếu két với phần đã khai lúc chốt.
+- `kiot.ca.close` thêm trường `offline_pending?: { count, total, reason }`. `count > 0` thì `reason` bắt buộc, 3 đến 300 ký tự. Số này do máy bán khai, máy chủ không tự biết. Biên bản ca lưu lại cả ba. `count` là 0 hoặc không gửi ⇒ biên bản ghi `null`.
+- **Gửi bù sau khi ca đã chốt:** đơn vẫn gắn ca lúc bán. Biên bản đã chốt **không đổi**, đơn cũng không vào ca đang mở. Thêm action đọc `kiot.ca.get` (`GET /api/v1/kiot/ca/xem?ca_id`) trả biên bản đã chốt kèm `late_offline: { count, total, by_payment }` để quản lý đối chiếu két với phần đã khai lúc chốt. Tính cả đơn đang chờ duyệt, vì tiền đã thu. Ca chưa chốt ⇒ `409 SHIFT_NOT_CLOSED`.
+- Chốt ca đúng lúc đơn đang gửi về: chốt ca chờ đơn ghi xong. Đơn chỉ nằm ở một nơi, trong biên bản hoặc ở `late_offline`.
 
 ## 9. Chưa làm ở v1
 

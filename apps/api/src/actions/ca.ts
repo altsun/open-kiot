@@ -13,6 +13,7 @@ import { cashCountTotal, cashDifference, fromScaled, shiftNumbers, ShiftRuleErro
 import { assertCounterStaff, loadQuay, quayBranch, type Tx } from '../ban-hang/nap.js';
 import { getSetting, setSetting } from '@bizcity/platform/core/settings';
 import { REQUIRE_SHIFT_KEY } from '../ban-hang/cai-dat.js';
+import { offlinePending } from '../ban-mat-mang/ly-do.js';
 import { shiftTransfers } from '../quy/ket-quay.js';
 
 type Db = Parameters<typeof getSetting>[0];
@@ -56,14 +57,14 @@ const summaryOut = z.object({
   // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — việc dở của ca: đơn còn chờ tiền QR; còn việc dở thì chốt ca phải chọn chốt bất chấp và ghi lý do
   blockers: z.array(z.object({ kind: z.literal('awaiting_payment'), ref: z.string(), message: z.string() })),
 });
-const reportOut = summaryOut.extend({
+export const reportOut = summaryOut.extend({
   closed_at: z.string(), closed_by: z.string(), closed_by_name: z.string(), counted_cash: z.string(), difference: z.string(), note: z.string(), forced: z.boolean(),
-  cash_count: z.array(z.object({ denom: z.number(), qty: z.number() })).nullable(), cash_other: z.string().nullable(),
+  cash_count: z.array(z.object({ denom: z.number(), qty: z.number() })).nullable(), cash_other: z.string().nullable(), offline_pending: offlinePending.nullable().optional(),
 });
 
 interface CaRow { id: string; quay_id: string; quay: string; chi_nhanh: string; status: 'open' | 'closed'; opened_at: Date; opened_by: string; opened_by_name: string; opening_cash: string; closed_at: Date | null; report: unknown }
 
-const caSelect = (tx: Tx, tenantId: string, where: ReturnType<typeof sql>) => sql<CaRow>`
+export const caSelect = (tx: Tx, tenantId: string, where: ReturnType<typeof sql>) => sql<CaRow>`
   SELECT c.id::text, c.quay_id::text, q.code AS quay, q.chi_nhanh, c.status, c.opened_at, c.opened_by, c.opened_by_name, c.opening_cash::text, c.closed_at, c.report
     FROM kiot_ca c JOIN kiot_quay q ON q.id = c.quay_id AND q.tenant_id = c.tenant_id
    WHERE c.tenant_id = ${tenantId}::bigint AND ${where}`.execute(tx);
@@ -100,7 +101,7 @@ async function summaryOf(tx: Tx, tenantId: string, c: CaRow, until: Date | null)
   };
 }
 
-async function caBranch(tx: Tx, tenantId: string, caId: string): Promise<string | null> {
+export async function caBranch(tx: Tx, tenantId: string, caId: string): Promise<string | null> {
   const r = await sql<{ chi_nhanh: string }>`SELECT q.chi_nhanh FROM kiot_ca c JOIN kiot_quay q ON q.id = c.quay_id AND q.tenant_id = c.tenant_id
     WHERE c.tenant_id = ${tenantId}::bigint AND c.id = ${caId}::bigint`.execute(tx);
   return r.rows[0]?.chi_nhanh || null;
@@ -152,6 +153,7 @@ export const caCloseAction = defineAction({
     cash_other: DEC.optional(),
     note: z.string().trim().max(500).optional(),
     force: z.boolean().optional().describe('Chốt bất chấp khi còn đơn chờ tiền; phải kèm note'),
+    offline_pending: offlinePending.optional().describe('Còn đơn mất mạng chưa gửi thì phải khai số đơn, tổng tiền và lý do vẫn chốt'),
   }),
   output: reportOut,
   expose: { http: { method: 'POST', path: `${BASE}/chot` }, mcp: false, ai: 'deny' },
@@ -184,6 +186,7 @@ export const caCloseAction = defineAction({
       ...s, status: 'closed' as const, closed_at: closedAt.toISOString(), closed_by: ctx.actor.id, closed_by_name: ctx.actor.name, counted_cash: counted,
       difference: cashDifference(counted, s.expected_cash), note, forced: refs.length > 0,
       cash_count: input.cash_count?.filter((l) => l.qty > 0) ?? null, cash_other: input.cash_count ? (input.cash_other ?? '0') : null,
+      offline_pending: input.offline_pending?.count ? input.offline_pending : null,
     };
     await sql`UPDATE kiot_ca SET status = 'closed', closed_at = ${closedAt}, closed_by = ${ctx.actor.id}, closed_by_name = ${ctx.actor.name.slice(0, 200)}, counted_cash = ${input.counted_cash}::numeric,
       expected_cash = ${s.expected_cash}::numeric, difference = ${report.difference}::numeric, note = ${report.note}, report = ${JSON.stringify(report)}::jsonb

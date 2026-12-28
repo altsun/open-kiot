@@ -24,8 +24,10 @@ import { checkWindow, windowOf } from '../khung-gio/luat.js';
 import { minAt } from '../khung-gio/tong-toi-thieu.js';
 import { nextSaleNo } from '../ma-phieu/cap-so.js';
 import { chanQuaHoaDon } from '../ton-hoa-don/chan.js';
+import { closedShiftAt } from './ca.js';
 import { FUTURE_MINUTES, MAX_AGE_HOURS } from './dai-so.js';
-import { Reasons, type SubmitIn } from './khuon.js';
+import type { SubmitIn } from './khuon.js';
+import { Reasons } from './ly-do.js';
 import { assertAllowed, hold, knownItems, printedQuote, printedUses, settle } from './phieu-in.js';
 import { compare, recompute } from './tinh-lai.js';
 
@@ -107,12 +109,13 @@ async function takeAnyway(tx: Tx, t: string, quay: QuayBan, q: Quote, why: Reaso
 
 /** Ghi đơn mới. Người gọi đã khoá khoá ý định và chắc là chưa có đơn. Trả mã chứng từ. */
 export async function recordOffline(ctx: ActionContext, i: SubmitIn, hash: string): Promise<string> {
-  const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, at = new Date(i.created_at), now = new Date(), why = new Reasons();
-  const r = await rangeOf(tx, t, i, at, now);
+  const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, said = new Date(i.created_at), now = new Date(), why = new Reasons();
+  const r = await rangeOf(tx, t, i, said, now), at = said > now ? now : said; // giờ máy nhanh vài phút: lấy giờ nhận, để đơn không rơi ra ngoài ca đang mở
   assertAllowed(i);
   const pay = settle(i), known = await knownItems(tx, t, i), skuOf = (id: string) => known.get(id)?.sku ?? id;
   const at0 = { id: r.quay_id, code: i.cart.quay, kho: r.kho, chiNhanh: r.branch }, quay: QuayBan = { ...at0, qua: await khoQua(tx, t, at0) };
   const printed = printedQuote(i, known, await loadItemHeads(tx, t, i.result.lines.map((l) => l.item_id), quay.kho, at));
+  const lateCa = await closedShiftAt(tx, t, quay.id, at);
   const { cutover, post } = await gates(ctx, i, r, quay, at, now, why);
   let source; try { source = await sourceOfSale(tx, t, i.cart.source); } catch (e) { if (!(e instanceof AppError)) throw e; why.add('SALE_RULE', e.message); source = await sourceOfSale(tx, t, undefined); }
   const again = await recompute(ctx, quay, i, at, source, why, skuOf);
@@ -128,8 +131,8 @@ export async function recordOffline(ctx: ActionContext, i: SubmitIn, hash: strin
   const { out, event } = await recordSale(ctx, { key: newSaleKey(), saleNo, businessDate: date, quay, quote, promo: asPrinted ? null : again.promo, young: asPrinted ? new Set<string>() : again.young, redeem: null, vouchers: null, buyer, customer: buyer.code === WALK_IN ? undefined : buyer.code,
     note: i.cart.note ?? '', source, reasons: new Map(i.result.lines.map((l) => [l.line_key, l.manual_reason ?? i.cart.lines.find((c) => c.line_key === l.line_key)?.manual_reason ?? ''])), pay, payments: i.payments, ship: { payments: i.payments, parts: [] }, cutover, post, intentKey: i.intent_key,
     offline: { at, cashier: { id: r.cashier, name: r.cashier_name }, uses: asPrinted ? await printedUses(tx, t, i, printed) : null, hold: pending } });
-  await sql`INSERT INTO kiot_don_mat_mang (tenant_id, sale_id, body_hash, dai_so, seq, printed_no, bundle_version, created_at, sent_at, sent_by, sent_by_name, seller_unverified, recomputed_total, reasons, review_status, event)
+  await sql`INSERT INTO kiot_don_mat_mang (tenant_id, sale_id, body_hash, dai_so, seq, printed_no, bundle_version, created_at, sent_at, sent_by, sent_by_name, seller_unverified, recomputed_total, reasons, review_status, event, late_ca_id)
     SELECT tenant_id, id, ${hash}, ${i.range_id}, ${i.seq}, ${i.printed_no}, ${i.bundle_version}, ${at}, ${new Date(i.sent_at)}, ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)}, ${i.seller_unverified}, ${again?.quote.totals.total ?? null}::numeric,
-           ${JSON.stringify(reasons)}::jsonb, ${pending ? 'pending' : ''}, ${JSON.stringify(event)}::jsonb FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${out.sale_id}`.execute(tx);
+           ${JSON.stringify(reasons)}::jsonb, ${pending ? 'pending' : ''}, ${JSON.stringify(event)}::jsonb, ${lateCa}::bigint FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${out.sale_id}`.execute(tx);
   return out.sale_id;
 }
