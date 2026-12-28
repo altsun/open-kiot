@@ -7,7 +7,7 @@ keywords: [đơn online, bot bán hàng, khách bom hàng, chia đơn, yêu cầ
 version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 87c73dd86c859bb68d875fd4fa638eb8dd62ceee
+commit: 6325a35d595a5ffe32fd91662168d2e0a5ce2b44
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
