@@ -2,7 +2,11 @@
 // @bizcity-layer web
 // [2026-12-27 03:08 PM Johnny Chu - Chu Hoàng Anh] L1-QUY — khoảng ngày, kiểm khoản ghi tay, danh sách chi nhánh phải chọn.
 import { describe, expect, it } from 'vitest';
-import { addAmount, branchesToPick, entryIssue, entryWarn, fixRange, quickRange } from '../src/model/fund/rules';
+import { addAmount, branchesToPick, entryIssue, entryWarn, fixRange, fundOff, quickRange } from '../src/model/fund/rules';
+
+it('sổ đang tắt: nhận mã chi nhánh, kể cả cửa hàng không chia chi nhánh; lỗi 403 khác thì không', () => {
+  expect([{ details: { code: 'FUND_OFF', chi_nhanh: 'CN1' } }, { details: { code: 'FUND_OFF', chi_nhanh: '' } }, { details: { code: 'BRANCH_OUT_OF_SCOPE' } }, null].map(fundOff)).toEqual(['CN1', '', null, null]);
+});
 
 describe('L1-QUY khoảng ngày', () => {
   it('Hôm nay / 7 ngày / 30 ngày tính lùi từ ngày máy chủ, qua tháng và năm nhuận', () => {

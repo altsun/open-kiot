@@ -35,7 +35,7 @@ function clampByStock(gifts: (PoolEntry & { qty: bigint; cut?: Cut })[], input: 
   for (const g of gifts) {
     const stock = g.source === undefined ? input.lookups.stock(g.sku) : undefined;
     if (stock === undefined) continue;
-    const sold = input.lines.filter((l) => l.sku === g.sku).reduce((t, l) => t + baseQty(l.qty, l.unitRatio), 0n);
+    const sold = input.giftStockSeparate ? 0n : input.lines.filter((l) => l.sku === g.sku).reduce((t, l) => t + baseQty(l.qty, l.unitRatio), 0n);
     const rest = left.get(g.sku) ?? toScaled(stock, 4) * 1_000_000n - sold, have = rest > 0n ? rest : 0n;
     const most = (have / ratioQty(g.ratio)) * ONE;
     if (g.qty > most) { g.qty = most; g.cut = 'stock'; }

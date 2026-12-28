@@ -3,7 +3,7 @@
 // [2026-12-27 11:54 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-KHO — quy tắc phiếu chuyển kho. Kỳ vọng chép tay từ open-ketoan@e387cf7f4 phieu-chuyen-kho.ts (756, 1011, 1042, 1052, 218)
 //   và open-pos@104b3075 react/src/api/khoChuyenKetoan.ts, không tính từ hàm đang thử.
 import { describe, expect, it } from 'vitest';
-import { assertStep, canStep, pendingQty, planReturn, planSettle, planReceipt, shipBlockedFor, statusOf, transferLabel, TransferRuleError, type TransferStatus, type TransferStep } from '../src/index.js';
+import { assertStep, canStep, pendingQty, planReturn, planSettle, planReceipt, previousRoundKey, roundKey, shipBlockedFor, statusOf, transferLabel, TransferRuleError, type TransferStatus, type TransferStep } from '../src/index.js';
 
 const L = [{ lineKey: 'a', qty: '3' }, { lineKey: 'b', qty: '0.5' }];
 const loi = (f: () => unknown) => { try { f(); } catch (e) { return e instanceof TransferRuleError ? `${e.kind}:${e.code}` : String(e); } return 'không lỗi'; };
@@ -11,10 +11,10 @@ const loi = (f: () => unknown) => { try { f(); } catch (e) { return e instanceof
 describe('L4-CHUYEN-KHO quy tắc phiếu chuyển kho', () => {
   it('bảng bước được phép theo trạng thái; bước khác bị chặn kèm việc phải làm trước', () => {
     const BANG: Record<TransferStatus, TransferStep[]> = {
-      draft: ['edit', 'ship', 'cancel'], shipped: ['receive', 'reject', 'cancel', 'settle'], receiving: ['receive', 'unreceive', 'cancel', 'return', 'settle'], received: ['unreceive', 'cancel', 'return'], rejected: [], cancelled: [],
+      draft: ['edit', 'ship', 'cancel'], shipped: ['receive', 'reject', 'cancel', 'settle', 'unship'], receiving: ['receive', 'unreceive', 'cancel', 'return', 'settle'], received: ['unreceive', 'cancel', 'return'], rejected: ['restore'], cancelled: [],
     };
     for (const [s, duoc] of Object.entries(BANG) as [TransferStatus, TransferStep[]][]) {
-      for (const b of ['edit', 'ship', 'receive', 'unreceive', 'reject', 'cancel', 'return', 'settle'] as const) {
+      for (const b of ['edit', 'ship', 'receive', 'unreceive', 'reject', 'cancel', 'return', 'settle', 'unship', 'restore'] as const) {
         expect(canStep(s, b), `${s}/${b}`).toBe(duoc.includes(b));
         expect(loi(() => assertStep(s, b)), `${s}/${b}`).toBe(duoc.includes(b) ? 'không lỗi' : 'state:TRANSFER_STATE');
       }
@@ -22,6 +22,13 @@ describe('L4-CHUYEN-KHO quy tắc phiếu chuyển kho', () => {
     expect(() => assertStep('draft', 'receive')).toThrow('chưa duyệt xuất');
     expect(() => assertStep('received', 'reject')).toThrow('bỏ xác nhận nhận trước');
     expect(() => assertStep('received', 'receive')).toThrow('đã nhận đủ');
+    expect(() => assertStep('received', 'unship')).toThrow('bên nhận bỏ nhận trước');
+    expect(() => assertStep('cancelled', 'restore')).toThrow('đã bị từ chối');
+  });
+
+  it('khoá dòng theo đợt xuất: đợt đầu giữ nguyên khoá dòng, khoá lần nhận không lẫn với khoá đợt', () => {
+    expect([roundKey(1, 'a'), roundKey(2, 'a'), roundKey(3, 'x2')]).toEqual(['a', 'x2:a', 'x3:x2']);
+    expect(['a', '2:a', 'bo:2:a', 'x2', 'x2:a', 'x3:a', 'x12:x2'].map(previousRoundKey)).toEqual([null, null, null, null, 'a', 'x2:a', 'x11:x2']);
   });
 
   it('người lập, người sửa gần nhất không tự duyệt xuất', () => {

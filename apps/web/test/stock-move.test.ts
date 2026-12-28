@@ -43,7 +43,8 @@ describe('L1-CHUYEN-KHO phiếu', () => {
   it('bước theo phía, trạng thái và quyền', () => {
     expect([sideOf(p, 'B'), sideOf(p, 'A'), sideOf({ from_branch: 'A', to_branch: 'A', status: 'received' }, 'A')]).toEqual(['in', 'out', 'out']);
     expect([stepsOf(p, 'B', all), stepsOf(p, 'A', all), stepsOf({ ...p, status: 'draft' }, 'A', all), stepsOf({ ...p, status: 'received' }, 'B', all), stepsOf({ ...p, status: 'cancelled' }, 'A', all)])
-      .toEqual([['receive', 'reject', 'note'], ['cancel', 'note'], ['ship', 'cancel', 'note'], ['unreceive', 'note'], []]);
+      .toEqual([['receive', 'reject', 'note'], ['unship', 'cancel', 'note'], ['ship', 'cancel', 'note'], ['unreceive', 'note'], []]);
+    expect([stepsOf({ ...p, status: 'rejected' }, 'B', all), stepsOf({ ...p, status: 'rejected' }, 'A', all), stepsOf({ ...p, status: 'rejected' }, 'B', ['kiot:chuyen-kho-nhan'])]).toEqual([['restore'], [], []]); // L4-CHUYEN-LAI
     expect(stepsOf(p, 'B', ['kiot:chuyen-kho-xem'])).toEqual([]);
     expect(cannotShip({ created_by: 'user:1', edited_by: 'user:1' }, 'user:1')).toContain('người lập phiếu này');
     expect(cannotShip({ created_by: 'user:1', edited_by: 'user:1' }, 'user:2')).toBeNull();

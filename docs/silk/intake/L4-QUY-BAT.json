@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-QUY-BAT",
+  "ref": "L4-QUY-BAT",
+  "target_branch": "main",
+  "base_sha": "4b1ce48172cc1b35c7ca8473ef188202bb9e92f5",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tắt bật sổ quỹ két của chi nhánh",
+      "status": "OK",
+      "ids": [
+        "retail.book-close",
+        "retail.cash-book",
+        "retail.sales-report",
+        "retail.stock-max",
+        "retail.activity-log"
+      ],
+      "result_digest": "sha256:97a8d218020de3cc630796004e4d0ba70f2c58ad9c903512a0c4424a0cf4e6fa",
+      "at": "2026-12-27T19:36:08.233Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tắt bật sổ quỹ két của chi nhánh",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:36:08.233Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tắt bật sổ quỹ két của chi nhánh",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:36:08.233Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.cash-book"
+    ]
+  }
+}

@@ -5,6 +5,11 @@ import { FundRuleError, checkFundEntry } from '@open-kiot/retail-kernel';
 import type { ServerError } from '../sale/attempt';
 import { sum } from '../sale/money';
 
+/** Sổ quỹ của chi nhánh đang tắt ⇒ mã chi nhánh; lỗi khác ⇒ null. */
+export function fundOff(e: unknown): string | null {
+  const d = (e as { details?: { code?: unknown; chi_nhanh?: unknown } } | null)?.details;
+  return d?.code === 'FUND_OFF' ? String(d.chi_nhanh ?? '') : null;
+}
 export interface FundRange { from: string; to: string }
 export type Quick = 'today' | '7' | '30';
 export const QUICK: readonly Quick[] = ['today', '7', '30'];
