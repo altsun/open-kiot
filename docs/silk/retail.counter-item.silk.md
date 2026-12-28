@@ -4,10 +4,10 @@ id: retail.counter-item
 title: Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 intent: Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầu, thấy đúng đơn vị và giá bán được, và dòng hàng tự biết có lên hoá đơn hay không.
 keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
-version: 0.8.0
+version: 0.8.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 81429a813e9efe35217c21aa06fbd3770f2bb158
+commit: 9f18f0d06a8b4dd5093469a973b25f80a705bbcd
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -39,6 +39,8 @@ contributors: [gh:Thuy2k]
 
 <!-- [2026-12-28 06:48 PM Johnny Chu - Chu Hoàng Anh] L1-BANG-HANG — đọc lại và ghim 53b1e480d: đã đọc phần đổi khi gộp nền; R17, R18 giữ nguyên -->
 
+<!-- [2026-12-28 07:00 PM Johnny Chu - Chu Hoàng Anh] L1-KIEM-GIA0 — đọc lại và ghim 9f18f0d06: R17 giữ đúng lượng gốc; các luật khác không đổi -->
+
 # Silk — Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 
 ## Ý định
@@ -65,7 +67,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R14 | Duyệt theo nhóm gồm nhóm con: hàng chiến lược (mặc định), dưới 24 tháng, tất cả; tồn nhiều đứng trước rồi theo tên; hàng không được bán không có trong danh sách | `apps/api/src/duyet-nhom/nap.ts#browse` |
 | R15 | Bán chạy xếp theo số lượng đơn vị gốc bán ở chi nhánh từ 0 giờ của mốc, không đếm quà, đơn huỷ, đơn chờ tiền. Tồn lâu là hàng còn tồn quá 3 hoặc 7 ngày chưa bán, đọng vốn nhiều đứng trước; quá 180 ngày coi như chưa bán lần nào | `apps/api/src/duyet-nhom/nap.ts#browse` · `packages/retail-kernel/src/browse.ts#idleItems` |
 | R16 | Mặt hàng không gửi lên thuế mà chưa khai giá thì bán 0đ như một dòng thường, đã khai thì theo giá khai. Hàng gửi thuế chưa khai giá thì không bán; khai giá 0 thì quầy coi như chưa có giá và không thêm vào giỏ | `packages/retail-kernel/src/sell-price.ts#sellPriceOf` · `packages/retail-kernel/src/sell-price.ts#counterPriceOf` |
-| R17 | Kiểm giỏ trước khi thu tiền: ĐVT không còn trong bảng giá thì chuyển sang ĐVT bán chính và giữ lượng gốc; tồn không đủ một ĐVT thì hạ về ĐVT lớn nhất còn bán được; chỉ báo đổi giá khi vẫn cùng ĐVT và chênh từ 1đ | `apps/web/src/model/sale/verify.ts#verifyCart` |
+| R17 | Kiểm giỏ trước khi thu tiền: ĐVT không còn trong bảng giá thì chuyển sang ĐVT bán chính và giữ đúng lượng gốc, ĐVT chính không chia đúng thì lấy ĐVT lớn nhất chia đúng; tồn không đủ một ĐVT thì hạ về ĐVT lớn nhất còn bán được; chỉ báo đổi giá khi vẫn cùng ĐVT và chênh từ 1đ | `apps/web/src/model/sale/verify.ts#verifyCart` |
 | R18 | Bảng hàng ở quầy đủ 13 cột theo thứ tự của OpenPOS; ô HSD để gạch, lý do quà và lý do hạ quà nằm ở cột Ghi chú | `apps/web/src/view/sale/LinesTable.tsx#LinesTable` |
 
 ## Ghi công
@@ -74,6 +76,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 
 ## Lịch sử
 
+- 2026-12-28: 0.8.1, R17 giữ đúng lượng gốc khi ĐVT bán chính không chia đúng (L1-KIEM-GIA0).
 - 2026-12-28: 0.8.0, thêm R17, R18 (L1-BANG-HANG) từ hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/verify.ts:80-119 và LegacyCartTable.tsx:411; hồi cứu, không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.6.0, thêm R13–R15 (L3-DANH-MUC-BAN) từ hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-product.php:266-1290; hồi cứu, không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.5.0, thêm R08, R09 (L3-QUET-MAY-CHU).
@@ -127,6 +130,8 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R17 | positive | `apps/web/test/verify.test.ts` | một thùng mà tồn còn 3 lon thì bán 3 lon; tồn 35 thì xuống lốc, lấy số lốc nguyên còn đủ |
 | R17 | negative | `apps/web/test/verify.test.ts` | chỉ báo đổi giá khi vẫn cùng ĐVT và chênh từ 1đ; hạ ĐVT thì không báo giá |
 | R18 | positive | `apps/web/e2e/bang-hang.e2e.ts` | bảng hàng đủ 13 cột đúng thứ tự: dòng bán, dòng quà tay có lý do ở cột Ghi chú; màn hẹp vẫn xoá được dòng |
+| R17 | detects | `apps/web/test/verify.test.ts` | ĐVT mất mà ĐVT bán chính không chia đúng lượng gốc thì lấy ĐVT lớn nhất chia đúng; không bao giờ tăng hay giảm lượng gốc |
+| R16 | positive | `apps/web/test/verify.test.ts` | hàng bán giá 0 (nội bộ, không gửi thuế): không chặn vì giá, vẫn kẹp theo tồn và chặn khi hết |
 
 ## Nguồn
 
@@ -151,6 +156,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 - Kiot còn tìm được khi chuỗi gõ nằm giữa mã hàng hoặc giữa mã vạch; các dòng đó đứng sau cùng.
 - Quà của chương trình dùng mặt hàng không khai thuế: OpenPOS không xét ô Khai thuế khi cảnh báo quà còn gửi thuế; Kiot chỉ có một cờ cho dòng nên không cảnh báo.
 - OpenPOS đổi dòng quy đổi có tỉ lệ nhỏ hơn 1 thành nghịch đảo và xét tỉ lệ khi không tên nào khớp; Kiot giữ đúng tỉ lệ của danh mục và chỉ nhận theo tên.
+- ĐVT mất mà ĐVT bán chính lớn hơn lượng gốc: OpenPOS để dòng số lẻ (0,33 thùng); máy chủ Kiot không nhận số lẻ ở ĐVT đó nên Kiot lấy ĐVT nhỏ hơn chia đúng.
 - OpenPOS chọn đơn vị bán chính cả khi chưa có giá rồi chặn; Kiot chuyển sang đơn vị nhỏ nhất có giá.
 - OpenPOS lấy dấu cấm bán từ HTsoft (loại hàng 5), cửa hàng con kế thừa cài đặt của cửa hàng mẹ; Kiot đánh dấu trên từng mặt hàng ở màn Thuế suất mặt hàng, dùng chung cho mọi chi nhánh.
 <!-- [2026-12-28 02:12 AM Johnny Chu - Chu Hoàng Anh] L3-DANH-MUC-BAN -->

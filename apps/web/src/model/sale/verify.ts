@@ -13,6 +13,12 @@ export interface VerifyReport { changes: Issue[]; blockers: Issue[] }
 
 const Q = (v: string) => toScaled(v, SCALE.qty), R = (v: string) => toScaled(v, SCALE.ratio), ONE = 10n ** BigInt(SCALE.ratio);
 const q = (v: bigint) => fromScaled(v, SCALE.qty);
+/** ĐVT thay cho ĐVT vừa mất: ĐVT bán chính, trừ khi nó không chia đúng lượng gốc (8 lon không thành thùng 24) thì ĐVT lớn nhất chia đúng; OpenPOS để số lẻ, máy chủ Kiot không nhận. */
+function heir(want: bigint, units: readonly SaleUnit[], gift: boolean): SaleUnit {
+  const main = units.find((x) => x.unit === defaultUnit(units))!;
+  const sold = units.filter((x) => gift || x.price_gross !== null).sort((a, b) => (R(b.ratio) > R(a.ratio) ? 1 : -1));
+  return [main, ...sold].find((x) => inBase(fits(want, x, qtyDecimalsOf(x.decimal)), x) === want) ?? sold.at(-1) ?? main;
+}
 /** Chênh dưới 1đ không báo (pos-core/src/verify.ts:119). */
 const differs = (a: string, b: string) => { const d = toScaled(a, SCALE.money) - toScaled(b, SCALE.money); return (d < 0n ? -d : d) >= 10n ** BigInt(SCALE.money); };
 /** Lượng theo ĐVT gốc (thang số lượng). */
@@ -43,8 +49,8 @@ export function verifyCart(s: CartState, tabId: string, fresh: readonly FoundIte
     const l: CartLine = { ...old, units: f.units, available: f.qty_available };
     let u = unitOf(l);
     if (!u) {
-      u = f.units.find((x) => x.unit === defaultUnit(f.units))!;
-      const n = fits(want, u, isWholeQty(old.qty) ? 0 : qtyDecimalsOf(u.decimal));
+      u = heir(want, f.units, l.gift === true);
+      const n = fits(want, u, qtyDecimalsOf(u.decimal));
       l.qty = n === '0' ? '1' : n; l.unit = u.unit;
       say(report.changes, 'unit_gone', { from: old.unit, qty: l.qty, to: u.unit });
     }
