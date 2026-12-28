@@ -7,7 +7,7 @@ keywords: [báo đơn Zalo, nhóm kế toán, tin gửi thuế, sale-group-notic
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: cc23245fc4e968c0c6fb8737d801e40ca86c7e49
+commit: ba17f2330273fe8bf231e45adf602c53c398872e
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
