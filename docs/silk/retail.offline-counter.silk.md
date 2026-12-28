@@ -4,7 +4,7 @@ id: retail.offline-counter
 title: Bán hàng khi máy bán mất mạng
 intent: Quầy vẫn bán được khi không tới được máy chủ; đơn nằm bền trên máy, mỗi đơn một khoá, có mạng thì gửi bù theo thứ tự lập mà không mất đơn và không tạo đơn thứ hai.
 keywords: [mất mạng, bán dự phòng, gửi bù, hàng đợi trên máy, dải số phiếu, offline sale, outbox, POS]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: ea0ed819db2134b0dea32765d4f48210a3b4425c
@@ -45,6 +45,13 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 | R10 | Giá, thuế, khuyến mại, làm tròn trên máy do chính retail-kernel tính, không viết luật riêng; tồn trừ phần các đơn chưa gửi đã bán; chương trình cần máy chủ thì không áp và nêu lý do | `apps/web/src/model/offline/local-quote.ts#localQuote` · `packages/retail-kernel/src/promo/order.ts#promoteOrder` |
 | R11 | Chương trình lưu trên máy chỉ dùng khi máy chủ xác nhận cùng ngày bán và không quá 60 phút; quá thì bán giá thường, không quà | `apps/web/src/model/offline/local-quote.ts#promoFresh` |
 | R12 | Đơn dự phòng lấy đúng số khách đã thấy lúc trả tiền: bill, đơn gửi bù và tiền thu là một số, kể cả khi dữ liệu trên máy đã khác; đơn sai luật bán thì không lập | `apps/web/src/model/offline/local-order.ts#sellOffline` |
+| R13 | Có mạng thì hỏi máy chủ; máy chủ không trả lời thì trả lời bằng gói trên máy; máy chủ trả lời là không thì hiện đúng câu đó, không thay bằng số tính trên máy | `apps/web/src/model/offline/offline-api.ts#offlineApi` |
+| R14 | Biên nhận chỉ có sau khi đơn nằm trong hàng đợi trên đĩa; cùng khoá thì trả lại đúng tờ đã lưu; đơn sai luật không tốn số phiếu | `apps/web/src/model/offline/engine.ts#offlineEngine` |
+| R15 | Đơn đã rời máy mà chưa rõ kết quả thì lời từ chối của máy bán không mở khoá giỏ | `apps/web/src/model/offline/engine.ts#localRefusal` · `apps/web/src/model/sale/attempt.ts#classify` |
+| R16 | Đơn có phần chỉ máy chủ làm được (QR, ghi nợ, voucher, điểm, ship, đơn online, mã giảm giá) thì chờ mạng, không lập trên máy | `apps/web/src/model/offline/offline-api.ts#needsServer` |
+| R17 | Không hỏi được máy chủ lúc làm mới vé thì ở lại màn; chỉ hết phiên khi máy chủ từ chối | `apps/web/src/model/session.ts#createSessionCall` |
+| R18 | Khoá của lần trả tiền là UUID v7: xếp theo khoá là xếp theo giờ lập | `apps/web/src/model/http.ts#saleKey` |
+| R19 | Tắt công tắc cửa hàng thì thôi bán dự phòng ngay, đơn đã lập vẫn gửi; đổi quầy thì gói của quầy cũ không dùng cho quầy mới | `apps/web/src/model/offline/engine.ts#offlineEngine` |
 
 ## Kiểm chứng
 
@@ -77,6 +84,19 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 | R12 | positive | `apps/web/test/offline-order.test.ts` | bill, đơn gửi bù và tiền thu là một số; lựa chọn khuyến mại gửi kèm để máy chủ tính lại |
 | R12 | negative | `apps/web/test/offline-order.test.ts` | đơn sai luật thì không lập: ngoài khung giờ, dưới mức tối thiểu, thu thiếu, sai hình thức, giá đã đổi, có phần chỉ làm được khi có mạng |
 | R12 | detects | `apps/web/test/offline-order.test.ts` | đơn gửi mạng chưa rõ kết quả: giữ đúng số khách đã thấy dù giá trên máy khác; không dựng lại được thì vẫn nêu chương trình |
+| R01 | positive | `apps/web/test/offline-engine.test.ts` | một lần không trả lời thì trả lời bằng gói trên máy; ba lần liền thì tự bật và không hỏi máy chủ nữa |
+| R13 | positive | `apps/web/test/offline-engine.test.ts` | có mạng: xin gói và dải số trước; chưa mất mạng thì đơn đi thẳng máy chủ |
+| R13 | negative | `apps/web/test/offline-engine.test.ts` | máy chủ trả lời là không thì hiện đúng câu của máy chủ, không tính bằng gói trên máy |
+| R14 | positive | `apps/web/test/offline-engine.test.ts` | đơn dự phòng nằm trong hàng đợi rồi mới có biên nhận; gửi lại đúng khoá thì trả lại tờ cũ, không lấy số mới; tồn trừ phần đã bán |
+| R14 | negative | `apps/web/test/offline-engine.test.ts` | không ghi được xuống máy thì không có biên nhận; đơn sai luật thì không tốn số phiếu |
+| R14 | detects | `apps/web/test/offline-engine.test.ts` | bấm hai lần cùng lúc cùng khoá: một đơn, hai lần đều cầm đúng tờ đã lưu |
+| R14 | limit | `apps/web/test/offline-engine.test.ts` | chưa có gói thì mất mạng cũng không tự bật; có gói mà chưa có dải số thì không lập đơn |
+| R15 | negative | `apps/web/test/offline-engine.test.ts` | đơn đã rời máy mà chưa rõ kết quả: máy từ chối lập đơn thì giỏ vẫn khoá, không mở ra để thu tiền lần nữa |
+| R16 | negative | `apps/web/test/offline-engine.test.ts` | đơn có phần chỉ máy chủ làm được thì chờ mạng, không lập trên máy |
+| R17 | negative | `apps/web/test/session.test.ts` | hỏi vé mới mà máy chủ không trả lời thì ở lại màn, có mạng lại thì gọi được; máy chủ từ chối mới là hết phiên |
+| R18 | positive | `apps/web/test/offline-engine.test.ts` | khoá đơn do máy bán sinh là UUID v7: xếp theo khoá là xếp theo giờ lập |
+| R19 | negative | `apps/web/test/offline-engine.test.ts` | cửa hàng tắt công tắc: không xin gói, không xin số, mất mạng thì lỗi như cũ; đơn đã lập vẫn được gửi |
+| R19 | detects | `apps/web/test/offline-engine.test.ts` | gói của quầy cũ về muộn không lọt sang quầy mới; nhịp giữ gói hỏng ba lần cũng tự bật |
 
 ## Nguồn
 
@@ -89,5 +109,6 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 
 ## Lịch sử
 
+- 2026-12-28: 0.3.0, thêm R13–R19: nối vào màn bán; đổi tên từ retail.offline-sale (L1-MAT-MANG-3).
 - 2026-12-28: 0.2.0, thêm R09–R12: gói lưu trên máy, báo giá và lập đơn trên máy (L1-MAT-MANG-2).
 - 2026-12-28: 0.1.0, lập từ L1-MAT-MANG-1.
