@@ -33,6 +33,7 @@ export const stockMoveEn: Record<keyof typeof stockMoveVi, string> = {
   ck_date: 'Date',
   ck_qty_lines: 'Qty / lines',
   ck_qty_of: '{qty} / {n} lines',
+  ck_sum: 'Total: {n} transfers · quantity {qty}',
   ck_line_count: 'Lines',
   ck_total: 'Total qty',
   ck_detail: 'Transfer {no}',

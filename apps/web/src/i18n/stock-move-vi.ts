@@ -31,6 +31,7 @@ export const stockMoveVi = {
   ck_date: 'Ngày',
   ck_qty_lines: 'SL / số dòng',
   ck_qty_of: '{qty} / {n} dòng',
+  ck_sum: 'Tổng: {n} lần chuyển · số lượng {qty}',
   ck_line_count: 'Số dòng',
   ck_total: 'Tổng SL',
   ck_detail: 'Lần chuyển {no}',
