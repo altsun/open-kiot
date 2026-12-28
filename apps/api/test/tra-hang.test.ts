@@ -127,16 +127,20 @@ describe('POS-TR trả hàng tại quầy', () => {
     expect(got).toEqual(['108000', '108000', '107999']);
   });
 
-  it('quá hạn: người không có quyền duyệt ⇒ 400 RETURN_EXPIRED; quản lý thiếu ghi chú ⇒ RETURN_APPROVAL_NOTE; có ghi chú ⇒ 201, ghi người duyệt', async () => {
-    const s = (await sell(K.tnA, QUAY, '1', [{ method: 'TM', amount: '108000' }])).json().data;
+  // [2026-12-28 12:57 AM Johnny Chu - Chu Hoàng Anh] L3-TRA-QL — người có quyền duyệt cũng phải qua yêu cầu do người khác duyệt (retail.return-approval R01), không còn ghi chú duyệt tại chỗ
+  it('quá hạn: chưa có yêu cầu được duyệt thì ai cũng 400 RETURN_EXPIRED; người khác duyệt rồi mới 201, phiếu ghi người duyệt và ghi chú', async () => {
+    const s = (await sell(K.tnA, QUAY, '1', [{ method: 'TM', amount: '108000' }])).json().data, lines = [{ line_key: '1', qty: '1' }];
     await pgq("UPDATE kiot_sale SET business_date = business_date - 10 WHERE tenant_id = $1 AND sale_no = $2", [A, s.sale_no]);
     expect((await prep(K.tnA, s.sale_no)).json().data.late).toBe(true);
-    const no = await ret(K.lapA, { sale_no: s.sale_no, lines: [{ line_key: '1', qty: '1' }] });
-    expect(no.statusCode).toBe(400);
-    expect(has(no, 'RETURN_EXPIRED')).toBe(true);
-    const noNote = await ret(K.qlA, { sale_no: s.sale_no, lines: [{ line_key: '1', qty: '1' }] });
-    expect(has(noNote, 'RETURN_APPROVAL_NOTE')).toBe(true);
-    const ok = await ret(K.qlA, { sale_no: s.sale_no, approval_note: 'Hàng lỗi nhà sản xuất', lines: [{ line_key: '1', qty: '1' }] });
+    for (const key of [K.lapA, K.qlA]) {
+      const no = await ret(key, { sale_no: s.sale_no, lines });
+      expect([no.statusCode, no.json().error.details.code]).toEqual([400, 'RETURN_EXPIRED']);
+    }
+    const y = await req('POST', '/api/v1/kiot/tra-hang/yeu-cau', K.lapA, { quay: QUAY, sale_no: s.sale_no, reason: 'Khách đổi ý', lines });
+    expect(y.statusCode, y.body).toBeLessThan(300);
+    const id = y.json().data.request_id as string;
+    expect((await req('POST', `/api/v1/kiot/tra-hang/yeu-cau/${id}/quyet-dinh`, K.qlA, { approve: true, note: 'Hàng lỗi nhà sản xuất' })).statusCode).toBeLessThan(300);
+    const ok = await ret(K.lapA, { sale_no: s.sale_no, approval_id: id, lines });
     expect(ok.statusCode, ok.body).toBe(201);
     expect(ok.json().data.late).toBe(true);
     const row = await pgq('SELECT approved_by, approval_note FROM kiot_return WHERE tenant_id = $1 AND return_no = $2', [A, ok.json().data.return_no]);

@@ -4,7 +4,7 @@
 //   Nguồn: open-pos@104b3075 functions/ajax/class-tgs-pos-ajax-adjustment-export.php (get_reason_options:69, resolve_unit_ratio, create_request);
 //   open-ketoan@e387cf7f4 modules/xuat-dieu-chinh/api/domain/phieu.ts (computeLines, overStock: cộng mọi dòng cùng mã rồi mới so tồn).
 import { fromScaled, SCALE, toScaled } from './decimal.js';
-import type { UnitDef } from './price-list.js';
+import { findUnit, type UnitDef } from './price-list.js';
 
 /** Danh sách cố định của OpenPOS, mã giữ nguyên để báo cáo cũ và mới cộng được với nhau. */
 export const EXPORT_REASONS = [
@@ -24,7 +24,7 @@ export const reasonsMatching = (q: string): string[] => EXPORT_REASONS.filter(([
 export type BaseQty = { ok: true; qtyBase: string; ratio: string } | { ok: false; code: 'UNIT_UNKNOWN' | 'QTY_INVALID' };
 /** Số lượng theo ĐVT chọn ⇒ ĐVT nhỏ nhất. Tỉ lệ lấy từ danh mục, không từ người gọi; quá 4 số lẻ thì báo, không làm tròn. */
 export function toBaseQty(qty: string, unit: string | undefined, units: readonly UnitDef[]): BaseQty {
-  const u = unit ? units.find((x) => x.unit === unit) : units[0];
+  const u = findUnit(units, unit || undefined);
   if (!u) return { ok: false, code: 'UNIT_UNKNOWN' };
   const raw = toScaled(qty, SCALE.qty) * toScaled(u.ratio, SCALE.ratio), k = 10n ** BigInt(SCALE.ratio);
   if (raw <= 0n || raw % k !== 0n) return { ok: false, code: 'QTY_INVALID' };

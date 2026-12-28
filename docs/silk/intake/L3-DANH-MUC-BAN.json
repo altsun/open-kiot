@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-DANH-MUC-BAN",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "2afd03cf3b84671f76da9536a22e06695c5f911f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "danh mục sản phẩm màn bán, sản phẩm theo danh mục, bán chạy, tồn lâu, danh mục hiện ở quầy",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:04:45.314Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "danh mục sản phẩm màn bán, sản phẩm theo danh mục, bán chạy, tồn lâu, danh mục hiện ở quầy",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:04:45.314Z"
+    },
+    {
+      "op": "library.search",
+      "query": "danh mục sản phẩm màn bán, sản phẩm theo danh mục, bán chạy, tồn lâu, danh mục hiện ở quầy",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:04:45.314Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.counter-item"
+    ]
+  }
+}

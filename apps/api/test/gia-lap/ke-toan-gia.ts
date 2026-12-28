@@ -10,7 +10,7 @@ import { FakeMoneyLedger, type MoneyDoc } from './so-tien-gia.js';
 /** Kịch bản cho MỘT lần gọi. `*-sau` = đã ghi chứng từ rồi mới hỏng; `*-truoc` = hỏng khi chưa ghi. */
 export type Fault = 'ok' | 'chet-truoc' | 'chet-sau' | '500-truoc' | '500-sau' | '409' | '429' | '401' | 'cut' | 'thieu-dong' | 'cham' | 'cho-duyet';
 interface Doc { docKey: string; version: number; docType: string; docNo: string; docDate: string; branchCode: string; totals: { total: number } }
-interface Row { version: number; status: string; type: string; docNo: string; date: string; total: number; cancelRequested?: boolean }
+interface Row { version: number; status: string; type: string; docNo: string; date: string; total: number; cancelRequested?: boolean; error?: string }
 
 export class FakeKetoan {
   readonly docs = new Map<string, Row>();
@@ -48,6 +48,10 @@ export class FakeKetoan {
   asked: string[][] = [];
   /** docKey mà gặp trong lô thì cả lô bị 400 (khuôn sai). */
   poison = new Set<string>();
+  /** Loại chứng từ khoá không có quyền lập: có một chứng từ loại này thì cả lô bị 403 (document.routes.ts:337-352). */
+  noRight = new Set<string>();
+  /** Lý do chưa khai: chứng từ vẫn lưu ở trạng thái lỗi, gửi lại cùng bản thì định khoản lại (document.service.ts:504, 672). */
+  noReason = new Set<string>();
   tenant = 'gia';
   /** Chi nhánh chưa khai ở Kế toán: cửa nạp từ chối cả gửi lẫn kiểm thử. */
   unknownBranch = '';
@@ -61,15 +65,21 @@ export class FakeKetoan {
     return this;
   }
   stop(): Promise<void> { this.server.closeAllConnections(); return new Promise((r) => { this.server.close(() => r()); }); }
-  reset(): void { this.faults = []; this.cancelFaults = []; this.cancels = []; this.approval = false; this.posts = 0; this.batchSizes = []; this.poison.clear(); this.unknownBranch = ''; this.tenant = 'gia'; this.denied = ''; this.asked = []; }
+  reset(): void { this.faults = []; this.cancelFaults = []; this.cancels = []; this.approval = false; this.posts = 0; this.batchSizes = []; this.poison.clear(); this.noRight.clear(); this.noReason.clear(); this.unknownBranch = ''; this.tenant = 'gia'; this.denied = ''; this.asked = []; }
 
   private store(d: Doc, pending: boolean): { docKey: string; version: number; status: string; error?: object } {
     const id = `${d.docKey}@${d.version}`, old = this.docs.get(d.docKey);
     (this.bodies.get(id) ?? this.bodies.set(id, new Set()).get(id)!).add(canonicalJson(d));
-    if (old && old.version === d.version) { // cùng phiên bản khác nội dung ⇒ từ chối (document.service.ts:507-516)
+    if (old && old.version === d.version && old.status !== 'error') { // cùng phiên bản khác nội dung ⇒ từ chối (document.service.ts:507-516)
       return this.bodies.get(id)!.size > 1 ? { docKey: d.docKey, version: d.version, status: 'error', error: { code: 'CONFLICT', message: 'IN-BIZ-005' } } : { docKey: d.docKey, version: d.version, status: 'unchanged' };
     }
     if (old && old.version > d.version) return { docKey: d.docKey, version: d.version, status: 'error', error: { code: 'CONFLICT', message: 'phiên bản cũ' } };
+    const missing = (d as { lines?: { reasonCode?: string }[] }).lines?.find((l) => l.reasonCode && this.noReason.has(l.reasonCode))?.reasonCode;
+    if (missing) {
+      const message = `Lý do ${missing} chưa khai`;
+      this.docs.set(d.docKey, { version: d.version, status: 'error', type: d.docType, docNo: d.docNo, date: d.docDate, total: d.totals.total, error: message });
+      return { docKey: d.docKey, version: d.version, status: 'error', error: { code: 'POSTING_FAILED', message } };
+    }
     const hold = pending ? '' : this.money.post(d as unknown as MoneyDoc);
     const status = pending || hold ? 'pending' : 'posted';
     this.docs.set(d.docKey, { version: d.version, status, type: d.docType, docNo: d.docNo, date: d.docDate, total: d.totals.total });
@@ -108,7 +118,7 @@ export class FakeKetoan {
     }
     if (q.method === 'GET') {
       const k = u.searchParams.get('search') ?? '', r = this.docs.get(k);
-      return send(200, { data: r ? [{ docKey: k, version: r.version, status: r.status }] : [] });
+      return send(200, { data: r ? [{ docKey: k, version: r.version, status: r.status, errorMessage: r.error ?? '' }] : [] });
     }
     if (u.pathname.endsWith('/preflight')) {
       const { document } = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { document: Doc };
@@ -137,6 +147,8 @@ export class FakeKetoan {
     if (f === '429') return send(429, { error: { code: 'RATE_LIMITED', message: 'chậm lại' } });
     // chép lại khoá vào câu lỗi để thử việc che khoá
     if (f === '401') return send(401, { error: { code: 'UNAUTHORIZED', message: `khoá ${String(q.headers['x-api-key'])} sai` } });
+    const denied = documents.find((d) => this.noRight.has(d.docType));
+    if (denied) return send(403, { error: { code: 'FORBIDDEN', message: `Không có quyền lập ${denied.docType}` } });
     if (documents.some((d) => this.poison.has(d.docKey))) return send(400, { error: { code: 'VALIDATION_ERROR', message: 'khuôn sai' } });
     const rows = documents.map((d) => d.branchCode === this.unknownBranch ? { docKey: d.docKey, version: d.version, status: 'error', error: { code: 'VALIDATION_ERROR', message: 'Chi nhánh chưa khai' } } : this.store(d, f === 'cho-duyet'));
     await this.held('submit');

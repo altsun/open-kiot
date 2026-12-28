@@ -4,7 +4,7 @@
 //   → cộng các dòng đã tròn (ADR-0011) → khớp thanh toán. Máy khách không gửi tiền dòng / tổng; có gửi `expectedTotal` thì lệch ⇒ báo giá đổi.
 import { DecimalError, SCALE, divRound, fromScaled, toScaled } from './decimal.js';
 import { priceLine, sumLines, type LineResult, type Totals } from './money.js';
-import { resolveUnitPrices, type PriceMap, type UnitDef } from './price-list.js';
+import { findUnit, resolveUnitPrices, type PriceMap, type UnitDef } from './price-list.js';
 import { sellPriceOf } from './sell-price.js';
 
 /** Thông tin bán của một mặt hàng tại cửa hàng, do tầng CSDL nạp. */
@@ -19,6 +19,7 @@ export interface SaleItem {
   isMain: boolean;
   /** false: mã không gửi lên thuế (L2-Z). Không khai ⇒ có gửi. */
   sendTax?: boolean;
+  /** Mã quy định không được bán, chỉ dùng xuất điều chỉnh. */ noSale?: boolean;
   shopPrices: PriceMap;
   companyPrices: PriceMap;
 }
@@ -26,8 +27,7 @@ export interface SaleItem {
 export interface QuoteLineInput {
   lineKey: string;
   itemId: string;
-  /** Mặc định ĐVT gốc. */
-  unit?: string;
+  /** Mặc định ĐVT gốc. */ unit?: string;
   qty: string;
   discountGross?: string;
   isGift?: boolean;
@@ -51,17 +51,14 @@ export interface QuotedLine extends LineResult {
 
 export interface Quote { lines: QuotedLine[]; totals: Totals }
 
-export interface PaymentInput { method: string; amount: string; tendered?: string; reference?: string }
+export interface PaymentInput { method: string; amount: string; tendered?: string; reference?: string; /** Loại voucher giấy: mỗi loại là một phần thu riêng. */ paperType?: string }
 // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — thêm phần khách nợ lại
 export type PaymentStatus = 'paid' | 'partially_paid' | 'unpaid';
 export interface Settlement { paidTotal: string; debt: string; change: string; paymentStatus: PaymentStatus }
 
 /** Lỗi nghiệp vụ có mã (tầng app đổi thành lỗi chuẩn bizcity_errors@1). */
 export class SaleRuleError extends Error {
-  constructor(readonly code: string, message: string, readonly lineKey?: string) {
-    super(message);
-    this.name = 'SaleRuleError';
-  }
+  constructor(readonly code: string, message: string, readonly lineKey?: string) { super(message); this.name = 'SaleRuleError'; }
 }
 
 // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — bỏ CONGNO khỏi hình thức thu: ghi nợ là số riêng `debt`, không phải tiền đã thu (open-ketoan@e387cf7f4:modules/pos/api/domain/order.ts:379-382)
@@ -95,9 +92,11 @@ const qtyOf = (l: QuoteLineInput): bigint => {
 function quoteLine(l: QuoteLineInput, item: SaleItem | undefined): QuotedLine {
   if (!LINE_KEY_RE.test(l.lineKey)) throw new SaleRuleError('LINE_KEY_INVALID', `Mã dòng "${l.lineKey}" không hợp lệ`, l.lineKey);
   if (!item) throw new SaleRuleError('ITEM_NOT_SELLABLE', 'Mặt hàng không có hoặc chưa khai thuế / giá bán ở cửa hàng', l.lineKey);
-  const unit = l.unit ?? item.units[0]?.unit ?? '';
-  const def = item.units.find((u) => u.unit === unit);
-  if (!def) throw new SaleRuleError('UNIT_INVALID', `Mặt hàng không có ĐVT "${unit}"`, l.lineKey);
+  // [2026-12-28 01:24 AM Johnny Chu - Chu Hoàng Anh] L3-QUET-MAY-CHU — open-pos@104b3075:functions/class-tgs-pos-material-policy.php:718 (chặn mọi dòng, cả quà); react/packages/pos-core/src/units.ts:35 (so tên ĐVT)
+  if (item.noSale) throw new SaleRuleError('ITEM_NOT_FOR_SALE', `Mặt hàng ${item.sku} được quy định không được bán, chỉ dùng xuất điều chỉnh. Bỏ dòng này rồi thanh toán lại`, l.lineKey);
+  const def = findUnit(item.units, l.unit);
+  if (!def) throw new SaleRuleError('UNIT_INVALID', `Mặt hàng không có ĐVT "${l.unit ?? ''}"`, l.lineKey);
+  const unit = def.unit;
   if (qtyOf(l) <= 0n) throw new SaleRuleError('QTY_INVALID', 'Số lượng phải > 0', l.lineKey);
   const isGift = l.isGift === true;
   let unitPriceGross = '0';
@@ -145,8 +144,9 @@ export function settlePayments(total: string, payments: readonly PaymentInput[],
   const seen = new Set<string>();
   for (const p of payments) {
     if (!METHOD_RE.test(p.method)) throw new SaleRuleError('PAYMENT_METHOD_INVALID', `Phương thức "${p.method}" không có trong danh mục`);
-    if (seen.has(p.method)) throw new SaleRuleError('PAYMENT_METHOD_DUPLICATE', `Hình thức ${p.method} lặp lại`);
-    seen.add(p.method);
+    const key = `${p.method}|${p.paperType ?? ''}`;
+    if (seen.has(key)) throw new SaleRuleError('PAYMENT_METHOD_DUPLICATE', `Hình thức ${p.paperType ?? p.method} lặp lại`);
+    seen.add(key);
     const amount = moneyOf(p.amount, 'PAYMENT_AMOUNT_INVALID');
     if (amount <= 0n) throw new SaleRuleError('PAYMENT_AMOUNT_INVALID', 'Số tiền thanh toán phải > 0');
     if (p.tendered !== undefined) {

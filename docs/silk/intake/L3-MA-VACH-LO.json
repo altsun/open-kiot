@@ -1,0 +1,44 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-MA-VACH-LO",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "70da4763af8695dd122dc5496369ba226c6097a9",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "quét mã vạch lô ra mặt hàng, số lô, hạn dùng",
+      "status": "OK",
+      "ids": [
+        "retail.counter-item",
+        "retail.return-approval",
+        "retail.stock-lot",
+        "retail.bank-transfer-match"
+      ],
+      "result_digest": "sha256:1e3836b07b9b6275a9416a9d69bb51f66d4dd0e1b626a1828298177ed8abd366",
+      "at": "2026-12-27T18:50:46.521Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "quét mã vạch lô ra mặt hàng, số lô, hạn dùng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:50:46.521Z"
+    },
+    {
+      "op": "library.search",
+      "query": "quét mã vạch lô ra mặt hàng, số lô, hạn dùng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:50:46.521Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-lot"
+    ]
+  }
+}

@@ -19,9 +19,10 @@ export type Rule =
   | { type: 'cheapest_free'; items: string[]; required: number; gift_qty: number }
   | { type: 'pool_combo'; items: string[]; tiers: { min_qty: number; pct: string }[]; combo_pct?: string; min_distinct?: number }
   | { type: 'bundle'; code: string; name: string; items: (Ref & { qty: string })[]; price: string; max_times?: number }
+  | { type: 'member_tier'; tier: string; pct?: string; max_discount?: string; points_multiplier?: string }
   | { type: 'voucher'; mode: 'percent' | 'amount'; value: string; max_discount?: string; min_order?: string };
 export interface Policy { id: string; code: string; name: string; kind: string; from: string | null; to: string | null; branches: string[]; auto_apply: boolean; allow_stack: boolean; version: number; problem: '' | 'RULES' | 'ITEMS'; rules: Rule[];
-  options: { weekdays?: number[]; time_start?: string; time_end?: string; birthday?: 'day' | 'week' | 'month'; min_order_total?: string; scope_items?: string[]; channels?: string[]; channel_kinds?: string[]; require_customer?: string[] } }
+  options: { weekdays?: number[]; time_start?: string; time_end?: string; birthday?: 'day' | 'week' | 'month'; member_tiers?: string[]; min_order_total?: string; scope_items?: string[]; channels?: string[]; channel_kinds?: string[]; require_customer?: string[] } }
 export interface Product { item_id: string; sku: string; name: string }
 export interface Running { at: string; chi_nhanh: string; items: Policy[]; products: Product[] }
 
@@ -55,8 +56,10 @@ export function viewOf(p: Pick<Policy, 'kind' | 'rules' | 'options'>, names: Nam
       for (const x of r.tiers) v.lines.push({ when: t('cs_each_from', { n: x.min_qty }), buy: [], then: off(pct(x.pct, f)), get: [], choose: false });
       list(r.items);
     } else if (r.type === 'bundle') v.lines.push({ when: '', buy: r.items.map(item), then: `${r.name}: ${t('cs_bundle', { price: showMoney(r.price, f) })}${r.max_times ? ` ${t('cs_times', { n: r.max_times })}` : ''}`, get: [], choose: false });
+    else if (r.type === 'member_tier') v.lines.push({ when: t('cs_tier', { list: r.tier }), buy: [], then: r.pct ? `${off(pct(r.pct, f))}${r.max_discount ? ` ${t('cs_max', { max: showMoney(r.max_discount, f) })}` : ''}` : t('cs_tier_points', { n: showQty(r.points_multiplier ?? '1', f) }), get: [], choose: false });
     else { v.lines.push({ when: t('cs_order_from', { min: showMoney(r.min_order ?? '0', f) }), buy: [], then: `${off(r.mode === 'percent' ? pct(r.value, f) : showMoney(r.value, f))}${r.max_discount ? ` ${t('cs_max', { max: showMoney(r.max_discount, f) })}` : ''}`, get: [], choose: false }); v.summary.push(t('cs_need_coupon')); }
   }
+  if (p.kind === 'member_tier') v.summary.push(t('cs_need_coupon'));
   for (const x of new Set(p.rules.map((r) => (r.type === 'buy_get' || r.type === 'order_gift' ? lotsText(r.lots, t) : '')))) if (x) v.summary.push(t('cs_lot_only', { lot: x }));
   if (p.options.scope_items?.length) v.summary.push(t('cs_need_one', { list: p.options.scope_items.map((x) => at(x)).map((x) => (x.name ? `${x.name} (${x.sku})` : x.sku)).join(', ') }));
   if (byItem.size) v.products = [...byItem].map(([id, x]) => ({ item: at(id), value: x.join(' · ') }));
@@ -73,7 +76,7 @@ export function expiryOf(to: string | null, at: string, t: ShellT): { text: stri
 }
 export const whenOf = (p: Policy, t: ShellT): string => [p.options.time_start && `${p.options.time_start}–${p.options.time_end}`, p.options.weekdays?.length && p.options.weekdays.map((d) => t(`cs_day_${d}`)).join(', ')].filter(Boolean).join(' · ');
 export const minOrder = (p: Policy): string => { const x = p.options.min_order_total ?? '0'; return sign(x) > 0 ? x : '0'; };
-export const whoOf = (p: Policy, t: ShellT): string => [p.options.birthday && t(`cs_birthday_${p.options.birthday}`), p.options.require_customer?.length && t('cs_need_info', { list: p.options.require_customer.map((x) => t(`cs_info_${x}`)).join(', ') }), p.kind === 'voucher' && t('cs_need_coupon')].filter(Boolean).join(' · ');
+export const whoOf = (p: Policy, t: ShellT): string => [p.options.birthday && t(`cs_birthday_${p.options.birthday}`), p.options.member_tiers?.length && t('cs_tier', { list: p.options.member_tiers.join(', ') }), p.options.require_customer?.length && t('cs_need_info', { list: p.options.require_customer.map((x) => t(`cs_info_${x}`)).join(', ') }), ['voucher', 'member_tier'].includes(p.kind) && t('cs_need_coupon')].filter(Boolean).join(' · ');
 const channelName = (code: string): string => SEED_SALE_SOURCES.find((x) => x.code === code)?.name ?? code;
 export const channelsOf = (p: Policy, t: ShellT): string => [p.options.channels?.length && t('cs_channels', { list: p.options.channels.map(channelName).join(', ') }), p.options.channel_kinds?.length && p.options.channel_kinds.map((x) => t(`cs_channel_${x}`)).join(', ')].filter(Boolean).join(' · ');
 export const scopeOf = (p: Policy, t: ShellT): string => [p.branches.length ? t('cs_scope', { list: p.branches.join(', ') }) : t('cs_scope_all'), channelsOf(p, t)].filter(Boolean).join(' · ');
