@@ -6,13 +6,15 @@ import type { CustomerField } from '../customers/form';
 import { isLocked, tabById, type CartState, type CartTab } from './cart';
 
 export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict' }
-export interface PromoGift { key: string; line_key: string | null; program_id: string; sku: string; item_name: string; unit: string; qty: string; entitled: string; cut: '' | 'stock' | 'pool' }
+export interface PromoGift { key: string; line_key: string | null; program_id: string; sku: string; item_name: string; unit: string; qty: string; entitled: string; cut: '' | 'stock' | 'pool' | 'limit' }
 export interface NeedCustomer { program_id: string; code: string; fields: CustomerField[] }
 /** Phần khuyến mại của một lần báo giá. */
 export interface PromoQuote {
   rows: PromoRow[]; selected: string[]; gifts: PromoGift[]; fingerprint: string;
   applied: { program_id: string; code: string; name: string; via_coupon: boolean; discount: string }[];
   coupon_errors: { coupon: string; code: string; message: string }[];
+  /** Chương trình bị kẹp vì hết hạn mức số lượng; câu do máy chủ viết. */
+  limits?: { program_id: string; code: string; dropped: boolean; text: string }[];
   /** Chương trình đang áp mà khách của hoá đơn còn thiếu thông tin bắt buộc. */
   need_customer?: NeedCustomer[];
 }

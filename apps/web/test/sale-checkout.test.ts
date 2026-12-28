@@ -47,6 +47,9 @@ describe('P3-2 ý định trả tiền', () => {
     expect(errorCode({ code: 'FORBIDDEN', message: 'Không đứng quầy này (QUAY_NOT_ASSIGNED)' })).toBe('QUAY_NOT_ASSIGNED');
     expect(errorCode({ code: 'FORBIDDEN', message: 'Thiếu quyền' })).toBe('FORBIDDEN');
     expect(errorCode(new TypeError('x'))).toBe('NETWORK_ERROR');
+    const hetGio = new DOMException('The operation timed out.', 'TimeoutError');
+    expect(hetGio.code).toBe(23);
+    expect(errorCode(hetGio)).toBe('NETWORK_ERROR');
   });
 });
 

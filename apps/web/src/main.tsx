@@ -4,9 +4,14 @@
 //   Máy dev: khoá kiotdev_ qua VITE_KIOT_DEV_KEY (API phải bật KIOT_DEV_AUTH=1). Đăng nhập thật thay thế ở việc P1-9 — không đưa khoá vào bản build thật.
 import { createRoot } from 'react-dom/client';
 import { httpCall } from './model/http';
+import { legacyHash, LEGACY_BASE } from './model/legacy-path';
 import { Root } from './view/Root';
 import { AuthGate } from './view/AuthGate';
 import './app.css';
+
+// [2026-12-28 02:36 AM Johnny Chu - Chu Hoàng Anh] L1-DUONG-CU — đổi địa chỉ OpenPOS trước khi vẽ; giữ /pos/ để tải lại vẫn vào đúng thư mục đang phục vụ, và không để lại địa chỉ cũ trong lịch sử.
+const moved = legacyHash(location.pathname, location.search, location.hash);
+if (moved) history.replaceState(null, '', `${LEGACY_BASE}/${moved}`);
 
 const el = document.getElementById('app')!;
 const devKey = import.meta.env.VITE_KIOT_DEV_KEY as string | undefined;

@@ -7,7 +7,7 @@ keywords: [khung giờ bán, giờ mở cửa, ngoài giờ, chặn bán, sale-w
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 21a70251f9e847389bda276e71f0dac7eb7cae31
+commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
 updated: 2026-12-28
 origin: retrospective
 spec: proposed

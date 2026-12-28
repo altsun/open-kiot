@@ -7,7 +7,7 @@ keywords: [so-quy, quy-ket, cash-fund, ghi-tay, nop-ngan-hang, ngay-mo-so, thu-n
 version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 69c00dda13811973e2296f74d1f74dcd5bf6c58c
+commit: f87930bc49c3bfd95bdb885da84b7528186fbdfa
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

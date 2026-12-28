@@ -7,7 +7,7 @@ keywords: [khuyến mại, promotion, combo, mã giảm giá, voucher, quà tặ
 version: 0.8.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9b793463ecdd87b289239bf1b8e38ffd02e5c269
+commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -25,6 +25,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 05:06 PM Johnny Chu - Chu Hoàng Anh] L1-BILLZ — đọc lại và ghim e043d189c: gắn ca bill gom theo bộ cho R14. -->
 
 <!-- [2026-12-27 09:35 PM Johnny Chu - Chu Hoàng Anh] L1-KM-KHACH — đọc lại và ghim 87594a8ab: mã máy chủ không đổi, thêm ba ca màn bán -->
+
+<!-- [2026-12-28 03:32 AM Johnny Chu - Chu Hoàng Anh] L1-HAN-MUC — đọc lại và ghim db295d216: màn bán hiện câu hết hạn mức do máy chủ trả; luật không đổi -->
 
 # Silk — Khuyến mại, combo và mã giảm giá tại quầy
 
@@ -173,6 +175,9 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R23 | detects | `apps/web/e2e/km-khach.e2e.ts` | chương trình cho kênh online: đổi nguồn bán thì báo giá lại, đơn chốt đúng giá của nguồn đang chọn |
 | R24 | positive | `apps/web/e2e/km-khach.e2e.ts` | chương trình bắt buộc thông tin khách: chưa đủ thì không mở thanh toán và đưa con trỏ về ô khách; bấm bổ sung là tới đúng ô thiếu, lưu xong tính lại và bán được |
 | R24 | negative | `apps/web/e2e/km-khach.e2e.ts` | cửa hàng không cho sửa khách ở quầy: chỉ còn chọn khách khác hoặc bỏ chương trình; bỏ thì bán giá thường |
+| R16 | positive | `apps/web/e2e/han-muc.e2e.ts` | quà hết hạn mức: dòng quà hạ về phần còn lại và nói lý do; đơn lưu đúng số quà thật tặng |
+| R18 | negative | `apps/web/e2e/han-muc.e2e.ts` | hàng được giảm hết hạn mức: báo còn giảm bao nhiêu, phần dư bán giá thường; quầy khác lấy mất phần cuối lúc hộp tiền đang mở thì đơn không tạo, tính lại, nói rõ chương trình |
+| R17 | positive | `apps/web/e2e/han-muc.e2e.ts` | combo hết hạn mức: giữ trọn một bộ, bill in một bộ, món dư in dòng thường |
 | R26 | positive | `packages/retail-kernel/test/promo-hang.test.ts` | giảm phần trăm của tổng đơn cho đúng hạng, có trần, chia vào dòng theo thành tiền |
 | R26 | positive | `packages/retail-kernel/test/promo-hang.test.ts` | không khai phần trăm: điểm = phần nghìn trọn của tổng đơn × hệ số, bỏ phần lẻ; tiền không đổi |
 | R26 | negative | `packages/retail-kernel/test/promo-hang.test.ts` | không tự áp khi chưa nhập mã, dù chương trình bật tự áp |
