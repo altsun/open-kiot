@@ -14,11 +14,12 @@ const DAU = { counter: { code: 'Q1', name: 'Quầy 1', branch: 'CN1', kho: 'K1' 
 const SUA = { item_id: 'id-SUA', sku: 'SUA', name: 'Sữa', barcodes: ['893'], main_unit: null, units: [{ unit: 'Hộp', ratio: '1', decimal: false }], shop_prices: {}, company_prices: { Hộp: '108000' }, is_main: false, tax_code: 'R08', send_tax: true, no_sale: false, internal: false, stock: '10', stock_at: 'x' };
 const mang = () => Object.assign(new Error('Failed to fetch'), { status: 0, code: 'NETWORK_ERROR' });
 
-async function quay(o: { dai?: number; ghi?: (n: number) => unknown } = {}) {
+async function quay(o: { dai?: number; ghi?: (n: number) => unknown; chan?: (id: string, input: Record<string, unknown>) => unknown } = {}) {
   const goi: { id: string; input: Record<string, unknown>; key?: string }[] = [], may = { song: true, now: T, bien: 0, tat: false }, outbox = memoryOutbox<OfflineRow>(), kv = memoryStore();
   const call = async (id: string, input: Record<string, unknown>, x?: { key?: string }) => {
     goi.push({ id, input, ...(x?.key ? { key: x.key } : {}) });
     if (!may.song) throw mang();
+    await o.chan?.(id, input);
     if (id === 'kiot.offline.bundle' && may.tat) throw { status: 409, code: 'CONFLICT', message: 'Cửa hàng đã tắt', details: { code: 'OFFLINE_OFF' } };
     if (id === 'kiot.offline.bundle') return { unchanged: false, version: 'v1', server_time: new Date(may.now).toISOString(), next_cursor: null, head: DAU, items: [SUA] };
     if (id === 'kiot.offline.range') return { range_id: 'D1', codes: Array.from({ length: o.dai ?? 50 }, (_, i) => `BL${i + 1}`), expires_at: '2027-01-01T00:00:00+07:00', cashier: { id: 'lan' }, ca_id: '9' };
@@ -60,6 +61,13 @@ describe('điều phối bán dự phòng', () => {
     const shown = await q.api.quote(HOI), a = await q.api.confirm(than(), KEY, shown), b = await q.api.confirm(than(), KEY, shown);
     expect([a.sale_no, b.sale_no, a.offline, q.outbox.rows.map((r) => [r.key, r.item.no]), q.e.view().codes, q.e.view().left]).toEqual(['BL1', 'BL1', true, [[KEY, 'BL1']], 49, { waiting: 1, refused: 0, total: '216000' }]);
     expect((await q.api.itemsNow('Q1', ['id-SUA']))[0]!.qty_available).toBe('8');
+    expect((await q.api.search('Q1', 'SUA', 5))[0]!.qty_available).toBe('8');
+  });
+  it('bấm hai lần cùng lúc cùng khoá: một đơn, hai lần đều cầm đúng tờ đã lưu', async () => {
+    const q = await quay();
+    await q.dut();
+    const shown = await q.api.quote(HOI), [a, b] = await Promise.all([q.api.confirm(than(), KEY, shown), q.api.confirm(than(), KEY, shown)]);
+    expect([q.outbox.rows.length, a.sale_no, b.sale_no]).toEqual([1, q.outbox.rows[0]!.item.no, q.outbox.rows[0]!.item.no]);
   });
   it('không ghi được xuống máy thì không có biên nhận; đơn sai luật thì không tốn số phiếu', async () => {
     const q = await quay();
@@ -127,6 +135,32 @@ describe('điều phối bán dự phòng', () => {
     q.may.tat = true;
     await q.e.keep();
     expect([q.e.view().allowed, q.e.view().active, q.e.view().stale]).toEqual([false, false, false]);
+  });
+  it('chưa có gói thì mất mạng cũng không tự bật; có gói mà chưa có dải số thì không lập đơn', async () => {
+    const trong = await quay({ chan: (id) => { if (id === 'kiot.offline.bundle') throw mang(); } });
+    await trong.dut();
+    expect([trong.e.view().active, trong.e.shop()]).toEqual([false, null]);
+    const q = await quay({ chan: (id) => { if (id === 'kiot.offline.range') throw { status: 409, code: 'CONFLICT', details: { code: 'SHIFT_REQUIRED' } }; } });
+    await q.dut();
+    expect([q.e.view().active, q.e.view().ready]).toEqual([true, false]);
+    await expect(q.api.confirm(than(), KEY, await q.api.quote(HOI))).rejects.toMatchObject({ details: { code: 'OFFLINE_NO_RANGE' } });
+  });
+  it('gói của quầy cũ về muộn không lọt sang quầy mới; nhịp giữ gói hỏng ba lần cũng tự bật', async () => {
+    let tha = () => {}, cham = false;
+    const q = await quay({ chan: (id, i) => { if (id !== 'kiot.offline.bundle') return; if (i.quay === 'Q2') throw mang(); if (cham) return new Promise<void>((r) => { tha = r; }); } });
+    cham = true;
+    const cu = q.e.keep(); await new Promise((r) => setTimeout(r)); const moi = q.e.open({ ...NOI, quay: 'Q2' }); await new Promise((r) => setTimeout(r)); tha();
+    await Promise.all([cu, moi]);
+    expect(q.e.shop()).toBeNull();
+    const k = await quay();
+    k.may.song = false;
+    for (let i = 0; i < 3; i++) await k.e.keep();
+    expect(k.e.view().active).toBe(true);
+  });
+  it('máy chủ trả lời là không thì hiện đúng câu của máy chủ, không tính bằng gói trên máy', async () => {
+    const loi = { status: 409, code: 'CONFLICT', message: 'Quầy đã tắt' }, q = await quay({ chan: (id) => { if (id === 'kiot.sale.quote') throw loi; } });
+    for (let i = 0; i < 4; i++) await expect(q.api.quote(HOI)).rejects.toBe(loi);
+    expect(q.e.view().active).toBe(false);
   });
   it('đơn có phần chỉ máy chủ làm được thì chờ mạng, không lập trên máy', async () => {
     const q = await quay();
