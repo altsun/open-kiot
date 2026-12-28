@@ -24,11 +24,18 @@ const back = (day: string, n: number) => new Date(Date.parse(day) - n * 86_400_0
 export type Problem = '' | 'permission' | 'missing' | 'unreachable' | 'bad_rows';
 const problemOf = (e: KetoanApiError): Problem => (e.code === 'HTTP_401' || e.code === 'HTTP_403' ? 'permission' : e.code === 'HTTP_404' ? 'missing' : 'unreachable');
 
+const pathOf = (from: string, page: number, size: number) => `/api/v1/m/phieu-ban/docs?${new URLSearchParams({ docType: 'sale', status: 'approved', saleType: 'retail', from, page: String(page), pageSize: String(size) })}`;
+const SAY: Record<Problem, string> = { '': '', bad_rows: '', permission: 'khoá thiếu quyền phieu-ban:read', missing: 'Kế toán chưa có mô-đun phiếu bán', unreachable: 'Kế toán không trả lời' };
+/** [2026-12-28 09:00 AM Johnny Chu - Chu Hoàng Anh] L2-QUYEN-PB — hỏi thử một phiếu cho màn tự kiểm. Chuỗi rỗng = đọc được; khác rỗng = lý do. */
+export async function salesReadable(r: LedgerReader): Promise<string> {
+  try { await r.list(pathOf(vnToday(), 1, 1)); return ''; } catch (e) { if (!(e instanceof KetoanApiError)) throw e; return `${SAY[problemOf(e)]} (${e.code})`; }
+}
+
 /** Mọi phiếu từ ngày này trở đi, kể cả phiếu ghi ngày sau hôm nay. Đọc không hết trang thì ném, không trả nửa chừng. */
 async function readSales(r: LedgerReader, from: string): Promise<{ sales: Map<string, LedgerSale>; bad: string[] }> {
   const sales = new Map<string, LedgerSale>(), bad: string[] = [];
   for (let page = 1; page <= MAX_PAGES; page++) {
-    const rows = await r.list(`/api/v1/m/phieu-ban/docs?${new URLSearchParams({ docType: 'sale', status: 'approved', saleType: 'retail', from, page: String(page), pageSize: String(PAGE) })}`);
+    const rows = await r.list(pathOf(from, page, PAGE));
     for (const x of rows) {
       try { const s = ledgerSale(x); if (s && s.doc_date >= from) sales.set(s.doc_id, s); } catch { bad.push(String(x.id ?? '')); } // nuot-loi: phiếu sai khuôn bỏ riêng, nêu ở cột problem
     }
