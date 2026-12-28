@@ -7,7 +7,7 @@ keywords: [ghi nợ, bán nợ, công nợ, đã thu, còn nợ, mã khoản thu
 version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3b620646c9ebf199bdc92ee322fd0f672d6ff325
+commit: a7e916322d95b7a7361bb241aca3395c00f39f30
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
