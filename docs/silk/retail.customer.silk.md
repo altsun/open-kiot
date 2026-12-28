@@ -96,6 +96,8 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R09 | positive | `apps/api/test/khach-tra-cuu.test.ts` | lọc một chi nhánh (kể cả chi nhánh chưa đặt mã) chỉ đổi danh sách đơn; chia trang không sót |
 | R09 | negative | `apps/api/test/khach-tra-cuu.test.ts` | không tra được khách của cửa hàng khác, mã lạ, hoặc khi không có quyền bán |
 | R09 | detects | `apps/web/e2e/tra-cuu.e2e.ts` | tra khách ở mọi chi nhánh: câu báo khi gõ thiếu, chọn trong nhiều khách khớp, thẻ khách, Shop đã mua lọc đơn, mở chi tiết rồi quay lại, Bán tiếp |
+| R10 | positive | `apps/api/test/diem.test.ts` | danh sách khách ghi tên hạng theo tổng đã tích; khách chưa tích thì hạng đầu; cửa hàng chưa khai chương trình thì để trống |
+| R10 | check | `apps/web/e2e/doi-diem.e2e.ts` | màn Khách hàng: có cột hạng và lọc theo hạng, Excel chỉ gồm dòng đang lọc, mở khách thấy điểm hiện có và hạng |
 
 ## Nguồn
 
