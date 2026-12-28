@@ -45,7 +45,16 @@ export async function runSelfCheck(code: string | undefined, log: (line: string)
   return reports.every((r) => r.ok) ? 0 : 1;
 }
 
+// [2026-12-28 10:18 AM Johnny Chu - Chu Hoàng Anh] L3-DS-NOI — mọi cửa hàng, đã nối hay chưa; chỉ đọc, không gọi Kế toán (open-pos@104b3075:includes/class-tgs-pos-react-shell.php:728 render_network)
+export async function listConnections(log: (line: string) => void): Promise<number> {
+  const shops = await db.transaction().execute(async (trx) => (await sql<{ code: string; name: string; base_url: string | null; remote: string | null; paused: boolean }>`SELECT t.code, t.name, s.base_url, s.remote_tenant AS remote, s.paused_at IS NOT NULL AS paused
+    FROM tenants t LEFT JOIN kiot_accounting_shop s ON s.tenant_id = t.id WHERE t.is_active ORDER BY t.code`.execute(trx)).rows);
+  for (const s of shops) log(`${s.code} · ${s.name}: ${s.base_url === null ? 'chưa nối' : `đã nối ${s.base_url} (đơn vị ${s.remote})${s.paused ? ', đang tạm dừng gửi' : ''}`}`);
+  log(`${shops.length} cửa hàng, ${shops.filter((s) => s.base_url !== null).length} đã nối`);
+  return 0;
+}
+
 if (process.argv[1] && /lenh-tu-kiem\.(ts|js)$/.test(process.argv[1])) {
-  process.exitCode = await runSelfCheck(process.argv[2], console.log);
+  process.exitCode = process.argv[2] === '--danh-sach' ? await listConnections(console.log) : await runSelfCheck(process.argv[2], console.log);
   await closeDatabase();
 }

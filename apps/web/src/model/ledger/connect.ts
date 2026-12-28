@@ -3,7 +3,7 @@
 // [2026-12-27 03:38 PM Johnny Chu - Chu Hoàng Anh] P4-3 — MODEL nối Open Kế toán (kiot.ke-toan.noi). Khoá API chỉ đi một chiều tới máy chủ: không vào trạng thái màn, địa chỉ trang, bộ nhớ trình duyệt hay câu lỗi.
 import type { KeyedCall } from '../http';
 
-export interface LedgerState { connected: boolean; base_url: string | null; remote_tenant: string | null; paused_at: string | null }
+export interface LedgerState { connected: boolean; base_url: string | null; remote_tenant: string | null; paused_at: string | null; cash_diff_journal: boolean }
 export interface ConnectForm { base_url: string; remote_tenant: string }
 /** Mã lỗi thiếu ô nhập; chữ hiển thị do view chọn. */
 export type FormProblem = 'url' | 'tenant' | 'key' | 'misplaced';
@@ -36,4 +36,5 @@ export const ledgerApi = (call: KeyedCall) => ({
   state: (): Promise<LedgerState> => call('kiot.ke-toan.get', {}, { timeoutMs: 10_000 }),
   /** Máy chủ hỏi Open Kế toán trong lúc chờ (tối đa 10 giây) nên hạn ở đây dài hơn. */
   connect: (f: ConnectForm, key: string): Promise<LedgerState> => call('kiot.ke-toan.noi', connectBody(f, key), { timeoutMs: 20_000 }),
+  setCashDiff: (on: boolean): Promise<LedgerState> => call('kiot.ke-toan.lech-ket.set', { cash_diff_journal: on }, { timeoutMs: 10_000 }),
 });

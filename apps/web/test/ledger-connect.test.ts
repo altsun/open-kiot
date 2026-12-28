@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { connectBody, failureOf, formProblem, ledgerApi } from '../src/model/ledger/connect';
 
 const KEY = 'khoa-thu-nghiem-0123456789';
-const NONE = { connected: false, base_url: null, remote_tenant: null, paused_at: null };
+const NONE = { connected: false, base_url: null, remote_tenant: null, paused_at: null, cash_diff_journal: true };
 const JOINED = { ...NONE, connected: true, base_url: 'https://kt.vi-du.test', remote_tenant: 'gia' };
 
 describe('P4-3 form nối Open Kế toán', () => {

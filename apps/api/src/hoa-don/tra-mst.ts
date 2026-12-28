@@ -4,6 +4,7 @@
 import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';
 import { taxDigits } from '@open-kiot/retail-kernel';
+import { shortWait } from './cho-ngan.js';
 import { within } from './nha-cung-cap.js';
 
 export interface Taxpayer { name: string; address: string; status: string; active: boolean }
@@ -44,5 +45,9 @@ export const taxpayerLookupAction = defineAction({
   input: z.object({ tax_code: z.string().trim().min(1).max(20) }),
   output: z.object({ code: z.string(), found: z.boolean(), name: z.string(), address: z.string(), status: z.string(), active: z.boolean(), message: z.string() }),
   expose: { http: { method: 'GET', path: '/api/v1/kiot/hoa-don/ma-so-thue/:tax_code' }, mcp: false, ai: 'read' },
-  handler: (_ctx, i) => lookupTaxpayer(i.tax_code),
+  // nguồn tra chậm không giữ giao dịch CSDL (L3-THU-NGOAI-GD); lời gọi vẫn chạy tiếp, bấm tra lần nữa thì có kết quả
+  async handler(_ctx, i) {
+    const code = taxDigits(i.tax_code), r = await shortWait(`mst:${code}`, () => lookupTaxpayer(i.tax_code), 2_000);
+    return r.done ? r.value : { code, found: false, name: '', address: '', status: '', active: false, message: 'Dịch vụ tra mã số thuế đang chậm: bấm Tra cứu lại sau ít giây, hoặc nhập tay.' };
+  },
 });
