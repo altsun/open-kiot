@@ -48,6 +48,9 @@ describe('dải số phiếu', () => {
     expect(await a.begin(LAN, 'k3')).toMatchObject({ key: 'k3', count: 31, returnCodes: [] });
     await a.finish('k3', dai('d2', LAN, 100, 31));
     expect(await a.peek(LAN)).toEqual({ left: 50, ready: true });
+    const lay: string[] = [];
+    for (let i = 0; i < 20; i++) { const x = await a.take(LAN); lay.push(`${x!.rangeId}/${x!.code}`); }
+    expect([lay[0], lay[18], lay[19]]).toEqual(['d1/BL3', 'd1/BL21', 'd2/BL100']);
   });
   it('hai cửa sổ cùng lấy thì không ai trùng số; hết số hoặc dải hết hạn thì in mã tạm nhưng vẫn nêu dải; quầy khác, người khác không lấy được', async () => {
     const { a, b, kho, at } = quay();
