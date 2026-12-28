@@ -5,10 +5,11 @@ import type { KeyedCall } from '../http';
 
 export interface MethodAmount { method: string; amount: string }
 export interface ShiftSummary {
-  ca_id: string; quay: string; opened_at: string; opened_by: string; opening_cash: string; order_count: number; total: string; by_payment: MethodAmount[];
+  ca_id: string; quay: string; /** Chi nhánh của quầy; phiếu chốt cũ không có. */ chi_nhanh?: string; opened_at: string; opened_by: string; opening_cash: string; order_count: number; total: string; by_payment: MethodAmount[];
   cash_sales: string; return_count: number; cash_refunds: string; expected_cash: string; debt_sales: string; debt_order_count: number;
   /** Thu nợ cũ trong ca theo hình thức; phần tiền mặt nằm trong két phải có. */
   debt_collected: MethodAmount[]; cash_debt_collected: string; /** Tiền ship thu hộ, đã nằm trong by_payment (L2-SHIP). */ ship_collected?: string;
+  /** Tiền mặt chuyển khỏi két trong ca, đã trừ ở expected_cash (L3-CA-CHUYEN-TIEN); phiếu chốt cũ không có. */ cash_transfer_out?: string; cash_transfers?: { transfer_ref: string; transfer_no: string; amount: string }[];
   /** Việc dở chặn chốt ca (đơn còn chờ tiền QR). */
   blockers: { kind: string; ref: string; message: string }[];
 }

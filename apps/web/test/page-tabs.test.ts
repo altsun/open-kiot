@@ -2,7 +2,7 @@
 // @bizcity-layer web
 // [2026-12-27 07:57 PM Johnny Chu - Chu Hoàng Anh] L1-TAB — luật tab trang: không mở trùng, tối đa 10 tab, đóng thì sang tab liền kề, kéo thả không chen vào cụm ghim.
 import { describe, expect, it } from 'vitest';
-import { closeAll, closeTab, moveTab, pinned, SALE_TAB, TAB_MAX, tabKey, visit, type TabsState } from '../src/model/page-tabs';
+import { closeAll, closeTab, moveTab, pinIf, pinned, SALE_TAB, TAB_MAX, tabKey, visit, type TabsState } from '../src/model/page-tabs';
 
 const start: TabsState = { tabs: [pinned('#/chuyen-kho')], active: SALE_TAB };
 const go = (s: TabsState, ...hashes: string[]) => hashes.reduce((x, h) => visit(x, h), s);
@@ -45,5 +45,23 @@ describe('L1-TAB tab trang', () => {
     expect(keys(moveTab(s, 'a', 'c'))).toEqual(['chuyen-kho', 'b', 'a', 'c']);
     for (const to of ['chuyen-kho', SALE_TAB]) expect(keys(moveTab(s, 'b', to))).toEqual(['chuyen-kho', 'b', 'a', 'c']);
     expect(moveTab(s, 'chuyen-kho', 'a')).toBe(s);
+  });
+});
+
+describe('L2-ONLINE-TAB tab ghim theo công tắc', () => {
+  const O = '#/don-online', T = '#/chuyen-kho', all: TabsState = { tabs: [pinned(T), pinned(O), pinned('#/chinh-sach')], active: SALE_TAB };
+  it('tắt thì bỏ tab, đang xem thì về Bán hàng, đang xem trang khác thì ở yên; bật lại thì đứng đúng chỗ', () => {
+    const off = pinIf(all, O, false, T);
+    expect([keys(off), off.active]).toEqual([['chuyen-kho', 'chinh-sach'], SALE_TAB]);
+    expect(pinIf(visit(all, O), O, false, T).active).toBe(SALE_TAB);
+    expect(pinIf(visit(all, '#/khach'), O, false, T).active).toBe('khach');
+    expect(keys(pinIf(off, O, true, T))).toEqual(keys(all));
+    expect(pinIf(off, O, true, T).tabs.map((t) => t.pinned)).toEqual([true, true, true]);
+  });
+  it('không có gì đổi thì trả đúng trạng thái cũ; trang đang mở sẵn thành tab ghim mà giữ nguyên nội dung', () => {
+    expect([pinIf(all, O, true, T) === all, pinIf(start, O, false, T) === start]).toEqual([true, true]);
+    const open = visit(visit(start, '#/a'), `${O}?loc=new`), next = pinIf(open, O, true, T);
+    expect([keys(next), next.active]).toEqual([['chuyen-kho', 'don-online', 'a'], 'don-online']);
+    expect(next.tabs[1]).toMatchObject({ hash: `${O}?loc=new`, seen: true, pinned: true, gen: 0 });
   });
 });

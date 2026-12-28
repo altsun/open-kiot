@@ -7,6 +7,7 @@ import { saleApi } from '../src/model/sale/api';
 import { newAttempt } from '../src/model/sale/attempt';
 import { MAX_TABS, activeTab, addTab, emptyCart, putAttempt, type CartTab } from '../src/model/sale/cart';
 import { dropExchange, dueOf, fullTotal, startExchange, tooLow, type Exchange } from '../src/model/sale/exchange';
+import { saleError } from '../src/model/returns/errors';
 import { cashParts } from '../src/model/sale/split';
 
 let n = 0;
@@ -49,4 +50,15 @@ describe('L1-DOI nội dung gửi', () => {
     expect(r).toMatchObject({ sale_no: 'HD-2', exchange_return: { return_no: 'TH-1', total: '35000' } });
   });
   it('đổi ngang giá thì không có dòng thu', () => { expect(cashParts('0', '0')).toEqual([]); });
+});
+
+// [2026-12-28 06:12 PM Johnny Chu - Chu Hoàng Anh] L3-DOI-DUYET
+it('đổi theo yêu cầu đã duyệt: mã yêu cầu và tình trạng đi nguyên vào phần hoàn; phần hoàn bị từ chối thì nêu lý do kèm lối làm lại', async () => {
+  const part = { ...x.part, lines: [{ line_key: 'a', qty: '1', condition: 'bad' as const }], approval_id: '7' }, sent: unknown[] = [];
+  const tab = activeTab(startExchange(emptyCart(env), { ...x, part, goods: [{ name: 'Tã', unit: 'Gói', qty: '1', condition: 'bad' }] }, env)), a = newAttempt('Q1', tab, [], '0', env);
+  await saleApi((async (_id: string, body: unknown) => { sent.push(body); return { return: { return_no: 'TH', total: '35000' }, sale: {} }; }) as never).exchange(a.exchange!, a.body, 'k');
+  expect(sent[0]).toMatchObject({ return: part });
+  const t = ((k: string) => k) as never, err = { code: 'CONFLICT', details: { code: 'RETURN_REQUEST_STATE', status: 'used' } };
+  expect(saleError(err, tab, t)).toMatchObject({ title: 'err.RETURN_REQUEST_STATE.used', hint: 'exchange_redo' });
+  expect(saleError(err, { lines: [] }, t).hint).toBeUndefined();
 });

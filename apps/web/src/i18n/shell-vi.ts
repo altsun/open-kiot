@@ -11,6 +11,7 @@ export const shellVi = {
   pw_need_current: 'Nhập mật khẩu hiện tại', pw_too_short: 'Mật khẩu mới cần ít nhất {min} ký tự', pw_same: 'Mật khẩu mới phải khác mật khẩu hiện tại', pw_need_confirm: 'Nhập lại mật khẩu mới', pw_mismatch: 'Hai ô mật khẩu mới không khớp',
   pw_wrong: 'Mật khẩu hiện tại không đúng', pw_failed: 'Không đổi được mật khẩu', pw_busy: 'Đang đổi…', pw_done: 'Đã đổi mật khẩu.', pw_cancel: 'Huỷ',
   tabs_title: 'Trang đang mở', tabs_fixed: '{name} (tab cố định)', tabs_drag: '{name} — kéo để đổi chỗ', tabs_close: 'Đóng trang {name}', tabs_close_all: 'Đóng tất cả', tabs_close_all_title: 'Đóng mọi trang, giữ lại Bán hàng và tab cố định',
+  tabs_online: '{n} đơn online đang chờ', tabs_news: 'Khách vừa phản hồi {n} đơn online (sửa, huỷ, nhắn, khiếu nại).', tabs_news_see: 'Xem', tabs_news_hide: 'Ẩn',
   tabs_waiting: '{receipts} phiếu chờ nhận · {approvals} đề nghị chờ duyệt', tabs_ask_one: 'Đóng {name}?', tabs_ask_all: 'Đóng tất cả trang?', tabs_lose_yes: 'Đóng, bỏ thay đổi',
   tabs_lose_one: 'Trang này đang có thay đổi chưa lưu. Đóng sẽ bỏ các thay đổi đó.', tabs_lose_all: '{n} trang đang có thay đổi chưa lưu. Đóng sẽ bỏ các thay đổi đó.',
 } as const;

@@ -8,6 +8,7 @@ import { useSaleT } from '../../i18n/sale';
 import { onlineBillOf, sellNextOf, sellToOf } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
+import { saleError } from '../../model/returns/errors';
 import { showMoney, sign } from '../../model/sale/money';
 import { isWaiting } from '../../model/sale/qr';
 import { PrintNotice } from '../print/PrintNotice';
@@ -62,7 +63,7 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
   if (s.cart.phase === 'waiting') return <State kind="empty" title={t('other_window')} desc={t('other_window_hint')} />;
   if (s.cart.phase === 'loading') return <State kind="loading" />;
   const asked = s.discounting;
-  const failure = s.checkout.failure?.tabId === s.tab.id ? cashierError(s.checkout.failure.error, s.tab.lines, t, f) : null;
+  const failure = s.checkout.failure?.tabId === s.tab.id ? saleError(s.checkout.failure.error, s.tab, t, f) : null;
   const quoteError = s.quote.status === 'error' ? cashierError(s.quote.error, s.tab.lines, t, f) : null;
   const done = s.checkout.receipt;
   const waiting = done && isWaiting(done.receipt) ? done.receipt : null;
@@ -87,11 +88,11 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
         </section>
         <PayPanel s={s} failure={failure} quoteError={quoteError} t={t} f={f} />
       </div>
-      {s.promo.open ? <PromoSheet key={s.tab.id} s={s} t={t} f={f} /> : null}
+      {s.promo.open ? <PromoSheet key={s.tab.id} call={call} quay={quay} s={s} t={t} f={f} /> : null}
       <VerifySheet s={s} t={t} f={f} />
       {s.dialog === 'TM' ? <CashSheet s={s} t={t} f={f} /> : null}
       {s.dialog && s.dialog !== 'TM' && s.dialog !== 'QR' ? <SplitSheet key={s.dialog} s={s} choice={s.dialog} t={t} f={f} /> : null}
-      {s.manual?.kind === 'gift' ? <GiftSheet s={s} t={t} f={f} /> : null}
+      {s.manual?.kind === 'gift' ? <GiftSheet call={call} quay={quay} s={s} t={t} f={f} /> : null}
       {asked ? <ReasonSheet key={asked.key} title={t('reason_title', { name: asked.name })} initial={asked.reason ?? ''} onSave={s.saveDiscount} onClose={s.closeManual} t={t} /> : null}
       <LowerGiftSheet s={s} t={t} f={f} />
       {waiting ? (

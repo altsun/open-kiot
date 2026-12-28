@@ -66,6 +66,8 @@ export const saleApi = (call: KeyedCall) => ({
   blocksStock: async (): Promise<boolean> => ((await call('kiot.stock-policy.get', {}, READ)) as { value: string }).value === 'block',
   /** Các nguồn đang dùng, dòng đầu là mặc định. */
   sources: async (): Promise<SaleSource[]> => ((await call('kiot.sale-source.list', {}, READ)) as { items: SaleSource[] }).items.filter((x) => x.active),
+  /** Tổng đơn tối thiểu ở quầy; 0 = tắt. */
+  minTotal: async (quay: string): Promise<number> => ((await call('kiot.sale.min-total', { quay }, READ)) as { min_total: number }).min_total,
   paperVouchers: async (quay: string): Promise<PaperVoucher[]> => ((await call('kiot.voucher.paper-types', { quay }, READ)) as { items: PaperVoucher[] }).items,
   quote: (ask: QuoteAsk): Promise<Quote> => call('kiot.sale.quote', { ...ask }, READ),
   confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),

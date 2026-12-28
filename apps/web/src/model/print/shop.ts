@@ -6,7 +6,7 @@ import { newId, type KeyedCall } from '../http';
 export const SHOP_FIELDS = ['name', 'phone', 'address', 'hours', 'website', 'logo'] as const;
 export const SHOP_MAX = { name: 200, phone: 50, address: 300, hours: 100, website: 200, logo: 500 } as const;
 export type ShopForm = Record<(typeof SHOP_FIELDS)[number], string>;
-export interface ShopInfo { shop: ShopForm; branches: (ShopForm & { branch: string; theme?: string; accent?: string })[]; counters: { code: string; branch: string }[]; /** Kế toán phát hành thì máy bán không có màn Gửi thuế. */ einvoice_issuer?: 'none' | 'kiot' | 'accounting' }
+export interface ShopInfo { shop: ShopForm; branches: (ShopForm & { branch: string; theme?: string; accent?: string })[]; counters: { code: string; branch: string }[]; /** Tắt thì không có tab và màn Đơn online. */ online_orders?: boolean; /** Kế toán phát hành thì máy bán không có màn Gửi thuế. */ einvoice_issuer?: 'none' | 'kiot' | 'accounting' }
 export interface BillShop { lines: string[]; foot: string[]; logo?: string }
 
 /** Chi nhánh của quầy đặt ô nào thì in ô đó, còn lại theo dòng chung; tên trống thì là tên cửa hàng đã đăng ký. */
