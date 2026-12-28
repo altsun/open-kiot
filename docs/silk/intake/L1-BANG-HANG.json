@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-BANG-HANG",
+  "ref": "POS-UIA-162",
+  "target_branch": "main",
+  "base_sha": "7fb7e5d20cf6b87add7b49de8665057dcb38fcb3",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "bảng giỏ hàng ở quầy: cột HSD, ghi chú; báo đổi giá từ 1 đồng khi kiểm giỏ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:34:08.445Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "bảng giỏ hàng ở quầy: cột HSD, ghi chú; báo đổi giá từ 1 đồng khi kiểm giỏ",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:34:08.445Z"
+    },
+    {
+      "op": "library.search",
+      "query": "bảng giỏ hàng ở quầy: cột HSD, ghi chú; báo đổi giá từ 1 đồng khi kiểm giỏ",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:34:08.445Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

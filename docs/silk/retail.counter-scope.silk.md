@@ -7,7 +7,7 @@ keywords: [quay, counter, branch, chi-nhanh, scope]
 version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: ebead8efd5ce8138b2800b1842d70ff425290c9c
+commit: cc9c2bae69a387a4e3b2a6ddf6489fa6ab27df10
 updated: 2026-12-28
 origin: native
 spec: proposed

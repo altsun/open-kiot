@@ -46,6 +46,8 @@
 .ks-lines table { width: 100%; border-collapse: collapse; }
 .ks-found th, .ks-lines th { position: sticky; top: 0; z-index: 1; padding: var(--space-2) var(--space-3); background: var(--muted); color: var(--muted-foreground); font-size: var(--fs-sm); font-weight: 600; text-align: left; }
 .ks-found td, .ks-lines td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--border); }
+.ks-lines .ks-note { white-space: nowrap; text-align: right; }
+.ks-lines .ks-note span { display: inline-block; max-width: 22ch; white-space: normal; text-align: left; vertical-align: middle; color: var(--muted-foreground); font-size: var(--fs-sm); }
 .ks-lines tfoot td { position: sticky; bottom: 0; background: var(--muted); font-weight: 700; }
 .ks .ks-mid { text-align: center; }
 .ks-lines tr[data-bad] td { background: var(--destructive-soft); }
@@ -113,7 +115,7 @@
   .ks-toolbar { grid-template-columns: 1fr 1fr; grid-auto-flow: row; padding-inline: var(--space-3); }
   .ks-search { grid-column: 1 / -1; }
   .ks-toolbar > .ks-field:nth-child(2), .ks-toolbar > .ks-field:nth-child(3) { display: none; }
-  .ks-lines[data-cart] :is(th, td):is(:nth-child(1), :nth-child(2), :nth-child(7), :nth-child(8), :nth-child(9), :nth-child(10)):not([colspan]) { display: none; }
+  .ks-lines[data-cart] :is(th, td):is(:nth-child(1), :nth-child(2), :nth-child(7), :nth-child(8), :nth-child(9), :nth-child(10), :nth-child(12)):not([colspan]) { display: none; }
   .ks-lines[data-cart] tfoot { display: none; }
   .ks .ks-qty input { width: 48px; padding: 0; }
 }
@@ -140,6 +142,9 @@
 .ks .ks-discount { width: 84px; padding-inline: var(--space-2); text-align: right; }
 .ks .ks-discount[data-kind='percent'] { width: 52px; }
 .ks-lines :is(th, td) { padding-inline: var(--space-2); }
+/* 13 cột phải vừa màn 1366 px */
+.ks-lines[data-cart] :is(th, td) { padding-inline: 6px; }
+.ks-lines .ks-note span:empty { display: none; }
 .ks .ks-lines .ks-qty input { width: 56px; }
 .ks-tag { margin-right: var(--space-2); padding: 1px var(--space-2); border-radius: var(--radius-sm); background: var(--warning-soft); color: var(--warning); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
 .ks textarea { width: 100%; box-sizing: border-box; padding: var(--space-2) var(--space-3); border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--card); color: inherit; font: inherit; }

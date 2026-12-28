@@ -93,7 +93,7 @@ test('cửa hàng tắt đơn online: tab và mục menu mất ngay, địa ch�
   await expect(ghim(page)).toHaveCount(0);
   await doi(page, /^Bật/);
   await expect(menu).toBeVisible();
-  await expect(page.getByRole('tablist', { name: 'Trang đang mở' }).getByRole('tab')).toHaveText([/^Bán hàng/, /^Phiếu chuyển kho/, /^Đơn online/, /^Chính sách/, /^Thiết lập/]);
+  await expect(page.getByRole('tablist', { name: 'Trang đang mở' }).getByRole('tab')).toHaveText([/^Bán hàng/, /^Phiếu chuyển kho/, /^Đơn online/, /^Chính sách/, /^Giao dịch thanh toán/, /^Thiết lập/]);
 });
 
 test('tắt khi còn đơn đang xử lý: báo số đơn, tab vẫn còn để mở và huỷ đơn; xử lý hết thì lần mở sau mất tab', async ({ page }) => {
