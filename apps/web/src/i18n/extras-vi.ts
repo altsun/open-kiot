@@ -26,4 +26,6 @@ export const extrasVi = {
   ot_vat: 'Hoá đơn VAT', ot_tech_fail: 'Đơn {no}: chưa phát hành được hoá đơn do lỗi kỹ thuật. Gửi lại ở màn Gửi thuế hoặc màn Đơn hàng.', ot_send: 'Hoá đơn điện tử', ot_retry: 'Gửi lại hoá đơn', ot_cqt: 'Gửi lại CQT · {no}', ot_done: 'Đã lên thuế · {no}',
   source_gone: 'Nguồn bán "{name}" đã ngừng dùng. Hoá đơn chuyển sang "{to}", xem lại tổng tiền.',
   line_no_price: '0 · chưa khai giá', line_no_price_hint: 'ĐVT này chưa khai giá trong bảng giá, chưa bán được', line_no_tax: 'chưa khai', line_no_tax_hint: 'Mã hàng này chưa khai thuế suất trong danh mục, không ra đơn được', untaxed_n: 'Có {n} mã chưa khai thuế, chưa bán được.',
+  // [2026-12-28 10:47 AM Johnny Chu - Chu Hoàng Anh] L2-HIEU-UNG
+  fx_on: 'Hiệu ứng: Bật', fx_off: 'Hiệu ứng: Tắt', fx_off_hint: 'Tắt hiệu ứng động. Máy này nhớ lựa chọn.', fx_on_hint: 'Bật hiệu ứng động của giao diện (tuyết rơi, trống đồng xoay…).',
 } as const;
