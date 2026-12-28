@@ -53,6 +53,11 @@ describe('L1-KIEM-GIO kiểm giỏ', () => {
     const gone = run(cart('Lốc', '2'), [SUA({ units: [SUA().units[0]!] })]);
     expect(gone).toMatchObject({ lines: [['Lon', '8']], changes: [['unit_gone', { from: 'Lốc', qty: '8', to: 'Lon' }]] });
   });
+  it('chỉ báo đổi giá khi vẫn cùng ĐVT và chênh từ 1đ; hạ ĐVT thì không báo giá', () => {
+    const gia = (price_gross: string, qty_available = '100') => run(cart('Lốc', '1'), [SUA({ qty_available, units: [SUA().units[0]!, { unit: 'Lốc', ratio: '4', price_gross }] })]).changes.map((c) => c[0]);
+    expect([gia('26000.00'), gia('26000.9'), gia('25999.5'), gia('26001'), gia('25999')]).toEqual([[], [], [], ['price'], ['price']]);
+    expect(gia('27000', '3')).toEqual(['unit_down']);
+  });
   it('báo giá lại đã mang thuế mới thì lần kiểm giỏ vẫn báo thuế cũ và mới, đúng một lần', () => {
     const s = cart('Lốc', '1'), key = activeTab(s).lines[0]!.key;
     const quoted = seePrices(s, s.activeId, [{ line_key: key, unit: 'Lốc', unit_price_gross: '27000', tax_code: 'R10' }]).state; // câu đổi giá đã báo ở lần báo giá này

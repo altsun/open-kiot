@@ -7,6 +7,7 @@ export const manualVi = {
   customer_use_new: 'Dùng khách mới', customer_code: 'Mã KH', customer_name: 'Tên KH', customer_is_new: 'Khách mới', customer_walk_code: 'KL', customer_walk_name: 'Bán cho người tiêu dùng',
   owe_rest: 'Ghi nợ phần còn thiếu {amount}', owe_title: 'Ghi nợ {amount}', owe_who: 'Khách nợ', owe_name: 'Tên khách', owe_phone: 'Số điện thoại', owe_confirm: 'Ghi nợ (Enter)',
   owe_note: 'Thu {amount} tiền mặt, phần còn lại ghi vào công nợ của khách.',
+  expiry_col: 'HSD', gift_why: 'Lý do: {reason}', stock_hint: 'Tồn ở kho bán của cửa hàng, chưa gồm kho quà. Sổ kho và Báo cáo tồn kho hiện từng kho.',
   discount_pct: 'CK(%)', discount_of: 'Chiết khấu tiền {name}', discount_pct_of: 'Chiết khấu % {name}', tag_manual: 'GIẢM TAY', tag_gift: 'TẶNG',
   manual_denied: 'Tài khoản này chưa được phép giảm tay hoặc tặng quà ngoài chương trình', save: 'Lưu',
   reason_title: 'Lý do giảm tay: {name}', reason: 'Lý do (bắt buộc)', reason_ph: 'Ví dụ: khách VIP, khai trương, quầy hết hàng lành…',
