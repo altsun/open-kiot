@@ -7,15 +7,17 @@ import { Btn } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import { defaultUnit } from '../../model/sale/cart';
 import { cashierError } from '../../model/sale/errors';
+import { lotBad, lotText } from '../../model/sale/lot';
 import { showMoney, showQty, sign, type Fmt } from '../../model/sale/money';
 
 interface Props { search: Sale['search']; notAdded: Sale['notAdded']; inputRef: RefObject<HTMLInputElement>; t: ShellT; f: Fmt }
 
 /** Câu báo vì sao chưa thêm được (stockGuard.ts của OpenPOS). */
-function whyNot(b: NonNullable<Sale['notAdded']>, t: ShellT, f: Fmt): string {
+export function whyNot(b: NonNullable<Sale['notAdded']>, t: ShellT, f: Fmt): string {
   switch (b.code) {
     case 'gone': return t('add_gone', { items: b.items.map((x) => t('add_gone_item', x)).join('; ') });
     case 'locked': return t('tab_locked');
+    case 'not_for_sale': return t('add_not_for_sale', { name: b.name });
     case 'no_tax': return t('add_no_tax', { name: b.name });
     case 'no_price': return t('add_no_price', { name: b.name, unit: b.unit });
     case 'out': return t('add_out', { name: b.name });
@@ -53,6 +55,7 @@ export function SearchBox({ search: s, notAdded, inputRef, t, f }: Props) {
       </label>
       {s.waiting > 0 ? <span className="ks-status" role="status">{t('adding', { n: s.waiting })}</span> : null}
       {note ? <p className="ks-warn" role="alert">{note}</p> : null}
+      {s.lot ? <p className={lotBad(s.lot.lot) ? 'ks-warn' : 'ks-status'} role={lotBad(s.lot.lot) ? 'alert' : 'status'} data-testid="scanned-lot">{t('lot_scan', { name: s.lot.name, lot: lotText(s.lot.lot, t, f) })}</p> : null}
       {open ? (
         <div className="ks-found" onMouseDown={(e) => e.preventDefault()}>
           <table id="ks-found" role="listbox" aria-label={t('found')}>
@@ -68,7 +71,7 @@ export function SearchBox({ search: s, notAdded, inputRef, t, f }: Props) {
                     <td>{i + 1}</td><td>{it.sku}</td><td>{it.name}</td><td>{unit}</td>
                     <td className="ks-num" data-out={out || undefined}>{showQty(it.qty_available, f)}</td>
                     <td className="ks-num">{price === null ? t('no_price') : showMoney(price, f)}</td>
-                    <td>{it.tax_code === null || price === null ? t('not_sellable') : out ? t('out_of_stock') : ''}</td>
+                    <td>{[it.not_for_sale ? t('not_for_sale') : it.tax_code === null || price === null ? t('not_sellable') : out ? t('out_of_stock') : '', it.lot ? lotText(it.lot, t, f) : ''].filter(Boolean).join(' · ')}</td>
                   </tr>
                 );
               })}

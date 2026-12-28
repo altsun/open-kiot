@@ -24,6 +24,7 @@ import { useExchange } from './useExchange';
 import { useExtras } from './useExtras';
 import { useNeed } from './useNeed';
 import { useNextCustomer } from './useNextCustomer';
+import { usePaperVouchers } from './usePaperVouchers';
 import { usePoints } from './usePoints';
 import { usePromo } from './usePromo';
 import { useQuote } from './useQuote';
@@ -161,8 +162,10 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   }, cart.phase === 'ready');
   useEffect(() => { if (cart.phase === 'ready' && !dialog && !promo.open && !promo.lowering && !points.open && !manual && !care.ask && !shiftOpen && !gate.report && !checkout.receipt) focusSearch(); }, [cart.phase, care.ask, gate.report, tab.id, tab.customer, dialog, promo.open, promo.lowering, points.open, manual, shiftOpen, checkout.receipt, focusSearch]);
 
+  const papers = usePaperVouchers(api, quay, checkout.receipt?.receipt.sale_id ?? null, wrong);
+
   return {
-    ...counter, ...till, orders, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
+    ...counter, papers, ...till, orders, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
     promo, repriced, ...swap, ...extras, ...gate,
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },

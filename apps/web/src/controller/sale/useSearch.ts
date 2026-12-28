@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SaleApi } from '../../model/sale/api';
 import type { FoundItem } from '../../model/sale/cart';
+import type { ScannedLot } from '../../model/sale/lot';
 
 /** Hoá đơn nhận hàng, ghi lúc ra lệnh. */
 export interface Target { id: string; no: number }
@@ -22,6 +23,8 @@ export function useSearch(api: SaleApi, quay: string | null, owner: string | nul
   const [picked, setPicked] = useState<string[]>([]);
   const [waiting, setWaiting] = useState(0);
   const [note, setNote] = useState<SearchNote | null>(null);
+  /** Lô của mã vừa thêm, theo hoá đơn nhận hàng; thêm mã khác thì thay. */
+  const [lot, setLot] = useState<{ to: string; name: string; lot: ScannedLot } | null>(null);
   const typed = useRef('');
   const queue = useRef<{ code: string; to: Target }[]>([]);
   const running = useRef(false);
@@ -59,6 +62,12 @@ export function useSearch(api: SaleApi, quay: string | null, owner: string | nul
 
   useEffect(() => { show(null); }, [quay]); // giá và tồn trong bảng là của quầy cũ
 
+  const take = (list: FoundItem[], to: Target) => {
+    const last = list[list.length - 1];
+    setLot(last?.lot ? { to: to.id, name: last.name, lot: last.lot } : null);
+    onPick(list, to);
+  };
+
   async function drain() {
     if (running.current || !quay) return;
     running.current = true;
@@ -70,7 +79,7 @@ export function useSearch(api: SaleApi, quay: string | null, owner: string | nul
         if (!alive.current) return;
         const exact = r.filter((x) => x.exact);
         const hit = exact.length === 1 ? exact[0] : r.length === 1 ? r[0] : undefined;
-        if (hit) onPick([hit], to); else if (r.length === 0) missed(code, to);
+        if (hit) take([hit], to); else if (r.length === 0) missed(code, to);
         else if (typed.current === '' && targetNow().id === to.id) { setText(code); show({ q: code, items: r }); }
         else setNote({ kind: 'many', q: code, no: to.no });
       } catch (error) { setNote({ kind: 'error', error }); }
@@ -80,7 +89,7 @@ export function useSearch(api: SaleApi, quay: string | null, owner: string | nul
     setWaiting(0);
   }
 
-  const add = (list: FoundItem[], keepOpen = false) => { onFresh(); setNote(null); onPick(list, targetNow()); if (keepOpen) setPicked([]); else clear(); };
+  const add = (list: FoundItem[], keepOpen = false) => { onFresh(); setNote(null); take(list, targetNow()); if (keepOpen) setPicked([]); else clear(); };
   const enter = () => {
     const it = items?.[cursor];
     if (it) return add([it]);
@@ -92,7 +101,7 @@ export function useSearch(api: SaleApi, quay: string | null, owner: string | nul
     void drain();
   };
   return {
-    text, setText, items, cursor, setCursor, picked, waiting, note, enter, add, clear,
+    text, setText, items, cursor, setCursor, picked, waiting, note, lot: lot?.to === targetNow().id ? lot : null, enter, add, clear,
     close: () => show(null),
     move: (d: 1 | -1) => setCursor((c) => (items?.length ? (c + d + items.length) % items.length : 0)),
     togglePick: (id: string) => setPicked((x) => (x.includes(id) ? x.filter((v) => v !== id) : [...x, id])),

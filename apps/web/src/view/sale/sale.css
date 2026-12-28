@@ -98,6 +98,8 @@
 .ks-split li { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .ks-split li[data-on] { border-color: var(--primary); background: var(--primary-soft); }
 .ks-split label { flex: 1; cursor: pointer; }
+.ks-split li:has(.ks-row-bad) { flex-wrap: wrap; }
+.ks-row-bad { flex-basis: 100%; color: var(--destructive); }
 .ks .ks-split li > input { width: 160px; text-align: right; }
 .ks-left-over { color: var(--destructive); font-weight: 600; text-align: right; }
 .ks-left-over[data-ok] { color: var(--success); }

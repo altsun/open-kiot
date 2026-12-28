@@ -3,7 +3,8 @@
 // [2026-12-27 11:08 AM Johnny Chu - Chu Hoàng Anh] P3-2 — hợp đồng máy chủ màn bán dùng (mã action + hình trả về). Tiền, số lượng là chuỗi thập phân.
 import type { PointsPreview, RedeemQuote } from './points';
 import type { PromoAsk, PromoQuote } from './promo';
-import type { SaleVouchers, VoucherQuote } from './vouchers';
+import type { PaperVoucher } from './split';
+import type { PaperPaid, SaleVouchers, VoucherQuote } from './vouchers';
 import type { KeyedCall } from '../http';
 import type { ReturnPart } from './exchange';
 import type { ConfirmBody } from './attempt';
@@ -28,7 +29,7 @@ export interface ShipPaid { amount: string; payments: { method: string; amount: 
 export interface Receipt extends Omit<Quote, 'vouchers'> {
   vouchers?: SaleVouchers;
   sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; note?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null; /** Đổi hàng: phiếu hoàn ghi cùng lần. */ exchange_return?: { return_no: string; total: string };
-  payments: { method: string; amount: string; tendered: string | null }[]; /** Tiền ship thu hộ: ngoài tổng đơn và phần thu của đơn (L2-SHIP). */ ship?: ShipPaid | null;
+  payments: { method: string; amount: string; tendered: string | null; voucher?: PaperPaid }[]; /** Tiền ship thu hộ: ngoài tổng đơn và phần thu của đơn (L2-SHIP). */ ship?: ShipPaid | null;
   /** Trống = đơn không có bill Z. */ z_code?: string; gift_tax_warnings?: { sku: string; name: string; qty: string }[]; bundles?: Bundles;
 }
 
@@ -65,6 +66,7 @@ export const saleApi = (call: KeyedCall) => ({
   blocksStock: async (): Promise<boolean> => ((await call('kiot.stock-policy.get', {}, READ)) as { value: string }).value === 'block',
   /** Các nguồn đang dùng, dòng đầu là mặc định. */
   sources: async (): Promise<SaleSource[]> => ((await call('kiot.sale-source.list', {}, READ)) as { items: SaleSource[] }).items.filter((x) => x.active),
+  paperVouchers: async (quay: string): Promise<PaperVoucher[]> => ((await call('kiot.voucher.paper-types', { quay }, READ)) as { items: PaperVoucher[] }).items,
   quote: (ask: QuoteAsk): Promise<Quote> => call('kiot.sale.quote', { ...ask }, READ),
   confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),
   /** Đổi hàng: phiếu hoàn + đơn mới, máy chủ ghi cả hai hoặc không ghi gì. Khách do máy chủ lấy từ đơn gốc. */
