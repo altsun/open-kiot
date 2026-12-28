@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
-// [ Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — tiền ship thu hộ sang Kế toán (NT-BH-111; open-ketoan@e387cf7f4:modules/pos/api/ship-collect.ts:20-110). PostgreSQL và HTTP thật, đầu Kế toán GIẢ.
+// [2026-12-28 02:30 AM Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — tiền ship thu hộ sang Kế toán (NT-BH-111; open-ketoan@e387cf7f4:modules/pos/api/ship-collect.ts:20-110). PostgreSQL và HTTP thật, đầu Kế toán GIẢ.
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FakeKetoan } from './gia-lap/ke-toan-gia.js';

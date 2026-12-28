@@ -27,6 +27,7 @@ import { SaleSourceSection } from '../sale-source/SaleSourceSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
 import { ShownGroupsSection } from './ShownGroupsSection';
+import { StockDiffSection } from './StockDiffSection';
 import { ThemeSection } from './ThemeSection';
 import { Under24Section } from './Under24Section';
 
@@ -49,6 +50,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['nhan-tra', 'rr_title', ReturnRuleSection],
   ['hang-duoi-24', 'u24_title', Under24Section],
   ['khoa-so', 'ks_title', BookCloseSection],
+  ['lech-ton', 'ld_title', StockDiffSection, true], // người đứng quầy phải tự giải trình được để bán tiếp
   ['giao-dien', 'th_title', ThemeSection, true], // ai bán hàng cũng chọn được, như OpenPOS
   ['nhat-ky', 'ac_title', ActivitySection, true], // ai đứng quầy cũng xem được số của chi nhánh mình
 ];

@@ -14,7 +14,8 @@ export const sumQty = (xs: readonly string[]) => fromScaled(xs.reduce((a, x) => 
 export interface Dau { branch: string | null; kho: string }
 
 export async function loadDau(tx: Tx, t: string, kho: string, branch: string | undefined, what: string): Promise<Dau> {
-  const { rows } = await sql<{ cn: string }>`SELECT DISTINCT chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = ${t}::bigint AND kho = ${kho} ORDER BY 1`.execute(tx);
+  const { rows } = await sql<{ cn: string }>`SELECT DISTINCT chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = ${t}::bigint AND kho = ${kho}
+    UNION SELECT chi_nhanh FROM kiot_kho_qua WHERE tenant_id = ${t}::bigint AND kho = ${kho} ORDER BY 1`.execute(tx);
   if (rows.length) {
     if (branch !== undefined && !rows.some((r) => r.cn === branch)) throw Errors.validation(`${what} ${kho} không thuộc chi nhánh ${branch}`, { code: 'KHO_BRANCH_MISMATCH', kho });
     if (branch === undefined && rows.length > 1) throw Errors.validation(`${what} ${kho} dùng chung nhiều chi nhánh: chọn chi nhánh`, { code: 'BRANCH_REQUIRED', branches: rows.map((r) => r.cn) });
@@ -36,7 +37,7 @@ export function assertSide(scope: readonly string[] | null, d: Dau): void {
 export async function khoLedger(tx: Tx, t: string, dau: readonly Dau[]): Promise<'post' | 'hold'> {
   let post = true;
   for (const d of dau) {
-    const q = d.branch === null ? [] : (await sql<{ id: string }>`SELECT id::text FROM kiot_quay WHERE tenant_id = ${t}::bigint AND kho = ${d.kho} AND chi_nhanh = ${d.branch} AND archived_at IS NULL`.execute(tx)).rows;
+    const q = d.branch === null ? [] : (await sql<{ id: string }>`SELECT id::text FROM kiot_quay WHERE tenant_id = ${t}::bigint AND (kho = ${d.kho} OR chi_nhanh IN (SELECT g.chi_nhanh FROM kiot_kho_qua g WHERE g.tenant_id = ${t}::bigint AND g.kho = ${d.kho})) AND chi_nhanh = ${d.branch} AND archived_at IS NULL`.execute(tx)).rows;
     const caps = [];
     for (const id of q.length ? q.map((r) => r.id) : [null]) caps.push(capabilitiesOf((await cutoverAt(tx as never, t, id)).state));
     if (!caps.every((c) => c.sell)) throw Errors.conflict(`Tồn kho ${d.kho} đang do Open POS ghi hoặc đang tạm dừng: Kiot chưa được ghi`, { code: 'CUTOVER_NO_SELL', kho: d.kho });
@@ -50,7 +51,7 @@ export interface LanNhan { n: number; line_key: string; qty_base: string; note: 
 export interface PhieuTra { transfer_ref: string; transfer_no: string; status: TransferStatus; lines: QtyLine[] }
 export interface Phieu {
   id: string; transfer_ref: string; transfer_no: string; version: number; doc_date: string; from_branch: string | null; from_kho: string; to_branch: string | null; to_kho: string;
-  status: TransferStatus; note: string; close_reason: string; created_by: string; edited_by: string; shipped_by: string | null; return_of: string | null; lines: Dong[]; receipts: LanNhan[]; returns: PhieuTra[];
+  status: TransferStatus; note: string; close_reason: string; created_by: string; edited_by: string; shipped_by: string | null; return_of: string | null; /** đợt xuất thứ mấy */ dot: number; lines: Dong[]; receipts: LanNhan[]; returns: PhieuTra[];
 }
 export const dauGui = (p: Phieu): Dau => ({ branch: p.from_branch, kho: p.from_kho });
 export const dauNhan = (p: Phieu): Dau => ({ branch: p.to_branch, kho: p.to_kho });
@@ -64,7 +65,7 @@ export function phiaXem(p: Phieu, scope: readonly string[] | null): 'in' | 'out'
 }
 export async function loadPhieu(tx: Tx, t: string, ref: string, lock = false): Promise<Phieu> {
   const h = (await sql<Omit<Phieu, 'lines' | 'receipts' | 'returns'>>`SELECT id::text, transfer_ref, transfer_no, version, to_char(doc_date, 'YYYY-MM-DD') AS doc_date, from_branch, from_kho, to_branch, to_kho,
-      status, note, close_reason, created_by, edited_by, shipped_by, return_of FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND transfer_ref = ${ref} ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx)).rows[0];
+      status, note, close_reason, created_by, edited_by, shipped_by, return_of, dot FROM kiot_chuyen_kho WHERE tenant_id = ${t}::bigint AND transfer_ref = ${ref} ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx)).rows[0];
   if (!h) throw Errors.notFound(`phiếu chuyển kho ${ref}`);
   const lines = await sql<Dong>`SELECT line_key, item_id, sku, name, unit, qty_base::text, note, lot_no, to_char(exp_date, 'YYYY-MM-DD') AS exp_date FROM kiot_chuyen_kho_dong WHERE tenant_id = ${t}::bigint AND transfer_id = ${h.id}::bigint ORDER BY pos`.execute(tx);
   const nhan = await sql<LanNhan>`SELECT n, line_key, qty_base::text, note, received_by, received_at, cancelled_at, cause FROM kiot_chuyen_kho_nhan

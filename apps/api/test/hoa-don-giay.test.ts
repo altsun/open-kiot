@@ -15,6 +15,8 @@ const goi = (s: Row, viec: string, body: object = {}, ten = 'tn') => k.goi(ten, 
 const doc = (s: Row, viec = '', ten = 'tn') => k.goi(ten, 'GET', `/kiot/hoa-don/don/${s.sale_id}${viec}`);
 const loi = async (r: ReturnType<typeof goi>) => { const x = await r; return [x.statusCode, x.json().error?.details?.code].filter(Boolean); };
 const chay = (hong: Partial<P> = {}) => HD.issueDue(String(A), () => ({ ...NCC.simulatedProvider(String(A)), ...hong }));
+/** Vòng nền gửi các thư người bán đã bấm. */
+const gui = () => HD.mailDue(String(A), () => NCC.simulatedProvider(String(A)));
 const xuat = async (buyer: object, hong: Partial<P> = {}, qty = '1') => { const s = await ban(qty); await k.ok(goi(s, 'phat-hanh', { buyer: { name: '', ...buyer } })); await chay(hong); return s; };
 const thu = async (s: Row) => { const x = await k.ok(doc(s)) as Row; return (await pgq(`SELECT emails FROM kiot_einvoice_gia_lap WHERE tenant_id = $1 AND n = $2`, [A, Number(String(x.invoice_no).slice(6))]))[0]?.emails; };
 const chu = (r: Row) => Buffer.from(r.content, 'base64').toString('latin1');
@@ -51,7 +53,7 @@ describe('P5-HDDT-GK giấy và khách', () => {
 
   it('xuất xong thì tự gửi email cho khách một lần; email trống thì thôi; gửi lại sau khi cơ quan thuế từ chối cũng chỉ gửi khi xong', async () => {
     const s = await xuat({ email: 'khach@vidu.vn' });
-    expect([await thu(s), (await k.ok(doc(s)) as Row).mail]).toEqual([['khach@vidu.vn'], { ok: true, message: 'khach@vidu.vn' }]);
+    expect([await thu(s), (await k.ok(doc(s)) as Row).mail]).toEqual([['khach@vidu.vn'], { ok: true, unsure: false, message: 'khach@vidu.vn' }]);
     await chay();
     expect(await thu(s)).toEqual(['khach@vidu.vn']);
     const trong = await xuat({});
@@ -69,19 +71,21 @@ describe('P5-HDDT-GK giấy và khách', () => {
     const t = await ban();
     await k.ok(goi(t, 'phat-hanh', { buyer: { name: '', email: 'treo@vidu.vn' } }));
     await HD.issueDue(String(A), () => ({ ...NCC.simulatedProvider(String(A)), email: () => new Promise<void>(() => undefined) }), 300);
-    expect(await k.ok(doc(t))).toMatchObject({ state: 'done', mail: { ok: false } });
+    expect(await k.ok(doc(t))).toMatchObject({ state: 'done', mail: { ok: false, unsure: true } });
     expect(await k.ok(goi(t, 'email', { emails: ['tay@vidu.vn'] }))).toEqual({ emails: ['tay@vidu.vn'] });
-    expect((await k.ok(doc(t)) as Row).mail).toEqual({ ok: true, message: 'tay@vidu.vn' });
+    await gui();
+    expect((await k.ok(doc(t)) as Row).mail).toEqual({ ok: true, unsure: false, message: 'tay@vidu.vn' });
   });
 
   it('gửi tay tới nhiều email: bỏ trống, bỏ trùng, sai một địa chỉ thì không gửi gì; gửi lại cùng khoá không gửi hai lần', async () => {
     const s = await xuat({});
     expect(await loi(goi(s, 'email', { emails: ['a@vidu.vn', 'sai'] }))).toEqual([400, 'EMAIL_INVALID']);
     expect(await loi(goi(s, 'email', { emails: ['', ' '] }))).toEqual([400, 'EMAIL_EMPTY']);
-    expect(await loi(goi(s, 'email', { emails: ['a@vidu.vn', 'b@x.invalid'] }))).toEqual([409, 'EMAIL_REJECTED']);
-    expect(await thu(s)).toEqual([]);
+    await k.ok(goi(s, 'email', { emails: ['a@vidu.vn', 'b@x.invalid'] })); await gui();
+    expect([await thu(s), (await k.ok(doc(s)) as Row).mail]).toMatchObject([[], { ok: false, unsure: false }]); // nhà cung cấp từ chối thì báo ở hộp
     const khoa = `gk-${k.RUN}-1`;
     for (let i = 0; i < 2; i++) expect(await k.ok(k.goi('tn', 'POST', `/kiot/hoa-don/don/${s.sale_id}/email`, { emails: ['a@vidu.vn', '', 'a@vidu.vn', 'b@vidu.vn'] }, khoa))).toEqual({ emails: ['a@vidu.vn', 'b@vidu.vn'] });
+    await gui();
     expect(await thu(s)).toEqual(['a@vidu.vn', 'b@vidu.vn']);
   });
 

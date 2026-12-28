@@ -2,7 +2,7 @@
 // @bizcity-layer app
 // [2026-12-27 01:37 PM Johnny Chu - Chu Hoàng Anh] P4-3, P4-4 — màn quản trị gửi Kế toán (metadata, danh sách, lọc, nút theo quyền, gửi lại một dòng) và lệnh kiot:selfcheck; đầu Kế toán GIẢ.
 import { randomBytes } from 'node:crypto';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { FakeKetoan } from './gia-lap/ke-toan-gia.js';
 import { connect, deliveryOf, openShops, pump, q, skipWait, type Shop } from './gia-lap/cua-hang.js';
 
@@ -92,6 +92,23 @@ describe('màn Gửi Kế toán', () => {
 });
 
 describe('kiot:selfcheck', () => {
+  // [2026-12-28 10:18 AM Johnny Chu - Chu Hoàng Anh] L3-DS-NOI
+  it('--danh-sach: mọi cửa hàng kèm đã nối hay chưa nối, đang tạm dừng thì nói; không gọi Kế toán, không in khoá', async () => {
+    const { listConnections } = await import('../src/ke-toan/lenh-tu-kiem.js');
+    await q('INSERT INTO tenants (id, code, name) VALUES ($1, $2, $3)', [BASE + 2, `kiotm-le-${BASE}`, 'Cửa hàng lẻ']);
+    const [a, b] = await Promise.all([A, B].map(async (s) => (await q<{ code: string }>('SELECT code FROM tenants WHERE id = $1', [s.tenant]))[0]!.code));
+    await q("UPDATE kiot_accounting_shop SET paused_at = now(), pause_reason = 'thử' WHERE tenant_id = $1", [B.tenant]);
+    const out: string[] = [], goi = vi.spyOn(globalThis, 'fetch');
+    expect(await listConnections((l) => out.push(l))).toBe(0);
+    await q("UPDATE kiot_accounting_shop SET paused_at = NULL, pause_reason = '' WHERE tenant_id = $1", [B.tenant]);
+    const line = (code: string) => out.filter((l) => l.startsWith(`${code} · `)), n = (await q<{ n: number }>('SELECT count(*)::int AS n FROM tenants WHERE is_active'))[0]!.n;
+    expect(line(a!)).toEqual([expect.stringMatching(/: đã nối http.*\(đơn vị .+\)$/)]);
+    expect(line(b!)).toEqual([expect.stringContaining('đang tạm dừng gửi')]);
+    expect(line(`kiotm-le-${BASE}`)).toEqual([`kiotm-le-${BASE} · Cửa hàng lẻ: chưa nối`]);
+    expect([out.length, goi.mock.calls.length]).toEqual([n + 1, 0]);
+    goi.mockRestore();
+    expect(out.join('\n')).not.toContain(KEY);
+  });
   it('mọi cửa hàng nối đạt ⇒ mã 0; một cửa hàng hỏng ⇒ mã 1, nêu đúng mục; cửa hàng chưa nối ⇒ mã 1; không in khoá', async () => {
     const { runSelfCheck } = await import('../src/ke-toan/lenh-tu-kiem.js');
     const run = async (shop: Shop | string) => { const out: string[] = []; const code = await runSelfCheck(typeof shop === 'string' ? shop : (await q<{ code: string }>('SELECT code FROM tenants WHERE id = $1', [shop.tenant]))[0]!.code, (l) => out.push(l)); return { code, text: out.join('\n') }; };

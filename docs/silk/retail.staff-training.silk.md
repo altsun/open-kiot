@@ -4,11 +4,11 @@ id: retail.staff-training
 title: Bài đào tạo nhân viên tại quầy
 intent: Nhân viên mở ngay trên máy bán bài học cửa hàng giao, xem video, câu hỏi thường gặp và tài liệu, không cần quyền quản trị.
 keywords: [dao-tao, video, faq, tai-lieu, staff-training]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 69c00dda13811973e2296f74d1f74dcd5bf6c58c
-updated: 2026-12-27
+commit: 7101111cbb8c3327cb7fb5b656d822ea013a55ca
+updated: 2026-12-28
 origin: retrospective
 spec: proposed
 implementation: partial
@@ -34,6 +34,8 @@ Nhân viên mở ngay trên máy bán bài học cửa hàng giao, xem video, c�
 | R01 | Máy bán chỉ thấy bài đang bật của cửa hàng mình, xếp theo số thứ tự rồi mã; chưa có bài thì nhắc liên hệ quản lý | `apps/api/src/dao-tao/actions.ts#daoTaoListAction` · `db/migrations/0263_kiot_dao_tao.sql` |
 | R02 | Video nhận từ liên kết YouTube dạng ?v= hoặc youtu.be, chỉ trả mã video hợp lệ; bài học không có video vẫn hiện mô tả, câu hỏi và tài liệu | `apps/api/src/dao-tao/actions.ts#youtubeId` |
 | R03 | Tài liệu chỉ nhận liên kết http hoặc https; ghi bài cần quyền sửa cấu hình, bài sai khuôn bị từ chối trọn và bài cũ giữ nguyên | `apps/api/src/dao-tao/actions.ts#daoTaoSaveAction` |
+| R04 | Người sửa được cấu hình soạn bài ngay trên màn Đào tạo, thấy cả bài đang ẩn; thiếu gì thì màn chỉ đúng chủ đề và bài học đó trước khi gửi; mã bài không đổi được sau khi lưu, muốn bỏ bài thì ẩn | `apps/api/src/dao-tao/actions.ts#daoTaoSoanAction` · `apps/web/src/model/training-edit.ts#draftIssue` · `apps/web/src/view/training/TrainingEditor.tsx#TrainingEditor` |
+| R05 | Lưu kèm phiên bản đang sửa: người khác vừa sửa thì báo và cho tải lại, bài mới trùng mã thì báo; không bên nào ghi đè im lặng | `apps/api/src/dao-tao/actions.ts#daoTaoSaveAction` |
 
 ## Ghi công
 
@@ -41,6 +43,7 @@ Nhân viên mở ngay trên máy bán bài học cửa hàng giao, xem video, c�
 
 ## Lịch sử
 
+- 2026-12-28: 0.2.0, thêm R04, R05 (màn soạn bài). Luật mới của Kiot, Open POS không có màn soạn.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -52,6 +55,9 @@ Nhân viên mở ngay trên máy bán bài học cửa hàng giao, xem video, c�
 | R02 | positive | `apps/api/test/dao-tao.test.ts` | mã video lấy được từ cả hai dạng liên kết YouTube; bài học trả đủ mô tả, câu hỏi, tài liệu |
 | R03 | negative | `apps/api/test/dao-tao.test.ts` | liên kết không phải http(s), video không nhận ra, bài không có chủ đề đều bị từ chối và bài cũ giữ nguyên |
 | R01 | positive | `apps/web/e2e/dao-tao.e2e.ts` | chưa có bài thì nhắc liên hệ quản lý; có bài thì chọn bên trái, xem bên phải: video nhúng, mô tả, câu hỏi bấm mới mở, tài liệu mở tab mới |
+| R04 | positive | `apps/web/e2e/soan-dao-tao.e2e.ts` | chủ soạn bài mới: thiếu thì chỉ đúng chỗ; lưu xong thu ngân xem được, ẩn thì thôi; người khác vừa sửa thì không ghi đè; mất trả lời bấm gửi lại vẫn một bài |
+| R04 | negative | `apps/web/test/training-edit.test.ts` | chỉ đúng chỗ thiếu đầu tiên; đủ thì gửi được, video và tài liệu không bắt buộc |
+| R05 | negative | `apps/api/test/dao-tao.test.ts` | soạn bài: thấy cả bài đang ẩn với liên kết gốc; hai người cùng sửa thì người lưu sau bị báo, bài mới trùng mã cũng báo, không ghi đè; chỉ người sửa được cấu hình |
 
 ## Nguồn
 
@@ -63,4 +69,4 @@ Nhân viên mở ngay trên máy bán bài học cửa hàng giao, xem video, c�
 
 - OpenPOS đọc một bảng đào tạo chung cho cả mạng website; Kiot mỗi cửa hàng một bộ bài.
 - OpenPOS lưu liên kết sai rồi bỏ lúc hiện; Kiot từ chối ngay lúc ghi.
-- Kiot chưa có màn soạn bài: quản lý ghi qua action `kiot.training.save`.
+- Open POS không có màn soạn bài trong mã: bài được ghi thẳng vào bảng chung. Kiot có màn soạn (R04).

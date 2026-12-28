@@ -67,7 +67,7 @@ test('hoá đơn xong: tự gửi email, xem và tải PDF, gửi thêm cho nhi�
   await nut(page, 'Thêm email').click();
   await box(page).getByLabel('Email 2', { exact: true }).fill('hai@vidu.vn');
   await nut(page, 'Gửi hoá đơn').click();
-  await expect(box(page)).toContainText('Đã gửi tới mot@vidu.vn, hai@vidu.vn');
+  await expect(box(page)).toContainText('Đã gửi tới mot@vidu.vn, hai@vidu.vn', { timeout: 15_000 }); // vòng nền gửi, hộp tự hỏi lại
   await nut(page, 'Đóng').last().click();
 
   await page.getByRole('link', { name: 'Hoàn hàng' }).click();

@@ -11,6 +11,7 @@ import { onStockCounted, onStockIssue } from './dieu-chinh-kho.js';
 import { contentChanged, enqueueVersion } from './ban-ke-tiep.js';
 import { receiptChanged } from './doi-hinh-thuc.js';
 import { shopConnection } from './ket-noi.js';
+import { onShiftClosed } from './lech-ket.js';
 import { RECEIPT_PREFIX } from './nap-chung-tu.js';
 import { enqueueShip, shipRefs } from './tien-ship.js';
 
@@ -82,6 +83,7 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
   const d = e.data as { doc_ref: string; version: number; business_date: string; ledger?: string; sale_doc_ref?: string };
   if (e.type === 'kiot.sale.transfer-received') return onTransfer(tx, ctx.tenantId, e.data as never);
   if (e.type === 'kiot.stock.counted') return onStockCounted(tx, ctx.tenantId, (e.data as unknown as { count_id: string }).count_id);
+  if (e.type === 'kiot.shift.closed') return onShiftClosed(tx, ctx.tenantId, (e.data as unknown as { ca_id: string }).ca_id);
   if (e.type === 'kiot.debt.collected') return onDebtCollected(tx, ctx.tenantId, e.data as never);
   if (e.type === 'kiot.cash-transfer.sent') { // [2026-12-27 03:10 PM Johnny Chu - Chu Hoàng Anh] P4-3CT — phiếu chuyển tiền: mỗi lần sửa là một phiên bản
     const p = e.data as { transfer_ref: string; transfer_no: string; version: number; transfer_date: string; ledger?: string };
@@ -112,6 +114,6 @@ async function onDocument(ctx: SubscriberContext, e: EventEnvelope): Promise<voi
 }
 
 const accountingQueue = defineSubscriber({ id: CONSUMER, module: 'kiot', on: ['kiot.sale.confirmed', 'kiot.sale.transfer-received', 'kiot.sale.voided', 'kiot.sale.line-moved-to-z', 'kiot.return.created', 'kiot.cash-transfer.sent', 'kiot.debt.collected', 'kiot.sale.payment-method-changed', 'kiot.debt.payment-method-changed',
-  'kiot.stock-issue.posted', 'kiot.stock-issue.cancelled', 'kiot.stock.counted',
-  'kiot.transfer.shipped', 'kiot.transfer.received', 'kiot.transfer.unreceived', 'kiot.transfer.settled', 'kiot.transfer.rejected', 'kiot.transfer.cancelled'], handle: onDocument });
+  'kiot.stock-issue.posted', 'kiot.stock-issue.cancelled', 'kiot.stock.counted', 'kiot.shift.closed',
+  'kiot.transfer.shipped', 'kiot.transfer.unshipped', 'kiot.transfer.received', 'kiot.transfer.unreceived', 'kiot.transfer.settled', 'kiot.transfer.rejected', 'kiot.transfer.cancelled'], handle: onDocument });
 export const registerAccountingEvents = (): void => registerSubscribers([accountingQueue]);

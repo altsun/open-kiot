@@ -4,6 +4,7 @@
 import { sql } from 'kysely';
 import { z } from 'zod';
 import { defineAction } from '@bizcity/platform/core/actions';
+import { Errors } from '@bizcity/platform/core/errors';
 import type { Tx } from '../ban-hang/nap.js';
 
 const PATH = '/api/v1/kiot/dao-tao', chu = (max: number) => z.string().trim().max(max), ten = (max: number) => chu(max).min(1);
@@ -32,9 +33,23 @@ export const daoTaoListAction = defineAction({
   },
 });
 
+/** Mốc sửa gần nhất: hai người cùng soạn thì người lưu sau phải tải lại. */
+const PHIEN = sql.raw("to_char(kiot_dao_tao.updated_at AT TIME ZONE 'UTC', 'YYYYMMDDHH24MISSUS')");
+export const daoTaoSoanAction = defineAction({
+  id: 'kiot.training.drafts', title: 'Mọi bài đào tạo để soạn, gồm bài đang ẩn', permission: 'kiot:cau-hinh-sua', effect: 'read', idempotency: 'natural',
+  input: z.object({}), output: z.object({ items: z.array(z.object({ code: z.string(), title: z.string(), type: z.string(), sort_order: z.number(), active: z.boolean(), version: z.string(), tabs: tabsIn })) }),
+  expose: { http: { method: 'GET', path: `${PATH}/soan` }, mcp: false, ai: 'deny' },
+  async handler(ctx) {
+    const { rows } = await sql<{ code: string; title: string; type: string; sort_order: number; active: boolean; version: string; tabs: z.infer<typeof tabsIn> }>`SELECT code, title, type, sort_order, active, ${PHIEN} AS version, tabs
+      FROM kiot_dao_tao WHERE tenant_id = ${ctx.tenant.id}::bigint ORDER BY sort_order, code`.execute(ctx.data.tx as unknown as Tx);
+    return { items: rows };
+  },
+});
+
 export const daoTaoSaveAction = defineAction({
   id: 'kiot.training.save', title: 'Thêm hoặc sửa một bài đào tạo', permission: 'kiot:cau-hinh-sua', effect: 'write', idempotency: 'required', sideEffects: ['settings'],
-  input: z.object({ code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/, 'Mã bài: chữ, số, dấu . _ -, tối đa 40 ký tự'), title: ten(200), type: chu(100).default(''), sort_order: z.number().int().min(0).max(100000).default(100), active: z.boolean().default(true), tabs: tabsIn }),
+  input: z.object({ code: z.string().regex(/^[A-Za-z0-9_.-]{1,40}$/, 'Mã bài: chữ, số, dấu . _ -, tối đa 40 ký tự'), title: ten(200), type: chu(100).default(''), sort_order: z.number().int().min(0).max(100000).default(100), active: z.boolean().default(true), tabs: tabsIn,
+    based_on: z.string().max(40).optional().describe('Phiên bản đang sửa; rỗng = bài mới; bỏ trống = ghi đè không hỏi') }),
   output: z.object({ code: z.string(), created: z.boolean() }),
   expose: { http: { method: 'PUT', path: PATH }, mcp: false, ai: 'deny' },
   async handler(ctx, i) {
@@ -42,7 +57,12 @@ export const daoTaoSaveAction = defineAction({
     const { rows } = await sql<{ created: boolean }>`INSERT INTO kiot_dao_tao (tenant_id, code, title, type, sort_order, active, tabs, created_by, updated_by)
       VALUES (${ctx.tenant.id}::bigint, ${i.code}, ${i.title}, ${i.type}, ${i.sort_order}, ${i.active}, ${JSON.stringify(i.tabs)}::jsonb, ${ctx.actor.id}, ${ctx.actor.id})
       ON CONFLICT (tenant_id, code) DO UPDATE SET title = excluded.title, type = excluded.type, sort_order = excluded.sort_order, active = excluded.active, tabs = excluded.tabs, updated_by = excluded.updated_by, updated_at = now()
+        WHERE ${i.based_on ?? null}::text IS NULL OR ${PHIEN} = ${i.based_on ?? null}::text
       RETURNING (xmax = 0) AS created`.execute(tx);
-    return { code: i.code, created: rows[0]!.created };
+    if (!rows[0]) {
+      if (i.based_on === '') throw Errors.conflict(`Mã bài ${i.code} đã có. Chọn mã khác hoặc mở bài đó để sửa`, { code: 'TRAINING_EXISTS' });
+      throw Errors.conflict('Bài này vừa được người khác sửa. Tải lại rồi sửa tiếp', { code: 'TRAINING_CHANGED' });
+    }
+    return { code: i.code, created: rows[0].created };
   },
 });
