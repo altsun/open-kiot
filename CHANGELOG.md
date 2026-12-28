@@ -2,6 +2,45 @@
 
 ## [Unreleased]
 
+### Thêm (chuyển từ OpenPOS, trả hàng, khuyến mại, hoá đơn)
+- 2026-12-29 — <!-- [2026-12-29 01:12 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 --> **Địa chỉ OpenPOS cũ** `/pos/<màn>` mở đúng màn Kiot (#235); mẫu máy chủ web ở `docker/web.conf.template`.
+- **Trả hàng**: lịch sử hoàn đầy đủ, xin duyệt trả ngay ở hộp hoàn, chứng từ nêu kho hàng lỗi (#243).
+- **Khuyến mại**: báo còn tặng, còn giảm bao nhiêu khi hết hạn mức (#240); ưu đãi theo hạng thành viên; đơn ghi số bản chương trình (#245). Migration 0300–0302.
+- **Hoá đơn điện tử**: bản xem trước, câu lỗi nói rõ nguyên nhân (#242). Vẫn chỉ có nhà cung cấp giả lập.
+- **Hàng hoá**: đánh dấu mặt hàng không được bán, mã vạch theo lô, nhóm hàng hiện ở quầy theo chi nhánh (#244–#246). Migration 0303. Quầy duyệt hàng theo nhóm (#283), quét mã lô (#281).
+- **Tiền ship thu hộ và voucher giấy** ở máy chủ (#247), mặc định tắt; Kế toán phải khai lý do `POS-SHIP-THU-HO` trước. Migration 0304. Màn bán có ô nhập (#276, #279); màn khai loại voucher giấy (#290).
+- **Đơn online**: màn của cửa hàng, chia đơn cho cửa hàng (#249, #250, #265). Mới chạy với bot giả lập. Migration 0282.
+- **Màn Đơn hàng**: lọc nguồn bán, xuất Excel, sửa ghi chú, dấu đã in, QR phần còn nợ, phiếu bán do kế toán lập chỉ để xem (#256, #257, #259).
+- **Thiết lập**: các mục Voucher, Tích điểm, Khuyến mại, Nguồn bán (#260, #262, #264, #266).
+- **Bảng khuyến mại**: giá sau khuyến mại, tồn quà, lý do chương trình không áp (#270).
+- **Đơn online** đổ vào giỏ ở màn bán để thu tiền (#277); tab ghim kèm số đơn chờ, tắt được theo cửa hàng (#284, #290).
+- **Kho quà** riêng của chi nhánh, xem tồn và chuyển hàng ngay ở màn bán (#253, #285). Migration 0268.
+- **Phiếu chuyển kho**: làm lại phiếu bị từ chối, huỷ hết đề nghị chờ (#255). Migration 0290.
+- **Khách hàng**: màn khách có hạng thành viên, xuất Excel (#273); hạn mức lượt của chương trình khuyến mại (#274).
+- **Màn bán**: bảng hàng đủ 13 cột (#289), hiệu ứng theo dịp và nút tắt (#282), tab ghim Chính sách và Giao dịch thanh toán (#275, #291), chấm báo màn mới ở menu (#288).
+- **Chọn đích danh nhân viên được giảm tay** (#293). Migration 0283.
+- **Đào tạo**: màn soạn bài (#263). Người chỉ bán hàng đăng nhập là vào máy bán (#261).
+- **Quà khuyến mại**: chương trình khai được số món khách chọn (#297); hộp hoá đơn nêu tên quà không rõ của hàng nào (#295).
+- **Hỏi lại theo hình thức thu**: cửa hàng khai câu hỏi cho chuyển khoản, QR, thẻ; để trống thì không hỏi (#298).
+- **Chi tiết phiếu chuyển kho** có chứng từ gốc và giá trị theo giá bán đang dùng (#299); bảng phiếu chia trang (#295).
+- **Tồn có hoá đơn ở màn bán**, dạng "4 (+6 Z)", chặn bán quá phần có hoá đơn. Công tắc theo chi nhánh, mặc định tắt; khoá API ở Kế toán cần thêm quyền `pos:sell` (#301). Migration 0292.
+- **Báo đơn vào nhóm Zalo của chi nhánh**, mặc định tắt; mới có đầu Zalo giả lập (#296). Migration 0284.
+
+### Đổi hành vi
+- **Chốt ca lệch két thì gửi phiếu sang Kế toán, mặc định bật** (#280). Kế toán cần có lý do `POS-THIEU-KET`, `POS-THUA-KET` và đối tượng `CN-<mã chi nhánh>`.
+- **Ca bán trừ tiền mặt chuyển khỏi quầy** (#287). Chi nhánh có nhiều quầy đang mở ca thì phiếu chuyển tiền phải nêu quầy, thiếu thì trả 400 `TILL_REQUIRED`. Migration 0306.
+- Mức đơn tối thiểu đặt được riêng cho từng chi nhánh (#286). Migration 0312.
+- Chặn bán khi lệch tồn chưa giải trình, mặc định tắt (#254). Migration 0269.
+- Tắt sổ quỹ két được theo chi nhánh; sổ quỹ cộng tiền ship thu bằng tiền mặt (#258, #272). Migration 0291.
+- **Từng phần tiền thu phải tròn đồng** khi tổng đơn tròn đồng; sai thì trả 400 `PAYMENT_AMOUNT_INVALID`. Trước đây hai phần lẻ xu cộng lại vừa tổng thì vẫn được nhận. Đơn có tổng lẻ xu vẫn thu đúng tổng được (#300).
+- Hạ quà chương trình phải ghi lý do; đơn lưu phần tặng thiếu (#248). Migration 0311.
+- Mã không gửi thuế bán được giá 0đ; hàng gửi thuế chưa có giá thì không thêm vào giỏ (#269).
+
+### Sửa
+- Hỏi ngân hàng không còn giữ giao dịch cơ sở dữ liệu khi ngân hàng chậm (#251).
+- Máy chủ không trả lời tới hết giờ chờ thì màn báo "Chưa rõ đơn đã tạo hay chưa", không còn hỏng cả màn (#239).
+
+
 ### Kiểm (dùng lại Silk của lõi)
 - 2026-12-28 — <!-- [2026-12-28 10:12 PM Johnny Chu - Chu Hoàng Anh] SILK-I18N-R01 --> **Bộ chữ màn bán theo luật hai ngôn ngữ của lõi**: test gọi bộ kiểm của lõi (`messageErrors`, Silk `hoanganh8389/open-silk:platform.i18n-locale-invariants` luật R01, ghim open-backend v0.9.17) trên đúng bộ chữ `saleT` dùng lúc chạy: câu tiếng Anh có khoá lạ hoặc tham số khác tiếng Việt thì test đỏ. Bộ chữ hiện tại đã đạt, không đổi chữ nào. Biên nhận dùng lại: `docs/receipts/SILK-I18N-R01.json`.
 
