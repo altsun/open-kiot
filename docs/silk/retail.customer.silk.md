@@ -7,7 +7,7 @@ keywords: [khách hàng, tìm khách, số điện thoại, lịch sử mua, kh�
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 79c6fecaf9433b45bec98bddea9d075e0ceaa589
+commit: 3959ecbd289e629b46749595beddde73e7f322bb
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
