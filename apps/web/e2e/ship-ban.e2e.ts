@@ -56,7 +56,7 @@ test('bật thu hộ: ship cộng vào Khách phải trả, không vào tổng �
   await scan(page, HANG.khan.barcode);
   await o(page).fill('20.000');
   await page.keyboard.press('F9');
-  const the = dialog(page).getByLabel('Số tiền Quẹt thẻ');
+  const the = dialog(page).getByLabel('Số tiền Thẻ');
   await expect(the).toHaveValue('55.000');
   await dialog(page).getByRole('checkbox', { name: 'Tiền mặt' }).check();
   await dialog(page).getByLabel('Số tiền Tiền mặt').fill('15000');

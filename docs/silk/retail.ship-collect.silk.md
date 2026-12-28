@@ -7,7 +7,7 @@ keywords: [tiền ship thu hộ, khách trả phí giao hàng, ship trả cùng 
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
+commit: 3bfcddfde3808722c7e4b2ea72286b3060cbb503
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -19,6 +19,8 @@ contributors: [gh:H-Joyy]
 ---
 
 <!-- sinh bằng silk.mjs new (việc L2-SHIP); trạng thái để mức thấp nhất, nâng khi có bằng chứng -->
+
+<!-- [2026-12-28 05:31 PM Johnny Chu - Chu Hoàng Anh] L1-TIEN-SHIP — đọc lại và ghim 3bfcddfde: màn bán có ô nhập tiền ship, luật giữ nguyên -->
 
 # Silk — Tiền ship thu hộ khách trả cùng đơn
 
@@ -81,6 +83,9 @@ Khách trả tiền ship cùng lúc với tiền hàng; quầy giữ hộ bên g
 | R08 | positive | `apps/api/test/ke-toan-ship.test.ts` | Kế toán thiếu lý do POS-SHIP-THU-HO: phiếu kế toán nằm ở hàng đợi kèm câu lỗi, đơn và phiếu thu không hỏng; khai xong gửi lại thì ghi sổ một lần |
 | R08 | negative | `apps/api/test/ke-toan-ship.test.ts` | khoá API thiếu quyền lập phiếu kế toán: chỉ phiếu đó dừng kèm mã lỗi, cửa hàng không bị tạm dừng, đơn sau vẫn gửi; cấp quyền rồi gửi lại được |
 | R08 | detects | `apps/api/test/ke-toan-ship.test.ts` | tự kiểm: bật thu hộ tiền ship thì kiểm lý do ở Kế toán; thiếu, ngừng dùng hay chưa đủ hai tài khoản đều báo hỏng |
+| R01 | positive | `apps/web/test/ship.test.ts` | gửi kèm đơn: khách trả gồm ship, tổng đơn không gồm ship, kể cả khi voucher hãng trả một phần |
+| R02 | negative | `apps/web/test/ship.test.ts` | ship phải thu ngay: tiền mặt, chuyển khoản, thẻ tính được; voucher và QR chờ thì không |
+| R03 | positive | `apps/web/test/ship.test.ts` | chỉ thu khi cửa hàng bật và không phải đổi hàng; xoá ô thì không thu; bán xong hoá đơn mới trống |
 
 ## Nguồn
 
