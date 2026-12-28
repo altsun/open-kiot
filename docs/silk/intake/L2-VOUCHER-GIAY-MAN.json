@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-VOUCHER-GIAY-MAN",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "036ea1b0fdea6151607a0b97be4649038ce69e3f",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn khai loại voucher giấy có mệnh giá trong Thiết lập",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:32:48.027Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn khai loại voucher giấy có mệnh giá trong Thiết lập",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:32:48.027Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn khai loại voucher giấy có mệnh giá trong Thiết lập",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:32:48.027Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}
