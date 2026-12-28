@@ -3,7 +3,7 @@
 // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — E2E ghi chú tổng, nguồn bán, đồng hồ, dòng tổng hợp trên API + PostgreSQL thật.
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
-import { HANG, client, confirm, dialog, loseReplies, open, receipt, scan, spyPrint } from './mau';
+import { HANG, client, confirm, dialog, loseReplies, open, receipt, row, scan, spyPrint } from './mau';
 
 const saved = (quay: string) => query(`SELECT s.note, s.source_code AS nguon, s.source_name AS ten, s.total::int AS total FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id WHERE q.code = $1 ORDER BY s.id`, [quay]);
 const note = (p: Page) => p.getByRole('textbox', { name: 'Ghi chú tổng', exact: true });
@@ -22,6 +22,7 @@ test('ghi chú tổng và nguồn bán đi vào đơn, ghi chú in trên bill; �
   await expect(source(page).locator('option').first()).toHaveText('Gần shop');
   await source(page).selectOption({ label: 'Zalo' });
   await scan(page, HANG.khan.barcode);
+  await expect(row(page, HANG.khan.name)).toHaveCount(1); // máy chủ trả lời lượt quét rồi mới có hàng trong giỏ; tải lại trước đó thì giỏ trống
   await note(page).fill('giao sau 5h');
   await page.getByRole('button', { name: 'Mở rộng', exact: true }).click();
   const big = dialog(page).getByRole('textbox', { name: 'Ghi chú tổng (mở rộng)' });

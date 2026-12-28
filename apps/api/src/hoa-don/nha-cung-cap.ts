@@ -96,5 +96,8 @@ export function simulatedProvider(tenantId: string): InvoiceProvider {
   };
 }
 
+let connected: ProviderFactory | null = null;
+/** Gắn nhà cung cấp lúc khởi động; trả hàm gỡ. */
+export function registerInvoiceProvider(f: ProviderFactory): () => void { connected = f; return () => { connected = null; }; }
 /** Bản chạy thật chưa có nhà cung cấp nào: không bao giờ rơi về bản giả lập. */
-export const defaultProvider: ProviderFactory = (tenantId) => (process.env.NODE_ENV === 'production' ? null : simulatedProvider(tenantId));
+export const defaultProvider: ProviderFactory = (tenantId) => (connected ? connected(tenantId) : process.env.NODE_ENV === 'production' ? null : simulatedProvider(tenantId));

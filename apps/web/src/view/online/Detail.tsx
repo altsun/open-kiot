@@ -15,22 +15,22 @@ import { CancelSheet, ComplaintRow, NoticeBox, RequestRow, RescheduleSheet } fro
 import { FormSheet } from './FormSheet';
 import { Bom, Box, FileLink, Items, Status, StepBar, stepLabel, type OlProps } from './parts';
 
-interface P extends OlProps { sale: SaleApi; quay: string; id: string; price: (o: OnlineOrder) => Priced; onClose: () => void; onChanged: () => void }
-export function Detail({ api, sale, quay, id, price, onClose, onChanged, t, f }: P) {
+interface P extends OlProps { sale: SaleApi; quay: string; id: string; price: (o: OnlineOrder) => Priced; onClose: () => void; onChanged: () => void; onComplete: (o: OnlineOrder) => void }
+export function Detail({ api, sale, quay, id, price, onClose, onChanged, onComplete, t, f }: P) {
   const d = useOnlineDetail(api, id, onChanged), [open, setOpen] = useState<'edit' | 'cancel' | 'resched' | null>(null);
   const w = useOnlineWrite(api, () => { d.again(); onChanged(); }), o = d.data, e = w.error ?? d.error, x = e ? cashierError(e, [], t, f) : null;
   const steps = o ? onlineStep(o) : null, close = () => { setOpen(null); w.clear(); };
-  // Hoàn tất – Thu tiền do màn bán làm: hoá đơn gửi online_id, máy chủ hoàn tất đơn online cùng giao dịch
-  const go = o && steps ? [steps.alt, steps.primary].flatMap((a) => (a === 'confirm' || a === 'ship' ? [a] : [])) : [];
+  // Hoàn tất, Thu tiền do màn bán làm: hoá đơn gửi online_id, máy chủ hoàn tất đơn online cùng giao dịch (L2-ONLINE-BAN)
+  const go = o && steps ? [steps.alt, steps.primary].flatMap((a) => (a ? [a] : [])) : [];
   return (
     <>
       <Sheet open title={t('ol_title_one', { code: o?.code ?? '' })} onClose={topOnly(onClose)} error={open || !x ? null : [x.title, x.hint].filter(Boolean).join('. ')}
-        footer={<>
+        footer={<div className="ol-foot">
           {o && onlineEditable(o.status) ? <><Btn onClick={() => setOpen('edit')}>{t('ol_edit')}</Btn><Btn onClick={() => setOpen('resched')}>{t('ol_resched')}</Btn></> : null}
           {o && onlineOpen(o.status) ? <Btn tone="danger" onClick={() => setOpen('cancel')}>{t(o.status === 'shipping' ? 'ol_not_taken' : 'ol_cancel')}</Btn> : null}
           <Btn onClick={onClose}>{t('o_close')}</Btn>
-          {o ? go.map((a) => <Btn key={a} tone="primary" disabled={w.busy} onClick={() => void w.run('move', { id, to: a === 'ship' ? 'shipping' : 'confirmed' })}>{t(stepLabel(a, o, false))}</Btn>) : null}
-        </>}>
+          {o ? go.map((a) => <Btn key={a} tone="primary" disabled={w.busy} onClick={() => (a === 'complete' ? onComplete(o) : void w.run('move', { id, to: a === 'ship' ? 'shipping' : 'confirmed' }))}>{t(stepLabel(a, o, a === steps?.alt))}</Btn>) : null}
+        </div>}>
         {!o ? (x ? <State kind="error" error={{ message: x.title, hint: x.hint, code: x.code }} action={<Btn tone="primary" onClick={d.again}>{t('retry')}</Btn>} /> : <State kind="loading" />)
           : <div className="ol-detail" data-testid="ol-detail"><small>{sourceText(o, t)}{o.external_ref ? ` · ${t('ol_ref', { ref: o.external_ref })}` : ''} · {shortTime(o.created_at)}</small><Status o={o} t={t} /><StepBar o={o} t={t} /><Body api={api} o={o} p={price(o)} w={w} t={t} f={f} /></div>}
       </Sheet>

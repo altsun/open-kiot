@@ -6,6 +6,7 @@ import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import { splitBillZ, type Buyer, type LotQty, type PaymentInput, type Quote, type Settlement } from '@open-kiot/retail-kernel';
 import type { QuayBan, Tx } from './nap.js';
+import { khoCua, khoSo } from '../kho-qua/kho.js'; // L4-KHO-QUA
 import { phanLo } from '../ton-kho/lo.js'; // [2026-12-27 03:07 PM Johnny Chu - Chu Hoàng Anh] L4-LO — ADR-0012: phân lô ngay sau khi ghi chuyển động kho
 
 export type StockPolicy = 'block' | 'allow_negative';
@@ -85,12 +86,12 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
   const z = splitBillZ(q.lines);
   for (const l of q.lines) {
     await sql`INSERT INTO kiot_sale_line (tenant_id, sale_id, line_key, item_id, sku, name, unit, unit_qty, unit_ratio, qty_base,
-                unit_price_gross, discount_gross, tax_code, gross, net, tax, is_gift, manual_reason, send_tax, bill_z, reward_key)
+                unit_price_gross, discount_gross, tax_code, gross, net, tax, is_gift, manual_reason, send_tax, bill_z, reward_key, kho_so)
       VALUES (${t}::bigint, ${saleId}::bigint, ${l.lineKey}, ${l.itemId}, ${l.sku}, ${l.name}, ${l.unit}, ${l.unitQty}::numeric, ${l.unitRatio}::numeric,
               ${l.qtyBase}::numeric, ${l.unitPriceGross}::numeric, ${l.discountGross}::numeric, ${l.taxCode}, ${l.gross}::numeric, ${l.net}::numeric,
-              ${l.tax}::numeric, ${l.isGift}, ${h.reasons.get(l.lineKey) ?? ''}, ${l.sendTax}, ${z.has(l.lineKey)}, ${h.rewards.get(l.lineKey) ?? ''})`.execute(tx);
+              ${l.tax}::numeric, ${l.isGift}, ${h.reasons.get(l.lineKey) ?? ''}, ${l.sendTax}, ${z.has(l.lineKey)}, ${h.rewards.get(l.lineKey) ?? ''}, ${khoSo(h.quay, l)})`.execute(tx);
     await sql`INSERT INTO kiot_stock_move (tenant_id, item_id, kho, qty_base, reason, source_doc_ref, source_line_key, created_by)
-      VALUES (${t}::bigint, ${l.itemId}, ${h.quay.kho}, -(${l.qtyBase}::numeric), 'sale', ${h.docRef}, ${l.lineKey}, ${h.actor})`.execute(tx);
+      VALUES (${t}::bigint, ${l.itemId}, ${khoCua(h.quay, l)}, -(${l.qtyBase}::numeric), 'sale', ${h.docRef}, ${l.lineKey}, ${h.actor})`.execute(tx);
   }
   await phanLo(tx, t, { ref: h.docRef, reason: 'sale', saleDate: h.businessDate, ...(h.lots ? { uuTien: h.lots } : {}) });
   for (const [i, p] of payments.entries()) {

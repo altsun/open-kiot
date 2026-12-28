@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-HDDT-NOT",
+  "ref": "P5",
+  "target_branch": "main",
+  "base_sha": "8982af77efa9c72e9b7ff66b6eff8e7f86cb7dee",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tìm phiếu mã Z ở màn gửi thuế, nút PDF ở chi tiết đơn, gửi lại sau lỗi kỹ thuật",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T02:11:12.079Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tìm phiếu mã Z ở màn gửi thuế, nút PDF ở chi tiết đơn, gửi lại sau lỗi kỹ thuật",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T02:11:12.079Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tìm phiếu mã Z ở màn gửi thuế, nút PDF ở chi tiết đơn, gửi lại sau lỗi kỹ thuật",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T02:11:12.079Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.e-invoice"
+    ]
+  }
+}

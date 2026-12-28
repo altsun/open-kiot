@@ -7,7 +7,7 @@ keywords: [voucher, phiếu giảm giá, voucher hãng, gift voucher, coupon m�
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: b9aa7809401cd4148ab2cf23fc95befe17cdc493
+commit: 1c1014fad98ddc31bdff782d69c4b4e9798dd01d
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -23,6 +23,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-27 07:29 PM Johnny Chu - Chu Hoàng Anh] L1-VOUCHER — đọc lại và ghim 63272f37e: màn bán dùng R01 đến R04, R06; luật không đổi -->
 
 <!-- [2026-12-28 05:36 PM Johnny Chu - Chu Hoàng Anh] L1-VOUCHER-GIAY — đọc lại và ghim b9aa78094: màn bán có ô chọn loại và số tờ, luật R08 giữ nguyên -->
+
+<!-- [2026-12-28 06:09 PM Johnny Chu - Chu Hoàng Anh] L1-HANG-LO — đọc lại và ghim 1c1014fad: gộp hai nhánh cùng ghim, luật hai bên đủ -->
 
 # Silk — Voucher của cửa hàng và của hãng tại quầy
 

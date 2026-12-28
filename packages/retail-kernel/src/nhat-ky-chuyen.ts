@@ -15,6 +15,7 @@ export type TransferLogTone = 'green' | 'red' | 'amber' | 'blue';
 const TITLE = {
   created: ['blue', 'Lập phiếu nháp'], created_shipped: ['blue', 'Lập phiếu và xuất kho'], edited: ['amber', 'Sửa phiếu nháp'], noted: ['amber', 'Sửa ghi chú'], shipped: ['green', 'Duyệt xuất kho'],
   received: ['green', 'Nhận đủ hàng'], received_short: ['amber', 'Nhận hàng, còn thiếu'], settled: ['amber', 'Lập biên bản chênh lệch'], unreceived: ['amber', 'Bỏ lần nhận cuối'], unsettled: ['amber', 'Bỏ biên bản cuối'],
+  unshipped: ['amber', 'Quay lại chờ duyệt xuất'], restored: ['green', 'Khôi phục phiếu bị từ chối'],
   rejected: ['red', 'Bên nhận từ chối phiếu'], cancelled: ['red', 'Huỷ phiếu'],
 } as const satisfies Record<string, readonly [TransferLogTone, string]>;
 export type TransferLogEvent = keyof typeof TITLE;
@@ -47,6 +48,8 @@ export function transferEvent(a: TransferShot | null, b: TransferShot): { event:
   const song = (s: TransferShot) => s.receipts.filter((r) => !r.cancelled), ra = (event: TransferLogEvent) => ({ event, tone: TITLE[event][0], title: TITLE[event][1] });
   if (!a) return ra(b.status === 'draft' ? 'created' : 'created_shipped');
   if (b.status !== a.status && (b.status === 'cancelled' || b.status === 'rejected')) return ra(b.status);
+  if (a.status === 'shipped' && b.status === 'draft') return ra('unshipped');
+  if (a.status === 'rejected' && b.status === 'shipped') return ra('restored');
   if (a.status === 'draft') return ra(b.status !== 'draft' ? 'shipped' : transferDiff(a, b).every((d) => d.k === 'note' || d.k === 'line_note') ? 'noted' : 'edited');
   const x = song(a), y = song(b), cuoi = (ds: typeof x) => ds.reduce((m, r) => (r.n > m.n ? r : m));
   if (y.length > x.length) return ra(cuoi(y).kind === 'settlement' ? 'settled' : b.status === 'received' ? 'received' : 'received_short');

@@ -22,7 +22,7 @@ import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { AdjustmentSheet } from './AdjustmentSheet';
 import { EinvoiceSheet } from './EinvoiceSheet';
 
-const relatedOf = (x: EinvoiceRow, t: ShellT): string => { const r = relatedKey(x); return r ? t(r[0], r[1]) : ''; }, errorOf = (x: EinvoiceRow, t: ShellT): string => { const e = errorNote(x); return 'key' in e ? t(e.key) : e.text; };
+const relatedOf = (x: EinvoiceRow, t: ShellT, q: string): string => { const r = relatedKey(x, q); return r ? t(r[0], r[1]) : ''; }, errorOf = (x: EinvoiceRow, t: ShellT): string => { const e = errorNote(x); return 'key' in e ? t(e.key) : e.text; };
 const isAdjust = (x: EinvoiceRow) => x.kind === 'adjustment';
 const docNo = (x: EinvoiceRow) => (isAdjust(x) ? x.return_no : x.sale_no), kindKey = (x: EinvoiceRow) => (isAdjust(x) ? 'ei_kind_adjust' : 'ei_kind_sale');
 /** Hoá đơn điều chỉnh ghi giảm: tiền hiện số âm. */
@@ -46,6 +46,7 @@ export function EinvoicesPage({ call, identity, hash, onSignedOut }: CounterPage
           <div className="ks-filters">
             <DateRange from={v.range.from} to={v.range.to} remember={false} onChange={v.setRange} />
             <Btn onClick={v.today}>{t('ei_today')}</Btn>
+            <label className="bz-field">{t('ei_find')}<input type="search" autoComplete="off" maxLength={100} value={v.text} placeholder={t('ei_find_ph')} onChange={(e) => v.setText(e.target.value)} /></label>
             <Btn disabled={v.list.busy} onClick={v.refresh}>{t(v.list.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
           </div>
           <List v={v} t={t} f={f} />
@@ -76,12 +77,12 @@ function List({ v, t, f }: { v: Einvoices; t: ShellT; f: Fmt }) {
     { key: 'buyer_tax_code', header: t('ei_tax_code'), width: 120 },
     { key: 'total', header: t('o_total'), type: 'money', width: 100, value: (x) => (isAdjust(x) ? -Number(x.total) : Number(x.total)), render: (x) => amount(x, f) },
     { key: 'under24', header: t('ei_age'), width: 150, value: (x) => t(ageKey(x.under24)) },
-    { key: 'note', header: t('ei_note'), width: 210, value: (x) => relatedOf(x, t) },
+    { key: 'note', header: t('ei_note'), width: 210, value: (x) => relatedOf(x, t, v.q) },
     { key: 'error', header: t('ei_error'), width: 240, value: (x) => errorOf(x, t) },
     { key: 'open', header: '', width: 170, value: () => '', render: (x) => (isAdjust(x) ? <Btn size="sm" onClick={(e) => { e.stopPropagation(); openRow(x); }}>{t(adjustmentAction(x.state))}</Btn> : null) },
   ];
   const excel = () => saveFile(sheet('gui-thue', t('einvoices'), ['stt', 'ei_kind', 'ei_doc', 'ei_time', 'ei_status', 'ei_no', 'ei_buyer', 'ei_tax_code', 'o_total', 'ei_age', 'ei_note', 'ei_error'].map((k) => t(k)),
-    rows.map((x, i) => [String(i + 1), t(kindKey(x)), docNo(x), dateTime(x.created_at, f), t(stateKey(x)), x.invoice_no, buyer(x), x.buyer_tax_code, amount(x, f), t(ageKey(x.under24)), relatedOf(x, t), errorOf(x, t)])));
+    rows.map((x, i) => [String(i + 1), t(kindKey(x)), docNo(x), dateTime(x.created_at, f), t(stateKey(x)), x.invoice_no, buyer(x), x.buyer_tax_code, amount(x, f), t(ageKey(x.under24)), relatedOf(x, t, v.q), errorOf(x, t)])));
   return (
     <>
       {issuer === 'none' ? <p className="ks-warn">{t('ei_issuer.none')} <a href={`${SETTINGS_HASH}/hoa-don`}>{t('ei_issuer_open')}</a></p> : null}

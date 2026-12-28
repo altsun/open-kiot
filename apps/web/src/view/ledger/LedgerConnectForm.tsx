@@ -22,7 +22,7 @@ export function LedgerConnectForm({ call, onSaved }: { call: KeyedCall; onSaved:
     void x.submit(typed);
   };
   const invalid = (p: string) => (x.problem === p ? ' bz-invalid' : '');
-  return (
+  return (<>
     <form className="kiot-ledger" onSubmit={submit} autoComplete="off" noValidate aria-label={vi.ledgerForm}>
       <h2>{x.state?.connected ? vi.ledgerChange : vi.ledgerConnect}</h2>
       <div className={`bz-field${invalid('url')}`}>
@@ -44,5 +44,12 @@ export function LedgerConnectForm({ call, onSaved }: { call: KeyedCall; onSaved:
       {x.saved ? <p role="status">{vi.ledgerSaved}</p> : null}
       <Btn tone="primary" type="submit" busy={x.busy}>{vi.ledgerSubmit}</Btn>
     </form>
-  );
+    {x.state?.connected ? (
+      <div className="kiot-ledger">
+        <label><input type="checkbox" checked={x.cashDiff} disabled={x.busy} onChange={(e) => { void x.setCashDiff(e.target.checked); }} /> {vi.ledgerCashDiff}</label>
+        <span className="bz-hint">{vi.ledgerCashDiffHint}</span>
+        {x.cashDiffError ? <p className="bz-field-error" role="alert">{vi.ledgerCashDiffFailed}: {x.cashDiffError}</p> : null}
+      </div>
+    ) : null}
+  </>);
 }

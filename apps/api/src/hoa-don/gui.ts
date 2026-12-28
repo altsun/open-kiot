@@ -9,6 +9,7 @@ import { claim, dueTenants, markIssuing, nextOf, settle, writeLog, type Claimed,
 import { inTx } from './ngu-canh.js';
 import { validEmail } from '@open-kiot/retail-kernel';
 import { CALL_TIMEOUT_MS, defaultProvider, InvoiceRejected, within, type InvoiceProvider, type ProviderFactory } from './nha-cung-cap.js';
+import { mailOut, mailTenants, sendMails } from './thu.js';
 import { issuerOf } from './xem-truoc.js';
 
 export { CALL_TIMEOUT_MS };
@@ -67,8 +68,8 @@ async function searchStep(tenantId: string, c: Claimed, p: InvoiceProvider): Pro
 async function mailBuyer(tenantId: string, c: Claimed, invoiceNo: string, p: InvoiceProvider): Promise<void> {
   const to = (c.buyer.email ?? '').trim();
   if (c.task !== 'issue' || c.adjusts || !validEmail(to)) return;
-  const failed = await p.email(invoiceNo, [to]).then(() => null, (e: unknown) => ({ code: e instanceof InvoiceRejected ? e.code : 'UNAVAILABLE', message: `${to}: ${say(e)}` }));
-  await inTx((tx) => writeLog(tx, tenantId, c.id, { step: 'email', outcome: failed ? 'failed' : 'sent', message: to, ...failed }));
+  const r = await mailOut(p, invoiceNo, [to]);
+  await inTx((tx) => writeLog(tx, tenantId, c.id, { step: 'email', ...r }));
 }
 
 /** 'stop': nhà cung cấp không trả lời, việc còn lại để lượt sau, không giữ vòng nền của cửa hàng khác. */
@@ -88,25 +89,28 @@ async function runOne(tenantId: string, p: InvoiceProvider): Promise<'next' | 's
   return done.r.kind === 'unknown' ? 'stop' : 'next';
 }
 
-/** Xử lý các hoá đơn đến hạn của một cửa hàng, cũ trước. Trả số lượt đã chạy. */
-export function issueDue(tenantId: string, makeProvider: ProviderFactory = defaultProvider, timeoutMs = CALL_TIMEOUT_MS): Promise<number> {
+async function withProvider(tenantId: string, makeProvider: ProviderFactory, timeoutMs: number, work: (p: InvoiceProvider) => Promise<number>): Promise<number> {
   const siteId = currentRequest()?.siteId, id = `kiot-hoa-don-${tenantId}-${Date.now()}`;
-  return withRequestContext({ requestId: id, correlationId: id, tenantId, ...(siteId ? { siteId } : {}) }, async () => {
-    const raw = makeProvider(tenantId), p = raw && bounded(raw, timeoutMs);
-    let n = 0;
-    for (let go = true; p && go && n < BATCH;) {
-      const r = await runOne(tenantId, p);
-      if (r !== 'empty') n++;
-      go = r === 'next';
-    }
-    return n;
-  });
+  return withRequestContext({ requestId: id, correlationId: id, tenantId, ...(siteId ? { siteId } : {}) }, async () => { const raw = makeProvider(tenantId); return raw ? work(bounded(raw, timeoutMs)) : 0; });
 }
+/** Xử lý các hoá đơn đến hạn của một cửa hàng, cũ trước. Trả số lượt đã chạy. */
+export const issueDue = (tenantId: string, makeProvider: ProviderFactory = defaultProvider, timeoutMs = CALL_TIMEOUT_MS): Promise<number> => withProvider(tenantId, makeProvider, timeoutMs, async (p) => {
+  let n = 0;
+  for (let go = true; go && n < BATCH;) {
+    const r = await runOne(tenantId, p);
+    if (r !== 'empty') n++;
+    go = r === 'next';
+  }
+  return n;
+});
+/** Gửi các thư người bán đã bấm của một cửa hàng. Trả số thư đã xử lý. */
+export const mailDue = (tenantId: string, makeProvider: ProviderFactory = defaultProvider, timeoutMs = CALL_TIMEOUT_MS): Promise<number> => withProvider(tenantId, makeProvider, timeoutMs, (p) => sendMails(tenantId, p));
 
 /** Một vòng của một site: các cửa hàng đến hạn chạy cùng lúc, cửa hàng này hỏng hay treo không chặn cửa hàng khác. */
 export async function issueRound(makeProvider: ProviderFactory = defaultProvider, timeoutMs = CALL_TIMEOUT_MS): Promise<void> {
-  const errors: unknown[] = [];
-  await Promise.all((await inTx((tx) => dueTenants(tx))).slice(0, 5).map((t) => issueDue(t, makeProvider, timeoutMs).catch((e: unknown) => { errors.push(e); })));
+  const errors: unknown[] = [], { invoices, mails } = await inTx(async (tx) => ({ invoices: await dueTenants(tx), mails: await mailTenants(tx) }));
+  const each = (ts: string[], work: typeof issueDue) => ts.slice(0, 5).map((t) => work(t, makeProvider, timeoutMs).catch((e: unknown) => { errors.push(e); }));
+  await Promise.all([...each(invoices, issueDue), ...each(mails, mailDue)]);
   if (errors.length) throw errors[0];
 }
 
