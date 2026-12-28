@@ -4,7 +4,7 @@ id: retail.customer
 title: Khách hàng tại quầy: tìm, kiểm trùng, lịch sử mua
 intent: Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và khoản đã ghi nợ; một SĐT không thành hai khách; khách mới không cần khai trước khi bán.
 keywords: [khách hàng, tìm khách, số điện thoại, lịch sử mua, khách quen, trùng SĐT]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: 3168acba4d7ef964a32e3ab0f4e09cf95c0bde90
@@ -45,6 +45,7 @@ Thu ngân gõ SĐT hoặc tên là ra đúng khách với số lần mua và kho
 | R07 | Sửa khách tại quầy chỉ khi cửa hàng bật; không đổi SĐT, ô trống giữ giá trị cũ, đơn đã bán giữ tên lúc bán | `apps/api/src/actions/khach-sua.ts#customerUpdateAction` · `apps/api/src/ban-hang/ho-so-khach.ts#editCustomer` |
 | R08 | Danh mục đối tác là chủ: trường nào danh mục đổi sau lần quầy sửa thì lấy theo danh mục, trường khác vẫn theo quầy | `apps/api/src/ban-hang/ho-so-khach.ts#profiles` |
 | R09 | Tra lịch sử mọi chi nhánh do máy chủ cộng: số đơn không tính đơn huỷ, tiền chỉ cộng đơn hoàn tất, nơi mua gần nhất đứng trước; lọc một chi nhánh chỉ đổi danh sách đơn, không đổi số tổng | `apps/api/src/actions/khach-tra-cuu.ts#customerLookupAction` |
+| R10 | Danh sách khách ghi tên hạng theo tổng điểm đã tích, không theo số dư; khách chưa tích điểm nào ở hạng đầu; cửa hàng chưa khai chương trình điểm thì để trống | `apps/api/src/diem/so-diem.ts#tierNames` · `packages/retail-kernel/src/points.ts#tierOf` |
 
 ## Khác biệt đã biết
 

@@ -19,6 +19,17 @@ export interface Totals { balance: string; earned: string }
 export const totalsOf = async (tx: Tx, t: string, code: string): Promise<Totals> => (await sql<Totals>`SELECT coalesce(sum(points), 0)::text AS balance, coalesce(sum(points) FILTER (WHERE kind IN ('earn', 'reverse')), 0)::text AS earned
   FROM kiot_point_entry WHERE tenant_id = ${t}::bigint AND partner_code = ${code}`.execute(tx)).rows[0]!;
 
+// [2026-12-28 08:51 AM Johnny Chu - Chu Hoàng Anh] L1-KHACH-HANG — tên hạng của nhiều khách trong một lần đọc, cho danh sách khách
+/** Hạng theo tổng điểm đã tích; cửa hàng chưa khai chương trình điểm thì không có hạng. */
+export async function tierNames(tx: Tx, t: string, codes: readonly string[]): Promise<Map<string, string>> {
+  const p = codes.length ? await currentProgram(tx, t) : null;
+  if (!p?.version) return new Map();
+  const { rows } = await sql<{ code: string; earned: string }>`SELECT partner_code AS code, sum(points)::text AS earned FROM kiot_point_entry
+    WHERE tenant_id = ${t}::bigint AND partner_code = ANY(${[...codes]}::text[]) AND kind IN ('earn', 'reverse') GROUP BY partner_code`.execute(tx);
+  const earned = new Map(rows.map((r) => [r.code, r.earned]));
+  return new Map(codes.map((c) => [c, tierOf(p.content.tiers, earned.get(c) ?? '0').tier.name]));
+}
+
 /** Các lô còn điểm của khách. */
 export async function lotsOf(tx: Tx, t: string, code: string): Promise<PointLot[]> {
   const { rows } = await sql<{ id: string; at: Date; exp: Date | null; remaining: string }>`SELECT * FROM (
