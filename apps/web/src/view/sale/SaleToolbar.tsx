@@ -4,12 +4,13 @@
 import { useEffect, useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { dateTime } from '@bizcity/web-shell/format';
+import { Btn } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
 import type { Fmt } from '../../model/sale/money';
 import { chosenPay, payKeyOf, payLocked, payMethods, type PayChoice } from '../../model/sale/split';
 import { SearchBox } from './SearchBox';
 
-export function SaleToolbar({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
+export function SaleToolbar({ s, onBrowse, t, f }: { s: Sale; onBrowse: () => void; t: ShellT; f: Fmt }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => { const i = setInterval(() => setNow(new Date()), 30_000); return () => clearInterval(i); }, []);
   const qr = s.qrReady, swap = Boolean(s.tab.exchange), picked = s.tab.payMethod;
@@ -39,6 +40,7 @@ export function SaleToolbar({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
           <select value={s.source} disabled={Boolean(s.tab.attempt)} onChange={(e) => s.chooseSource(e.target.value)}>{s.sources.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}</select>
         </label>
       ) : null}
+      <Btn className="ks-browse-open" onClick={onBrowse}>{t('bw_open')}</Btn>
     </div>
   );
 }

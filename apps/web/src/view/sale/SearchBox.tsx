@@ -13,7 +13,7 @@ import { showMoney, showQty, sign, type Fmt } from '../../model/sale/money';
 interface Props { search: Sale['search']; notAdded: Sale['notAdded']; inputRef: RefObject<HTMLInputElement>; t: ShellT; f: Fmt }
 
 /** Câu báo vì sao chưa thêm được (stockGuard.ts của OpenPOS). */
-function whyNot(b: NonNullable<Sale['notAdded']>, t: ShellT, f: Fmt): string {
+export function whyNot(b: NonNullable<Sale['notAdded']>, t: ShellT, f: Fmt): string {
   switch (b.code) {
     case 'gone': return t('add_gone', { items: b.items.map((x) => t('add_gone_item', x)).join('; ') });
     case 'locked': return t('tab_locked');

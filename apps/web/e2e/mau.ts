@@ -67,6 +67,8 @@ export const HANG_RIENG = {
   BANGKM_2: { sku: 'KEPTOC', name: 'Kẹp tóc nơ', unit: 'Cái', barcode: '8931000000276', tax: 'R08', price: '15000', stock: '20' },
   QUETLO: { sku: 'BOTGAO', name: 'Bột gạo sữa', unit: 'Hộp', barcode: '8931000000283', tax: 'R08', price: '55000', stock: '20' },
   KHONGBAN: { sku: 'KETRUNGBAY', name: 'Kệ trưng bày', unit: 'Cái', barcode: '8931000000290', tax: 'R08', price: '500000', stock: '5' },
+  DUYET_1: { sku: 'XEPGO', name: 'Bộ xếp gỗ', unit: 'Bộ', barcode: '8931000000306', tax: 'R08', price: '120000', stock: '30' },
+  DUYET_2: { sku: 'GHEPHINH', name: 'Tranh ghép hình', unit: 'Bộ', barcode: '8931000000313', tax: 'R08', price: '90000', stock: '1' },
   THUECT: { sku: 'CHUONGGO', name: 'Chuông gỗ', unit: 'Cái', barcode: '8932000000022', tax: 'R08', price: '40000', stock: '500' },
   DUOI24: { sku: 'SUASO1', name: 'Sữa số 1', unit: 'Lon', barcode: '8932000000015', tax: 'R08', price: '400000', stock: '500' },
 } as const;
