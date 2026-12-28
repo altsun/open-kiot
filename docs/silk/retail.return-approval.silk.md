@@ -4,10 +4,10 @@ id: retail.return-approval
 title: Duyệt trả hàng quá hạn và nơi được nhận trả
 intent: Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được khi có người thứ hai duyệt đúng món, đúng số; hàng lỗi không quay lại kệ bán; đơn đã lên hoá đơn công ty thì kế toán xử lý.
 keywords: [trả quá hạn, duyệt trả hàng, trả khác cửa hàng, mã số thuế, hàng lỗi, kho hàng trả lại]
-version: 0.1.0
+version: 0.1.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 7c56cf3c4a8d13b50ed526e78297f031b18d0b37
+commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -43,9 +43,8 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 <!-- [2026-12-28 12:22 AM Johnny Chu - Chu Hoàng Anh] L2-TRA-DUYET -->
 - Kế toán có một công tắc chung cộng danh sách chi nhánh không nhận; Kiot chỉ có công tắc của từng chi nhánh.
 - Quà nguyên vẹn khách trả lại vẫn về kho bán; Kế toán có kho quà riêng (NT-BH-035), Kiot chưa có.
-- Còn hở: chứng từ trả gửi Kế toán chưa nêu kho đã nhận hàng lỗi, dù dòng phiếu trả đã lưu tình trạng và kho; sổ kho hai bên lệch nhau phần này tới khi phần liên thông gửi thêm.
+- Chứng từ trả gửi Kế toán đã nêu kho nhận hàng lỗi (`hoanganh8389/open-kiot:retail.sale-return` R14); mã kho khai ở Kiot phải trùng mã kho ở Kế toán.
 - Yêu cầu đã duyệt mà không dùng thì vẫn còn mở, chưa có nút thu hồi (Kế toán cũng vậy).
-- Người có quyền duyệt vẫn tự lập được phiếu trả quá hạn kèm ghi chú, tới khi màn trả hàng gửi yêu cầu.
 
 ## Ghi công
 
@@ -53,6 +52,8 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 
 ## Lịch sử
 
+<!-- [2026-12-28 Johnny Chu - Chu Hoàng Anh] L3-TRA-QL -->
+- 2026-12-28: 0.1.1, màn trả hàng đã gửi yêu cầu nên không còn đường ghi chú duyệt tại chỗ; thêm bằng chứng của màn. Luật không đổi. Ghim lại `b9c9f1917`.
 - 2026-12-28: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 
 ## Kiểm chứng
@@ -71,6 +72,8 @@ Hàng trả trễ hạn hoặc mua ở cửa hàng khác vẫn nhận được k
 | R05 | negative | `packages/retail-kernel/test/return-gate.test.ts` | không ghi tình trạng là nguyên vẹn; một dòng hai tình trạng trong một phiếu thì từ chối |
 | R06 | negative | `apps/api/test/duyet-tra.test.ts` | đơn đã lên hoá đơn có mã số thuế: quản lý không trả, không xin duyệt được; kế toán trả được; hoá đơn khách lẻ, hoá đơn bị từ chối thì trả như thường |
 | R07 | positive | `apps/api/test/duyet-tra.test.ts` | chi nhánh có hạn trả riêng thì theo hạn đó, kể cả 0 ngày; bỏ khai thì về hạn chung |
+| R01 | positive | `apps/web/e2e/hoan-hang-quan-ly.e2e.ts` | quá hạn: gửi yêu cầu, người gửi không tự duyệt được, chủ duyệt, quản lý lập phiếu đúng nội dung đã khoá |
+| R06 | negative | `apps/web/e2e/hoan-hang-quan-ly.e2e.ts` | đơn đã lên hoá đơn có mã số thuế: quản lý thấy câu chuyển kế toán và không lập được phiếu |
 
 ## Nguồn
 

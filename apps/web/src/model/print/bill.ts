@@ -37,16 +37,21 @@ export function taxRows(lines: readonly Pick<QuotedLine, 'tax_code' | 'tax'>[]):
     .sort((a, b) => Number(a.rate) - Number(b.rate)).map((r) => ({ label: `Thuế GTGT ${r.rate}%`, value: vnd(r.tax) }));
 }
 
+// [2026-12-28 01:54 AM Johnny Chu - Chu Hoàng Anh] L2-SHIP — tiền ship thu hộ: hai dòng riêng, rồi mỗi hình thức một dòng gồm cả phần ship (open-ketoan NT-BH-111, OpenPOS POS-RULE-140)
 function paymentRows(o: BillSource): BillRow[] {
   const owed = sign(o.debt) > 0;
-  const cash = o.payments.some((p) => p.method === 'TM');
+  const used = o.vouchers?.used ?? [], paid = withoutBrand(o.payments, used);
+  const ship = o.ship && sign(o.ship.amount) > 0 ? o.ship : null, methods = [...new Set([...paid, ...(ship?.payments ?? [])].map((p) => p.method))];
+  const of = (xs: readonly { method: string; amount: string }[], m: string) => xs.filter((p) => p.method === m).map((p) => p.amount);
+  const cash = methods.includes('TM');
   const offset = sign(o.offset) > 0 ? [{ label: 'Đối trừ hàng trả', value: vnd(o.offset) }] : [];
   const waiting = o.sale_status === 'awaiting_payment' && o.qr ? [{ label: 'Chờ chuyển khoản QR', value: vnd(o.qr.amount) }] : [];
-  if (o.payments.length === 0 && offset.length === 0 && waiting.length === 0) return [{ label: 'Chưa thanh toán', value: vnd(o.totals.total) }];
+  if (o.payments.length === 0 && !ship && offset.length === 0 && waiting.length === 0) return [{ label: 'Chưa thanh toán', value: vnd(o.totals.total) }];
   // voucher hãng trả thay: ghi theo mã và tên đợt; phần khách đưa không gồm khoản này
-  const used = o.vouchers?.used ?? [], paid = withoutBrand(o.payments, used);
-  const rows = [...offset, ...used.filter((u) => u.issuer === 'brand').map((u) => ({ label: `Voucher ${u.code} (${u.name})`, value: vnd(u.amount) })), ...paid.map((p) => ({ label: METHOD_VI[p.method] ?? p.method, value: vnd(p.amount) }))];
-  if (cash || paid.length > 1) rows.push({ label: 'Khách thanh toán', value: vnd(sum(paid.map((p) => p.tendered ?? p.amount))) });
+  const shipRows = ship ? [{ label: 'Tiền ship thu hộ', value: vnd(ship.amount) }, { label: 'Khách trả (gồm ship)', value: vnd(sum([o.totals.total, ship.amount])), strong: true }] : [];
+  const rows: BillRow[] = [...shipRows, ...offset, ...used.filter((u) => u.issuer === 'brand').map((u) => ({ label: `Voucher ${u.code} (${u.name})`, value: vnd(u.amount) })),
+    ...methods.map((m) => ({ label: METHOD_VI[m] ?? m, value: vnd(sum([...of(paid, m), ...of(ship?.payments ?? [], m)])) }))];
+  if (cash || methods.length > 1) rows.push({ label: 'Khách thanh toán', value: vnd(sum([...paid, ...(ship?.payments ?? []), { amount: o.change }].map((p) => p.amount))) });
   rows.push(...waiting);
   if (owed) rows.push({ label: 'Còn nợ', value: vnd(o.debt) });
   else if (cash) rows.push({ label: 'Tiền trả lại khách', value: vnd(o.change) });

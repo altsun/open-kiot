@@ -52,6 +52,12 @@ function Coupons({ s, t, f }: Props) {
   );
 }
 
+// [2026-12-28 03:25 AM Johnny Chu - Chu Hoàng Anh] L1-HAN-MUC — chương trình hết hạn mức số lượng: còn tặng / còn giảm bao nhiêu (SaleScreen.tsx:418 của OpenPOS)
+export function LimitNote({ s }: { s: Sale }) {
+  const limits = s.promo.got?.limits ?? [];
+  return limits.length === 0 ? null : <p className="ks-warn" role="status" data-testid="promo-limit">{limits.map((x) => x.text).join('. ')}.</p>;
+}
+
 /** Các dòng quà của chương trình, nối dưới dòng hàng của hoá đơn. */
 export function GiftRows({ s, t, f }: Props) {
   const gifts = (s.promo.got?.gifts ?? []).filter((g) => sign(g.entitled) > 0), locked = isLocked(s.tab);
@@ -63,7 +69,7 @@ export function GiftRows({ s, t, f }: Props) {
         return (
           <tr key={g.key} data-testid="promo-gift">
             <td /><td>{g.sku}</td>
-            <td><span className="ks-tag">{t('tag_gift')}</span><b>{g.item_name}</b><small>{nameOf(g)}{!own ? ` · ${t('promo_from_cart')}` : less ? ` · ${t(g.cut === 'stock' ? 'promo_cut_stock' : g.cut === 'pool' ? 'promo_cut_pool' : 'promo_lowered', of)}` : ''}</small></td>
+            <td><span className="ks-tag">{t('tag_gift')}</span><b>{g.item_name}</b><small>{nameOf(g)}{!own ? ` · ${t('promo_from_cart')}` : less ? ` · ${t(g.cut === 'stock' ? 'promo_cut_stock' : g.cut === 'limit' ? 'promo_cut_limit' : g.cut === 'pool' ? 'promo_cut_pool' : 'promo_lowered', of)}` : ''}</small></td>
             <td>{own ? <GiftQty g={g} label={t('promo_gift_qty', { name: g.item_name })} disabled={locked} f={f} onSave={(n) => s.promo.lowerGift(g.key, n, Number(g.entitled))} /> : of.qty}</td>
             <td>{g.unit}</td><td className="ks-num">0</td><td /><td /><td /><td /><td className="ks-num"><b>0</b></td><td />
           </tr>

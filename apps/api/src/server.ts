@@ -23,6 +23,7 @@ import { authorities } from './actions/lien-thong.js';
 import { registerAccountingEvents } from './ke-toan/su-kien.js';
 import { accountingLoop } from './ke-toan/gui.js';
 import { registerEinvoiceReminder } from './hoa-don/nhac.js'; // P5-NHAC
+import { registerSaleBlockedNotice } from './khung-gio/bao-chan.js';
 import { einvoiceLoop } from './hoa-don/gui.js';
 import { accountingPullLoop } from './ke-toan/keo-ve.js';
 
@@ -56,6 +57,7 @@ export async function createKiotServer(opts: { logger?: boolean } = {}): Promise
   registerKiotAuthz();
   registerAccountingEvents();
   registerEinvoiceReminder();
+  registerSaleBlockedNotice();
   const server = await createServer({
     service: APP_ID, version: APP_VERSION, logger: opts.logger ?? false,
     modules: MODULES, actions: [...setupCatalog().module.actions, ...IDENTITY_ACTIONS], migrations: APP_MIGRATIONS,

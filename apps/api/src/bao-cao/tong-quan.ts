@@ -19,7 +19,8 @@ export const tongQuanAction = defineAction({
     // phiếu trả của đơn đổi hàng: phần đối trừ vào đơn mới không phải tiền trả khách
     const hoan = (await sql<{ count: number; total: string; refunded: string }>`SELECT count(*)::int AS count, coalesce(sum(r.total), 0)::text AS total, coalesce(sum(r.total - coalesce(d.dt, 0)), 0)::text AS refunded
       FROM kiot_return r LEFT JOIN LATERAL (SELECT sum(e.offset_total) AS dt FROM kiot_sale e WHERE e.tenant_id = r.tenant_id AND e.exchange_return_id = r.id) d ON true WHERE ${tra}`.execute(tx)).rows[0]!;
-    const ht = (await sql<{ method: string; amount: string }>`SELECT p.method_code AS method, sum(p.amount)::text AS amount FROM kiot_sale s JOIN kiot_sale_payment_hl p ON p.tenant_id = s.tenant_id AND p.sale_id = s.id WHERE ${don} AND p.amount > 0 GROUP BY 1 ORDER BY sum(p.amount) DESC, 1`.execute(tx)).rows;
+    const ht = (await sql<{ method: string; amount: string }>`SELECT method, sum(amount)::text AS amount FROM (SELECT p.method_code AS method, p.amount FROM kiot_sale s JOIN kiot_sale_payment_hl p ON p.tenant_id = s.tenant_id AND p.sale_id = s.id WHERE ${don} AND p.amount > 0
+      UNION ALL SELECT h.method_code, h.amount FROM kiot_sale s JOIN kiot_sale_ship h ON h.tenant_id = s.tenant_id AND h.sale_id = s.id WHERE ${don}) x GROUP BY 1 ORDER BY sum(amount) DESC, 1`.execute(tx)).rows;
     const gio = (await sql<{ hour: number; orders: number; total: string }>`SELECT extract(hour FROM s.created_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::int AS hour, count(*)::int AS orders, sum(s.total)::text AS total FROM kiot_sale s WHERE ${don} GROUP BY 1 ORDER BY 1`.execute(tx)).rows;
     // trả hàng vào kênh của đơn gốc; kênh chỉ có trả trong khoảng vẫn có dòng
     const kenh = (await sql<{ code: string; name: string; orders: number; total: string; returns: string }>`SELECT code, max(name) AS name, sum(orders)::int AS orders, sum(total)::text AS total, sum(tra)::text AS returns FROM (

@@ -51,6 +51,12 @@ describe('ví dụ vàng open-ketoan (số không sửa)', () => {
     expect(got).toEqual(want);
     expect([docKey, originalDocKey, (sourceRef as { type: string }).type]).toEqual([RETURN.docRef, SALE.docRef, 'kiot.return']);
   });
+  it('dòng trả hàng lỗi mang kho hàng trả lại, dòng nguyên vẹn không nêu kho; khuôn nhận chứng từ của Kế toán chấp nhận', () => {
+    const l = RETURN.lines[0]!, d = toSaleReturnDocument({ ...RETURN, lines: [{ ...l, warehouseCode: 'KTL01' }] });
+    expect(d.lines[0]!.warehouseCode).toBe('KTL01');
+    expect(toSaleReturnDocument(RETURN).lines[0]).not.toHaveProperty('warehouseCode');
+    expect(ingestDocumentSchema.parse(d)).toMatchObject({ lines: [{ warehouseCode: 'KTL01' }] });
+  });
   it('cả hai chứng từ vàng qua được kiểm trước khi gửi', () => {
     expect(code(() => assertSendable(toSaleDocument(SALE)))).toBe('ok');
     expect(code(() => assertSendable(toSaleReturnDocument(RETURN)))).toBe('ok');

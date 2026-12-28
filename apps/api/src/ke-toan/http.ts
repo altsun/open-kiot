@@ -28,6 +28,8 @@ const codeOf = (e: unknown): string => {
   for (let x = e as { code?: unknown; cause?: unknown; errors?: unknown[] } | undefined, i = 0; x && i < 5; x = (x.cause ?? x.errors?.[0]) as typeof x, i++) if (typeof x.code === 'string') return x.code;
   return (e as { name?: string })?.name ?? 'NETWORK';
 };
+/** Loại chứng từ mà khoá API cũ có thể chưa có quyền: thiếu thì chỉ chứng từ đó dừng, không dừng việc gửi đơn. */
+const SIDE_TYPES: ReadonlySet<string> = new Set(['manual_journal']);
 const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
 
 export class KetoanApiAdapter implements AccountingPort {
@@ -38,6 +40,17 @@ export class KetoanApiAdapter implements AccountingPort {
     const out = new Map<string, DeliveryOutcome>();
     const r = await this.batch(docs);
     if (r.ok) return fill(out, docs, r.data);
+    // [2026-12-28 02:30 AM Johnny Chu - Chu Hoàng Anh] L3-SHIP-KT — Kế toán gác quyền theo loại chứng từ và một loại thiếu quyền thì cả lô bị 403 (open-ketoan document.routes.ts:337-352) ⇒ gửi lại theo từng loại
+    if (r.failure.kind === 'http' && r.failure.status === 403) {
+      const types = [...new Set(docs.map((d) => d.docType))];
+      for (const type of types) {
+        const same = docs.filter((d) => d.docType === type);
+        const one = types.length === 1 ? r : Date.now() > end ? { ok: false as const, failure: { kind: 'network', sent: false, call: 'submit', message: 'Hết giờ của lượt gửi' } as const } : await this.batch(same);
+        if (one.ok) { fill(out, same, one.data); continue; }
+        for (const d of same) out.set(d.docKey, one.failure.kind === 'http' && one.failure.status === 403 && SIDE_TYPES.has(type) ? { ...one.failure, typeOnly: true } : one.failure);
+      }
+      return out;
+    }
     if (r.failure.kind !== 'http' || !shouldSplitBatch(r.failure.status, docs.length)) { for (const d of docs) out.set(d.docKey, r.failure); return out; }
     for (const d of docs) { // một chứng từ làm hỏng cả lô ⇒ gửi lẻ, chỉ chứng từ đó bị chặn
       if (Date.now() > end) { out.set(d.docKey, { kind: 'network', sent: false, call: 'submit', message: 'Hết giờ của lượt gửi' }); continue; }

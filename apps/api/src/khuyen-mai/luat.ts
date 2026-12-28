@@ -31,7 +31,10 @@ const voucher = z.object({ type: z.literal('voucher'), mode: z.enum(['percent', 
 // [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — một bộ combo: mỗi mã một lần, giá trọn bộ gồm VAT
 const bundle = z.object({ type: z.literal('bundle'), code: z.string().trim().min(1).max(32), name: z.string().trim().min(1).max(120), items: z.array(z.object({ item_id: ITEM, unit, qty: QTY })).min(1).max(20), price: POS_MONEY, max_times: N.optional() })
   .refine((r) => new Set(r.items.map((i) => i.item_id)).size === r.items.length, 'Mỗi mặt hàng chỉ khai một lần trong bộ');
-export const ruleIn = z.union([fixedPrice, percent, buyGet, orderGift, cheapest, pool, bundle, voucher]);
+// [2026-12-28 01:41 AM Johnny Chu - Chu Hoàng Anh] L3-VIP-HANG — ưu đãi theo hạng: phần trăm trên tổng đơn, có trần; không khai phần trăm thì chỉ ghi nhận điểm = phần nghìn của tổng đơn × hệ số
+const TIER = z.string().regex(/^[a-z0-9_-]{1,50}$/, 'Mã hạng: chữ thường, số, dấu _ -');
+const memberTier = z.object({ type: z.literal('member_tier'), tier: TIER, pct: PCT.optional(), max_discount: MONEY.optional(), points_multiplier: QTY.optional() });
+export const ruleIn = z.union([fixedPrice, percent, buyGet, orderGift, cheapest, pool, bundle, memberTier, voucher]);
 export type RuleIn = z.infer<typeof ruleIn>;
 
 // [2026-12-27 02:49 PM Johnny Chu - Chu Hoàng Anh] L2-KM4 — hạn mức số lượng theo ĐVT gốc (tổng cả chương trình, mỗi cửa hàng, riêng từng cửa hàng) và ngân sách; ngân sách chỉ cảnh báo
@@ -44,7 +47,7 @@ export const optionsIn = z.object({
   birthday: z.enum(['day', 'week', 'month']).optional(), order_types: z.array(z.enum(['retail', 'wholesale', 'so'])).max(3).optional(),
   // [2026-12-27 06:22 PM Johnny Chu - Chu Hoàng Anh] L2-KM5 — kênh bán (mã, loại) và thông tin khách bắt buộc phải có mới chốt được đơn
   channels: z.array(z.string().min(1).max(100)).max(100).optional(), channel_kinds: z.array(z.enum(['online', 'offline'])).max(2).optional(), require_customer: z.array(z.enum(CUSTOMER_FIELDS)).max(6).optional(),
-  min_order_total: MONEY.optional(), scope_items: z.array(ITEM).max(500).optional(),
+  member_tiers: z.array(TIER).max(50).optional(), min_order_total: MONEY.optional(), scope_items: z.array(ITEM).max(500).optional(),
   /** Kho quà dùng chung giữa các chương trình cùng khoá. */
   gift_pool: z.object({ shared: z.boolean(), key: z.string().min(1).max(64) }).optional(),
   /** Trần giảm của cả bộ combo; không khai = 50%, null = miễn trần. */
@@ -53,9 +56,9 @@ export const optionsIn = z.object({
 }).refine((o) => (o.time_start === undefined) === (o.time_end === undefined), 'Khung giờ phải có đủ giờ đầu và giờ cuối');
 export type OptionsIn = z.infer<typeof optionsIn>;
 
-export const KINDS = ['fixed_price', 'percent', 'mixed', 'buy_get', 'order_gift', 'cheapest_free', 'pool_combo', 'bundle_combo', 'voucher'] as const satisfies readonly PromoKind[];
+export const KINDS = ['fixed_price', 'percent', 'mixed', 'buy_get', 'order_gift', 'cheapest_free', 'pool_combo', 'bundle_combo', 'member_tier', 'voucher'] as const satisfies readonly PromoKind[];
 const RULES_OF: Record<PromoKind, readonly RuleIn['type'][]> = {
-  fixed_price: ['fixed_price'], percent: ['percent'], mixed: ['fixed_price', 'percent'], buy_get: ['buy_get'], order_gift: ['order_gift'], cheapest_free: ['cheapest_free'], pool_combo: ['pool_combo'], bundle_combo: ['bundle'], voucher: ['voucher'],
+  fixed_price: ['fixed_price'], percent: ['percent'], mixed: ['fixed_price', 'percent'], buy_get: ['buy_get'], order_gift: ['order_gift'], cheapest_free: ['cheapest_free'], pool_combo: ['pool_combo'], bundle_combo: ['bundle'], member_tier: ['member_tier'], voucher: ['voucher'],
 };
 /** Loại luật không thuộc loại chương trình ⇒ câu lỗi; mỗi mã giảm giá đúng một luật. */
 export function ruleMismatch(kind: PromoKind, rules: readonly RuleIn[]): string | null {
@@ -66,6 +69,7 @@ export function ruleMismatch(kind: PromoKind, rules: readonly RuleIn[]): string 
   const byItem = new Map<string, Set<string>>();
   for (const r of rules) if ('item_id' in r) byItem.set(r.item_id, (byItem.get(r.item_id) ?? new Set()).add(JSON.stringify(r.lots ?? null)));
   if ([...byItem.values()].some((s) => s.size > 1)) return 'Một mặt hàng trong chương trình chỉ dùng một điều kiện lô: tách điều kiện khác sang chương trình riêng';
+  if (kind === 'member_tier' && new Set(rules.map((r) => (r.type === 'member_tier' ? r.tier : ''))).size !== rules.length) return 'Mỗi hạng chỉ khai một lần trong chương trình';
   return ['voucher', 'order_gift'].includes(kind) && rules.length !== 1 ? `Chương trình loại ${kind} chỉ có một luật` : null;
 }
 

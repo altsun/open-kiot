@@ -26,7 +26,7 @@ export function MaxDetail({ v, of, editing, onEdit, onDone, t, f }: TabProps & {
       <div className="ks-filters">
         <div><h2>{d.title || d.doc_no} · {d.status_label}</h2><p>{t('mx_head', { no: d.doc_no, branch: d.chi_nhanh, who: d.created_by_name, at: when(d.created_at) })}{d.approved_at ? ` · ${t('mx_head_ok', { who: d.approved_by_name ?? '', at: when(d.approved_at) })}` : ''}</p></div>
         <span className="ks-gap" />
-        <Btn onClick={() => saveFile(sheetFile(d.doc_no, detailSheet(d, shop, t)))}>{t('fund_excel')}</Btn>
+        <Btn onClick={() => saveFile(sheetFile(d.doc_no, detailSheet(d, shop, t)), 'stock_max_export')}>{t('fund_excel')}</Btn>
         <Btn disabled={k.r.busy} onClick={k.r.again}>{t(k.r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
         {held ? <Btn tone="primary" disabled={busy} onClick={k.again}>{t('st_again')}</Btn> : !own ? null : (
           <><Btn disabled={busy} onClick={() => onEdit(d)}>{t('mx_edit')}</Btn><Btn tone="primary" disabled={busy || !ready} onClick={() => k.run('send')}>{t('mx_send')}</Btn><Btn tone="danger" disabled={busy || !ready} onClick={() => setCancel(true)}>{t('mx_cancel')}</Btn></>

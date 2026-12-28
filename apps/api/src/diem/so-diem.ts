@@ -84,6 +84,8 @@ export async function reverseForReturn(tx: Tx, t: string, i: { saleId: string; r
     note: Number(r.points) < r.due ? `Khách chỉ còn ${r.points} điểm, phải hoàn ${r.due}` : '' });
 }
 
+/** Mã hạng thành viên của khách theo tổng điểm đã tích. */
+export const memberTierOf = async (tx: Tx, t: string, code: string): Promise<string> => tierOf((await currentProgram(tx, t)).content.tiers, (await totalsOf(tx, t, code)).earned).tier.key;
 /** Điểm của khách cho màn bán và màn khách. */
 export async function pointsOf(tx: Tx, t: string, code: string) {
   const [p, sum, lots, now] = [await currentProgram(tx, t), await totalsOf(tx, t, code), await lotsOf(tx, t, code), new Date()];

@@ -7,7 +7,7 @@ keywords: [cutover, pos, open-pos, single-writer, chuyen-doi]
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c32064621748bd2a247bfb0c08a9141fff44548e
+commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
 updated: 2026-12-27
 origin: native
 spec: proposed

@@ -21,6 +21,7 @@ import { CashSheet } from './CashSheet';
 import { CounterFrame, type CounterPageProps } from './CounterFrame';
 import { LinesTable } from './LinesTable';
 import { PayPanel } from './PayPanel';
+import { LimitNote } from './PromoPanel';
 import { PromoSheet } from './PromoSheet';
 import { SaleTabs } from './SaleTabs';
 import { SaleToolbar } from './SaleToolbar';
@@ -71,6 +72,7 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
           {s.exchange ? <p className="ks-swap-banner" data-testid="exchange-banner"><em>{t('exchange_tag')}</em> <span>{t('exchange_for', { no: s.exchange.part.sale_no, amount: showMoney(s.exchange.credit, f) })}</span> {s.tab.attempt ? null : <Btn size="sm" title={t('exchange_drop_title')} onClick={s.dropExchange}>{t('exchange_drop')}</Btn>}</p> : null}
           {s.repriced.length ? <p className="ks-warn" role="status">{t('repriced', { n: s.repriced.length, skus: s.repriced.join(', ') })}</p> : null}
           {s.unchecked ? <p className="ks-warn" role="status">{t('kt_unchecked')}</p> : null}
+          <LimitNote s={s} />
           <LinesTable call={call} quay={quay} s={s} bad={(failure ?? quoteError)?.lineKeys ?? []} t={t} f={f} />
           <CustomerBlock s={s} t={t} f={f} />
         </section>
