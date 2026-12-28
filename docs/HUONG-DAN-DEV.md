@@ -108,3 +108,19 @@ node ../bizcity-platform/tools/users-check.mjs --repo .      # khi đổi quyề
 - Mỗi sửa đổi chức năng có dấu R-SIG `[YYYY-MM-DD HH:MM AM/PM Johnny Chu - Chu Hoàng Anh] <MÃ> — …` (giờ máy thật); không ghi tên agent / model.
 - Mô tả PR có ô **"Lõi hay app?"** và khối **Bằng chứng chạy máy** (lệnh + kết quả). CI GitHub đang khoá ⇒ chạy tại máy.
 - Cập nhật BACKLOG (trạng thái `☑ verified` kèm bằng chứng) và CHANGELOG cùng PR.
+
+## 6. Phục vụ bản web khi triển khai
+
+<!-- [2026-12-28 02:53 AM Johnny Chu - Chu Hoàng Anh] L1-DUONG-CU --> API có ảnh riêng (`docker/api.Dockerfile`). Bản web là tệp tĩnh, cần một máy chủ web cùng gốc với API; mẫu nginx ở `docker/web.conf.template`.
+
+```bash
+VITE_KIOT_TENANT=<mã đơn vị> pnpm --filter @open-kiot/web exec vite build   # ra apps/web/dist; không đặt VITE_KIOT_DEV_KEY
+docker run -d -p 80:80 -e KIOT_API=<máy API>:8130 \
+  -v "$PWD/apps/web/dist:/usr/share/nginx/html:ro" \
+  -v "$PWD/docker/web.conf.template:/etc/nginx/templates/default.conf.template:ro" nginx:1.27-alpine
+```
+
+- **Mọi đường ngoài `/api/` và `/assets/` phải trả `index.html`.** Máy quầy còn lưu địa chỉ OpenPOS (`/pos/orders`, `/pos/shift`…); web đổi chúng sang màn Kiot, thiếu quy tắc này thì máy quầy gặp 404.
+- **`/assets/` thiếu tệp thì phải 404**, không trả `index.html`: màn bán dựa vào lỗi đó để biết đã có bản mới và tự tải lại.
+- Thay OpenPOS trên cùng tên miền: `/pos/*` phải chuyển khỏi máy chủ cũ sang máy chủ web này.
+- `apps/web/e2e/duong-cu.e2e.ts` chạy bản build thật qua máy chủ tĩnh đọc chính tệp mẫu trên. Kiểm một máy chủ thử đã dựng: `KIOT_E2E_TRIEN_KHAI=http://<máy thử> pnpm e2e:web duong-cu` (máy đó phải trỏ API về API của E2E).

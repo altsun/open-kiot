@@ -6,6 +6,7 @@ import { cashierError } from '../src/model/sale/errors';
 import { docCodeApi, isSettingsHash, problemOf, type DocCodeForm } from '../src/model/settings/doc-code';
 import { windowProblem } from '../src/model/settings/sale-window';
 import { readMin } from '../src/model/settings/min-total';
+import { chosenNames } from '../src/model/settings/shown-groups';
 import { readSkus } from '../src/model/settings/under24';
 import { normAt } from '../src/model/settings/book-close';
 
@@ -30,6 +31,12 @@ describe('P5-KG mục Khung giờ bán', () => {
     const t = ((k: string, p?: object) => `${k}${JSON.stringify(p ?? {})}`) as never;
     const e = cashierError(Object.assign(new Error('x'), { code: 'FORBIDDEN', status: 403, details: { code: 'SALE_WINDOW_CLOSED', open: '06:30', close: '22:15', now: '23:01' } }), [], t, {} as never);
     expect(`${e.title}${e.hint}`).toMatch(/SALE_WINDOW_CLOSED.*06:30.*22:15/);
+  });
+});
+
+describe('L3-DANH-MUC-BAN mục Nhóm hàng ở màn bán', () => {
+  it('ghi tên nhóm đã chọn, nhóm đã ngừng dùng thì ghi mã', () => {
+    expect(chosenNames(['BOT', 'CU'], [{ code: 'BOT', name: 'Sữa bột', parent: null }])).toBe('Sữa bột, CU');
   });
 });
 

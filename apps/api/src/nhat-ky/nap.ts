@@ -8,7 +8,7 @@ import type { Tx } from '../ban-hang/nap.js';
 
 export const TRACK_ID = 'kiot.activity.track';
 /** Việc chỉ xem do máy bán báo (open-pos@104b3075:includes/class-tgs-pos-activity-logger.php:27-90). */
-export const TRACKED = { app_open: 'Mở phần mềm', product_search: 'Tìm kiếm sản phẩm', customer_search: 'Tìm kiếm khách hàng', order_reopen: 'Mở lại đơn cũ', order_print: 'In hóa đơn', order_list: 'Xem danh sách đơn', report_view: 'Xem báo cáo', report_export: 'Xuất báo cáo', signed_out: 'Bị đưa về màn đăng nhập' } as const;
+export const TRACKED = { app_open: 'Mở phần mềm', product_search: 'Tìm kiếm sản phẩm', customer_search: 'Tìm kiếm khách hàng', order_reopen: 'Mở lại đơn cũ', order_print: 'In hóa đơn', order_list: 'Xem danh sách đơn', report_view: 'Xem báo cáo', report_export: 'Xuất báo cáo', overview_view: 'Xem tổng quan', stock_max_export: 'Xuất định mức', signed_out: 'Bị đưa về màn đăng nhập' } as const;
 export type Tracked = keyof typeof TRACKED;
 export interface TrackInput { quay?: string; device: Device; events: { type: Tracked; ago: number; ref?: string }[] }
 

@@ -47,12 +47,10 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
   const asked = input.approval_id ? await requestForReturn(tx, t, input.approval_id, { saleId: s.id, branch: quay.chiNhanh, lines: conditionLines(input.lines) }) : null;
   await assertReturnHere(tx, t, { sale: s, branch: quay.chiNhanh, rule, crossApproved: asked?.crossShop === true, mayTaxReturn: ctx.can(PERM_TAX_RETURN) });
   const late = daysSince(s.business_date, today()) > days;
-  const approvalNote = asked?.note ?? input.approval_note?.trim() ?? '';
-  if (late && !asked && !ctx.can('kiot:tra-hang-duyet')) {
+  if (late && !asked) { // người có quyền duyệt cũng không tự lập được: yêu cầu phải do người khác duyệt
     throw Errors.validation(`Quá hạn trả (hạn cuối ${returnDeadline(s.business_date, days)}): gửi yêu cầu duyệt trả quá hạn, được duyệt rồi mới lập phiếu`,
       { code: 'RETURN_EXPIRED', deadline: returnDeadline(s.business_date, days), hint: 'Người có quyền kiot:tra-hang-duyet duyệt yêu cầu này' });
   }
-  if (late && approvalNote.length < 3) throw Errors.validation('Trả quá hạn: ghi lý do duyệt (approval_note)', { code: 'RETURN_APPROVAL_NOTE' });
   const { r, rows, conditions, badKho } = await weighReturn(tx, t, { sale: s, branch: quay.chiNhanh, rule, lines: input.lines, reason: input.reason, approved: late });
   const businessDate = today();
   const key = ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)));
@@ -63,7 +61,7 @@ export async function createReturn(ctx: ActionContext, input: ReturnIn, ex?: Ret
                              approved_by, approval_note, created_by, created_by_name)
     VALUES (${t}::bigint, ${docRef}, ${returnNo}, ${s.id}::bigint, ${quay.id}::bigint, ${businessDate}::date, ${input.reason.trim()}, ${input.note ?? ''},
             ${input.refund_method}, ${r.net}::numeric, ${r.tax}::numeric, ${r.refund}::numeric, ${late},
-            ${late ? asked?.approvedBy ?? ctx.actor.id : null}, ${late ? approvalNote : null}, ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)})
+            ${asked?.approvedBy ?? null}, ${asked?.note ?? null}, ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)})
     RETURNING id::text, collection_id`.execute(tx);
   const returnId = ins.rows[0]!.id;
   const byKey = new Map(rows.map((l) => [l.line_key, l]));

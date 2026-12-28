@@ -4,7 +4,7 @@
 //   Port từ open-ketoan modules/pos/api/domain/shifts.ts (shiftNumbers) và open-pos react/src/features/shift/cashCount.ts (DENOMS, cashCountOf).
 //   Tiền là chuỗi thập phân 2 số lẻ, tính bằng bigint (ADR-0011) — không dùng number như bản gốc.
 //   Két phải có = tiền đầu ca + tiền mặt bán (đã trừ thối) − tiền mặt chi hoàn. Chênh lệch = đếm được − phải có (âm = thiếu).
-//   Chưa port (ghi ở bảng điểm): thu nợ tại quầy, ship thu hộ, phiếu chuyển tiền trong ca.
+//   Chưa port (ghi ở bảng điểm): phiếu chuyển tiền trong ca.
 import { SCALE, fromScaled, toScaled } from './decimal.js';
 
 /** Mệnh giá đếm két (VND) — open-pos cashCount.ts:6. */
@@ -36,7 +36,7 @@ export function cashCountTotal(lines: readonly CashCountLine[], other = '0'): st
 
 // [2026-12-27 12:00 PM Johnny Chu - Chu Hoàng Anh] L2-HUY — đơn chờ tiền QR: không tính vào số liệu ca (kể cả phần đã thu), là việc dở chặn chốt ca (open-ketoan shifts.ts:93, 115-116)
 /** Một đơn trong ca: chỉ đơn hoàn tất tính doanh thu; payments là số tiền áp vào đơn (đã trừ thối). */
-export interface ShiftSale { ref?: string; status: string; total: string; debt?: string; payments: readonly { method: string; amount: string }[] }
+export interface ShiftSale { ref?: string; status: string; total: string; debt?: string; payments: readonly { method: string; amount: string }[]; /** Tiền ship thu hộ theo hình thức: vào két và hình thức thu, không vào doanh thu. */ ship?: readonly MethodAmount[] }
 export interface MethodAmount { method: string; amount: string }
 export interface ShiftNumbers {
   orderCount: number; total: string; byPayment: MethodAmount[]; cashSales: string; returnCount: number; cashRefunds: string; expectedCash: string;
@@ -44,6 +44,7 @@ export interface ShiftNumbers {
   debtSales: string; debtOrderCount: number;
   // [2026-12-27 03:30 PM Johnny Chu - Chu Hoàng Anh] L2-TNO — thu nợ cũ trong ca, theo hình thức; phần tiền mặt cộng vào két phải có, không phải doanh thu (open-ketoan domain/shifts.ts:97-112)
   debtCollected: MethodAmount[]; cashDebtCollected: string;
+  /** Tiền ship thu hộ trong ca, đã nằm trong byPayment (open-ketoan domain/shifts.ts:29, 42, 113). */ shipCollected: string;
   blockers: { kind: 'awaiting_payment'; ref: string; message: string }[];
 }
 
@@ -53,10 +54,11 @@ export function shiftNumbers(input: {
   const cash = input.cashCode ?? 'TM';
   const done = input.sales.filter((s) => s.status !== 'voided' && s.status !== 'awaiting_payment');
   const by = new Map<string, bigint>();
-  let total = 0n;
+  let total = 0n, ship = 0n;
   for (const s of done) {
     total += M(s.total);
-    for (const p of s.payments) by.set(p.method, (by.get(p.method) ?? 0n) + M(p.amount));
+    for (const p of [...s.payments, ...(s.ship ?? [])]) by.set(p.method, (by.get(p.method) ?? 0n) + M(p.amount));
+    for (const p of s.ship ?? []) ship += M(p.amount);
   }
   const indebted = done.filter((s) => M(s.debt ?? '0') > 0n);
   const refunds = input.refunds ?? [];
@@ -78,6 +80,7 @@ export function shiftNumbers(input: {
     debtOrderCount: indebted.length,
     debtCollected: sorted(coll),
     cashDebtCollected: S(cashDebt),
+    shipCollected: S(ship),
     blockers: input.sales.filter((s) => s.status === 'awaiting_payment').map((s) => ({ kind: 'awaiting_payment', ref: s.ref ?? '', message: `Đơn ${s.ref ?? ''} còn chờ trả tiền` })),
   };
 }

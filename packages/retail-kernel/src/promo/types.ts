@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer kernel
 // [2026-12-27 12:29 PM Johnny Chu - Chu Hoàng Anh] L2-KM1 — khuôn chương trình khuyến mại của Kiot. Luật lấy theo open-pos react/packages/pos-core/src/promo (engine, selection, apply); bỏ các định dạng luật cũ của PHP.
-//   Tiền, giá, số lượng là chuỗi thập phân; mã hàng so nguyên văn. Lọc lô / HSD ở lots.ts. Chưa port: hạng VIP (loại 7).
+//   Tiền, giá, số lượng là chuỗi thập phân; mã hàng so nguyên văn. Lọc lô / HSD ở lots.ts.
 
 import type { LineLot, LotFilter } from './lots.js';
 
-export type PromoKind = 'fixed_price' | 'percent' | 'mixed' | 'buy_get' | 'order_gift' | 'cheapest_free' | 'pool_combo' | 'bundle_combo' | 'voucher';
+export type PromoKind = 'fixed_price' | 'percent' | 'mixed' | 'buy_get' | 'order_gift' | 'cheapest_free' | 'pool_combo' | 'bundle_combo' | 'member_tier' | 'voucher';
 
 /** Mã + ĐVT của luật; không nêu ĐVT ⇒ ĐVT mặc định của mặt hàng. */
 export interface UnitRef { sku: string; unit?: string }
@@ -31,7 +31,9 @@ export interface PoolComboRule { type: 'pool_combo'; skus: readonly string[]; ti
 // [2026-12-27 02:28 PM Johnny Chu - Chu Hoàng Anh] L2-KM3 — một bộ = các mã + số lượng + giá trọn bộ (gồm VAT); một chương trình có nhiều bộ, xét theo thứ tự khai
 export interface BundleRule { type: 'bundle'; code: string; name: string; items: readonly BuyRef[]; price: string; maxTimes?: number }
 export interface VoucherRule { type: 'voucher'; mode: 'percent' | 'amount'; value: string; maxDiscount?: string; minOrder?: string; totalQty?: number; perCustomer?: number }
-export type PromoRule = FixedPriceRule | PercentRule | BuyGetRule | OrderGiftRule | CheapestFreeRule | PoolComboRule | BundleRule | VoucherRule;
+// [2026-12-28 01:41 AM Johnny Chu - Chu Hoàng Anh] L3-VIP-HANG — ưu đãi theo hạng thành viên của cả đơn; `pct` không khai thì chỉ ra điểm
+export interface MemberTierRule { type: 'member_tier'; tier: string; pct?: string; maxDiscount?: string; pointsMultiplier?: string }
+export type PromoRule = FixedPriceRule | PercentRule | BuyGetRule | OrderGiftRule | CheapestFreeRule | PoolComboRule | BundleRule | MemberTierRule | VoucherRule;
 
 export interface PromoProgram {
   /** So chuỗi: lớn hơn = tạo sau. */
@@ -50,7 +52,7 @@ export interface PromoProgram {
   branches: readonly string[];
   allowStack: boolean;
   schedule?: { weekdays?: readonly number[]; timeStart?: string; timeEnd?: string };
-  conditions?: { minOrderTotal?: string; orderTypes?: readonly string[]; /** Mã kênh bán, loại kênh; trống = mọi kênh. */ channels?: readonly string[]; channelKinds?: readonly string[]; birthday?: 'day' | 'week' | 'month' };
+  conditions?: { minOrderTotal?: string; orderTypes?: readonly string[]; /** Mã kênh bán, loại kênh; trống = mọi kênh. */ channels?: readonly string[]; channelKinds?: readonly string[]; birthday?: 'day' | 'week' | 'month'; /** Hạng thành viên được áp; trống = mọi khách. */ memberTiers?: readonly string[] };
   /** Giỏ phải có ít nhất một mã trong đây (trống = không xét). */
   scopeSkus?: readonly string[];
   /** Kho quà chung giữa các chương trình cùng khoá. Quà theo tổng đơn mặc định dùng chung. */
@@ -94,7 +96,7 @@ export interface PromoInput {
   orderType?: string;
   /** Kênh bán của đơn. */
   channel?: { code: string; kind: string };
-  customer?: { code: string; birthday?: string | null };
+  customer?: { code: string; birthday?: string | null; /** Mã hạng thành viên. */ tier?: string };
   lines: readonly PromoLine[];
   /** Khoá các dòng khuyến mại đang chọn. */
   selected?: readonly string[];
@@ -150,7 +152,7 @@ export interface PromoOutcome {
   rows: PromoRow[];
   selected: string[];
   /** Chương trình được áp: theo dòng chọn và theo mã đã nhập. */
-  applied: { programId: string; code: string; name: string; viaCoupon: boolean; discount: string }[];
+  applied: { programId: string; code: string; name: string; viaCoupon: boolean; discount: string; /** Điểm chương trình theo hạng ghi nhận cho đơn; chỉ để hiện, không vào sổ điểm. */ points?: number }[];
   couponErrors: Record<string, CouponError>;
   lineDiscounts: Record<string, LineDiscount>;
   gifts: PromoGift[];

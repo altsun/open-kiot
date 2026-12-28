@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
 // [2026-12-27 01:09 PM Johnny Chu - Chu Hoàng Anh] L2-KM2 — nạp chương trình khuyến mại đang bật cho một lần báo giá / chốt đơn, kèm số lượt đã dùng của mã giảm giá.
+import { createHash } from 'node:crypto';
 import { sql } from 'kysely';
 import { remainingOf, type CustomerField, type PromoKind, type PromoProgram, type Remaining } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
@@ -18,15 +19,24 @@ export function toKernel(r: ProgramRow, skuOf: (itemId: string) => string): Prom
     id: r.id, code: r.code, name: r.name, kind: r.kind, active: r.active, autoApply: r.auto_apply, priority: r.priority, startAt: r.start_at?.getTime() ?? null, endAt: r.end_at?.getTime() ?? null,
     branches: r.chi_nhanh, allowStack: r.allow_stack,
     schedule: { weekdays: o.weekdays ?? [], timeStart: o.time_start ?? '', timeEnd: o.time_end ?? '' },
-    conditions: { minOrderTotal: o.min_order_total ?? '0', orderTypes: o.order_types ?? [], channels: o.channels ?? [], channelKinds: o.channel_kinds ?? [], ...(o.birthday ? { birthday: o.birthday } : {}) },
+    conditions: { minOrderTotal: o.min_order_total ?? '0', orderTypes: o.order_types ?? [], channels: o.channels ?? [], channelKinds: o.channel_kinds ?? [], ...(o.birthday ? { birthday: o.birthday } : {}), memberTiers: o.member_tiers ?? [] },
     scopeSkus: (o.scope_items ?? []).map(skuOf), ...(o.gift_pool ? { giftPool: o.gift_pool } : {}), ...(o.legal_cap_pct === undefined ? {} : { legalCapPct: o.legal_cap_pct }),
     rules: r.rules.map((x) => toKernelRule(x, skuOf)),
   };
 }
 
+// [2026-12-28 01:53 AM Johnny Chu - Chu Hoàng Anh] L3-BAN-CHUONG-TRINH — mã băm phần nội dung quyết định tiền và quà (không gồm tên, người sửa); khoá xếp theo chữ cái vì jsonb không giữ thứ tự
+const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, sorted(x)])) : v);
+export const programHash = (r: ProgramRow): string => createHash('sha256').update(JSON.stringify(sorted({ kind: r.kind, auto_apply: r.auto_apply, priority: r.priority, start_at: r.start_at?.toISOString() ?? null, end_at: r.end_at?.toISOString() ?? null,
+  branches: r.chi_nhanh, allow_stack: r.allow_stack, options: r.options, rules: r.rules }))).digest('hex');
+
 export interface LoadedPrograms {
+  /** Bản chương trình đang dùng để tính, chụp vào đơn. */
+  versionOf: (programId: string) => { version: number; hash: string };
   /** Có chương trình theo ngày sinh: cần đọc hồ sơ khách. */
   needsBirthday: boolean;
+  /** Có ưu đãi hoặc điều kiện theo hạng: cần biết hạng thành viên của khách. */
+  needsTier: boolean;
   /** Mặt hàng cần biết lô dự kiến xuất, theo giỏ. */
   lotItems: (cart: readonly string[]) => string[];
   /** Trường khách bắt buộc theo chương trình. */
@@ -64,7 +74,7 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: s
     AND (code = ANY(${codes}::text[]) OR (options ? 'limits' AND EXISTS (SELECT 1 FROM unnest(${selected}::text[]) k WHERE strpos(k, p.id) > 0))) ORDER BY id FOR UPDATE`.execute(tx);
   const { rows } = await sql<ProgramRow>`SELECT ${PROGRAM_COLS} FROM kiot_khuyen_mai
     WHERE tenant_id = ${tenantId}::bigint AND active AND archived_at IS NULL AND (start_at IS NULL OR start_at <= ${at}) AND (end_at IS NULL OR end_at >= ${at})
-      AND ((auto_apply AND kind <> 'voucher') OR code = ANY(${codes}::text[])) ORDER BY id`.execute(tx);
+      AND ((auto_apply AND kind NOT IN ('voucher', 'member_tier')) OR code = ANY(${codes}::text[])) ORDER BY id`.execute(tx);
   const limited = rows.filter((r) => r.kind === 'voucher').map((r) => r.id);
   const used = !limited.length ? [] : (await sql<{ program_id: string; total: number; mine: number }>`
     SELECT k.program_id, count(DISTINCT k.sale_id)::int AS total, (count(DISTINCT k.sale_id) FILTER (WHERE s.partner_code = ${customer ?? ''}))::int AS mine
@@ -72,7 +82,9 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: s
      WHERE k.tenant_id = ${tenantId}::bigint AND k.program_id = ANY(${limited}::text[]) AND ${COUNTED} GROUP BY k.program_id`.execute(tx)).rows;
   const byId = new Map(rows.map((r) => [r.id, r]));
   return {
+    versionOf: (id) => { const r = byId.get(id)!; return { version: r.version, hash: programHash(r) }; },
     needsBirthday: rows.some((r) => r.options.birthday !== undefined),
+    needsTier: rows.some((r) => r.kind === 'member_tier' || (r.options.member_tiers?.length ?? 0) > 0),
     lotItems: (cart) => { const l = rows.map((r) => lotItems(r.rules)); return [...new Set(l.some((x) => x.all) ? cart : l.flatMap((x) => x.items))]; },
     required: new Map(rows.map((r) => [r.id, r.options.require_customer ?? []])),
     remaining: await remainingAt(tx, tenantId, branch, rows),

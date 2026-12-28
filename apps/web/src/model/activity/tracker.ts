@@ -3,11 +3,11 @@
 // [2026-12-27 07:07 PM Johnny Chu - Chu Hoàng Anh] P5-NK — MODEL ghi việc chỉ xem (tìm hàng, tìm khách, mở lại đơn, in, xem báo cáo) rồi gửi theo lô lúc rảnh. ADAPT open-pos@104b3075:assets/js/pos-activity-beacon.js: gộp một mạch gõ thành một lần tìm; hỏng thì bỏ, không bao giờ làm hỏng việc bán.
 import { newId, type KeyedCall } from '../http';
 
-export type Tracked = 'app_open' | 'product_search' | 'customer_search' | 'order_reopen' | 'order_print' | 'order_list' | 'report_view' | 'report_export' | 'signed_out';
+export type Tracked = 'app_open' | 'product_search' | 'customer_search' | 'order_reopen' | 'order_print' | 'order_list' | 'report_view' | 'report_export' | 'overview_view' | 'stock_max_export' | 'signed_out';
 /** Hàm đọc nào của máy chủ ứng với việc nào; lệnh ghi thì máy chủ đã tự có bằng chứng. */
 const READS: Readonly<Record<string, Tracked>> = {
   'kiot.sale.search-items': 'product_search', 'kiot.customer.search': 'customer_search', 'kiot.sale.get': 'order_reopen', 'kiot.sale.list': 'order_list',
-  'kiot.stock.report': 'report_view', 'kiot.stock.ledger': 'report_view', 'kiot.quy.so': 'report_view', 'kiot.expiring-goods.list': 'report_view', 'kiot.quy.xuat': 'report_export',
+  'kiot.stock.report': 'report_view', 'kiot.stock.ledger': 'report_view', 'kiot.quy.so': 'report_view', 'kiot.expiring-goods.list': 'report_view', 'kiot.quy.xuat': 'report_export', 'kiot.report.overview': 'overview_view',
 };
 export const SETTLE_MS = 1200, IDLE_MS = 5000, REPEAT_MS = 60_000, MAX = 20, CAP = 200;
 // [2026-12-27 11:08 PM Johnny Chu - Chu Hoàng Anh] P5-DAYRA — bị đưa về màn đăng nhập thì giữ lại lý do, đăng nhập lại được mới gửi (open-pos@104b3075:include/class-tmdpos-init.php:665-733; hệ cũ mở một cổng không cần đăng nhập). Để ở localStorage vì người ta thường tải lại trang.

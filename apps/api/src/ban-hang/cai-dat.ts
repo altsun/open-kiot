@@ -29,6 +29,8 @@ export const CUSTOMER_EDIT_KEY = 'bizcity.kiot.customer_edit';
 export const EINVOICE_ISSUER_KEY = 'bizcity.kiot.einvoice_issuer';
 // [2026-12-27 06:53 PM Johnny Chu - Chu Hoàng Anh] P5-TT — tổng tối thiểu của một đơn bán; 0 là tắt (open-pos@104b3075:functions/class-tgs-pos-order-handler.php:283-286)
 export const MIN_TOTAL_KEY = 'bizcity.kiot.min_sale_total';
+// [2026-12-28 01:49 AM Johnny Chu - Chu Hoàng Anh] L2-SHIP — thu hộ tiền ship cùng đơn, mặc định tắt (open-ketoan bizcity.pos.feature_ship_collect)
+export const SHIP_COLLECT_KEY = 'bizcity.kiot.ship_collect';
 // [2026-12-28 02:06 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — bán số lượng lẻ, mặc định tắt (open-pos features.decimalQty)
 export const DECIMAL_QTY_KEY = 'bizcity.kiot.decimal_qty';
 type Db = Parameters<typeof getSetting>[0];
@@ -70,6 +72,11 @@ const ENTRIES: SettingEntry[] = [{
   key: CUSTOMER_EDIT_KEY, label: 'Sửa thông tin khách tại máy bán', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.customer_edit', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.customer.update' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
+},
+{
+  key: SHIP_COLLECT_KEY, label: 'Thu hộ tiền ship cùng đơn', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.ship_collect', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
 },
 {
   key: EINVOICE_ISSUER_KEY, label: 'Nơi phát hành hoá đơn điện tử', owner: 'kiot', scopes: ['tenant'],
