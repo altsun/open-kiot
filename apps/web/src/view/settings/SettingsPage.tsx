@@ -18,9 +18,11 @@ import { CounterUsersSection } from './CounterUsersSection';
 import { DecimalQtySection } from './DecimalQtySection';
 import { DocCodeSection } from './DocCodeSection';
 import { EinvoiceSection } from './EinvoiceSection';
+import { ManualStaffSection } from './ManualStaffSection';
 import { MinTotalSection } from './MinTotalSection';
 import { GiftTaxSection, OnlineSection, ShipSection } from './SaleSwitchSection';
 import { VoucherSection } from '../voucher/VoucherSection';
+import { PaperSection } from '../voucher/PaperSection';
 import { LoyaltySection } from '../loyalty/LoyaltySection';
 import { PromoSection } from '../promo-admin/PromoSection';
 import { SaleSourceSection } from '../sale-source/SaleSourceSection';
@@ -37,8 +39,10 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['cua-hang', 'si_title', ShopInfoSection],
   ['hoa-don', 'ei_issuer_label', EinvoiceSection],
   ['qua-tang', 'gt_title', GiftTaxSection],
+  ['giam-tay', 'ms_title', ManualStaffSection],
   ['khuyen-mai', 'pa_title', PromoSection],
   ['voucher', 'va_title', VoucherSection],
+  ['voucher-giay', 'vg_title', PaperSection],
   ['tich-diem', 'la_title', LoyaltySection],
   ['nguon-ban', 'nb_title', SaleSourceSection],
   ['tien-ship', 'sh_title', ShipSection],

@@ -15,7 +15,7 @@ test.afterAll(async () => { await query("UPDATE kiot_khuyen_mai SET active = fal
 test('khách chọn 2 trong 3 quà: chưa đủ thì chưa thu tiền được và chưa có dòng quà; chọn món thứ ba thì thay món chọn sớm nhất; đơn lưu đúng hai quà', async ({ page }) => {
   await open(page, 'CHONQUA', CHU);
   await page.goto('/#/thiet-lap/khuyen-mai');
-  await page.getByRole('button', { name: 'Lập khuyến mại' }).click();
+  await page.getByRole('button', { name: 'Lập khuyến mại', exact: true }).click();
   const hop = dialog(page), chon = async (o: string, sku: string) => { const x = hop.getByLabel(`${o}: gõ mã hoặc tên hàng`); await x.fill(sku); await x.press('Enter'); await hop.getByRole('button', { name: new RegExp(`^\\+ ${sku} `) }).click(); };
   await hop.getByLabel('Loại khuyến mại').selectOption('buy_get');
   await hop.getByLabel('Mã khuyến mại').fill('E2ECHON2');
