@@ -71,7 +71,7 @@ export function sellOffline(s: LocalShop, i: SellInput): { body: OfflineBody; re
             ...(reason.get(l.line_key) ? { manual_reason: reason.get(l.line_key)! } : {}), program_ids: [...new Set(i.uses.filter((u) => u.lineKey === l.line_key).map((u) => u.programId))] })) },
         payments,
       },
-      receipt: { ...i.shown, vouchers: undefined, sale_id: '', sale_no: printed, business_date: vnNow(i.now).date, paid_total: paid.paidTotal, debt: '0', offset: '0', change: paid.change, partner_name: partner_name ?? '', note: note ?? '',
+      receipt: { ...i.shown, vouchers: undefined, offline: true, created_at: new Date(i.now).toISOString(), sale_id: `offline:${i.key}`, sale_no: printed, business_date: vnNow(i.now).date, paid_total: paid.paidTotal, debt: '0', offset: '0', change: paid.change, partner_name: partner_name ?? '', note: note ?? '',
         payment_status: paid.paymentStatus, sale_status: 'confirmed', accounting_status: 'not_configured', qr: null, ship: null, payments: payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null })), z_code: z ? billZCode(printed) : '',
         gift_tax_warnings: giftTaxOffenders(i.shown.lines.map((l) => ({ sku: l.sku, name: l.name, unitQty: l.qty, isGift: l.is_gift, sendTax: l.send_tax !== false }))),
         bundles: { groups: b.groups.map((g) => ({ program_id: g.programId, code: g.code, name: g.name, times: g.times, parts: g.parts.map(part) })), rest: b.rest.map(part) } },

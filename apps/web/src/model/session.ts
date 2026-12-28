@@ -24,6 +24,9 @@ export function expelReason(why: unknown): string {
   return x?.details?.reason ?? (x?.status || x?.code ? String(x.code ?? x.status) : 'NETWORK');
 }
 
+/** Máy chủ không trả lời lần làm mới vé (mất mạng, hết giờ, lỗi máy chủ), khác với từ chối. */
+const unreachable = (why: unknown): boolean => { const s = (why as { status?: number } | null)?.status ?? 0; return why != null && (s === 0 || s >= 500); };
+
 const isUnauthorized = (e: unknown) => {
   const x = e as { status?: number; code?: string } | null;
   return x?.status === 401 || x?.code === 'UNAUTHORIZED';
@@ -71,7 +74,10 @@ export function createSessionCall(o: SessionCallOptions): KeyedCall {
         const now = o.getToken();
         if (now && now !== used) { used = now; continue; } // lần gọi khác vừa làm mới xong
         const r = await renew().catch(() => null);
-        if (!r) { o.onExpired(id, why); throw e; }
+        if (!r) {
+          if (unreachable(why)) throw why; // không hỏi được máy chủ không phải là hết phiên: ở lại màn, có mạng thì gọi lại sẽ lấy vé
+          o.onExpired(id, why); throw e;
+        }
         used = r.accessToken;
       }
     }

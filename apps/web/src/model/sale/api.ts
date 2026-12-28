@@ -30,7 +30,7 @@ export interface Receipt extends Omit<Quote, 'vouchers'> {
   vouchers?: SaleVouchers;
   sale_id: string; sale_no: string; business_date: string; paid_total: string; debt: string; /** Tiền hàng trả lại đối trừ vào đơn đổi hàng. */ offset: string; change: string; partner_name?: string; note?: string; payment_status: string; sale_status: string; accounting_status: string; qr: QrPart | null; /** Đổi hàng: phiếu hoàn ghi cùng lần. */ exchange_return?: { return_no: string; total: string };
   payments: { method: string; amount: string; tendered: string | null; voucher?: PaperPaid }[]; /** Tiền ship thu hộ: ngoài tổng đơn và phần thu của đơn (L2-SHIP). */ ship?: ShipPaid | null;
-  /** Trống = đơn không có bill Z. */ z_code?: string; gift_tax_warnings?: { sku: string; name: string; qty: string }[]; bundles?: Bundles;
+  /** Trống = đơn không có bill Z. */ z_code?: string; /** Đơn dự phòng lập trên máy, máy chủ chưa ghi; giờ lập là giờ lúc bán. */ offline?: true; created_at?: string; gift_tax_warnings?: { sku: string; name: string; qty: string }[]; bundles?: Bundles;
 }
 
 /** Công tắc của cửa hàng: bán ghi nợ, giảm tay cho mọi nhân viên, sửa khách tại quầy. */
@@ -71,7 +71,8 @@ export const saleApi = (call: KeyedCall) => ({
   minTotal: async (quay: string): Promise<number> => ((await call('kiot.sale.min-total', { quay }, READ)) as { min_total: number }).min_total,
   paperVouchers: async (quay: string): Promise<PaperVoucher[]> => ((await call('kiot.voucher.paper-types', { quay }, READ)) as { items: PaperVoucher[] }).items,
   quote: (ask: QuoteAsk): Promise<Quote> => call('kiot.sale.quote', { ...ask }, READ),
-  confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),
+  /** `shown`: báo giá khách đã thấy, để lập đơn trên máy khi đang bán dự phòng; không gửi lên máy chủ. */
+  confirm: (body: ConfirmBody, key: string, _shown?: Quote): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),
   /** Đơn đã ghi, cùng hình với biên nhận lúc chốt. */
   sale: (saleId: string): Promise<Receipt> => call('kiot.sale.get', { sale_id: saleId }, READ),
   /** Đổi hàng: phiếu hoàn + đơn mới, máy chủ ghi cả hai hoặc không ghi gì. Khách do máy chủ lấy từ đơn gốc. */

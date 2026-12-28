@@ -7,7 +7,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { KeyedCall } from '../../model/http';
 import { customersApi } from '../../model/customers/api';
 import { ordersApi } from '../../model/orders/api';
-import { saleApi, type Identity, type SaleRule } from '../../model/sale/api';
+import type { Identity, SaleRule } from '../../model/sale/api';
+import { NO_PAPERS, offlineBlock, useOffline, useOfflineAt, type OfflineBlock } from '../offline/useOffline';
 import { activeTab, addItem, cartScope, choosePay, isLocked, tabById, tabOfLine, type FoundItem } from '../../model/sale/cart';
 import { addGift, setDiscount, type ManualDiscount } from '../../model/sale/manual';
 import { confirmAsk } from '../../model/sale/promo';
@@ -40,14 +41,14 @@ import { useVerify } from './useVerify';
 export type PayBlocked = 'pending' | 'empty' | 'no_quote' | 'zero' | 'min_total' | 'exchange_low' | 'redeem' | 'gift_reason' | 'verifying' | 'shift_none' | 'shift_loading' | null;
 
 /** no = số phiếu, refund = tiền phải trả lại khách khi huỷ. */
-export type QrNotice = { kind: 'next_found' | 'next_new' | 'next_unsure' | 'open' | 'cancelled' | 'busy' | 'exchange' | 'exchange_full' | 'exchange_qr' | 'qr_off' | 'ship_qr'; no: string; refund: string };
+export type QrNotice = { kind: 'next_found' | 'next_new' | 'next_unsure' | 'open' | 'cancelled' | 'busy' | 'exchange' | 'exchange_full' | 'exchange_qr' | 'qr_off' | 'ship_qr' | `off_${OfflineBlock}`; no: string; refund: string };
 /** Món không vào được hoá đơn đã nhắm: đã đóng, đã bán xong, đang chờ xác nhận hoặc đã đổi quầy. */
 export interface Lost { code: 'gone'; items: { name: string; no: number }[] }
 export type NotAdded = AddBlock | { code: 'locked' } | Lost;
 export type ManualAsk = { kind: 'gift'; to: Target } | { kind: 'discount'; key: string; d: ManualDiscount };
 
 export function useSale(call: KeyedCall, known?: Identity, nextFor: string | null = null, nextCode: string | null = null) {
-  const api = useMemo(() => saleApi(call), [call]);
+  const { api, net } = useOffline(call);
   const orders = useMemo(() => ordersApi(call), [call]);
   const customers = useMemo(() => customersApi(call), [call]);
   const counter = useCounter(api, known);
@@ -57,7 +58,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const [payMissing, setPayMissing] = useState(0);
   const [notAdded, setNotAdded] = useState<NotAdded | null>(null);
   const [rule, setRule] = useState<SaleRule | null>(null);
-  const { setShiftOpen, ...till } = useShift(api, quay, rule?.require_shift === true), { shiftOpen, qrReady, shiftBlocks } = till;
+  const { setShiftOpen, ...till } = useShift(api, quay, rule?.require_shift === true), { shiftOpen, shiftBlocks } = till, qrReady = net.active ? false : till.qrReady;
   /** Hộp giảm tay (chờ lý do) hoặc quà tay đang mở. */
   const [manual, setManual] = useState<ManualAsk | null>(null);
   /** Câu báo sau khi rời hộp chuyển khoản; mất khi thêm hàng cho đơn kế. */
@@ -65,14 +66,14 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const enforceStock = useRef(true); // chưa đọc được chính sách ⇒ chặn như OpenPOS
   const searchRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => { api.saleRule().then(setRule, () => undefined); }, [api]); // chưa đọc được công tắc ⇒ coi như tắt
-  useEffect(() => { api.blocksStock().then((v) => { enforceStock.current = v; }, () => undefined); }, [api]);
+  useEffect(() => { api.saleRule().then(setRule, () => undefined); /* chưa đọc được công tắc ⇒ coi như tắt */ api.blocksStock().then((v) => { enforceStock.current = v; }, () => undefined); }, [api]);
 
   const scope = who && quay ? cartScope({ ...who, quay }) : null;
   const cart = useCart(scope);
   const tab = activeTab(cart.state);
   const extras = useExtras(api, cart, tab, rule?.ship_collect === true), { reloadSources } = extras;
   const { quote, requote } = useQuote(api, cart.phase === 'ready' ? quay : null, tab, extras.source);
+  useOfflineAt(net, who, quay, requote);
   const { repriced, hideRepriced } = useReprice(cart, tab, quote);
   const gate = useVerify(api, quay, cart, enforceStock, requote), { verify } = gate;
   const promo = usePromo(cart, tab, quote), { due, openSheet } = promo;
@@ -85,7 +86,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const shown = useRef(quote);
   shown.current = quote;
   const checkout = useCheckout(api, quay, cart, requote, useCallback((x) => (shown.current.status === 'ok' && shown.current.quote.promo ? confirmAsk(x, shown.current.quote.promo) : undefined), []), extras.sourceFor,
-    useCallback((x) => (shown.current.status === 'ok' ? voucherPay(x, shown.current.quote.vouchers) : undefined), []), extras.shipFor);
+    useCallback((x) => (shown.current.status === 'ok' ? voucherPay(x, shown.current.quote.vouchers) : undefined), []), extras.shipFor, useCallback(() => (net.allowed && shown.current.status === 'ok' ? shown.current.quote : undefined), [net.allowed]));
   const { apply, current } = cart, closePay = useCallback(() => setDialogOf(null), []);
   const lost = useCallback((name: string, no: number) => setNotAdded((x) => ({ code: 'gone', items: [...(x?.code === 'gone' ? x.items : []), { name, no }] })), []);
   const targetNow = useCallback((): Target => { const { id, no } = activeTab(current()); return { id, no }; }, [current]);
@@ -114,13 +115,13 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   // Không thấy mã ⇒ chữ vẫn nằm trong ô và được bôi đen: gõ hoặc quét tiếp là thay luôn (useProductSearch.ts của OpenPOS)
   useEffect(() => { if (search.note?.kind === 'not-found') searchRef.current?.select(); }, [search.note]);
   useEffect(() => { setNotAdded((x) => (x?.code === 'gone' ? x : null)); setPayMissing(0); }, [tab.id]);
-
   const minSale = useMinSale(api, quay, quote.status === 'ok' ? quote.quote.totals.total : null, wrong);
   const payBlocked: PayBlocked = isLocked(tab) ? 'pending' : quote.status === 'empty' ? 'empty' : shiftBlocks ? shiftBlocks : quote.status === 'error' ? 'no_quote'
     : quote.status === 'ok' && Number(quote.quote.totals.total) === 0 ? 'zero' : minSale.low ? 'min_total' : swap.low ? 'exchange_low' : points.problems.length ? 'redeem' : promo.noReason.length ? 'gift_reason' : gate.verifying ? 'verifying' : null;
   const choose = useCallback((c: PayChoice) => { setPayMissing(0); setNotice((n) => (n?.kind === 'qr_off' || n?.kind === 'ship_qr' ? null : n)); apply((s) => choosePay(s, c)); }, [apply]);
   /** F7 / F8 / F9: chọn thẳng hình thức rồi mở hộp thanh toán. Quét xong bấm liền tay thì chờ mã vừa quét vào giỏ đã. */
   const payWith = (c: PayChoice) => {
+    const off = net.active && offlineBlock({ tab, ship: extras.ship, methods: [c] }); if (off) return setNotice({ kind: `off_${off}`, no: '', refund: '0' });
     if (c === 'QR' && tab.exchange) return setNotice({ kind: 'exchange_qr', no: '', refund: '0' }); // SaleScreen.tsx:239 của OpenPOS
     if (c === 'QR' && extras.ship !== '0') return setNotice({ kind: 'ship_qr', no: '', refund: '0' }); // SaleScreen.tsx:241 của OpenPOS
     if (payLocked(c, qrReady)) return setNotice({ kind: 'qr_off', no: '', refund: '0' }); // SaleScreen.tsx:193 của OpenPOS
@@ -168,7 +169,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const papers = usePaperVouchers(api, quay, checkout.receipt?.receipt.sale_id ?? null, wrong);
 
   return {
-    ...counter, minTotal: minSale.min, papers, ...till, orders, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
+    ...counter, net, minTotal: minSale.min, papers: net.active ? NO_PAPERS : papers, ...till, qrReady, orders, cart, tab, quote, requote, checkout, search, searchRef, dialog, payBlocked, payMissing, notAdded, choose, pay, payWith,
     promo, repriced, ...swap, ...extras, ...gate,
     /** Xem xong bảng khuyến mại ⇒ đi tiếp hình thức đang chờ. */
     payReviewed: () => { const c = promo.next; promo.closeSheet(); if (c) payWith(c); else pay(); },
@@ -177,7 +178,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     voucherQuote: (quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined)?.vouchers ?? null,
     /** Dòng quà đổi điểm máy chủ thêm vào báo giá. */
     redeemLines: (quote.status === 'ok' ? quote.quote : quote.status === 'loading' ? quote.last : undefined)?.lines.filter((l) => l.line_key.startsWith('lp-')) ?? [], canManual, manual,
-    sellOnCredit: rule?.sell_on_credit === true, methodAsk: rule?.method_ask ?? {},
+    sellOnCredit: rule?.sell_on_credit === true && !net.active, methodAsk: rule?.method_ask ?? {},
     /** Số vừa gõ chỉ vào giỏ sau khi có lý do; bỏ giảm thì không cần. */
     discount: (key: string, d: ManualDiscount | null) => { if (d) setManual({ kind: 'discount', key, d }); else apply((c, e) => setDiscount(c, key, null, undefined, e)); },
     saveDiscount: (reason: string) => { if (manual?.kind === 'discount') apply((c, e) => setDiscount(c, manual.key, manual.d, reason, e)); setManual(null); },
