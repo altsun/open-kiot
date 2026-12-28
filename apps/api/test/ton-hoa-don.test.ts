@@ -63,6 +63,8 @@ describe('L4-TON-Z', () => {
     expect(await ma(ban([dong(h.id, '4')]))).toBe('ok');
     expect(await so2(h.id)).toEqual(['0', '6']);
     expect(await ma(ban([dong(h.id, '1')]))).toBe('INVOICED_STOCK_SHORT');
+    const c = await hang(50, 20); await keo(); // số tròn chục không bị cắt số 0
+    expect((await ban([dong(c.id, '40')])).json().error.details.items).toMatchObject([{ need: '40', available: '30', z: '20' }]);
   });
 
   it('không trừ hai lần: đơn chưa gửi, đã gửi, Kế toán đang giữ chờ duyệt, gửi mất trả lời; hỏi lại lúc nào cũng ra một số', async () => {

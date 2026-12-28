@@ -8,7 +8,7 @@ import type { QuayBan, Tx } from '../ban-hang/nap.js';
 import { khoCua } from '../kho-qua/kho.js';
 import { dangBat, tonHoaDon } from './so.js';
 
-const Q = (v: string) => toScaled(v, SCALE.qty), so = (v: bigint) => fromScaled(v < 0n ? 0n : v, SCALE.qty).replace(/\.?0+$/, '') || '0';
+const Q = (v: string) => toScaled(v, SCALE.qty), so = (v: bigint) => fromScaled(v < 0n ? 0n : v, SCALE.qty);
 
 /** Gọi NGAY SAU khi trừ tồn: dòng số dư đang bị khoá nên quầy khác bán cùng mặt hàng phải chờ, và đọc được số sau đơn này. */
 export async function chanQuaHoaDon(tx: Tx, t: string, quay: QuayBan, lines: readonly QuotedLine[]): Promise<void> {
