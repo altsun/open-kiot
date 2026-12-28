@@ -42,6 +42,9 @@ test('bấm mục trên thanh menu thì mở thành tab trên màn bán, giỏ h
   await expect(tab).toHaveCount(co + 1);
   await tab.filter({ hasText: 'Bán hàng' }).first().click();
   await expect(row(page, HANG.khan.name)).toBeVisible();
+  await muc(page, 'Đơn hàng').click();
+  await expect(tab.filter({ hasText: 'Đơn hàng' })).toHaveAttribute('aria-selected', 'true');
+  await expect(tab).toHaveCount(co + 1);
 });
 
 test('ô Số phiếu xuất chỉ đọc, ghi "Cấp khi lưu"; lưu đơn thì phiếu có số thật, hoá đơn sau lại chờ cấp', async ({ page }) => {
