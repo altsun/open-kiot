@@ -58,6 +58,23 @@ describe('SR-K1B phiên web', () => {
     expect(await call('kiot.quay.list', {})).toEqual({ ok: 'moi' });
   });
 
+  it('mất mạng lúc làm mới vé, có mạng lại mà vé đã bị thu hồi thì vẫn về màn đăng nhập, kèm đúng lý do', async () => {
+    const thuHoi = Object.assign(new Error('401'), { status: 401, code: 'UNAUTHORIZED', details: { reason: 'AUTH_SESSION_REVOKED' } }), mat = Object.assign(new Error('mạng'), { status: 0 });
+    for (const [sau, lyDo] of [[thuHoi, 'AUTH_SESSION_REVOKED'], [null, 'NETWORK']] as const) {
+      let loi: unknown = mat;
+      const ra: string[] = [];
+      const call = createSessionCall({
+        makeCall: () => async () => { throw unauth; }, getToken: () => 'cu',
+        refresh: async (failed) => { if (loi) failed(loi); return null; }, onToken: () => undefined, onExpired: (_id, why) => { ra.push(expelReason(why)); },
+      });
+      await expect(call('kiot.quay.list', {})).rejects.toBe(mat);
+      expect(ra).toEqual([]);
+      loi = sau;
+      await expect(call('kiot.quay.list', {})).rejects.toBe(unauth);
+      expect(ra).toEqual([lyDo]);
+    }
+  });
+
   it('lỗi khác 401 không làm mới', async () => {
     const forbidden = Object.assign(new Error('403'), { status: 403, code: 'FORBIDDEN' });
     const h = harness({ refreshTo: 'moi', failWith: forbidden });
