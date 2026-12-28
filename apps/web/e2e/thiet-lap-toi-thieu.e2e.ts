@@ -85,7 +85,7 @@ test('mức riêng của chi nhánh: quầy chi nhánh đó báo sớm và khôn
     await expect(confirm(quay)).toBeEnabled();
     await quay.context().close();
     const khac = await (await browser.newContext()).newPage();
-    await open(khac, 'TONA');
+    await open(khac, 'TIEN');
     await scan(khac, HANG.ao.barcode);
     await expect(khac.getByTestId('total')).toHaveText('100.000');
     await expect(khac.getByText(/Tổng đơn phải từ/)).toHaveCount(0);
