@@ -12,6 +12,7 @@ import type { Tx } from '../ban-hang/nap.js';
 import { assertBookOpen, bookClosed } from '../khoa-so/chan.js';
 import { mayPost } from '../ke-toan/duoc-ghi.js';
 import { lastMail, requeue, saveDraft, writeLog } from './ghi.js';
+import { mailingOf } from './thu.js';
 import { defaultProvider } from './nha-cung-cap.js';
 import { allZ, isFrozen, issuerOf, OPEN, problemOf, review, totalsOf, type Review } from './xem-truoc.js';
 
@@ -34,7 +35,7 @@ export const einvoiceOut = z.object({
   doc: z.object({ created_at: z.string(), customer: z.string(), phone: z.string(), cashier: z.string(), total: z.string(), debt: z.string(), payments: z.array(z.object({ method: z.string(), amount: z.string() })) }),
   invoice_no: z.string(), invoice_date: z.string().nullable(), code: z.string(), message: z.string(),
   /** Lần gửi thư gần nhất cho khách; null = chưa gửi. */
-  mail: z.object({ ok: z.boolean(), message: z.string() }).nullable(),
+  mail: z.object({ ok: z.boolean(), /** Không biết thư đã đi hay chưa. */ unsure: z.boolean(), message: z.string() }).nullable(), mailing: z.string().describe('địa chỉ của thư còn đang gửi; trống là không có'),
 });
 
 const LIVE = ['done', 'issue_error', 'cqt_error'];
@@ -48,7 +49,7 @@ export const show = async (ctx: ActionContext, r: Review) => {
     can_lookup: open && issuer === 'kiot' && row?.state === 'issue_error', can_attach: open && issuer === 'kiot' && ended(sale.sale_status) && !allZ(lines) && (!row || row.state === 'issue_error'), can_amend: open && issuer === 'kiot' && ctx.can('kiot:hoa-don-sua') && LIVE.includes(row?.state ?? ''), all_z: allZ(lines),
     buyer, buyer_problem: problemOf(buyer), lines, totals: frozen ? { net: row!.net, tax: row!.tax, gross: row!.gross } : totalsOf(sent),
     doc: { created_at: sale.created_at, customer: sale.partner_name, phone: sale.partner_phone, cashier: sale.created_by_name, total: sale.totals.total, debt: sale.debt, payments: sale.payments.map(({ method, amount }) => ({ method, amount })) },
-    invoice_no: row?.invoice_no ?? '', invoice_date: row?.invoice_date ?? null, code: row?.code ?? '', message: row?.message ?? '', mail: row ? await lastMail(ctx.data.tx as unknown as Tx, row.id) : null };
+    invoice_no: row?.invoice_no ?? '', invoice_date: row?.invoice_date ?? null, code: row?.code ?? '', message: row?.message ?? '', mail: row ? await lastMail(tx, row.id) : null, mailing: row ? await mailingOf(tx, row.id) : '' };
 };
 
 export const einvoiceGetAction = defineAction({

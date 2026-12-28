@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-LECH-TON",
+  "ref": "L4-LECH-TON",
+  "target_branch": "main",
+  "base_sha": "188a2891c16ffcbe32c9b10ead508e198c291f08",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "chặn bán khi lệch tồn so với bản đối chiếu chưa giải trình, cân hàng rồi mở bán",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:47784946c51931fbf6ea353f5be09a6e861c3d19f4b658251321a508830e02c7",
+      "at": "2026-12-27T18:58:44.022Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "chặn bán khi lệch tồn so với bản đối chiếu chưa giải trình, cân hàng rồi mở bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:58:44.022Z"
+    },
+    {
+      "op": "library.search",
+      "query": "chặn bán khi lệch tồn so với bản đối chiếu chưa giải trình, cân hàng rồi mở bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T18:58:44.022Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": [
+      "retail.stock-reconcile-gate"
+    ]
+  }
+}

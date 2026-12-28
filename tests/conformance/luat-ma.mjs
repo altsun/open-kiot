@@ -2,10 +2,11 @@
 // @bizcity-layer app
 // [2026-12-01 11:59 PM Johnny Chu - Chu Hoàng Anh] P1-5 — luật tĩnh trên mã + migration (tách khỏi selfcheck.mjs cho dưới 200 dòng). Mỗi luật một mã; vi phạm ⇒ TRƯỢT kèm tệp:dòng.
 //   ZOD-34 (chuyển từ selfcheck) · RLS-1 bảng có tenant_id phải ENABLE + FORCE + policy · SO-1 bảng sổ chỉ thêm (trigger chặn UPDATE / DELETE)
-//   TIEN-1 cấm parseFloat / toFixed / Math.round trong mã nghiệp vụ · HDR-1 tệp mã có bản quyền + @bizcity-layer · DAI-1 tệp mã ≤ 200 dòng
+//   TIEN-1 cấm parseFloat / toFixed / Math.round trong mã nghiệp vụ · HDR-1 tệp mã có bản quyền + @bizcity-layer · DAI-1 tệp mã ≤ 200 dòng · ACT-1 mỗi action khai một lần
 // [2026-12-14 09:37 PM Johnny Chu - Chu Hoàng Anh] P1-10 — UAR-1: API chạy trên runner của lõi (createServer, @bizcity/server); cấm tự dựng Fastify / tự nghe cổng / setInterval trong apps/api/src.
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { dupActionIds, dupActions, dupInManifest } from './action-trung.mjs';
 
 const ZOD4_BREAKS = [
   [/\.nonstrict\(/, '.nonstrict() bỏ ở zod 4'],
@@ -76,6 +77,11 @@ export function runCodeRules(ROOT, check) {
       }
     }
   }
+
+  // ACT-1: action-trung.mjs
+  const api = code.filter((f) => rel(f).startsWith('apps/api/src/')).map((f) => ({ path: rel(f), text: readFileSync(f, 'utf8') }));
+  const trung = [...dupActions(readFileSync(join(ROOT, 'apps/api/src/modules.ts'), 'utf8')), ...dupActionIds(api), ...dupInManifest(JSON.parse(readFileSync(join(ROOT, 'modules/bizcity.module.json'), 'utf8')))];
+  check('ACT-1 mỗi action khai một lần', trung.length === 0, trung.join('; '));
 
   check('ZOD-34 mã zod chỉ dùng phần chung zod 3 ∩ zod 4', n.zod === 0);
   check('UAR-1 API chạy trên runner của lõi, không tự dựng máy chủ', n.uar === 0);

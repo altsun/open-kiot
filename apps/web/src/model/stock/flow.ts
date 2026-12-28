@@ -56,11 +56,11 @@ export const badDays = (d: Days): boolean => Boolean(d.from && d.to && d.from > 
 
 /** Phía của chi nhánh đang xem, cùng luật với danh sách của máy chủ. */
 export const sideOf = (p: Pick<Ticket, 'from_branch' | 'to_branch' | 'status'>, me: string): 'in' | 'out' => (p.to_branch === me && (p.from_branch !== me || canStep(p.status, 'receive')) ? 'in' : 'out');
-export type Step = 'receive' | 'reject' | 'unreceive' | 'ship' | 'cancel' | 'note';
-const PERM: Record<Step, string> = { receive: 'kiot:chuyen-kho-nhan', reject: 'kiot:chuyen-kho-nhan', unreceive: 'kiot:chuyen-kho-nhan', ship: 'kiot:chuyen-kho-duyet', cancel: 'kiot:chuyen-kho-huy', note: 'kiot:chuyen-kho-lap' };
+export type Step = 'receive' | 'reject' | 'unreceive' | 'restore' | 'ship' | 'unship' | 'cancel' | 'note';
+const PERM: Record<Step, string> = { receive: 'kiot:chuyen-kho-nhan', reject: 'kiot:chuyen-kho-nhan', unreceive: 'kiot:chuyen-kho-nhan', ship: 'kiot:chuyen-kho-duyet', unship: 'kiot:chuyen-kho-duyet', restore: 'kiot:chuyen-kho-huy', cancel: 'kiot:chuyen-kho-huy', note: 'kiot:chuyen-kho-lap' };
 /** Nút nào hiện cho phiếu này: đúng phía, đúng trạng thái, đúng quyền. Máy chủ kiểm lại. */
 export function stepsOf(p: Pick<Ticket, 'from_branch' | 'to_branch' | 'status'>, me: string, can: readonly string[]): Step[] {
-  const mine = sideOf(p, me) === 'in' ? ['receive', 'reject', 'unreceive'] as const : ['ship', 'cancel'] as const;
+  const mine = sideOf(p, me) === 'in' ? ['receive', 'reject', 'unreceive', 'restore'] as const : ['ship', 'unship', 'cancel'] as const;
   return [...mine.filter((s) => canStep(p.status, s)), ...(p.status === 'cancelled' || p.status === 'rejected' ? [] : ['note' as const])].filter((s) => can.includes(PERM[s]));
 }
 export const labelFor = (status: TransferStatus, side: 'in' | 'out') => transferLabel(status, side);

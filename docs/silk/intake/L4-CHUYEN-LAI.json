@@ -1,0 +1,41 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-CHUYEN-LAI",
+  "ref": "L4-CHUYEN-LAI",
+  "target_branch": "main",
+  "base_sha": "83db01278fc57c30fe826c23ebbd9d8f33c2e099",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "phiếu chuyển kho đã xuất quay lại chờ duyệt, khôi phục phiếu bị từ chối, huỷ mọi đề nghị đang chờ của chi nhánh",
+      "status": "OK",
+      "ids": [
+        "retail.stock-max"
+      ],
+      "result_digest": "sha256:3409959d6be2f6066b26dedc23082415a7cf9150c125120d64a560ae35b8b387",
+      "at": "2026-12-27T19:17:37.998Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "phiếu chuyển kho đã xuất quay lại chờ duyệt, khôi phục phiếu bị từ chối, huỷ mọi đề nghị đang chờ của chi nhánh",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:17:37.998Z"
+    },
+    {
+      "op": "library.search",
+      "query": "phiếu chuyển kho đã xuất quay lại chờ duyệt, khôi phục phiếu bị từ chối, huỷ mọi đề nghị đang chờ của chi nhánh",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:17:37.998Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": [
+      "retail.stock-transfer"
+    ]
+  }
+}

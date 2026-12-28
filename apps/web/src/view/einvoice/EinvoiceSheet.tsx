@@ -82,7 +82,7 @@ export function EinvoiceSheet({ api, saleId, onChanged, onClose, afterPay, t, f 
           {warned ? <p className="ks-warn" role="alert">{t(young.length ? 'ei_young_ask' : 'ei_young_again', { list: young.join(', ') })}</p> : null}
           <Lines x={x} skip={skip} onSkip={(k) => setSkip((s) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n; })} t={t} f={f} />
           {x.can_issue ? <EinvoicePreview buyer={buyer} lines={sentLines(x, skip)} t={t} f={f} /> : null}
-          {can.has('pdf') ? <EinvoicePaper key={x.invoice_no} api={api} saleId={saleId} canMail={can.has('email')} mail={x.mail} firstEmail={x.buyer.email} onMailed={() => void e.reload()} t={t} f={f} /> : null}
+          {can.has('pdf') ? <EinvoicePaper key={x.invoice_no} api={api} saleId={saleId} canMail={can.has('email')} mail={x.mail} mailing={x.mailing} firstEmail={x.buyer.email} onMailed={() => void e.reload()} t={t} f={f} /> : null}
           <EinvoiceFix key={`${x.state}${x.invoice_no}${x.invoice_date}`} e={e} x={x} t={t} />
           <Log e={e} t={t} f={f} />
         </div>

@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-VAO-MAY-BAN",
+  "ref": "L4-VAO-MAY-BAN",
+  "target_branch": "main",
+  "base_sha": "88962f7674d2d5003741196805e204b05db03bcb",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "thu ngân đăng nhập vào máy bán, không vào khung quản trị; phiên dài cả ca",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:48:55.040Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "thu ngân đăng nhập vào máy bán, không vào khung quản trị; phiên dài cả ca",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:48:55.040Z"
+    },
+    {
+      "op": "library.search",
+      "query": "thu ngân đăng nhập vào máy bán, không vào khung quản trị; phiên dài cả ca",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:48:55.040Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}

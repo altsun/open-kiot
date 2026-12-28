@@ -54,6 +54,8 @@ describe('P5-HDDT-MAN mô hình', () => {
   it('cột Ghi chú nói chứng từ liên quan, cột Lỗi nói lỗi; hai cột không lẫn nhau', () => {
     const vi = saleT('vi'), o = { kind: 'sale' as const, sale_no: 'BH1', z_code: '' }, ghi = (x: Parameters<typeof relatedKey>[0]) => { const r = relatedKey(x); return r ? vi(r[0], r[1]) : ''; };
     expect([ghi(o), ghi({ ...o, z_code: 'BH1Z' }), ghi({ ...o, kind: 'adjustment' })]).toEqual(['', 'Có bill Z BH1Z, không gửi thuế', 'Điều chỉnh cho đơn bán BH1']);
+    const tim = (q: string) => { const r = relatedKey({ ...o, z_code: 'BH1Z' }, q)!; return vi(r[0], r[1]); }; // [2026-12-28 09:11 AM Johnny Chu - Chu Hoàng Anh] L3-HDDT-NOT
+    expect([tim(' bh1z '), tim('BH1')]).toEqual(['BH1Z là phiếu mã Z, không lên hoá đơn. Phiếu bán gốc là BH1', 'Có bill Z BH1Z, không gửi thuế']);
     const loi = (code: string, message: string, all_z = false) => { const e = errorNote({ code, message, all_z }); return 'key' in e ? vi(e.key) : e.text; };
     expect([loi('', ''), loi('', '', true), loi('UNAVAILABLE', 'fetch failed'), loi('E9', 'lạ')]).toEqual(['', 'Toàn hàng không gửi thuế', 'Chưa liên lạc được nhà cung cấp hoá đơn', 'lạ']);
   });

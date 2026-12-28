@@ -7,7 +7,7 @@ keywords: [khách hàng, tìm khách, số điện thoại, lịch sử mua, kh�
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 3959ecbd289e629b46749595beddde73e7f322bb
+commit: 7101111cbb8c3327cb7fb5b656d822ea013a55ca
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -29,6 +29,8 @@ contributors: [gh:H-Joyy]
 <!-- [2026-12-28 09:02 AM Johnny Chu - Chu Hoàng Anh] L1-KHACH-HANG — đọc lại và ghim bd691cea3: thêm R10 hạng trong danh sách khách; luật cũ không đổi -->
 
 <!-- [2026-12-28 05:04 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH-HANG — đọc lại và ghim 3959ecbd2: gộp nhánh tích hợp, luật không đổi -->
+
+<!-- [2026-12-28 05:47 PM Johnny Chu - Chu Hoàng Anh] L1-TIEN-SHIP — đọc lại và ghim 79c6fecaf: gộp hai nhánh cùng ghim, luật hai bên đủ -->
 
 # Silk — Khách hàng tại quầy: tìm, kiểm trùng, lịch sử mua
 

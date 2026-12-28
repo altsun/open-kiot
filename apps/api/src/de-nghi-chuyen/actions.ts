@@ -4,6 +4,7 @@
 //   Đề nghị không đụng tồn. Duyệt lập phiếu chuyển kho NHÁP trong cùng giao dịch, đứng tên người đề nghị; bên gửi duyệt xuất sau, tồn kiểm lại lúc đó (NT-KHO-013).
 //   Kế toán phải ba bước (chuẩn bị, lập, ghi) vì hai module tách nhau; ở đây một giao dịch nên không có trạng thái "đang lập".
 import { z } from 'zod';
+import { sql } from 'kysely';
 import { ulidFrom } from '@bizcity/contracts';
 import { defineAction, type ActionContext, type ActionSideEffect } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
@@ -113,5 +114,24 @@ export const deNghiDuyetAction = defineAction({
     await luuPhieu(ctx, transferRef);
     await quyetDinh(tx(ctx), t, p, ctx.actor.id, 'converted', { transferRef });
     return xong(ctx, i.request_ref, 'converted');
+  },
+});
+
+/** [2026-12-28 02:17 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-LAI — dọn sạch đề nghị treo của chi nhánh. ADAPT open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-po-request.php delete_all_requests: Open POS xoá hẳn mọi đề nghị bằng mật khẩu chung;
+ *  Kiot huỷ các đề nghị đang chờ duyệt, còn nguyên phiếu, lý do, người huỷ. Đề nghị đã duyệt, đã lập phiếu thì giữ. */
+export const deNghiHuyHetAction = defineAction({
+  id: 'kiot.transfer-request.cancel-all', title: 'Huỷ mọi đề nghị điều chuyển đang chờ duyệt do chi nhánh lập', permission: PERM_DUYET, effect: 'write', idempotency: 'required', sideEffects,
+  input: z.object({ chi_nhanh: Cn.optional(), reason: z.string().trim().min(5, 'Nhập lý do huỷ (ít nhất 5 ký tự)').max(500) }), output: z.object({ chi_nhanh: z.string(), cancelled: z.array(z.object({ request_ref: z.string(), request_no: z.string() })) }),
+  expose: post('/huy-het'), evidence: { objectType: 'kiot.transfer-request', objectId: (_i, o) => o.chi_nhanh || '-' },
+  async handler(ctx, i) {
+    const t = ctx.tenant.id, cn = await chiNhanh(tx(ctx), t, ctx.branchScope, i.chi_nhanh), cancelled = [];
+    const { rows } = await sql<{ r: string }>`SELECT request_ref AS r FROM kiot_de_nghi_chuyen WHERE tenant_id = ${t}::bigint AND from_branch = ${cn} AND status = 'pending' ORDER BY id FOR UPDATE`.execute(tx(ctx));
+    for (const { r } of rows) {
+      const p = await loadDeNghi(tx(ctx), t, r, true);
+      await quyetDinh(tx(ctx), t, p, ctx.actor.id, 'cancelled', { reason: i.reason });
+      await xong(ctx, r, 'cancelled');
+      cancelled.push({ request_ref: r, request_no: p.request_no });
+    }
+    return { chi_nhanh: cn, cancelled };
   },
 });

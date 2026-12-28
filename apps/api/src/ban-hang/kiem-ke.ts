@@ -17,7 +17,8 @@ export interface CountResult { itemId: string; before: string; counted: string; 
 // [2026-12-27 03:42 PM Johnny Chu - Chu Hoàng Anh] L2-DEM — người bị giới hạn chi nhánh chỉ đếm được kho của quầy thuộc chi nhánh mình, như chuyển kho và xuất điều chỉnh. Kho nhiều chi nhánh dùng chung: thuộc một chi nhánh trong đó là được. Kho tổng (không quầy nào) chỉ người không bị giới hạn.
 export async function assertCountScope(tx: Tx, tenantId: string, kho: string, scope: readonly string[] | null): Promise<void> {
   if (!scope) return;
-  const { rows } = await sql<{ cn: string }>`SELECT DISTINCT chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = ${tenantId}::bigint AND kho = ${kho} ORDER BY 1`.execute(tx);
+  const { rows } = await sql<{ cn: string }>`SELECT DISTINCT chi_nhanh AS cn FROM kiot_quay WHERE tenant_id = ${tenantId}::bigint AND kho = ${kho}
+    UNION SELECT chi_nhanh FROM kiot_kho_qua WHERE tenant_id = ${tenantId}::bigint AND kho = ${kho} ORDER BY 1`.execute(tx);
   if (!rows.some((r) => scope.includes(r.cn))) assertSide(scope, { branch: rows[0]?.cn ?? null, kho });
 }
 
