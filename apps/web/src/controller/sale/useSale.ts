@@ -46,7 +46,6 @@ export type QrNotice = { kind: 'next_found' | 'next_new' | 'next_unsure' | 'open
 export interface Lost { code: 'gone'; items: { name: string; no: number }[] }
 export type NotAdded = AddBlock | { code: 'locked' } | Lost;
 export type ManualAsk = { kind: 'gift'; to: Target } | { kind: 'discount'; key: string; d: ManualDiscount };
-
 export function useSale(call: KeyedCall, known?: Identity, nextFor: string | null = null, nextCode: string | null = null) {
   const { api, net } = useOffline(call);
   const orders = useMemo(() => ordersApi(call), [call]);
