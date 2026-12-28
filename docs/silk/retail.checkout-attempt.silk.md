@@ -7,7 +7,7 @@ keywords: [ý định trả tiền, chống bấm đôi, gửi lại cùng khoá
 version: 0.4.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c0ee75ba91167aec21cb69df4c7270ded4a7cdf1
+commit: 57b50d4fab3267645a875c77819d7eaf0c321c96
 updated: 2026-12-27
 origin: retrospective
 spec: proposed
@@ -33,6 +33,8 @@ related: [retail.store-cutover]
 <!-- [2026-12-27 06:29 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-TRA-LOI — đọc lại và ghim 570ad68d4: gộp main (#149, #151, #152, #153); phần gửi lại của giỏ và của các hộp ghi không đổi. -->
 
 <!-- [2026-12-28 03:23 AM Johnny Chu - Chu Hoàng Anh] L1-HET-GIO — đọc lại và ghim 9a51a453b: R01–R07 giữ nguyên; hết giờ chờ được đọc là mất kết nối, thêm một ca cho R03. -->
+
+<!-- [2026-12-28 07:43 PM Johnny Chu - Chu Hoàng Anh] L1-HOI-HINH-THUC — đọc lại và ghim 57b50d4fa: thêm R08 hỏi lại hình thức thu; luật cũ không đổi -->
 
 # Silk — Một ý định trả tiền ở màn bán
 
