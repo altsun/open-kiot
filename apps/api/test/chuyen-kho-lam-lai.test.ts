@@ -86,7 +86,7 @@ describe('L4-CHUYEN-LAI', () => {
     expect(da.size).toBe(6); expect(duoc).toBeGreaterThan(30);
     for (const r of refs) { const x = await buoc('ql', 'huy', r); expect([200, 409]).toContain(x.statusCode); }
     expect([await du(), await lo()]).toEqual([[10, 0], { 'K1:A': 5, 'K1:B': 5 }]);
-  });
+  }, 180_000); // khoảng 50 giây; như các ca ngẫu nhiên khác của chuyển kho
 
   it('CSDL: không ai đưa phiếu về nháp mà bỏ qua đợt mới, khi còn lần nhận, hay mở lại phiếu đã huỷ', async () => {
     const r = (await lap('2')).transfer_ref, sua = (set: string) => pgq(`UPDATE kiot_chuyen_kho SET ${set} WHERE tenant_id = $1 AND transfer_ref = $2`, [A, r]);
