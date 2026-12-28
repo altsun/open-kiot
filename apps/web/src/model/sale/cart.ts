@@ -3,6 +3,7 @@
 // [2026-12-27 11:10 AM Johnny Chu - Chu Hoàng Anh] P3-2 — MODEL thuần: giỏ nhiều tab. Không React, không fetch, không tính tiền (tiền do kiot.sale.quote trả).
 //   Theo open-pos@104b3075:react/src/features/cart/cartLogic.ts (tab, hạn 8 giờ, tối đa 10 tab); viết lại vì giỏ Kiot không giữ giá, thuế, khuyến mại.
 //   Tab đang có ý định trả tiền (`attempt`) bị khoá: sửa giỏ lúc chưa rõ kết quả là mất đường gửi lại đúng nội dung.
+import type { ScannedLot } from './lot';
 import { SCALE, fromScaled, isWholeQty, qtyDecimalsOf, qtyForUnit, toScaled } from '@open-kiot/retail-kernel';
 import type { Attempt } from './attempt';
 import type { CartCustomer } from './customer';
@@ -18,6 +19,7 @@ export interface SaleUnit { unit: string; ratio: string; price_gross: string | n
 /** Một mặt hàng tìm được (hợp đồng v0 `kiot.sale.search-items`). */
 export interface FoundItem {
   item_id: string; sku: string; barcodes: string[]; name: string; tax_code: string | null; qty_available: string; units: SaleUnit[]; exact?: boolean;
+  /** Mã quy định không được bán: tìm vẫn thấy, thêm vào giỏ thì chặn. */ not_for_sale?: boolean; /** Có khi quét mã vạch dán theo lô. */ lot?: ScannedLot;
 }
 export interface CartLine { key: string; itemId: string; sku: string; name: string; unit: string; units: SaleUnit[]; qty: string; available: string; /** Giảm tay / quà tay luôn đi kèm lý do (manual.ts). */ discount?: ManualDiscount; gift?: true; reason?: string; /** Giá máy chủ báo lần gần nhất, chỉ để báo mã vừa đổi giá (reprice.ts). */ seen?: { unit: string; price: string; tax?: string } }
 /** `payMethod`: ô "Hình thức TT" của hoá đơn; không có = chưa chọn (hoá đơn mới luôn trống, không mặc định Tiền mặt — cartLogic.ts:104). */

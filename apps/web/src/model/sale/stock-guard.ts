@@ -14,6 +14,7 @@ const heldIn = (lines: readonly CartLine[], itemId: string) => lines.filter((l) 
 const base = (v: bigint) => fromScaled(v / ONE_R, SCALE.qty);
 
 export type AddBlock =
+  | { code: 'not_for_sale'; name: string }
   | { code: 'no_tax'; name: string }
   | { code: 'no_price'; name: string; unit: string }
   | { code: 'out'; name: string }
@@ -21,6 +22,7 @@ export type AddBlock =
   | { code: 'held'; name: string; available: string; where: { no: number; qty: string }[] };
 
 export function addBlock(s: CartState, it: FoundItem, enforceStock: boolean): AddBlock | null {
+  if (it.not_for_sale) return { code: 'not_for_sale', name: it.name };
   if (it.tax_code === null) return { code: 'no_tax', name: it.name };
   const unit = defaultUnit(it.units);
   const u = it.units.find((x) => x.unit === unit);
