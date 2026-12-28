@@ -26,6 +26,7 @@ const atMine = (ctx: Viewer) => ctx.job ? sql`true` : sql`(${ctx.branchScope ===
      AND (NOT EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL)
           OR EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL AND n.nguoi = ${ctx.actor.id}))`;
 /** Đơn hoàn tất, và phiếu trả của đơn đã lập hoá đơn ở Kiot mà có tiền phải giảm; ở quầy người gọi được đứng, trong phạm vi chi nhánh. */
+// [2026-12-28 09:11 AM Johnny Chu - Chu Hoàng Anh] L3-HDDT-NOT — tìm theo mã bill Z ra đơn bán gốc (thaoTac.ts:30 billPromoNote)
 const rowsOf = (ctx: Viewer, i: { from: string; to: string; q: string }) => {
   const p = `%${i.q.replace(/[\\%_]/g, '\\$&')}%`;
   return sql`SELECT kiot_sale.id, 'sale' AS kind, '' AS return_no, kiot_sale.doc_ref AS sale_id, kiot_sale.sale_no, kiot_sale.created_at, kiot_sale.total::text, kiot_sale.partner_name, kiot_sale.partner_phone, q.code AS quay, q.chi_nhanh AS branch, coalesce(e.state, 'none') AS state, coalesce(e.invoice_no, '') AS invoice_no,
@@ -35,7 +36,7 @@ const rowsOf = (ctx: Viewer, i: { from: string; to: string; q: string }) => {
       EXISTS (SELECT 1 FROM kiot_sale_line l JOIN kiot_hang_duoi_24 u ON u.tenant_id = l.tenant_id AND u.sku = l.sku WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id AND NOT l.is_gift) AS under24
     FROM kiot_sale JOIN kiot_quay q ON q.id = kiot_sale.quay_id AND q.tenant_id = kiot_sale.tenant_id LEFT JOIN kiot_einvoice e ON e.tenant_id = kiot_sale.tenant_id AND e.sale_id = kiot_sale.id AND e.return_id IS NULL
    WHERE kiot_sale.tenant_id = ${ctx.tenant.id}::bigint AND kiot_sale.business_date BETWEEN ${i.from}::date AND ${i.to}::date AND kiot_sale.sale_status NOT IN ('awaiting_payment', 'voided')
-     AND ${atMine(ctx)} AND (${i.q} = '' OR kiot_sale.sale_no ILIKE ${p} OR kiot_sale.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})
+     AND ${atMine(ctx)} AND (${i.q} = '' OR kiot_sale.sale_no ILIKE ${p} OR (${hasZ} AND kiot_sale.sale_no || 'Z' ILIKE ${p}) OR kiot_sale.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})
   UNION ALL
   SELECT r.id, 'adjustment', r.return_no, s.doc_ref, s.sale_no, r.created_at, coalesce(e.gross, r.total)::text, s.partner_name, s.partner_phone, q.code, q.chi_nhanh, coalesce(e.state, CASE WHEN o.state = 'done' THEN 'none' ELSE 'waiting' END), coalesce(e.invoice_no, ''),
       to_char(e.invoice_date, 'YYYY-MM-DD'), coalesce(e.code, ''), coalesce(e.message, ''), o.buyer, false, '', false, NULL::boolean

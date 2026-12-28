@@ -6,7 +6,7 @@
 import { fromScaled, SCALE, toScaled } from './decimal.js';
 
 export type TransferStatus = 'draft' | 'shipped' | 'receiving' | 'received' | 'rejected' | 'cancelled';
-export type TransferStep = 'edit' | 'ship' | 'receive' | 'unreceive' | 'reject' | 'cancel' | 'return' | 'settle';
+export type TransferStep = 'edit' | 'ship' | 'receive' | 'unreceive' | 'reject' | 'cancel' | 'return' | 'settle' | 'unship' | 'restore';
 export class TransferRuleError extends Error {
   constructor(readonly code: string, message: string, readonly kind: 'state' | 'input' = 'input') { super(message); this.name = 'TransferRuleError'; }
 }
@@ -14,6 +14,7 @@ export class TransferRuleError extends Error {
 const ALLOWED: Record<TransferStep, readonly TransferStatus[]> = {
   edit: ['draft'], ship: ['draft'], receive: ['shipped', 'receiving'], unreceive: ['receiving', 'received'], reject: ['shipped'], cancel: ['draft', 'shipped', 'receiving', 'received'],
   return: ['receiving', 'received'], settle: ['shipped', 'receiving'],
+  unship: ['shipped'], restore: ['rejected'], // [2026-12-28 02:17 AM Johnny Chu - Chu Hoàng Anh] L4-CHUYEN-LAI — open-pos unapprove (bên gửi), restore (bên nhận)
 };
 export const canStep = (s: TransferStatus, step: TransferStep): boolean => ALLOWED[step].includes(s);
 
@@ -21,12 +22,21 @@ const CLOSED: Partial<Record<TransferStatus, string>> = { cancelled: 'Phiếu đ
 /** Chặn bước sai trạng thái, nói rõ phải làm gì trước. */
 export function assertStep(s: TransferStatus, step: TransferStep): void {
   if (canStep(s, step)) return;
-  const why = CLOSED[s]
+  const why = step === 'restore' ? 'Chỉ khôi phục được phiếu đã bị từ chối' : CLOSED[s]
+    ?? (step === 'unship' ? (s === 'draft' ? 'Phiếu đang chờ duyệt xuất' : 'Bên nhận đã nhận hàng: bên nhận bỏ nhận trước rồi mới quay lại chờ duyệt') : null)
     ?? (step === 'receive' ? (s === 'draft' ? 'Phiếu nháp: bên xuất chưa duyệt xuất' : 'Phiếu đã nhận đủ: sửa số nhận thì bỏ nhận lần cuối rồi nhận lại')
       : step === 'reject' ? (s === 'draft' ? 'Phiếu nháp: bên xuất chưa duyệt xuất' : 'Phiếu đã nhận: bỏ xác nhận nhận trước rồi mới từ chối')
         : step === 'unreceive' ? 'Phiếu chưa nhận' : step === 'return' ? 'Chỉ lập phiếu trả cho phiếu đã nhận hàng' : step === 'settle' ? (s === 'received' ? 'Phiếu không còn số chờ' : 'Chỉ lập biên bản cho phiếu đã xuất, đang chờ nhận')
           : step === 'ship' ? 'Chỉ duyệt xuất phiếu nháp' : 'Chỉ sửa được phiếu nháp');
   throw new TransferRuleError('TRANSFER_STATE', why, 'state');
+}
+
+/** Khoá dòng của một đợt xuất: đợt đầu là khoá dòng, đợt sau thêm tiền tố để chuyển động tồn không trùng. */
+export const roundKey = (round: number, lineKey: string): string => (round <= 1 ? lineKey : `x${round}:${lineKey}`);
+/** Khoá của đợt ngay trước; null = đây là đợt đầu hoặc khoá của lần nhận. */
+export function previousRoundKey(key: string): string | null {
+  const m = /^x(\d+):(.+)$/.exec(key);
+  return m ? roundKey(Number(m[1]) - 1, m[2]!) : null;
 }
 
 /** Người lập và người sửa gần nhất không tự duyệt xuất phiếu nháp. */

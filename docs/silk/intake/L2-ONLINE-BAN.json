@@ -1,0 +1,42 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-ONLINE-BAN",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "2bc0cc2ec1aeb7b500b8339076b73cb005a1128a",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đơn online thành hoá đơn điền sẵn ở màn bán, hoàn tất thu tiền",
+      "status": "OK",
+      "ids": [
+        "retail.online-order",
+        "retail.sale-source",
+        "retail.bank-transfer-match",
+        "retail.awaiting-transfer"
+      ],
+      "result_digest": "sha256:51ba1bee6cc362505857360a4d0616f5f2dfc73dba9d3363fcd10783230f7706",
+      "at": "2026-12-28T10:07:24.053Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đơn online thành hoá đơn điền sẵn ở màn bán, hoàn tất thu tiền",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:07:24.053Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đơn online thành hoá đơn điền sẵn ở màn bán, hoàn tất thu tiền",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T10:07:24.053Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

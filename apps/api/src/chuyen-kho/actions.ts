@@ -35,7 +35,7 @@ export const rule = <R>(f: () => R): R => {
 export const viec = async (ctx: ActionContext): Promise<Viec> =>
   ({ tx: ctx.data.tx as unknown as Tx, t: ctx.tenant.id, actor: ctx.actor.id, policy: asStockPolicy(await ctx.settings.get(STOCK_POLICY_KEY)) });
 
-async function kiem(ctx: ActionContext, v: Viec, i: z.infer<typeof body>): Promise<{ from: Dau; to: Dau; lines: Dong[] }> {
+export async function kiem(ctx: ActionContext, v: Viec, i: z.infer<typeof body>): Promise<{ from: Dau; to: Dau; lines: Dong[] }> {
   const from = await loadDau(v.tx, v.t, i.from_kho, i.from_branch, 'Kho xuất'), to = await loadDau(v.tx, v.t, i.to_kho, i.to_branch, 'Kho nhập');
   assertSide(ctx.branchScope, from);
   if (from.kho === to.kho) throw Errors.validation('Kho xuất và kho nhập phải khác nhau', { code: 'SAME_KHO' });
@@ -58,7 +58,7 @@ export async function xong(ctx: ActionContext, v: Viec, transferRef: string, eve
   if (version !== p.version) throw Errors.conflict('Phiên bản chứng từ lệch với phiếu', { code: 'VERSION_MISMATCH' });
   if (event) {
     const ledger = await khoLedger(v.tx, v.t, [dauGui(p), dauNhan(p)]);
-    await ctx.events.emit(`kiot.transfer.${event}`, { transfer_ref: transferRef, transfer_no: p.transfer_no, version, doc_date: p.doc_date, status: p.status, return_of: p.return_of, from_branch: p.from_branch, from_kho: p.from_kho,
+    await ctx.events.emit(`kiot.transfer.${event}`, { transfer_ref: transferRef, transfer_no: p.transfer_no, version, doc_date: p.doc_date, status: p.status, return_of: p.return_of, dot: p.dot, from_branch: p.from_branch, from_kho: p.from_kho,
       to_branch: p.to_branch, to_kho: p.to_kho, lines: view.lines.map(({ line_key, item_id, sku, unit, qty_base, received, settled, pending }) => ({ line_key, item_id, sku, unit, qty_base, received, settled, pending })), ...extra, ledger },
     { subject: transferRef, version, dedupeKey: `${transferRef}@${version}` });
   }
@@ -79,7 +79,7 @@ export const ghi = { effect: 'write' as const, idempotency: 'required' as const,
 export const post = (path: string, status?: 201) => ({ http: { method: 'POST' as const, path: `/api/v1/kiot/chuyen-kho${path}`, ...(status ? { status } : {}) }, mcp: false, ai: 'deny' as const });
 
 /** Xuất, và nhận luôn khi hai kho cùng chi nhánh. Mỗi bước một phiên bản chứng từ, một sự kiện. */
-async function xuatPhieu(ctx: ActionContext, v: Viec, transferRef: string, moi: boolean) {
+export async function xuatPhieu(ctx: ActionContext, v: Viec, transferRef: string, moi: boolean) {
   const p = await loadPhieu(v.tx, v.t, transferRef, true);
   await khoLedger(v.tx, v.t, [dauGui(p), dauNhan(p)]);
   await xuat(v, p, moi);

@@ -9,6 +9,7 @@ import { defineScreen } from '@bizcity/platform/entity/screen';
 const CODE = /^[A-Z0-9_.-]{1,20}$/;
 
 export { ManVung, Vung } from './vung.js';
+export { KhoQua, ManKhoQua } from './kho-qua.js';
 export { ManTaiKhoanThu, TaiKhoanThu } from './tai-khoan-thu.js';
 
 export const Quay = defineEntity({

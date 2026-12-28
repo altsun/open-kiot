@@ -5,7 +5,7 @@ import { useMemo, useState } from 'react';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
 import { useSale } from '../../controller/sale/useSale';
 import { useSaleT } from '../../i18n/sale';
-import { sellNextOf, sellToOf } from '../../model/route';
+import { onlineBillOf, sellNextOf, sellToOf } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, sign } from '../../model/sale/money';
@@ -30,15 +30,19 @@ import { GiftSheet, LowerGiftSheet, ReasonSheet } from './ManualSheets';
 import { SplitSheet } from './SplitSheet';
 import { VerifySheet } from './VerifySheet';
 import { ShiftSheet } from '../shift/ShiftPage';
+import { useOnlineBill } from '../../controller/online/useOnlineBill';
+import { BillNote } from '../online/BillNote';
 
 export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const s = useSale(call, identity, sellNextOf(hash), sellToOf(hash));
+  const online = useOnlineBill(call, s.cart, s.quay, s.customers, onlineBillOf(hash)); // L2-ONLINE-BAN
   const { t, f } = useSaleT();
   return (
     <CounterFrame c={s} here="sale" lockCounter={Object.keys(s.checkout.sending).length > 0} shift={s.quay ? { open: s.shift === undefined ? undefined : s.shift !== null, onClick: s.openShift } : undefined} call={call} onSignedOut={onSignedOut} t={t} f={f}>
       {(quay) => (
         <>
           <PrintNotice t={t} />
+          <BillNote x={online} tab={s.tab} shipShown={s.shipShown} t={t} f={f} />
           <Body call={call} quay={quay} s={s} t={t} f={f} />
           {s.shiftOpen ? <ShiftSheet key={quay} call={call} quay={quay} who={s.who} counter={s.counterName ?? quay} onChange={s.refreshShift} onClose={s.closeShift} t={t} f={f} /> : null}
         </>
