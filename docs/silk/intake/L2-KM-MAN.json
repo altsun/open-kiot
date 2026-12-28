@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-KM-MAN",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "b72ae74c12de26650cf1af74e64b5a5da3af8ea6",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn khai chương trình khuyến mại của cửa hàng",
+      "status": "OK",
+      "ids": [
+        "retail.promotion"
+      ],
+      "result_digest": "sha256:3cf1732465b3a5aac6dda90e68fa5a37fe30faeda3f7555204a469542764b1ff",
+      "at": "2026-12-27T20:24:20.020Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn khai chương trình khuyến mại của cửa hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T20:24:20.020Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn khai chương trình khuyến mại của cửa hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T20:24:20.020Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

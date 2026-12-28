@@ -2,7 +2,7 @@
 // @bizcity-layer app
 // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — hai cửa của một lần bán kiểm ở máy chủ: ai được giảm tay / tặng quà (kèm lý do) và ai được nợ.
 import type { ActionContext } from '@bizcity/platform/core/actions';
-import { Errors } from '@bizcity/platform/core/errors';
+import { AppError, Errors } from '@bizcity/platform/core/errors';
 import { DecimalError, resolveBuyer, SaleRuleError, toScaled, WALK_IN, type Buyer } from '@open-kiot/retail-kernel';
 import { MANUAL_PROMO_ALL_KEY, SELL_ON_CREDIT_KEY, switchOn } from './cai-dat.js';
 import { buyerByCode } from './ho-so-khach.js';
@@ -23,7 +23,7 @@ const manualLines = (lines: readonly ManualLine[]) => lines.filter((l) => l.is_g
 /** Được giảm tay / tặng quà: có quyền kiot:chiet-khau-sua, hoặc cửa hàng bật cho mọi nhân viên (open-ketoan manual-promo.ts:18-21). */
 export async function assertManualRight(ctx: ActionContext, lines: readonly ManualLine[]): Promise<void> {
   if (!manualLines(lines).length || ctx.can('kiot:chiet-khau-sua')) return;
-  if (!(await switchOn(ctx.data.tx as unknown as Db, ctx.tenant.id, MANUAL_PROMO_ALL_KEY))) throw Errors.forbidden('Chiết khấu / quà tặng cần quyền kiot:chiet-khau-sua');
+  if (!(await switchOn(ctx.data.tx as unknown as Db, ctx.tenant.id, MANUAL_PROMO_ALL_KEY))) throw new AppError('FORBIDDEN', 'Chiết khấu / quà tặng cần quyền kiot:chiet-khau-sua', 403, { code: 'MANUAL_DENIED' });
 }
 
 /** Mỗi dòng giảm tay / quà tay phải có lý do 1–200 ký tự (open-ketoan domain/manual-promo.ts:62-73, C5). */

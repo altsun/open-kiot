@@ -150,6 +150,12 @@ describe('P3-2 câu cho thu ngân', () => {
     expect(e.hint).toBe('Giảm số lượng hoặc bỏ dòng rồi thanh toán lại.');
   });
   it('mã lạ ⇒ giữ câu của máy chủ', () => expect(cashierError({ code: 'CONFLICT', message: 'Câu riêng', details: { code: 'MA_LA' } }, [], t)).toMatchObject({ code: 'MA_LA', title: 'Câu riêng' }));
+  it('giảm tay, quà ngoài chương trình bị máy chủ từ chối: nói rõ thiếu quyền kèm cách xử lý, thiếu lý do thì chỉ đúng dòng; hạ quà thiếu lý do giữ câu nêu mã quà', () => {
+    const e = (code: string, x: object = {}) => cashierError({ status: 400, code: 'VALIDATION', message: 'QUA-1 (1/2)', details: { code, ...x } }, [], t);
+    expect(e('MANUAL_DENIED')).toEqual({ code: 'MANUAL_DENIED', title: 'Tài khoản này chưa được phép tặng quà hoặc giảm ngoài chương trình khuyến mãi', hint: 'Bỏ dòng giảm tay, quà ngoài CTKM rồi thanh toán lại, hoặc nhờ người được phép.', lineKeys: [] });
+    expect(e('MANUAL_REASON_REQUIRED', { line_keys: ['k2'] })).toEqual({ code: 'MANUAL_REASON_REQUIRED', title: 'Dòng giảm tay hoặc quà tay thiếu lý do', lineKeys: ['k2'] });
+    expect(e('GIFT_REASON_REQUIRED').title).toBe('QUA-1 (1/2)');
+  });
   it('mọi mã đã biết có câu ở cả hai ngôn ngữ; hai bộ chữ cùng khoá, cùng chỗ điền', () => {
     for (const c of KNOWN) expect(saleVi).toHaveProperty([`err.${c}`]);
     expect(Object.keys(saleEn).sort()).toEqual(Object.keys(saleVi).sort());

@@ -2,10 +2,13 @@
 // @bizcity-layer web
 // [2026-12-27 01:59 PM Johnny Chu - Chu Hoàng Anh] L1-KM — MODEL thuần: lựa chọn khuyến mại của một hoá đơn. Máy bán chỉ giữ dòng chọn, mã nhập, số quà hạ tay; tiền giảm và số quà do kiot.sale.quote tính (retail.promotion).
 //   Theo open-pos@104b3075:react/src/features/promotions/{promoTable,usePromotions,coupons}.ts: giỏ đổi thì máy tự chọn lại, thu ngân vừa bỏ chọn thì không.
+import { divRound, SCALE, toScaled } from '@open-kiot/retail-kernel';
 import type { CustomerField } from '../customers/form';
+import { cleanReason } from './manual';
 import { isLocked, tabById, type CartState, type CartTab } from './cart';
 
-export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict' }
+export interface PromoRow { key: string; program_id: string; code: string; name: string; type: 'discount' | 'gift' | 'cheapest' | 'bundle'; sku: string; item_name: string; unit: string; gift_qty: string; choice_group: string | null; selected: boolean; blocked: '' | 'out_of_stock' | 'conflict'; gift_stock?: string | null; list_price?: string | null; promo_price?: string | null }
+export interface PromoSkip { program_id: string; code: string; name: string; reason: string }
 export interface PromoGift { key: string; line_key: string | null; program_id: string; sku: string; item_name: string; unit: string; qty: string; entitled: string; cut: '' | 'stock' | 'pool' | 'limit' }
 export interface NeedCustomer { program_id: string; code: string; fields: CustomerField[] }
 /** Phần khuyến mại của một lần báo giá. */
@@ -15,12 +18,14 @@ export interface PromoQuote {
   coupon_errors: { coupon: string; code: string; message: string }[];
   /** Chương trình bị kẹp vì hết hạn mức số lượng; câu do máy chủ viết. */
   limits?: { program_id: string; code: string; dropped: boolean; text: string }[];
+  /** Chương trình đang chạy mà giỏ này không áp được; lý do do máy chủ viết. */
+  skipped?: PromoSkip[];
   /** Chương trình đang áp mà khách của hoá đơn còn thiếu thông tin bắt buộc. */
   need_customer?: NeedCustomer[];
 }
 /** `cart` = giỏ lúc thu ngân tự chọn; giỏ còn y vậy thì máy không tự chọn thêm. */
-export interface PromoPick { selected: string[]; cart?: string; coupons: string[]; giftQty: Record<string, number> }
-export interface PromoAsk { selected: string[]; auto_select?: boolean; coupons: string[]; gift_qty: Record<string, number>; fingerprint?: string }
+export interface PromoPick { selected: string[]; cart?: string; coupons: string[]; giftQty: Record<string, number>; /** Lý do hạ quà, theo khoá suất quà. */ giftReason?: Record<string, string> }
+export interface PromoAsk { selected: string[]; auto_select?: boolean; coupons: string[]; gift_qty: Record<string, number>; gift_reason?: Record<string, string>; fingerprint?: string }
 
 const NONE: PromoPick = { selected: [], coupons: [], giftQty: {} };
 export const pickOf = (t: Pick<CartTab, 'promo'>): PromoPick => t.promo ?? NONE;
@@ -33,7 +38,7 @@ export function quoteAsk(t: CartTab): PromoAsk {
 /** Lúc chốt gửi đúng những gì đang hiện; mã hỏng không gửi, dấu báo giá để máy chủ từ chối khi kết quả khác. */
 export function confirmAsk(t: CartTab, q: PromoQuote): PromoAsk {
   const p = pickOf(t), bad = new Set(q.coupon_errors.map((e) => e.coupon));
-  return { selected: q.selected, coupons: p.coupons.filter((c) => !bad.has(c)), gift_qty: p.giftQty, fingerprint: q.fingerprint };
+  return { selected: q.selected, coupons: p.coupons.filter((c) => !bad.has(c)), gift_qty: p.giftQty, ...(p.giftReason ? { gift_reason: p.giftReason } : {}), fingerprint: q.fingerprint };
 }
 
 function change(s: CartState, tabId: string, f: (p: PromoPick, t: CartTab) => PromoPick): CartState {
@@ -53,11 +58,18 @@ export const pickRows = (s: CartState, tabId: string, selected: string[]): CartS
 export const couponOf = (text: string): string => text.trim().toUpperCase();
 export const addCoupon = (s: CartState, tabId: string, text: string): CartState => change(s, tabId, (p) => { const c = couponOf(text); return !c || p.coupons.includes(c) ? p : { ...p, coupons: [...p.coupons, c] }; });
 export const dropCoupon = (s: CartState, tabId: string, code: string): CartState => change(s, tabId, (p) => ({ ...p, coupons: p.coupons.filter((c) => c !== code) }));
-/** Hạ số quà; đủ mức chương trình cho thì thôi giữ số sửa tay. */
-export const lowerGift = (s: CartState, tabId: string, key: string, qty: number, entitled: number): CartState => change(s, tabId, (p) => {
-  const { [key]: _old, ...rest } = p.giftQty;
-  return { ...p, giftQty: qty >= entitled ? rest : { ...rest, [key]: Math.max(0, Math.trunc(qty)) } };
+/** Hạ số quà kèm lý do; đủ mức chương trình cho thì bỏ cả số sửa tay lẫn lý do. */
+export const lowerGift = (s: CartState, tabId: string, key: string, qty: number, entitled: number, reason?: string): CartState => change(s, tabId, ({ giftReason, ...p }) => {
+  const { [key]: _old, ...rest } = p.giftQty, { [key]: before, ...why } = giftReason ?? {}, own = cleanReason(reason) ?? before, low = qty < entitled;
+  const reasons = low && own ? { ...why, [key]: own } : why;
+  return { ...p, giftQty: low ? { ...rest, [key]: Math.max(0, Math.trunc(qty)) } : rest, ...(Object.keys(reasons).length ? { giftReason: reasons } : {}) };
 });
+// [2026-12-28 03:38 AM Johnny Chu - Chu Hoàng Anh] L1-LY-DO-QUA — ADAPT open-pos@104b3075:react/src/features/checkout/checkout.ts:59 (isLoweredGift, missingReason)
+/** Quà thu ngân đã hạ mà chưa có lý do (giỏ lưu từ bản cũ). Quà bị cắt vì hết hạn mức thì máy tự ghi lý do. */
+export const giftsNoReason = (t: Pick<CartTab, 'promo'>, gifts: readonly PromoGift[]): PromoGift[] => {
+  const p = pickOf(t);
+  return gifts.filter((g) => g.cut !== 'limit' && Number(g.qty) < Number(g.entitled) && (p.giftQty[g.key] ?? Infinity) < Number(g.entitled) && !cleanReason(p.giftReason?.[g.key]));
+};
 
 /** Nhóm "chọn 1 trong" của chương trình đang áp mà chưa chọn quà nào (nhóm còn quà có tồn). */
 export function pendingCount(rows: readonly PromoRow[]): number {
@@ -66,6 +78,15 @@ export function pendingCount(rows: readonly PromoRow[]): number {
   return [...groups.values()].filter((g) => !g.some((r) => r.selected) && g.some((r) => r.blocked !== 'out_of_stock')
     && rows.some((r) => r.program_id === g[0]!.program_id && r.selected)).length;
 }
+// [2026-12-28 04:16 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — ADAPT open-pos@104b3075:react/src/features/promotions/promoTable.ts:161,185 (typeLabel, pendingCount)
+/** Quà thu ngân đã chọn mà vừa hết tồn: máy chủ không tặng nữa, thu ngân phải tự bỏ rồi mới thu tiền. */
+export const goneGifts = (rows: readonly PromoRow[], picked: readonly string[]): PromoRow[] => rows.filter((r) => !r.selected && r.blocked === 'out_of_stock' && picked.includes(r.key));
+/** Phần trăm giảm của dòng giá, tròn số; không giảm hoặc chưa tới nửa phần trăm ⇒ 0. */
+export function offPct(r: Pick<PromoRow, 'list_price' | 'promo_price'>): number {
+  const list = toScaled(r.list_price ?? '0', SCALE.money), now = toScaled(r.promo_price ?? '0', SCALE.money);
+  return r.promo_price == null || list <= 0n || now >= list ? 0 : Number(divRound((list - now) * 100n, list));
+}
+export const filterSkips = (rows: readonly PromoSkip[], text: string): PromoSkip[] => { const k = fold(text.trim()); return rows.filter((r) => [r.name, r.code].some((x) => fold(x).includes(k))); };
 export const rowsSig = (rows: readonly PromoRow[]): string => rows.map((r) => r.key).sort().join('|');
 /** Bấm Thanh toán có phải xem bảng khuyến mại trước không: còn nhóm chưa chọn, hoặc có dòng thu ngân chưa mở xem. */
 export const needsReview = (rows: readonly PromoRow[], seen: string | undefined): boolean => pendingCount(rows) > 0 || (rows.length > 0 && rowsSig(rows) !== seen);

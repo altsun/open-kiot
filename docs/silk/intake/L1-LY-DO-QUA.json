@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-LY-DO-QUA",
+  "ref": "L1-LY-DO-QUA",
+  "target_branch": "main",
+  "base_sha": "f8f04759724c078d8cad5775e432a070dd6c1ba4",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hạ số quà khuyến mại phải có lý do, đơn tặng thiếu",
+      "status": "OK",
+      "ids": [
+        "retail.min-sale-total"
+      ],
+      "result_digest": "sha256:15e93abee7feec543ecb05cd9f3e8096266cba811d3538541a68e9bf2b381f7b",
+      "at": "2026-12-27T20:34:42.075Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hạ số quà khuyến mại phải có lý do, đơn tặng thiếu",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T20:34:42.075Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hạ số quà khuyến mại phải có lý do, đơn tặng thiếu",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T20:34:42.075Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

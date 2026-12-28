@@ -5,6 +5,7 @@
 import { DecimalError, SCALE, divRound, fromScaled, toScaled } from './decimal.js';
 import { priceLine, sumLines, type LineResult, type Totals } from './money.js';
 import { findUnit, resolveUnitPrices, type PriceMap, type UnitDef } from './price-list.js';
+import { sellPriceOf } from './sell-price.js';
 
 /** Thông tin bán của một mặt hàng tại cửa hàng, do tầng CSDL nạp. */
 export interface SaleItem {
@@ -18,8 +19,7 @@ export interface SaleItem {
   isMain: boolean;
   /** false: mã không gửi lên thuế (L2-Z). Không khai ⇒ có gửi. */
   sendTax?: boolean;
-  /** Mã quy định không được bán, chỉ dùng xuất điều chỉnh. */
-  noSale?: boolean;
+  /** Mã quy định không được bán, chỉ dùng xuất điều chỉnh. */ noSale?: boolean;
   shopPrices: PriceMap;
   companyPrices: PriceMap;
 }
@@ -101,7 +101,7 @@ function quoteLine(l: QuoteLineInput, item: SaleItem | undefined): QuotedLine {
   const isGift = l.isGift === true;
   let unitPriceGross = '0';
   if (!isGift) {
-    const price = unitPriceOf(item, unit);
+    const price = sellPriceOf(item, unit);
     if (price === null) throw new SaleRuleError('PRICE_MISSING', `Chưa có giá bán cho ${item.name} (${unit})`, l.lineKey);
     unitPriceGross = price;
   }

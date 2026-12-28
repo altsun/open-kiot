@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-DIEM-MAN",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "56fe698a47a233e5e43b7d948d30b3891bc07281",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn khai chương trình điểm thành viên, hạng khách, phần thưởng đổi điểm",
+      "status": "OK",
+      "ids": [
+        "retail.loyalty-points"
+      ],
+      "result_digest": "sha256:4940832243ff98869d865a8f7ce7588432e77e4d630bb3dfa2d9f9865d206cad",
+      "at": "2026-12-27T19:48:18.992Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn khai chương trình điểm thành viên, hạng khách, phần thưởng đổi điểm",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:48:18.992Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn khai chương trình điểm thành viên, hạng khách, phần thưởng đổi điểm",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T19:48:18.992Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

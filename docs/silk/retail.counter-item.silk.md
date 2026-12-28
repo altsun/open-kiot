@@ -4,10 +4,10 @@ id: retail.counter-item
 title: Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 intent: Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầu, thấy đúng đơn vị và giá bán được, và dòng hàng tự biết có lên hoá đơn hay không.
 keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
-version: 0.6.0
+version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 35f153e9438f83e2e24c5963143b92a532bbd1be
+commit: 08a290d6728d1af44a8b81394142c5a6df36b242
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -24,6 +24,10 @@ contributors: [gh:Thuy2k]
 <!-- [2026-12-28 02:19 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — đọc lại và ghim d7ba282d3: thêm R06, R07; nap.ts và doc.ts không đổi luật, chỉ thêm cờ bán số lẻ vào ĐVT trả ra -->
 
 <!-- [2026-12-28 02:31 AM Johnny Chu - Chu Hoàng Anh] L1-DONG-GIO — đọc lại và ghim a2327313c: thêm R08 ở màn bán; luật máy chủ không đổi -->
+
+<!-- [2026-12-28 04:11 AM Johnny Chu - Chu Hoàng Anh] L1-KHONG-GIA — đọc lại và ghim 49937acfe: thêm R16; luật cũ không đổi -->
+
+<!-- [2026-12-28 10:58 AM Johnny Chu - Chu Hoàng Anh] L1-BANG-KM — đọc lại và ghim 4b603d92d: gộp main sau #271: luật hai bên giữ nguyên, chỉ xếp lại số bản -->
 
 # Silk — Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 
@@ -50,6 +54,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R13 | Cây nhóm hàng ở quầy chỉ gồm nhóm có hàng, nhóm cha đếm cả nhóm con; chi nhánh chọn được nhóm nào hiện, không chọn thì hiện mọi nhóm; nhóm lạ thì từ chối cả lần lưu | `packages/retail-kernel/src/browse.ts#browseTree` · `apps/api/src/duyet-nhom/actions.ts#shownGroupsSetAction` · `db/migrations/0303_kiot_nhom_hien_o_quay.sql` |
 | R14 | Duyệt theo nhóm gồm nhóm con: hàng chiến lược (mặc định), dưới 24 tháng, tất cả; tồn nhiều đứng trước rồi theo tên; hàng không được bán không có trong danh sách | `apps/api/src/duyet-nhom/nap.ts#browse` |
 | R15 | Bán chạy xếp theo số lượng đơn vị gốc bán ở chi nhánh từ 0 giờ của mốc, không đếm quà, đơn huỷ, đơn chờ tiền. Tồn lâu là hàng còn tồn quá 3 hoặc 7 ngày chưa bán, đọng vốn nhiều đứng trước; quá 180 ngày coi như chưa bán lần nào | `apps/api/src/duyet-nhom/nap.ts#browse` · `packages/retail-kernel/src/browse.ts#idleItems` |
+| R16 | Mặt hàng không gửi lên thuế mà chưa khai giá thì bán 0đ như một dòng thường, đã khai thì theo giá khai. Hàng gửi thuế chưa khai giá thì không bán; khai giá 0 thì quầy coi như chưa có giá và không thêm vào giỏ | `packages/retail-kernel/src/sell-price.ts#sellPriceOf` · `packages/retail-kernel/src/sell-price.ts#counterPriceOf` |
 
 ## Ghi công
 
@@ -63,6 +68,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-pos@104b3075; không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.3.0 thêm R10, R11 (L1-SO-LE) từ hoanganh8389/open-pos@104b3075.
 - 2026-12-28: 0.4.0 thêm R12 (L1-DONG-GIO) từ hoanganh8389/open-pos@104b3075.
+- 2026-12-28: 0.5.0 thêm R16 (L1-KHONG-GIA) từ hoanganh8389/open-pos@104b3075.
 
 ## Kiểm chứng
 
@@ -96,6 +102,9 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R11 | positive | `apps/web/test/verify.test.ts` | kẹp theo tồn tới 3 chữ số lẻ, không hạ ĐVT; dòng số nguyên vẫn hạ ĐVT như cũ |
 | R11 | positive | `apps/web/e2e/so-le.e2e.ts` | tồn không đủ thì kẹp số lẻ mà không hạ ĐVT; tắt công tắc lúc giỏ đang lẻ thì phải gõ lại số nguyên mới bán được |
 | R12 | detects | `apps/web/e2e/dong-gio.e2e.ts` | hai mã trong giỏ vừa mất thuế suất: đếm đúng hai mã, cột thuế ghi chưa khai ở đúng dòng; khai lại thì bán được; ĐVT mất giá thì ghi chưa khai giá |
+| R16 | positive | `packages/retail-kernel/test/quote.test.ts` | mã không gửi thuế chưa khai giá thì bán 0đ, đã khai thì theo giá khai; hàng gửi thuế khai giá 0 ở quầy là chưa có giá |
+| R16 | negative | `apps/api/test/hang-o-quay.test.ts` | mã không gửi thuế chưa khai giá: hiện 0đ và bán kèm được; hàng gửi thuế chưa khai giá hoặc khai giá 0 thì hiện chưa có giá, chưa khai giá thì máy chủ từ chối |
+| R16 | positive | `apps/web/e2e/tim-hang.e2e.ts` | mã không gửi thuế chưa khai giá vẫn vào giỏ 0đ và bán được; hàng gửi thuế khai giá 0 thì không vào giỏ; mã đó vừa phải gửi thuế thì không thanh toán được |
 
 ## Nguồn
 

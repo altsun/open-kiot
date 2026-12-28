@@ -14,7 +14,8 @@ import { openCaOf, requireShift } from '../actions/ca.js';
 import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
 import { collectionIds, insertSale, takeStock } from './ghi.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
-import { customerCode, insertPromoUses, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
+import { customerCode, insertPromoUses, shopNow, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
+import { insertShortfalls, viewShortfalls } from './tang-thieu.js';
 import { assertRedeem, planRedeem, typedVouchers, type RedeemPlan } from '../diem/doi-diem.js';
 import { assertLots, lotsToTake } from '../khuyen-mai/dieu-kien.js';
 import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js';
@@ -25,6 +26,7 @@ import { recordPaper, takePaper, viewPaper, type PaidIn } from '../voucher/giay.
 import { recordShip, takeShip, viewShip } from './tien-ship.js'; // L2-SHIP
 import { assertQtyDecimals } from './so-le.js';
 import { nextSaleNo } from '../ma-phieu/cap-so.js';
+import { claimOnline, finishOnline } from '../don-online/noi-don.js';
 import { assertSaleWindow } from '../khung-gio/luat.js';
 import { assertMinTotal } from '../khung-gio/tong-toi-thieu.js';
 
@@ -72,7 +74,6 @@ export const viewLines = (q: Quote, z = zKeys(q)) => q.lines.map((l) => ({
 /** Số khách còn phải trả sau khi voucher hãng trả thay. */
 export const dueOf = (q: Quote, v: ShopPlan | null) => fromScaled(toScaled(q.totals.total, 2) - toScaled(v?.paid ?? '0', 2), 2);
 export const viewTotals = (q: Quote) => ({ before_tax: q.totals.beforeTax, tax: q.totals.tax, total: q.totals.total });
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 
 export const newSaleKey = () => ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)));
 /** Đổi hàng: tiền hàng trả đối trừ vào đơn này; khách của đơn mới là khách của đơn gốc. */
@@ -82,6 +83,7 @@ export interface ExchangeCredit { key: string; credit: string; returnId: string;
 export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit, priced?: Priced) {
   const tx = ctx.data.tx as unknown as Tx;
   const { quay, quote, promo, redeem, vouchers, young } = priced ?? await price(ctx, input, true);
+  if (input.online_id) await claimOnline(ctx, input.online_id, quay.chiNhanh); // L2-ONLINE — khoá đơn online trước mọi khoá khác
   await assertSaleWindow(ctx, quay); // P5-KG — ngoài khung giờ thì không ra đơn
   await assertMinTotal(ctx, quote.totals.total); // P5-TT — đơn 0đ hoặc dưới mức tối thiểu thì không ra
   assertManualReasons(input.lines);
@@ -126,7 +128,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   // [2026-12-15 02:31 PM Johnny Chu - Chu Hoàng Anh] P3-1b — chính sách tồn theo cài đặt của cửa hàng (mặc định block)
   const policy = asStockPolicy(await ctx.settings.get(STOCK_POLICY_KEY));
   await takeStock(tx, ctx.tenant.id, quay.kho, stockNeeds(quote.lines), policy);
-  const businessDate = today();
+  const businessDate = shopNow().date;
   const key = ex?.key ?? newSaleKey();
   const docRef = saleDocRef(key);
   const saleNo = await nextSaleNo(ctx, quay, businessDate); // P5-MP — kiểu mã theo chi nhánh
@@ -134,7 +136,8 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
     reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])), ...(promo?.lots.size ? { lots: lotsToTake(promo.lots) } : {}) },
     quote, pay, payments, ex?.returnId, qr);
   if (promo?.lots.size) await assertLots(tx, ctx.tenant.id, docRef, promo.lots);
-  if (promo) await insertPromoUses(tx, ctx.tenant.id, docRef, promo);
+  if (input.online_id) await finishOnline(ctx, input.online_id, docRef, saleNo);
+  if (promo) { await insertPromoUses(tx, ctx.tenant.id, docRef, promo); await insertShortfalls(tx, ctx.tenant.id, docRef, promo); }
   if (redeem) await recordRedeem(tx, ctx.tenant.id, docRef, customerCode(input), redeem, ctx.actor.id);
   if (vouchers) await recordVouchers(tx, ctx.tenant.id, docRef, vouchers, ctx.actor.id);
   await recordPaper(tx, ctx.tenant.id, docRef, payments);
@@ -144,7 +147,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
     { key, status: qr ? 'awaiting_payment' : 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
   const lines = viewLines(quote);
   const out = {
-    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines, young), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), points_earned: pointsEarned, loyalty: await saleLoyalty(tx, ctx.tenant.id, docRef), vouchers: await saleVouchers(tx, ctx.tenant.id, docRef), note, source_code: source.code, source_name: source.name,
+    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines, young), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), gift_shortfalls: viewShortfalls(promo), points_earned: pointsEarned, loyalty: await saleLoyalty(tx, ctx.tenant.id, docRef), vouchers: await saleVouchers(tx, ctx.tenant.id, docRef), note, source_code: source.code, source_name: source.name,
     paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: ship.change ?? pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
     qr: qr ? { amount: qr.amount, status: 'waiting', expires_at: qr.expiresAt.toISOString(), paid_at: null, source: '', payment_ref: '' } : null, accounting_status: 'not_configured',
     payments: payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null, ...viewPaper(p) })), ship: viewShip(ship.parts),
