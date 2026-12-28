@@ -189,11 +189,9 @@ test('màn Khách hàng: có cột hạng và lọc theo hạng, Excel chỉ g�
     await expect(rows).toContainText(name);
     await filter.nth(i).fill('');
   }
-  await filter.nth(0).fill('không có ai');
-  await excel.click();
+  await filter.nth(0).fill('không có ai'); await excel.click();
   await expect(page.getByRole('alert')).toContainText('Không có khách nào để xuất.');
-  await filter.nth(0).fill('');
-  await rows.filter({ hasText: X.name }).click();
+  await filter.nth(0).fill(''); await rows.filter({ hasText: X.name }).click();
   await expect(page.getByTestId('c-orders')).toHaveText('1');
   await expect(page.getByTestId('c-spent')).toHaveText('500.000');
   await expect(page.getByTestId('c-points')).toHaveText('500');
