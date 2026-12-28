@@ -17,6 +17,7 @@ import { useIssuer } from '../../controller/sale/useAfterSale';
 import { einvoiceApi } from '../../model/einvoice/api';
 import type { KeyedCall } from '../../model/http';
 import { ClockWarning } from '../ClockWarning';
+import { BrowseSheet } from './BrowseSheet';
 import { CashSheet } from './CashSheet';
 import { CounterFrame, type CounterPageProps } from './CounterFrame';
 import { LinesTable } from './LinesTable';
@@ -55,6 +56,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
 type Tr = ReturnType<typeof useSaleT>;
 
 function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: ReturnType<typeof useSale> } & Pick<Tr, 't' | 'f'>) {
+  const [browsing, setBrowsing] = useState(false);
   const [focus, setFocus] = useState(false); // Toàn cảnh: thu gọn phần đầu, giữ khu thanh toán (LegacyInvoiceTabs của OpenPOS)
   const api = useMemo(() => einvoiceApi(call), [call]), issuer = useIssuer(api, s.tab.id);
   if (s.cart.phase === 'waiting') return <State kind="empty" title={t('other_window')} desc={t('other_window_hint')} />;
@@ -67,7 +69,8 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
   const { notice } = s;
   return (
     <>
-      <SaleToolbar s={s} t={t} f={f} />
+      <SaleToolbar s={s} onBrowse={() => setBrowsing(true)} t={t} f={f} />
+      {browsing ? <BrowseSheet call={call} quay={quay} s={s} onClose={() => { setBrowsing(false); s.searchRef.current?.focus(); }} t={t} f={f} /> : null}
       <ClockWarning t={t} />
       <SaleTabs s={s} t={t} focus={focus} onFocus={() => setFocus((x) => !x)} />
       <div className="ks-body">

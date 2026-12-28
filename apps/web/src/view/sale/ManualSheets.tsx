@@ -50,7 +50,7 @@ export function GiftSheet({ call, quay, s, t, f }: { call: KeyedCall; quay: stri
   const gift = useGiftStock(call, quay, item ? [item.item_id] : null).data, own = gift?.gift_kho ? gift.items[0]?.gift_qty : undefined; // L2-KHO-QUA-BAN: có kho quà riêng thì quà trừ kho đó
   const decimals = item ? decimalsOf({ unit, units: item.units }) : 0, qty = readSaleQty(qtyText, decimals, f);
   const reason = cleanReason(reasonText);
-  const problem = !item ? t('gift_pick') : item.tax_code === null ? t('add_no_tax', { name: item.name }) : !qty ? t(decimals ? 'gift_qty_decimal' : 'gift_qty') : !reason ? t('gift_reason') : null;
+  const problem = !item ? t('gift_pick') : item.not_for_sale ? t('add_not_for_sale', { name: item.name }) : item.tax_code === null ? t('add_no_tax', { name: item.name }) : !qty ? t(decimals ? 'gift_qty_decimal' : 'gift_qty') : !reason ? t('gift_reason') : null;
   const find = () => { setError(null); s.findItems(q).then((r) => { if (r.length === 1) pick(r[0]!); else setFound(r); }, setError); };
   const pick = (it: FoundItem) => { setItem(it); setUnit(defaultUnit(it.units)); setFound(null); };
   const save = () => { if (!problem && item && qty && reason) s.addGift(item, { unit, qty, reason }); };

@@ -5,6 +5,7 @@ import { sql } from 'kysely';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { ONLINE_CANCEL_LABEL, ONLINE_STATUS_LABEL, onlineAcceptedCancel, onlineCancelKinds, onlineCode, onlineEditable, onlineMayGo, onlineOpen, type OnlineCancelKind, type OnlineSide, type OnlineStatus } from '@open-kiot/retail-kernel';
+import { ONLINE_ORDERS_KEY, switchOn } from '../ban-hang/cai-dat.js';
 import type { Tx } from '../ban-hang/nap.js';
 import type { OrderIn, Patch } from './doc.js';
 import { attachFile, type FileIn, type MessageIn, saveMessages } from './tep.js';
@@ -46,6 +47,7 @@ export async function createOnline(ctx: ActionContext, i: CreateIn, at: { branch
     if (added) await log(ctx, old.id, 'messages', side, { count: added });
     return { id: old.id, created: false };
   }
+  if (!(await switchOn(tx, t, ONLINE_ORDERS_KEY))) throw Errors.conflict('Cửa hàng đang tắt đơn online. Bật ở Thiết lập, mục Đơn online.', { code: 'ONLINE_OFF' }); // L2-ONLINE-TAB; đơn đã có thì gửi lại vẫn nhận
   const prefix = onlineCode(day, 0).slice(0, 8);
   const seq = (await sql<{ n: number }>`SELECT coalesce(max(substr(code, 9)::int), 0) + 1 AS n FROM kiot_online_order WHERE tenant_id = ${t}::bigint AND code LIKE ${`${prefix}%`}`.execute(tx)).rows[0]!.n;
   const code = onlineCode(day, seq);

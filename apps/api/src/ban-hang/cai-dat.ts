@@ -33,6 +33,8 @@ export const MIN_TOTAL_KEY = 'bizcity.kiot.min_sale_total';
 export const SHIP_COLLECT_KEY = 'bizcity.kiot.ship_collect';
 // [2026-12-28 02:06 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — bán số lượng lẻ, mặc định tắt (open-pos features.decimalQty)
 export const DECIMAL_QTY_KEY = 'bizcity.kiot.decimal_qty';
+// [2026-12-28 05:58 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE-TAB — dùng đơn online; mặc định BẬT vì Kiot đã có sẵn màn này (open-ketoan bizcity.pos.feature_online_orders mặc định tắt)
+export const ONLINE_ORDERS_KEY = 'bizcity.kiot.online_orders';
 // [2026-12-28 08:53 AM Johnny Chu - Chu Hoàng Anh] L3-LECH-KET — chốt ca lệch két thì lập phiếu kế toán, mặc định bật (open-ketoan modules/pos/api/settings.ts:76 cashDiffJournal)
 export const CASH_DIFF_KEY = 'bizcity.kiot.cash_diff_journal';
 type Db = Parameters<typeof getSetting>[0];
@@ -79,6 +81,11 @@ const ENTRIES: SettingEntry[] = [{
   key: SHIP_COLLECT_KEY, label: 'Thu hộ tiền ship cùng đơn', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.ship_collect', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
+},
+{
+  key: ONLINE_ORDERS_KEY, label: 'Đơn online', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.online_orders', default: '"on"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.online.create' }, { kind: 'action', ref: 'kiot.online-bot.create' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
 },
 {
   key: EINVOICE_ISSUER_KEY, label: 'Nơi phát hành hoá đơn điện tử', owner: 'kiot', scopes: ['tenant'],

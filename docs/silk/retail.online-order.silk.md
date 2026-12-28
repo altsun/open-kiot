@@ -4,10 +4,10 @@ id: retail.online-order
 title: Đơn online từ bot tới hoá đơn
 intent: Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, giao, thu tiền; việc của khách không mất, không làm hai lần, và ai hay bom hàng thì cửa hàng nào cũng biết.
 keywords: [đơn online, bot bán hàng, khách bom hàng, chia đơn, yêu cầu sửa huỷ, khiếu nại, báo chuyển khoản, hẹn lại, gửi lại không trùng]
-version: 0.4.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 7101111cbb8c3327cb7fb5b656d822ea013a55ca
+commit: aeb409f77dc3bc87e9f13eeb82dd2f1c155156b1
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -43,11 +43,14 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 | R11 | Điền sẵn hoá đơn chỉ lấy mã có trong danh mục, nêu các mã bị bỏ; không còn mã nào thì không lập | `apps/web/src/model/online/fill.ts#onlineFill` |
 | R12 | Bot hỏi "có gì mới" theo mốc xếp đúng thứ tự commit, không theo số cấp lúc ghi: việc commit trễ vẫn tới bot, đúng một lần | `db/migrations/0282_kiot_don_online_moc.sql` · `apps/api/src/don-online/actions-bot.ts#botUpdatesAction` |
 | R13 | Đơn online mở ở hoá đơn trống hoặc hoá đơn mới, không đè hoá đơn đang có hàng; bấm lại thì về hoá đơn đã mở; đủ số hoá đơn thì không mở | `apps/web/src/model/online/bill.ts#openOnline` · `apps/web/src/controller/online/useOnlineBill.ts#useOnlineBill` |
+| R14 | Cửa hàng tắt Đơn online thì không nhận đơn mới từ bot lẫn nhân viên, máy bán bỏ tab và mục menu; đơn đã có mà bot gửi lại thì vẫn trả đơn cũ; mặc định bật | `apps/api/src/don-online/ghi.ts#createOnline` · `apps/web/src/model/page-tabs.ts#pinIf` |
+| R15 | Một phản hồi của khách chỉ báo một lần, dù màn Đơn online hay tab ghim là nơi hỏi máy chủ; đổi quầy thì tính lại từ đầu | `apps/web/src/controller/online/counts.ts#onlineCounts` · `apps/web/src/controller/shell/useOnlineBadge.ts#useOnlineBadge` |
 
 ## Khác biệt đã biết
 
 <!-- [2026-12-27 11:40 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE -->
 - Bot chỉ là phần giả lập trong test; chưa nối bot thật nào.
+- Kế toán mặc định tắt Đơn online và khi tắt thì chặn mọi việc với đơn; Kiot mặc định bật vì màn đã có sẵn, và khi tắt chỉ chặn đơn mới.
 - Kế toán để đơn online nằm ở Hoàn tất khi hoá đơn chờ tiền bị huỷ; Kiot mở lại.
 - Kế toán tải ảnh theo đường dẫn bot gửi; Kiot bắt bot gửi nội dung tệp để máy chủ không phải mở đường dẫn lạ.
 
@@ -57,6 +60,7 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 
 ## Lịch sử
 
+- 2026-12-28: 0.5.0, thêm R14, R15: công tắc của cửa hàng, số việc và lời báo ở tab ghim — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`react/src/api/hooks`); không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.4.0, thêm R13: nút Hoàn tất đổ đơn vào màn bán — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`react/src/features/cart`); không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.3.0, thêm R12; bản 0.2.0 lấy mốc bằng id nên mất việc khi hai giao dịch đan nhau (người điều phối đọc mã thấy).
 - 2026-12-28: 0.2.0, thêm R09, R10, R11 và màn `#/don-online` — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`react/src/features/online`); không tính là bằng chứng native (UIU-05b).
@@ -66,6 +70,9 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 
 | Quy tắc | Vai | Tệp | Ca |
 |---|---|---|---|
+| R14 | positive | `apps/api/test/don-online.test.ts` | mặc định bật; tắt thì không nhận đơn mới từ bot lẫn nhân viên, gửi lại đơn đã có vẫn được; thu ngân không đổi được; bật lại thì nhận |
+| R14 | positive | `apps/web/e2e/online-tab.e2e.ts` | cửa hàng tắt đơn online: tab và mục menu mất ngay, địa chỉ cũ về màn bán; bật lại thì có |
+| R15 | positive | `apps/web/test/online-counts.test.ts` | lần hỏi đầu không báo; tăng thì báo phần tăng một lần; giảm rồi tăng lại vẫn báo; đổi quầy thì tính lại từ đầu |
 | R13 | positive | `apps/web/test/online-bill.test.ts` | bấm lại thì về hoá đơn đã mở, giữ phần thu ngân vừa sửa; đơn khác thì hoá đơn khác |
 | R13 | negative | `apps/web/test/online-bill.test.ts` | đủ 10 hoá đơn: không đổ; hoá đơn đang mở còn trống thì vẫn dùng được |
 | R13 | positive | `apps/web/e2e/online-ban.e2e.ts` | giỏ đang có hàng: mở hoá đơn khác, bấm lại không mở thêm; đủ 10 hoá đơn thì chặn; không mã nào bán được thì chặn |
@@ -95,6 +102,9 @@ Khách chốt đơn qua bot hoặc điện thoại; cửa hàng xác nhận, gia
 
 - `packages/retail-kernel/src/online.ts`
 - `apps/web/src/model/online/bill.ts`
+- `apps/web/src/model/page-tabs.ts`
+- `apps/web/src/controller/online/counts.ts`
+- `apps/web/src/controller/shell/useOnlineBadge.ts`
 - `apps/api/src/don-online/noi-don.ts`
 - `apps/api/src/don-online/ghi.ts`
 - `apps/api/src/don-online/tep.ts`

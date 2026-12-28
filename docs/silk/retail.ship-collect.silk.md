@@ -7,7 +7,7 @@ keywords: [tiền ship thu hộ, khách trả phí giao hàng, ship trả cùng 
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 7101111cbb8c3327cb7fb5b656d822ea013a55ca
+commit: fb78310f4035b8bff0f909cbc08ea8ea6a12680e
 updated: 2026-12-28
 origin: retrospective
 spec: proposed

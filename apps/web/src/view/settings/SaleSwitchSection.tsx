@@ -3,6 +3,7 @@
 // [2026-12-27 10:45 PM Johnny Chu - Chu Hoàng Anh] P5-QUATHUE — VIEW mục Quà có gửi thuế (chỉ nhắc, hay chặn không cho ra đơn) và mục Tiền ship thu hộ (tắt, hay bật): cùng một công tắc. Đổi phải ghi lý do.
 import { useMemo, useState } from 'react';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
+import { shopInfo } from '../../controller/print/shop-info';
 import { useLoaded } from '../../controller/useLoaded';
 import { cashierError } from '../../model/sale/errors';
 import { saleSwitchApi, type SaleSwitch } from '../../model/settings/sale-switch';
@@ -10,16 +11,18 @@ import type { SectionProps } from './SettingsPage';
 
 export const GiftTaxSection = (p: SectionProps) => <SwitchSection {...p} field="gift_tax_block" word={{ title: 'gt_title', intro: 'gt_intro', off: 'gt_warn', on: 'gt_block', saved: 'gt_saved' }} />;
 export const ShipSection = (p: SectionProps) => <SwitchSection {...p} field="ship_collect" word={{ title: 'sh_title', intro: 'sh_intro', off: 'sh_off', on: 'sh_on', saved: 'gt_saved' }} />;
+// [2026-12-28 05:58 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE-TAB — công tắc Đơn online; lưu xong thì menu và tab đổi ngay trên máy này
+export const OnlineSection = (p: SectionProps) => <SwitchSection {...p} field="online_orders" done={(on) => { const now = shopInfo.now(); if (now) shopInfo.set({ ...now, online_orders: on }); }} word={{ title: 'oo_title', intro: 'oo_intro', off: 'oo_off', on: 'oo_on', saved: 'gt_saved' }} />;
 interface Words { title: string; intro: string; off: string; on: string; saved: string }
 
-function SwitchSection({ call, canEdit, t, f, field, word }: SectionProps & { field: SaleSwitch; word: Words }) {
+function SwitchSection({ call, canEdit, t, f, field, word, done }: SectionProps & { field: SaleSwitch; word: Words; done?: (on: boolean) => void }) {
   const api = useMemo(() => saleSwitchApi(call, field), [call, field]), [turn, setTurn] = useState(0), { got } = useLoaded<boolean>(`${field}:${turn}`, api.get);
   if (!got) return <State kind="loading" />;
   if ('error' in got) { const e = cashierError(got.error, [], t, f); return <State kind="error" error={{ message: e.title, hint: e.hint, code: e.code }} action={<Btn tone="primary" onClick={() => setTurn((n) => n + 1)}>{t('retry')}</Btn>} />; }
   return (
     <section aria-label={t(word.title)}>
       <p>{t(word.intro)}</p>
-      <Editor first={got.data} save={api.save} canEdit={canEdit} name={field} word={word} t={t} f={f} />
+      <Editor first={got.data} save={async (on, reason) => { const got = await api.save(on, reason); done?.(got); return got; }} canEdit={canEdit} name={field} word={word} t={t} f={f} />
       {canEdit ? null : <p><small>{t('st_read_only')}</small></p>}
     </section>
   );

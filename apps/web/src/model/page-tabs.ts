@@ -12,6 +12,16 @@ export interface TabsState { tabs: readonly PageTab[]; active: string }
 /** Mỗi màn một tab: đoạn đầu của địa chỉ. */
 export const tabKey = (hash: string): string => /^#\/?([^/?]*)/.exec(hash)?.[1] || SALE_TAB;
 export const pinned = (hash: string): PageTab => ({ key: tabKey(hash), hash, pinned: true, gen: 0, seen: false });
+// [2026-12-28 05:58 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE-TAB — tab ghim theo công tắc của cửa hàng
+/** Bật: ghim ngay sau tab `after`, trang đang mở sẵn thì giữ nguyên nội dung. Tắt: bỏ tab, đang xem thì về Bán hàng. Không có gì đổi thì trả đúng trạng thái cũ. */
+export function pinIf(s: TabsState, hash: string, on: boolean, after: string): TabsState {
+  const key = tabKey(hash), found = s.tabs.find((t) => t.key === key);
+  if (on ? found?.pinned : !found) return s;
+  const tabs = s.tabs.filter((t) => t !== found);
+  if (!on) return { tabs, active: s.active === key ? SALE_TAB : s.active };
+  tabs.splice(tabs.findIndex((t) => t.key === tabKey(after)) + 1, 0, found ? { ...found, pinned: true } : pinned(hash));
+  return { ...s, tabs };
+}
 const pins = (tabs: readonly PageTab[]) => tabs.filter((t) => t.pinned).length;
 
 /**

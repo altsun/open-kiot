@@ -58,7 +58,7 @@ interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCo
 
 export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
   const shop = useShopInfo(), theme = themeAt(shop, c.quay);
-  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting'); // P5-HDDT-CT
+  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting').filter(([key]) => key !== 'online' || shop?.online_orders !== false); // P5-HDDT-CT
   const tabs = useContext(PageTabsContext), shown = useTabShown();
   return (
     <div className="ks" data-giao-dien={theme}>

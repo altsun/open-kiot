@@ -7,7 +7,7 @@ import { Btn, Sheet } from '@bizcity/web-shell/ui-kit';
 import type { BillModel } from '../../model/print/bill';
 import type { Receipt } from '../../model/sale/api';
 import { showMoney, sign, sum, type Fmt } from '../../model/sale/money';
-import { voucherDay, voucherValue, withoutBrand } from '../../model/sale/vouchers';
+import { paidName, voucherDay, voucherValue, withoutBrand } from '../../model/sale/vouchers';
 import { BillPreview } from '../print/BillPreview';
 
 export interface ReceiptProps { receipt: Receipt; sends: number; bill: BillModel[] | null; print: () => void; /** Trạng thái hoá đơn điện tử; không có `open` thì không có nút. */ vat?: { state: string; open?: () => void }; /** Việc còn phải làm với đơn này. */ warn?: string; onNext: () => void; t: ShellT; f: Fmt }
@@ -35,7 +35,7 @@ export function ReceiptSheet({ receipt: r, sends, bill, print, vat, warn, onNext
         {row(t('sum'), showMoney(r.totals.total, f), 'receipt-total', true)}
         {r.exchange_return ? row(t('exchange_done', { no: r.exchange_return.return_no }), `−${showMoney(r.exchange_return.total, f)}`, 'receipt-exchange') : null}
         {used.map((u) => row(t('vc_paid', { code: u.code, name: u.name }), `${u.issuer === 'brand' ? '' : '−'}${showMoney(u.amount, f)}`, 'receipt-voucher'))}
-        {paid.length > 1 || (paid[0] && (paid[0].method !== 'TM' || paid.length < r.payments.length)) ? paid.map((p) => row(t(`method.${p.method}`), showMoney(p.amount, f))) : null}
+        {paid.length > 1 || (paid[0] && (paid[0].method !== 'TM' || paid.length < r.payments.length)) ? paid.map((p) => row(paidName(p, t), showMoney(p.amount, f))) : null}
         {r.ship ? row(t('ship_outside'), showMoney(r.ship.amount, f), 'receipt-ship') : null}
         {tendered ? row(t('tendered'), showMoney(sum([tendered, shipCash]), f), 'receipt-tendered') : null}
         {sign(r.debt) > 0 ? row(t('o_debt'), showMoney(r.debt, f), 'receipt-debt', true) : null}
