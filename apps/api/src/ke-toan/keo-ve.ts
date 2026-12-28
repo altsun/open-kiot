@@ -11,6 +11,7 @@ import { saveCatalog, setConfirmation, type CatalogInput } from '../quy/chuyen-t
 import { KetoanApiAdapter, KetoanApiError } from './http.js';
 import { readApiKey, shopConnection } from './ket-noi.js';
 import type { LedgerReader } from './port.js';
+import { keoTonHoaDon } from '../ton-hoa-don/keo.js'; // L4-TON-Z
 
 export type ReaderFactory = (c: { baseUrl: string; apiKey: string }) => LedgerReader;
 const httpReader: ReaderFactory = (c) => new KetoanApiAdapter({ ...c, timeoutMs: 20_000 });
@@ -85,6 +86,7 @@ async function pullInTenant(t: string, makeReader: ReaderFactory): Promise<PullR
       if (done === 'done') out[c ? 'confirmed' : 'unconfirmed']++; // 'stale' = phiếu vừa được sửa trong lúc hỏi
     }
   });
+  await ask(() => keoTonHoaDon(t, inTx, plan.reader)); // L4-TON-Z — chi nhánh nào bật mới hỏi
   return out;
 }
 

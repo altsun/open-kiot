@@ -85,6 +85,7 @@ import { tongQuanAction } from './bao-cao/tong-quan.js';
 import { paperVoucherTypesAction } from './voucher/giay.js';
 import { stockDiffStateAction, stockDiffNoteAction, stockDiffSettleAction, stockDiffUploadAction, stockDiffRuleGetAction, stockDiffRuleSetAction } from './doi-chieu-ton/actions.js';
 import { giftStockAction, giftTransferAction } from './kho-qua/actions.js';
+import { invoicedStockAction, invoicedStockRuleGetAction, invoicedStockRuleSetAction } from './ton-hoa-don/actions.js';
 import { tonCungVungAction } from './ton-kho/cung-vung.js';
 import { daoTaoListAction, daoTaoSaveAction, daoTaoSoanAction } from './dao-tao/actions.js';
 import { chungTuAction, timMaAction } from './ton-kho/chung-tu.js';
@@ -164,6 +165,7 @@ export const KiotModule = {
       decimalQtyGetAction, decimalQtySetAction, // bán số lượng lẻ
       stockDiffStateAction, stockDiffNoteAction, stockDiffSettleAction, stockDiffUploadAction, stockDiffRuleGetAction, stockDiffRuleSetAction, // lệch tồn
       giftStockAction, giftTransferAction, // kho quà
+      invoicedStockAction, invoicedStockRuleGetAction, invoicedStockRuleSetAction, // tồn có hoá đơn, phần Z
       tonCungVungAction, // tồn chi nhánh cùng vùng
       ...Object.values(Quay.actions), ...Object.values(QuayNguoi.actions), ...Object.values(Vung.actions), ...Object.values(KhoQua.actions), ...Object.values(TaiKhoanThu.actions), ...Object.values(HangBan.actions), ...Object.values(Gia.actions), ...Object.values(NhomChienLuoc.actions), ...Object.values(MaVachLo.actions), ...Object.values(VoucherGiay.actions), // màn quản trị
     ] as Parameters<typeof defineModule>[0]['actions'],

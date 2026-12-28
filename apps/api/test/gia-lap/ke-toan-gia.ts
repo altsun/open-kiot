@@ -46,6 +46,8 @@ export class FakeKetoan {
   /** Xác nhận đã nhận tiền theo docKey (cửa receipt-confirmations chỉ trả phiếu CÓ xác nhận). */
   confirmations = new Map<string, { confirmedBy: string; confirmedAt: string; valid: boolean }>();
   asked: string[][] = [];
+  /** Trả lời của GET /api/v1/m/pos/stock (L4-TON-Z). */
+  stock?: (q: URLSearchParams) => Record<string, unknown>[] | Promise<Record<string, unknown>[]>;
   /** docKey mà gặp trong lô thì cả lô bị 400 (khuôn sai). */
   poison = new Set<string>();
   /** Loại chứng từ khoá không có quyền lập: có một chứng từ loại này thì cả lô bị 403 (document.routes.ts:337-352). */
@@ -105,6 +107,7 @@ export class FakeKetoan {
     const u = new URL(q.url ?? '/', 'http://x');
     if (u.pathname === '/api/v1/tenant') return send(200, { data: { code: this.tenant, name: 'Kế toán giả' } });
     if (q.method === 'GET' && this.denied && u.pathname === this.denied) return send(403, { error: { code: 'FORBIDDEN', message: 'Khoá thiếu quyền' } });
+    if (this.stock && u.pathname === '/api/v1/m/pos/stock') return send(200, { data: await this.stock(u.searchParams) });
     if (q.method === 'GET' && !u.pathname.startsWith('/api/v1/documents')) return send(200, { data: this.lists[u.pathname] ?? [] });
     if (u.pathname.endsWith('/receipt-confirmations')) {
       const keys = (u.searchParams.get('docKeys') ?? '').split(',').filter(Boolean);

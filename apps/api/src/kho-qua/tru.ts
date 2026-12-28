@@ -6,6 +6,7 @@ import type { QuotedLine } from '@open-kiot/retail-kernel';
 import { takeStock, type StockPolicy } from '../ban-hang/ghi.js';
 import type { QuayBan, Tx } from '../ban-hang/nap.js';
 import { canTru, chanKhoQuaSai } from './kho.js';
+import { chanQuaHoaDon } from '../ton-hoa-don/chan.js';
 
 export async function truDon(tx: Tx, t: string, quay: QuayBan, lines: readonly QuotedLine[], policy: StockPolicy): Promise<void> {
   if (quay.qua && lines.some((l) => l.isGift)) chanKhoQuaSai(quay.qua, quay.chiNhanh);
@@ -16,4 +17,5 @@ export async function truDon(tx: Tx, t: string, quay: QuayBan, lines: readonly Q
       throw Errors.conflict(`Kho quà ${kho} không đủ hàng tặng: chuyển thêm từ kho bán sang`, { ...d, gift: true });
     }
   }
+  await chanQuaHoaDon(tx, t, quay, lines); // L4-TON-Z — mặc định tắt
 }
