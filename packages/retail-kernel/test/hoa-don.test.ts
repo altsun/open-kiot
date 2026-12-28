@@ -87,6 +87,7 @@ describe('dòng nào gửi thuế', () => {
     expect(reviewLine({ ...free, gift: { scope: 'line', parentUnder24: true } }, true)).toEqual({ send: false, lock: 'under24' });
     expect(reviewLine({ ...free, gift: { scope: 'line' } }, true)).toEqual({ send: true, lock: null });
     expect(reviewLine({ ...free, gift: { scope: 'line', parentUnder24: false } }, true)).toEqual({ send: true, lock: null });
+    expect(reviewLine({ ...free, gift: { scope: 'unknown' } }, true)).toEqual({ send: true, lock: null }); // không rõ hàng chính: không tự bỏ dù đơn có hàng dưới 24 tháng
   });
   it('quà của cả đơn: chỉ bỏ khi đơn có hàng dưới 24 tháng', () => {
     expect([true, false].map((has) => reviewLine({ ...free, gift: { scope: 'order' } }, has))).toEqual([{ send: false, lock: 'under24_order' }, { send: true, lock: null }]);

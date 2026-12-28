@@ -126,8 +126,10 @@ const sentLines = (x: Einvoice, skip: ReadonlySet<string>) => x.lines.filter((l)
 function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<string>; onSkip: (key: string) => void; t: ShellT; f: Fmt }) {
   const on = (l: Einvoice['lines'][number]) => isSent(l, skip), sent = sentLines(x, skip), billZ = x.lines.filter((l) => l.lock === 'z');
   const total = x.can_issue ? { net: sum(sent.map((l) => l.net)), tax: sum(sent.map((l) => l.tax)), gross: sum(sent.map((l) => l.gross)) } : x.totals;
+  const orphans = x.can_issue ? x.lines.filter((l) => l.parent_unknown) : [];
   return (
     <>
+      {orphans.length ? <p className="ks-warn" role="note">{t('ei_orphan_warn', { list: orphans.map((l) => l.name).join(', ') })}</p> : null}
       <div className="ks-lines">
         <table>
           <thead><tr><th>{t('ei_send')}</th><th>{t('item')}</th><th className="ks-num">{t('qty')}</th><th className="ks-num">{t('ei_unit_price')}</th><th className="ks-num">{t('ei_net')}</th><th className="ks-num">{t('ei_vat')}</th><th className="ks-num">{t('amount')}</th></tr></thead>
@@ -135,7 +137,7 @@ function Lines({ x, skip, onSkip, t, f }: { x: Einvoice; skip: ReadonlySet<strin
             {x.lines.filter((l) => l.lock !== 'z').map((l) => (
               <tr key={l.line_key}>
                 <td><input type="checkbox" checked={on(l)} disabled={l.lock !== null || !x.can_issue} title={l.lock ? t(`ei_lock.${l.lock}`) : undefined} aria-label={t('ei_send_line', { name: l.name })} onChange={() => onSkip(l.line_key)} /></td>
-                <td>{l.name} {l.is_gift ? <em>{t('o_gift')}</em> : null}{l.under24 ? <em>{t('ei_young')}</em> : null}<small>{l.sku} · {l.unit}</small></td>
+                <td>{l.name} {l.is_gift ? <em>{t('o_gift')}</em> : null}{l.under24 ? <em>{t('ei_young')}</em> : null}{l.parent_unknown ? <em>{t('ei_orphan')}</em> : null}<small>{l.sku} · {l.unit}</small></td>
                 <td className="ks-num">{showQty(l.qty, f)}</td><td className="ks-num">{showMoney(l.unit_price, f)}</td><td className="ks-num">{showMoney(l.net, f)}</td><td className="ks-num">{showMoney(l.tax, f)}</td><td className="ks-num">{showMoney(l.gross, f)}</td>
               </tr>
             ))}

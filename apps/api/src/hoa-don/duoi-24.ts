@@ -23,21 +23,25 @@ export interface AgeView { /** Hàng bán (không phải quà) dưới 24 tháng
 // [2026-12-27 11:40 PM Johnny Chu - Chu Hoàng Anh] L2-Z24 — tách phần luật khỏi phần đọc đơn đã lưu, để lúc chốt đơn dùng đúng luật này
 /** Mã dòng quà → các mặt hàng mua của chương trình đã tặng nó. */
 export type GiftParents = ReadonlyMap<string, readonly string[]>;
-/** Quà của chương trình khai theo mặt hàng thì xét đúng mặt hàng đó; quà cả đơn, quà tay, quà đổi điểm thì xét cả đơn. */
-export async function ageOf(tx: Tx, tenantId: string, lines: readonly AgeLine[], parents: GiftParents): Promise<AgeView> {
+// [2026-12-28 06:49 PM Johnny Chu - Chu Hoàng Anh] L3-QUA-CHUA-RO — quà không rõ hàng chính thì không tự bỏ, chỉ cảnh báo (open-pos@104b3075:PLAN_TAX_GIFT_PARENT_LINK_UNDER24.md:108-117, assets/js/pos-payment.js:1352-1398)
+/** Quà của chương trình khai theo mặt hàng thì xét đúng mặt hàng đó; quà cả đơn, quà tay, quà đổi điểm thì xét cả đơn. `orphans`: quà không còn dấu vết nguồn; quà mà đơn không bán hàng chính nào của nó cũng là không rõ. */
+export async function ageOf(tx: Tx, tenantId: string, lines: readonly AgeLine[], parents: GiftParents, orphans: ReadonlySet<string> = new Set()): Promise<AgeView> {
   const sold = lines.filter((l) => !l.is_gift), young = await under24Of(tx, tenantId, sold.map((l) => l.sku));
-  const youngItems = new Set(sold.filter((l) => young.has(l.sku)).map((l) => l.item_id));
+  const soldItems = new Set(sold.map((l) => l.item_id)), youngItems = new Set(sold.filter((l) => young.has(l.sku)).map((l) => l.item_id));
   return { main: young, giftOf: (l) => {
     if (!l.is_gift) return undefined;
     const p = parents.get(l.line_key);
+    if (p ? !p.some((id) => soldItems.has(id)) : orphans.has(l.line_key)) return { scope: 'unknown' };
     return p ? { scope: 'line', parentUnder24: p.some((id) => youngItems.has(id)) } : { scope: 'order' };
   } };
 }
 /** Như trên, cho đơn đã lưu. */
 export async function ageView(tx: Tx, tenantId: string, docRef: string, lines: readonly AgeLine[]): Promise<AgeView> {
-  const { rows } = await sql<{ line_key: string; main_items: string[] }>`SELECT k.line_key, k.main_items FROM kiot_sale_khuyen_mai k JOIN kiot_sale s ON s.id = k.sale_id AND s.tenant_id = k.tenant_id
-     WHERE k.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef} AND k.gift_key <> '' AND k.main_items <> '{}'`.execute(tx);
-  return ageOf(tx, tenantId, lines, new Map(rows.map((r) => [r.line_key, r.main_items])));
+  const { rows } = await sql<{ line_key: string; main_items: string[] | null; traced: boolean }>`SELECT l.line_key, k.main_items, k.line_key IS NOT NULL OR l.manual_reason <> '' OR l.reward_key <> '' AS traced
+      FROM kiot_sale s JOIN kiot_sale_line l ON l.sale_id = s.id AND l.tenant_id = s.tenant_id AND l.is_gift
+      LEFT JOIN LATERAL (SELECT x.line_key, x.main_items FROM kiot_sale_khuyen_mai x WHERE x.tenant_id = l.tenant_id AND x.sale_id = l.sale_id AND x.line_key = l.line_key AND x.gift_key <> '' ORDER BY x.main_items = '{}' LIMIT 1) k ON true
+     WHERE s.tenant_id = ${tenantId}::bigint AND s.doc_ref = ${docRef}`.execute(tx);
+  return ageOf(tx, tenantId, lines, new Map(rows.filter((r) => r.main_items?.length).map((r) => [r.line_key, r.main_items!])), new Set(rows.filter((r) => !r.traced).map((r) => r.line_key)));
 }
 
 const SKU = z.string().trim().min(1).max(100);

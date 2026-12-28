@@ -50,3 +50,26 @@ test('chủ dán mã: mã lạ thì báo và không thêm gì, đúng thì có t
   await expect(box(page)).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
   await expect(qua).not.toBeChecked();
 });
+
+// L3-QUA-CHUA-RO: xoá lý do tặng thẳng ở CSDL để dựng quà không còn dấu vết nguồn
+test('quà không rõ của hàng nào: hộp nêu tên quà, không tự bỏ; bỏ chọn rồi gửi thì quà không lên hoá đơn', async ({ page, request }) => {
+  await query('INSERT INTO kiot_hang_duoi_24 (tenant_id, sku, created_by) SELECT id, $1, $2 FROM tenants WHERE code = $3 ON CONFLICT DO NOTHING', [SUA.sku, 'test', 'e2e']);
+  await open(page, 'THUE');
+  const lap = await client(request);
+  const sale = await lap('/api/v1/kiot/ban-hang', { quay: 'THUE', lines: [{ line_key: '1', item_id: await itemId(SUA.sku), qty: '1' }, { line_key: '2', item_id: await itemId(HANG.ao.sku), qty: '1', is_gift: true, manual_reason: 'Khách quen' }], payments: [{ method: 'TM', amount: SUA.price }] });
+  const { id } = (await query('SELECT id::text FROM kiot_sale WHERE sale_no = $1', [sale.sale_no]))[0]!;
+  await query(`SET session_replication_role = replica; UPDATE kiot_sale_line SET manual_reason = '' WHERE line_key = '2' AND sale_id = ${Number(id)}; SET session_replication_role = DEFAULT`);
+  await page.getByRole('link', { name: 'Gửi thuế', exact: true }).click();
+  await page.getByText(sale.sale_no!, { exact: true }).click();
+  await expect(box(page).getByRole('note')).toContainText(`Không rõ quà này tặng kèm hàng nào: ${HANG.ao.name}.`);
+  const qua = box(page).getByRole('checkbox', { name: `Gửi thuế ${HANG.ao.name}` });
+  await expect(qua).toBeChecked();
+  await expect(qua).toBeEnabled();
+  await qua.uncheck();
+  await nut(page, 'Gửi thuế').click();
+  await expect(box(page).getByRole('alert')).toContainText('Đơn có hàng dưới 24 tháng');
+  await nut(page, 'Gửi thuế').click();
+  await expect(box(page)).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
+  await expect(qua).not.toBeChecked();
+  await expect(box(page).getByRole('note')).toHaveCount(0);
+});

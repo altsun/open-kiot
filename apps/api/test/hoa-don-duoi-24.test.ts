@@ -71,6 +71,18 @@ describe('P5-HDDT-24 hoá đơn', () => {
     await k.ok(khai([sSUA]));
     expect(khoa(await xem(s.sale_id))).toEqual([[sSUA, true, 'paid', true], [sQUA, false, 'under24', false]]);
   });
+  // L3-QUA-CHUA-RO: xoá hoặc sửa dấu vết chương trình thẳng ở CSDL để dựng đơn thiếu dữ liệu
+  it('quà không rõ hàng chính: không tự bỏ dù đơn có hàng dưới 24 tháng, báo rõ dòng nào, người lập bỏ được; quà rõ nguồn thì không báo; gửi rồi thì thôi báo', async () => {
+    const quen = async (sua: string) => { const s = await banKemQua(SUA); await pgq(`${sua} WHERE k.sale_id = (SELECT id FROM kiot_sale WHERE doc_ref = $1)`, [s.sale_id], true); return s; };
+    const mat = await quen('DELETE FROM kiot_sale_khuyen_mai k'), lech = await quen("UPDATE kiot_sale_khuyen_mai k SET main_items = '{999999999}'"), ro = await banKemQua(SUA), tay = await ban([dong(SUA, '1'), dong(QUA, '2', { is_gift: true, manual_reason: 'Khách quen' })], '100000');
+    await k.ok(khai([sSUA]));
+    const bao = async (s: Row) => (await xem(s.sale_id)).lines.map((l: Row) => [l.sku, l.send, l.lock, l.parent_unknown]);
+    for (const s of [mat, lech]) expect(await bao(s)).toEqual([[sSUA, true, 'paid', false], [sQUA, true, null, true]]);
+    expect([(await bao(ro))[1], (await bao(tay))[1]]).toEqual([[sQUA, false, 'under24', false], [sQUA, false, 'under24_order', false]]);
+    const key = (await xem(mat.sale_id)).lines[1].line_key;
+    expect(await k.ok(gui(mat.sale_id, { skip: [key], confirm_under24: true }))).toMatchObject({ state: 'queued' });
+    expect((await bao(mat))[1]).toEqual([sQUA, false, null, false]);
+  });
   it('gửi thuế lần đầu bị hỏi lại kèm mã hàng, chưa ghi gì; xác nhận rồi mới vào hàng chờ và quà không có trên hoá đơn', async () => {
     await k.ok(khai([sSUA]));
     const s = await banKemQua(SUA);

@@ -38,6 +38,15 @@ describe('L2-Z chốt đơn', () => {
     expect([thuong.z_code, (await k.ok(k.goi('tn', 'GET', `/kiot/ban-hang?quay=${Q}&limit=2`))).items.map((x: Row) => x.z_code)]).toEqual(['', ['', s.z_code]]);
   });
 
+  // L3-BILLZ-LUAT-CU — docs/bill-z-va-hang-tang.md:48-63 của OpenPOS mâu thuẫn mã đang chạy (react/src/core/zBill.ts:20-31 chỉ đọc cờ gửi thuế); Kiot theo mã đang chạy
+  it('mã đuôi Z còn gửi thuế thì ở bill chính, mã không đuôi Z mà không gửi thuế thì sang bill Z; bill Z luôn đi kèm bill chính cùng đơn', async () => {
+    const duoiZ = await k.hang('ql', `HOP${k.RUN}Z`, KHO, '10');
+    const s = await k.ok(ban([dong(AO, '1'), tang(duoiZ, '2'), tang(QUA, '3')]));
+    expect([co(s), s.z_code]).toEqual([[['1', true, false], ['2', true, false], ['3', false, true]], `${s.sale_no}Z`]);
+    expect((await k.ok(ban([dong(duoiZ, '1'), tang(QUA, '2')]))).lines.map((l: Row) => [l.sku, l.bill_z])).toEqual([[`HOP${k.RUN}Z`, false], [`QUA${k.RUN}`, true]]);
+    expect(await pgq('SELECT sale_no FROM kiot_sale WHERE tenant_id = $1 AND doc_ref = $2', [A, s.sale_id])).toEqual([{ sale_no: s.sale_no }]);
+  });
+
   it('bán có tiền mã không gửi thuế: nhận, không lên hoá đơn, và cả đơn không tách bill Z', async () => {
     const s = await k.ok(ban([dong(AO, '1'), dong(QUA, '2'), tang(QUA, '3')], '200000'));
     expect([co(s), s.z_code]).toEqual([[['1', true, false], ['2', false, false], ['3', false, false]], '']);
