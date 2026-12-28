@@ -72,7 +72,7 @@ function Page({ v, t, f }: { v: Transfers; t: ShellT; f: Fmt }) {
 
 function Detail({ x, me, onClose, t, f }: { x: Transfer; me: Identity | null | undefined; onClose: () => void; t: ShellT; f: Fmt }) {
   const rows: [string, string][] = [
-    ['ct_from', x.from_label], ['ct_from_bank', x.from_bank_label], ['ct_to', x.to_label], ['ct_to_bank', x.to_bank_label],
+    ['ct_from', x.from_label], ['ct_from_bank', x.from_bank_label], ...(x.quay && !x.from_bank ? [['ct_till', x.quay] as [string, string]] : []), ['ct_to', x.to_label], ['ct_to_bank', x.to_bank_label],
     ['ct_amount', `${showMoney(x.amount, f)}đ`], ['ct_date', date(x.transfer_date, f)], ['ct_shift', x.shift], ['ct_reason', x.reason_code], ['ct_recv_reason', x.recv_reason_code],
     ['ct_no', x.transfer_no], ['ct_status', t(`ct_${x.status}`)], ['ct_staff', x.created_by === `user:${me?.userId}` ? me!.userName : x.created_by], ['fund_note', x.description],
     ...(x.confirmed_at ? [['ct_confirmed_by', x.confirmed_by ?? ''], ['ct_confirmed_at', dateTime(x.confirmed_at, f)]] as [string, string][] : []),

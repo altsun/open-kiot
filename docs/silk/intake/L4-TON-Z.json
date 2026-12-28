@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L4-TON-Z",
+  "ref": "L4-TON-Z",
+  "target_branch": "main",
+  "base_sha": "48545fa91ebc60e6a38ffe96a3e7ad7c5670d4c7",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "tồn có hoá đơn, tồn không hoá đơn Z, chặn bán quá tồn",
+      "status": "OK",
+      "ids": [
+        "retail.bill-z",
+        "retail.min-sale-total",
+        "retail.online-order",
+        "retail.sale-window",
+        "retail.checkout-attempt"
+      ],
+      "result_digest": "sha256:a1a65cf2d1a38014fdfb3ca14218145b8d4cd55fbec051edbfd41b6c9d1c7167",
+      "at": "2026-12-28T11:36:14.535Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "tồn có hoá đơn, tồn không hoá đơn Z, chặn bán quá tồn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:36:14.535Z"
+    },
+    {
+      "op": "library.search",
+      "query": "tồn có hoá đơn, tồn không hoá đơn Z, chặn bán quá tồn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:36:14.535Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}

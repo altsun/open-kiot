@@ -4,10 +4,10 @@ id: retail.gift-stock
 title: Kho quà riêng của chi nhánh
 intent: Hàng tặng xuất và nhập ở kho quà riêng khi chi nhánh có kho đó, để tồn hàng bán và chứng từ Kế toán không lẫn hàng khuyến mại.
 keywords: [kho-qua, KKM, qua-tang, khuyen-mai, ton-kho, gift-stock]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c0ee75ba91167aec21cb69df4c7270ded4a7cdf1
+commit: 6325a35d595a5ffe32fd91662168d2e0a5ce2b44
 updated: 2026-12-28
 origin: native
 spec: proposed
@@ -38,6 +38,7 @@ Hàng tặng xuất và nhập ở kho quà riêng khi chi nhánh có kho đó, 
 | R05 | Bán, đổi, trả, huỷ, chuyển kho khoá tồn theo cùng một thứ tự: mã kho rồi mặt hàng | `apps/api/src/kho-qua/kho.ts#canTru` |
 | R06 | Người đứng quầy chuyển được hàng từ kho bán sang kho quà của chi nhánh mình: số lượng lớn hơn 0 và không quá tồn kho bán, kể cả khi cửa hàng cho bán âm; phiếu nhận luôn | `apps/api/src/kho-qua/actions.ts#giftTransferAction` |
 | R07 | Chi nhánh có kho quà thì chứng từ bán nêu kho ở từng dòng, chứng từ trả nêu kho ở dòng quà và dòng hàng lỗi; đơn lập trước khi khai kho quà giữ nguyên, không nêu kho | `apps/api/src/kho-qua/kho.ts#khoSo` · `apps/api/src/ke-toan/chung-tu.ts#toSaleDocument` |
+| R08 | Màn bán hiện tồn kho quà ở hộp quà tay (chưa khai kho quà thì hiện tồn kho bán); quà khuyến mại còn thiếu thì có nút chuyển, điền sẵn đúng số còn thiếu sau khi trừ tồn kho quà, và gửi lại sau khi mất trả lời không chuyển hai lần | `apps/web/src/model/sale/gift-stock.ts#giftShort` · `apps/web/src/controller/sale/useGiftStock.ts#useGiftStock` · `apps/web/src/view/sale/GiftTransferSheet.tsx#GiftTransferSheet` |
 
 ## Ghi công
 
@@ -59,6 +60,9 @@ Hàng tặng xuất và nhập ở kho quà riêng khi chi nhánh có kho đó, 
 | R05 | positive | `apps/api/test/kho-qua.test.ts` | đổi hàng có quà ở cả hai phía: từng kho đúng số; nhiều lượt bán, đổi, chuyển cùng lúc không khoá chéo và không lệch tồn |
 | R06 | positive | `apps/api/test/kho-qua.test.ts` | chuyển từ kho bán sang kho quà ở quầy: thu ngân làm được, nhận luôn, tồn đổi ngay; số 0, quá tồn kho bán, quầy chi nhánh khác thì từ chối |
 | R07 | positive | `apps/api/test/kho-qua-ke-toan.test.ts` | chưa có kho quà thì chứng từ không nêu kho; có kho quà thì dòng bán nêu kho bán, dòng quà nêu kho quà; phiếu trả nêu kho quà ở dòng quà |
+| R08 | positive | `apps/web/test/gift-stock.test.ts` | thiếu = số tặng trừ tồn, tồn âm tính như 0, tính theo ĐVT nhỏ nhất và làm tròn lên |
+| R08 | positive | `apps/web/e2e/kho-qua.e2e.ts` | quà hết ở kho quà: chuyển từ kho bán ngay trong bảng khuyến mãi; quá tồn kho bán thì chặn; mất trả lời bấm lại không chuyển hai lần |
+| R08 | negative | `apps/web/e2e/kho-qua.e2e.ts` | chi nhánh không có kho quà riêng: hộp quà tay hiện tồn kho bán, quà hết tồn thì không có nút chuyển |
 
 ## Nguồn
 
@@ -70,10 +74,12 @@ Hàng tặng xuất và nhập ở kho quà riêng khi chi nhánh có kho đó, 
 - `apps/api/src/ban-hang/lap-phieu-tra.ts`
 - `apps/api/src/kho-qua/actions.ts`
 - `apps/api/src/ke-toan/chung-tu.ts`
+- `apps/web/src/model/sale/gift-stock.ts`
+- `apps/web/src/controller/sale/useGiftStock.ts`
+- `apps/web/src/view/sale/GiftTransferSheet.tsx`
 - Nguồn luật: `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/catalog.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/domain/order.ts`, `hoanganh8389/open-ketoan@e387cf7f4:modules/pos/api/domain/returns.ts`, `hoanganh8389/open-pos@104b3075:react/src/features/promotions/giftTransfer.ts`
 
 ## Khác hệ cũ
 
 - Open Kế toán đòi kho quà thuộc loại KKM ở danh mục kho; Kiot không có loại kho nên chỉ chặn khi kho đang là kho bán hoặc kho hàng trả lại.
 - Quà "món rẻ nhất" lấy từ kệ bán nhưng vẫn trừ kho quà như Open Kế toán; số lượng của suất này không kẹp trước theo tồn kho quà, thiếu thì chặn lúc chốt đơn.
-- Màn bán chưa hiện tồn kho quà và nút chuyển sang kho quà: phần này của lane màn bán, máy chủ đã có đường gọi.

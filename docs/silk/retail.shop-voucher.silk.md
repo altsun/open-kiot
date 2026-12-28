@@ -4,11 +4,11 @@ id: retail.shop-voucher
 title: Voucher của cửa hàng và của hãng tại quầy
 intent: Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cửa hàng là chiết khấu, voucher hãng là khoản hãng trả thay. Mỗi mã dùng một lần, đúng khách, đúng hạn, và thu hồi được khi khách trả hàng đã làm phát sinh voucher.
 keywords: [voucher, phiếu giảm giá, voucher hãng, gift voucher, coupon một lần, lần mua sau, phát voucher, thu hồi voucher]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c0ee75ba91167aec21cb69df4c7270ded4a7cdf1
-updated: 2026-12-27
+commit: 6325a35d595a5ffe32fd91662168d2e0a5ce2b44
+updated: 2026-12-28
 origin: retrospective
 spec: proposed
 implementation: partial
@@ -45,6 +45,7 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 | R07 | Huỷ đơn chờ tiền thì mã đã dùng trở lại còn dùng được, và phần voucher hãng không tính vào tiền trả lại khách | `apps/api/src/voucher/tren-don.ts#releaseVouchers` · `apps/api/src/voucher/tren-don.ts#paidByCustomer` |
 | R08 | Voucher giấy có mệnh giá thu theo tờ: ít nhất một tờ, số tiền đúng bội số mệnh giá và khớp số tờ, mỗi loại một phần thu; chỉ nhận loại đang dùng ở chi nhánh của quầy | `packages/retail-kernel/src/paper-voucher.ts#checkPaper` · `apps/api/src/voucher/giay.ts#takePaper` |
 | R09 | Đơn giữ tên loại, số tờ và mệnh giá lúc bán, sau này đổi hay ngừng loại không làm đơn cũ đổi; Kế toán nhận mã hình thức đã khai cho loại, chưa khai thì VOUCHER | `apps/api/src/voucher/giay.ts#recordPaper` · `apps/api/src/ke-toan/nap-chung-tu.ts` |
+| R10 | Cửa hàng tự khai loại voucher giấy ở Thiết lập: mệnh giá là số đồng nguyên lớn hơn 0, mã loại không trùng, màn không cho đổi mã sau khi lập; ngừng nhận thì hộp chia tiền bỏ dòng đó | `modules/ban-hang/voucher-giay.ts` · `apps/web/src/model/voucher/paper-admin.ts#paperBody` · `apps/web/src/view/voucher/PaperSheet.tsx#PaperSheet` |
 
 ## Khác biệt đã biết
 
@@ -53,8 +54,7 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 - Phạm vi áp dụng khai theo mặt hàng; Kiot chưa có nhãn hàng nên không khai được theo nhãn.
 - Trả hàng của đơn có voucher hãng: hoàn đủ tiền dòng hàng như POS, kể cả phần hãng trả thay.
 - Mã không dùng được thì màn bán báo lý do, đơn bán tiếp không có mã đó, như POS cũ.
-- Chưa có màn quản lý đợt phát.
-- R08: OpenPOS khai cứng hai loại 20.000đ và 37.000đ; Kiot cho cửa hàng khai loại ở màn Voucher giấy.
+- R08: OpenPOS khai cứng hai loại 20.000đ và 37.000đ; Kiot cho cửa hàng khai loại ở Thiết lập, mục Voucher giấy.
 - R08: thu nợ chưa nhận voucher giấy, như Kế toán. Huỷ đơn chờ tiền thì số tiền trả lại khách gồm cả giá trị voucher giấy: thu ngân trả lại tờ voucher.
 
 ## Ghi công
@@ -63,6 +63,7 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 
 ## Lịch sử
 
+- 2026-12-28: 0.3.0, thêm R10 (màn khai loại voucher giấy, việc L2-VOUCHER-GIAY-MAN); không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.2.0, thêm R08, R09 (voucher giấy có mệnh giá) — hồi cứu từ hoanganh8389/open-pos@104b3075 (react/packages/pos-core/src/split.ts); không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 
@@ -97,9 +98,15 @@ Cửa hàng phát voucher cho khách rồi khách dùng ở quầy: voucher cử
 | R08 | negative | `apps/web/test/paper-voucher.test.ts` | gõ lẻ mệnh giá thì báo bội số gần nhất phía dưới, chưa đủ một tờ thì báo, và chưa xác nhận được |
 | R08 | positive | `apps/web/e2e/voucher-giay.e2e.ts` | voucher mệnh giá: tick điền số tờ còn vừa, gõ lẻ thì báo dưới dòng; đơn, bill và chi tiết đơn ghi loại và số tờ |
 | R08 | negative | `apps/web/e2e/voucher-giay.e2e.ts` | loại voucher vừa ngừng nhận: máy chủ từ chối, giỏ còn nguyên, mở lại hộp thì hết dòng đó |
+| R10 | positive | `apps/web/e2e/voucher-giay-man.e2e.ts` | khai loại ở Thiết lập rồi thu được ở hộp chia tiền; mất trả lời bấm lại vẫn một loại; ngừng nhận thì hết dòng |
+| R10 | negative | `apps/web/e2e/voucher-giay-man.e2e.ts` | sửa loại: mã khoá, đổi mệnh giá và hình thức Kế toán; khai trùng mã thì báo, không ghi đè |
+| R10 | negative | `apps/web/test/paper-admin.test.ts` | chỉ đúng ô phải sửa: mã có dấu, thiếu tên, mệnh giá trống, bằng 0, âm hay có lẻ, hình thức và chi nhánh sai chữ |
 
 ## Nguồn
 
+- `modules/ban-hang/voucher-giay.ts`
+- `apps/web/src/model/voucher/paper-admin.ts`
+- `apps/web/src/view/voucher/PaperSheet.tsx`
 - `packages/retail-kernel/src/shop-voucher.ts`
 - `apps/api/src/voucher/tren-don.ts`
 - `apps/api/src/ban-hang/lap-don.ts`

@@ -59,8 +59,8 @@ export const isBuyerError = (message: string | null | undefined): boolean => /BU
 export interface ReviewLine {
   /** Khách trả cho cả dòng, sau giảm. */
   gross: string; sendTax: boolean;
-  /** Quà: gắn với một dòng hàng (parentUnder24 biết khi đã xác định được hàng chính) hay quà của cả đơn. */
-  gift?: { scope: 'line' | 'order'; parentUnder24?: boolean };
+  /** Quà: gắn với một dòng hàng (parentUnder24 biết khi đã xác định được hàng chính), quà của cả đơn, hay không rõ của hàng nào (unknown: không tự bỏ, nơi gọi cảnh báo). */
+  gift?: { scope: 'line' | 'order' | 'unknown'; parentUnder24?: boolean };
   /** Lựa chọn lần trước của thu ngân, chỉ dùng cho dòng bật tắt được. */
   skipped?: boolean;
 }

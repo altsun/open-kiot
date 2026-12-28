@@ -1,0 +1,43 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-KHO-QUA-BAN",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "8e971cabbb7a26fbf03cf413e38deb564e209e23",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "kho quà ở màn bán, chuyển hàng sang kho quà khi quà hết tồn",
+      "status": "OK",
+      "ids": [
+        "retail.stock-transfer",
+        "retail.gift-stock",
+        "retail.stock-reconcile-gate",
+        "retail.return-approval",
+        "retail.stock-lot"
+      ],
+      "result_digest": "sha256:72b2bcb5eb4c87beffc10eb74b120d6df424a4416beb2e828eab20701793496d",
+      "at": "2026-12-28T11:17:14.376Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "kho quà ở màn bán, chuyển hàng sang kho quà khi quà hết tồn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:17:14.376Z"
+    },
+    {
+      "op": "library.search",
+      "query": "kho quà ở màn bán, chuyển hàng sang kho quà khi quà hết tồn",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T11:17:14.376Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}

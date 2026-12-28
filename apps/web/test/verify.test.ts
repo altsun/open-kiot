@@ -3,7 +3,7 @@
 // [2026-12-27 04:45 PM Johnny Chu - Chu Hoàng Anh] L1-KIEM-GIO — kiểm giỏ trước khi thu tiền. Tình huống lấy từ open-pos@104b3075:react/packages/pos-core/src/verify.test.ts.
 import { describe, expect, it } from 'vitest';
 import { newAttempt } from '../src/model/sale/attempt';
-import { activeTab, addItem, addTab, emptyCart, putAttempt, selectTab, setQty, setUnit, type CartState, type FoundItem } from '../src/model/sale/cart';
+import { activeTab, addItem, addTab, emptyCart, putAttempt, selectTab, setQty, setUnit, type CartState, type FoundItem, type SaleUnit } from '../src/model/sale/cart';
 import { addGift } from '../src/model/sale/manual';
 import { seePrices } from '../src/model/sale/reprice';
 import { hasIssue, verifyCart } from '../src/model/sale/verify';
@@ -52,6 +52,28 @@ describe('L1-KIEM-GIO kiểm giỏ', () => {
       .toEqual([['price', { from: '26000', to: '27000', unit: 'Lốc' }], ['tax', { from: 'R08', to: 'R10' }]]);
     const gone = run(cart('Lốc', '2'), [SUA({ units: [SUA().units[0]!] })]);
     expect(gone).toMatchObject({ lines: [['Lon', '8']], changes: [['unit_gone', { from: 'Lốc', qty: '8', to: 'Lon' }]] });
+  });
+  it('ĐVT mất mà ĐVT bán chính không chia đúng lượng gốc thì lấy ĐVT lớn nhất chia đúng; không bao giờ tăng hay giảm lượng gốc', () => {
+    const [lon, loc, thung] = SUA().units as [SaleUnit, SaleUnit, SaleUnit], hop: SaleUnit = { unit: 'Hộp', ratio: '2', price_gross: '13000' };
+    const doi = (units: SaleUnit[], qty: string) => { const s = cart('Lốc', qty), r = run(s, [SUA({ units })]); return [r.lines, r.changes.map((c) => c[0])]; };
+    expect(doi([thung, lon], '6')).toEqual([[['Thùng', '1']], ['unit_gone']]);
+    expect(doi([thung, lon], '2')).toEqual([[['Lon', '8']], ['unit_gone']]);
+    expect(doi([thung, lon, hop], '2')).toEqual([[['Hộp', '4']], ['unit_gone']]);
+    expect(doi([thung, lon, { ...hop, price_gross: null }], '2')).toEqual([[['Lon', '8']], ['unit_gone']]);
+    expect(doi([{ ...lon, unit: 'Kg', ratio: '10', decimal: true }, lon], '2')).toEqual([[['Kg', '0.8']], ['unit_gone']]);
+    expect(loc.ratio).toBe('4');
+  });
+  it('hàng bán giá 0 (nội bộ, không gửi thuế): không chặn vì giá, vẫn kẹp theo tồn và chặn khi hết', () => {
+    const o = (qty_available: string) => SUA({ qty_available, units: SUA().units.map((u) => ({ ...u, price_gross: '0' })) });
+    const s = cart('Lon', '5');
+    expect(run(s, [o('100')])).toMatchObject({ lines: [['Lon', '5']], blockers: [] });
+    expect(run(s, [o('3')])).toMatchObject({ lines: [['Lon', '3']], blockers: [] });
+    expect(run(s, [o('0')]).blockers).toEqual([['out', {}]]);
+  });
+  it('chỉ báo đổi giá khi vẫn cùng ĐVT và chênh từ 1đ; hạ ĐVT thì không báo giá', () => {
+    const gia = (price_gross: string, qty_available = '100') => run(cart('Lốc', '1'), [SUA({ qty_available, units: [SUA().units[0]!, { unit: 'Lốc', ratio: '4', price_gross }] })]).changes.map((c) => c[0]);
+    expect([gia('26000.00'), gia('26000.9'), gia('25999.5'), gia('26001'), gia('25999')]).toEqual([[], [], [], ['price'], ['price']]);
+    expect(gia('27000', '3')).toEqual(['unit_down']);
   });
   it('báo giá lại đã mang thuế mới thì lần kiểm giỏ vẫn báo thuế cũ và mới, đúng một lần', () => {
     const s = cart('Lốc', '1'), key = activeTab(s).lines[0]!.key;

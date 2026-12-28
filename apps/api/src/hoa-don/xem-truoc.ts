@@ -31,7 +31,7 @@ export const readEinvoice = async (tx: Tx, tenantId: string, docRef: string): Pr
 export const EMPTY_BUYER: Buyer = { tax_code: '', name: '', company: '', address: '', phone: '', email: '' };
 export const problemOf = (b: Buyer): BuyerProblem | null => buyerProblem({ taxCode: b.tax_code, name: b.name, address: b.address, email: b.email });
 
-export interface ReviewItem extends InvoiceItem { sku: string; is_gift: boolean; /** Hàng bán dưới 24 tháng. */ under24: boolean; send: boolean; lock: LineLock | null }
+export interface ReviewItem extends InvoiceItem { sku: string; is_gift: boolean; /** Hàng bán dưới 24 tháng. */ under24: boolean; /** Quà không rõ của hàng nào: vẫn gửi, người lập xem lại. */ parent_unknown: boolean; send: boolean; lock: LineLock | null }
 export interface Review { sale: Awaited<ReturnType<typeof readSale>>; row: EinvoiceRow | null; lines: ReviewItem[]; buyer: Buyer }
 
 /** Trạng thái mà nội dung hoá đơn còn sửa được. */
@@ -47,7 +47,7 @@ export async function review(tx: Tx, tenantId: string, docRef: string, actor: st
   const lines = sale.lines.map((l): ReviewItem => {
     const m = invoiceLine({ unitPriceGross: l.unit_price_gross, unitQty: l.qty, discountGross: l.discount_gross, taxRate: rateOfTaxCode(l.tax_code) });
     const gift = age.giftOf(l), r = reviewLine({ gross: l.gross, sendTax: l.send_tax, skipped: skipped.has(l.line_key), ...(gift ? { gift } : {}) }, age.main.size > 0);
-    return { line_key: l.line_key, sku: l.sku, name: l.name, unit: l.unit, qty: l.qty, unit_price: m.unitPrice, tax_code: l.tax_code, net: m.net, tax: m.tax, gross: m.gross, is_gift: l.is_gift, under24: !l.is_gift && age.main.has(l.sku), ...r, ...(sent ? { send: sent.has(l.line_key) } : {}) };
+    return { line_key: l.line_key, sku: l.sku, name: l.name, unit: l.unit, qty: l.qty, unit_price: m.unitPrice, tax_code: l.tax_code, net: m.net, tax: m.tax, gross: m.gross, is_gift: l.is_gift, under24: !l.is_gift && age.main.has(l.sku), parent_unknown: !sent && r.lock === null && gift?.scope === 'unknown', ...r, ...(sent ? { send: sent.has(l.line_key) } : {}) };
   });
   for (const k of skip ?? []) {
     const l = lines.find((x) => x.line_key === k);

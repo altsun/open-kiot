@@ -6,11 +6,12 @@ export const shellVi = {
   crash_reloading: 'Đã có bản POS mới, đang tải lại…', crash_reload: 'Tải lại', to_sale: 'Về màn bán', crash_detail: 'Chi tiết cho người hỗ trợ', page_404: '404 - Không có trang này',
   account: 'Nhân viên phụ trách', account_title: 'Tài khoản: đổi mật khẩu, đăng xuất',
   shift_btn_open_title: 'Mở ca: đếm tiền đầu ca trong két rồi mở ca để bán', shift_btn_close_title: 'Chốt ca: đếm két theo mệnh giá, xem việc còn dở, in phiếu chốt ca',
-  admin_open: 'Mở trang quản trị', admin_loading: 'Đang tải…',
+  menu_new: 'Mới', menu_new_in: 'Có mục mới', admin_open: 'Mở trang quản trị', admin_loading: 'Đang tải…',
   pw_title: 'Đổi mật khẩu', pw_hint: 'Mật khẩu dùng chung cho mọi cửa hàng và trang quản trị.', pw_current: 'Mật khẩu hiện tại', pw_next: 'Mật khẩu mới', pw_confirm: 'Nhập lại mật khẩu mới',
   pw_need_current: 'Nhập mật khẩu hiện tại', pw_too_short: 'Mật khẩu mới cần ít nhất {min} ký tự', pw_same: 'Mật khẩu mới phải khác mật khẩu hiện tại', pw_need_confirm: 'Nhập lại mật khẩu mới', pw_mismatch: 'Hai ô mật khẩu mới không khớp',
   pw_wrong: 'Mật khẩu hiện tại không đúng', pw_failed: 'Không đổi được mật khẩu', pw_busy: 'Đang đổi…', pw_done: 'Đã đổi mật khẩu.', pw_cancel: 'Huỷ',
   tabs_title: 'Trang đang mở', tabs_fixed: '{name} (tab cố định)', tabs_drag: '{name} — kéo để đổi chỗ', tabs_close: 'Đóng trang {name}', tabs_close_all: 'Đóng tất cả', tabs_close_all_title: 'Đóng mọi trang, giữ lại Bán hàng và tab cố định',
+  tabs_online: '{n} đơn online đang chờ', tabs_news: 'Khách vừa phản hồi {n} đơn online (sửa, huỷ, nhắn, khiếu nại).', tabs_news_see: 'Xem', tabs_news_hide: 'Ẩn',
   tabs_waiting: '{receipts} phiếu chờ nhận · {approvals} đề nghị chờ duyệt', tabs_ask_one: 'Đóng {name}?', tabs_ask_all: 'Đóng tất cả trang?', tabs_lose_yes: 'Đóng, bỏ thay đổi',
   tabs_lose_one: 'Trang này đang có thay đổi chưa lưu. Đóng sẽ bỏ các thay đổi đó.', tabs_lose_all: '{n} trang đang có thay đổi chưa lưu. Đóng sẽ bỏ các thay đổi đó.',
 } as const;

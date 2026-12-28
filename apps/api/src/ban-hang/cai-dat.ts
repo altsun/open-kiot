@@ -33,8 +33,13 @@ export const MIN_TOTAL_KEY = 'bizcity.kiot.min_sale_total';
 export const SHIP_COLLECT_KEY = 'bizcity.kiot.ship_collect';
 // [2026-12-28 02:06 AM Johnny Chu - Chu Hoàng Anh] L1-SO-LE — bán số lượng lẻ, mặc định tắt (open-pos features.decimalQty)
 export const DECIMAL_QTY_KEY = 'bizcity.kiot.decimal_qty';
+// [2026-12-28 05:58 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE-TAB — dùng đơn online; mặc định BẬT vì Kiot đã có sẵn màn này (open-ketoan bizcity.pos.feature_online_orders mặc định tắt)
+export const ONLINE_ORDERS_KEY = 'bizcity.kiot.online_orders';
 // [2026-12-28 08:53 AM Johnny Chu - Chu Hoàng Anh] L3-LECH-KET — chốt ca lệch két thì lập phiếu kế toán, mặc định bật (open-ketoan modules/pos/api/settings.ts:76 cashDiffJournal)
 export const CASH_DIFF_KEY = 'bizcity.kiot.cash_diff_journal';
+// [2026-12-28 07:24 PM Johnny Chu - Chu Hoàng Anh] L1-HOI-HINH-THUC — câu hỏi lại trước khi chọn một hình thức thu (open-pos@104b3075:react/src/features/checkout/SplitDialog.tsx:21, chuyển khoản về tài khoản công ty tổng); trống là không hỏi
+export const ASK_METHODS = ['CK', 'QR', 'POS'] as const;
+export const METHOD_ASK_KEY = (m: (typeof ASK_METHODS)[number]) => `bizcity.kiot.method_ask.${m.toLowerCase()}`;
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -81,6 +86,11 @@ const ENTRIES: SettingEntry[] = [{
   valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.sale.confirm' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
 },
 {
+  key: ONLINE_ORDERS_KEY, label: 'Đơn online', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.online_orders', default: '"on"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.online.create' }, { kind: 'action', ref: 'kiot.online-bot.create' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
+},
+{
   key: EINVOICE_ISSUER_KEY, label: 'Nơi phát hành hoá đơn điện tử', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.einvoice_issuer', default: '"none"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(none|kiot|accounting)', usedBy: [{ kind: 'action', ref: 'kiot.einvoice.issue' }, { kind: 'action', ref: 'kiot.einvoice-rule.set' }],
@@ -100,6 +110,11 @@ const ENTRIES: SettingEntry[] = [{
   storage: 'tenants.settings.kiot.cash_diff_journal', default: '"on"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.ca.close' }, { kind: 'action', ref: 'kiot.ke-toan.lech-ket.set' }],
 },
+...ASK_METHODS.map((m): SettingEntry => ({
+  key: METHOD_ASK_KEY(m), label: `Câu hỏi lại trước khi chọn hình thức ${m}`, owner: 'kiot', scopes: ['tenant'],
+  storage: `tenants.settings.kiot.method_ask.${m.toLowerCase()}`, default: '""', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'string', usedBy: [{ kind: 'action', ref: 'kiot.sale-rule.get' }, { kind: 'action', ref: 'kiot.sale-rule.set' }],
+})),
 ...AXES.map((axis): SettingEntry => ({
   key: AUTHORITY_KEY(axis), label: axis === 'users' ? 'Ai quản tài khoản người dùng' : 'Ai gán vai cho người dùng', owner: 'kiot', scopes: ['tenant'],
   storage: `tenants.settings.kiot.authority.${axis}`, default: '"app"', class: 'B', permission: 'kiot:cau-hinh-sua',
@@ -142,3 +157,9 @@ export async function cutoverAt(db: Db, tenantId: string, quayId: string | null)
 
 // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] L2-NO — công tắc bật / tắt của cửa hàng; giá trị lạ ⇒ tắt
 export const switchOn = async (db: Db, tenantId: string, key: string): Promise<boolean> => (await getSetting(db, tenantId, key)).value === 'on';
+
+/** Câu hỏi lại theo hình thức, chỉ các hình thức có câu; không có câu nào ⇒ undefined. */
+export async function methodAsks(db: Db, tenantId: string): Promise<Partial<Record<(typeof ASK_METHODS)[number], string>> | undefined> {
+  const all = await Promise.all(ASK_METHODS.map(async (m) => [m, (await getSetting(db, tenantId, METHOD_ASK_KEY(m))).value] as const)), on = all.filter((x): x is [(typeof ASK_METHODS)[number], string] => typeof x[1] === 'string' && x[1] !== '');
+  return on.length ? Object.fromEntries(on) : undefined;
+}

@@ -4,10 +4,10 @@ id: retail.counter-landing
 title: Đăng nhập vào thẳng máy bán
 intent: Người đứng quầy mở máy là bán được ngay: đăng nhập xong ở máy bán, không lạc vào khung quản trị, không bị đẩy ra giữa ca.
 keywords: [dang-nhap, dang-xuat, phien, khung-quan-tri, thu-ngan, may-ban]
-version: 0.1.0
+version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: c0ee75ba91167aec21cb69df4c7270ded4a7cdf1
+commit: 6325a35d595a5ffe32fd91662168d2e0a5ce2b44
 updated: 2026-12-28
 origin: native
 spec: proposed
@@ -35,6 +35,8 @@ Người đứng quầy mở máy là bán được ngay: đăng nhập xong ở
 | R02 | Đăng xuất ở máy bán thì về màn đăng nhập; tải lại hay bấm lùi vẫn ở đó | `apps/web/src/view/AuthGate.tsx#AuthGate` |
 | R03 | Máy dùng mỗi ngày giữ phiên tới 30 ngày; bỏ máy quá 14 ngày thì phải đăng nhập lại | `apps/web/src/controller/useSession.ts` |
 | R04 | Cửa hàng nào cũng có sẵn vai Thu ngân với đủ quyền bán, không có quyền cấu hình | `apps/api/src/authz.ts` |
+| R05 | Màn mới có thêm đeo chấm "mới" ở mục của nó trên menu, nhóm chứa nó cũng đeo; máy này mở màn đó một lần thì chấm tắt; người không thấy mục đó thì không thấy chấm | `apps/web/src/model/page-news.ts#hasNews` · `apps/web/src/controller/shell/usePageNews.ts#usePageNews` · `apps/web/src/view/shell/AdminMenu.tsx#AdminMenu` |
+| R06 | Mục hay dùng nằm thẳng trên thanh đầu trang, bấm là mở thành tab bên cạnh màn bán: giỏ hàng còn nguyên, bấm lại không mở trùng | `apps/web/src/view/sale/CounterFrame.tsx#CounterFrame` |
 
 ## Ghi công
 
@@ -52,6 +54,10 @@ Người đứng quầy mở máy là bán được ngay: đăng nhập xong ở
 | R03 | positive | `apps/api/test/phien-ca-ban.test.ts` | mở máy mỗi ngày trong 29 ngày thì không phải đăng nhập lại; bỏ máy quá 14 ngày thì phải |
 | R03 | negative | `apps/api/test/phien-ca-ban.test.ts` | mở máy mỗi ngày trong 29 ngày thì không phải đăng nhập lại; bỏ máy quá 14 ngày thì phải |
 | R04 | positive | `apps/api/test/dang-nhap.test.ts` | đúng mật khẩu ⇒ vé; me trả đúng vai; quyền Kiot theo vai |
+| R05 | positive | `apps/web/e2e/menu-moi.e2e.ts` | mục mới đeo chấm, nhóm có mục mới bên trong cũng đeo; mở màn đó rồi thì hết, tải lại vẫn hết |
+| R05 | positive | `apps/web/test/page-news.test.ts` | mục có cờ mới đeo chấm tới khi đã mở; mục khác không; mở phần con hay có bộ lọc vẫn là màn đó |
+| R05 | negative | `apps/web/test/page-news.test.ts` | nhóm đeo chấm khi có mục mới bên trong chưa mở; mục mới nằm ngoài nhóm thì không kéo theo nhóm |
+| R06 | positive | `apps/web/e2e/menu-moi.e2e.ts` | bấm mục trên thanh menu thì mở thành tab trên màn bán, giỏ hàng còn nguyên; bấm lại không mở trùng |
 
 ## Nguồn
 
@@ -62,10 +68,15 @@ Người đứng quầy mở máy là bán được ngay: đăng nhập xong ở
 - `apps/web/src/view/AuthGate.tsx`
 - `apps/web/src/controller/useSession.ts`
 - `apps/api/src/authz.ts`
-- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-login.php`, `hoanganh8389/open-pos@104b3075:include/class-tmdpos-init.php`
+- `apps/web/src/model/page-news.ts`
+- `apps/web/src/controller/shell/usePageNews.ts`
+- `apps/web/src/view/sale/CounterFrame.tsx`
+- Nguồn luật: `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-login.php`, `hoanganh8389/open-pos@104b3075:include/class-tmdpos-init.php`, `hoanganh8389/open-pos@104b3075:includes/class-tgs-pos-header-menu.php:144`, `hoanganh8389/open-pos@104b3075:react/src/features/sale/header/PosHeader.tsx:169`
 
 ## Khác hệ cũ
 
 - Open POS chuyển hướng từ wp-admin và wp-login; Kiot có một cửa đăng nhập và một khung quản trị riêng, luật áp vào khung đó.
 - Open POS giữ phiên 60 ngày; Kiot theo lõi: tối đa 30 ngày, bỏ máy 14 ngày thì đăng nhập lại.
 - Địa chỉ đang mở ở màn khác của máy bán (đơn hàng, ca) được giữ sau khi đăng nhập lại, không ép về màn bán.
+- Open POS để chấm "mới" tới khi người viết mã gỡ cờ; Kiot tắt chấm khi máy đó đã mở màn, nên máy khác vẫn thấy.
+- Open POS có chỗ khai mục đẩy ra thanh nhưng chưa có mục nào; Kiot để sẵn các mục của máy bán trên thanh.

@@ -34,7 +34,8 @@ export interface Receipt extends Omit<Quote, 'vouchers'> {
 }
 
 /** Công tắc của cửa hàng: bán ghi nợ, giảm tay cho mọi nhân viên, sửa khách tại quầy. */
-export interface SaleRule { sell_on_credit: boolean; manual_promo_all: boolean; customer_edit: boolean; require_shift?: boolean; ship_collect?: boolean }
+export type MethodAsk = Partial<Record<'CK' | 'QR' | 'POS', string>>;
+export interface SaleRule { sell_on_credit: boolean; manual_promo_all: boolean; /** Người đang đăng nhập được giảm tay, tặng quà ngoài chương trình. */ manual_promo_me?: boolean; customer_edit: boolean; require_shift?: boolean; ship_collect?: boolean; /** Câu hỏi lại trước khi chọn hình thức (L1-HOI-HINH-THUC). */ method_ask?: MethodAsk }
 export type Shift = { opened_at: string } | null;
 
 const READ = { timeoutMs: 10_000 };
@@ -66,6 +67,8 @@ export const saleApi = (call: KeyedCall) => ({
   blocksStock: async (): Promise<boolean> => ((await call('kiot.stock-policy.get', {}, READ)) as { value: string }).value === 'block',
   /** Các nguồn đang dùng, dòng đầu là mặc định. */
   sources: async (): Promise<SaleSource[]> => ((await call('kiot.sale-source.list', {}, READ)) as { items: SaleSource[] }).items.filter((x) => x.active),
+  /** Tổng đơn tối thiểu ở quầy; 0 = tắt. */
+  minTotal: async (quay: string): Promise<number> => ((await call('kiot.sale.min-total', { quay }, READ)) as { min_total: number }).min_total,
   paperVouchers: async (quay: string): Promise<PaperVoucher[]> => ((await call('kiot.voucher.paper-types', { quay }, READ)) as { items: PaperVoucher[] }).items,
   quote: (ask: QuoteAsk): Promise<Quote> => call('kiot.sale.quote', { ...ask }, READ),
   confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),

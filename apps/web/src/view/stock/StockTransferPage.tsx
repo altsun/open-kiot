@@ -12,7 +12,7 @@ import { useSaleT } from '../../i18n/sale';
 import { STOCK_MOVE_HASH, STOCK_MOVE_TABS, stockMoveHash, stockMoveNew, stockMoveTabHash, stockMoveTabOf } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
-import { showQty, type Fmt } from '../../model/sale/money';
+import { showQty, sumQty, type Fmt } from '../../model/sale/money';
 import { badDays, filterFlow, nearDays, needsAction, STAGES, stageCounts, type Flow, type Stage } from '../../model/stock/flow';
 import { BranchPick, BranchSelect } from '../fund/FundPage';
 import { saveFile } from '../save-file';
@@ -85,7 +85,7 @@ function Page({ v, fresh, t, f }: { v: StockTransfers; /** Địa chỉ yêu c�
       </div>
       {v.data?.cut ? <p className="ks-warn" role="alert">{t('ck_cut')}</p> : null}
       {said ? <p className="st-note" role="status">{said}</p> : null}
-      <List v={v} rows={rows} onEdit={edit} t={t} f={f} />
+      <List v={v} rows={rows} filter={JSON.stringify([v.branch, v.days, v.focus, stage, text])} onEdit={edit} t={t} f={f} />
       {ask ? <AskSheet key={ask.slot} ask={ask} scope={v.scope} onDone={() => { setAsk(null); v.refresh(); }} onClose={() => setAsk(null)} t={t} f={f} /> : null}
       {form ? <RequestForm v={v} of={form.of} onDone={(no) => { setSaid(t(form.of ? 'dn_edited' : 'dn_done', { no })); shut(); }} onClose={shut} t={t} f={f} /> : null}
       {v.open && !form ? <TransferDetail key={v.open.request ?? v.open.ticket} v={v} onEdit={edit} onClose={() => { location.hash = STOCK_MOVE_HASH; }} t={t} f={f} /> : null}
@@ -93,7 +93,13 @@ function Page({ v, fresh, t, f }: { v: StockTransfers; /** Địa chỉ yêu c�
   );
 }
 
-function List({ v, rows, onEdit, t, f }: { v: StockTransfers; rows: Flow[]; onEdit: ((of: string) => void) | null; t: ShellT; f: Fmt }) {
+/** Số lần chuyển mỗi trang, như ChuyenKhoPage.tsx:33 của Open POS. */
+const PER_PAGE = 50;
+
+function List({ v, rows, filter, onEdit, t, f }: { v: StockTransfers; rows: Flow[]; filter: string; onEdit: ((of: string) => void) | null; t: ShellT; f: Fmt }) {
+  // đổi bộ lọc hay khoảng ngày thì về trang đầu; làm mới thì ở nguyên trang đang xem
+  const [at, setAt] = useState({ filter, page: 1 });
+  if (at.filter !== filter) setAt({ filter, page: 1 });
   if (v.error) {
     const e = cashierError(v.error, [], t, f);
     return <State kind="error" error={{ message: t('ck_failed'), hint: e.title, code: e.code }} action={<Btn tone="primary" onClick={v.refresh}>{t('retry')}</Btn>} />;
@@ -109,5 +115,15 @@ function List({ v, rows, onEdit, t, f }: { v: StockTransfers; rows: Flow[]; onEd
     { key: 'label', header: t('ct_status'), width: 130, render: (r) => <b data-tone={r.tone}>{r.label}</b> },
     ...(onEdit ? [{ key: 'edit', header: '', width: 80, render: (r: Flow) => (r.editable && r.requestRef ? <Btn size="sm" aria-label={t('dn_edit_of', { no: r.requestNo })} onClick={(e) => { e.stopPropagation(); onEdit(r.requestRef!); }}>{t('dn_edit')}</Btn> : null) }] : []),
   ];
-  return <DataGrid rows={rows} columns={columns} rowKey={(r) => r.key} storageKey="kiot.chuyen-kho" format={f} onRowClick={(r) => { location.hash = stockMoveHash(r.requestRef, r.transferRef); }} />;
+  // [2026-12-28 07:05 PM Johnny Chu - Chu Hoàng Anh] L3-MA-LOI — chia trang 50 và dòng tổng của Open POS (ChuyenKhoPage.tsx:84-86, 243-252). Nhiều trang thì tắt lọc và xếp theo cột: hai thứ đó chỉ thấy trang đang mở, ô tìm phía trên mới tìm hết.
+  const pages = Math.max(1, Math.ceil(rows.length / PER_PAGE)), page = Math.min(at.page, pages), paged = pages > 1, go = (n: number) => setAt({ filter, page: n });
+  return (
+    <>
+      <DataGrid rows={rows.slice((page - 1) * PER_PAGE, page * PER_PAGE)} columns={paged ? columns.map((c) => ({ ...c, noFilter: true, noSort: true })) : columns} rowKey={(r) => r.key} storageKey="kiot.chuyen-kho" format={f} onRowClick={(r) => { location.hash = stockMoveHash(r.requestRef, r.transferRef); }} />
+      <nav className="st-pages" aria-label={t('st_paging')}>
+        <span>{t('ck_sum', { n: rows.length, qty: showQty(sumQty(rows.map((r) => r.qty)), f) })}</span>
+        {paged ? <><Btn size="sm" disabled={v.busy || page <= 1} onClick={() => go(page - 1)}>{t('st_prev')}</Btn><span>{t('mx_page', { page, pages })}</span><Btn size="sm" disabled={v.busy || page >= pages} onClick={() => go(page + 1)}>{t('st_next')}</Btn></> : null}
+      </nav>
+    </>
+  );
 }

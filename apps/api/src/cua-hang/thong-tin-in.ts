@@ -6,6 +6,8 @@ import { sql } from 'kysely';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import type { Tx } from '../ban-hang/nap.js';
+import { ONLINE_ORDERS_KEY, switchOn } from '../ban-hang/cai-dat.js';
+import { onlineLeft } from '../don-online/doc.js';
 import { issuerOf } from '../hoa-don/xem-truoc.js';
 
 const PATH = '/api/v1/kiot/cai-dat/cua-hang', SHOP = '*';
@@ -19,6 +21,8 @@ const out = z.object({
   counters: z.array(z.object({ code: z.string(), branch: z.string() })),
   /** P5-HDDT-CT: Kế toán phát hành thì máy bán ẩn màn Gửi thuế. */
   einvoice_issuer: z.enum(['none', 'kiot', 'accounting']),
+  /** L2-ONLINE-TAB: tắt và không còn đơn dở thì máy bán bỏ tab và màn Đơn online. */
+  online_orders: z.boolean(), online_left: z.number().int().describe('Đơn online chưa xử lý xong ở chi nhánh của người xem'),
 });
 type Info = z.infer<typeof info>;
 const EMPTY: Info = { name: '', phone: '', address: '', hours: '', website: '', logo: '' };
@@ -29,7 +33,7 @@ async function read(ctx: ActionContext): Promise<z.infer<typeof out>> {
   const { rows: counters } = await sql<{ code: string; branch: string }>`SELECT code, chi_nhanh AS branch FROM kiot_quay WHERE tenant_id = ${t}::bigint AND archived_at IS NULL ORDER BY code`.execute(tx);
   const seen = counters.filter((c) => !ctx.branchScope || ctx.branchScope.includes(c.branch)), by = new Map(rows.map((r) => [r.branch, r]));
   const pick = (b: string): Info => { const r = by.get(b); return r ? { name: r.name, phone: r.phone, address: r.address, hours: r.hours, website: r.website, logo: r.logo } : EMPTY; };
-  return { shop: pick(SHOP), branches: [...new Set(seen.map((c) => c.branch))].sort().map((branch) => ({ branch, ...pick(branch), theme: by.get(branch)?.theme ?? '', accent: by.get(branch)?.accent ?? '' })), counters: seen, einvoice_issuer: await issuerOf(tx, t) };
+  return { shop: pick(SHOP), branches: [...new Set(seen.map((c) => c.branch))].sort().map((branch) => ({ branch, ...pick(branch), theme: by.get(branch)?.theme ?? '', accent: by.get(branch)?.accent ?? '' })), counters: seen, einvoice_issuer: await issuerOf(tx, t), online_orders: await switchOn(tx, t, ONLINE_ORDERS_KEY), online_left: await onlineLeft(tx, t, ctx.branchScope, ctx.can('kiot:don-online-chia')) };
 }
 
 export const shopInfoGetAction = defineAction({

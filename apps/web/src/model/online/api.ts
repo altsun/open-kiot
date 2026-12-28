@@ -5,6 +5,9 @@ import type { OnlineCancelKind, OnlineStatus } from '@open-kiot/retail-kernel';
 import type { KeyedCall } from '../http';
 
 export const ONLINE_HASH = '#/don-online';
+/** Mở màn với bộ lọc Khách phản hồi; `turn` đổi thì bấm Xem lần nữa vẫn mở lại đúng bộ lọc. */
+export const onlineFeedbackHash = (turn: number): string => `${ONLINE_HASH}?loc=feedback&luot=${turn}`;
+export const onlineFilterOf = (hash: string): Filter => { const f = new URLSearchParams(hash.split('?')[1] ?? '').get('loc') as Filter; return FILTERS.includes(f) ? f : 'open'; };
 export const isOnlineHash = (hash: string): boolean => /^#\/?don-online(\?|$)/.test(hash);
 export interface OnlineLine { sku: string; name: string; unit: string; qty: string; price: string; /** null = mã không có trong danh mục */ item_id: string | null }
 export interface OnlineOrder {

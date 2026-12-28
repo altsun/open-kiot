@@ -49,6 +49,19 @@ describe('P5-TT tổng đơn tối thiểu', () => {
     expect([again.statusCode < 300, again.json().data.sale_no]).toEqual([true, first.sale_no]);
     expect((await forTotal(5000)).statusCode).toBe(400);
   });
+  it('chi nhánh đặt mức riêng: quầy của chi nhánh đó theo mức riêng, bỏ đi thì theo mức chung; thu ngân đọc được mức ở quầy của mình mà không sửa được; chi nhánh lạ và cửa hàng khác không đổi', async () => {
+    const CN = `${PATH}/chi-nhanh`, nhanh = (await q<{ c: string }>('SELECT chi_nhanh AS c FROM kiot_quay WHERE tenant_id = $1 AND code = $2', [A.tenant, A.quay]))[0]!.c;
+    const dat = (min_total: unknown, key = A.key, branch = nhanh) => env.req('PUT', CN, key, { branch, min_total });
+    const o = async (s: Shop, key = s.key) => (await env.req('GET', `/api/v1/kiot/ban-hang/don-toi-thieu?quay=${s.quay}`, key)).json().data?.min_total;
+    expect(await o(A)).toBe(1000);
+    expect((await dat(50_000)).json().data).toEqual({ branch: nhanh, min_total: 50_000 });
+    expect((await env.req('GET', CN, A.key)).json().data.items).toContainEqual({ branch: nhanh, min_total: 50_000 });
+    expect([await o(A), await o(B), (await forTotal(49_999)).statusCode, (await forTotal(50_000)).statusCode]).toEqual([50_000, 1000, 400, 201]);
+    expect([(await dat(1, A.cashier)).statusCode, (await dat(1, A.key, 'CN-LA')).statusCode, (await dat(-1)).statusCode, (await dat(1_000_001)).statusCode]).toEqual([403, 404, 400, 400]);
+    await dat(0); expect([await o(A), (await forTotal(999)).statusCode]).toEqual([0, 201]); // 0 là tắt riêng chi nhánh này
+    expect((await dat(null)).json().data).toEqual({ branch: nhanh, min_total: null });
+    expect([await o(A), (await forTotal(999)).statusCode]).toEqual([1000, 400]);
+  });
   it('0 là tắt; mức sai và người không có quyền bị từ chối; cửa hàng khác không đổi', async () => {
     expect((await put(0)).json().data).toEqual({ min_total: 0 });
     const zero = await forTotal(0); expect(zero.statusCode, zero.body).toBe(201);

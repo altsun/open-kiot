@@ -99,7 +99,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -211,14 +211,14 @@
         "hoá đơn thuế",
         "tồn thuế"
       ],
-      "version": "0.5.0",
+      "version": "0.5.1",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.bill-z.silk.md",
       "relations": {
         "requires": [],
@@ -235,7 +235,9 @@
           "retail.counter-item",
           "retail.document-number",
           "retail.e-invoice",
-          "retail.min-sale-total"
+          "retail.invoiced-stock",
+          "retail.min-sale-total",
+          "retail.sale-group-notice"
         ],
         "superseded_by": [],
         "derived_by": [],
@@ -260,7 +262,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
+      "commit": "cc9c2bae69a387a4e3b2a6ddf6489fa6ab27df10",
       "path": "docs/silk/retail.book-close.silk.md",
       "relations": {
         "requires": [],
@@ -339,14 +341,14 @@
         "idempotency key",
         "POS"
       ],
-      "version": "0.3.0",
+      "version": "0.4.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.checkout-attempt.silk.md",
       "relations": {
         "requires": [],
@@ -417,14 +419,14 @@
         "khai-thue",
         "counter-item"
       ],
-      "version": "0.7.0",
+      "version": "0.8.1",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.counter-item.silk.md",
       "relations": {
         "requires": [],
@@ -458,14 +460,14 @@
         "thu-ngan",
         "may-ban"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.counter-landing.silk.md",
       "relations": {
         "requires": [],
@@ -497,14 +499,14 @@
         "chi-nhanh",
         "scope"
       ],
-      "version": "0.4.0",
+      "version": "0.5.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -625,14 +627,14 @@
         "e-invoice",
         "bill Z"
       ],
-      "version": "0.10.0",
+      "version": "0.11.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.e-invoice.silk.md",
       "relations": {
         "requires": [],
@@ -650,6 +652,7 @@
         "extended_by": [],
         "related_by": [
           "retail.book-close",
+          "retail.sale-group-notice",
           "retail.unsent-invoice-reminder"
         ],
         "superseded_by": [],
@@ -669,14 +672,14 @@
         "ton-kho",
         "gift-stock"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.gift-stock.silk.md",
       "relations": {
         "requires": [],
@@ -684,6 +687,48 @@
         "related": [
           "retail.promotion",
           "retail.stock-transfer"
+        ],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [
+          "retail.invoiced-stock"
+        ],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.invoiced-stock",
+      "title": "Tồn có hoá đơn và phần Z ở quầy",
+      "intent": "Quầy chỉ bán hàng có hoá đơn đầu vào, thấy ngay còn bao nhiêu bán được và bao nhiêu chỉ dùng làm quà bill Z, kể cả khi Kế toán chưa ghi kịp đơn vừa bán.",
+      "keywords": [
+        "ton-hoa-don",
+        "ton-z",
+        "bill-z",
+        "chan-ban",
+        "invoiced-stock"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
+      "path": "docs/silk/retail.invoiced-stock.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.bill-z",
+          "retail.gift-stock"
         ],
         "supersedes": [],
         "derived_from": [],
@@ -766,7 +811,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
+      "commit": "cc9c2bae69a387a4e3b2a6ddf6489fa6ab27df10",
       "path": "docs/silk/retail.loyalty-points.silk.md",
       "relations": {
         "requires": [],
@@ -795,14 +840,14 @@
         "đơn chỉ có quà",
         "min-sale-total"
       ],
-      "version": "0.1.0",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8c0a682dc66373dcdce2445ebdfc440571129858",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.min-sale-total.silk.md",
       "relations": {
         "requires": [],
@@ -839,14 +884,14 @@
         "hẹn lại",
         "gửi lại không trùng"
       ],
-      "version": "0.4.0",
+      "version": "0.6.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.online-order.silk.md",
       "relations": {
         "requires": [],
@@ -883,7 +928,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
+      "commit": "cc9c2bae69a387a4e3b2a6ddf6489fa6ab27df10",
       "path": "docs/silk/retail.order-list.silk.md",
       "relations": {
         "requires": [],
@@ -921,7 +966,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "08a290d6728d1af44a8b81394142c5a6df36b242",
+      "commit": "cc9c2bae69a387a4e3b2a6ddf6489fa6ab27df10",
       "path": "docs/silk/retail.point-redemption.silk.md",
       "relations": {
         "requires": [],
@@ -953,14 +998,14 @@
         "quà tặng",
         "mua X tặng Y"
       ],
-      "version": "0.10.0",
+      "version": "0.11.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.promotion.silk.md",
       "relations": {
         "requires": [],
@@ -1033,19 +1078,58 @@
         "hàng lỗi",
         "kho hàng trả lại"
       ],
-      "version": "0.1.1",
+      "version": "0.2.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "35f153e9438f83e2e24c5963143b92a532bbd1be",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.return-approval.silk.md",
       "relations": {
         "requires": [],
         "extends": [],
         "related": [],
+        "supersedes": [],
+        "derived_from": [],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
+    },
+    {
+      "id": "retail.sale-group-notice",
+      "title": "Báo đơn bán vào nhóm chat của kế toán",
+      "intent": "Kế toán biết ngay từng đơn đã lên hoá đơn hay chưa ở nhóm chat của chi nhánh, mà việc báo không bao giờ làm chậm hay hỏng việc bán và phát hành hoá đơn.",
+      "keywords": [
+        "báo đơn Zalo",
+        "nhóm kế toán",
+        "tin gửi thuế",
+        "sale-group-notice"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
+      "path": "docs/silk/retail.sale-group-notice.silk.md",
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [
+          "retail.e-invoice",
+          "retail.bill-z"
+        ],
         "supersedes": [],
         "derived_from": [],
         "composed_of": []
@@ -1082,7 +1166,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
+      "commit": "cc9c2bae69a387a4e3b2a6ddf6489fa6ab27df10",
       "path": "docs/silk/retail.sale-receipt.silk.md",
       "relations": {
         "requires": [],
@@ -1248,7 +1332,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "35f153e9438f83e2e24c5963143b92a532bbd1be",
+      "commit": "cc9c2bae69a387a4e3b2a6ddf6489fa6ab27df10",
       "path": "docs/silk/retail.sales-report.silk.md",
       "relations": {
         "requires": [],
@@ -1292,7 +1376,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "db1fdd98c791cc411ce8ff6e2888f5a97b266df1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.sell-on-credit.silk.md",
       "relations": {
         "requires": [],
@@ -1370,14 +1454,14 @@
         "cash-count",
         "pos"
       ],
-      "version": "0.5.0",
+      "version": "0.6.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -1491,14 +1575,14 @@
         "phát voucher",
         "thu hồi voucher"
       ],
-      "version": "0.2.0",
+      "version": "0.3.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.shop-voucher.silk.md",
       "relations": {
         "requires": [],
@@ -1794,14 +1878,14 @@
         "nhat-ky-chuyen-kho",
         "stock-transfer"
       ],
-      "version": "0.10.0",
+      "version": "0.11.0",
       "spec": "proposed",
       "implementation": "partial",
       "verification": "none",
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "c0ee75ba91167aec21cb69df4c7270ded4a7cdf1",
+      "commit": "6325a35d595a5ffe32fd91662168d2e0a5ce2b44",
       "path": "docs/silk/retail.stock-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -1890,7 +1974,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "d5def7df00297b92e8ae278faae02cdf0908f902",
+      "commit": "cc9c2bae69a387a4e3b2a6ddf6489fa6ab27df10",
       "path": "docs/silk/retail.unsent-invoice-reminder.silk.md",
       "relations": {
         "requires": [],

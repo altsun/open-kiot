@@ -18,15 +18,20 @@ import { CounterUsersSection } from './CounterUsersSection';
 import { DecimalQtySection } from './DecimalQtySection';
 import { DocCodeSection } from './DocCodeSection';
 import { EinvoiceSection } from './EinvoiceSection';
+import { ZaloBillSection } from '../zalo/ZaloBillSection';
+import { ManualStaffSection } from './ManualStaffSection';
 import { MinTotalSection } from './MinTotalSection';
-import { GiftTaxSection, ShipSection } from './SaleSwitchSection';
+import { GiftTaxSection, OnlineSection, ShipSection } from './SaleSwitchSection';
 import { VoucherSection } from '../voucher/VoucherSection';
+import { PaperSection } from '../voucher/PaperSection';
 import { LoyaltySection } from '../loyalty/LoyaltySection';
+import { MethodAskSection } from './MethodAskSection';
 import { PromoSection } from '../promo-admin/PromoSection';
 import { SaleSourceSection } from '../sale-source/SaleSourceSection';
 import { SaleWindowSection } from './SaleWindowSection';
 import { ShopInfoSection } from './ShopInfoSection';
 import { ShownGroupsSection } from './ShownGroupsSection';
+import { InvoicedStockSection } from './InvoicedStockSection';
 import { StockDiffSection } from './StockDiffSection';
 import { ThemeSection } from './ThemeSection';
 import { Under24Section } from './Under24Section';
@@ -36,12 +41,17 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['ma-phieu', 'dc_title', DocCodeSection],
   ['cua-hang', 'si_title', ShopInfoSection],
   ['hoa-don', 'ei_issuer_label', EinvoiceSection],
+  ['bao-zalo', 'zl_title', ZaloBillSection],
   ['qua-tang', 'gt_title', GiftTaxSection],
+  ['giam-tay', 'ms_title', ManualStaffSection],
   ['khuyen-mai', 'pa_title', PromoSection],
   ['voucher', 'va_title', VoucherSection],
+  ['voucher-giay', 'vg_title', PaperSection],
   ['tich-diem', 'la_title', LoyaltySection],
   ['nguon-ban', 'nb_title', SaleSourceSection],
+  ['hoi-hinh-thuc', 'ma_title', MethodAskSection],
   ['tien-ship', 'sh_title', ShipSection],
+  ['don-online', 'oo_title', OnlineSection],
   ['khung-gio', 'sw_title', SaleWindowSection],
   ['nhom-hang', 'sg_title', ShownGroupsSection],
   ['don-toi-thieu', 'mt_title', MinTotalSection],
@@ -50,6 +60,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['nhan-tra', 'rr_title', ReturnRuleSection],
   ['hang-duoi-24', 'u24_title', Under24Section],
   ['khoa-so', 'ks_title', BookCloseSection],
+  ['ton-hoa-don', 'tz_title', InvoicedStockSection],
   ['lech-ton', 'ld_title', StockDiffSection, true], // người đứng quầy phải tự giải trình được để bán tiếp
   ['giao-dien', 'th_title', ThemeSection, true], // ai bán hàng cũng chọn được, như OpenPOS
   ['nhat-ky', 'ac_title', ActivitySection, true], // ai đứng quầy cũng xem được số của chi nhánh mình

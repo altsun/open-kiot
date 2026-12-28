@@ -20,7 +20,7 @@ export interface Taxpayer { code: string; found: boolean; name: string; address:
 export interface EinvoiceList { issuer: Issuer; /** Chi nhánh đang khoá sổ. */ books: { branch: string; label: string }[]; counts: Record<Group, number>; items: EinvoiceRow[] }
 export const BUYER_FIELDS = ['tax_code', 'name', 'company', 'address', 'phone', 'email'] as const;
 export type Buyer = Record<(typeof BUYER_FIELDS)[number], string>;
-export interface EinvoiceLine { line_key: string; sku: string; name: string; unit: string; qty: string; unit_price: string; tax_code: string; net: string; tax: string; gross: string; is_gift: boolean; /** Hàng bán dưới 24 tháng. */ under24: boolean; send: boolean; lock: 'z' | 'under24' | 'under24_order' | 'paid' | null }
+export interface EinvoiceLine { line_key: string; sku: string; name: string; unit: string; qty: string; unit_price: string; tax_code: string; net: string; tax: string; gross: string; is_gift: boolean; /** Hàng bán dưới 24 tháng. */ under24: boolean; /** Quà không rõ của hàng nào. */ parent_unknown: boolean; send: boolean; lock: 'z' | 'under24' | 'under24_order' | 'paid' | null }
 export interface SaleDoc { created_at: string; customer: string; phone: string; cashier: string; total: string; debt: string; payments: { method: string; amount: string }[] }
 /** Phiếu trả của hoá đơn điều chỉnh: mọi dòng khách trả, kể cả dòng không có trên hoá đơn. */
 export interface ReturnDoc { return_no: string; sale_no: string; created_at: string; created_by_name: string; partner_name: string; partner_phone: string; total: string; refund_method: string; reason: string; lines: { line_key: string; sku: string; name: string; unit: string; qty: string; refund: string }[] }
@@ -32,7 +32,7 @@ export interface Einvoice {
 /** Hoá đơn điều chỉnh giảm của một phiếu trả; mọi số tiền là số giảm, ghi dương. */
 export interface Adjustment {
   return_no: string; sale_id: string; sale_no: string; state: AdjustmentState; /** Kiot đang phát hành hoá đơn cho cửa hàng. */ enabled: boolean; simulated: boolean; can_send: boolean; book_closed: string; original: { invoice_no: string; invoice_date: string | null };
-  buyer: Buyer; reason: string; lines: Omit<EinvoiceLine, 'sku' | 'is_gift' | 'under24' | 'send' | 'lock'>[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string;
+  buyer: Buyer; reason: string; lines: Omit<EinvoiceLine, 'sku' | 'is_gift' | 'under24' | 'parent_unknown' | 'send' | 'lock'>[]; totals: { net: string; tax: string; gross: string }; invoice_no: string; invoice_date: string | null; code: string; message: string;
 }
 export type AdjustmentState = 'none' | 'waiting' | 'no_original' | 'not_required' | 'queued' | 'issued' | 'done' | 'issue_error' | 'cqt_error';
 /** Ô trống là giữ nguyên. */

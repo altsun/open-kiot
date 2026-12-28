@@ -7,15 +7,17 @@ export interface CodeName { code: string; name: string }
 export interface Transfer {
   transfer_ref: string; transfer_no: string; version: number; from_code: string; to_code: string; from_bank: string; to_bank: string; amount: string; transfer_date: string;
   shift: string; reason_code: string; recv_reason_code: string; description: string; confirmed_by: string | null; confirmed_at: string | null; created_by: string;
-  from_label: string; to_label: string; from_bank_label: string; to_bank_label: string; status: 'pending' | 'confirmed'; status_label: string; can_edit: boolean;
+  from_label: string; to_label: string; from_bank_label: string; to_bank_label: string; status: 'pending' | 'confirmed'; status_label: string; can_edit: boolean; /** Quầy có két bị rút (L3-CA-CHUYEN-TIEN). */ quay: string;
 }
 export interface TransferList { chi_nhanh: string; catalog_ready: boolean; total: number; rows: Transfer[] }
+export interface Till { code: string; name: string; branch: string; open: boolean }
 export interface TransferForm {
+  tills: Till[];
   branches: CodeName[]; banks: CodeName[]; reasons_payment: CodeName[]; reasons_receipt: CodeName[]; shifts: string[]; catalog_ready: boolean;
   defaults: { from_code: string; shift: string; date: string; reason_code: string; recv_reason_code: string; description: string };
   editing: Transfer | null;
 }
-export interface TransferBody { from_code: string; to_code: string; from_bank: string; to_bank: string; amount: string; shift: string; reason_code: string; recv_reason_code: string; description: string }
+export interface TransferBody { from_code: string; to_code: string; from_bank: string; to_bank: string; amount: string; shift: string; reason_code: string; recv_reason_code: string; description: string; quay?: string }
 
 const READ = { timeoutMs: 15_000 };
 const at = (branch: string | null) => (branch === null ? {} : { chi_nhanh: branch });

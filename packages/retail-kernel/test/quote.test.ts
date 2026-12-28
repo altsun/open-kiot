@@ -53,6 +53,14 @@ describe('P3-1 quoteSale', () => {
 });
 
 describe('P3-1 settlePayments', () => {
+  // [2026-12-28 08:27 PM Johnny Chu - Chu Hoàng Anh] L2-CA-DON-ONLINE — luật tròn đồng không được khoá đơn có tổng lẻ xu
+  it('hàng cân ra tổng lẻ xu: thu đúng tổng, chia hai phần hay ghi nợ đều được; tổng tròn đồng thì phần lẻ xu bị từ chối', () => {
+    expect(settlePayments('470589.75', [{ method: 'QR', amount: '470589.75' }])).toMatchObject({ paidTotal: '470589.75', change: '0' });
+    expect(settlePayments('470589.75', [{ method: 'TM', amount: '470589.75', tendered: '500000' }])).toMatchObject({ change: '29410.25' });
+    expect(settlePayments('470589.75', [{ method: 'TM', amount: '200000' }, { method: 'QR', amount: '270589.75' }])).toMatchObject({ paidTotal: '470589.75' });
+    expect(settlePayments('470589.75', [{ method: 'TM', amount: '200000' }], '270589.75')).toMatchObject({ debt: '270589.75' });
+    expect(code(() => settlePayments('470590', [{ method: 'TM', amount: '200000.25' }, { method: 'QR', amount: '270589.75' }]))).toBe('PAYMENT_AMOUNT_INVALID');
+  });
   it('G06 TM 230.000 (khách đưa 250.000) + QR 200.000 cho 430.000: thối 20.000', () => {
     expect(settlePayments('430000', [{ method: 'TM', amount: '230000', tendered: '250000' }, { method: 'QR', amount: '200000' }]))
       .toEqual({ paidTotal: '430000', debt: '0', change: '20000', paymentStatus: 'paid' });

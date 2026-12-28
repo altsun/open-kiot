@@ -7,6 +7,7 @@ import { defineAction, type ActionContext } from '@bizcity/platform/core/actions
 import { Errors } from '@bizcity/platform/core/errors';
 import { invoiceBuyerName, taxDigits } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
+import { queueBill } from '../bao-zalo/gui.js';
 import { saleBranch } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
 import { assertBookOpen, bookClosed } from '../khoa-so/chan.js';
@@ -21,7 +22,7 @@ const text = (n: number) => z.string().trim().max(n).default('');
 const buyerIn = z.object({ tax_code: text(20), name: text(200), company: text(300), address: text(400), phone: text(20), email: text(200) });
 const buyerOut = z.object({ tax_code: z.string(), name: z.string(), company: z.string(), address: z.string(), phone: z.string(), email: z.string() });
 export const STATES = ['none', 'queued', 'issued', 'done', 'issue_error', 'cqt_error', 'skipped', 'accounting'] as const;
-const line = z.object({ line_key: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), unit_price: z.string(), tax_code: z.string(), net: z.string(), tax: z.string(), gross: z.string(), is_gift: z.boolean(), under24: z.boolean(),
+const line = z.object({ line_key: z.string(), sku: z.string(), name: z.string(), unit: z.string(), qty: z.string(), unit_price: z.string(), tax_code: z.string(), net: z.string(), tax: z.string(), gross: z.string(), is_gift: z.boolean(), under24: z.boolean(), /** Quà không rõ của hàng nào: máy không tự bỏ, chỉ nhắc xem lại. */ parent_unknown: z.boolean(),
   /** Có lên hoá đơn không; lock ≠ null là không đổi được. */
   send: z.boolean(), lock: z.enum(['z', 'under24', 'under24_order', 'paid']).nullable() });
 export const einvoiceOut = z.object({
@@ -92,9 +93,10 @@ export const einvoiceIssueAction = defineAction({
     const young = [...new Set(r.lines.filter((l) => l.under24).map((l) => l.sku))]; // P5-HDDT-24
     if (issuer === 'kiot' && young.length && !i.confirm_under24) throw Errors.conflict(`Đơn có hàng dưới 24 tháng (${young.join(', ')}): kiểm lại dòng gửi thuế rồi gửi lần nữa`, { code: 'UNDER24_CONFIRM', skus: young });
     const buyer = { ...i.buyer, tax_code: taxDigits(i.buyer.tax_code), name: invoiceBuyerName(i.buyer.name) };
-    const lines = r.lines.filter((l) => l.send).map(({ sku: _s, is_gift: _g, under24: _u, send: _n, lock: _l, ...l }) => l);
+    const lines = r.lines.filter((l) => l.send).map(({ sku: _s, is_gift: _g, under24: _u, parent_unknown: _p, send: _n, lock: _l, ...l }) => l);
     const state = issuer === 'accounting' ? 'accounting' as const : lines.length ? 'queued' as const : 'skipped' as const;
     const id = await saveDraft(tx, t, { saleId: s!.id, state, provider: state === 'queued' ? provider!.name : '', buyer, skip: [...new Set(i.skip)], lines, ...totalsOf(lines), by: ctx.actor });
+    if (state === 'skipped') await queueBill(tx, t, id, 'no_tax'); // L2-BAO-ZALO
     await writeLog(tx, t, id, { step: 'request', outcome: state, actor: ctx.actor.name });
     return show(ctx, await review(tx, t, i.sale_id, ctx.actor.id));
   },

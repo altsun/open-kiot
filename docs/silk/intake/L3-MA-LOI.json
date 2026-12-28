@@ -1,0 +1,37 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L3-MA-LOI",
+  "ref": "POS-RULE-169",
+  "target_branch": "main",
+  "base_sha": "a2f1bd759a3a82e6f29823eadea9ac2232953ee9",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "đối chiếu mã lỗi hợp đồng API Open POS với Kiot và mã HTTP; bảng chuyển kho làm mới, phân trang",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T12:03:49.514Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "đối chiếu mã lỗi hợp đồng API Open POS với Kiot và mã HTTP; bảng chuyển kho làm mới, phân trang",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T12:03:49.514Z"
+    },
+    {
+      "op": "library.search",
+      "query": "đối chiếu mã lỗi hợp đồng API Open POS với Kiot và mã HTTP; bảng chuyển kho làm mới, phân trang",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T12:03:49.514Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "NO-OP",
+    "ids": []
+  }
+}
