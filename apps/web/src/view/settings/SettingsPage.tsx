@@ -18,6 +18,7 @@ import { CounterUsersSection } from './CounterUsersSection';
 import { DecimalQtySection } from './DecimalQtySection';
 import { DocCodeSection } from './DocCodeSection';
 import { EinvoiceSection } from './EinvoiceSection';
+import { ZaloBillSection } from '../zalo/ZaloBillSection';
 import { ManualStaffSection } from './ManualStaffSection';
 import { MinTotalSection } from './MinTotalSection';
 import { GiftTaxSection, OnlineSection, ShipSection } from './SaleSwitchSection';
@@ -38,6 +39,7 @@ const SECTIONS: readonly (readonly [slug: string, label: string, view: Component
   ['ma-phieu', 'dc_title', DocCodeSection],
   ['cua-hang', 'si_title', ShopInfoSection],
   ['hoa-don', 'ei_issuer_label', EinvoiceSection],
+  ['bao-zalo', 'zl_title', ZaloBillSection],
   ['qua-tang', 'gt_title', GiftTaxSection],
   ['giam-tay', 'ms_title', ManualStaffSection],
   ['khuyen-mai', 'pa_title', PromoSection],

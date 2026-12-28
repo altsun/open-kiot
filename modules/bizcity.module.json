@@ -158,6 +158,8 @@
     "kiot.counter-user.list",
     "kiot.manual-staff.list",
     "kiot.manual-staff.set",
+    "kiot.zalo-bill.list",
+    "kiot.zalo-bill.set",
     "kiot.counter-user.set",
     "kiot.counter-user.limit",
     "kiot.notification.mine",

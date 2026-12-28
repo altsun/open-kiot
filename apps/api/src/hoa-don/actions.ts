@@ -7,6 +7,7 @@ import { defineAction, type ActionContext } from '@bizcity/platform/core/actions
 import { Errors } from '@bizcity/platform/core/errors';
 import { invoiceBuyerName, taxDigits } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
+import { queueBill } from '../bao-zalo/gui.js';
 import { saleBranch } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
 import { assertBookOpen, bookClosed } from '../khoa-so/chan.js';
@@ -95,6 +96,7 @@ export const einvoiceIssueAction = defineAction({
     const lines = r.lines.filter((l) => l.send).map(({ sku: _s, is_gift: _g, under24: _u, parent_unknown: _p, send: _n, lock: _l, ...l }) => l);
     const state = issuer === 'accounting' ? 'accounting' as const : lines.length ? 'queued' as const : 'skipped' as const;
     const id = await saveDraft(tx, t, { saleId: s!.id, state, provider: state === 'queued' ? provider!.name : '', buyer, skip: [...new Set(i.skip)], lines, ...totalsOf(lines), by: ctx.actor });
+    if (state === 'skipped') await queueBill(tx, t, id, 'no_tax'); // L2-BAO-ZALO
     await writeLog(tx, t, id, { step: 'request', outcome: state, actor: ctx.actor.name });
     return show(ctx, await review(tx, t, i.sale_id, ctx.actor.id));
   },

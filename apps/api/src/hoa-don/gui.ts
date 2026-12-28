@@ -3,6 +3,7 @@
 // [2026-12-27 05:17 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MC — một lượt phát hành: nhận việc → gọi nhà cung cấp NGOÀI giao dịch → chốt. Lần trước chưa rõ kết quả thì tra theo mã giao dịch trước; có rồi thì lấy số đó, không phát hành thêm.
 import { eachSite } from '@bizcity/platform/core/events';
 import { currentRequest, withRequestContext } from '@bizcity/platform/core/request-context';
+import { queueBill } from '../bao-zalo/gui.js';
 import { bookClosed } from '../khoa-so/chan.js';
 import { mayPost } from '../ke-toan/duoc-ghi.js';
 import { claim, dueTenants, markIssuing, nextOf, settle, writeLog, type Claimed, type Result } from './ghi.js';
@@ -83,6 +84,8 @@ async function runOne(tenantId: string, p: InvoiceProvider): Promise<'next' | 's
   const kept = await inTx(async (tx) => {
     const n = await settle(tx, tenantId, c, nextOf(c, done.r));
     if (n) await writeLog(tx, tenantId, c.id, { step: done.step, outcome: n.code === 'INVOICE_NO_USED' ? 'rejected' : done.r.kind, code: n.code ?? '', message: n.message || (n.inv?.invoiceNo ?? '') });
+    // [2026-12-28 07:18 PM Johnny Chu - Chu Hoàng Anh] L2-BAO-ZALO — lượt gửi thuế đã ngã ngũ, thành công hay lỗi, thì báo kế toán
+    if (n && c.task === 'issue' && !c.adjusts && (n.state === 'done' || n.state === 'issue_error' || n.state === 'cqt_error')) await queueBill(tx, tenantId, c.id, 'sent');
     return n;
   });
   if (kept?.state === 'done') await mailBuyer(tenantId, c, kept.inv?.invoiceNo ?? c.invoice_no, p);
