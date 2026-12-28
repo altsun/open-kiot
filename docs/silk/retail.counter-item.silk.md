@@ -7,7 +7,7 @@ keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
 version: 0.8.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: b2a1cf6471f93ed33e696f27ce15110b3d96a89e
+commit: 53b1e480d4bb3825da1f4f94fd0bcf500b87130e
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -36,6 +36,8 @@ contributors: [gh:Thuy2k]
 <!-- [2026-12-28 06:13 PM Johnny Chu - Chu Hoàng Anh] L1-DUYET-NHOM — đọc lại và ghim 51ab2f292: màn bán có hộp duyệt nhóm, luật R13 đến R15 không đổi -->
 
 <!-- [2026-12-28 06:42 PM Johnny Chu - Chu Hoàng Anh] L1-BANG-HANG — đọc lại và ghim b2a1cf647: thêm R17, R18; R11, R12 giữ nguyên, chỉ thêm cột HSD và Ghi chú -->
+
+<!-- [2026-12-28 06:48 PM Johnny Chu - Chu Hoàng Anh] L1-BANG-HANG — đọc lại và ghim 53b1e480d: đã đọc phần đổi khi gộp nền; R17, R18 giữ nguyên -->
 
 # Silk — Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 
