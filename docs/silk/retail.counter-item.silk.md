@@ -7,7 +7,7 @@ keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
 version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 1c1014fad98ddc31bdff782d69c4b4e9798dd01d
+commit: fb78310f4035b8bff0f909cbc08ea8ea6a12680e
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -32,6 +32,8 @@ contributors: [gh:Thuy2k]
 <!-- [2026-12-28 05:53 PM Johnny Chu - Chu Hoàng Anh] L1-HANG-LO — đọc lại và ghim 0598357ea: màn bán chặn hàng không được bán, luật không đổi -->
 
 <!-- [2026-12-28 06:09 PM Johnny Chu - Chu Hoàng Anh] L1-HANG-LO — đọc lại và ghim 1c1014fad: gộp hai nhánh cùng ghim, luật hai bên đủ -->
+
+<!-- [2026-12-28 06:13 PM Johnny Chu - Chu Hoàng Anh] L1-DUYET-NHOM — đọc lại và ghim 51ab2f292: màn bán có hộp duyệt nhóm, luật R13 đến R15 không đổi -->
 
 # Silk — Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 
@@ -111,6 +113,9 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R16 | positive | `apps/web/e2e/tim-hang.e2e.ts` | mã không gửi thuế chưa khai giá vẫn vào giỏ 0đ và bán được; hàng gửi thuế khai giá 0 thì không vào giỏ; mã đó vừa phải gửi thuế thì không thanh toán được |
 | R08 | negative | `apps/web/test/sale-cart.test.ts` | mặt hàng không được bán thì chặn trước mọi lý do khác, kể cả khi đủ thuế, giá và tồn |
 | R08 | negative | `apps/web/e2e/hang-lo.e2e.ts` | mặt hàng không được bán: tìm vẫn thấy kèm ghi chú, không thêm được vào giỏ; bị cấm lúc đang ở giỏ thì tô dòng đó và không bán |
+| R13 | positive | `apps/web/e2e/duyet-nhom.e2e.ts` | duyệt nhóm: nhóm cha gồm nhóm con, bấm món thì vào giỏ và hộp vẫn mở, hết hàng thì báo; phím bán hàng không chạy sau hộp; đóng hộp thì con trỏ về ô tìm |
+| R14 | positive | `apps/web/test/browse.test.ts` | mở ra là hàng chiến lược của mọi nhóm; đổi nhóm, bộ lọc, mốc thì về trang 1; mỗi bộ lọc có mốc riêng, đúng mốc máy chủ biết |
+| R15 | positive | `apps/web/e2e/duyet-nhom.e2e.ts` | Bán chạy và Tồn lâu có mốc riêng; mất mạng thì báo và thử lại được |
 
 ## Nguồn
 
