@@ -5,7 +5,8 @@ import { expect, test } from '@playwright/test';
 import { paymentsOf, query } from './csdl';
 import { HANG, confirm, dialog, open, receipt, scan } from './mau';
 
-const CHU = 'chu-hoi-hinh-thuc@vi-du.test', CAU = 'Tiền về tài khoản công ty tổng, khách đã đồng ý chưa?', tat = () => query(`UPDATE tenants SET settings = settings #- '{kiot,method_ask}' WHERE code = 'e2e'`);
+// [2026-12-28 11:34 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 — giá trị nằm ở setting_values: dọn đúng bảng, không thì mọi ca sau bị hỏi khi chọn Chuyển khoản
+const CHU = 'chu-hoi-hinh-thuc@vi-du.test', CAU = 'Tiền về tài khoản công ty tổng, khách đã đồng ý chưa?', tat = () => query(`DELETE FROM setting_values WHERE key LIKE 'bizcity.kiot.method_ask.%'`);
 test.beforeAll(async () => {
   await tat();
   await query(`INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) SELECT tenant_id, $1, 'Chủ', password_hash, 'owner', now() FROM users WHERE email = 'quan-ly@vi-du.test' ON CONFLICT DO NOTHING`, [CHU]);
