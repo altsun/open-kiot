@@ -63,7 +63,7 @@ import { saleNoteSetAction, saleSourceCreateAction, saleSourceListAction, saleSo
 import { saleMoveToZAction } from './actions/bill-z.js'; // L2-Z
 import { lienThongCapQuyenAction, lienThongGetAction, lienThongQuyenCuaAction, lienThongSetAction } from './actions/lien-thong.js';
 // [2026-12-27 11:07 AM Johnny Chu - Chu Hoàng Anh] L4-QUY — sổ quỹ két (Lane 4)
-import { ledgerCheckAction, ledgerConnectAction, ledgerPauseAction, ledgerQueueAction, ledgerReconcileAction, ledgerResendAction, ledgerResumeAction, ledgerStateAction } from './actions/ke-toan.js'; // [2026-12-27 12:23 PM Johnny Chu - Chu Hoàng Anh] P4-3, P4-4
+import { ledgerCashDiffAction, ledgerCheckAction, ledgerConnectAction, ledgerPauseAction, ledgerQueueAction, ledgerReconcileAction, ledgerResendAction, ledgerResumeAction, ledgerStateAction } from './actions/ke-toan.js'; // [2026-12-27 12:23 PM Johnny Chu - Chu Hoàng Anh] P4-3, P4-4
 import { AccountingConnection, AccountingConnectionScreen, AccountingQueue, AccountingQueueScreen, ledgerResendRowAction } from './ke-toan/man-hinh.js';
 import { quyCaiDatAction, quyGhiAction, quySoAction, quyXoaAction } from './quy/actions.js';
 import { chuyenTienFormAction, chuyenTienLapAction, chuyenTienListAction, chuyenTienSuaAction } from './quy/chuyen-tien.js';
@@ -135,7 +135,7 @@ export const KiotModule = {
       quySoAction, quyGhiAction, quyXoaAction, quyCaiDatAction, // sổ quỹ
       chuyenTienListAction, chuyenTienFormAction, chuyenTienLapAction, chuyenTienSuaAction, danhMucAction, chuyenTienXacNhanAction, // phiếu chuyển tiền
       chuyenKhoLapAction, chuyenKhoSuaAction, chuyenKhoXuatAction, chuyenKhoNhanAction, chuyenKhoBoNhanAction, chuyenKhoTuChoiAction, chuyenKhoHuyAction, chuyenKhoListAction, chuyenKhoXemAction, // chuyển kho
-      ledgerStateAction, ledgerConnectAction, ledgerQueueAction, ledgerResendAction, ledgerPauseAction, ledgerResumeAction, ledgerCheckAction, ledgerReconcileAction, ledgerResendRowAction, ...Object.values(AccountingQueue.actions), ...Object.values(AccountingConnection.actions), // gửi Kế toán
+      ledgerStateAction, ledgerConnectAction, ledgerQueueAction, ledgerResendAction, ledgerPauseAction, ledgerResumeAction, ledgerCashDiffAction, ledgerCheckAction, ledgerReconcileAction, ledgerResendRowAction, ...Object.values(AccountingQueue.actions), ...Object.values(AccountingConnection.actions), // gửi Kế toán
       baoCaoTonAction, soKhoAction, phatSinhAction, theKhoAction, chungTuAction, timMaAction, // báo cáo tồn, thẻ kho
       dinhMucBoiCanhAction, dinhMucGoiYAction, dinhMucBanNgayAction, dinhMucListAction, dinhMucXemAction, dinhMucLapAction, dinhMucSuaAction, dinhMucDuyetAction, dinhMucHuyAction, dinhMucGanMaAction, // định mức tồn
       chuyenKhoTraAction, chuyenKhoBienBanAction, // phiếu trả, biên bản chênh lệch

@@ -6,6 +6,7 @@ import { sql } from 'kysely';
 import { SCALE, fromScaled, toScaled } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { COUNT_PREFIX, ISSUE_PREFIX } from './dieu-chinh-kho.js';
+import { SHIFT_CASH_PREFIX } from './lech-ket.js';
 import { DEBT_RECEIPT_PREFIX, RECEIPT_PREFIX } from './nap-chung-tu.js';
 import { SHIP_JOURNAL_PREFIX, SHIP_RECEIPT_PREFIX } from './tien-ship.js';
 import type { AccountingPort, LedgerDayRow } from './port.js';
@@ -19,13 +20,13 @@ export interface KiotDoc { doc_ref: string; doc_no: string; total: string; ledge
 export interface DayLine { doc_ref: string; doc_no: string; result: DayResult; kiot_total: string | null; ledger_total: string | null }
 export interface DayReport { date: string; ok: boolean; counts: Record<DayResult, number>; sale_total: string; return_total: string; posted_sale_total: string; posted_return_total: string; /** Phiếu thu: tiền QR về sau lúc bán (theo ngày tiền về), thu nợ khách và tiền ship thu hộ. */ receipt_total: string; posted_receipt_total: string; /** Phiếu chuyển tiền lập trong ngày (phiếu kho không có tiền). */ transfer_total: string; posted_transfer_total: string; differences: DayLine[] }
 
-const kindOf = (ref: string) => (ref.startsWith('kiot.return:') ? 'ret' : ref.startsWith(SHIP_JOURNAL_PREFIX) ? 'journal' : ref.startsWith(SHIP_RECEIPT_PREFIX) || ref.startsWith(RECEIPT_PREFIX) || ref.startsWith(DEBT_RECEIPT_PREFIX) ? 'receipt' : ref.startsWith('kiot.cash-transfer:') || ref.startsWith('kiot.transfer:') || ref.startsWith(ISSUE_PREFIX) || ref.startsWith(COUNT_PREFIX) ? 'transfer' : 'sale');
+const kindOf = (ref: string) => (ref.startsWith('kiot.return:') ? 'ret' : ref.startsWith(SHIP_JOURNAL_PREFIX) || ref.startsWith(SHIFT_CASH_PREFIX) ? 'journal' : ref.startsWith(SHIP_RECEIPT_PREFIX) || ref.startsWith(RECEIPT_PREFIX) || ref.startsWith(DEBT_RECEIPT_PREFIX) ? 'receipt' : ref.startsWith('kiot.cash-transfer:') || ref.startsWith('kiot.transfer:') || ref.startsWith(ISSUE_PREFIX) || ref.startsWith(COUNT_PREFIX) ? 'transfer' : 'sale');
 
 /** Thuần: ghép hai danh sách của cùng một ngày. */
 export function compareDay(date: string, kiot: readonly KiotDoc[], ledger: readonly LedgerDayRow[]): DayReport {
   const theirs = new Map(ledger.map((l) => [l.docKey, l]));
   const counts = Object.fromEntries(DAY_RESULTS.map((r) => [r, 0])) as Record<DayResult, number>;
-  const sums = { sale: 0n, ret: 0n, receipt: 0n, transfer: 0n, /** Chuyển tiền ship sang tiền giữ hộ: cùng khoản tiền với phiếu thu nên không cộng vào tổng nào. */ journal: 0n }, posted = { ...sums };
+  const sums = { sale: 0n, ret: 0n, receipt: 0n, transfer: 0n, /** Chuyển tiền ship sang tiền giữ hộ (cùng khoản tiền với phiếu thu) và chênh lệch két: không cộng vào tổng nào. */ journal: 0n }, posted = { ...sums };
   const differences: DayLine[] = [];
   const add = (l: DayLine) => { counts[l.result]++; if (!FINE.has(l.result)) differences.push(l); };
   for (const k of kiot) {
@@ -59,6 +60,9 @@ export async function kiotDay(tx: Tx, tenantId: string, date: string): Promise<K
             FROM kiot_sale s JOIN kiot_sale_ship h ON h.sale_id = s.id AND h.tenant_id = s.tenant_id WHERE s.tenant_id = ${tenantId}::bigint AND s.business_date = ${date}::date
           UNION ALL SELECT ${SHIP_JOURNAL_PREFIX} || substr(s.doc_ref, 11), s.sale_no || '-SHK', sum(h.amount), s.sale_status = 'voided'
             FROM kiot_sale s JOIN kiot_sale_ship h ON h.sale_id = s.id AND h.tenant_id = s.tenant_id WHERE s.tenant_id = ${tenantId}::bigint AND s.business_date = ${date}::date GROUP BY s.id
+          UNION ALL SELECT ${SHIFT_CASH_PREFIX} || c.id, 'CA-' || q.code || '-' || to_char(c.closed_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'YYYYMMDD-HH24MI'), abs(c.difference), false
+            FROM kiot_ca c JOIN kiot_quay q ON q.id = c.quay_id AND q.tenant_id = c.tenant_id WHERE c.tenant_id = ${tenantId}::bigint AND c.status = 'closed' AND c.difference <> 0
+             AND c.closed_at >= ${date}::date::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh' AND c.closed_at < (${date}::date + 1)::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh'
           UNION ALL SELECT transfer_ref, transfer_no, amount, false FROM kiot_quy_chuyen WHERE tenant_id = ${tenantId}::bigint AND transfer_date = ${date}::date
           UNION ALL SELECT issue_ref, issue_no, 0, status = 'cancelled' FROM kiot_xuat_dc WHERE tenant_id = ${tenantId}::bigint AND doc_date = ${date}::date
           UNION ALL SELECT DISTINCT source_doc_ref, 'KK-' || right(source_doc_ref, 10), 0, false FROM kiot_stock_move WHERE tenant_id = ${tenantId}::bigint AND reason = 'adjust' AND starts_with(source_doc_ref, ${COUNT_PREFIX})

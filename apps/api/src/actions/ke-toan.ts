@@ -6,6 +6,8 @@ import { z } from 'zod';
 import { sql } from 'kysely';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
+import { setSetting } from '@bizcity/platform/core/settings';
+import { CASH_DIFF_KEY, switchOn } from '../ban-hang/cai-dat.js';
 import type { Tx } from '../ban-hang/nap.js';
 import { KetoanApiAdapter, KetoanApiError } from '../ke-toan/http.js';
 import { normalizeBaseUrl, pauseShop, readApiKey, resumeShop, saveConnection, shopConnection, type ShopConnection } from '../ke-toan/ket-noi.js';
@@ -30,12 +32,12 @@ async function connected(ctx: ActionContext): Promise<{ shop: ShopConnection; po
 const remoteError = (e: unknown): never => { if (e instanceof KetoanApiError) throw Errors.conflict(`Open Kế toán: ${e.message}`, { code: 'LEDGER_UNREACHABLE', cause_code: e.code }); throw e; };
 
 const stateOut = z.object({ connected: z.boolean(), base_url: z.string().nullable(), remote_tenant: z.string().nullable(), connected_at: z.string().nullable(),
-  sending: z.boolean(), paused_at: z.string().nullable(), pause_reason: z.string(), retry_at: z.string().nullable(), last_ok_at: z.string().nullable(),
+  sending: z.boolean(), paused_at: z.string().nullable(), pause_reason: z.string(), retry_at: z.string().nullable(), last_ok_at: z.string().nullable(), cash_diff_journal: z.boolean().describe('chốt ca lệch két thì gửi phiếu kế toán'),
   queue: z.object({ by_status: z.record(z.string(), z.number()), waiting: z.number(), attention: z.number(), held: z.number(), pending_over_24h: z.number(), oldest_waiting_seconds: z.number() }) });
 async function state(ctx: ActionContext): Promise<z.infer<typeof stateOut>> {
   const s = await shopConnection(txOf(ctx), ctx.tenant.id);
   return { connected: Boolean(s), base_url: s?.base_url ?? null, remote_tenant: s?.remote_tenant ?? null, connected_at: iso(s?.connected_at ?? null), sending: s?.ready ?? false, paused_at: iso(s?.paused_at ?? null),
-    pause_reason: s?.pause_reason ?? '', retry_at: s && !s.paused_at ? iso(s.open_until) : null, last_ok_at: iso(s?.last_ok_at ?? null), queue: await queueSummary(txOf(ctx), ctx.tenant.id) };
+    pause_reason: s?.pause_reason ?? '', retry_at: s && !s.paused_at ? iso(s.open_until) : null, last_ok_at: iso(s?.last_ok_at ?? null), cash_diff_journal: await switchOn(txOf(ctx) as never, ctx.tenant.id, CASH_DIFF_KEY), queue: await queueSummary(txOf(ctx), ctx.tenant.id) };
 }
 
 export const ledgerStateAction = defineAction({
@@ -108,6 +110,18 @@ export const ledgerResumeAction = defineAction({
   permission: 'kiot:ke-toan-gui', effect: 'write', idempotency: 'natural', sideEffects: ['settings'], input: z.object({}), output: stateOut,
   expose: { http: { method: 'POST', path: `${BASE}/tiep-tuc` }, mcp: false, ai: 'deny' },
   async handler(ctx) { await needConnection(ctx); await resumeShop(txOf(ctx), ctx.tenant.id, ctx.actor.id); return state(ctx); },
+});
+
+// [2026-12-28 08:54 AM Johnny Chu - Chu Hoàng Anh] L3-LECH-KET — công tắc của open-ketoan BH17 "Lập phiếu chênh lệch két"
+export const ledgerCashDiffAction = defineAction({
+  id: 'kiot.ke-toan.lech-ket.set', title: 'Bật hoặc tắt gửi chênh lệch két sang Kế toán',
+  permission: 'kiot:cau-hinh-sua', effect: 'write', idempotency: 'required', sideEffects: ['settings'],
+  input: z.object({ cash_diff_journal: z.boolean(), reason: z.string().trim().min(3).max(500).default('Đổi ở màn Kết nối Kế toán') }), output: stateOut,
+  expose: { http: { method: 'PUT', path: `${BASE}/lech-ket` }, mcp: false, ai: 'deny' },
+  async handler(ctx, input) {
+    await setSetting(txOf(ctx) as never, { tenantId: ctx.tenant.id, actor: ctx.actor.id, can: (p) => ctx.can(p as `${string}:${string}`) }, CASH_DIFF_KEY, { value: input.cash_diff_journal ? 'on' : 'off', reason: input.reason });
+    return state(ctx);
+  },
 });
 
 export const ledgerCheckAction = defineAction({

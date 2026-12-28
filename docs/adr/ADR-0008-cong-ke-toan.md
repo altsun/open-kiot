@@ -69,3 +69,7 @@
 - **Thiếu một trong hai** thì đơn bán và phiếu thu vẫn gửi như thường, chỉ phiếu kế toán dừng ở hàng đợi: thiếu lý do là `accepted_error` kèm câu lỗi của Kế toán, thiếu quyền là `rejected_blocked` + `LEDGER_PERMISSION`. Sửa xong bấm Gửi lại. Trong lúc đó khoản thu nằm ở bên Có 1311 của khách, chưa sang 33888.
 - **403 theo loại chứng từ:** Kế toán gác quyền theo loại và từ chối cả lô khi một loại thiếu quyền (open-ketoan@e387cf7f4:`packages/kernel/src/modules/documents/document.routes.ts:337-352`). Gặp 403 thì Kiot gửi lại theo từng loại. Riêng phiếu kế toán bị 403 chỉ dừng chứng từ đó; loại khác bị 403 vẫn tạm dừng cửa hàng như trên.
 - **Gửi lại bản lỗi** (`accepted_error`) giờ nộp lại đúng bản đó thay vì chỉ tra trạng thái: Kế toán định khoản lại bản đang lỗi, bản đã ghi sổ thì trả `unchanged` (`document.service.ts:504-521`).
+
+<!-- [2026-12-28 08:58 AM Johnny Chu - Chu Hoàng Anh] L3-LECH-KET -->
+- **Chênh lệch két:** chốt ca không chờ Kế toán. Ở Kế toán cần hai lý do `POS-THIEU-KET`, `POS-THUA-KET` (migration 0185 thêm sẵn khi đơn vị có đủ tài khoản), đối tượng `CN-<chi nhánh>` và hai quyền phiếu kế toán nêu trên; tự kiểm báo dòng `CASH_DIFF` khi cửa hàng có dùng ca. Module `pos` bỏ trống đối tượng khi danh mục chưa có, Kiot luôn nêu đối tượng nên thiếu thì phiếu dừng ở hàng đợi.
+- **Két phải có của ca chưa trừ phiếu chuyển tiền** (Kế toán đã trừ: NT-BH-123). Gửi cả phiếu chuyển tiền lẫn phiếu lệch két là trừ tiền mặt hai lần, nên ca có phiếu chuyển tiền mặt của chi nhánh thì chặn, chờ người. Bỏ chặn khi số liệu ca trừ khoản này.

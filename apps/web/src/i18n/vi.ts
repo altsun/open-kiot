@@ -27,5 +27,8 @@ export const vi = {
   ledgerNeedTenant: 'Nhập mã đơn vị ở Kế toán',
   ledgerNeedKey: 'Nhập khoá API. Khoá đang lưu chỉ dùng cho địa chỉ cũ.',
   ledgerMisplaced: 'Khoá API phải nhập ở ô Khoá API. Đã xoá ô nhập nhầm.',
+  ledgerCashDiff: 'Chốt ca lệch két thì gửi phiếu sang Kế toán',
+  ledgerCashDiffHint: 'Kế toán ghi thiếu, thừa theo lý do POS-THIEU-KET và POS-THUA-KET. Đếm khớp thì không có phiếu.',
+  ledgerCashDiffFailed: 'Chưa đổi được',
   ledgerOwnerOnly: 'Chỉ chủ cửa hàng nối hoặc đổi khoá được.',
 } as const;

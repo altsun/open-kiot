@@ -101,3 +101,21 @@ test('nhập khoá sai rồi đúng: ô khoá trống ngay khi gửi, khoá khô
   expect(await tablesHolding([GOOD, BAD])).toEqual([]);
   expect(await tablesHolding([OWNER])).toContain('users'); // phép soi có tìm được chữ thường trong CSDL
 });
+
+// [2026-12-28 08:58 AM Johnny Chu - Chu Hoàng Anh] L3-LECH-KET — công tắc gửi chênh lệch két, dùng kết nối của ca trước
+test('đang nối: chủ cửa hàng tắt rồi bật gửi chênh lệch két, tải lại vẫn giữ; máy chủ từ chối thì báo lỗi và không đổi', async ({ page }) => {
+  await openForm(page, OWNER);
+  const box = page.getByLabel('Chốt ca lệch két thì gửi phiếu sang Kế toán');
+  await expect(box).toBeChecked(); // mặc định bật
+  await box.click();
+  await expect(box).not.toBeChecked();
+  await page.reload();
+  await expect(box).not.toBeChecked();
+  await page.route('**/ke-toan/lech-ket', (r) => r.fulfill({ status: 403, contentType: 'application/json', body: '{"ok":false,"error":{"code":"FORBIDDEN","message":"Không đủ quyền"}}' }), { times: 1 });
+  await box.click();
+  await expect(page.getByRole('alert')).toContainText('Chưa đổi được');
+  await expect(box).not.toBeChecked();
+  await box.click();
+  await expect(box).toBeChecked();
+  await page.screenshot({ path: 'output/e2e/ke-toan-lech-ket.png' });
+});
