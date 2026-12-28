@@ -26,6 +26,7 @@ import { recordPaper, takePaper, viewPaper, type PaidIn } from '../voucher/giay.
 import { recordShip, takeShip, viewShip } from './tien-ship.js'; // L2-SHIP
 import { assertQtyDecimals } from './so-le.js';
 import { nextSaleNo } from '../ma-phieu/cap-so.js';
+import { claimOnline, finishOnline } from '../don-online/noi-don.js';
 import { assertSaleWindow } from '../khung-gio/luat.js';
 import { assertMinTotal } from '../khung-gio/tong-toi-thieu.js';
 
@@ -82,6 +83,7 @@ export interface ExchangeCredit { key: string; credit: string; returnId: string;
 export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex?: ExchangeCredit, priced?: Priced) {
   const tx = ctx.data.tx as unknown as Tx;
   const { quay, quote, promo, redeem, vouchers, young } = priced ?? await price(ctx, input, true);
+  if (input.online_id) await claimOnline(ctx, input.online_id, quay.chiNhanh); // L2-ONLINE — khoá đơn online trước mọi khoá khác
   await assertSaleWindow(ctx, quay); // P5-KG — ngoài khung giờ thì không ra đơn
   await assertMinTotal(ctx, quote.totals.total); // P5-TT — đơn 0đ hoặc dưới mức tối thiểu thì không ra
   assertManualReasons(input.lines);
@@ -134,6 +136,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
     reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])), ...(promo?.lots.size ? { lots: lotsToTake(promo.lots) } : {}) },
     quote, pay, payments, ex?.returnId, qr);
   if (promo?.lots.size) await assertLots(tx, ctx.tenant.id, docRef, promo.lots);
+  if (input.online_id) await finishOnline(ctx, input.online_id, docRef, saleNo);
   if (promo) { await insertPromoUses(tx, ctx.tenant.id, docRef, promo); await insertShortfalls(tx, ctx.tenant.id, docRef, promo); }
   if (redeem) await recordRedeem(tx, ctx.tenant.id, docRef, customerCode(input), redeem, ctx.actor.id);
   if (vouchers) await recordVouchers(tx, ctx.tenant.id, docRef, vouchers, ctx.actor.id);

@@ -43,4 +43,14 @@ describe('tự kiểm danh mục với Kế toán', () => {
     fake.denied = '/api/v1/warehouses';
     expect(await line('WAREHOUSE')).toMatchObject({ level: 'fail', message: expect.stringContaining('catalog:read') });
   });
+
+  it('khoá không đọc được phiếu bán do kế toán lập ⇒ cảnh báo nêu đúng quyền thiếu, không chặn gửi; có quyền thì đạt', async () => { // [2026-12-28 09:00 AM Johnny Chu - Chu Hoàng Anh] L2-QUYEN-PB
+    const run = async () => (await call('POST', '/tu-kiem', {})).data as { ok: boolean; checks: { code: string; level: string; message: string }[] }, line = (r: Awaited<ReturnType<typeof run>>) => r.checks.find((c) => c.code === 'READ_SALES');
+    fake.denied = '';
+    expect(line(await run())).toMatchObject({ level: 'ok' });
+    fake.denied = '/api/v1/m/phieu-ban/docs';
+    const r = await run();
+    expect(line(r)).toEqual({ code: 'READ_SALES', level: 'warn', message: 'Màn Đơn hàng không hiện được phiếu bán do kế toán lập: khoá thiếu quyền phieu-ban:read (HTTP_403)' });
+    expect(r.ok).toBe(!r.checks.some((c) => c.level === 'fail'));
+  });
 });

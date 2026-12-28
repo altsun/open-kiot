@@ -1,0 +1,46 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L2-NGUON-MAN",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "eb5b0a85bda5ec66e4e787a088160c813807b3f0",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn khai nguồn bán của cửa hàng",
+      "status": "OK",
+      "ids": [
+        "retail.counter-item",
+        "retail.e-invoice",
+        "retail.sale-source",
+        "retail.qr-setup",
+        "retail.document-number"
+      ],
+      "result_digest": "sha256:17b69158706e4c9b916b1315fe8d9c9125c4c8c5f5a7fa0024295c1fedb52f8b",
+      "at": "2026-12-27T20:59:09.471Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn khai nguồn bán của cửa hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-27T20:59:09.471Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn khai nguồn bán của cửa hàng",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price",
+        "hoanganh8389/open-ketoan:catalog.combo-identity"
+      ],
+      "result_digest": "sha256:082cb45c31c8086c8cb300047282787a491059d5f5e2bd8ad4f16597415334b3",
+      "at": "2026-12-27T20:59:09.471Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "REUSE",
+    "ids": []
+  }
+}
