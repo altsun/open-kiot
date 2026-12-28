@@ -4,7 +4,7 @@ id: retail.counter-item
 title: Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng
 intent: Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầu, thấy đúng đơn vị và giá bán được, và dòng hàng tự biết có lên hoá đơn hay không.
 keywords: [tim-hang, ma-vach, don-vi-tinh, hang-noi-bo, khai-thue, counter-item]
-version: 0.7.0
+version: 0.8.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: fb78310f4035b8bff0f909cbc08ea8ea6a12680e
@@ -61,6 +61,8 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R14 | Duyệt theo nhóm gồm nhóm con: hàng chiến lược (mặc định), dưới 24 tháng, tất cả; tồn nhiều đứng trước rồi theo tên; hàng không được bán không có trong danh sách | `apps/api/src/duyet-nhom/nap.ts#browse` |
 | R15 | Bán chạy xếp theo số lượng đơn vị gốc bán ở chi nhánh từ 0 giờ của mốc, không đếm quà, đơn huỷ, đơn chờ tiền. Tồn lâu là hàng còn tồn quá 3 hoặc 7 ngày chưa bán, đọng vốn nhiều đứng trước; quá 180 ngày coi như chưa bán lần nào | `apps/api/src/duyet-nhom/nap.ts#browse` · `packages/retail-kernel/src/browse.ts#idleItems` |
 | R16 | Mặt hàng không gửi lên thuế mà chưa khai giá thì bán 0đ như một dòng thường, đã khai thì theo giá khai. Hàng gửi thuế chưa khai giá thì không bán; khai giá 0 thì quầy coi như chưa có giá và không thêm vào giỏ | `packages/retail-kernel/src/sell-price.ts#sellPriceOf` · `packages/retail-kernel/src/sell-price.ts#counterPriceOf` |
+| R17 | Kiểm giỏ trước khi thu tiền: ĐVT không còn trong bảng giá thì chuyển sang ĐVT bán chính và giữ lượng gốc; tồn không đủ một ĐVT thì hạ về ĐVT lớn nhất còn bán được; chỉ báo đổi giá khi vẫn cùng ĐVT và chênh từ 1đ | `apps/web/src/model/sale/verify.ts#verifyCart` |
+| R18 | Bảng hàng ở quầy đủ 13 cột theo thứ tự của OpenPOS; ô HSD để gạch, lý do quà và lý do hạ quà nằm ở cột Ghi chú | `apps/web/src/view/sale/LinesTable.tsx#LinesTable` |
 
 ## Ghi công
 
@@ -68,6 +70,7 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 
 ## Lịch sử
 
+- 2026-12-28: 0.8.0, thêm R17, R18 (L1-BANG-HANG) từ hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/verify.ts:80-119 và LegacyCartTable.tsx:411; hồi cứu, không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.6.0, thêm R13–R15 (L3-DANH-MUC-BAN) từ hoanganh8389/open-pos@104b3075:functions/ajax/class-tgs-pos-ajax-product.php:266-1290; hồi cứu, không tính là bằng chứng native (UIU-05b).
 - 2026-12-28: 0.5.0, thêm R08, R09 (L3-QUET-MAY-CHU).
 - 2026-12-27: 0.2.0, thêm R06, R07 (L4-DVT) từ hoanganh8389/open-pos@104b3075:react/packages/pos-core/src/units.ts.
@@ -116,6 +119,10 @@ Người bán gõ hay quét thế nào cũng ra đúng mặt hàng đứng đầ
 | R13 | positive | `apps/web/e2e/duyet-nhom.e2e.ts` | duyệt nhóm: nhóm cha gồm nhóm con, bấm món thì vào giỏ và hộp vẫn mở, hết hàng thì báo; phím bán hàng không chạy sau hộp; đóng hộp thì con trỏ về ô tìm |
 | R14 | positive | `apps/web/test/browse.test.ts` | mở ra là hàng chiến lược của mọi nhóm; đổi nhóm, bộ lọc, mốc thì về trang 1; mỗi bộ lọc có mốc riêng, đúng mốc máy chủ biết |
 | R15 | positive | `apps/web/e2e/duyet-nhom.e2e.ts` | Bán chạy và Tồn lâu có mốc riêng; mất mạng thì báo và thử lại được |
+| R17 | positive | `apps/web/test/verify.test.ts` | đổi giá, đổi thuế: báo cũ và mới; ĐVT mất khỏi bảng giá thì chuyển ĐVT bán chính, giữ lượng gốc |
+| R17 | positive | `apps/web/test/verify.test.ts` | một thùng mà tồn còn 3 lon thì bán 3 lon; tồn 35 thì xuống lốc, lấy số lốc nguyên còn đủ |
+| R17 | negative | `apps/web/test/verify.test.ts` | chỉ báo đổi giá khi vẫn cùng ĐVT và chênh từ 1đ; hạ ĐVT thì không báo giá |
+| R18 | positive | `apps/web/e2e/bang-hang.e2e.ts` | bảng hàng đủ 13 cột đúng thứ tự: dòng bán, dòng quà tay có lý do ở cột Ghi chú; màn hẹp vẫn xoá được dòng |
 
 ## Nguồn
 
