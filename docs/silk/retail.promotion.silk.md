@@ -70,6 +70,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R29 | Đơn tặng ít hơn mức chương trình thì lưu mức cho, số thực tặng và lý do; thu ngân tự hạ quà phải gõ lý do 1–200 ký tự, thiếu thì không ra đơn; máy tự hạ vì hết hạn mức, tồn hoặc kho quà chung thì tự ghi | `packages/retail-kernel/src/promo/shortfall.ts#giftShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#checkShortfalls` · `apps/api/src/ban-hang/tang-thieu.ts#insertShortfalls` |
 | R30 | Báo giá nêu mọi chương trình đang chạy ở cửa hàng, đúng kênh, mà giỏ không áp được, kèm một lý do; chương trình của cửa hàng hay kênh khác và mã phải nhập thì không nêu. Màn bán ẩn sẵn phần này, bấm mới hiện | `packages/retail-kernel/src/promo/skipped.ts#skippedPrograms` · `apps/web/src/view/sale/PromoSheet.tsx#PromoSheet` |
 | R31 | Quà thu ngân đang chọn mà vừa hết tồn thì chưa thu tiền được cho tới khi thu ngân tự bỏ dòng đó | `apps/web/src/model/sale/promo.ts#goneGifts` |
+| R32 | Chương trình có thể khai hạn mức lượt cho mỗi cửa hàng, riêng từng cửa hàng và mỗi khách; một lượt là một đơn có áp, đơn chờ tiền có tính, đơn huỷ hoặc trả hết thì trả lại lượt; hết lượt thì báo giá nêu rõ đã dùng bao nhiêu và máy chủ không nhận đơn còn áp chương trình đó | `apps/api/src/khuyen-mai/luot.ts#quotasAt` · `apps/api/src/khuyen-mai/luot.ts#assertQuota` |
 
 ## Khác biệt đã biết
 
@@ -186,6 +187,11 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 | R30 | positive | `apps/api/test/khuyen-mai-quan-ly.test.ts` | báo giá kèm giá trước và sau giảm, tồn quà, và lý do các chương trình không áp |
 | R30 | positive | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
 | R31 | negative | `apps/web/e2e/bang-km.e2e.ts` | bảng khuyến mại: phần trăm giảm, giá, tồn quà; chương trình không áp ẩn sẵn, bấm xem mới hiện lý do; quà đang chọn vừa hết tồn thì phải bỏ mới thu tiền được |
+| R32 | positive | `apps/api/test/luot-km.test.ts` | mỗi cửa hàng hai đơn, một cửa hàng riêng một đơn: hết lượt thì báo giá nêu rõ và máy chủ không nhận đơn còn áp; bỏ chương trình thì bán được |
+| R32 | negative | `apps/api/test/luot-km.test.ts` | hai quầy cùng chốt lượt cuối: một đơn được, đơn kia bị từ chối |
+| R32 | detects | `apps/api/test/luot-km.test.ts` | huỷ đơn chờ tiền hoặc trả cả đơn thì được lại lượt; đơn chờ tiền đang giữ lượt |
+| R32 | positive | `apps/api/test/luot-km.test.ts` | mỗi khách một lần ở mọi cửa hàng; khách khác và khách lẻ không bị giới hạn |
+| R32 | check | `apps/web/e2e/han-muc.e2e.ts` | chương trình hết lượt ở cửa hàng: báo rõ đã dùng bao nhiêu, F7 không mở hộp tiền; lượt cuối vừa bị quầy khác lấy lúc hộp tiền đang mở thì đơn không tạo; bỏ chương trình rồi bán được |
 
 ## Nguồn
 
@@ -198,6 +204,7 @@ Máy tính khuyến mại cho cả giỏ: chương trình nào được áp, gi�
 - `packages/retail-kernel/src/promo/pool.ts`
 - `apps/api/src/ban-hang/khuyen-mai.ts`
 - `apps/api/src/ban-hang/lap-don.ts`
+- `apps/api/src/khuyen-mai/luot.ts`
 - `apps/api/src/khuyen-mai/nap.ts`
 - `packages/retail-kernel/src/promo/lines.ts`
 - `packages/retail-kernel/src/promo/bundle.ts`
