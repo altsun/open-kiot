@@ -6,7 +6,7 @@ import type { LocalStore } from '../src/core-candidate/local-store';
 import type { OutboxStore, Queued } from '../src/core-candidate/outbox-store';
 import { offlineBlock } from '../src/model/offline/allowed';
 import { buildIndex, searchLocal } from '../src/model/offline/catalog';
-import { codePool, mergePool, needMore, tempCode } from '../src/model/offline/code-pool';
+import { codePool, tempCode, type CodeRange } from '../src/model/offline/code-pool';
 import { noteFailure, noteSuccess, resume, setAllowed, shouldProbe, startMode, turnOff, turnOn } from '../src/model/offline/mode';
 import { closeNote, leftOf, replay, verdictOf, type OfflineSale } from '../src/model/offline/queue';
 
@@ -34,23 +34,36 @@ function nho(): LocalStore {
   return { get: async (k) => m.get(k), set: async (k, v) => { m.set(k, v); }, delete: async (k) => { m.delete(k); }, update: async (k, f) => { const x = f(m.get(k)); m.set(k, x.value); return x.result; } };
 }
 describe('dải số phiếu', () => {
-  const T = Date.parse('2026-12-28T10:00:00+07:00'), so = (a: number, n: number) => Array.from({ length: n }, (_, i) => `BL${a + i}`);
-  it('còn dưới 20 thì xin cho đủ 50; gộp dải bỏ số trùng, giữ thứ tự và hạn sớm hơn', () => {
-    expect([needMore({ codes: [], expiresAt: null }), needMore({ codes: so(1, 19), expiresAt: null }), needMore({ codes: so(1, 20), expiresAt: null })]).toEqual([50, 31, 0]);
-    const p = mergePool({ codes: ['BL1', 'BL2'], expiresAt: '2026-12-29T00:00:00Z' }, ['BL2', 'BL3'], '2026-12-28T23:00:00+07:00');
-    expect(p).toEqual({ codes: ['BL1', 'BL2', 'BL3'], expiresAt: '2026-12-28T23:00:00+07:00' });
-    expect(mergePool({ codes: [], expiresAt: '2026-12-01T00:00:00Z' }, ['BL9'], '2026-12-30T00:00:00Z').expiresAt).toBe('2026-12-30T00:00:00Z');
+  const T = Date.parse('2026-12-28T10:00:00+07:00'), LAN = { cashierId: 'lan', caId: 'ca1' }, MAI = { cashierId: 'mai', caId: 'ca2' }, HAN = '2026-12-28T12:00:00+07:00';
+  const dai = (id: string, o: typeof LAN, a: number, n: number, expiresAt = HAN): CodeRange => ({ ...o, id, expiresAt, codes: Array.from({ length: n }, (_, x) => `BL${a + x}`) });
+  const quay = (kho = nho(), at = { now: T }) => ({ kho, at, a: codePool(kho, '1:Q1', () => at.now), b: codePool(kho, '1:Q1', () => at.now) });
+  it('chưa có dải thì xin 50, còn từ 20 số thì thôi, còn 19 thì xin thêm cho đủ 50; mất trả lời thì gửi lại đúng khoá cũ', async () => {
+    const { a, b } = quay();
+    expect(await a.begin(LAN, 'k1')).toMatchObject({ key: 'k1', count: 50, returnCodes: [] });
+    expect(await b.begin(LAN, 'k2')).toMatchObject({ key: 'k1', count: 50 });
+    expect([await a.finish('khac', dai('d0', LAN, 900, 1)), await a.finish('k1', dai('d1', LAN, 1, 21))]).toEqual([false, true]);
+    expect(await a.take(LAN)).toEqual({ rangeId: 'd1', code: 'BL1' });
+    expect(await a.begin(LAN, 'k3')).toBeNull();
+    await a.take(LAN);
+    expect(await a.begin(LAN, 'k3')).toMatchObject({ key: 'k3', count: 31, returnCodes: [] });
+    await a.finish('k3', dai('d2', LAN, 100, 31));
+    expect(await a.peek(LAN)).toEqual({ left: 50, ready: true });
   });
-  it('hai cửa sổ cùng lấy thì không ai trùng số; hết dải hoặc dải hết hạn thì dùng mã tạm; quầy khác có dải riêng', async () => {
-    const kho = nho(); let now = T;
-    const a = codePool(kho, '1:Q1', () => now), b = codePool(kho, '1:Q1', () => now);
-    await a.add(so(1, 4), '2026-12-28T12:00:00+07:00');
-    expect(await Promise.all([a.take(), b.take(), a.take()])).toEqual(['BL1', 'BL2', 'BL3']);
-    expect(await codePool(kho, '1:Q2', () => now).take()).toBeNull();
-    now = T + 2 * 3600_000;
-    expect([await b.take(), (await a.peek()).codes]).toEqual([null, []]);
-    expect((await a.add(['BL50'], '2026-12-29T12:00:00+07:00')).codes).toEqual(['BL50']);
+  it('hai cửa sổ cùng lấy thì không ai trùng số; hết số hoặc dải hết hạn thì in mã tạm nhưng vẫn nêu dải; quầy khác, người khác không lấy được', async () => {
+    const { a, b, kho, at } = quay();
+    await a.begin(LAN, 'k1'); await a.finish('k1', dai('d1', LAN, 1, 4));
+    expect((await Promise.all([a.take(LAN), b.take(LAN), a.take(LAN)])).map((x) => x?.code)).toEqual(['BL1', 'BL2', 'BL3']);
+    expect([await a.take(MAI), await codePool(kho, '1:Q2', () => at.now).take(LAN)]).toEqual([null, null]);
+    at.now = T + 2 * 3600_000;
+    expect([await b.take(LAN), await b.peek(LAN)]).toEqual([{ rangeId: 'd1', code: null }, { left: 0, ready: true }]);
     expect(tempCode('0f'.repeat(12) + 'abcdef12')).toBe('DPABCDEF12');
+  });
+  it('đổi người hoặc đổi ca: số còn lại của dải cũ được rút ra trả, không ai lấy được nữa; mất trả lời rồi lại đổi người thì vẫn trả đủ', async () => {
+    const { a, b } = quay();
+    await a.begin(LAN, 'k1'); await a.finish('k1', dai('d1', LAN, 1, 2)); await a.take(LAN);
+    expect(await a.begin(MAI, 'k2')).toMatchObject({ ...MAI, count: 50, returnCodes: ['BL2'] });
+    expect(await b.take(LAN)).toBeNull();
+    expect(await a.begin(LAN, 'k3')).toMatchObject({ ...LAN, key: 'k3', returnCodes: ['BL2'] });
   });
 });
 
@@ -65,55 +78,48 @@ function hangDoi(...n: number[]) {
   for (const i of n) void store.add('q', `k${i}`, { v: 1, body: { n: i }, total: '10000.5', soldAt: '', no: `BL${i}`, tries: 0 });
   return { rows, store, keys: () => rows.map((r) => r.key) };
 }
-const loi = (status: number | undefined, code?: string) => Object.assign(new Error('câu của máy chủ'), { status, code });
-const khongCo = async () => false;
+const loi = (status: number | undefined, code?: string, queue?: string) => Object.assign(new Error('câu của máy chủ'), { status, code, ...(queue ? { details: { queue } } : {}) });
 describe('gửi bù', () => {
   it('gửi theo thứ tự lập, đúng khoá và nội dung cũ; máy chủ lỗi thì dừng, đơn còn nguyên, lần sau gửi tiếp cùng khoá', async () => {
     const h = hangDoi(1, 2, 3), da: string[] = []; let hong = true;
-    const send = async (key: string, body: { n: number }) => { da.push(`${key}/${body.n}`); if (body.n === 2 && hong) throw loi(503, 'INTERNAL'); return { sale_id: 's' }; };
-    expect(await replay({ store: h.store, scope: 'q', send, find: khongCo })).toMatchObject({ stop: 'down', sent: 1 });
+    const send = async ({ key, seq, item: { body } }: Queued<Don>) => { da.push(`${seq}/${key}/${body.n}`); if (body.n === 2 && hong) throw loi(503, 'INTERNAL'); return { sale_id: 's' }; };
+    expect(await replay({ store: h.store, scope: 'q', send })).toMatchObject({ stop: 'down', sent: 1 });
     expect([h.keys(), h.rows[0]!.item.tries, h.rows[1]!.item.tries]).toEqual([['k2', 'k3'], 1, 0]);
     hong = false;
-    expect(await replay({ store: h.store, scope: 'q', send, find: khongCo })).toMatchObject({ stop: 'done', sent: 2 });
-    expect([h.keys(), da]).toEqual([[], ['k1/1', 'k2/2', 'k2/2', 'k3/3']]);
+    expect(await replay({ store: h.store, scope: 'q', send })).toMatchObject({ stop: 'done', sent: 2 });
+    expect([h.keys(), da]).toEqual([[], ['1/k1/1', '2/k2/2', '2/k2/2', '3/k3/3']]);
   });
   it('hết phiên thì dừng, giữ nguyên hàng đợi và không tính là một lần thử', async () => {
     const h = hangDoi(1, 2);
-    expect(await replay({ store: h.store, scope: 'q', send: async () => { throw loi(401, 'UNAUTHORIZED'); }, find: khongCo })).toMatchObject({ stop: 'login', sent: 0 });
+    expect(await replay({ store: h.store, scope: 'q', send: async () => { throw loi(401, 'UNAUTHORIZED'); } })).toMatchObject({ stop: 'login', sent: 0 });
     expect([h.keys(), h.rows[0]!.item.tries]).toEqual([['k1', 'k2'], 0]);
   });
   it('trả lời 200 mà không có mã đơn (trang chào wifi) thì đơn không rời hàng đợi', async () => {
     const h = hangDoi(1);
-    expect(await replay({ store: h.store, scope: 'q', send: async () => ({}) as never, find: khongCo })).toMatchObject({ stop: 'down', sent: 0 });
+    expect(await replay({ store: h.store, scope: 'q', send: async () => ({}) as never })).toMatchObject({ stop: 'down', sent: 0 });
     expect(h.keys()).toEqual(['k1']);
   });
   it('máy chủ từ chối hẳn một đơn: giữ đơn đó kèm lý do, gửi tiếp đơn sau; không tự gửi lại, chỉ gửi khi thu ngân bấm', async () => {
     const h = hangDoi(1, 2), goi: string[] = [];
-    const send = async (key: string) => { goi.push(key); if (key === 'k1') throw loi(400, 'VALIDATION_ERROR'); return { sale_id: 's' }; };
-    expect(await replay({ store: h.store, scope: 'q', send, find: khongCo })).toMatchObject({ stop: 'done', sent: 1 });
+    const send = async ({ key }: Queued<Don>) => { goi.push(key); if (key === 'k1') throw loi(400, 'VALIDATION_ERROR'); return { sale_id: 's' }; };
+    expect(await replay({ store: h.store, scope: 'q', send })).toMatchObject({ stop: 'done', sent: 1 });
     expect([h.keys(), h.rows[0]!.item.refused, h.rows[0]!.item.tries]).toEqual([['k1'], 'câu của máy chủ', 1]);
-    await replay({ store: h.store, scope: 'q', send, find: khongCo });
+    await replay({ store: h.store, scope: 'q', send });
     expect(goi).toEqual(['k1', 'k2']);
-    await replay({ store: h.store, scope: 'q', send, find: khongCo, retryRefused: true });
+    await replay({ store: h.store, scope: 'q', send, retryRefused: true });
     expect([goi, h.rows[0]!.item.tries]).toEqual([['k1', 'k2', 'k1'], 2]);
-  });
-  it('khoá đã gửi với nội dung khác: tra thấy đơn thì coi như đã gửi, tra không thấy thì giữ lại, tra không được thì dừng', async () => {
-    const send = async () => { throw loi(409, 'IDEMPOTENCY_CONFLICT'); }, chay = async (find: (k: string) => Promise<boolean>) => { const h = hangDoi(1); const r = await replay({ store: h.store, scope: 'q', send, find }); return [r.stop, r.sent, h.keys().length, h.rows[0]?.item.refused !== undefined]; };
-    expect(await chay(async () => true)).toEqual(['done', 1, 0, false]);
-    expect(await chay(khongCo)).toEqual(['done', 0, 1, true]);
-    expect(await chay(async () => { throw loi(undefined, 'NETWORK_ERROR'); })).toEqual(['down', 0, 1, false]);
-    expect(await chay(async () => { throw loi(401, 'UNAUTHORIZED'); })).toEqual(['login', 0, 1, false]);
   });
   it('cửa sổ khác đang gửi thì không gửi; cùng khoá không xếp hàng hai lần; đơn chờ duyệt được đếm kèm lý do', async () => {
     const h = hangDoi(1, 1); let ban = true, goi = 0;
     const locks = { request: async (_n: string, _o: unknown, f: (l: unknown) => unknown) => f(ban ? null : {}) } as unknown as LockManager, send = async () => { goi++; return { sale_id: 's', review: ['Giá đã đổi'] }; };
-    expect([await replay({ store: h.store, scope: 'q', send, find: khongCo, locks }), goi, h.keys()]).toEqual([{ stop: 'busy', sent: 0, pending: 0, review: [] }, 0, ['k1']]);
+    expect([await replay({ store: h.store, scope: 'q', send, locks }), goi, h.keys()]).toEqual([{ stop: 'busy', sent: 0, pending: 0, review: [] }, 0, ['k1']]);
     ban = false;
-    expect(await replay({ store: h.store, scope: 'q', send, find: khongCo, locks })).toEqual({ stop: 'done', sent: 1, pending: 1, review: ['Giá đã đổi'] });
+    expect(await replay({ store: h.store, scope: 'q', send, locks })).toEqual({ stop: 'done', sent: 1, pending: 1, review: ['Giá đã đổi'] });
   });
-  it('lỗi không mang mã của máy chủ Kiot (nginx, hết giờ, lỗi đĩa) là tạm thời, không phải từ chối', () => {
-    expect([loi(404), loi(502), loi(undefined), new DOMException('x', 'TimeoutError'), null, loi(429, 'RATE_LIMITED'), loi(408, 'X')].map(verdictOf)).toEqual(Array(7).fill('down'));
-    expect([loi(403, 'FORBIDDEN'), loi(409, 'CONFLICT')].map(verdictOf)).toEqual(['refused', 'refused']);
+  it('làm theo details.queue của máy chủ; không có thì 401, 403 phải đăng nhập lại, 400 của Kiot là từ chối, còn lại là tạm thời', () => {
+    expect([loi(409, 'CONFLICT', 'hold'), loi(404, 'NOT_FOUND', 'hold'), loi(409, 'CONFLICT', 'retry'), loi(400, 'X', 'login')].map(verdictOf)).toEqual(['refused', 'refused', 'down', 'login']);
+    expect([loi(401, 'UNAUTHORIZED'), loi(403, 'FORBIDDEN'), loi(400, 'VALIDATION_ERROR')].map(verdictOf)).toEqual(['login', 'login', 'refused']);
+    expect([loi(400), loi(404), loi(502), loi(undefined), new DOMException('x', 'TimeoutError'), null, loi(429, 'RATE_LIMITED'), loi(409, 'CONFLICT')].map(verdictOf)).toEqual(Array(8).fill('down'));
   });
   it('đơn bị từ chối vẫn nằm trong số tiền chưa gửi khi chốt ca; ghi chú ca không quá 500 ký tự', async () => {
     const h = hangDoi(1, 2, 3); h.rows[1]!.item.refused = 'x';
