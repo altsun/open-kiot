@@ -6,6 +6,7 @@ import { cashCountTotal } from '@open-kiot/retail-kernel';
 import type { ShiftReport } from '../src/model/shift/api';
 import { DENOMS, closeBody, countOf } from '../src/model/shift/count';
 import { buildSlip } from '../src/model/shift/slip';
+import { shiftStockSheet } from '../src/model/shift/stock-sheet';
 import { renderBill } from '../src/model/print/bill-html';
 
 const OK = { unsure: 0, unsureTotal: '0' };
@@ -79,4 +80,12 @@ it('phiếu chốt ca: có chuyển tiền thì thêm dòng âm trước Két ph
   const x = rows({ ...report, cash_transfer_out: '1500000', cash_transfers: [{ transfer_ref: 'r', transfer_no: 'CT-1', amount: '1500000' }] }), i = x.findIndex((l) => l.label === 'Két phải có');
   expect(x[i - 1]).toEqual({ label: 'Chuyển tiền (1 phiếu)', value: '-1.500.000' });
   expect([rows(report), rows({ ...report, cash_transfer_out: '0', cash_transfers: [] })].map((l) => l.some((z) => z.label.startsWith('Chuyển tiền')))).toEqual([false, false]);
+});
+
+// [2026-12-28 06:24 PM Johnny Chu - Chu Hoàng Anh] L3-CA-CHUYEN-TIEN
+it('Excel tồn kho cuối ca: bỏ mặt hàng tồn 0, giữ tồn âm và số lẻ, có dòng tổng và người xuất', () => {
+  const row = (sku: string, qty: string) => ({ sku, name: `Hàng ${sku}`, unit: 'Gói', qty });
+  const x = shiftStockSheet([row('A', '3'), row('B', '0'), row('C', '-1.5')], { store: 'Cửa hàng A', kho: 'K1', by: 'Lan', at: new Date('2026-12-28T10:00:00Z') });
+  expect([x[1], x[3]]).toEqual([['Cửa hàng: Cửa hàng A (K1)'], ['Người xuất: Lan']]);
+  expect(x.slice(6)).toEqual([[{ n: '1' }, 'A', 'Hàng A', 'Gói', { n: '3' }], [{ n: '2' }, 'C', 'Hàng C', 'Gói', { n: '-1.5' }], ['', '', 'TỔNG CỘNG', '', { n: '1.5' }]]);
 });

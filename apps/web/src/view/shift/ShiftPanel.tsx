@@ -15,6 +15,7 @@ import { abs, readMoney, showMoney, sign, type Fmt } from '../../model/sale/mone
 import type { ShiftReport, ShiftSummary } from '../../model/shift/api';
 import { buildSlip } from '../../model/shift/slip';
 import { CloseForm } from './CloseForm';
+import { StockExport } from './StockExport';
 
 export interface ShiftViewProps { x: ShiftState; who: Identity | null; counter: string; t: ShellT; f: Fmt }
 
@@ -29,7 +30,7 @@ export function ShiftPanel(p: ShiftViewProps & { onOpened?: () => void }) {
     return <State kind="error" error={{ message: t('shift_failed'), hint: l.title, code: l.code }} action={<Btn tone="primary" onClick={x.reload}>{t('retry')}</Btn>} />;
   }
   return x.shift
-    ? <div className="ks-shift"><Summary s={x.shift} who={p.who} t={t} f={f} /><CloseForm key={x.shift.ca_id} x={x} s={x.shift} alert={alert} t={t} f={f} /></div>
+    ? <div className="ks-shift"><Summary s={x.shift} who={p.who} t={t} f={f} /><div className="ks-chips"><StockExport {...p} /></div><CloseForm key={x.shift.ca_id} x={x} s={x.shift} alert={alert} t={t} f={f} /></div>
     : <div className="ks-shift">{alert}<OpenForm {...p} /></div>;
 }
 
@@ -96,7 +97,7 @@ function Report({ x, r, who, counter, t, f }: ShiftViewProps & { r: ShiftReport 
       </p>
       <Summary s={r} who={who} t={t} f={f} />
       {unprinted ? <p role="alert">{t('shift_print_failed')}</p> : null}
-      <div className="ks-chips"><Btn onClick={print}>{t('shift_print')}</Btn><Btn tone="primary" onClick={x.done}>{t('shift_new')}</Btn></div>
+      <div className="ks-chips"><Btn onClick={print}>{t('shift_print')}</Btn><StockExport x={x} who={who} counter={counter} t={t} f={f} /><Btn tone="primary" onClick={x.done}>{t('shift_new')}</Btn></div>
     </div>
   );
 }

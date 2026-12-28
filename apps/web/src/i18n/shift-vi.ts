@@ -6,7 +6,7 @@ export const shiftVi = {
   shift_open_hint: 'Quầy chưa mở ca. Đếm tiền có sẵn trong két rồi mở ca.', shift_opening: 'Tiền đầu ca', shift_open: 'Mở ca', shift_later: 'Để sau', shift_click: 'Bấm để mở hoặc chốt ca',
   shift_opened: 'Ca mở lúc {time}', shift_orders: 'Số đơn', shift_revenue: 'Doanh thu', shift_cash_sales: 'Tiền mặt bán', shift_refunds: 'Tiền mặt hoàn ({n} phiếu)', shift_debt: 'Ghi nợ ({n} đơn)', shift_expected: 'Két phải có',
   'err.SHIP_COLLECT_OFF': 'Cửa hàng chưa bật tiền ship thu hộ', 'err.SHIP_COLLECT_OFF.hint': 'Bỏ tiền ship khỏi đơn, hoặc nhờ quản lý bật ở Thiết lập.', 'err.SHIP_AMOUNT': 'Tiền ship không hợp lệ', 'err.SHIP_NOT_COLLECTED': 'Tiền ship phải thu ngay', 'err.SHIP_NOT_COLLECTED.hint': 'Thu bằng tiền mặt, chuyển khoản hoặc thẻ: không ghi nợ, không chờ QR, không dùng voucher.', 'err.EXCHANGE_NO_SHIP': 'Đổi hàng không thu tiền ship',
-  shift_transfer: 'Chuyển tiền ({n} phiếu)', shift_ship: 'Trong đó tiền ship thu hộ', ship_collected: 'Tiền ship thu hộ',
+  shift_stock_excel: 'Excel tồn kho', shift_transfer: 'Chuyển tiền ({n} phiếu)', shift_ship: 'Trong đó tiền ship thu hộ', ship_collected: 'Tiền ship thu hộ',
   shift_no_order: 'Chưa có đơn trong ca.', shift_denom: 'Mệnh giá', shift_sheets: 'Số tờ', shift_sheets_of: 'Số tờ {denom}', shift_other: 'Tiền lẻ khác', shift_counted: 'Tiền mặt đếm được',
   shift_uncounted: 'Chưa đếm két', shift_match: 'Khớp két', shift_short: 'Thiếu {amount}', shift_over: 'Thừa {amount}', shift_bad: 'Có ô không đọc được, xem lại số tờ và tiền lẻ.',
   shift_must_count: 'Đếm tiền trong két theo mệnh giá (két trống thì ghi 0 ở Tiền lẻ khác).', shift_blocked: 'Còn {n} việc chưa xong trong ca:', shift_blocked_hint: 'Nên xử lý xong rồi mới chốt. Vẫn chốt thì ghi lý do bên dưới.',
