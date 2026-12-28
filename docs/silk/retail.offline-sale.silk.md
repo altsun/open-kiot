@@ -34,6 +34,18 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 | R03 | Giờ lập đơn nằm trước mốc còn lưu của giá, thuế hoặc chương trình có sẵn thì báo là không biết chắc, không coi là khớp | `apps/api/src/ban-mat-mang/lich-su.ts#historyGaps` |
 | R04 | Lịch sử giá, thuế, khuyến mại chỉ thêm, không sửa; mỗi lần đổi hoặc xoá đều có một dòng | `db/migrations/0286_kiot_lich_su_gia.sql` |
 
+## Kiểm chứng
+
+| Quy tắc | Vai | Tệp | Ca |
+|---|---|---|---|
+| R01 | positive | `apps/api/test/mat-mang-lich-su.test.ts` | giá đổi rồi vẫn đọc lại được giá lúc lập đơn |
+| R01 | limit | `apps/api/test/mat-mang-lich-su.test.ts` | giá riêng của cửa hàng đã xoá vẫn đúng ở giờ trước khi xoá |
+| R01 | negative | `apps/api/test/mat-mang-lich-su.test.ts` | chưa khai giá và thuế ở giờ hỏi thì không có, không mượn giá về sau |
+| R01 | positive | `apps/api/test/mat-mang-lich-su.test.ts` | thuế suất đổi sau khi lập đơn: đơn cũ giữ thuế cũ |
+| R02 | positive | `apps/api/test/mat-mang-lich-su.test.ts` | chương trình sửa hoặc lưu trữ sau giờ lập đơn: tính theo bản lúc đó |
+| R03 | limit | `apps/api/test/mat-mang-lich-su.test.ts` | nội dung có từ trước khi mở lịch sử: trước mốc còn lưu thì báo không biết chắc |
+| R04 | negative | `apps/api/test/mat-mang-lich-su.test.ts` | lịch sử không sửa được, và cửa hàng khác không đọc được |
+
 ## Nguồn
 
 - `apps/api/src/ban-mat-mang/lich-su.ts`
