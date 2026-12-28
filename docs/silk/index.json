@@ -99,7 +99,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.awaiting-transfer.silk.md",
       "relations": {
         "requires": [],
@@ -218,7 +218,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.bill-z.silk.md",
       "relations": {
         "requires": [],
@@ -348,7 +348,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.checkout-attempt.silk.md",
       "relations": {
         "requires": [],
@@ -426,7 +426,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.counter-item.silk.md",
       "relations": {
         "requires": [],
@@ -467,7 +467,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.counter-landing.silk.md",
       "relations": {
         "requires": [],
@@ -506,7 +506,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.counter-scope.silk.md",
       "relations": {
         "requires": [],
@@ -634,7 +634,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.e-invoice.silk.md",
       "relations": {
         "requires": [],
@@ -679,7 +679,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.gift-stock.silk.md",
       "relations": {
         "requires": [],
@@ -721,7 +721,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.invoiced-stock.silk.md",
       "relations": {
         "requires": [],
@@ -847,7 +847,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.min-sale-total.silk.md",
       "relations": {
         "requires": [],
@@ -891,7 +891,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.online-order.silk.md",
       "relations": {
         "requires": [],
@@ -1005,7 +1005,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.promotion.silk.md",
       "relations": {
         "requires": [],
@@ -1085,7 +1085,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.return-approval.silk.md",
       "relations": {
         "requires": [],
@@ -1121,7 +1121,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.sale-group-notice.silk.md",
       "relations": {
         "requires": [],
@@ -1376,7 +1376,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.sell-on-credit.silk.md",
       "relations": {
         "requires": [],
@@ -1461,7 +1461,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.shift-cash.silk.md",
       "relations": {
         "requires": [],
@@ -1582,7 +1582,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.shop-voucher.silk.md",
       "relations": {
         "requires": [],
@@ -1885,7 +1885,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "977037233a6ac287400107c7ab575ab70dd1b740",
+      "commit": "87c73dd86c859bb68d875fd4fa638eb8dd62ceee",
       "path": "docs/silk/retail.stock-transfer.silk.md",
       "relations": {
         "requires": [],

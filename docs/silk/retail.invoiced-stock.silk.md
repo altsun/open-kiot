@@ -7,7 +7,7 @@ keywords: [ton-hoa-don, ton-z, bill-z, chan-ban, invoiced-stock]
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 977037233a6ac287400107c7ab575ab70dd1b740
+commit: 87c73dd86c859bb68d875fd4fa638eb8dd62ceee
 updated: 2026-12-28
 origin: native
 spec: proposed
