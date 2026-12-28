@@ -8,6 +8,7 @@ import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import { applyPromoLimits, bundleGroups, computePromotions, limitNote, fromScaled, normalizePhone, promoOrderLines, toScaled, WALK_IN, GIFT_REASON_MAX, type GiftShortfall, type LineLot, type PromoOutcome, type PromoUse, type Quote, type QuoteLineInput, type SaleItem } from '@open-kiot/retail-kernel';
 import { loadPrograms, type LoadedPrograms } from '../khuyen-mai/nap.js';
+import { assertQuota, spentOf, type Spent } from '../khuyen-mai/luot.js';
 import { assertCustomer, lineLots, needCustomer, soldLots, type BuyerInput, type NeedCustomer } from '../khuyen-mai/dieu-kien.js';
 import { checkShortfalls } from './tang-thieu.js';
 import { buyerByCode } from './ho-so-khach.js';
@@ -47,6 +48,8 @@ export const promoOut = z.object({
   skipped: z.array(z.object({ program_id: z.string(), code: z.string(), name: z.string(), reason: z.string() })),
   /** Chương trình đang áp cần thêm thông tin khách; còn dòng nào thì chưa chốt được đơn. */
   need_customer: z.array(z.object({ program_id: z.string(), code: z.string(), fields: z.array(z.string()), text: z.string() })),
+  /** Chương trình đang áp mà đã hết lượt ở cửa hàng hoặc của khách; còn dòng nào thì chưa chốt được đơn (L1-LUOT-KM). */
+  spent: z.array(z.object({ program_id: z.string(), code: z.string(), scope: z.enum(['shop', 'customer']), quota: z.number(), used: z.number(), text: z.string() })),
   fingerprint: z.string(),
 });
 
@@ -64,7 +67,7 @@ export function customerCode(i: { partner_code?: string; partner_phone?: string 
   return /^0\d{9}$/.test(phone) ? phone : undefined;
 }
 
-export interface PromoResult { lines: QuoteLineInput[]; uses: PromoUse[]; outcome: PromoOutcome; items: Map<string, SaleItem>; loaded: LoadedPrograms; fingerprint: string; limits: z.infer<typeof promoOut>['limits']; needCustomer: NeedCustomer[]; /** Quà tặng thiếu so với chương trình; chỉ có khi chốt đơn. */ shortfalls: GiftShortfall[]; /** Lô đã tính khuyến mại của từng dòng trên đơn sau khuyến mại: kho xuất đúng lô này, chốt đơn thì kiểm lại. */ lots: Map<string, LineLot[]>; /** Mã nhập là voucher đổi điểm nhưng không dùng được (L2-DOI-DIEM). */ voucherErrors?: Record<string, { code: string; message: string }> }
+export interface PromoResult { lines: QuoteLineInput[]; uses: PromoUse[]; outcome: PromoOutcome; items: Map<string, SaleItem>; loaded: LoadedPrograms; fingerprint: string; limits: z.infer<typeof promoOut>['limits']; needCustomer: NeedCustomer[]; spent: Spent[]; /** Quà tặng thiếu so với chương trình; chỉ có khi chốt đơn. */ shortfalls: GiftShortfall[]; /** Lô đã tính khuyến mại của từng dòng trên đơn sau khuyến mại: kho xuất đúng lô này, chốt đơn thì kiểm lại. */ lots: Map<string, LineLot[]>; /** Mã nhập là voucher đổi điểm nhưng không dùng được (L2-DOI-DIEM). */ voucherErrors?: Record<string, { code: string; message: string }> }
 
 // [2026-12-27 02:49 PM Johnny Chu - Chu Hoàng Anh] L2-KM4 — kết quả hiện cho thu ngân sau khi kẹp hạn mức: tiền giảm, số quà còn thật; chương trình không còn dòng nào thì coi như không áp
 function afterLimits(o: PromoOutcome, r: ReturnType<typeof applyPromoLimits>): { outcome: PromoOutcome; limits: PromoResult['limits'] } {
@@ -103,15 +106,16 @@ export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn,
   const r = applyPromoLimits(promoOrderLines(lines, priced, full, (sku) => bySku.get(sku)!.itemId), (l) => { const u = items.get(l.itemId)!.units; return (l.unit === undefined ? u[0] : u.find((x) => x.unit === l.unit))!.ratio; }, loaded.remaining);
   const { outcome, limits } = afterLimits(full, r);
   const fingerprint = createHash('sha256').update(JSON.stringify([r.lines.map((l) => [l.lineKey, l.itemId, l.unit ?? '', l.qty, l.discountGross ?? '0', l.isGift ?? false]), r.uses])).digest('hex').slice(0, 32);
-  const need = await needCustomer(tx, t, outcome.applied, loaded.required, buyer);
+  const need = await needCustomer(tx, t, outcome.applied, loaded.required, buyer), spent = spentOf(outcome.applied, loaded.quotas);
   if (confirm) {
     const lost = input.selected.filter((k) => !outcome.selected.includes(k)), errors = Object.values(outcome.couponErrors);
     if (lost.length || errors.length || (input.fingerprint !== undefined && input.fingerprint !== fingerprint)) {
       throw Errors.conflict(errors[0]?.message ?? 'Khuyến mại đã đổi so với màn hình: báo giá lại', { code: 'PROMO_CHANGED', lost, coupon_errors: outcome.couponErrors });
     }
+    assertQuota(spent);
     assertCustomer(need);
   }
-  return { lines: r.lines, uses: r.uses, outcome, items, loaded, fingerprint, limits, needCustomer: need, shortfalls: confirm ? checkShortfalls(outcome.gifts, input.gift_qty, input.gift_reason) : [], lots: soldLots(lots, base, full, r.uses, now.date) };
+  return { lines: r.lines, uses: r.uses, outcome, items, loaded, fingerprint, limits, needCustomer: need, spent, shortfalls: confirm ? checkShortfalls(outcome.gifts, input.gift_qty, input.gift_reason) : [], lots: soldLots(lots, base, full, r.uses, now.date) };
 }
 
 export const viewUses = (uses: readonly PromoUse[]) => uses.map((u) => ({ line_key: u.lineKey, program_id: u.programId, code: u.code, name: u.name, via_coupon: u.viaCoupon, discount: u.discount, gift: u.giftKey !== '' }));
@@ -128,7 +132,7 @@ export function viewPromo(p: PromoResult): z.infer<typeof promoOut> {
     selected: o.selected, applied: o.applied.map((a) => ({ program_id: a.programId, code: a.code, name: a.name, via_coupon: a.viaCoupon, discount: a.discount })),
     coupon_errors: Object.entries({ ...o.couponErrors, ...p.voucherErrors }).map(([coupon, e]) => ({ coupon, code: e.code, message: e.message })),
     gifts: o.gifts.map((g) => ({ key: g.key, line_key: lineOf.get(g.key) ?? null, program_id: g.programId, sku: g.sku, item_name: name.get(g.sku) ?? '', unit: g.unit || (goc.get(g.sku) ?? ''), qty: g.qty, entitled: g.entitled, cut: g.cut ?? '' })),
-    limits: p.limits, hints: o.hints.map((h) => ({ program_id: h.programId, code: h.code, text: h.text })), need_customer: p.needCustomer,
+    limits: p.limits, hints: o.hints.map((h) => ({ program_id: h.programId, code: h.code, text: h.text })), need_customer: p.needCustomer, spent: p.spent,
     skipped: o.skipped.map((x) => ({ program_id: x.programId, code: x.code, name: x.name, reason: x.reason })),
     fingerprint: p.fingerprint,
   };

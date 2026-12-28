@@ -77,9 +77,9 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const swap = useExchange(cart, quay, tab, quote, setNotice);
   /** Hộp trả tiền thuộc về hoá đơn đã mở nó; sang hoá đơn khác là hết. Khuyến mại chưa xem thì bảng khuyến mại mở trước (SaleScreen.tsx:216 của OpenPOS). */
   const asked = dialogOf?.tabId === tab.id ? dialogOf.choice : null;
-  const dialog = promo.due || promo.open || promo.lacks || swap.low ? null : asked && swap.covered ? 'TM' : asked; // đổi ngang giá, voucher hãng trả hết: không còn gì để chia hay chuyển khoản
+  const dialog = promo.due || promo.open || promo.lacks || promo.spent || swap.low ? null : asked && swap.covered ? 'TM' : asked; // đổi ngang giá, voucher hãng trả hết: không còn gì để chia hay chuyển khoản
   useEffect(() => { if (asked && due) { setDialogOf(null); openSheet(asked); } }, [asked, due]); // eslint-disable-line react-hooks/exhaustive-deps -- openSheet đổi theo tab đang mở
-  useEffect(() => { if (asked && swap.low) setDialogOf(null); }, [asked, swap.low]); // bấm F7 lúc còn đang tính tiền, tính xong mới biết hàng mới chưa đủ bù
+  useEffect(() => { if (asked && (swap.low || (promo.spent && !due))) setDialogOf(null); }, [asked, swap.low, promo.spent, due]); // bấm F7 lúc còn đang tính tiền, tính xong mới biết hàng mới chưa đủ bù
   const shown = useRef(quote);
   shown.current = quote;
   const checkout = useCheckout(api, quay, cart, requote, useCallback((x) => (shown.current.status === 'ok' && shown.current.quote.promo ? confirmAsk(x, shown.current.quote.promo) : undefined), []), extras.sourceFor,
