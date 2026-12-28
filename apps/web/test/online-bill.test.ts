@@ -28,7 +28,7 @@ describe('L2-ONLINE-BAN', () => {
   });
   it('đang có hàng, có khách hoặc đang chờ xác nhận: mở hoá đơn mới, hoá đơn cũ giữ nguyên', () => {
     const s = addItem(emptyCart(env), A, env), t = activeTab(s);
-    const busy = [s, { ...s, tabs: [{ ...t, lines: [], customer: who }] }, putAttempt(s, t.id, newAttempt('Q', t, [], '0', env)), { ...s, tabs: [{ ...t, lines: [], exchange: { part: { sale_no: 'S', lines: [], reason: '' }, credit: '1' } }] }];
+    const busy = [s, { ...s, tabs: [{ ...t, lines: [], customer: who }] }, putAttempt({ ...s, tabs: [{ ...t, lines: [] }] }, t.id, newAttempt('Q', t, [], '0', env)), { ...s, tabs: [{ ...t, lines: [], online: { id: '8', code: 'OL8', missing: [], notice: null } }] }, { ...s, tabs: [{ ...t, lines: [], exchange: { part: { sale_no: 'S', lines: [], reason: '' }, credit: '1' } }] }];
     for (const c of busy) { const r = mo(c)!; expect(r.tabs).toHaveLength(2); expect(r.tabs[0]).toBe(c.tabs[0]); expect(activeTab(r).online?.id).toBe('7'); }
   });
   it('bấm lại thì về hoá đơn đã mở, giữ phần thu ngân vừa sửa; đơn khác thì hoá đơn khác', () => {

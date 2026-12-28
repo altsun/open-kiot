@@ -124,10 +124,25 @@ test('cửa hàng thu hộ tiền ship: phí ship của đơn online vào ô ti�
     await expect(dai(page)).toContainText('OLB7');
     await expect(page.getByLabel('Tiền ship khách trả')).toHaveValue('30.000');
     await expect(dai(page)).not.toContainText('chưa nằm trong tổng');
-    await expect(page.getByTestId('total')).toContainText('70.000');
+    await expect(page.getByTestId('total')).toContainText('100.000'); // ô này là số khách phải trả, gồm tiền ship
     await traTien(page);
     await expect(receipt(page)).toBeVisible();
     expect(JSON.parse(sent[0]!.body)).toMatchObject({ online_id: id, ship_collect: '30000', expected_total: '70000', payments: [{ method: 'TM', amount: '100000' }] });
     expect((await trang(id)).status).toBe('done');
   } finally { await query(`UPDATE tenants SET settings = settings #- '{kiot,ship_collect}' WHERE code = 'e2e'`); }
+});
+
+test('khách đến lấy: nút chính là thu tiền, không qua Giao đi; đơn giao tận nơi đã xác nhận thì có lựa chọn khách lấy tại cửa hàng', async ({ page }) => {
+  await don('OLTHU', 'OLB8'); await don('OLTHU', 'OLB9');
+  await query("UPDATE kiot_online_order SET status = 'confirmed', address = CASE code WHEN 'OLB8' THEN '' ELSE address END WHERE tenant_id = 9001 AND code IN ('OLB8', 'OLB9')");
+  await open(page, 'OLTHU');
+  await page.goto('/#/don-online');
+  const lay = page.getByTestId('ol-OLB8'), giao = page.getByTestId('ol-OLB9');
+  await expect(lay.getByRole('button', { name: 'Khách lấy hàng – Thu tiền' })).toBeVisible();
+  await expect(lay.getByRole('button', { name: 'Giao đi' })).toHaveCount(0);
+  await expect(giao.getByRole('button', { name: 'Giao đi' })).toBeVisible();
+  await expect(giao.getByRole('button', { name: /Thu tiền|Khách lấy/ })).toHaveCount(0);
+  await giao.getByRole('button', { name: 'Chi tiết' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Khách lấy tại cửa hàng' }).click();
+  await expect(dai(page)).toContainText('OLB9');
 });
