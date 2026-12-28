@@ -315,3 +315,7 @@
 /* [2026-12-28 01:13 AM Johnny Chu - Chu Hoàng Anh] L2-BH10 — phiếu kế toán lập: mờ, chỉ xem */
 .ks-ledger-row td { color: var(--muted-foreground); }
 .ks-ledger-note { margin: var(--space-2) 0 0; color: var(--muted-foreground); font-size: var(--fs-sm); }
+/* L4-MENU-MOI: chấm "mới" ở mục và nút nhóm */
+.ks [data-new]::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: var(--space-1); border-radius: 50%; background: var(--destructive); vertical-align: middle; animation: ks-new 1.2s ease-in-out infinite alternate; }
+@keyframes ks-new { to { opacity: 0.25; } }
+@media (prefers-reduced-motion: reduce) { .ks [data-new]::after { animation: none; } }

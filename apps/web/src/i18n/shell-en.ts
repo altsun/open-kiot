@@ -8,7 +8,7 @@ export const shellEn: Record<keyof typeof shellVi, string> = {
   crash_reloading: 'A new POS version is available, reloading…', crash_reload: 'Reload', to_sale: 'Back to selling', crash_detail: 'Details for support', page_404: '404 - No such page',
   account: 'Staff on duty', account_title: 'Account: change password, sign out',
   shift_btn_open_title: 'Open shift: count the opening cash, then start selling', shift_btn_close_title: 'Close shift: count the drawer, review open work, print the shift report',
-  admin_open: 'Open admin pages', admin_loading: 'Loading…',
+  menu_new: 'New', menu_new_in: 'Has new items', admin_open: 'Open admin pages', admin_loading: 'Loading…',
   pw_title: 'Change password', pw_hint: 'One password for every store and the admin pages.', pw_current: 'Current password', pw_next: 'New password', pw_confirm: 'Repeat new password',
   pw_need_current: 'Enter the current password', pw_too_short: 'The new password needs at least {min} characters', pw_same: 'The new password must differ from the current one', pw_need_confirm: 'Repeat the new password', pw_mismatch: 'The two new passwords do not match',
   pw_wrong: 'The current password is wrong', pw_failed: 'Could not change the password', pw_busy: 'Changing…', pw_done: 'Password changed.', pw_cancel: 'Cancel',
