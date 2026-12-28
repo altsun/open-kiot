@@ -4,10 +4,10 @@ id: retail.bill-z
 title: Bill Z: hàng tặng không lên hoá đơn thuế
 intent: Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kèm đơn, để hoá đơn thuế chỉ có hàng khách mua và tồn thuế không lệch.
 keywords: [bill Z, hàng tặng, quà không gửi thuế, hoá đơn thuế, tồn thuế]
-version: 0.5.0
+version: 0.5.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 08a290d6728d1af44a8b81394142c5a6df36b242
+commit: 244110e60903d1f00a5da6aa04ec2a9211f71cca
 updated: 2026-12-28
 origin: retrospective
 spec: proposed
@@ -54,8 +54,8 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 - R09: cửa hàng đã trả quyền ghi sổ cho hệ khác, hoặc bản cũ đang chờ người sửa, thì không tự xếp bản mới. Bấm Gửi lại sẽ dựng lại nội dung.
 - R08: module `pos` gửi phiếu trả của dòng không lên hoá đơn với thuế khác 0 (`open-ketoan@e387cf7f4:modules/pos/api/domain/returns.ts:478-482`), nên Kế toán ghi giảm 33311 dù lúc bán không ghi. Kiot gửi thuế 0.
 - Chưa có: chương trình khuyến mại tự đánh dấu quà đi bill Z (Xuất VAT của chương trình).
-- R10: đơn toàn 0đ thì không tách, vì bill chính sẽ không còn dòng có tiền (R03). POS có đường lùi cho giỏ hàng bản cũ không ghi quà thuộc hàng nào; Kiot luôn biết chương trình nên không cần.
-- Tài liệu cũ của POS đọc đuôi Z của mã hàng; mã nguồn POS đang chạy chỉ đọc cờ. Kiot theo mã nguồn.
+- R10: đơn toàn 0đ thì không tách, vì bill chính sẽ không còn dòng có tiền (R03). POS có đường lùi cho giỏ hàng bản cũ không ghi quà thuộc hàng nào; ở Kiot quà như vậy ở lại bill chính và được nêu tên lúc gửi thuế (`retail.e-invoice` R30).
+- Tài liệu cũ của POS đọc đuôi Z của mã hàng; mã nguồn POS đang chạy chỉ đọc cờ. Kiot theo mã nguồn (`react/src/core/zBill.ts:20-31` so với `docs/bill-z-va-hang-tang.md:48-63`).
 
 ## Ghi công
 
@@ -64,6 +64,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 
 ## Lịch sử
 
+- 2026-12-28: 0.5.1, thêm ca cho R01: mã đuôi Z còn gửi thuế thì ở bill chính (POS-RULE-135). Luật không đổi.
 - 2026-12-28: 0.5.0, thêm R11 — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (POS-RULE-126); luật đã chạy từ P5-HDDT-DC, lần này thêm ca kiểm; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.4.0, thêm R10 — hồi cứu từ hoanganh8389/open-pos@104b3075b3cc0cfc26b270f0952d457fd6124586 (`functions/class-tgs-pos-order-handler.php:49-96,148-213`); dùng chung luật xét tuổi với `retail.e-invoice`; không tính là bằng chứng native (UIU-05b).
 - 2026-12-27: 0.3.1, R06 có màn: nút Sang bill Z ở chi tiết đơn (L1-BILLZ-DON). Luật không đổi.
@@ -77,6 +78,7 @@ Hàng tặng 0đ bằng mã không gửi thuế in thành phiếu riêng đi kè
 |---|---|---|---|
 | R01 | positive | `packages/retail-kernel/test/bill-z.test.ts` | dòng 0đ không gửi thuế sang bill Z; mã nào cũng được, không đọc chữ cuối mã; mã phiếu là mã đơn + Z |
 | R01 | positive | `apps/api/test/bill-z.test.ts` | quà mã không gửi thuế sang bill Z: đơn, xem đơn và danh sách cùng một mã; vẫn trừ tồn; tổng tiền không đổi |
+| R01 | negative | `apps/api/test/bill-z.test.ts` | mã đuôi Z còn gửi thuế thì ở bill chính, mã không đuôi Z mà không gửi thuế thì sang bill Z; bill Z luôn đi kèm bill chính cùng đơn |
 | R02 | positive | `apps/api/test/bill-z.test.ts` | bán có tiền mã không gửi thuế: nhận, không lên hoá đơn, và cả đơn không tách bill Z |
 | R02 | negative | `packages/retail-kernel/test/bill-z.test.ts` | có dòng không gửi thuế mà thu tiền thì không tách dòng nào |
 | R03 | positive | `packages/retail-kernel/test/bill-z.test.ts` | chỉ nhận quà 0đ vào bill Z, và phải có hàng mua có tiền; đơn không có hàng tặng Z thì không xét |
