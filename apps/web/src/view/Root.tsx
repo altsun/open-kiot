@@ -17,6 +17,7 @@ import { isSettingsHash } from '../model/settings/doc-code';
 import { NotFound, ScreenGuard } from './shell/ScreenGuard';
 import { TabPane } from './shell/TabPane';
 import { PageTabsContext, usePageTabs } from '../controller/shell/usePageTabs';
+import { AdminAllowedContext, useAdminAllowed } from '../controller/shell/admin-access';
 import { SALE_TAB } from '../model/page-tabs';
 import { vi } from '../i18n/vi';
 
@@ -72,7 +73,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
     addEventListener('hashchange', on);
     return () => removeEventListener('hashchange', on);
   }, []);
-  const tabs = usePageTabs(call, hash, isPage);
+  const tabs = usePageTabs(call, hash, isPage), allowed = useAdminAllowed(call, identity);
   const screen = (at: string, Screen = screenOf(at)) => (
     <ScreenGuard at={at}>
       <Suspense fallback={<div className="bz-state bz-loading" role="status">{vi.loadingScreen}</div>}>
@@ -82,10 +83,12 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
   );
   return (
     <I18nProvider call={call}>
+      <AdminAllowedContext.Provider value={allowed}>
       <PageTabsContext.Provider value={tabs}>
         {tabs.tabs.filter((x) => x.seen).map((x) => <TabPane key={`${x.key}:${x.gen}`} tab={x.key} shown={tabs.active === x.key}>{screen(x.hash)}</TabPane>)}
         {tabs.active === null || tabs.active === SALE_TAB ? screen(hash) : null}
       </PageTabsContext.Provider>
+      </AdminAllowedContext.Provider>
     </I18nProvider>
   );
 }
