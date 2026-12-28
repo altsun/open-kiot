@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-LUOT-KM",
+  "ref": "L1-LUOT-KM",
+  "target_branch": "main",
+  "base_sha": "6525b3a84f82a1df36981b7fd1348fdc5afb2585",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hạn mức lượt chương trình khuyến mại theo cửa hàng",
+      "status": "OK",
+      "ids": [
+        "retail.loyalty-points",
+        "retail.promotion"
+      ],
+      "result_digest": "sha256:394085e1ffffb23b5b19a4dee1b968fe55c629eeed268ba81645d7524ff8ca75",
+      "at": "2026-12-28T02:05:58.976Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hạn mức lượt chương trình khuyến mại theo cửa hàng",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T02:05:58.976Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hạn mức lượt chương trình khuyến mại theo cửa hàng",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T02:05:58.976Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}
