@@ -2,7 +2,7 @@
 
 <!-- [2026-12-28 10:22 PM Johnny Chu - Chu Hoàng Anh] P-OFF-MAY-CHU — hợp đồng API của P-OFF, chốt trước khi viết mã để Lane 1 làm phần máy bán -->
 
-Trạng thái: **PROPOSED**. Đã có mã: mục 1, 3, 4. Căn cứ: ADR-0007 phần bổ sung 28/12/2026 (PR #304).
+Trạng thái: **PROPOSED**. Đã có mã: mục 1 đến 6, và tra theo khoá ở mục 7. Căn cứ: ADR-0007 phần bổ sung 28/12/2026 (PR #304).
 
 Nguồn luật: `open-ketoan@e387cf7f4:modules/pos/api/domain/offline-review.ts` (lý do chờ duyệt), `open-ketoan@e387cf7f4:docs/nghiem-thu/ban-hang/NT-BH-077-ban-khi-mat-mang.md` (đã chốt 01/12/2026), `open-pos@104b3075:react/src/features/fallback/` (hàng đợi, dải số).
 
@@ -154,7 +154,7 @@ Ra (`200`):
 | `CLOCK_SKEW` | `sent_at` lệch giờ máy chủ quá 5 phút |
 | `CASHIER_NO_RIGHT` | Người lập không còn được đứng quầy lúc nhận đơn |
 | `COUNTER_CLOSED` | Quầy đã tắt bán, hoặc đang ở trạng thái chuyển đổi không cho Kiot bán |
-| `SALE_RULE` | Ngoài khung giờ hoặc dưới mức tối thiểu của cửa hàng |
+| `SALE_RULE` | Ngoài khung giờ, dưới mức tối thiểu, kho còn lệch tồn chưa giải trình, kho quà khai sai, nguồn bán đã ngừng, bill Z sai luật |
 | `BOOK_CLOSED` | Chi nhánh đã khoá sổ qua giờ lập đơn |
 
 ## 6. Lỗi, và máy bán phải làm gì
@@ -180,7 +180,9 @@ Mã `hold`, trả `400` nếu không ghi khác:
 | `OFFLINE_ITEM_UNKNOWN` | Mã hàng không có trong cửa hàng |
 | `OFFLINE_NOT_ALLOWED` | Đơn có đổi điểm, voucher, mã giảm giá, ghi nợ, thu hộ ship, đơn online |
 | `VALIDATION_ERROR` | Thiếu trường, sai kiểu |
-| `OFFLINE_KEY_REUSED` (409) | Cùng khoá, khác nội dung |
+| `OFFLINE_KEY_REUSED` (409) | Cùng khoá, khác nội dung hoặc khác quầy |
+| `BAD_PHONE` | SĐT khách không đủ 10 số, đầu 0 |
+| `QUAY_NO_KHO` | Quầy chưa khai kho xuất |
 
 **Vì sao chọn 7 ngày:** OpenPOS không giới hạn. Kiot cần một mức để chặn đơn cũ gửi nhầm; 7 ngày đủ cho đợt nghỉ dài hoặc máy hỏng chờ sửa, và bằng hạn của dải số. Đơn quá hạn vẫn nằm trên máy, quản lý lập lại bằng tay.
 

@@ -143,6 +143,8 @@
     "kiot.offline.rule.set",
     "kiot.offline.bundle",
     "kiot.offline.range",
+    "kiot.offline.submit",
+    "kiot.offline.find",
     "kiot.doc-code.list",
     "kiot.doc-code.set",
     "kiot.sale-window.list",

@@ -57,6 +57,7 @@ export async function putBackSale(tx: Tx, tenantId: string, docRef: string, acto
 export interface SaleHeader {
   tenantId: string; docRef: string; saleNo: string; quay: QuayBan; businessDate: string;
   buyer: Buyer; actor: string; actorName: string; note: string; source: { code: string; name: string };
+  /** P-OFF: khoá ý định, dùng chung với đơn gửi bù. */ intentKey?: string; /** P-OFF: giờ lập lúc mất mạng; không có = lúc ghi. */ createdAt?: Date;
   /** line_key ⇒ lý do giảm tay / quà tay */
   reasons: ReadonlyMap<string, string>;
   /** line_key ⇒ khoá phần thưởng của quà đổi điểm */
@@ -77,10 +78,10 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
   const { rows } = await sql<{ id: string }>`
     INSERT INTO kiot_sale (tenant_id, doc_ref, sale_no, quay_id, business_date, partner_code, partner_name, partner_phone, payment_status,
                            before_tax, tax, total, paid_total, debt_total, offset_total, exchange_return_id, created_by, created_by_name,
-                           sale_status, qr_status, qr_total, qr_collection_id, qr_expires_at, note, source_code, source_name)
+                           sale_status, qr_status, qr_total, qr_collection_id, qr_expires_at, note, source_code, source_name, intent_key, created_at)
     VALUES (${t}::bigint, ${h.docRef}, ${h.saleNo}, ${h.quay.id}::bigint, ${h.businessDate}::date, ${h.buyer.code}, ${h.buyer.name}, ${h.buyer.phone}, ${pay.paymentStatus},
             ${q.totals.beforeTax}::numeric, ${q.totals.tax}::numeric, ${q.totals.total}::numeric, ${pay.paidTotal}::numeric, ${pay.debt}::numeric, ${pay.offset}::numeric, ${returnId ?? null}::bigint, ${h.actor}, ${h.actorName.slice(0, 200)},
-            ${qr ? 'awaiting_payment' : 'confirmed'}, ${qr ? 'waiting' : ''}, ${qr?.amount ?? '0'}::numeric, ${qr ? ids[qr.index]! : null}, ${qr?.expiresAt ?? null}, ${h.note}, ${h.source.code}, ${h.source.name})
+            ${qr ? 'awaiting_payment' : 'confirmed'}, ${qr ? 'waiting' : ''}, ${qr?.amount ?? '0'}::numeric, ${qr ? ids[qr.index]! : null}, ${qr?.expiresAt ?? null}, ${h.note}, ${h.source.code}, ${h.source.name}, ${h.intentKey ?? null}, coalesce(${h.createdAt ?? null}::timestamptz, now()))
     RETURNING id::text`.execute(tx);
   const saleId = rows[0]!.id;
   const z = splitBillZ(q.lines);
@@ -96,8 +97,8 @@ export async function insertSale(tx: Tx, h: SaleHeader, q: Quote, pay: Settlemen
   await phanLo(tx, t, { ref: h.docRef, reason: 'sale', saleDate: h.businessDate, ...(h.lots ? { uuTien: h.lots } : {}) });
   for (const [i, p] of payments.entries()) {
     if (i === qr?.index) continue;
-    await sql`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, tendered, reference, collection_id)
-      VALUES (${t}::bigint, ${saleId}::bigint, ${p.method}, ${p.amount}::numeric, ${p.tendered ?? null}::numeric, ${p.reference ?? ''}, ${ids[i]})`.execute(tx);
+    await sql`INSERT INTO kiot_sale_payment (tenant_id, sale_id, method_code, amount, tendered, reference, collection_id, created_at)
+      VALUES (${t}::bigint, ${saleId}::bigint, ${p.method}, ${p.amount}::numeric, ${p.tendered ?? null}::numeric, ${p.reference ?? ''}, ${ids[i]}, coalesce(${h.createdAt ?? null}::timestamptz, now()))`.execute(tx);
   }
   return saleId;
 }
