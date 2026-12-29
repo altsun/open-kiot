@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Tạm dừng port OpenPOS
+- 2026-12-29 — <!-- [2026-12-29 08:41 PM Johnny Chu - Chu Hoàng Anh] NO-PORT-POS --> **Tạm dừng ở 1.183 / 1.281 chức năng**, chờ `open-backend` phát hành bản mới. 98 mục còn nợ ghi từng mục ở `docs/phases/NO-PORT-POS.md`: 43 bán khi mất mạng, 36 chờ nhà cung cấp thật, 15 chưa xong mã hoặc thiếu ca kiểm, 4 thiếu ca trên màn hình.
+- **Bán khi mất mạng chưa có trong bản này**: tám PR #305–#312 còn mở, chưa chạy bộ test đầy đủ và E2E.
+- Kế toán, ngân hàng, hoá đơn điện tử, Zalo và bot đơn online mới chạy với bản giả lập.
+
 ### Thêm (chuyển từ OpenPOS, trả hàng, khuyến mại, hoá đơn)
 - 2026-12-29 — <!-- [2026-12-29 01:12 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 --> **Địa chỉ OpenPOS cũ** `/pos/<màn>` mở đúng màn Kiot (#235); mẫu máy chủ web ở `docker/web.conf.template`.
 - **Trả hàng**: lịch sử hoàn đầy đủ, xin duyệt trả ngay ở hộp hoàn, chứng từ nêu kho hàng lỗi (#243).
