@@ -156,7 +156,7 @@ Chủ dự án chốt SR-Q1…Q9 ngày 26/12 (SR-Q1: chờ lõi làm cửa WP-SS
 
 <!-- [2026-12-29 01:12 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 -->
 
-Danh sách nhánh, kết quả test và bước tiếp theo: [TAM-DUNG-2026-12-28](TAM-DUNG-2026-12-28.md).
+Danh sách nhánh, kết quả test và bước tiếp theo: [TAM-DUNG-2026-12-28](TAM-DUNG-2026-12-28.md). Từng mục còn nợ (98): [NO-PORT-POS](NO-PORT-POS.md).
 
 | Mục | Nội dung | Nhánh | Trạng thái |
 |---|---|---|---|
