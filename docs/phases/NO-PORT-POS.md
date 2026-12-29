@@ -16,7 +16,7 @@ Chủ dự án tạm dừng port, 29/12/2026. Đã xong **1.183 / 1.281** chức
 
 | Mã | Nợ | Ảnh hưởng |
 |---|---|---|
-| NK-1 | Tám PR #305–#312 chưa chạy bộ test đầy đủ và E2E; kho IndexedDB chưa thử với máy chủ thật | Chưa được gộp |
+| NK-1 | Tám PR #305–#312 đã kiểm trên bản gộp thử ngày 29/12/2026, còn lỗi phải sửa: xem [Lỗi phải sửa](#lỗi-phải-sửa-trước-khi-gộp-tám-pr). Kho IndexedDB chưa thử với máy chủ thật | Chưa được gộp |
 | NK-2 | Phần nối Kế toán mới chạy với Kế toán giả lập | Phải thử với Open Kế toán thật trước khi dùng ở cửa hàng |
 | NK-3 | CI trên GitHub không khởi động được vì khoá thanh toán | Mọi kiểm tra đang chạy trên máy |
 | NK-4 | Ca E2E `duong-cu` từng hỏng một lượt khi máy đứng 42 giây, lượt sau đạt, chưa sửa | Có thể đỏ lại trên máy nặng |
@@ -25,6 +25,27 @@ Chủ dự án tạm dừng port, 29/12/2026. Đã xong **1.183 / 1.281** chức
 | NK-7 | Kiot còn ở lõi 0.9.17 | Nâng khi `open-backend` phát hành bản mới, trước khi trả các khoản khác |
 | NK-8 | Đơn chờ QR có trả một phần tiền mặt: sổ quỹ tính tiền ngay, ca bán chỉ tính khi đơn xong | Lỗi có từ trước, chưa sửa; hai số lệch nhau trong lúc chờ |
 | NK-9 | Tám lý do xuất kho (CPMAR, XTA, XTA1.2, XTA_64113, XTA_642, XDT_642, XHH03, XDC) chưa có mục đích xuất bên Kế toán | Chủ dự án chốt nhập tay bên Kế toán; Kiot chặn |
+
+## Lỗi phải sửa trước khi gộp tám PR
+
+<!-- [2026-12-29 11:06 PM Johnny Chu - Chu Hoàng Anh] KIEM-MAT-MANG -->
+
+Tìm ra khi đọc mã trên bản gộp thử vào main `dce994a7`, chưa chạy tái hiện (trừ MM-1). MM-2 đến MM-6 chỉ xảy ra khi cửa hàng bật bán khi mất mạng; công tắc mặc định tắt. Chi tiết và hướng sửa ở bình luận từng PR.
+
+| Mã | Mức | PR | Lỗi |
+|---|---|---|---|
+| MM-1 | Chặn gộp | #308 | Ca `khuyen-mai-hang.test.ts:28` còn so theo dữ liệu báo giá cũ nên đỏ. Sửa kỳ vọng thì đạt |
+| MM-2 | Nặng | #310 | Đơn lệch giá có một dòng được hai chương trình giảm luôn bị từ chối, dù tiền đã thu |
+| MM-3 | Nặng | #310, #311 | Đơn lập sau khi chốt ca, trước khi mở ca mới, không thuộc ca nào và quản lý không được báo |
+| MM-4 | Vừa | #307 | Một đơn luôn lỗi chặn mọi đơn sau của quầy |
+| MM-5 | Vừa | #310, #312 | Đơn đã ghi nhưng mất trả lời: số trên phiếu tạm khách cầm không tra ra đơn |
+| MM-6 | Vừa | #312 | Máy đổi sang quầy khác thì đơn chờ của quầy cũ không được gửi và không có cảnh báo |
+| MM-7 | Chưa rõ | chưa rõ | Một lượt E2E `doi-hang-duyet:38` trên bản gộp thử: quét hai lần mà tổng tiền vẫn 0 sau 30 giây. Lặp 8 lượt mỗi bên đều đạt. Nếu là lỗi thật thì cửa hàng không bật công tắc cũng gặp |
+
+- **Có thể gộp trước:** #305, #306, và #308 sau khi sửa MM-1. Chạy migration 0286–0289 lúc API Kiot đã dừng.
+- **Test trên bản gộp thử:** API 1.115 / 1.117 (hai ca đỏ là MM-1), không cần CSDL 1.016 / 1.016, E2E 340 / 347 trong một lượt đủ. Bảy ca E2E đỏ do hết giờ chờ khi máy tải nặng; chạy riêng thì 5 ca đạt, 2 ca lúc đạt lúc đỏ ở cả main. Chưa có lượt xanh trọn bộ.
+- **Còn thiếu:** E2E bán lúc mất mạng trên trình duyệt thật; ca chứng minh tải lại trang còn giữ hàng đợi.
+- **Chờ chủ dự án quyết:** quản lý có được tự duyệt đơn mất mạng do chính mình bán không. Mã ở #311 đang cho phép.
 
 ## A. Bán khi mất mạng (43)
 
