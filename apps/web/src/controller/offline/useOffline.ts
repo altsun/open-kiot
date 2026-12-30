@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-30 06:05 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — kho trên máy vẫn mở khi cửa hàng tắt công tắc: cần để gửi nốt đơn còn lại.
 // [2026-12-28 11:06 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — CONTROLLER bán khi mất mạng: một bộ điều phối cho cả trang, nhịp thử nối lại 15 giây, gửi bù 20 giây, giữ gói và dải số 2 phút (hỏng thì 1 phút). Theo open-pos@104b3075:react/src/features/fallback/{store.ts,FallbackBanner.tsx}.
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { openLocalStore } from '../../core-candidate/local-store';
@@ -24,10 +25,12 @@ function deviceId(): string {
   const k = 'open-kiot:ma-may';
   try { const old = localStorage.getItem(k); if (old) return old; const id = newId(); localStorage.setItem(k, id); return id; } catch { return newId(); /* nuot-loi: không nhớ được thì mã mới, số trả lại bị bỏ */ }
 }
+/** Trình duyệt không cho dùng IndexedDB thì mọi lần đọc ghi đều báo lỗi, màn bán có mạng vẫn chạy. */
+const tryOpen = <T extends object>(open: () => T): T => { try { return open(); } catch (e) { return new Proxy({} as T, { get: () => () => Promise.reject(e as Error) }); } };
 const engines = new WeakMap<KeyedCall, OfflineEngine>();
 function engineOf(call: KeyedCall): OfflineEngine {
   let e = engines.get(call);
-  if (!e) engines.set(call, (e = offlineEngine({ call, kv: openLocalStore('open-kiot-mat-mang', 'kho'), outbox: openOutboxStore<OfflineRow>('open-kiot-gui-bu'), now: serverNow, newId, device: deviceId(), ...(globalThis.navigator?.locks ? { locks: navigator.locks } : {}) })));
+  if (!e) engines.set(call, (e = offlineEngine({ call, kv: tryOpen(() => openLocalStore('open-kiot-mat-mang', 'kho')), outbox: tryOpen(() => openOutboxStore<OfflineRow>('open-kiot-gui-bu')), now: serverNow, newId, device: deviceId(), ...(globalThis.navigator?.locks ? { locks: navigator.locks } : {}) })));
   return e;
 }
 

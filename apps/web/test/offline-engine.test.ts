@@ -94,7 +94,7 @@ describe('điều phối bán dự phòng', () => {
     q.may.song = true; q.may.now = T + 60_000;
     await q.e.push(); await q.e.keep();
     const g = q.goiLen('kiot.offline.submit')[1]!.input;
-    expect([g.intent_key, g.seq, g.sent_at, g.created_at, g.range_id, q.e.view().left.waiting, q.e.view().active, q.e.view().news]).toEqual([KEY, 1, '2026-12-28T03:01:00.000Z', '2026-12-28T03:00:00.000Z', 'D1', 0, false, { sent: 1, review: [] }]);
+    expect([g.intent_key, g.seq, g.sent_at, g.created_at, g.range_id, q.e.view().left.waiting, q.e.view().active, q.e.view().news]).toEqual([KEY, 1, '2026-12-28T03:01:00.000Z', '2026-12-28T03:00:00.000Z', 'D1', 0, false, { sent: 1, review: [], renumbered: [] }]);
   });
   it('hết phiên khi gửi bù thì báo đăng nhập lại và giữ đơn; máy chủ từ chối thì nêu số phiếu và lý do', async () => {
     const q = await quay({ ghi: (n) => (n === 1 ? { status: 401, code: 'UNAUTHORIZED' } : n === 2 ? { status: 400, code: 'VALIDATION_ERROR', message: 'Quá 7 ngày', details: { queue: 'hold' } } : null) });

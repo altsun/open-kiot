@@ -13,6 +13,7 @@ export function memoryOutbox<T>(): OutboxStore<T> & { rows: Queued<T>[]; broken:
   const o = {
     rows: [] as Queued<T>[], broken: false,
     add: async (scope: string, key: string, item: T) => { if (o.broken) throw new Error('QuotaExceededError'); if (o.rows.some((r) => r.scope === scope && r.key === key)) return false; o.rows.push({ seq: ++n, key, scope, item: structuredClone(item) }); return true; },
+    scopes: async (prefix: string) => [...new Set(o.rows.map((r) => r.scope).filter((s) => s.startsWith(prefix)))].sort(),
     list: async (scope: string) => o.rows.filter((r) => r.scope === scope).map((r) => ({ ...r })), get: async (seq: number) => o.rows.find((r) => r.seq === seq),
     update: async (seq: number, f: (x: T) => T) => { const r = o.rows.find((x) => x.seq === seq); if (r) r.item = f(r.item); }, remove: async (seq: number) => { o.rows = o.rows.filter((r) => r.seq !== seq); },
   };
