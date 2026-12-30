@@ -7,7 +7,7 @@ keywords: [mất mạng, bán dự phòng, gửi bù, hàng đợi trên máy, d
 version: 0.2.1
 language: vi
 repo: hoanganh8389/open-kiot
-commit: ea0ed819db2134b0dea32765d4f48210a3b4425c
+commit: 770f53bb5a6e244b3d05dc95121f6f7ddf187404
 updated: 2026-12-30
 origin: native
 spec: proposed
@@ -24,6 +24,8 @@ related: [retail.checkout-attempt, retail.document-number, retail.shift-cash]
 <!-- [2026-12-28 11:16 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-1 — đổi tên từ retail.offline-sale: tên đó là sợi phía máy chủ của Lane 2 -->
 
 <!-- [2026-12-30 05:58 PM Johnny Chu - Chu Hoàng Anh] MM-4 — đọc lại và ghim 31d97f51c: thêm R20 -->
+
+<!-- [2026-12-30 06:00 PM Johnny Chu - Chu Hoàng Anh] MM-4 — đọc lại và ghim 770f53bb5: gộp phần sửa của #307 -->
 
 # Silk — Bán hàng khi máy bán mất mạng
 
