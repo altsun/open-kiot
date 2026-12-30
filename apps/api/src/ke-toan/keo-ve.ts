@@ -7,6 +7,7 @@ import { db } from '@bizcity/platform/db/client';
 import { eachSite, emitEvent } from '@bizcity/platform/core/events';
 import { currentRequest, withRequestContext } from '@bizcity/platform/core/request-context';
 import type { Tx } from '../ban-hang/nap.js';
+import { acrossShops, DUE_WORK } from '../moi-cua-hang.js';
 import { saveCatalog, setConfirmation, type CatalogInput } from '../quy/chuyen-tien-ke-toan.js';
 import { KetoanApiAdapter, KetoanApiError } from './http.js';
 import { readApiKey, shopConnection } from './ket-noi.js';
@@ -100,7 +101,8 @@ export const accountingPullLoop = {
   name: 'kiot.accounting-pull',
   everyMs: 60_000,
   run: (onSiteError: (siteId: string, err: unknown) => void): Promise<void> => eachSite(async () => {
-    const shops = await inTx(async (tx) => (await sql<{ id: string }>`SELECT tenant_id::text AS id FROM kiot_accounting_shop
+    // [2026-12-29 05:02 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 — tìm cửa hàng đã nối, đang mở
+    const shops = await acrossShops(DUE_WORK, async (tx) => (await sql<{ id: string }>`SELECT tenant_id::text AS id FROM kiot_accounting_shop
       WHERE enabled AND paused_at IS NULL AND (open_until IS NULL OR open_until <= clock_timestamp()) ORDER BY tenant_id`.execute(tx)).rows);
     const errors: unknown[] = [];
     for (let i = 0; i < shops.length; i += 5) await Promise.all(shops.slice(i, i + 5).map((s) => pullShop(s.id).catch((e: unknown) => { errors.push(e); })));

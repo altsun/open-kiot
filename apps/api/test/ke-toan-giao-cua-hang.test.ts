@@ -41,7 +41,9 @@ describe('P4-2 giao chứng từ theo cửa hàng (đầu Kế toán giả)', ()
     expect(fake.posts).toBe(n);
     const { dueShops } = await import('../src/ke-toan/hang-doi.js');
     const { db } = await import('@bizcity/platform/db/client');
-    const due = () => db.transaction().execute((tx) => dueShops(tx as never, 10_000));
+    const { acrossShops, DUE_WORK } = await import('../src/moi-cua-hang.js');
+    // [2026-12-29 05:02 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 — hỏi mọi cửa hàng như vòng nền
+    const due = () => acrossShops(DUE_WORK, (tx) => dueShops(tx, 10_000));
     expect(await due()).not.toContain(A.tenant);
     const b = await B.sell();
     await pump(B.tenant);

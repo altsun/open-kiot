@@ -6,6 +6,7 @@ import { closeDatabase } from '@bizcity/server';
 import { db } from '@bizcity/platform/db/client';
 import { withRequestContext } from '@bizcity/platform/core/request-context';
 import type { Tx } from '../ban-hang/nap.js';
+import { acrossShops, CONNECTION_CHECK } from '../moi-cua-hang.js';
 import { KetoanApiAdapter } from './http.js';
 import { readApiKey, shopConnection } from './ket-noi.js';
 import { selfCheck, type CheckLine } from './tu-kiem.js';
@@ -29,7 +30,8 @@ async function checkShop(tenantId: string): Promise<CheckLine[]> {
 
 /** Kiểm từng cửa hàng đã nối; `code` = chỉ một cửa hàng. Cửa hàng chưa nối không có trong kết quả. */
 export async function checkConnections(code?: string): Promise<ShopReport[]> {
-  const shops = await db.transaction().execute(async (trx) => (await sql<{ id: string; code: string }>`SELECT t.id::text, t.code FROM kiot_accounting_shop s JOIN tenants t ON t.id = s.tenant_id
+  // [2026-12-29 05:02 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 — đọc danh sách cửa hàng của mọi doanh nghiệp
+  const shops = await acrossShops(CONNECTION_CHECK, async (trx) => (await sql<{ id: string; code: string }>`SELECT t.id::text, t.code FROM kiot_accounting_shop s JOIN tenants t ON t.id = s.tenant_id
     WHERE ${code ?? null}::text IS NULL OR t.code = ${code ?? null}::text ORDER BY t.id`.execute(trx)).rows);
   const out: ShopReport[] = [];
   for (const s of shops) { const checks = await checkShop(s.id); out.push({ shop: s.code, ok: checks.every((c) => c.level !== 'fail'), checks }); }
@@ -47,7 +49,8 @@ export async function runSelfCheck(code: string | undefined, log: (line: string)
 
 // [2026-12-28 10:18 AM Johnny Chu - Chu Hoàng Anh] L3-DS-NOI — mọi cửa hàng, đã nối hay chưa; chỉ đọc, không gọi Kế toán (open-pos@104b3075:includes/class-tgs-pos-react-shell.php:728 render_network)
 export async function listConnections(log: (line: string) => void): Promise<number> {
-  const shops = await db.transaction().execute(async (trx) => (await sql<{ code: string; name: string; base_url: string | null; remote: string | null; paused: boolean }>`SELECT t.code, t.name, s.base_url, s.remote_tenant AS remote, s.paused_at IS NOT NULL AS paused
+  // [2026-12-29 05:02 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 — đọc danh sách cửa hàng của mọi doanh nghiệp
+  const shops = await acrossShops(CONNECTION_CHECK, async (trx) => (await sql<{ code: string; name: string; base_url: string | null; remote: string | null; paused: boolean }>`SELECT t.code, t.name, s.base_url, s.remote_tenant AS remote, s.paused_at IS NOT NULL AS paused
     FROM tenants t LEFT JOIN kiot_accounting_shop s ON s.tenant_id = t.id WHERE t.is_active ORDER BY t.code`.execute(trx)).rows);
   for (const s of shops) log(`${s.code} · ${s.name}: ${s.base_url === null ? 'chưa nối' : `đã nối ${s.base_url} (đơn vị ${s.remote})${s.paused ? ', đang tạm dừng gửi' : ''}`}`);
   log(`${shops.length} cửa hàng, ${shops.filter((s) => s.base_url !== null).length} đã nối`);
