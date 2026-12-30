@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-30 05:54 PM Johnny Chu - Chu Hoàng Anh] MM-4 — một đơn luôn lỗi không chặn đơn sau: đủ 3 lần thì gửi tiếp đơn sau, có đơn sau được nhận mới chuyển đơn lỗi sang xử lý tay.
 // [2026-12-28 10:21 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-1 — MODEL thuần: gửi bù đơn bán lúc mất mạng (docs/contracts/BAN-MAT-MANG-v1.md mục 5, 6). ADAPT open-pos@104b3075:react/src/features/fallback/store.ts (replay).
 //   Khác OpenPOS: đơn chỉ rời hàng đợi khi có biên nhận mang mã đơn; hai cửa sổ thì một cửa sổ gửi; đơn máy chủ đã từ chối không được tự gửi lại mãi, chỉ gửi khi thu ngân bấm.
 import type { OutboxStore, Queued } from '../../core-candidate/outbox-store';
@@ -7,18 +8,23 @@ import type { ServerError } from '../sale/attempt';
 import { sum } from '../sale/money';
 
 /** `body` đông cứng lúc bán, gửi nguyên văn. `refused`: câu máy chủ từ chối hẳn. */
-export interface OfflineSale<B = unknown> { v: 1; body: B; total: string; soldAt: string; no: string; tries: number; refused?: string }
+export interface OfflineSale<B = unknown> { v: 1; body: B; total: string; soldAt: string; no: string; /** Số lần máy chủ đã trả lời mà không nhận. */ tries: number; refused?: string; /** Câu của lần lỗi gần nhất khi chưa rõ lỗi do đơn hay do máy chủ. */ trouble?: string }
 export interface SyncReceipt { sale_id: string; /** Có = đơn chờ quản lý duyệt, kèm lý do. */ review?: readonly string[] }
-export type Verdict = 'login' | 'down' | 'refused';
-export interface ReplayResult { stop: 'done' | 'login' | 'down' | 'busy'; sent: number; pending: number; review: string[] }
+export type Verdict = 'login' | 'down' | 'sick' | 'refused';
+/** Máy chủ đã trả lời chừng này lần mà vẫn không nhận thì đi tiếp đơn sau. */
+export const MAX_TRIES = 3;
+/** stuck: máy chủ có trả lời, còn đơn chưa nhận được; không phải mất mạng. */
+export interface ReplayResult { stop: 'done' | 'login' | 'down' | 'stuck' | 'busy'; sent: number; pending: number; review: string[] }
 
-/** login: hết phiên hoặc người này không được gửi; down: chưa trả lời được, thử lại sau; refused: máy chủ đọc được đơn và không nhận. Máy chủ nói rõ ở details.queue thì theo đó. */
+/** login: hết phiên hoặc người này không được gửi; down: chưa trả lời được, thử lại sau; sick: có trả lời là không nhận mà không nói vì sao, có thể do đơn hoặc do máy chủ; refused: máy chủ đọc được đơn và không nhận. Máy chủ nói rõ ở details.queue thì theo đó. */
 export function verdictOf(error: unknown): Verdict {
   const e = (error ?? {}) as ServerError, s = e.status ?? 0, said = e.details?.queue;
   if (said === 'login' || said === 'retry' || said === 'hold') return said === 'retry' ? 'down' : said === 'hold' ? 'refused' : 'login';
   if (s === 401 || s === 403) return 'login';
+  if (s === 409 || s === 422 || s >= 500) return 'sick';
   return s === 400 && typeof e.code === 'string' && e.code !== 'NETWORK_ERROR' ? 'refused' : 'down';
 }
+const said = (e: ServerError): string => String(e.message || e.code || `Lỗi ${e.status ?? ''}`);
 
 export interface ReplayEnv<B> {
   store: OutboxStore<OfflineSale<B>>;
@@ -32,24 +38,43 @@ export interface ReplayEnv<B> {
 
 async function drain<B>({ store, scope, send, retryRefused = false }: ReplayEnv<B>): Promise<ReplayResult> {
   const out: ReplayResult = { stop: 'done', sent: 0, pending: 0, review: [] };
-  for (const row of await store.list(scope)) {
-    const q = await store.get(row.seq); // cửa sổ khác có thể vừa gửi xong
-    if (!q || (q.item.refused !== undefined && !retryRefused)) continue;
+  /** Đơn lỗi đủ số lần, đã bỏ qua trong lượt này; `proven`: sau nó có đơn được nhận, tức là lỗi của riêng đơn chứ không phải của máy chủ. */
+  const skipped: { seq: number; proven: boolean }[] = [];
+  let crashed = false;
+  const one = async (q: Queued<OfflineSale<B>>): Promise<Verdict | 'sent'> => {
     try {
       const r = await send(q);
       if (typeof r?.sale_id !== 'string' || !r.sale_id) throw new Error('NO_RECEIPT'); // trang chào wifi trả 200 không phải biên nhận
       await store.remove(q.seq);
       out.sent++;
       if (r.review) { out.pending++; out.review.push(...r.review); }
+      return 'sent';
     } catch (error) {
-      const v = verdictOf(error);
-      if (v === 'login') return { ...out, stop: 'login' };
-      const said = String((error as ServerError | null)?.message ?? '');
-      await store.update(q.seq, (x) => ({ ...x, tries: x.tries + 1, ...(v === 'refused' ? { refused: said } : {}) }));
-      if (v === 'down') return { ...out, stop: 'down' };
+      const v = verdictOf(error), e = (error ?? {}) as ServerError;
+      if (v !== 'refused' && v !== 'sick') return v;
+      crashed = v === 'sick' && (e.status ?? 0) >= 500;
+      // đơn đã nằm ở phần xử lý tay thì chỉ thay câu, không quay lại hàng chờ
+      await store.update(q.seq, (x) => ({ ...x, tries: x.tries + 1, ...(v === 'refused' || x.refused !== undefined ? { refused: said(e) } : { trouble: said(e) }) }));
+      return v;
     }
+  };
+  for (const row of await store.list(scope)) {
+    const q = await store.get(row.seq); // cửa sổ khác có thể vừa gửi xong
+    if (!q || (q.item.refused !== undefined && !retryRefused)) continue;
+    const { tries, refused } = q.item, v = await one(q);
+    if (v === 'login' || v === 'down') return { ...out, stop: v };
+    if (v === 'sent') for (const x of skipped) x.proven = true;
+    if (v !== 'sick' || refused !== undefined) continue;
+    if (tries + 1 < MAX_TRIES) return { ...out, stop: crashed ? 'down' : 'stuck' };
+    skipped.push({ seq: q.seq, proven: false });
   }
-  return out;
+  // máy chủ có thể vừa sống lại giữa lượt: thử thêm một lần rồi mới chuyển sang xử lý tay
+  for (const { seq } of skipped.filter((x) => x.proven)) {
+    const q = await store.get(seq), v = q && await one(q);
+    if (v === 'login' || v === 'down') return { ...out, stop: v };
+    if (v === 'sick') await store.update(seq, (x) => ({ ...x, refused: x.trouble ?? '' }));
+  }
+  return skipped.some((x) => !x.proven) ? { ...out, stop: crashed ? 'down' : 'stuck' } : out;
 }
 
 /** Gửi theo thứ tự lập đơn. Cửa sổ khác đang gửi thì thôi. Trình duyệt không có khoá (http ngoài localhost) thì hai cửa sổ có thể cùng gửi một đơn: cùng khoá, máy chủ chỉ ghi một. */
