@@ -20,7 +20,8 @@ const cam = async (): Promise<never> => { throw new Error('không được phát
 /** Chạy việc nền với nhà cung cấp giả lập, thay hàm nào thì hỏng hàm đó. */
 const chay = (hong: Partial<P> = {}) => HD.issueDue(String(A), () => ({ ...NCC.simulatedProvider(String(A)), ...hong }));
 /** Hoá đơn ai đó lập tay trên trang của nhà cung cấp, không qua Kiot. */
-const lapTay = async (gross: string) => (await NCC.simulatedProvider(String(A)).issue({ txnId: randomUUID(), docNo: 'TAY', buyer: { tax_code: '', name: 'Khách', company: '', address: '', phone: '', email: '' }, lines: [], net: gross, tax: '0', gross })).invoiceNo;
+// [2026-12-29 05:02 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 — nhà cung cấp giả lập ghi sổ của cửa hàng A nên gọi trong ngữ cảnh cửa hàng A, như vòng nền
+const lapTay = async (gross: string) => (await (await import('@bizcity/platform/core/request-context')).withRequestContext({ requestId: 'thu', correlationId: 'thu', tenantId: String(A) }, () => NCC.simulatedProvider(String(A)).issue({ txnId: randomUUID(), docNo: 'TAY', buyer: { tax_code: '', name: 'Khách', company: '', address: '', phone: '', email: '' }, lines: [], net: gross, tax: '0', gross }))).invoiceNo;
 /** Đơn có hoá đơn bị nhà cung cấp từ chối. */
 const loiPhatHanh = async () => { const s = await ban(); await k.ok(goi(s, 'phat-hanh', { buyer: { name: '' } })); await chay({ issue: async () => { throw new NCC.InvoiceRejected('E1', 'Chưa hợp lệ'); } }); return s; };
 const xuatXong = async () => { const s = await ban(); await k.ok(goi(s, 'phat-hanh', { buyer: { name: '' } })); await chay(); return s; };

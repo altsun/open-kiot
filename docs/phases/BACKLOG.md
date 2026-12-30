@@ -151,3 +151,19 @@ Chủ dự án chốt SR-Q1…Q9 ngày 26/12 (SR-Q1: chờ lõi làm cửa WP-SS
 | SR-K9 | Tồn bán được = tồn Kế toán (`inventory/items`, `asOf`) − chuyển động Kiot chưa ghi sổ; `kiot_stock_balance` thành bộ đệm (ADR-0009 Bổ sung 26/12) <!-- [2026-12-26 11:28 PM Johnny Chu - Chu Hoàng Anh] SR-0 — chủ dự án chốt SR-Q1…Q9 ngày 26/12 --> | SR-K5 | test: tồn hiển thị = tồn Kế toán − hàng chờ; đối soát ngày PASS | ☐ |
 
 **Chặn ở lane khác:** lõi C-SR-1…C-SR-7 · open-ketoan K1, K2, K3, K5–K11 · open-silk K4 (C-04) · open-pos `tgs_pos_source_mode` lên main, siết `current_user_can_use_pos()` (SR-Q8, chạm I-0).
+
+## TD — Việc dở khi tạm dừng 28/12/2026
+
+<!-- [2026-12-29 01:12 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 -->
+
+Danh sách nhánh, kết quả test và bước tiếp theo: [TAM-DUNG-2026-12-28](TAM-DUNG-2026-12-28.md). Từng mục còn nợ (98): [NO-PORT-POS](NO-PORT-POS.md).
+
+| Mục | Nội dung | Nhánh | Trạng thái |
+|---|---|---|---|
+| TD-1 | Ba ca soát chéo: khoá nút Thanh toán khi hoá đơn chờ, ngày Việt Nam, gõ tay mã voucher (POS-UIA-083, 221, 431) | `feat/lane1-soat-cheo-3` | ◐ |
+| TD-2 | Hỏi một lần kiểu bày màn bán (POS-SRV-304, 341) | `feat/lane2-kieu-bay` | ◐ |
+| TD-3 | Mã phiếu thu, chi nối tiếp theo cửa hàng (POS-SRV-351, 350) | `feat/lane3-ma-thu-chi` | ◐ |
+| TD-4 | Ẩn menu Quỹ, logo, menu theo cột (POS-UIB-089, POS-UIA-055, 059) | `lane4/menu-quy` | ◐ |
+| TD-5 | Màn chạm (POS-SRV-302, 303, 340), sau TD-4 | `lane4/man-cham` | ◐ |
+| TD-6 | Gợi ý giao diện theo dịp (POS-SRV-339); ca lưu mã chi nhánh của quầy (POS-SRV-345) | chưa có | ☐ |
+| TD-7 | Thử phần nối Kế toán với Open Kế toán thật | chưa có | ☐ |

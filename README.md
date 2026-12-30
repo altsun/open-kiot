@@ -75,7 +75,7 @@ flowchart TD
 
 **Ví dụ một chuỗi 10 cửa hàng:** khách đặt hàng qua CRM → cửa hàng bán và thu tiền tại Kiot → đối chiếu hàng, tiền, công nợ và chứng từ hóa đơn → chốt ngày → Open Kế toán ghi sổ → chủ doanh nghiệp xem doanh thu, giá vốn và hiệu quả theo chi nhánh từ cùng nguồn số liệu. Đây là luồng mục tiêu, từng tích hợp được nghiệm thu theo [ROADMAP](docs/phases/ROADMAP.md) và [bảng điểm OpenPOS](docs/nghiem-thu/POS-PARITY.md).
 
-> **Tình trạng dự án (27/12/2026):** Open-Kiot 2.0 hiện đang phát triển trên Open Backend 0.9.17. Theo [CHANGELOG](CHANGELOG.md), đã có màn bán, trả/đổi hàng, quản lý kho, quỹ, thu nợ và chuyển kho; có hàng đợi chứng từ gửi Open Kế toán và cơ chế cấp quyền theo trục. Một số tính năng mới có API; tích hợp hóa đơn, CRM và Store Day xuyên suốt vẫn cần nghiệm thu. Xem [bằng chứng tiến độ](docs/nghiem-thu/POS-PARITY.md) trước khi triển khai thực tế.
+> **Tình trạng dự án (27/12/2026):** Open-Kiot 2.0 hiện đang phát triển trên Open Backend 0.9.18. Theo [CHANGELOG](CHANGELOG.md), đã có màn bán, trả/đổi hàng, quản lý kho, quỹ, thu nợ và chuyển kho; có hàng đợi chứng từ gửi Open Kế toán và cơ chế cấp quyền theo trục. Một số tính năng mới có API; tích hợp hóa đơn, CRM và Store Day xuyên suốt vẫn cần nghiệm thu. Xem [bằng chứng tiến độ](docs/nghiem-thu/POS-PARITY.md) trước khi triển khai thực tế.
 
 <!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — trợ lý AI chỉ nhận link gốc vẫn thấy trang dẫn -->
 **Mở gì trước theo việc cần làm:**

@@ -11,6 +11,7 @@ import { inTx } from './ngu-canh.js';
 import { validEmail } from '@open-kiot/retail-kernel';
 import { CALL_TIMEOUT_MS, defaultProvider, InvoiceRejected, within, type InvoiceProvider, type ProviderFactory } from './nha-cung-cap.js';
 import { mailOut, mailTenants, sendMails } from './thu.js';
+import { acrossShops, DUE_WORK } from '../moi-cua-hang.js';
 import { issuerOf } from './xem-truoc.js';
 
 export { CALL_TIMEOUT_MS };
@@ -111,7 +112,8 @@ export const mailDue = (tenantId: string, makeProvider: ProviderFactory = defaul
 
 /** Một vòng của một site: các cửa hàng đến hạn chạy cùng lúc, cửa hàng này hỏng hay treo không chặn cửa hàng khác. */
 export async function issueRound(makeProvider: ProviderFactory = defaultProvider, timeoutMs = CALL_TIMEOUT_MS): Promise<void> {
-  const errors: unknown[] = [], { invoices, mails } = await inTx(async (tx) => ({ invoices: await dueTenants(tx), mails: await mailTenants(tx) }));
+  // [2026-12-29 05:02 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 — tìm cửa hàng có hoá đơn / thư chờ
+  const errors: unknown[] = [], { invoices, mails } = await acrossShops(DUE_WORK, async (tx) => ({ invoices: await dueTenants(tx), mails: await mailTenants(tx) }));
   const each = (ts: string[], work: typeof issueDue) => ts.slice(0, 5).map((t) => work(t, makeProvider, timeoutMs).catch((e: unknown) => { errors.push(e); }));
   await Promise.all([...each(invoices, issueDue), ...each(mails, mailDue)]);
   if (errors.length) throw errors[0];
