@@ -74,7 +74,7 @@ flowchart TD
 
 **Example: a ten-store chain:** CRM order → sell and collect payment in Kiot → reconcile stock, payments, receivables and invoice documents → close the store day → post in Open Kế toán → review revenue, cost of goods and branch performance from consistent numbers. This is the target workflow; each integration is accepted against the [roadmap](docs/phases/ROADMAP.md) and [OpenPOS parity scoreboard](docs/nghiem-thu/POS-PARITY.md).
 
-> **Project status (2026-12-27):** Open-Kiot 2.0 is under development on OpenSilk 0.9.17. The [CHANGELOG](CHANGELOG.md) records sales, returns/exchanges, inventory, cash-book, debt collection and stock-transfer screens, an accounting document delivery queue and authority-axis permissions. Some features are API-only; full invoicing, CRM and Store Day integration still needs acceptance. See the [progress evidence](docs/nghiem-thu/POS-PARITY.md) before operational deployment.
+> **Project status (2026-12-27):** Open-Kiot 2.0 is under development on Open Backend 0.9.18. The [CHANGELOG](CHANGELOG.md) records sales, returns/exchanges, inventory, cash-book, debt collection and stock-transfer screens, an accounting document delivery queue and authority-axis permissions. Some features are API-only; full invoicing, CRM and Store Day integration still needs acceptance. See the [progress evidence](docs/nghiem-thu/POS-PARITY.md) before operational deployment.
 
 <!-- [2026-12-14 08:36 PM Johnny Chu - Chu Hoàng Anh] BIZ-SPEC-CORE — entry for assistants that only get the repo link -->
 **Where to start:**

@@ -7,6 +7,7 @@ import { eachSite } from '@bizcity/platform/core/events';
 import { currentRequest, withRequestContext } from '@bizcity/platform/core/request-context';
 import type { Tx } from '../ban-hang/nap.js';
 import type { AccountingPort, LedgerDocument } from './port.js';
+import { acrossShops, DUE_WORK } from '../moi-cua-hang.js';
 import { KetoanApiAdapter } from './http.js';
 import { mayPost } from './duoc-ghi.js';
 import { LedgerBlockedError } from './loi.js';
@@ -125,7 +126,8 @@ export const accountingLoop = {
   name: 'kiot.accounting-delivery',
   everyMs: 3_000,
   run: (onSiteError: (siteId: string, err: unknown) => void): Promise<void> => eachSite(async () => {
-    const shops = await inTx((tx) => dueShops(tx));
+    // [2026-12-29 05:02 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 — tìm cửa hàng có chứng từ chờ
+    const shops = await acrossShops(DUE_WORK, (tx) => dueShops(tx));
     const errors: unknown[] = [];
     await Promise.all(shops.slice(0, 5).map((t) => deliverShop(t).catch((e: unknown) => { errors.push(e); })));
     if (errors.length) throw errors[0];

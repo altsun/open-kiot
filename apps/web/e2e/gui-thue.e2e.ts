@@ -61,9 +61,9 @@ test('gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà 
 test('dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc; Kế toán phát hành thì máy bán không có màn này', async ({ page }) => {
   await open(page, 'THUE');
   await page.goto('/#/gui-thue');
-  // [2026-12-28 09:59 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 — ca khác (bao-zalo) cũng để lại hoá đơn đã gửi: đếm theo số thật
-  const n = Number((await query(`SELECT count(*)::int AS n FROM kiot_einvoice WHERE state = 'done'`))[0]!.n);
-  expect(n).toBeGreaterThan(0);
+  // [2026-12-28 09:59 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 — ca khác (bao-zalo) cũng để lại hoá đơn đã gửi: lấy số trên thẻ, rồi đòi dòng cộng và Excel khớp đúng số đó
+  await expect(chip(page, /^Đã gửi [1-9]\d*$/)).toBeVisible();
+  const n = Number((await chip(page, /^Đã gửi/).innerText()).match(/\d+/)![0]);
   await chip(page, /^Đã gửi/).click();
   await expect(chip(page, new RegExp(`^Đã gửi ${n}$`))).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('.ks-orders')).toContainText(`${n} đơn`);

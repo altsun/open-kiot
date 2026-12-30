@@ -42,6 +42,8 @@ describe('mã khoản thu (collection_id)', () => {
       await c.query('BEGIN');
       await c.query('CREATE ROLE chu_0209 NOSUPERUSER NOBYPASSRLS; CREATE SCHEMA cu_rls AUTHORIZATION chu_0209; GRANT USAGE ON SCHEMA public TO chu_0209');
       await c.query('SET LOCAL ROLE chu_0209; SET LOCAL search_path = cu_rls, public');
+      // [2026-12-29 05:02 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 — như bộ chạy migration của lõi: mở phạm vi hệ thống
+      await c.query("SELECT set_config('bizcity.tenant_scope', 'all', true)");
       await c.query(`CREATE TABLE cu_rls.kiot_sale (id bigint, tenant_id bigint NOT NULL, doc_ref text, quay_id bigint, partner_code text, partner_name text, total numeric(18,2), paid_total numeric(18,2));
         CREATE TABLE cu_rls.kiot_sale_line (id bigint); CREATE TABLE cu_rls.kiot_sale_payment (id bigint, tenant_id bigint NOT NULL, sale_id bigint, amount numeric(18,2));
         CREATE TABLE cu_rls.kiot_return (id bigint PRIMARY KEY, tenant_id bigint NOT NULL, doc_ref text, refund_method text CONSTRAINT kiot_return_refund_method_check CHECK (refund_method IN ('TM', 'CK')), total numeric(18,2))`);
@@ -50,7 +52,7 @@ describe('mã khoản thu (collection_id)', () => {
       await c.query("INSERT INTO kiot_sale VALUES (1, 7, 'kiot.sale:AAA', 1, 'KHACH-LE', 'Khách lẻ', 5, 5), (2, 8, 'kiot.sale:BBB', 1, 'KHACH-LE', 'Khách lẻ', 6, 6)");
       await c.query('INSERT INTO kiot_sale_payment VALUES (1, 7, 1, 5), (2, 8, 2, 6)');
       await c.query("INSERT INTO kiot_return VALUES (1, 7, 'kiot.return:CCC', 'TM', 5), (2, 8, 'kiot.return:DDD', 'CK', 6), (3, 8, 'kiot.return:EEE', 'CK', 0)");
-      if (ganDoanhNghiep) await c.query("SELECT set_config('bizcity.tenant_id', '7', true)");
+      if (ganDoanhNghiep) await c.query("SELECT set_config('bizcity.tenant_id', '7', true), set_config('bizcity.tenant_scope', '', true)");
       const chay = async (): Promise<void> => { for (const m of ['0209_kiot_ma_khoan_thu', '0210_kiot_ban_no', '0211_kiot_doi_hang']) await c.query(readFileSync(new URL(`../../../db/migrations/${m}.sql`, import.meta.url), 'utf8')); };
       // phiên bị gắn doanh nghiệp (bộ chạy migration của lõi không gắn): phải DỪNG, không được điền thiếu trong im lặng
       if (ganDoanhNghiep) { await expect(chay()).rejects.toThrow(/null values/); return; }
