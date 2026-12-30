@@ -2,6 +2,8 @@
 
 <!-- [2026-12-28 10:22 PM Johnny Chu - Chu Hoàng Anh] P-OFF-MAY-CHU — hợp đồng API của P-OFF, chốt trước khi viết mã để Lane 1 làm phần máy bán -->
 
+<!-- [2026-12-30 06:02 PM Johnny Chu - Chu Hoàng Anh] P-OFF-SUA — MM-2, MM-3, MM-5: ca tính theo giờ lập, thêm SHIFT_MISSING; số trên phiếu khách cầm tra được ở mọi chỗ; chia tiền giảm theo chương trình -->
+
 Trạng thái: **PROPOSED**. Đã có mã: mục 1 đến 6, và tra theo khoá ở mục 7. Căn cứ: ADR-0007 phần bổ sung 28/12/2026 (PR #304).
 
 Nguồn luật: `open-ketoan@e387cf7f4:modules/pos/api/domain/offline-review.ts` (lý do chờ duyệt), `open-ketoan@e387cf7f4:docs/nghiem-thu/ban-hang/NT-BH-077-ban-khi-mat-mang.md` (đã chốt 01/12/2026), `open-pos@104b3075:react/src/features/fallback/` (hàng đợi, dải số).
@@ -33,7 +35,7 @@ Nguồn luật: `open-ketoan@e387cf7f4:modules/pos/api/domain/offline-review.ts`
 
 | Tình huống | Kết quả |
 |---|---|
-| Confirm đã ghi, gửi bù tới sau | `200`, `outcome: "already_recorded"`, trả đơn confirm đã lập. Không ghi thêm gì |
+| Confirm đã ghi, gửi bù tới sau | `200`, `outcome: "already_recorded"`, trả đơn confirm đã lập, không đưa vào diện chờ duyệt. `printed_no` khác `sale_no` thì máy chủ nhớ số đó cho đơn, chỉ lần đầu; ngoài ra không ghi gì |
 | Confirm còn đang chạy, gửi bù tới | Gửi bù chờ, rồi theo dòng trên hoặc ghi mới nếu confirm hỏng |
 | Gửi bù đã ghi, confirm cũ mới tới | Confirm trả `409 SALE_ALREADY_RECORDED` kèm `sale_id`, `sale_no`. Không ghi thêm |
 | Gửi bù lại cùng khoá, cùng nội dung | `200`, `replayed: true`, đúng đơn lần trước; `review_status` là trạng thái hiện tại |
@@ -79,8 +81,8 @@ Vào: `{ quay, count (1–50), device (mã máy, tối đa 64 ký tự), return_
 
 Ra: `{ range_id, quay, codes: string[], issued_at, expires_at, cashier: { id, name }, ca_id | null }`.
 
-- Dải thuộc về **một quầy, một người lập, một ca**, do máy chủ ghi lúc cấp. Đơn gửi bù chỉ nêu `range_id`; máy chủ lấy người lập và ca từ đây, không nhận từ máy bán.
-- Đổi người hoặc đổi ca thì xin dải mới. `return_codes` là các số máy chưa gắn vào đơn nào; máy chủ chuyển sang dải mới, đỡ nhảy số. `count` gồm cả số trả lại: xin 50, trả 12 số hợp lệ thì dải mới có 50 số, trong đó 12 số cũ; trả nhiều hơn `count` thì phần dư bị bỏ. Số đã dùng hoặc của quầy khác thì bị bỏ qua, không báo lỗi. Máy **không** được trả số đang nằm trong hàng đợi.
+- Dải thuộc về **một quầy, một người lập**, do máy chủ ghi lúc cấp. Đơn gửi bù chỉ nêu `range_id`; máy chủ lấy người lập từ đây, không nhận từ máy bán. `ca_id` của dải chỉ cho biết ca **lúc cấp**; ca của đơn tính theo giờ lập (mục 8).
+- Đổi người hoặc đổi ca thì xin dải mới. `return_codes` là các số máy chưa gắn vào đơn nào; máy chủ chuyển sang dải mới, đỡ nhảy số. `count` gồm cả số trả lại: xin 50, trả 12 số hợp lệ thì dải mới có 50 số, trong đó 12 số cũ; trả nhiều hơn `count` thì phần dư bị bỏ. Số đã dùng, số đã in trên phiếu của một đơn, hoặc số của quầy khác thì bị bỏ qua, không báo lỗi. Máy **không** được trả số đang nằm trong hàng đợi.
 - Cửa hàng bắt buộc mở ca mà chưa mở ⇒ `409 SHIFT_REQUIRED`.
 - `expires_at` là 7 ngày sau khi cấp, nhưng không quá hết ngày 31/12, vì số `HD-<năm>-…` theo năm. Hết hạn thì máy bỏ số còn lại.
 - Số cấp ra là số thật của quầy. Số không dùng thì bỏ, dãy số nhảy cách (ADR-0007, đã chấp nhận).
@@ -116,7 +118,7 @@ Ra (`200`):
   reasons: [{ reason, message, items? }], review_status: "" | "pending" | "approved" }
 ```
 
-`sale_no` có thể khác `printed_no`; tra đơn bằng số nào cũng ra. `outcome: "already_recorded"` thì `cashier` là người đã chốt đơn có mạng.
+`sale_no` có thể khác `printed_no`; tra đơn bằng số nào cũng ra: danh sách đơn, trả và đổi hàng, danh sách phiếu trả, hoá đơn điện tử, sổ chăm sóc khách. `kiot.sale.list` trả thêm `printed_no` ở mỗi dòng. Trùng một số trên phiếu của hai đơn thì trả hàng báo `409 SALE_NO_AMBIGUOUS` kèm các số đơn. `outcome: "already_recorded"` thì `cashier` là người đã chốt đơn có mạng.
 
 ### 5.1. Máy chủ tính lại
 
@@ -124,6 +126,7 @@ Ra (`200`):
 2. Khớp hết ⇒ ghi như đơn thường, `outcome: "posted"`, chứng từ sang Kế toán như thường.
 3. Có bất kỳ lý do nào ở 5.2 ⇒ ghi đơn theo `result`, **đúng số đã thu**, `outcome: "pending_approval"`. Tồn trừ ngay, điểm tích ngay. Chưa phát sự kiện `kiot.sale.confirmed`, nên chưa có chứng từ nào sang Kế toán.
    Khác `bill_z` ở dòng quà không phải lý do chờ duyệt: máy bán không biết tuổi sản phẩm nên máy chủ tự xếp quà của hàng dưới 24 tháng vào bill Z.
+   Đơn ghi theo `result` mà một dòng có nhiều `program_ids`: tiền giảm của dòng chia đều cho các chương trình, tròn đồng, phần dư vào chương trình đầu. Chương trình được chia 0 đồng thì không ghi vào đơn.
 4. Thuế của dòng tách theo mã thuế trên máy chủ tại `created_at`; tổng tiền không đổi. Khác mã thuế máy đã dùng ⇒ `TAX_MISMATCH`. Máy chủ không có thì dùng mã của máy, kèm lý do.
 5. Ngày bán là ngày Việt Nam của `created_at`.
 
@@ -156,6 +159,7 @@ Ra (`200`):
 | `COUNTER_CLOSED` | Quầy đã tắt bán, hoặc đang ở trạng thái chuyển đổi không cho Kiot bán |
 | `SALE_RULE` | Ngoài khung giờ, dưới mức tối thiểu, kho còn lệch tồn chưa giải trình, kho quà khai sai, nguồn bán đã ngừng, bill Z sai luật |
 | `BOOK_CLOSED` | Chi nhánh đã khoá sổ qua giờ lập đơn |
+| `SHIFT_MISSING` | Cửa hàng bắt buộc mở ca mà lúc lập đơn quầy không có ca nào mở |
 
 ## 6. Lỗi, và máy bán phải làm gì
 
@@ -196,7 +200,8 @@ Mã `hold`, trả `400` nếu không ghi khác:
 
 ## 8. Ca bán
 
-- Đơn mang giờ lập, nên tính vào ca đang mở lúc lập.
+- Đơn mang giờ lập, nên tính vào ca đang mở lúc lập, không phải ca lúc cấp dải số.
+- Lúc lập không có ca nào của quầy: cửa hàng bắt buộc mở ca thì đơn chờ duyệt với lý do `SHIFT_MISSING`; cửa hàng không bắt buộc thì ghi như bán có mạng, `ca_id` là `null`. Luật bắt buộc lấy theo lúc máy chủ nhận đơn. Đơn không vào ca mở sau đó.
 - `kiot.ca.close` thêm trường `offline_pending?: { count, total, reason }`. `count > 0` thì `reason` bắt buộc, 3 đến 300 ký tự. Số này do máy bán khai, máy chủ không tự biết. Biên bản ca lưu lại cả ba.
 - **Gửi bù sau khi ca đã chốt:** đơn vẫn gắn ca lúc bán. Biên bản đã chốt **không đổi**, đơn cũng không vào ca đang mở. Thêm action đọc `kiot.ca.get` (`GET /api/v1/kiot/ca/xem?ca_id`) trả biên bản đã chốt kèm `late_offline: { count, total, by_payment }` để quản lý đối chiếu két với phần đã khai lúc chốt.
 

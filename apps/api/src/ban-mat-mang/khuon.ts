@@ -24,7 +24,7 @@ export const submitIn = z.object({
 export type SubmitIn = z.infer<typeof submitIn>;
 
 export const REASONS = ['PRICE_MISMATCH', 'TOTAL_MISMATCH', 'TAX_MISMATCH', 'UNIT_MISMATCH', 'PROMO_VERSION_STALE', 'PROMO_MISMATCH', 'PROMO_QUOTA', 'STOCK_SHORT', 'QTY_DECIMAL', 'MANUAL_NO_RIGHT', 'ITEM_NOT_SELLABLE', 'HISTORY_MISSING',
-  'SALE_NO_INVALID', 'CLOCK_SKEW', 'CASHIER_NO_RIGHT', 'COUNTER_CLOSED', 'SALE_RULE', 'BOOK_CLOSED'] as const;
+  'SALE_NO_INVALID', 'CLOCK_SKEW', 'CASHIER_NO_RIGHT', 'COUNTER_CLOSED', 'SALE_RULE', 'BOOK_CLOSED', 'SHIFT_MISSING'] as const;
 export type Reason = (typeof REASONS)[number];
 export const reasonOut = z.object({ reason: z.enum(REASONS), message: z.string(), items: z.array(z.string()).optional() });
 /** Gom lý do: một lý do một dòng, mã hàng cộng dồn. */

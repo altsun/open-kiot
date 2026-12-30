@@ -47,7 +47,7 @@ export const offlineRangeAction = defineAction({
     const back = i.return_codes.length === 0 ? [] : (await sql<{ code: string }>`UPDATE kiot_dai_so_ma m SET dai_so = ${id} FROM (
         SELECT x.code FROM kiot_dai_so_ma x JOIN kiot_dai_so d ON d.tenant_id = x.tenant_id AND d.id = x.dai_so
          WHERE x.tenant_id = ${t}::bigint AND x.code = ANY(${i.return_codes}::text[]) AND d.quay_id = ${quay.id}::bigint AND d.device = ${i.device} AND d.nam = ${Number(date.slice(0, 4))}
-           AND NOT EXISTS (SELECT 1 FROM kiot_sale s WHERE s.tenant_id = x.tenant_id AND s.sale_no = x.code)
+           AND NOT EXISTS (SELECT 1 FROM kiot_sale s WHERE s.tenant_id = x.tenant_id AND (s.sale_no = x.code OR s.printed_no = x.code))
          ORDER BY length(x.code), x.code LIMIT ${i.count} FOR UPDATE OF x) old
       WHERE m.tenant_id = ${t}::bigint AND m.code = old.code RETURNING m.code`.execute(tx)).rows.map((r) => r.code);
     const codes = back.sort((a, b) => a.length - b.length || (a < b ? -1 : 1));

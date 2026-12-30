@@ -6,6 +6,7 @@ import { sql } from 'kysely';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { AppError, Errors } from '@bizcity/platform/core/errors';
 import { capabilitiesOf, normalizePhone, resolveBuyer, SaleRuleError, toScaled, WALK_IN, type Buyer, type Quote } from '@open-kiot/retail-kernel';
+import { requireShift } from '../actions/ca.js';
 import { checkBillZ } from '../ban-hang/bill-z.js';
 import { cutoverAt, MANUAL_PROMO_ALL_KEY, switchOn } from '../ban-hang/cai-dat.js';
 import { lockStock, takeStock } from '../ban-hang/ghi.js';
@@ -24,6 +25,7 @@ import { checkWindow, windowOf } from '../khung-gio/luat.js';
 import { minAt } from '../khung-gio/tong-toi-thieu.js';
 import { nextSaleNo } from '../ma-phieu/cap-so.js';
 import { chanQuaHoaDon } from '../ton-hoa-don/chan.js';
+import { shiftAt } from './ca-luc-ban.js';
 import { FUTURE_MINUTES, MAX_AGE_HOURS } from './dai-so.js';
 import { Reasons, type SubmitIn } from './khuon.js';
 import { assertAllowed, hold, knownItems, printedQuote, printedUses, settle } from './phieu-in.js';
@@ -85,7 +87,7 @@ async function saleNoOf(ctx: ActionContext, i: SubmitIn, r: Range, quay: QuayBan
   const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id;
   if (i.sale_no !== null) {
     const ok = (await sql`SELECT 1 FROM kiot_dai_so_ma m WHERE tenant_id = ${t}::bigint AND code = ${i.sale_no} AND dai_so = ${i.range_id} FOR UPDATE`.execute(tx)).rows.length > 0 && at <= r.expires_at
-      && (await sql`SELECT 1 FROM kiot_sale WHERE tenant_id = ${t}::bigint AND sale_no = ${i.sale_no}`.execute(tx)).rows.length === 0;
+      && (await sql`SELECT 1 FROM kiot_sale WHERE tenant_id = ${t}::bigint AND (sale_no = ${i.sale_no} OR printed_no = ${i.sale_no}) LIMIT 1`.execute(tx)).rows.length === 0;
     if (ok) return i.sale_no;
     why.add('SALE_NO_INVALID', `Số phiếu ${i.sale_no} không thuộc dải, đã dùng hoặc hết hạn`);
   }
@@ -113,6 +115,7 @@ export async function recordOffline(ctx: ActionContext, i: SubmitIn, hash: strin
   const pay = settle(i), known = await knownItems(tx, t, i), skuOf = (id: string) => known.get(id)?.sku ?? id;
   const at0 = { id: r.quay_id, code: i.cart.quay, kho: r.kho, chiNhanh: r.branch }, quay: QuayBan = { ...at0, qua: await khoQua(tx, t, at0) };
   const printed = printedQuote(i, known, await loadItemHeads(tx, t, i.result.lines.map((l) => l.item_id), quay.kho, at));
+  if (!(await shiftAt(tx, t, quay.id, at)) && (await requireShift(tx as never, t))) why.add('SHIFT_MISSING', 'Lúc lập đơn quầy không có ca nào mở');
   const { cutover, post } = await gates(ctx, i, r, quay, at, now, why);
   let source; try { source = await sourceOfSale(tx, t, i.cart.source); } catch (e) { if (!(e instanceof AppError)) throw e; why.add('SALE_RULE', e.message); source = await sourceOfSale(tx, t, undefined); }
   const again = await recompute(ctx, quay, i, at, source, why, skuOf);
@@ -127,9 +130,9 @@ export async function recordOffline(ctx: ActionContext, i: SubmitIn, hash: strin
   const saleNo = await saleNoOf(ctx, i, r, quay, at, date, why), buyer = await buyerFor(tx, t, i.cart, { id: r.cashier, name: r.cashier_name }), reasons = why.list(), pending = reasons.length > 0;
   const { out, event } = await recordSale(ctx, { key: newSaleKey(), saleNo, businessDate: date, quay, quote, promo: asPrinted ? null : again.promo, young: asPrinted ? new Set<string>() : again.young, redeem: null, vouchers: null, buyer, customer: buyer.code === WALK_IN ? undefined : buyer.code,
     note: i.cart.note ?? '', source, reasons: new Map(i.result.lines.map((l) => [l.line_key, l.manual_reason ?? i.cart.lines.find((c) => c.line_key === l.line_key)?.manual_reason ?? ''])), pay, payments: i.payments, ship: { payments: i.payments, parts: [] }, cutover, post, intentKey: i.intent_key,
-    offline: { at, cashier: { id: r.cashier, name: r.cashier_name }, uses: asPrinted ? await printedUses(tx, t, i, printed) : null, hold: pending } });
-  await sql`INSERT INTO kiot_don_mat_mang (tenant_id, sale_id, body_hash, dai_so, seq, printed_no, bundle_version, created_at, sent_at, sent_by, sent_by_name, seller_unverified, recomputed_total, reasons, review_status, event)
-    SELECT tenant_id, id, ${hash}, ${i.range_id}, ${i.seq}, ${i.printed_no}, ${i.bundle_version}, ${at}, ${new Date(i.sent_at)}, ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)}, ${i.seller_unverified}, ${again?.quote.totals.total ?? null}::numeric,
+    offline: { at, printedNo: i.printed_no, cashier: { id: r.cashier, name: r.cashier_name }, uses: asPrinted ? await printedUses(tx, t, i, printed) : null, hold: pending } });
+  await sql`INSERT INTO kiot_don_mat_mang (tenant_id, sale_id, body_hash, dai_so, seq, bundle_version, created_at, sent_at, sent_by, sent_by_name, seller_unverified, recomputed_total, reasons, review_status, event)
+    SELECT tenant_id, id, ${hash}, ${i.range_id}, ${i.seq}, ${i.bundle_version}, ${at}, ${new Date(i.sent_at)}, ${ctx.actor.id}, ${ctx.actor.name.slice(0, 200)}, ${i.seller_unverified}, ${again?.quote.totals.total ?? null}::numeric,
            ${JSON.stringify(reasons)}::jsonb, ${pending ? 'pending' : ''}, ${JSON.stringify(event)}::jsonb FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${out.sale_id}`.execute(tx);
   return out.sale_id;
 }

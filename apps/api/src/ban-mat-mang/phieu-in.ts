@@ -61,14 +61,24 @@ export function printedQuote(i: SubmitIn, known: ReadonlyMap<string, Known>, hea
   return { lines, totals };
 }
 
-/** Khuyến mại theo phiếu đã in, để trả hàng và đếm hạn mức đúng với hàng khách đã cầm. Dòng có nhiều chương trình: tiền giảm ghi ở chương trình đầu. */
+/** Chia tiền giảm cho n chương trình, đơn vị 1/100 đồng: mỗi phần tròn đồng, phần dư vào chương trình đầu, tổng không đổi. */
+function splitCut(discount: string, n: number): bigint[] {
+  const all = toScaled(discount, 2), each = n ? (all / BigInt(n) / 100n) * 100n : 0n;
+  return Array.from({ length: n }, (_, k) => (k === 0 ? all - each * BigInt(n - 1) : each));
+}
+
+/** Khuyến mại theo phiếu đã in, để trả hàng và đếm hạn mức đúng với hàng khách đã cầm. Phiếu chỉ cho biết tiền giảm của cả dòng: dòng có nhiều chương trình thì chia đều theo đồng, phần dư vào chương trình đầu; phần bằng 0 không ghi (migration 0215). */
 export async function printedUses(tx: Tx, t: string, i: SubmitIn, q: Quote): Promise<StoredUse[]> {
   const ids = [...new Set(i.result.lines.flatMap((l) => l.program_ids))];
   if (!ids.length) return [];
   const info = new Map((await sql<Pick<ProgramRow, 'id' | 'code' | 'name' | 'rules' | 'options'>>`SELECT id, code, name, rules, options FROM kiot_khuyen_mai WHERE tenant_id = ${t}::bigint AND id = ANY(${ids}::text[])`.execute(tx)).rows.map((r) => [r.id, r]));
   const ver = new Map(i.result.programs.map((p) => [p.program_id, p])), base = new Map(q.lines.map((l) => [l.lineKey, l.qtyBase]));
-  return i.result.lines.flatMap((l) => l.program_ids.filter((id) => info.has(id)).map((id, n): StoredUse => {
-    const p = info.get(id)!, v = ver.get(id);
-    return { lineKey: l.line_key, programId: id, code: p.code, name: p.name, viaCoupon: false, discount: n === 0 && !l.is_gift ? l.discount_gross : fromScaled(0n, 2), giftKey: l.is_gift ? `in:${l.line_key}` : '', mainItems: l.is_gift ? mainItemsOf(p) : [], qtyBase: base.get(l.line_key)!, bundles: [], version: v?.version ?? null, hash: v?.hash ?? null };
-  }));
+  return i.result.lines.flatMap((l) => {
+    const mine = [...new Set(l.program_ids)].filter((id) => info.has(id)), cut = splitCut(l.discount_gross, mine.length);
+    return mine.flatMap((id, n): StoredUse[] => {
+      if (!l.is_gift && cut[n] === 0n) return [];
+      const p = info.get(id)!, v = ver.get(id);
+      return [{ lineKey: l.line_key, programId: id, code: p.code, name: p.name, viaCoupon: false, discount: fromScaled(l.is_gift ? 0n : cut[n]!, 2), giftKey: l.is_gift ? `in:${l.line_key}` : '', mainItems: l.is_gift ? mainItemsOf(p) : [], qtyBase: base.get(l.line_key)!, bundles: [], version: v?.version ?? null, hash: v?.hash ?? null }];
+    });
+  });
 }

@@ -26,7 +26,7 @@ export const viewTotals = (q: Quote) => ({ before_tax: q.totals.beforeTax, tax: 
 
 
 /** Đơn lập lúc mất mạng: giờ lập, người lập lấy từ dải số; `uses` có giá trị thì khuyến mại ghi theo phiếu đã in; `hold` = chờ duyệt. */
-export interface OfflinePart { at: Date; cashier: { id: string; name: string }; uses: StoredUse[] | null; hold: boolean }
+export interface OfflinePart { at: Date; /** Số trên phiếu khách cầm. */ printedNo: string; cashier: { id: string; name: string }; uses: StoredUse[] | null; hold: boolean }
 export interface SaleRecord {
   key: string; saleNo: string; businessDate: string; quay: QuayBan; quote: Quote; promo: PromoResult | null; young: ReadonlySet<string>; redeem: RedeemPlan | null; vouchers: ShopPlan | null;
   buyer: Buyer; customer: string | undefined; note: string; source: { code: string; name: string }; reasons: ReadonlyMap<string, string>;
@@ -38,7 +38,7 @@ export async function recordSale(ctx: ActionContext, r: SaleRecord) {
   const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, { key, saleNo, businessDate, quay, quote, promo, young, redeem, vouchers, buyer, note, source, pay, payments, ship, qr, offline: off } = r;
   const docRef = saleDocRef(key), seller = off?.cashier ?? { id: ctx.actor.id, name: ctx.actor.name };
   await insertSale(tx, { tenantId: t, docRef, saleNo, quay, businessDate, buyer, actor: seller.id, actorName: seller.name, note, source, reasons: r.reasons, rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])),
-    ...(promo?.lots.size ? { lots: lotsToTake(promo.lots) } : {}), ...(r.intentKey ? { intentKey: r.intentKey } : {}), ...(off ? { createdAt: off.at } : {}) }, quote, pay, payments, r.ex?.returnId, qr);
+    ...(promo?.lots.size ? { lots: lotsToTake(promo.lots) } : {}), ...(r.intentKey ? { intentKey: r.intentKey } : {}), ...(off ? { createdAt: off.at, printedNo: off.printedNo } : {}) }, quote, pay, payments, r.ex?.returnId, qr);
   if (promo?.lots.size) await assertLots(tx, t, docRef, promo.lots);
   if (r.onlineId) await finishOnline(ctx, r.onlineId, docRef, saleNo);
   if (off?.uses) await insertUses(tx, t, docRef, off.uses);

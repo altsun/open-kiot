@@ -34,7 +34,7 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 | R03 | Giờ lập đơn nằm trước mốc còn lưu của giá, thuế hoặc chương trình có sẵn thì báo là không biết chắc, không coi là khớp | `apps/api/src/ban-mat-mang/lich-su.ts#historyGaps` |
 | R04 | Lịch sử giá, thuế, khuyến mại chỉ thêm, không sửa; mỗi lần đổi hoặc xoá đều có một dòng | `db/migrations/0286_kiot_lich_su_gia.sql` |
 | R05 | Bán khi mất mạng mặc định tắt; tắt thì không cấp gói và dải số mới | `apps/api/src/ban-mat-mang/cong-tac.ts#assertOfflineOn` |
-| R06 | Dải số lấy từ đúng bộ đếm của đơn có mạng, thuộc một quầy, một máy, một người lập, một ca; không số nào nằm ở hai dải | `apps/api/src/ban-mat-mang/dai-so.ts#offlineRangeAction` · `db/migrations/0287_kiot_dai_so.sql` |
+| R06 | Dải số lấy từ đúng bộ đếm của đơn có mạng, thuộc một quầy, một máy, một người lập, ghi ca lúc cấp; không số nào nằm ở hai dải | `apps/api/src/ban-mat-mang/dai-so.ts#offlineRangeAction` · `db/migrations/0287_kiot_dai_so.sql` |
 | R07 | Chỉ nhận lại số của chính máy đó ở quầy đó, cùng năm, chưa có đơn dùng | `apps/api/src/ban-mat-mang/dai-so.ts#offlineRangeAction` |
 | R08 | Dải sống 7 ngày, không sang năm sau vì số phiếu đếm theo năm | `apps/api/src/ban-mat-mang/dai-so.ts#expiryOf` |
 | R09 | Giá, thuế, danh mục, chương trình hoặc cấu hình quầy đổi thì phiên bản gói đổi; bán hàng làm đổi tồn thì không | `apps/api/src/ban-mat-mang/goi.ts#offlineBundleAction` |
