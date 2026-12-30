@@ -44,12 +44,13 @@ export const offlineRangeAction = defineAction({
     await sql`INSERT INTO kiot_dai_so (tenant_id, id, quay_id, device, ca_id, cashier, cashier_name, nam, issued_at, expires_at)
       VALUES (${t}::bigint, ${id}, ${quay.id}::bigint, ${i.device}, ${ca?.id ?? null}::bigint, ${ctx.actor.id}, ${name}, ${Number(date.slice(0, 4))}, ${now}, ${end})`.execute(tx);
     // Chỉ nhận lại số của chính máy này ở quầy này, cùng năm, chưa có đơn nào dùng.
-    const back = i.return_codes.length === 0 ? [] : (await sql<{ code: string }>`UPDATE kiot_dai_so_ma m SET dai_so = ${id} FROM (
+    // [2026-12-30 06:10 PM Johnny Chu - Chu Hoàng Anh] P-OFF-SUA — chọn một lần rồi mới đổi (MATERIALIZED): để trong FROM thì PostgreSQL có thể chạy lại phần chọn cho từng dòng, LIMIT thành vô nghĩa và nhận lại quá count
+    const back = i.return_codes.length === 0 ? [] : (await sql<{ code: string }>`WITH old AS MATERIALIZED (
         SELECT x.code FROM kiot_dai_so_ma x JOIN kiot_dai_so d ON d.tenant_id = x.tenant_id AND d.id = x.dai_so
          WHERE x.tenant_id = ${t}::bigint AND x.code = ANY(${i.return_codes}::text[]) AND d.quay_id = ${quay.id}::bigint AND d.device = ${i.device} AND d.nam = ${Number(date.slice(0, 4))}
            AND NOT EXISTS (SELECT 1 FROM kiot_sale s WHERE s.tenant_id = x.tenant_id AND (s.sale_no = x.code OR s.printed_no = x.code))
-         ORDER BY length(x.code), x.code LIMIT ${i.count} FOR UPDATE OF x) old
-      WHERE m.tenant_id = ${t}::bigint AND m.code = old.code RETURNING m.code`.execute(tx)).rows.map((r) => r.code);
+         ORDER BY length(x.code), x.code LIMIT ${i.count} FOR UPDATE OF x)
+      UPDATE kiot_dai_so_ma m SET dai_so = ${id} FROM old WHERE m.tenant_id = ${t}::bigint AND m.code = old.code RETURNING m.code`.execute(tx)).rows.map((r) => r.code);
     const codes = back.sort((a, b) => a.length - b.length || (a < b ? -1 : 1));
     const fresh: string[] = [];
     while (codes.length + fresh.length < i.count) fresh.push(await nextSaleNo(ctx, quay, date));
