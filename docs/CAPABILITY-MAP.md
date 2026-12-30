@@ -70,3 +70,48 @@ Các dòng dưới là **kế hoạch**, chưa có mã ở Kiot. Câu tra là l�
 | Khuyến mại (promo) | CAU-HOI-P0 Q8 | `bizcity tool run silk.find "khuyến mại combo hạn mức"`; `bizcity tool run library.search "policies evaluate"` | 0.9.15 | UNKNOWN | Ketoan `/api/v1/policies/evaluate`, hợp đồng `sale.promo.combo@2`, `sale.promo.pool_combo@3`; `policyRefs` trong `ingestDocumentSchema`; POS `promoLimits.ts` chỉ đặc tả | C cho MVP (giảm tay + quà, Q8 = A); khuyến mại tự động: chưa quyết | phép tính tiền khuyến mại không tin máy khách (S2) | P5 | UNKNOWN |
 | Tham gia Store Day (store-day participation) | ADR-0008 §6 | `bizcity tool run silk.find "chốt ngày cửa hàng"` | 0.9.15 | UNKNOWN | Ketoan `packages/kernel/src/modules/store-day/gate.ts` (một khe resolver, `['pos:']`, chưa đăng ký); Silk `open-ketoan:sales.pos-store-day-realtime@0.8.0` (proposed, partial) | ADAPT (hiểu `pending` + `SD-HOLD`, không tự chốt ngày) — cần lane 1 mở resolver | Kiot không giữ ngày kế toán; chỉ là nguồn chứng từ (C-19) | P4-2, P8 | UNKNOWN |
 | Nâng lõi (upgrade) | ADR-0003 | `bizcity upgrade plan --to 0.9.15`; `bizcity tool run release.check` | 0.9.15 | UNKNOWN | `bizcity upgrade plan` / `apply` / `rollback` (không có `verify`); apply chỉ sửa ghim trong `package.json` / catalog, không biết `opensilk.lock.json`; migration lõi tới `0035` ngoài apply | REUSE (CLI lõi) + sửa tay `opensilk.lock.json` | không viết công cụ nâng riêng; báo lane R về lock (C-21) | — | UNKNOWN (test CLI lõi 30/30 chạy ở open-silk, không phải lượt của Kiot) |
+
+## Bổ sung 29/12/2026 — năng lực đã có sợi Silk mà bảng trên chưa ghi
+
+<!-- [2026-12-29 01:12 AM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 -->
+
+Kết quả tra lõi, quyết định REUSE / ADAPT / CREATE và lý do của từng năng lực nằm trong sợi và trong `docs/silk/intake/`; bảng này chỉ dẫn đường. Tất cả có trong lượt chạy `20261228T173624496Z-5a3847f94b38f63d` (lõi 0.9.17).
+
+| Năng lực | Mã chính | Sợi Silk |
+|---|---|---|
+| Kiot cài một mình hoặc nối Open Kế toán theo trục quản trị (identity.erp-authority-axis) | `apps/api/src/lien-thong/` | [identity.erp-authority-axis](silk/identity.erp-authority-axis.silk.md) 0.1.0 |
+| Nhật ký hoạt động của chi nhánh (activity-log) | `apps/api/src/nhat-ky/`, `packages/retail-kernel/src/activity.ts` | [retail.activity-log](silk/retail.activity-log.silk.md) 0.2.1 |
+| Khớp giao dịch ngân hàng với phiếu bán (bank-transfer-match) | `apps/api/src/qr/`, `packages/retail-kernel/src/vietqr.ts` | [retail.bank-transfer-match](silk/retail.bank-transfer-match.silk.md) 0.2.0 |
+| Dấu đã in bill và mã QR phần còn nợ (bill-print-mark) | `apps/web/src/controller/print/`, `apps/web/src/model/orders/` | [retail.bill-print-mark](silk/retail.bill-print-mark.silk.md) 0.1.0 |
+| Bill Z: hàng tặng không lên hoá đơn thuế (bill-z) | `apps/api/src/ke-toan/`, `packages/retail-kernel/src/bill-z.ts` | [retail.bill-z](silk/retail.bill-z.silk.md) 0.5.1 |
+| Mốc khoá sổ của chi nhánh (book-close) | `apps/api/src/khoa-so/`, `apps/api/src/hoa-don/` | [retail.book-close](silk/retail.book-close.silk.md) 0.2.0 |
+| Một ý định trả tiền ở màn bán (checkout-attempt) | `apps/web/src/model/sale/`, `apps/web/src/controller/sale/` | [retail.checkout-attempt](silk/retail.checkout-attempt.silk.md) 0.4.0 |
+| Cấp và thu hồi quyền dùng máy bán ở quầy (counter-access) | `apps/api/src/cua-hang/`, `apps/web/src/view/settings/` | [retail.counter-access](silk/retail.counter-access.silk.md) 0.1.0 |
+| Mặt hàng ở quầy: tìm, đơn vị bán, giá và thuế của dòng (counter-item) | `apps/api/src/duyet-nhom/`, `packages/retail-kernel/src/browse.ts` | [retail.counter-item](silk/retail.counter-item.silk.md) 0.8.1 |
+| Đăng nhập vào thẳng máy bán (counter-landing) | `apps/web/src/controller/shell/`, `apps/web/src/view/shell/` | [retail.counter-landing](silk/retail.counter-landing.silk.md) 0.2.0 |
+| Quầy bán theo chi nhánh và người đứng quầy (counter-scope) | `apps/api/src/cua-hang/` | [retail.counter-scope](silk/retail.counter-scope.silk.md) 0.5.0 |
+| Khách hàng tại quầy: tìm, kiểm trùng, lịch sử mua (customer) | `packages/retail-kernel/src/quote.ts`, `apps/api/src/diem/` | [retail.customer](silk/retail.customer.silk.md) 0.3.0 |
+| Mã phiếu bán, phiếu trả theo cửa hàng (document-number) | `apps/api/src/ma-phieu/`, `packages/retail-kernel/src/ma-phieu.ts` | [retail.document-number](silk/retail.document-number.silk.md) 0.1.0 |
+| Kho quà riêng của chi nhánh (gift-stock) | `apps/api/src/kho-qua/`, `packages/retail-kernel/src/promo/gifts.ts` | [retail.gift-stock](silk/retail.gift-stock.silk.md) 0.2.0 |
+| Tồn có hoá đơn và phần Z ở quầy (invoiced-stock) | `apps/api/src/ton-hoa-don/`, `apps/web/src/model/sale/` | [retail.invoiced-stock](silk/retail.invoiced-stock.silk.md) 0.1.0 |
+| Tiền dòng bán lẻ và hoàn tiền từng phần (line-money) | `packages/retail-kernel/src/money.ts`, `packages/retail-kernel/src/decimal.ts` | [retail.line-money](silk/retail.line-money.silk.md) 0.2.1 |
+| Tổng tối thiểu của một đơn bán (min-sale-total) | `apps/api/src/khung-gio/`, `apps/web/src/controller/sale/` | [retail.min-sale-total](silk/retail.min-sale-total.silk.md) 0.2.0 |
+| Đơn online từ bot tới hoá đơn (online-order) | `apps/api/src/don-online/`, `apps/web/src/model/online/` | [retail.online-order](silk/retail.online-order.silk.md) 0.6.0 |
+| Danh sách đơn hàng để đối chiếu (order-list) | `apps/web/src/model/orders/`, `apps/web/src/view/orders/` | [retail.order-list](silk/retail.order-list.silk.md) 0.2.0 |
+| Cửa hàng khai cấu hình nhận tiền QR và được duyệt (qr-setup) | `apps/api/src/qr/`, `packages/retail-kernel/src/qr-config.ts` | [retail.qr-setup](silk/retail.qr-setup.silk.md) 0.1.0 |
+| Duyệt trả hàng quá hạn và nơi được nhận trả (return-approval) | `apps/api/src/tra-hang/`, `packages/retail-kernel/src/return-gate.ts` | [retail.return-approval](silk/retail.return-approval.silk.md) 0.2.0 |
+| Báo đơn bán vào nhóm chat của kế toán (sale-group-notice) | `apps/api/src/bao-zalo/`, `apps/api/src/hoa-don/` | [retail.sale-group-notice](silk/retail.sale-group-notice.silk.md) 0.1.0 |
+| Phiếu trả hàng tại quầy (sale-return) | `packages/retail-kernel/src/returns.ts`, `apps/api/src/ke-toan/` | [retail.sale-return](silk/retail.sale-return.silk.md) 0.5.0 |
+| Nguồn bán và ghi chú của đơn (sale-source) | `packages/retail-kernel/src/sale-source.ts` | [retail.sale-source](silk/retail.sale-source.silk.md) 0.1.0 |
+| Khung giờ được ra đơn bán (sale-window) | `apps/api/src/khung-gio/`, `packages/retail-kernel/src/sale-window.ts` | [retail.sale-window](silk/retail.sale-window.silk.md) 0.2.0 |
+| Báo cáo bán hàng của chi nhánh (sales-report) | `apps/api/src/bao-cao/`, `apps/web/src/model/report/` | [retail.sales-report](silk/retail.sales-report.silk.md) 0.5.0 |
+| Sắp xếp kệ kiểm kho theo chi nhánh (shelf-layout) | `apps/web/src/model/stock/`, `apps/api/src/ton-kho/` | [retail.shelf-layout](silk/retail.shelf-layout.silk.md) 0.3.0 |
+| Ca bán theo quầy và đếm két (shift-cash) | `packages/retail-kernel/src/shift.ts`, `apps/api/src/ke-toan/` | [retail.shift-cash](silk/retail.shift-cash.silk.md) 0.6.0 |
+| Tiền ship thu hộ khách trả cùng đơn (ship-collect) | `apps/api/src/ke-toan/`, `packages/retail-kernel/src/ship.ts` | [retail.ship-collect](silk/retail.ship-collect.silk.md) 0.2.0 |
+| Thông tin và giao diện của cửa hàng ở máy bán (shop-profile) | `apps/api/src/cua-hang/`, `apps/web/src/model/print/` | [retail.shop-profile](silk/retail.shop-profile.silk.md) 0.2.0 |
+| Bài đào tạo nhân viên tại quầy (staff-training) | `apps/api/src/dao-tao/`, `apps/web/src/view/training/` | [retail.staff-training](silk/retail.staff-training.silk.md) 0.2.0 |
+| Định mức tồn của chi nhánh: đăng ký, duyệt, số cần nhập (stock-max) | `apps/api/src/dinh-muc/`, `apps/web/src/model/stock/` | [retail.stock-max](silk/retail.stock-max.silk.md) 0.4.0 |
+| Chặn bán khi lệch tồn chưa giải trình (stock-reconcile-gate) | `apps/api/src/doi-chieu-ton/`, `apps/web/src/model/settings/` | [retail.stock-reconcile-gate](silk/retail.stock-reconcile-gate.silk.md) 0.1.0 |
+| Báo cáo tồn, sổ kho và thẻ kho (stock-report) | `apps/api/src/ton-kho/`, `packages/retail-kernel/src/bao-cao-ton.ts` | [retail.stock-report](silk/retail.stock-report.silk.md) 0.3.0 |
+| Một người ghi theo cửa hàng khi chuyển từ Open POS (store-cutover) | `apps/api/src/ke-toan/`, `packages/retail-kernel/src/cutover.ts` | [retail.store-cutover](silk/retail.store-cutover.silk.md) 0.3.0 |
+| Nhắc chứng từ trong ngày chưa có hoá đơn (unsent-invoice-reminder) | `apps/api/src/hoa-don/` | [retail.unsent-invoice-reminder](silk/retail.unsent-invoice-reminder.silk.md) 0.1.0 |

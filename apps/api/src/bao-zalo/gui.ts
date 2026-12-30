@@ -7,6 +7,7 @@ import { currentRequest, withRequestContext } from '@bizcity/platform/core/reque
 import { readSale } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
 import { inTx } from '../hoa-don/ngu-canh.js';
+import { acrossShops, DUE_WORK } from '../moi-cua-hang.js';
 import { CALL_TIMEOUT_MS, within } from '../hoa-don/nha-cung-cap.js';
 import { readEinvoice } from '../hoa-don/xem-truoc.js';
 import { billText, type TaxState } from './noi-dung.js';
@@ -69,7 +70,8 @@ export async function sendDue(tenantId: string, make: ZaloFactory = defaultZalo,
 
 export async function zaloRound(make: ZaloFactory = defaultZalo, timeoutMs = CALL_TIMEOUT_MS): Promise<void> {
   const errors: unknown[] = [];
-  const due = await inTx(async (tx) => (await sql<{ t: string }>`SELECT tenant_id::text AS t FROM kiot_zalo_tin WHERE state = 'queued' OR (state = 'sending' AND started_at < clock_timestamp() - ${STALE}) GROUP BY tenant_id ORDER BY min(queued_at) LIMIT 5`.execute(tx)).rows.map((r) => r.t));
+  // [2026-12-29 05:02 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 — tìm cửa hàng có tin chờ
+  const due = await acrossShops(DUE_WORK, async (tx) => (await sql<{ t: string }>`SELECT tenant_id::text AS t FROM kiot_zalo_tin WHERE state = 'queued' OR (state = 'sending' AND started_at < clock_timestamp() - ${STALE}) GROUP BY tenant_id ORDER BY min(queued_at) LIMIT 5`.execute(tx)).rows.map((r) => r.t));
   await Promise.all(due.map((t) => sendDue(t, make, timeoutMs).catch((e: unknown) => { errors.push(e); })));
   if (errors.length) throw errors[0];
 }
