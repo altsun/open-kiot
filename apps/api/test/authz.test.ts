@@ -52,7 +52,7 @@ describe('P1-3 quyền kiot:*', () => {
     const r = await get(KEYS.quanLy);
     expect(r.statusCode).toBe(200);
     const data = r.json().data;
-    expect(data.openSilk).toBe('0.9.17'); // [2026-12-07 12:50 AM Johnny Chu - Chu Hoàng Anh] CLL-06 — lõi 0.8.0-beta.8 · [2026-12-07 05:26 PM Johnny Chu - Chu Hoàng Anh] CLL-06 (cll:0002) — lõi 0.8.0-beta.10 · [2026-12-14 08:43 PM Johnny Chu - Chu Hoàng Anh] CLL-06 — lõi 0.8.1 · [2026-12-16 12:41 PM Johnny Chu - Chu Hoàng Anh] UIU-08 — lõi 0.9.0 · [2026-12-26 10:42 PM Johnny Chu - Chu Hoàng Anh] P1-R — lõi 0.9.15 · [2026-12-27 07:04 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.17 — lõi 0.9.17
+    expect(data.openSilk).toBe('0.9.18'); // [2026-12-07 12:50 AM Johnny Chu - Chu Hoàng Anh] CLL-06 — lõi 0.8.0-beta.8 · [2026-12-07 05:26 PM Johnny Chu - Chu Hoàng Anh] CLL-06 (cll:0002) — lõi 0.8.0-beta.10 · [2026-12-14 08:43 PM Johnny Chu - Chu Hoàng Anh] CLL-06 — lõi 0.8.1 · [2026-12-16 12:41 PM Johnny Chu - Chu Hoàng Anh] UIU-08 — lõi 0.9.0 · [2026-12-26 10:42 PM Johnny Chu - Chu Hoàng Anh] P1-R — lõi 0.9.15 · [2026-12-27 07:04 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.17 — lõi 0.9.17
     // [2026-12-27 12:30 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP — so với bizcity.authz.json thay vì chép con số: hai nhánh cùng thêm quyền không đụng nhau
     const { readFileSync } = await import('node:fs');
     const manifest = JSON.parse(readFileSync(new URL('../../../bizcity.authz.json', import.meta.url), 'utf8')) as { permissions: { key: string; module?: string }[] };

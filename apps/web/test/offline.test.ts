@@ -122,7 +122,49 @@ describe('gửi bù', () => {
   it('làm theo details.queue của máy chủ; không có thì 401, 403 phải đăng nhập lại, 400 của Kiot là từ chối, còn lại là tạm thời', () => {
     expect([loi(409, 'CONFLICT', 'hold'), loi(404, 'NOT_FOUND', 'hold'), loi(409, 'CONFLICT', 'retry'), loi(400, 'X', 'login')].map(verdictOf)).toEqual(['refused', 'refused', 'down', 'login']);
     expect([loi(401, 'UNAUTHORIZED'), loi(403, 'FORBIDDEN'), loi(400, 'VALIDATION_ERROR')].map(verdictOf)).toEqual(['login', 'login', 'refused']);
-    expect([loi(400), loi(404), loi(502), loi(undefined), new DOMException('x', 'TimeoutError'), null, loi(429, 'RATE_LIMITED'), loi(409, 'CONFLICT')].map(verdictOf)).toEqual(Array(8).fill('down'));
+    expect([loi(400), loi(404), loi(502), loi(undefined), new DOMException('x', 'TimeoutError'), null, loi(429, 'RATE_LIMITED')].map(verdictOf)).toEqual(['down', 'down', 'sick', 'down', 'down', 'down', 'down']);
+    expect([loi(409, 'CONFLICT'), loi(422, 'X'), loi(500, 'X')].map(verdictOf)).toEqual(['sick', 'sick', 'sick']);
+  });
+  // [2026-12-30 05:54 PM Johnny Chu - Chu Hoàng Anh] MM-4 — một đơn luôn lỗi không chặn cả hàng đợi; máy chủ hỏng thật thì không đơn nào bị đánh dấu.
+  it('một đơn luôn lỗi: hai lần đầu dừng, từ lần thứ ba thì gửi đơn sau; đơn sau đã nhận mới chuyển đơn lỗi sang xử lý tay', async () => {
+    for (const st of [409, 422, 500]) {
+      const h = hangDoi(1, 2, 3), da: string[] = [];
+      const send = async ({ key }: Queued<Don>) => { da.push(key); if (key === 'k1') throw loi(st, 'X'); return { sale_id: 's' }; }, gui = () => replay({ store: h.store, scope: 'q', send });
+      expect([(await gui()).sent, (await gui()).sent, h.keys(), h.rows[0]!.item.refused]).toEqual([0, 0, ['k1', 'k2', 'k3'], undefined]);
+      expect(await gui()).toMatchObject({ stop: 'done', sent: 2 });
+      expect([h.keys(), h.rows[0]!.item.refused, da]).toEqual([['k1'], 'câu của máy chủ', ['k1', 'k1', 'k1', 'k2', 'k3', 'k1']]);
+    }
+  });
+  it('máy chủ hỏng: mọi đơn đều lỗi thì không đơn nào bị đánh dấu dù thử bao nhiêu lần; sống lại giữa lượt thì đơn lỗi được thử lại trước khi đánh dấu', async () => {
+    const h = hangDoi(1, 2, 3), gui = (send: (q: Queued<Don>) => Promise<{ sale_id: string }>) => replay({ store: h.store, scope: 'q', send });
+    for (let i = 0; i < 12; i++) expect(await gui(async () => { throw loi(502, 'BAD_GATEWAY'); })).toMatchObject({ stop: 'down', sent: 0 });
+    expect([h.keys(), h.rows.map((r) => r.item.refused), h.rows.every((r) => r.item.tries >= 3)]).toEqual([['k1', 'k2', 'k3'], [undefined, undefined, undefined], true]);
+    let lan = 0;
+    expect(await gui(async () => { if (++lan <= 2) throw loi(503, 'X'); return { sale_id: 's' }; })).toMatchObject({ stop: 'done', sent: 3 });
+    expect(h.keys()).toEqual([]);
+  });
+  it('không có trả lời, hết giờ, 429, hết phiên, máy chủ bảo thử lại sau: dừng, không tính là một lần thử, không bỏ qua đơn', async () => {
+    for (const e of [loi(undefined), new DOMException('x', 'TimeoutError'), loi(408, 'X'), loi(429, 'RATE_LIMITED'), loi(401, 'X'), loi(403, 'X'), loi(409, 'CONFLICT', 'retry'), loi(500, 'X', 'retry')]) {
+      const h = hangDoi(1, 2); h.rows[0]!.item.tries = 9;
+      let goi = 0;
+      await replay({ store: h.store, scope: 'q', send: async () => { goi++; throw e; } });
+      expect([goi, h.keys(), h.rows[0]!.item.tries, h.rows[0]!.item.refused]).toEqual([1, ['k1', 'k2'], 9, undefined]);
+    }
+  });
+  it('đơn lỗi rồi mới mất mạng thì chưa đánh dấu; máy chủ trả lời từ chối riêng một đơn thì không báo là mất mạng', async () => {
+    const h = hangDoi(1, 2, 3); h.rows[0]!.item.tries = 5;
+    const send = async ({ key }: Queued<Don>) => { if (key === 'k1') throw loi(409, 'X'); if (key === 'k3') throw loi(undefined); return { sale_id: 's' }; };
+    expect(await replay({ store: h.store, scope: 'q', send })).toMatchObject({ stop: 'down', sent: 1 });
+    expect([h.keys(), h.rows[0]!.item.refused]).toEqual([['k1', 'k3'], undefined]);
+    const mot = hangDoi(1);
+    for (let i = 0; i < 5; i++) expect(await replay({ store: mot.store, scope: 'q', send: async () => { throw loi(409, 'X'); } })).toMatchObject({ stop: 'stuck', sent: 0 });
+    expect(mot.keys()).toEqual(['k1']);
+  });
+  it('thu ngân bấm gửi lại: đơn đã bị từ chối mà lại lỗi máy chủ thì vẫn để riêng, đơn khác vẫn được gửi', async () => {
+    const h = hangDoi(1, 2); h.rows[0]!.item = { ...h.rows[0]!.item, refused: 'cũ', tries: 1 };
+    const send = async ({ key }: Queued<Don>) => { if (key === 'k1') throw loi(500, 'X'); return { sale_id: 's' }; };
+    expect(await replay({ store: h.store, scope: 'q', send, retryRefused: true })).toMatchObject({ sent: 1 });
+    expect([h.keys(), h.rows[0]!.item.refused]).toEqual([['k1'], 'câu của máy chủ']);
   });
   it('đơn bị từ chối vẫn nằm trong số tiền chưa gửi khi chốt ca; ghi chú ca không quá 500 ký tự', async () => {
     const h = hangDoi(1, 2, 3); h.rows[1]!.item.refused = 'x';

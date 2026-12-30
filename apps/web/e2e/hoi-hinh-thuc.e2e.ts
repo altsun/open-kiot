@@ -1,13 +1,18 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-28 07:36 PM Johnny Chu - Chu Hoàng Anh] L1-HOI-HINH-THUC — E2E hỏi lại trước khi chọn hình thức thu: chủ khai câu ở Thiết lập, quầy hỏi trước khi tick; trên API + PostgreSQL thật.
-import { expect, test } from '@playwright/test';
+import { expect, test, type APIRequestContext } from '@playwright/test';
 import { paymentsOf, query } from './csdl';
-import { HANG, confirm, dialog, open, receipt, scan } from './mau';
+import { HANG, MAT_KHAU, confirm, dialog, open, receipt, scan } from './mau';
 
-const CHU = 'chu-hoi-hinh-thuc@vi-du.test', CAU = 'Tiền về tài khoản công ty tổng, khách đã đồng ý chưa?', tat = () => query(`UPDATE tenants SET settings = settings #- '{kiot,method_ask}' WHERE code = 'e2e'`);
+// [2026-12-28 11:34 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 — cài đặt ghi ở cả tenants.settings lẫn setting_values (chỉ ghi thêm): dọn bằng đúng lệnh lưu, không thì mọi ca sau bị hỏi khi chọn Chuyển khoản
+const CHU = 'chu-hoi-hinh-thuc@vi-du.test', CAU = 'Tiền về tài khoản công ty tổng, khách đã đồng ý chưa?';
+const tat = async ({ request }: { request: APIRequestContext }) => {
+  const login = await request.post('/api/v1/auth/login', { data: { email: CHU, password: MAT_KHAU, tenantCode: 'e2e', refreshTransport: 'body' } });
+  const r = await request.put('/api/v1/kiot/cai-dat/ban-hang', { data: { method_ask: { CK: '' }, reason: 'dọn sau ca kiểm' }, headers: { authorization: `Bearer ${(await login.json()).data.accessToken}`, 'idempotency-key': `e2e-hoiht-don-${Date.now()}` } });
+  expect(r.status()).toBe(200);
+};
 test.beforeAll(async () => {
-  await tat();
   await query(`INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) SELECT tenant_id, $1, 'Chủ', password_hash, 'owner', now() FROM users WHERE email = 'quan-ly@vi-du.test' ON CONFLICT DO NOTHING`, [CHU]);
 });
 test.afterAll(tat);

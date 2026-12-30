@@ -4,11 +4,11 @@ id: retail.offline-counter
 title: Bán hàng khi máy bán mất mạng
 intent: Quầy vẫn bán được khi không tới được máy chủ; đơn nằm bền trên máy, mỗi đơn một khoá, có mạng thì gửi bù theo thứ tự lập mà không mất đơn và không tạo đơn thứ hai.
 keywords: [mất mạng, bán dự phòng, gửi bù, hàng đợi trên máy, dải số phiếu, offline sale, outbox, POS]
-version: 0.2.0
+version: 0.2.1
 language: vi
 repo: hoanganh8389/open-kiot
 commit: ea0ed819db2134b0dea32765d4f48210a3b4425c
-updated: 2026-12-28
+updated: 2026-12-30
 origin: native
 spec: proposed
 implementation: partial
@@ -22,6 +22,8 @@ related: [retail.checkout-attempt, retail.document-number, retail.shift-cash]
 
 <!-- [2026-12-28 10:57 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-2 — đọc lại và ghim ea0ed819d: thêm gói lưu trên máy, báo giá và lập đơn trên máy -->
 <!-- [2026-12-28 11:16 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-1 — đổi tên từ retail.offline-sale: tên đó là sợi phía máy chủ của Lane 2 -->
+
+<!-- [2026-12-30 05:58 PM Johnny Chu - Chu Hoàng Anh] MM-4 — đọc lại và ghim 31d97f51c: thêm R20 -->
 
 # Silk — Bán hàng khi máy bán mất mạng
 
@@ -37,6 +39,7 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 | R02 | Đơn chỉ rời hàng đợi khi có biên nhận mang mã đơn; gửi theo thứ tự lập, đúng khoá và nội dung lúc bán; lỗi tạm thì dừng cả hàng đợi, giữ nguyên | `apps/web/src/model/offline/queue.ts#replay` |
 | R03 | Hết phiên hoặc thiếu quyền thì dừng, giữ hàng đợi, không tính là một lần thử; gửi tiếp sau khi đăng nhập lại | `apps/web/src/model/offline/queue.ts#verdictOf` |
 | R04 | Đơn máy chủ từ chối hẳn thì giữ lại kèm lý do và đi tiếp đơn sau; không tự gửi lại, chỉ gửi khi thu ngân bấm; vẫn tính vào số tiền chưa gửi khi chốt ca | `apps/web/src/model/offline/queue.ts#replay` · `apps/web/src/model/offline/queue.ts#leftOf` |
+| R20 | Máy chủ có trả lời mà không nhận một đơn và không nói vì sao (409, 422, 5xx): đủ ba lần thì gửi tiếp đơn sau; chỉ khi có đơn sau được nhận, và thử lại đơn đó vẫn lỗi, mới chuyển nó sang xử lý tay. Mọi đơn đều lỗi thì coi là máy chủ hỏng, không đánh dấu đơn nào. Không có trả lời, 429, hết phiên thì dừng và không tính là một lần thử | `apps/web/src/model/offline/queue.ts#replay` |
 | R05 | Hai cửa sổ thì một cửa sổ gửi; cùng một khoá không xếp hàng hai lần | `apps/web/src/model/offline/queue.ts#replay` · `apps/web/src/core-candidate/outbox-store.ts#openOutboxStore` |
 | R06 | Mỗi dải số thuộc một quầy, một người, một ca, có hạn riêng; lấy số là bỏ khỏi dải ngay nên không in trùng; hết số hoặc hết hạn thì in mã tạm nhưng vẫn nêu dải; đổi người hoặc ca thì trả số chưa dùng | `apps/web/src/model/offline/code-pool.ts#codePool` |
 | R07 | Lúc mất mạng không đổi hàng, ghi nợ, thu hộ ship, đổi điểm, voucher, QR | `apps/web/src/model/offline/allowed.ts#offlineBlock` |
@@ -77,6 +80,9 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 | R12 | positive | `apps/web/test/offline-order.test.ts` | bill, đơn gửi bù và tiền thu là một số; lựa chọn khuyến mại gửi kèm để máy chủ tính lại |
 | R12 | negative | `apps/web/test/offline-order.test.ts` | đơn sai luật thì không lập: ngoài khung giờ, dưới mức tối thiểu, thu thiếu, sai hình thức, giá đã đổi, có phần chỉ làm được khi có mạng |
 | R12 | detects | `apps/web/test/offline-order.test.ts` | đơn gửi mạng chưa rõ kết quả: giữ đúng số khách đã thấy dù giá trên máy khác; không dựng lại được thì vẫn nêu chương trình |
+| R20 | positive | `apps/web/test/offline.test.ts` | một đơn luôn lỗi: hai lần đầu dừng, từ lần thứ ba thì gửi đơn sau; đơn sau đã nhận mới chuyển đơn lỗi sang xử lý tay |
+| R20 | negative | `apps/web/test/offline.test.ts` | máy chủ hỏng: mọi đơn đều lỗi thì không đơn nào bị đánh dấu dù thử bao nhiêu lần; sống lại giữa lượt thì đơn lỗi được thử lại trước khi đánh dấu |
+| R20 | limit | `apps/web/test/offline.test.ts` | không có trả lời, hết giờ, 429, hết phiên, máy chủ bảo thử lại sau: dừng, không tính là một lần thử, không bỏ qua đơn |
 
 ## Nguồn
 
@@ -90,4 +96,5 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 ## Lịch sử
 
 - 2026-12-28: 0.2.0, thêm R09–R12: gói lưu trên máy, báo giá và lập đơn trên máy (L1-MAT-MANG-2).
+- 2026-12-30: 0.1.1, thêm R20: một đơn luôn lỗi không chặn cả hàng đợi (MM-4).
 - 2026-12-28: 0.1.0, lập từ L1-MAT-MANG-1.
