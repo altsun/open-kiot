@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Đổi (lõi 0.9.18)
+- 2026-12-30 — <!-- [2026-12-30 09:03 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 --> **Lên lõi Open Backend 0.9.18** từ 0.9.17: `bizcity upgrade plan/apply`, `opensilk.lock.json` theo `SHA256SUMS` của bản có chữ ký. Ba migration lõi mới 0037–0039, chạy ở bước chuẩn bị CSDL như mọi migration lõi.
+- **Ghim đổi sang địa chỉ `open-backend`.** Các gói lõi 0.9.18 trỏ nhau bằng địa chỉ này; giữ `open-silk` thì pnpm cài lõi hai bản.
+- **Việc nền hỏi "cửa hàng nào có việc" phải khai lý do** (`apps/api/src/moi-cua-hang.ts`): từ 0.9.18, kết nối chưa gắn doanh nghiệp đọc được 0 dòng mà không báo lỗi. Đã sửa gửi Zalo, gửi chứng từ sang Kế toán, kéo sổ, kéo đơn, gửi hoá đơn và lệnh tự kiểm; phần xử lý từng cửa hàng vẫn chạy đúng trong cửa hàng đó.
+
 ### Tạm dừng port OpenPOS
 - 2026-12-29 — <!-- [2026-12-29 08:41 PM Johnny Chu - Chu Hoàng Anh] NO-PORT-POS --> **Tạm dừng ở 1.183 / 1.281 chức năng**, chờ `open-backend` phát hành bản mới. 98 mục còn nợ ghi từng mục ở `docs/phases/NO-PORT-POS.md`: 43 bán khi mất mạng, 36 chờ nhà cung cấp thật, 15 chưa xong mã hoặc thiếu ca kiểm, 4 thiếu ca trên màn hình.
 - **Bán khi mất mạng chưa có trong bản này**: tám PR #305–#312 còn mở. Đã kiểm trên bản gộp thử ngày 29/12/2026, còn lỗi phải sửa trước khi gộp (MM-1 đến MM-7 ở `docs/phases/NO-PORT-POS.md`).
