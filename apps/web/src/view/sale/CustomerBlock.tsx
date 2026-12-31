@@ -39,7 +39,7 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
         </label>
         {(c || box.q) && !locked ? <button type="button" className="ks-x ks-customer-x" aria-label={t(c ? 'customer_drop' : 'customer_wipe')} title={t(c ? 'customer_drop' : 'customer_wipe')} onClick={c ? box.clear : box.reset}>×</button> : null}
         <button type="button" className="ks-x ks-customer-globe" aria-label={t('cb_globe')} title={t('cb_globe')} onClick={lookup}><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg></button>
-        {!c && !locked ? <button type="button" className="ks-link ks-customer-add" title={t('cb_add_hint')} onClick={() => care.openAdd(box.q)}>{t('cb_add')}</button> : null}
+        {!c && !locked ? <button type="button" className="ks-customer-add" title={t('cb_add_hint')} onClick={() => care.openAdd(box.q)}>{t('cb_add')}</button> : null}
         {box.error ? <p className="ks-warn" role="alert">{cashierError(box.error, [], t, f).title}</p> : null}
         {c && box.existed ? <p className="ks-warn" role="status">{t('customer_existed', { phone: box.existed.phone, name: box.existed.name, code: box.existed.code })}</p> : null}
         {!c && box.creating ? <NewCustomer s={s} t={t} /> : !c && box.items ? (
