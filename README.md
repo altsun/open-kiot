@@ -27,9 +27,16 @@ Open-Kiot được thiết kế để chạy độc lập trên hạ tầng củ
 
 ## Khác gì một phần mềm bán hàng thông thường?
 
-Nhiều cửa hàng đang dùng mỗi việc một phần mềm: một cái để bán, một cái quản lý khách, một file Excel theo dõi kho, rồi cuối tháng kế toán nhập lại tất cả vào phần mềm kế toán. Số liệu lệch nhau, nhập đi nhập lại, và dữ liệu nằm trên máy chủ của người khác.
+<!-- [2027-01-01 12:21 AM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST — đoạn đối chiếu theo lời chủ dự án, cùng bản với open-pos -->
 
-Với Open-Kiot, mã nguồn (GPL-2.0-or-later) và dữ liệu ở trên máy chủ của bạn, bạn tự sửa hoặc nhờ AI sửa. Quầy bán được một mình; khi nối kế toán, chứng từ được gửi sau khi đơn đã lưu, nên kế toán mất kết nối quầy vẫn bán. Sổ cái chỉ có một, ở Open Kế Toán.
+Open Kiot hướng tới thay thế hoàn toàn và vượt xa các phần mềm bán hàng SaaS truyền thống, giúp doanh nghiệp không còn phụ thuộc vào nhà cung cấp phần mềm.
+
+- Làm chủ 100% mã nguồn, dữ liệu và hạ tầng công nghệ.
+- Chủ động sử dụng AI để tùy chỉnh tính năng, giao diện và quy trình theo nhu cầu riêng của doanh nghiệp.
+- Vận hành độc lập hoặc kết nối liền mạch với hệ sinh thái mã nguồn mở: [Open Kế Toán](https://github.com/hoanganh8389/open-ketoan), [Open Cake (CRM)](https://github.com/hoanganh8389/open-cake), quản lý kho, tự động lấy hóa đơn đầu vào, xuất hóa đơn điện tử và tự động hóa kế toán.
+- Mở rộng từ một cửa hàng đến hàng trăm cửa hàng trên cùng một hệ thống, đồng bộ và xuyên suốt.
+
+Không chỉ là một phần mềm bán hàng, Open Kiot hướng tới trở thành một phần trong hệ thống quản trị doanh nghiệp mở, tự động hóa và thuộc quyền sở hữu của chính doanh nghiệp.
 
 ## Chọn cách sử dụng
 
@@ -40,6 +47,8 @@ Với Open-Kiot, mã nguồn (GPL-2.0-or-later) và dữ liệu ở trên máy c
 | **Kiot + Open Cake / CRM** | Chăm sóc khách, đơn đặt từ CRM | **Chưa có kết nối** (lộ trình P6) | [Chuẩn bị liên thông CRM](docs/huong-dan/noi-crm.md) |
 
 Không bắt buộc cài cả ba. Người dùng, vai và danh mục chỉ dùng chung ở những phạm vi đã ghi trong từng hướng dẫn.
+
+Quầy bán được một mình; khi nối kế toán, chứng từ được gửi sau khi đơn đã lưu, nên kế toán mất kết nối quầy vẫn bán. Sổ cái chỉ có một, ở Open Kế Toán.
 
 ## Bắt đầu sử dụng
 
@@ -76,7 +85,19 @@ Chi tiết: [CHANGELOG](CHANGELOG.md) · [Bảng đối chiếu chức năng](do
 ## Tìm hiểu thêm và tham gia
 
 - [Open Kiot trên Bizcity.vn](https://bizcity.vn/san-pham/open-kiot/) và [quầy mô phỏng để xem thử](https://bizcity.vn/demo-open-kiot/) (dữ liệu mẫu, không phải bản cài này).
-- [Open Kế Toán](https://github.com/hoanganh8389/open-ketoan) · [Open Cake](https://github.com/hoanganh8389/open-cake) · [Open Backend](https://github.com/hoanganh8389/open-backend)
+- [Open Kế Toán](https://github.com/hoanganh8389/open-ketoan) · [Open Cake](https://github.com/hoanganh8389/open-cake) · [Open CRM](https://github.com/hoanganh8389/open-crm) · [Open POS](https://github.com/hoanganh8389/open-pos) · [Open Backend](https://github.com/hoanganh8389/open-backend)
 - Dev và trợ lý AI: [Hướng dẫn dev](docs/HUONG-DAN-DEV.md) · [AGENTS.md](AGENTS.md) · [Viết tài liệu nghiệp vụ](AI-DOC-TRUOC-KHI-VIET-TAI-LIEU-NGHIEP-VU/README.md) · [Silk Thread](docs/silk/README.md)
 - Góp ý, báo lỗi: [Issues](https://github.com/hoanganh8389/open-kiot/issues)
 - [Giấy phép GPL-2.0-or-later](LICENSE): không phí bản quyền; máy chủ, vận hành, AI, đối tác là chi phí theo lựa chọn của bạn.
+
+### Xem thử
+
+Hệ thống chung, đừng nhập dữ liệu thật; dữ liệu có thể được đặt lại; bản demo có thể chạy phiên bản cũ hơn repo. Đây là hệ demo Kế toán và POS của hệ sinh thái, không phải bản cài Open Kiot.
+
+| Kế toán | Đăng nhập |
+|---|---|
+| <https://ketoan.bizcity.vn/> | Mã đơn vị: otchuong / Email: admin@otchuongmart.local  / Mật khẩu: Otcfa8719fd1c0b! |
+
+| Quản trị kho, POS | Đăng nhập |
+|---|---|
+| <https://quantri.bizcity.vn/> | Quản trị: admin / Otc-464cb5973c |
