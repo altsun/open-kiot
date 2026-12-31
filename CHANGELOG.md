@@ -5,6 +5,9 @@
 ### Thêm (nối Kế toán)
 - 2026-12-31 — <!-- [2026-12-31 05:24 PM Johnny Chu - Chu Hoàng Anh] KT-NGUON --> **Đơn bán và phiếu trả gửi sang Kế toán kèm quầy, ca, thu ngân và kênh** ở `extra.retail` (hợp đồng `bizcity_retail_source@1` của open-ketoan). Bán ngoài ca gửi `shift: null`. Không gửi tên hay số điện thoại khách trong khối này. Đơn đã gửi từ trước giữ nguyên, không ghi sổ lại. Không có migration. Kế toán lưu khối này nhưng chưa có màn nào đọc.
 
+### Tài liệu
+- 2026-12-31 — <!-- [2026-12-31 11:32 PM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST --> **README viết lại cho chủ cửa hàng** (ba cách dùng, cài thử, hiện trạng thật); thêm ba hướng dẫn ở `docs/huong-dan/`; khối Silk chuyển sang `docs/silk/README.md`.
+
 ### Sửa màn hoàn hàng
 - 2026-12-31 — <!-- [2026-12-31 08:25 PM Johnny Chu - Chu Hoàng Anh] HOAN-TIM-DON --> **Mở đơn để hoàn, đổi hàng chỉ còn hai yêu cầu tới máy chủ.** Trước đây đơn của quầy khác thì màn hình hỏi danh sách đơn của từng quầy cùng lúc: cửa hàng nhiều quầy phải chờ lâu và các thao tác khác bị nghẽn theo. `kiot.return.prepare` trả thêm `sale_id`.
 

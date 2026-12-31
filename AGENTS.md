@@ -18,6 +18,12 @@
 3. **Không float cho tiền.** `numeric(18,2)` / `numeric(18,4)` trong DB; bigint / chuỗi thập phân trong mã; một hàm tiền duy nhất (`retail-kernel`).
 4. **Không suy danh tính.** Không lấy tenant / pháp nhân từ `blog_id`, không ghép khách theo tên / SĐT, không tự tạo `item_id` hay `contact_id`.
 
+## README Owner First (chủ dự án chốt 2026-12-31)
+
+<!-- [2026-12-31 11:32 PM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST — quyết định BIZCITY-NORTH-STAR-2026-12-31: README là cửa vào sản phẩm -->
+
+`README.md` / `README.en.md` viết cho chủ cửa hàng: tự chủ, chạy độc lập, chọn cách dùng, bắt đầu; tối đa 6 mục `##`; thư chủ dự án giữ nguyên văn. Không thêm lại campaign, khối giá trị, scoreboard, footer quảng cáo, bảng Silk (registry opensilk-growth › `omitBlocks`). Khối Silk nằm ở `docs/silk/README.md`: cập nhật bằng `silk.mjs readme --write --repo . --file docs/silk/README.md --link-base ../../`. Trạng thái tích hợp ghi đúng bằng chứng, không nâng bằng chữ.
+
 ## Trạng thái hiện tại: P1
 
 P0 đã chốt (ADR Chấp nhận, [CAU-HOI-P0](docs/phases/CAU-HOI-P0.md)). Hướng: standalone trước, sẵn sàng đồng bộ Open-Ketoan (bất biến S-1…S-6 ở ROADMAP). Mọi khẳng định trong tài liệu phải có `repo@commit:file:line` hoặc ghi `TBD—SOURCE`.

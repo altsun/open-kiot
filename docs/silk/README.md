@@ -7,3 +7,29 @@ Mỗi năng lực nghiệp vụ đáng giữ là một tệp `<nhóm.tên>.silk.
 Khuôn: [TEMPLATE.silk.md](https://github.com/hoanganh8389/bizcity-platform/blob/main/templates/silk-thread/TEMPLATE.silk.md) · chuẩn: [bizcity_silk_thread@1](https://github.com/hoanganh8389/bizcity-platform/blob/main/docs/standard/BIZCITY-SILK-THREAD-v1.md). `index.json` do máy sinh, không sửa tay.
 
 Việc chạm nghiệp vụ mà repo khác có thể đã giải (open-ketoan, open-silk…): làm theo [INTAKE-MAU.md](INTAKE-MAU.md) — tra thư viện, REUSE có ghim version, báo cáo intake vào sổ `docs/trust/bien-nhan`.
+
+<!-- bizcity:silk-value:start -->
+## Nghiệp vụ và Silk Thread
+
+Tri thức nghiệp vụ của repo được lập chỉ mục theo Silk ID: quy tắc, mã, test, bằng chứng.
+
+| Chỉ số | Số |
+|---|---:|
+| Silk ID đã lập chỉ mục | 49 |
+| Đã hiện thực (khai theo nguồn) | 1 |
+| Hiện thực một phần | 48 |
+| Mới có đặc tả | 0 |
+| Có báo cáo kiểm thử (tài liệu ghi) | 1 |
+| Kiểm chứng bằng run_id | 0 |
+| Đã nghiệm thu | 0 |
+| Đã giải quyết (kiểm chứng + nghiệm thu) | 0 |
+
+| Nhóm | Số |
+|---|---:|
+| identity | 1 |
+| retail | 48 |
+
+[Danh mục đầy đủ](../../docs/silk/README.md) · [Index cho máy](../../docs/silk/index.json)
+
+**Hiệu quả:** chưa đo. Không suy ra tiết kiệm token hay chi phí từ số sợi.
+<!-- bizcity:silk-value:end -->
