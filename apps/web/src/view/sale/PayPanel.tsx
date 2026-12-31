@@ -6,6 +6,7 @@ import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { date } from '@bizcity/web-shell/format';
 import { Btn, Confirm } from '@bizcity/web-shell/ui-kit';
 import type { Sale } from '../../controller/sale/useSale';
+import { needsServer } from '../../model/offline/offline-api';
 import { isExpired } from '../../model/sale/attempt';
 import { addTab } from '../../model/sale/cart';
 import { dueOf, tooLow } from '../../model/sale/exchange';
@@ -80,13 +81,16 @@ function Pending({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
   const a = s.tab.attempt!;
   const turn = s.checkout.sending[s.tab.id];
   if (turn) return <div className="ks-pending" role="status"><b>{turn > 1 ? t('sending_try', { n: turn }) : t('sending')}</b></div>;
-  const expired = isExpired(a, Date.now());
+  const expired = isExpired(a, Date.now()), { net } = s;
+  /** Chốt được trên máy, cùng khoá đã gửi. */
+  const local = !expired && net.allowed && net.ready && a.shown !== undefined && !a.exchange && !needsServer(a.body);
   return (
     <div className="ks-pending" data-unsure role="alert">
       <b>{t(expired ? 'expired' : 'unsure')}</b>
-      <p>{expired ? t('expired_hint', { total: showMoney(a.body.expected_total, f), date: date(new Date(a.startedAt), f) }) : t('unsure_hint')}</p>
+      <p>{expired ? t('expired_hint', { total: showMoney(a.body.expected_total, f), date: date(new Date(a.startedAt), f) }) : t(local && net.active ? 'off_sell_hint' : 'unsure_hint')}</p>
       <span>
-        {expired ? <Btn tone="danger" onClick={() => setAsking(true)}>{t('drop')}</Btn> : <Btn tone="primary" onClick={() => void s.checkout.resend(s.tab.id)}>{t('resend')}</Btn>}
+        {expired ? <Btn tone="danger" onClick={() => setAsking(true)}>{t('drop')}</Btn> : local && net.active ? null : <Btn tone="primary" onClick={() => void s.checkout.resend(s.tab.id)}>{t('resend')}</Btn>}
+        {local ? <Btn tone={net.active ? 'primary' : undefined} onClick={() => { net.engine.trip(); void s.checkout.resend(s.tab.id); }}>{t('off_sell')}</Btn> : null}
         <Btn onClick={() => s.cart.apply((c, e) => addTab(c, e))}>{t('open_other')}</Btn>
       </span>
       <Confirm open={asking} title={t('drop')} consequence={t('drop_text')} confirmLabel={t('drop')} onCancel={() => setAsking(false)} onConfirm={() => { setAsking(false); s.checkout.drop(s.tab.id); }} />

@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-26 11:59 PM Johnny Chu - Chu Hoàng Anh] SR-K1B — phiên web Kiot: khung sau đăng nhập, gắn vé, 401 ⇒ làm mới một lần, làm mới hỏng ⇒ hết phiên, core.auth.* không tự làm mới.
+// [2026-12-28 11:14 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — mất mạng lúc làm mới vé không phải là hết phiên.
 import { describe, expect, it } from 'vitest';
 import { createSessionCall, expelReason, inTurn, MAX_RETRIES, restore, stageAfter } from '../src/model/session';
 
@@ -38,6 +39,40 @@ describe('SR-K1B phiên web', () => {
     const h = harness({ refreshTo: null });
     await expect(h.call('kiot.quay.list', {})).rejects.toBe(unauth);
     expect(h.get()).toMatchObject({ refreshed: 1, expired: 1 });
+  });
+
+  it('hỏi vé mới mà máy chủ không trả lời thì ở lại màn, có mạng lại thì gọi được; máy chủ từ chối mới là hết phiên', async () => {
+    let token = 'cu', loi: unknown = Object.assign(new Error('mạng'), { status: 0 }), expired = 0;
+    const call = createSessionCall({
+      makeCall: (t) => async () => { if (t === 'cu') throw unauth; return { ok: t }; }, getToken: () => token,
+      refresh: async (failed) => { if (loi) { failed(loi); return null; } return login('moi'); }, onToken: (r) => { token = r.accessToken; }, onExpired: () => { expired++; },
+    });
+    await expect(call('kiot.quay.list', {})).rejects.toBe(loi);
+    loi = Object.assign(new Error('502'), { status: 502 });
+    await expect(call('kiot.quay.list', {})).rejects.toBe(loi);
+    expect(expired).toBe(0);
+    loi = Object.assign(new Error('403'), { status: 403 });
+    await expect(call('kiot.quay.list', {})).rejects.toBe(unauth);
+    expect(expired).toBe(1);
+    loi = null;
+    expect(await call('kiot.quay.list', {})).toEqual({ ok: 'moi' });
+  });
+
+  it('mất mạng lúc làm mới vé, có mạng lại mà vé đã bị thu hồi thì vẫn về màn đăng nhập, kèm đúng lý do', async () => {
+    const thuHoi = Object.assign(new Error('401'), { status: 401, code: 'UNAUTHORIZED', details: { reason: 'AUTH_SESSION_REVOKED' } }), mat = Object.assign(new Error('mạng'), { status: 0 });
+    for (const [sau, lyDo] of [[thuHoi, 'AUTH_SESSION_REVOKED'], [null, 'NETWORK']] as const) {
+      let loi: unknown = mat;
+      const ra: string[] = [];
+      const call = createSessionCall({
+        makeCall: () => async () => { throw unauth; }, getToken: () => 'cu',
+        refresh: async (failed) => { if (loi) failed(loi); return null; }, onToken: () => undefined, onExpired: (_id, why) => { ra.push(expelReason(why)); },
+      });
+      await expect(call('kiot.quay.list', {})).rejects.toBe(mat);
+      expect(ra).toEqual([]);
+      loi = sau;
+      await expect(call('kiot.quay.list', {})).rejects.toBe(unauth);
+      expect(ra).toEqual([lyDo]);
+    }
   });
 
   it('lỗi khác 401 không làm mới', async () => {

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 08:05 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — đơn chưa gửi của ca đang chốt; ghi chú ca nhận số đơn và tổng (POS-UIB-079, POS-UIA-324).
 // [2026-12-31 07:05 PM Johnny Chu - Chu Hoàng Anh] MM-4 — mọi lỗi 4xx của riêng một đơn (404, 413, giờ lập ở tương lai) cũng theo luật ba lần, không dừng hàng đợi mãi.
 // [2026-12-30 05:54 PM Johnny Chu - Chu Hoàng Anh] MM-4 — một đơn luôn lỗi không chặn đơn sau: đủ 3 lần thì gửi tiếp đơn sau, có đơn sau được nhận mới chuyển đơn lỗi sang xử lý tay.
 // [2026-12-28 10:21 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-1 — MODEL thuần: gửi bù đơn bán lúc mất mạng (docs/contracts/BAN-MAT-MANG-v1.md mục 5, 6). ADAPT open-pos@104b3075:react/src/features/fallback/store.ts (replay).
@@ -92,6 +93,12 @@ export const leftOf = (rows: readonly { item: Pick<OfflineSale, 'total' | 'refus
   const refused = rows.filter((r) => r.item.refused !== undefined).length;
   return { waiting: rows.length - refused, refused, total: sum(rows.map((r) => r.item.total)) };
 };
+export interface Owed { count: number; total: string }
+/** Đơn lập từ lúc mở ca, tính cả đơn máy chủ từ chối vì tiền đã ở trong két. Máy chủ xếp đơn gửi bù vào ca lúc bán, nên đơn của ca trước không khai lại ở ca này. */
+export const owedOf = (rows: readonly { item: Pick<OfflineSale, 'total' | 'soldAt'> }[], since: string): Owed => {
+  const own = rows.filter((r) => !(Date.parse(r.item.soldAt) < Date.parse(since))); // giờ không đọc được thì vẫn khai
+  return { count: own.length, total: sum(own.map((r) => r.item.total)) };
+};
 /** Ghi chú ca khi chốt mà còn đơn chưa gửi; máy chủ nhận tối đa 500 ký tự. */
-export const closeNote = (l: Left, reason: string, money: (v: string) => string): string =>
-  `Còn ${l.waiting + l.refused} đơn mất mạng chưa gửi (${money(l.total)}): ${reason.trim()}`.slice(0, 500);
+export const closeNote = (l: Owed, reason: string, money: (v: string) => string): string =>
+  `Còn ${l.count} đơn mất mạng chưa gửi (${money(l.total)}): ${reason.trim()}`.slice(0, 500);

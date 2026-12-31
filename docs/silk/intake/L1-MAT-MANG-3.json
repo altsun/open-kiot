@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-MAT-MANG-3",
+  "ref": "L1-MAT-MANG-3",
+  "target_branch": "main",
+  "base_sha": "98326a02f53c5476920f69c2c07b5b1521f0fad4",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "màn bán chuyển sang bán dự phòng khi mất mạng, gửi bù, dải cảnh báo",
+      "status": "OK",
+      "ids": [
+        "retail.offline-sale",
+        "retail.stock-transfer"
+      ],
+      "result_digest": "sha256:7123ee48f29cab85be96974ea689f6a07f6c38a3eccddf8e682fba860aee4b5f",
+      "at": "2026-12-28T16:01:35.072Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "màn bán chuyển sang bán dự phòng khi mất mạng, gửi bù, dải cảnh báo",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T16:01:35.072Z"
+    },
+    {
+      "op": "library.search",
+      "query": "màn bán chuyển sang bán dự phòng khi mất mạng, gửi bù, dải cảnh báo",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T16:01:35.072Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}

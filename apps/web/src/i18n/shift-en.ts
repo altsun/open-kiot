@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — chốt ca khi còn đơn mất mạng chưa gửi.
 // [2026-12-27 12:58 PM Johnny Chu - Chu Hoàng Anh] L1-CA — shift strings, English (same keys as shift-vi.ts).
 import type { shiftVi } from './shift-vi';
 
@@ -14,6 +15,8 @@ export const shiftEn: Record<keyof typeof shiftVi, string> = {
   shift_must_count: 'Count the drawer by note (enter 0 in Other small change when it is empty).', shift_blocked: '{n} unfinished items in this shift:', shift_blocked_hint: 'Finish them before closing. To close anyway, write the reason below.',
   shift_unsure: '{n} orders were sent but their result is unknown (total {total}). This shift may be missing them: press Resend on the sale screen first, or write the reason below to close anyway.',
   shift_carry: 'Carried to the next shift (does not block closing):', shift_held: '{n} unpaid tabs are still held on this machine', shift_note: 'Note', shift_reason: 'Reason for closing anyway (required)', shift_need_reason: 'There are unfinished items: write the reason for closing anyway.',
+  shift_owed: '{n} offline sales are not sent yet (total {total}).', shift_owed_hint: 'This shift does not count them; closing now leaves the drawer over by their cash. Send them first, or write the reason below to close anyway. Do not clear browser data or change machines until they are sent.', shift_owed_send: 'Send now', shift_owed_reason: 'Offline sales are not sent yet: send them first, or write a reason (3 characters or more).',
+  'err.OFFLINE_PENDING_CHANGED': 'The unsent offline sales have just changed', 'err.OFFLINE_PENDING_CHANGED.hint': 'Check the shift figures, then close again.',
   shift_close: 'Close shift', shift_force: 'Close anyway', shift_closed: 'Shift closed at {time}.', shift_forced: 'Closed with unfinished items: {note}', shift_noted: 'Note: {note}', shift_print: 'Print shift slip', shift_print_failed: 'The shift slip was not printed. Check the printer, then print again.', shift_new: 'Open a new shift',
   'err.SHIFT_BLOCKED': 'This shift has unfinished items', 'err.SHIFT_BLOCKED.hint': 'Finish them, or write a reason and close.', 'err.CASH_COUNT_INVALID': 'The cash count has an invalid number',
 };

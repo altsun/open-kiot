@@ -17,7 +17,7 @@ const HOLD_ENTER_MS = 500;
 
 export function AfterSale({ api, issuer, s, receipt, sends, t, f }: { api: EinvoiceApi; issuer: Issuer | null; s: Sale; receipt: Receipt; sends: number; t: ShellT; f: Fmt }) {
   const { bill, print } = useBill(s.orders, receipt, s.who, s.counterName);
-  const a = useAskEinvoice(issuer, print), born = useRef(Date.now());
+  const a = useAskEinvoice(receipt.offline ? null : issuer, print), born = useRef(Date.now());
   if (a.step === 'ask') {
     return (
       <div onKeyDownCapture={(e) => { if (e.key === 'Enter' && (e.repeat || Date.now() - born.current < HOLD_ENTER_MS)) { e.preventDefault(); e.stopPropagation(); } }}>

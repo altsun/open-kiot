@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — đơn chưa gửi của ca đang chốt.
 // [2026-12-28 10:23 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-1 — luật bán dự phòng trên máy: chế độ, dải số, hàng đợi gửi bù, tìm hàng, việc bị chặn. Kho ở đây là bản trong bộ nhớ; IndexedDB thật do E2E của việc nối màn kiểm.
 import { describe, expect, it } from 'vitest';
 import type { LocalStore } from '../src/core-candidate/local-store';
@@ -8,7 +9,7 @@ import { offlineBlock } from '../src/model/offline/allowed';
 import { buildIndex, searchLocal } from '../src/model/offline/catalog';
 import { codePool, tempCode, type CodeRange } from '../src/model/offline/code-pool';
 import { noteFailure, noteSuccess, resume, setAllowed, shouldProbe, startMode, turnOff, turnOn } from '../src/model/offline/mode';
-import { closeNote, leftOf, replay, verdictOf, type OfflineSale } from '../src/model/offline/queue';
+import { closeNote, leftOf, owedOf, replay, verdictOf, type OfflineSale } from '../src/model/offline/queue';
 
 const on = setAllowed(startMode, true);
 describe('chế độ dự phòng', () => {
@@ -170,8 +171,9 @@ describe('gửi bù', () => {
     const h = hangDoi(1, 2, 3); h.rows[1]!.item.refused = 'x';
     const l = leftOf(await h.store.list('q'));
     expect(l).toEqual({ waiting: 2, refused: 1, total: '30001.5' });
-    expect(closeNote(l, ' mất mạng ', (v) => v)).toBe('Còn 3 đơn mất mạng chưa gửi (30001.5): mất mạng');
-    expect(closeNote(l, 'a'.repeat(900), (v) => v)).toHaveLength(500);
+    const o = owedOf(await h.store.list('q'), '2000-01-01T00:00:00Z'); expect(o).toEqual({ count: 3, total: '30001.5' });
+    expect(closeNote(o, ' mất mạng ', (v) => v)).toBe('Còn 3 đơn mất mạng chưa gửi (30001.5): mất mạng');
+    expect(closeNote(o, 'a'.repeat(900), (v) => v)).toHaveLength(500);
   });
 });
 
