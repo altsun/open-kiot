@@ -48,6 +48,7 @@ Khuôn đích: OS:`packages/contracts/src/documents.ts:214-226` (sale), `:170-20
 | `lines[].amountBeforeTax` | money (number) | `kiot_sale_line.net` | Đã làm tròn theo dòng (ADR-0011) |
 | `lines[]` không lên hoá đơn (`send_tax = false`, bill Z) | `extra.zLines` = mã dòng | dòng có thu tiền: `amountBeforeTax` = `net + tax`, `taxAmount` = 0, tổng thanh toán không đổi (KT:`modules/pos/api/domain/order.ts:515-526,579-612`); phiếu trả cùng cách |
 | dòng chuyển sang bill Z sau khi đã gửi | cùng `docKey`, `version` + 1, `extra.zLines` thêm mã dòng | bản cũ ở hàng đợi thành `cancelled` / `SUPERSEDED` (KT:`modules/pos/api/actions/order-move-to-z.ts:41-46`) |
+| quầy, ca, thu ngân, kênh (đơn bán, phiếu trả) | `extra.retail` theo `bizcity_retail_source@1` §4 | <!-- [2026-12-31 05:24 PM Johnny Chu - Chu Hoàng Anh] KT-NGUON --> ca là ca của quầy chứa giờ lập, `null` = ngoài ca. Chỉ để lọc và đối chiếu: không chặn chứng từ, không tính vào mã băm nội dung, nên không sinh phiên bản mới; đơn đã gửi trước đây không gửi lại |
 | `lines[].taxAmount` | mặc định 0 | `kiot_sale_line.tax` | Có trong ví dụ vàng KI:`tests/golden/ketoan/ban-hang.json:35` |
 | `lines[].taxCode` | 1–16 | `tax_code` ∈ KCT, R00, R05, R08, R10 | CODE |
 | `lines[].discount` | thông tin, đã trừ | thành tiền trước giảm − `net` | **Trước thuế** (KT2:`modules/pos/api/domain/order.ts`, `discountNet`) |
