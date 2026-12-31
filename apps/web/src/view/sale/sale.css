@@ -303,6 +303,16 @@
   .ks-menu-cols { width: auto; }
 }
 .ks-menu-cols section > b { padding: 0 var(--space-2); color: var(--muted-foreground); font-size: var(--fs-xs); }
+/* [2026-12-31 09:29 PM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN — lớp đã dùng trong màn mà chưa có nơi khai */
+.ks-err { margin: 0; color: var(--destructive); font-size: var(--fs-sm); font-weight: 600; }
+.ks-applied { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0; color: var(--success); font-size: var(--fs-sm); }
+.ks-applied b { white-space: nowrap; }
+.ks-fix { display: grid; gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.ks-fix > label { display: grid; gap: var(--space-1); font-weight: 600; }
+.ks-qr-image { display: grid; justify-items: center; gap: var(--space-2); margin: 0; text-align: center; }
+.ks-qr-image svg { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.ks-form .ks-qr-status { justify-content: center; color: var(--primary); font-weight: 600; text-align: center; }
+.ks-form .ks-qr-status[data-over] { color: var(--destructive); }
 /* L1-TAB: thanh tab trang */
 .ks-pages { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-4) 0; border-bottom: 1px solid var(--border); flex: none; }
 .ks-pages > [role='tablist'] { display: flex; gap: var(--space-1); min-width: 0; overflow-x: auto; }
@@ -338,13 +348,3 @@
 .ks [data-new]::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: var(--space-1); border-radius: 50%; background: var(--destructive); vertical-align: middle; animation: ks-new 1.2s ease-in-out infinite alternate; }
 @keyframes ks-new { to { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .ks [data-new]::after { animation: none; } }
-/* [2026-12-31 09:29 PM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN — lớp đã dùng trong màn mà chưa có nơi khai */
-.ks-err { margin: 0; color: var(--destructive); font-size: var(--fs-sm); font-weight: 600; }
-.ks-applied { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0; color: var(--success); font-size: var(--fs-sm); }
-.ks-applied b { white-space: nowrap; }
-.ks-fix { display: grid; gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
-.ks-fix > label { display: grid; gap: var(--space-1); font-weight: 600; }
-.ks-qr-image { display: grid; justify-items: center; gap: var(--space-2); margin: 0; text-align: center; }
-.ks-qr-image svg { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.ks-form .ks-qr-status { justify-content: center; color: var(--primary); font-weight: 600; text-align: center; }
-.ks-form .ks-qr-status[data-over] { color: var(--destructive); }
