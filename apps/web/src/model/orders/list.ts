@@ -12,8 +12,9 @@ import { stateOf, type OrderRow } from './api';
 export const owedOf = (r: OrderRow): string => (stateOf(r) === 'cancelled' ? '0' : sum([r.debt_remaining, r.qr_waiting]));
 /** Đã thu = tổng tiền trừ phần còn phải thu, gồm cả tiền thu nợ sau và phần đối trừ hàng trả. Đơn huỷ: 0. */
 export const paidOf = (r: OrderRow): string => (stateOf(r) === 'cancelled' ? '0' : minus(r.total, owedOf(r)));
-/** Mã đơn, "+Z" khi đơn có bill Z, kèm trạng thái khi chưa hoàn tất. */
-export const codeText = (r: OrderRow, t: ShellT): string => `${r.sale_no}${r.z_code ? ' +Z' : ''}${stateOf(r) === 'completed' ? '' : ` (${t(`state.${stateOf(r)}`)})`}`;
+// [2026-12-31 07:12 PM Johnny Chu - Chu Hoàng Anh] MM-5 — số trên phiếu khách cầm khác số đơn thì hiện cả hai, để tìm bằng số trên phiếu là thấy đúng đơn
+/** Mã đơn, số trên phiếu khi khác, "+Z" khi đơn có bill Z, kèm trạng thái khi chưa hoàn tất. */
+export const codeText = (r: OrderRow, t: ShellT): string => `${r.sale_no}${r.printed_no && r.printed_no !== r.sale_no ? ` ${t('o_printed_no', { no: r.printed_no })}` : ''}${r.z_code ? ' +Z' : ''}${stateOf(r) === 'completed' ? '' : ` (${t(`state.${stateOf(r)}`)})`}`;
 /** Tên hình thức; mã riêng của Kế toán mà Kiot chưa có tên thì hiện đúng mã đó. */
 export const methodText = (code: string, t: ShellT): string => { const k = `method.${code}`, s = t(k); return s === k || s.endsWith(`:${k}`) ? code : s; };
 /** Hình thức thu của đơn, nối bằng dấu cộng (OpenPOS paymentText). */

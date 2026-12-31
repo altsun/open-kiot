@@ -7,6 +7,8 @@ export interface Queued<T> { seq: number; key: string; scope: string; item: T }
 export interface OutboxStore<T> {
   /** Khoá đã có thì không thêm bản thứ hai; trả false. Chỉ xong khi dữ liệu đã nằm trên đĩa. */
   add(scope: string, key: string, item: T): Promise<boolean>;
+  /** Các phạm vi còn việc, có tên bắt đầu bằng `prefix` (không rỗng). */
+  scopes(prefix: string): Promise<string[]>;
   /** Theo thứ tự thêm vào. */
   list(scope: string): Promise<Queued<T>[]>;
   get(seq: number): Promise<Queued<T> | undefined>;
@@ -42,6 +44,10 @@ export function openOutboxStore<T>(dbName: string, idb: IDBFactory = indexedDB):
     add: (scope, key, item) => run<boolean>('readwrite', (s, done) => {
       const had = s.index('khoa').getKey([scope, key]);
       had.onsuccess = () => { done(had.result === undefined); if (had.result === undefined) s.add({ scope, key, item }); };
+    }),
+    scopes: (prefix) => run<string[]>('readonly', (s, done) => {
+      const out: string[] = [], r = s.index('scope').openKeyCursor(IDBKeyRange.bound(prefix, `${prefix}\uffff`), 'nextunique');
+      r.onsuccess = () => { const c = r.result; if (!c) return done(out); out.push(String(c.key)); c.continue(); };
     }),
     list: (scope) => run<Row[]>('readonly', (s, done) => { const r = s.index('scope').getAll(scope); r.onsuccess = () => done((r.result as Row[]).sort((a, b) => a.seq - b.seq)); }),
     get: (seq) => run<Row | undefined>('readonly', (s, done) => { const r = s.get(seq); r.onsuccess = () => done(r.result as Row | undefined); }),

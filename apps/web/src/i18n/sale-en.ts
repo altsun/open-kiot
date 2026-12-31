@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] MM-7 — câu báo mã quét chưa tìm được.
 // [2026-12-27 11:06 AM Johnny Chu - Chu Hoàng Anh] P3-2 — sale screen strings, English (same keys as sale-vi.ts, checked by the type below and by test).
 import type { saleVi } from './sale-vi';
 
@@ -36,7 +37,7 @@ export const saleEn: Record<keyof typeof saleVi, string> = {
   drop_text: 'The cart opens again and the next payment is a new order. If the old order exists there will be two.',
   done: 'Sale {no} completed', done_saved: 'Order saved, stock updated.', done_resent: 'Sent {n} times over an unstable network, no duplicate created.', customer: 'Customer', walk_in: 'Walk-in',
   line_count: 'Lines', goods_and_tax: 'Goods / tax', sum: 'Total', next: 'New sale (Enter)', retry: 'Try again',
-  add_gone_item: '{name}: not added to Invoice {no}', add_gone: '{items}. That invoice was closed, sold, is waiting for confirmation, or the counter was changed. Open the right invoice and try again.', found_left: '{q}: not added because you left the sale screen before the server answered. Scan again.', found_many: '{q}: several items match, nothing was added to Invoice {no}. Search again and pick one.',
+  add_gone_item: '{name}: not added to Invoice {no}', add_gone: '{items}. That invoice was closed, sold, is waiting for confirmation, or the counter was changed. Open the right invoice and try again.', found_left: '{q}: not added because you left the sale screen before the server answered. Scan again.', found_failed: '{why}. Not added to this invoice: {q}. Scan again, or press Esc to skip.', found_many: '{q}: several items match, nothing was added to Invoice {no}. Search again and pick one.',
   tab_locked: 'This invoice is waiting for the server, items cannot be added. Open another invoice (+).',
   'err.stock_item': '{name} needs {need}, stock {available}',
   'err.OTHER': 'That did not work, try again later.',
