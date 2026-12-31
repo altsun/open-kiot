@@ -7,8 +7,9 @@ import { shopInfo, useShopInfo } from '../../controller/print/shop-info';
 import { useLoaded } from '../../controller/useLoaded';
 import { shopInfoApi } from '../../model/print/shop';
 import { cashierError } from '../../model/sale/errors';
-import { saleSwitchApi, type SaleSwitch } from '../../model/settings/sale-switch';
+import { offlineSwitchApi, saleSwitchApi, type SaleSwitch, type SwitchApi } from '../../model/settings/sale-switch';
 import type { SectionProps } from './SettingsPage';
+import './switch.css';
 
 export const GiftTaxSection = (p: SectionProps) => <SwitchSection {...p} field="gift_tax_block" word={{ title: 'gt_title', intro: 'gt_intro', off: 'gt_warn', on: 'gt_block', saved: 'gt_saved' }} />;
 export const ShipSection = (p: SectionProps) => <SwitchSection {...p} field="ship_collect" word={{ title: 'sh_title', intro: 'sh_intro', off: 'sh_off', on: 'sh_on', saved: 'gt_saved' }} />;
@@ -26,10 +27,15 @@ export function OnlineSection(p: SectionProps) {
     </>
   );
 }
+// [2026-12-31 10:33 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET-MAN — công tắc bán khi mất mạng, mặc định tắt; lưu xong thì đọc lại thông tin cửa hàng để máy này đổi ngay
+export function OfflineSaleSection(p: SectionProps) {
+  const { call } = p, api = useMemo(() => offlineSwitchApi(call), [call]);
+  return <SwitchSection {...p} field="offline_sale" own={api} done={() => { void shopInfoApi(call).get().then(shopInfo.set, () => { /* nuot-loi: công tắc đã lưu, máy này nhận khi tải lại */ }); }} word={{ title: 'mm_title', intro: 'mm_intro', off: 'mm_off', on: 'mm_on', saved: 'mm_saved' }} />;
+}
 interface Words { title: string; intro: string; off: string; on: string; saved: string }
 
-function SwitchSection({ call, canEdit, t, f, field, word, done }: SectionProps & { field: SaleSwitch; word: Words; done?: (on: boolean) => void }) {
-  const api = useMemo(() => saleSwitchApi(call, field), [call, field]), [turn, setTurn] = useState(0), { got } = useLoaded<boolean>(`${field}:${turn}`, api.get);
+function SwitchSection({ call, canEdit, t, f, field, own, word, done }: SectionProps & { field: SaleSwitch | 'offline_sale'; /** Action riêng của công tắc này. */ own?: SwitchApi; word: Words; done?: (on: boolean) => void }) {
+  const api = useMemo(() => own ?? saleSwitchApi(call, field as SaleSwitch), [call, field, own]), [turn, setTurn] = useState(0), { got } = useLoaded<boolean>(`${field}:${turn}`, api.get);
   if (!got) return <State kind="loading" />;
   if ('error' in got) { const e = cashierError(got.error, [], t, f); return <State kind="error" error={{ message: e.title, hint: e.hint, code: e.code }} action={<Btn tone="primary" onClick={() => setTurn((n) => n + 1)}>{t('retry')}</Btn>} />; }
   return (
@@ -48,7 +54,7 @@ function Editor({ first, save, canEdit, name, word, t, f }: { name: string; word
     try { const got = await save(next, reason.trim()); setNow(got); setNext(got); setReason(''); setNote({ ok: true, text: t(word.saved) }); } catch (e) { const x = cashierError(e, [], t, f); setNote({ ok: false, text: [x.title, x.hint].filter(Boolean).join('. ') }); } finally { setBusy(false); }
   };
   return (
-    <form className="ks-form" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+    <form className="ks-form ks-switch" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
       {[false, true].map((on) => <label key={String(on)}><input type="radio" name={name} checked={next === on} disabled={!canEdit || busy} onChange={() => { setNext(on); setNote(null); }} /> {t(on ? word.on : word.off)}</label>)}
       {canEdit && next !== now ? <label>{t('ei_issuer_reason')}<input value={reason} maxLength={500} autoComplete="off" onChange={(e) => setReason(e.target.value)} /></label> : null}
       {note ? <p role={note.ok ? 'status' : 'alert'}>{note.text}</p> : null}

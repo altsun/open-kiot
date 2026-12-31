@@ -23,6 +23,7 @@ import { SETTINGS_HASH } from '../../model/settings/doc-code';
 import { accentAt, accentCss, themeAt, themeCss } from '../../model/settings/theme';
 import { QR_SETUP_HASH } from '../../model/qr-config/api';
 import { ONLINE_HASH } from '../../model/online/api';
+import { canApprove, REVIEW_HASH } from '../../model/offline-review/api'; // P-OFF-DUYET-MAN
 import { BANK_TXN_HASH } from '../../model/bank-txn/api';
 import { cashierError } from '../../model/sale/errors';
 import type { Fmt } from '../../model/sale/money';
@@ -32,6 +33,7 @@ import { PageNewsContext } from '../../controller/shell/usePageNews'; // L4-MENU
 import { isNewPage } from '../../model/page-news';
 import { AdminMenu } from '../shell/AdminMenu';
 import { TABLE_CSS } from '../shell/table-css';
+import { PendingCount } from '../offline-review/PendingCount';
 import { CounterBell } from '../CounterBell'; // P5-NHAC
 import './sale.css';
 
@@ -41,6 +43,7 @@ const MENU = [
   ['sale', SALE_HASH, 'title'],
   ['orders', ORDERS_HASH, 'orders'],
   ['returns', RETURNS_HASH, 'returns'],
+  ['offline-review', REVIEW_HASH, 'om_title'],
   ['customers', CUSTOMERS_HASH, 'customer_label'],
   ['lookup', LOOKUP_HASH, 'tc_title'],
   ['shift', SHIFT_HASH, 'shift_screen'],
@@ -63,7 +66,7 @@ interface Props extends CounterPageProps { c: CounterState; here: Screen; lockCo
 
 export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t, f, overlay, anyCounter, children }: Props) {
   const shop = useShopInfo(), theme = themeAt(shop, c.quay);
-  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting').filter(([key]) => key !== 'online' || onlineShown(shop) !== false); // P5-HDDT-CT
+  const menu = MENU.filter(([key]) => key !== 'einvoices' || shop?.einvoice_issuer !== 'accounting').filter(([key]) => key !== 'online' || onlineShown(shop) !== false).filter(([key]) => key !== 'offline-review' || canApprove(c.who?.permissions)); // P5-HDDT-CT
   const tabs = useContext(PageTabsContext), shown = useTabShown(), seen = useContext(PageNewsContext);
   const fresh = (href: string) => (isNewPage(href, seen) ? { 'data-new': true, title: t('menu_new') } : {});
   return (
@@ -71,7 +74,7 @@ export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t
       <style>{TOKENS_CSS}{UI_KIT_CSS}{TABLE_CSS}{themeCss(theme)}{accentCss(accentAt(shop, c.quay))}</style>
       <header className="ks-top">
         <b>{c.who?.tenantName ?? 'Open-Kiot'}</b>
-        <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined} {...fresh(href)}>{t(label)}</a>)}</nav>
+        <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined} {...fresh(href)}>{t(label)}{key === 'offline-review' ? <PendingCount call={call} shown={shown} t={t} /> : null}</a>)}</nav>
         {c.counters && c.counters.length > 0 ? (
           <label className="ks-counter">{t('counter')}
             <select value={c.quay ?? ''} disabled={lockCounter} onChange={(e) => c.chooseCounter(e.target.value)}>

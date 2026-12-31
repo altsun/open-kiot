@@ -6,6 +6,7 @@
 - 2027-01-01 — <!-- [2027-01-01 01:26 AM Johnny Chu - Chu Hoàng Anh] DN-BO-DON-VI --> **Bỏ ô Mã đơn vị khỏi màn đăng nhập.** Chỉ cần email và mật khẩu, máy chủ tự nhận cửa hàng. Máy chủ chứa nhiều cửa hàng thì phải đặt `VITE_KIOT_TENANT` khi dựng web; ô chọn cửa hàng làm sau, cùng phần quản lý nhiều cửa hàng.
 
 ### Sửa nâng cấp
+- 2027-01-01 — <!-- [2027-01-01 01:52 AM Johnny Chu - Chu Hoàng Anh] KIOT-0.1.21 --> **Nâng module `kiot` lên 0.1.21.** Màn duyệt đơn mất mạng thêm lệnh đọc `kiot.ca.closed`; giữ 0.1.20 thì cửa hàng đã cài số đó không nâng cấp được (`MODULE_IMMUTABLE`).
 - 2026-12-31 — <!-- [2026-12-31 11:42 PM Johnny Chu - Chu Hoàng Anh] KIOT-0.1.20 --> **Nâng module `kiot` lên 0.1.20.** Mã trong `modules/` đã đổi ở lõi 0.9.18 và phần nhận đơn mất mạng mà số phiên bản giữ nguyên, nên cửa hàng đã cài 0.1.19 chạy migrate là dừng với `MODULE_IMMUTABLE`.
 
 ### Thêm (nối Kế toán)

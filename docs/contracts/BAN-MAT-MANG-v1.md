@@ -212,6 +212,7 @@ Mã `hold`, trả `400` nếu không ghi khác:
 - `kiot.ca.close` thêm trường `offline_pending?: { count, total, reason }`. `count > 0` thì `reason` bắt buộc, 3 đến 300 ký tự. Số này do máy bán khai, máy chủ không tự biết. Biên bản ca lưu lại cả ba. `count` là 0 hoặc không gửi ⇒ biên bản ghi `null`.
 - **Gửi bù sau khi ca đã chốt:** đơn vẫn gắn ca lúc bán. Biên bản đã chốt **không đổi**, đơn cũng không vào ca đang mở. Thêm action đọc `kiot.ca.get` (`GET /api/v1/kiot/ca/xem?ca_id`) trả biên bản đã chốt kèm `late_offline: { count, total, by_payment }` để quản lý đối chiếu két với phần đã khai lúc chốt. Tính cả đơn đang chờ duyệt, vì tiền đã thu. Ca chưa chốt ⇒ `409 SHIFT_NOT_CLOSED`.
 - **Lập sau khi chốt ca, trước khi mở ca mới:** `kiot.ca.get` của ca vừa chốt có thêm `after_close: { count, total, by_payment }`, cùng hình với `late_offline`. Có cả khi cửa hàng không bắt buộc mở ca. Các đơn này không thuộc ca nào, nên không nằm trong `late_offline`.
+- `kiot.ca.closed` (`GET /api/v1/kiot/ca/da-chot?quay&late=true|false&limit&cursor`) ⇒ `{ items, next_cursor }`: các ca đã chốt, mới nhất trước, mỗi dòng có `ca_id` để mở `kiot.ca.get`, chênh lệch két, phần thu ngân khai còn trên máy, `late_offline` và `after_close` (số đơn, tổng tiền). `late=true` chỉ lấy ca có một trong hai phần đó. Phạm vi như danh sách đơn ở mục 7.
 - Chốt ca đúng lúc đơn đang gửi về: chốt ca chờ đơn ghi xong. Đơn chỉ nằm ở một nơi, trong biên bản hoặc ở `late_offline`.
 
 ## 9. Chưa làm ở v1
