@@ -6,7 +6,7 @@ import { sql } from 'kysely';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
 import type { Tx } from '../ban-hang/nap.js';
-import { ONLINE_ORDERS_KEY, switchOn } from '../ban-hang/cai-dat.js';
+import { OFFLINE_SALE_KEY, ONLINE_ORDERS_KEY, switchOn } from '../ban-hang/cai-dat.js';
 import { onlineLeft } from '../don-online/doc.js';
 import { issuerOf } from '../hoa-don/xem-truoc.js';
 
@@ -23,22 +23,23 @@ const out = z.object({
   einvoice_issuer: z.enum(['none', 'kiot', 'accounting']),
   /** L2-ONLINE-TAB: tắt và không còn đơn dở thì máy bán bỏ tab và màn Đơn online. */
   online_orders: z.boolean(), online_left: z.number().int().describe('Đơn online chưa xử lý xong ở chi nhánh của người xem'),
+  /** P-OFF: cửa hàng cho bán khi mất mạng. */ offline_sale: z.boolean(),
 });
 type Info = z.infer<typeof info>;
 const EMPTY: Info = { name: '', phone: '', address: '', hours: '', website: '', logo: '' };
 
-async function read(ctx: ActionContext): Promise<z.infer<typeof out>> {
+export async function shopInfo(ctx: ActionContext): Promise<z.infer<typeof out>> {
   const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id;
   const { rows } = await sql<Info & { branch: string; theme: string; accent: string }>`SELECT chi_nhanh AS branch, name, phone, address, hours, website, logo, theme, accent FROM kiot_thong_tin_in WHERE tenant_id = ${t}::bigint`.execute(tx);
   const { rows: counters } = await sql<{ code: string; branch: string }>`SELECT code, chi_nhanh AS branch FROM kiot_quay WHERE tenant_id = ${t}::bigint AND archived_at IS NULL ORDER BY code`.execute(tx);
   const seen = counters.filter((c) => !ctx.branchScope || ctx.branchScope.includes(c.branch)), by = new Map(rows.map((r) => [r.branch, r]));
   const pick = (b: string): Info => { const r = by.get(b); return r ? { name: r.name, phone: r.phone, address: r.address, hours: r.hours, website: r.website, logo: r.logo } : EMPTY; };
-  return { shop: pick(SHOP), branches: [...new Set(seen.map((c) => c.branch))].sort().map((branch) => ({ branch, ...pick(branch), theme: by.get(branch)?.theme ?? '', accent: by.get(branch)?.accent ?? '' })), counters: seen, einvoice_issuer: await issuerOf(tx, t), online_orders: await switchOn(tx, t, ONLINE_ORDERS_KEY), online_left: await onlineLeft(tx, t, ctx.branchScope, ctx.can('kiot:don-online-chia')) };
+  return { shop: pick(SHOP), branches: [...new Set(seen.map((c) => c.branch))].sort().map((branch) => ({ branch, ...pick(branch), theme: by.get(branch)?.theme ?? '', accent: by.get(branch)?.accent ?? '' })), counters: seen, einvoice_issuer: await issuerOf(tx, t), online_orders: await switchOn(tx, t, ONLINE_ORDERS_KEY), offline_sale: await switchOn(tx, t, OFFLINE_SALE_KEY), online_left: await onlineLeft(tx, t, ctx.branchScope, ctx.can('kiot:don-online-chia')) };
 }
 
 export const shopInfoGetAction = defineAction({
   id: 'kiot.shop-info.get', title: 'Xem thông tin cửa hàng in trên phiếu', permission: 'kiot:ban-hang-xem', effect: 'read', idempotency: 'natural',
-  input: z.object({}), output: out, expose: { http: { method: 'GET', path: PATH }, mcp: false, ai: 'read' }, handler: read,
+  input: z.object({}), output: out, expose: { http: { method: 'GET', path: PATH }, mcp: false, ai: 'read' }, handler: shopInfo,
 });
 
 export const shopInfoSetAction = defineAction({
@@ -49,7 +50,7 @@ export const shopInfoSetAction = defineAction({
   }), output: out, expose: { http: { method: 'PUT', path: PATH }, mcp: false, ai: 'deny' }, branchOf: async (_ctx, i) => (i.branch === SHOP ? null : i.branch || null),
   evidence: { objectType: 'kiot.shop-info', objectId: (i) => i.branch || 'chung' },
   async handler(ctx, i) {
-    const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, { branch, ...raw } = i, now = await read(ctx);
+    const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, { branch, ...raw } = i, now = await shopInfo(ctx);
     const cur = branch === SHOP ? now.shop : now.branches.find((b) => b.branch === branch);
     if (!cur) throw Errors.notFound(`chi nhánh ${branch || '(chung)'}`);
     const given = Object.fromEntries(Object.entries(raw).filter(([, x]) => x !== undefined).map(([k, x]) => [k, clean(x as string)])) as Partial<Info>;
@@ -59,6 +60,6 @@ export const shopInfoSetAction = defineAction({
     await sql`INSERT INTO kiot_thong_tin_in (tenant_id, chi_nhanh, name, phone, address, hours, website, logo, updated_by)
       VALUES (${t}::bigint, ${branch}, ${v.name}, ${v.phone}, ${v.address}, ${v.hours}, ${v.website}, ${v.logo}, ${ctx.actor.id})
       ON CONFLICT (tenant_id, chi_nhanh) DO UPDATE SET name = excluded.name, phone = excluded.phone, address = excluded.address, hours = excluded.hours, website = excluded.website, logo = excluded.logo, updated_by = excluded.updated_by, updated_at = now()`.execute(tx);
-    return read(ctx);
+    return shopInfo(ctx);
   },
 });

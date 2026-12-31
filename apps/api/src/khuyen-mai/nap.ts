@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { sql } from 'kysely';
 import { remainingOf, type CustomerField, type PromoKind, type PromoProgram, type Remaining } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
+import { programsAt } from '../ban-mat-mang/lich-su.js';
 import { quotasAt, type Quota } from './luot.js';
 import { itemsOf, lotItems, toKernelRule, type OptionsIn, type RuleIn } from './luat.js';
 
@@ -30,6 +31,8 @@ export function toKernel(r: ProgramRow, skuOf: (itemId: string) => string): Prom
 const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v !== null && typeof v === 'object' ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, x]) => [k, sorted(x)])) : v);
 export const programHash = (r: ProgramRow): string => createHash('sha256').update(JSON.stringify(sorted({ kind: r.kind, auto_apply: r.auto_apply, priority: r.priority, start_at: r.start_at?.toISOString() ?? null, end_at: r.end_at?.toISOString() ?? null,
   branches: r.chi_nhanh, allow_stack: r.allow_stack, options: r.options, rules: r.rules }))).digest('hex');
+
+export const mainItemsOf = (p: Pick<ProgramRow, 'rules' | 'options'>): string[] => [...new Set(p.rules.flatMap((r) => (r.type === 'buy_get' ? r.buy.map((b) => b.item_id) : r.type === 'cheapest_free' ? r.items : r.type === 'order_gift' ? p.options.scope_items ?? [] : [])))];
 
 export interface LoadedPrograms {
   /** Bản chương trình đang dùng để tính, chụp vào đơn. */
@@ -59,7 +62,7 @@ export const COUNTED = sql`s.sale_status NOT IN ('voided', 'returned')`;
 type PartIn = NonNullable<NonNullable<OptionsIn['limits']>['gift']>;
 const partOf = (p: PartIn | undefined) => p && { ...(p.total === undefined ? {} : { total: p.total }), ...(p.per_shop === undefined ? {} : { perShop: p.per_shop }), ...(p.shops ? { shops: p.shops } : {}) };
 /** Hạn mức còn lại của từng chương trình ở một cửa hàng. */
-async function remainingAt(tx: Tx, tenantId: string, branch: string, rows: readonly ProgramRow[]): Promise<Map<string, Remaining>> {
+export async function remainingAt(tx: Tx, tenantId: string, branch: string, rows: readonly ProgramRow[]): Promise<Map<string, Remaining>> {
   const limited = rows.filter((r) => r.options.limits?.gift || r.options.limits?.discount_qty);
   if (!limited.length) return new Map();
   const used = (await sql<{ program_id: string; gift: boolean; total: string; shop: string }>`
@@ -71,11 +74,11 @@ async function remainingAt(tx: Tx, tenantId: string, branch: string, rows: reado
 }
 
 /** Mã giảm giá chỉ nạp khi được nhập. `lock`: khoá dòng chương trình của mã, và chương trình có hạn mức đang chọn, trước khi đếm; hai quầy cùng dùng phần cuối thì một nơi được. */
-export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: string, coupons: readonly string[], selected: readonly string[], customer: string | undefined, lock: boolean): Promise<LoadedPrograms> {
+export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: string, coupons: readonly string[], selected: readonly string[], customer: string | undefined, lock: boolean, /** P-OFF: lấy nội dung chương trình như ở giờ `at`. */ past = false): Promise<LoadedPrograms> {
   const codes = coupons.map((c) => c.trim()).filter(Boolean);
   if (lock && codes.length + selected.length) await sql`SELECT 1 FROM kiot_khuyen_mai p WHERE tenant_id = ${tenantId}::bigint AND archived_at IS NULL
     AND (code = ANY(${codes}::text[]) OR (options ? 'limits' AND EXISTS (SELECT 1 FROM unnest(${selected}::text[]) k WHERE strpos(k, p.id) > 0))) ORDER BY id FOR UPDATE`.execute(tx);
-  const { rows } = await sql<ProgramRow>`SELECT ${PROGRAM_COLS} FROM kiot_khuyen_mai
+  const { rows } = await sql<ProgramRow>`SELECT ${PROGRAM_COLS} FROM ${past ? programsAt(tenantId, at) : sql`kiot_khuyen_mai`} p
     WHERE tenant_id = ${tenantId}::bigint AND active AND archived_at IS NULL AND (start_at IS NULL OR start_at <= ${at}) AND (end_at IS NULL OR end_at >= ${at})
       AND ((auto_apply AND kind NOT IN ('voucher', 'member_tier')) OR code = ANY(${codes}::text[])) ORDER BY id`.execute(tx);
   const limited = rows.filter((r) => r.kind === 'voucher').map((r) => r.id);
@@ -96,6 +99,6 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: s
     extraItems: [...new Set(rows.flatMap((r) => { const i = itemsOf(r.rules); return [...i.gifts, ...i.bundles]; }))],
     used: new Map(used.map((u) => [u.program_id, { total: u.total, byCustomer: u.mine }])),
     // [2026-12-27 02:20 PM Johnny Chu - Chu Hoàng Anh] L2-TQ — quà theo tổng đơn của chương trình có phạm vi mã: hàng mua là các mã trong phạm vi (POS-RULE-121)
-    mainItems: (id) => [...new Set((byId.get(id)?.rules ?? []).flatMap((r) => (r.type === 'buy_get' ? r.buy.map((b) => b.item_id) : r.type === 'cheapest_free' ? r.items : r.type === 'order_gift' ? byId.get(id)!.options.scope_items ?? [] : [])))],
+    mainItems: (id) => { const p = byId.get(id); return p ? mainItemsOf(p) : []; },
   };
 }

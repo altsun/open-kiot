@@ -44,6 +44,16 @@ describe('KT-NGUON quầy, ca, thu ngân, kênh gửi sang Kế toán', () => {
     await post('/ca/chot', { ca_id: second.ca_id, counted_cash: '392000' });
   });
 
+  // [2026-12-31 10:22 PM Johnny Chu - Chu Hoàng Anh] KT-NGUON — đơn lập lúc mất mạng (BAN-MAT-MANG-v1) lưu created_at = giờ lập, created_by = người lập; ca phải là ca lúc lập, không phải lúc gửi bù
+  it('đơn gửi bù sau khi ca đã chốt: về đúng ca và giờ lúc lập đơn', async () => {
+    const c = await post('/ca/mo', { quay: A.quay, opening_cash: '0' });
+    await post('/ca/chot', { ca_id: c.ca_id, counted_cash: '0' });
+    const s = await A.sell();
+    await q('UPDATE kiot_sale SET created_at = (SELECT closed_at FROM kiot_ca WHERE id = $3::bigint) WHERE tenant_id = $1 AND doc_ref = $2', [A.tenant, s.ref, c.ca_id]);
+    await sync();
+    expect((await retail(s.ref))!.shift).toBe(`kiot.shift:${c.ca_id}`);
+  });
+
   it('không gửi tên, số điện thoại của khách; phiếu lệch két giữ nguyên khuôn cũ', async () => {
     const c = await post('/ca/mo', { quay: A.quay, opening_cash: '0' });
     const s = await A.sell('1', { customer: { name: 'Khách Thử', phone: '0900000001' } });

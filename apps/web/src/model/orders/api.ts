@@ -49,8 +49,6 @@ export const ordersApi = (call: KeyedCall) => ({
     }
     return { rows, truncated: cursor !== null, total };
   },
-  /** Mã đơn tới tay đủ số phiếu của đơn; không thấy ở quầy này ⇒ null. */
-  find: async (quay: string, saleNo: string): Promise<string | null> => ((await call('kiot.sale.list', { quay, from: EARLIEST, q: saleNo, limit: 20 }, READ)) as { items: OrderRow[] }).items.find((r) => r.sale_no === saleNo)?.sale_id ?? null,
   detail: (saleId: string): Promise<OrderDetail> => call('kiot.sale.get', { sale_id: saleId }, READ),
   qrConfirm: (saleId: string, amount: string, note: string, key: string): Promise<OrderDetail> => call('kiot.sale.qr-confirm', { sale_id: saleId, amount, ...(note ? { note } : {}) }, { key, timeoutMs: WRITE_MS }),
   qrCode: (saleId: string): Promise<QrCode> => call('kiot.sale.qr-code', { sale_id: saleId }, READ),

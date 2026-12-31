@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer app
 // [2026-12-28 01:43 AM Johnny Chu - Chu Hoàng Anh] L3-VIP-HANG — ưu đãi theo hạng thành viên qua API thật: hạng lấy từ sổ điểm, nhập mã mới áp, đơn ghi đúng khoản giảm.
+// [2026-12-30 05:48 PM Johnny Chu - Chu Hoàng Anh] KIEM-MAT-MANG — báo giá trả thêm bản chương trình đang dùng (version, hash).
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { khung, pgq } from './quy-khung.js';
 
@@ -25,7 +26,7 @@ afterAll(() => k?.dong());
 
 it('khách mới nhập mã: không giảm, báo số điểm của chương trình; mua đủ lên hạng thì được giảm có trần, đơn ghi khoản giảm', async () => {
   const g = await gia(LAN);
-  expect([g.totals.total, g.promo.applied]).toEqual(['300000', [{ program_id: P.id, code: 'VIP', name: 'Khách quen', via_coupon: true, discount: '0', points: 600 }]]);
+  expect([g.totals.total, g.promo.applied]).toEqual(['300000', [{ program_id: P.id, code: 'VIP', name: 'Khách quen', via_coupon: true, discount: '0', points: 600, version: 1, hash: expect.any(String) }]]);
   const s = await k.ok(ban('300000', LAN)) as Row;
   expect([s.points_earned, s.promotions]).toEqual(['300', []]); // sổ điểm chỉ tích theo chương trình điểm
   const v = await gia(LAN);

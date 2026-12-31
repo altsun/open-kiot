@@ -13,6 +13,7 @@ import type { Tx } from '../ban-hang/nap.js';
 import { booksOf } from '../khoa-so/actions.js';
 import { STATES } from './actions.js';
 import { issuerOf } from './xem-truoc.js';
+import { noLike } from '../ban-hang/so-phieu.js';
 
 const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 /** Nhóm của dải tổng: đã xong, chưa gửi (gồm đang xử lý, chờ Kế toán), lỗi, không cần gửi. */
@@ -22,7 +23,7 @@ const GROUPS = ['sent', 'pending', 'failed', 'skipped'] as const;
 const GROUP = sql`CASE WHEN x.state = 'done' THEN 'sent' WHEN x.state IN ('issue_error', 'cqt_error') THEN 'failed' WHEN x.state = 'skipped' OR (x.state = 'none' AND x.all_z) THEN 'skipped' ELSE 'pending' END`;
 /** Người xem danh sách; `job`: việc nền đếm cả cửa hàng, không đứng ở quầy nào. */
 type Viewer = Pick<ActionContext, 'branchScope'> & { tenant: { id: string }; actor: { id: string }; job?: true };
-const atMine = (ctx: Viewer) => ctx.job ? sql`true` : sql`(${ctx.branchScope === null} OR q.chi_nhanh = '' OR q.chi_nhanh = ANY(${[...(ctx.branchScope ?? [])]}::text[]))
+export const atMine = (ctx: Viewer) => ctx.job ? sql`true` : sql`(${ctx.branchScope === null} OR q.chi_nhanh = '' OR q.chi_nhanh = ANY(${[...(ctx.branchScope ?? [])]}::text[]))
      AND (NOT EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL)
           OR EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL AND n.nguoi = ${ctx.actor.id}))`;
 /** Đơn hoàn tất, và phiếu trả của đơn đã lập hoá đơn ở Kiot mà có tiền phải giảm; ở quầy người gọi được đứng, trong phạm vi chi nhánh. */
@@ -36,7 +37,7 @@ const rowsOf = (ctx: Viewer, i: { from: string; to: string; q: string }) => {
       EXISTS (SELECT 1 FROM kiot_sale_line l JOIN kiot_hang_duoi_24 u ON u.tenant_id = l.tenant_id AND u.sku = l.sku WHERE l.tenant_id = kiot_sale.tenant_id AND l.sale_id = kiot_sale.id AND NOT l.is_gift) AS under24
     FROM kiot_sale JOIN kiot_quay q ON q.id = kiot_sale.quay_id AND q.tenant_id = kiot_sale.tenant_id LEFT JOIN kiot_einvoice e ON e.tenant_id = kiot_sale.tenant_id AND e.sale_id = kiot_sale.id AND e.return_id IS NULL
    WHERE kiot_sale.tenant_id = ${ctx.tenant.id}::bigint AND kiot_sale.business_date BETWEEN ${i.from}::date AND ${i.to}::date AND kiot_sale.sale_status NOT IN ('awaiting_payment', 'voided')
-     AND ${atMine(ctx)} AND (${i.q} = '' OR kiot_sale.sale_no ILIKE ${p} OR (${hasZ} AND kiot_sale.sale_no || 'Z' ILIKE ${p}) OR kiot_sale.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})
+     AND ${atMine(ctx)} AND (${i.q} = '' OR ${noLike('kiot_sale', p)} OR (${hasZ} AND kiot_sale.sale_no || 'Z' ILIKE ${p}) OR kiot_sale.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})
   UNION ALL
   SELECT r.id, 'adjustment', r.return_no, s.doc_ref, s.sale_no, r.created_at, coalesce(e.gross, r.total)::text, s.partner_name, s.partner_phone, q.code, q.chi_nhanh, coalesce(e.state, CASE WHEN o.state = 'done' THEN 'none' ELSE 'waiting' END), coalesce(e.invoice_no, ''),
       to_char(e.invoice_date, 'YYYY-MM-DD'), coalesce(e.code, ''), coalesce(e.message, ''), o.buyer, false, '', false, NULL::boolean
@@ -44,7 +45,7 @@ const rowsOf = (ctx: Viewer, i: { from: string; to: string; q: string }) => {
     JOIN kiot_einvoice o ON o.tenant_id = r.tenant_id AND o.sale_id = r.sale_id AND o.return_id IS NULL LEFT JOIN kiot_einvoice e ON e.tenant_id = r.tenant_id AND e.return_id = r.id
    WHERE r.tenant_id = ${ctx.tenant.id}::bigint AND r.business_date BETWEEN ${i.from}::date AND ${i.to}::date AND ${atMine(ctx)}
      AND (e.id IS NOT NULL OR ((o.invoice_no <> '' OR o.state = 'queued') AND EXISTS (SELECT 1 FROM kiot_return_line x JOIN jsonb_array_elements(o.lines) j ON j->>'line_key' = x.line_key WHERE x.tenant_id = r.tenant_id AND x.return_id = r.id AND x.gross > 0)))
-     AND (${i.q} = '' OR r.return_no ILIKE ${p} OR s.sale_no ILIKE ${p} OR s.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})`;
+     AND (${i.q} = '' OR r.return_no ILIKE ${p} OR ${noLike('s', p)} OR s.partner_name ILIKE ${p} OR e.invoice_no ILIKE ${p})`;
 };
 interface Row { kind: 'sale' | 'adjustment'; return_no: string; sale_id: string; sale_no: string; created_at: Date; total: string; partner_name: string; partner_phone: string; quay: string; state: (typeof LIST_STATES)[number]; invoice_no: string; invoice_date: string | null; code: string; message: string; buyer: { name?: string; tax_code?: string }; has_z: boolean; z_code: string; all_z: boolean; under24: boolean | null; group: (typeof GROUPS)[number] }
 
