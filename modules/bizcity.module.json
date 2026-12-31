@@ -148,6 +148,7 @@
     "kiot.offline.list",
     "kiot.offline.approve",
     "kiot.ca.get",
+    "kiot.ca.closed",
     "kiot.doc-code.list",
     "kiot.doc-code.set",
     "kiot.sale-window.list",
