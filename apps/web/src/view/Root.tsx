@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:29 PM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN — khối chờ dùng State của ui-kit.
 // [2026-12-27 11:15 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW gốc sau đăng nhập: #/ban-hang (và địa chỉ trống) ⇒ màn bán, #/quan-tri và #/<mô-đun>.<màn> ⇒ khung quản trị. Bọc I18nProvider của lõi một lần cho cả hai.
 import { lazy, Suspense, useEffect, useState, type ComponentType } from 'react';
 import { I18nProvider } from '@bizcity/web-shell/i18n';
@@ -16,6 +17,7 @@ import { isOverviewHash } from '../model/report/overview';
 import { isTrainingHash } from '../model/training';
 import { isSettingsHash } from '../model/settings/doc-code';
 import { NotFound, ScreenGuard } from './shell/ScreenGuard';
+import { Waiting } from './shell/Waiting';
 import { TabPane } from './shell/TabPane';
 import { PageTabsContext, usePageTabs } from '../controller/shell/usePageTabs';
 import { AdminAllowedContext, useAdminAllowed } from '../controller/shell/admin-access';
@@ -82,7 +84,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
   const tabs = usePageTabs(call, hash, isPage), allowed = useAdminAllowed(call, identity), seen = usePageNews(hash);
   const screen = (at: string, Screen = screenOf(at)) => (
     <ScreenGuard at={at}>
-      <Suspense fallback={<div className="bz-state bz-loading" role="status">{vi.loadingScreen}</div>}>
+      <Suspense fallback={<Waiting text={vi.loadingScreen} />}>
         {Screen ? <Screen call={call} identity={identity} hash={at} onSignedOut={onSignedOut} /> : isAdminHash(at) ? <AdminGate call={call} identity={identity} onSignedOut={onSignedOut} /> : <NotFound />}
       </Suspense>
     </ScreenGuard>
