@@ -60,7 +60,7 @@ export const COUNTED = sql`s.sale_status NOT IN ('voided', 'returned')`;
 type PartIn = NonNullable<NonNullable<OptionsIn['limits']>['gift']>;
 const partOf = (p: PartIn | undefined) => p && { ...(p.total === undefined ? {} : { total: p.total }), ...(p.per_shop === undefined ? {} : { perShop: p.per_shop }), ...(p.shops ? { shops: p.shops } : {}) };
 /** Hạn mức còn lại của từng chương trình ở một cửa hàng. */
-async function remainingAt(tx: Tx, tenantId: string, branch: string, rows: readonly ProgramRow[]): Promise<Map<string, Remaining>> {
+export async function remainingAt(tx: Tx, tenantId: string, branch: string, rows: readonly ProgramRow[]): Promise<Map<string, Remaining>> {
   const limited = rows.filter((r) => r.options.limits?.gift || r.options.limits?.discount_qty);
   if (!limited.length) return new Map();
   const used = (await sql<{ program_id: string; gift: boolean; total: string; shop: string }>`
