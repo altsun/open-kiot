@@ -4,11 +4,11 @@ id: retail.offline-sale
 title: Đơn bán lập lúc mất mạng
 intent: Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lại theo giá, thuế, khuyến mại lúc lập đơn chứ không theo lúc máy chủ nhận.
 keywords: []
-version: 0.4.0
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9f6446dadbd3a552e30a0180024d32dc555ad0a8
-updated: 2026-12-28
+commit: ec1460f648f845af68398e53e2d67a41caefe3b8
+updated: 2026-12-30
 origin: native
 spec: proposed
 implementation: partial
@@ -34,7 +34,7 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 | R03 | Giờ lập đơn nằm trước mốc còn lưu của giá, thuế hoặc chương trình có sẵn thì báo là không biết chắc, không coi là khớp | `apps/api/src/ban-mat-mang/lich-su.ts#historyGaps` |
 | R04 | Lịch sử giá, thuế, khuyến mại chỉ thêm, không sửa; mỗi lần đổi hoặc xoá đều có một dòng | `db/migrations/0286_kiot_lich_su_gia.sql` |
 | R05 | Bán khi mất mạng mặc định tắt; tắt thì không cấp gói và dải số mới | `apps/api/src/ban-mat-mang/cong-tac.ts#assertOfflineOn` |
-| R06 | Dải số lấy từ đúng bộ đếm của đơn có mạng, thuộc một quầy, một máy, một người lập, một ca; không số nào nằm ở hai dải | `apps/api/src/ban-mat-mang/dai-so.ts#offlineRangeAction` · `db/migrations/0287_kiot_dai_so.sql` |
+| R06 | Dải số lấy từ đúng bộ đếm của đơn có mạng, thuộc một quầy, một máy, một người lập, ghi ca lúc cấp; không số nào nằm ở hai dải | `apps/api/src/ban-mat-mang/dai-so.ts#offlineRangeAction` · `db/migrations/0287_kiot_dai_so.sql` |
 | R07 | Chỉ nhận lại số của chính máy đó ở quầy đó, cùng năm, chưa có đơn dùng | `apps/api/src/ban-mat-mang/dai-so.ts#offlineRangeAction` |
 | R08 | Dải sống 7 ngày, không sang năm sau vì số phiếu đếm theo năm | `apps/api/src/ban-mat-mang/dai-so.ts#expiryOf` |
 | R09 | Giá, thuế, danh mục, chương trình hoặc cấu hình quầy đổi thì phiên bản gói đổi; bán hàng làm đổi tồn thì không | `apps/api/src/ban-mat-mang/goi.ts#offlineBundleAction` |
@@ -50,6 +50,9 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 | R19 | Danh sách xếp đơn chờ duyệt trước; người duyệt thấy mọi quầy trong chi nhánh, người khác chỉ thấy quầy mình được đứng | `apps/api/src/ban-mat-mang/duyet.ts#offlineListAction` |
 | R20 | Chốt ca khi máy còn đơn chưa gửi thì phải khai số đơn, tổng tiền và lý do | `apps/api/src/ban-mat-mang/ly-do.ts#offlinePending` |
 | R21 | Đơn gửi bù sau khi ca đã chốt không đổi biên bản, không vào ca mới; xem ở phần gửi sau. Chốt ca chờ đơn đang ghi dở | `apps/api/src/ban-mat-mang/ca.ts#closedShiftAt` · `db/migrations/0289_kiot_don_mat_mang_ca.sql` |
+| R22 | Phiếu có một dòng nhiều chương trình: tiền giảm chia đều theo đồng, phần dư vào chương trình đầu; phần 0 đồng không ghi, đơn không bị từ chối vì thế | `apps/api/src/ban-mat-mang/phieu-in.ts#printedUses` |
+| R23 | Ca của đơn tính theo giờ lập, không theo ca lúc cấp dải; cửa hàng bắt buộc mở ca mà lúc lập không có ca thì chờ duyệt | `apps/api/src/ban-mat-mang/ca-luc-ban.ts#shiftAt` · `apps/api/src/ban-mat-mang/nhan-don.ts#recordOffline` |
+| R24 | Số trên phiếu khách cầm khác số đơn thì nhớ lại, chỉ lần đầu, kể cả đơn đã ghi bằng đường có mạng; tra bằng số nào cũng ra đơn, số đó không cấp lại | `apps/api/src/ban-hang/so-phieu.ts#noLike` · `apps/api/src/ban-mat-mang/don.ts#offlineSubmitAction` |
 
 ## Kiểm chứng
 
@@ -91,6 +94,10 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 | R21 | positive | `apps/api/test/mat-mang-duyet.test.ts` | giờ máy bán nhanh vài phút: đơn vẫn nằm trong ca đang mở |
 | R21 | limit | `apps/api/test/mat-mang-duyet.test.ts` | gửi bù và chốt ca cùng lúc: đơn nằm trong biên bản hoặc ở phần gửi sau, không mất, không tính hai lần |
 | R21 | limit | `apps/api/test/mat-mang-duyet.test.ts` | đơn đang ghi dở lúc chốt ca: chốt ca chờ rồi tính cả đơn đó |
+| R22 | positive | `apps/api/test/mat-mang-phieu.test.ts` | một dòng nhiều chương trình mà giá lệch: vẫn ghi đúng số đã thu; tiền giảm chia theo chương trình, phần bằng 0 thì bỏ |
+| R23 | negative | `apps/api/test/mat-mang-phieu.test.ts` | bắt buộc mở ca: lập trong ca thì thuộc ca đó, lập lúc không có ca nào thì chờ duyệt; không bắt buộc thì như bán có mạng |
+| R24 | positive | `apps/api/test/mat-mang-phieu.test.ts` | số trên phiếu khách cầm khác số đơn: tra bằng số nào cũng ra đơn, chỉ lưu lần đầu, số đó không cấp lại |
+| R24 | negative | `apps/api/test/mat-mang-phieu.test.ts` | đơn in mã tạm DP: tìm trong danh sách, trả hàng và danh sách phiếu trả đều nhận mã tạm |
 
 ## Nguồn
 
@@ -110,3 +117,5 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 - `db/migrations/0288_kiot_don_mat_mang.sql`
 - `apps/api/src/ban-mat-mang/duyet.ts`
 - `apps/api/src/ban-mat-mang/ca.ts`
+- `apps/api/src/ban-mat-mang/ca-luc-ban.ts`
+- `apps/api/src/ban-hang/so-phieu.ts`

@@ -3,13 +3,15 @@
 -- Khoá ý định: đơn có mạng và đơn gửi bù dùng chung một khoá, một khoá chỉ có một đơn. Đơn cũ để trống.
 ALTER TABLE kiot_sale ADD COLUMN IF NOT EXISTS intent_key text CHECK (length(intent_key) BETWEEN 8 AND 128);
 CREATE UNIQUE INDEX IF NOT EXISTS kiot_sale_y_dinh ON kiot_sale (tenant_id, intent_key) WHERE intent_key IS NOT NULL;
+-- [2026-12-30 05:58 PM Johnny Chu - Chu Hoàng Anh] P-OFF-SUA — MM-5: số trên phiếu khách cầm, chỉ ghi khi khác sale_no (mã tạm DP…, số trong dải mà đơn đã ghi bằng đường có mạng). Trống = phiếu in đúng số đơn.
+ALTER TABLE kiot_sale ADD COLUMN IF NOT EXISTS printed_no text CHECK (length(printed_no) BETWEEN 1 AND 40 AND printed_no <> sale_no);
+CREATE INDEX IF NOT EXISTS kiot_sale_so_in ON kiot_sale (tenant_id, printed_no) WHERE printed_no IS NOT NULL;
 CREATE TABLE IF NOT EXISTS kiot_don_mat_mang (
   tenant_id         bigint NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
   sale_id           bigint NOT NULL REFERENCES kiot_sale(id) ON DELETE CASCADE,
   body_hash         text NOT NULL,
   dai_so            text NOT NULL,
   seq               bigint NOT NULL CHECK (seq >= 0),
-  printed_no        text NOT NULL,
   bundle_version    text NOT NULL,
   created_at        timestamptz NOT NULL,
   sent_at           timestamptz NOT NULL,

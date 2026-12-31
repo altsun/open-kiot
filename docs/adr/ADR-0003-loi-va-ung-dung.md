@@ -68,3 +68,9 @@ Chính sách:
 <!-- [2026-12-27 07:04 PM Johnny Chu - Chu Hoàng Anh] CORE-0.9.17 -->
 - Nâng 0.9.15 → 0.9.17 theo đúng cách ở mục 26/12 (plan `sha256:eadf02f5…`, tag v0.9.17 → fbfc5921, ký bởi hoanganh8389).
 - `upgrade apply` phải nhận lại **đúng** các cờ `--to / --release / --core` đã dùng khi lập plan; thiếu cờ thì CLI báo `UIU_PLAN_STALE` và không ghi gì.
+
+## Bổ sung 30/12/2026 — lõi 0.9.18
+
+<!-- [2026-12-30 09:03 AM Johnny Chu - Chu Hoàng Anh] CORE-0.9.18 -->
+- Nâng 0.9.17 → 0.9.18 theo cách ở mục 26/12 (plan `sha256:7547e5fd…`, tag v0.9.18 → 61c9c79c, ký bởi hoanganh8389).
+- `upgrade apply` chỉ đổi số bản, giữ tên repo trong ghim. Từ 0.9.18 phải đổi thêm `open-silk` → `open-backend` ở mọi `package.json` và `opensilk.lock.json`; kiểm bằng `ls node_modules/.pnpm | grep bizcity`: mỗi gói đúng một dòng.

@@ -19,7 +19,7 @@ interface Row { intent_key: string; sale_id: string; sale_no: string; version: n
 async function read(tx: Tx, t: string, key: string): Promise<Row | null> {
   return (await sql<Row>`SELECT s.intent_key, s.doc_ref AS sale_id, s.sale_no, s.version, s.total::text, s.created_at, s.created_by, s.created_by_name, q.code AS quay,
       (SELECT c.id::text FROM kiot_ca c WHERE c.tenant_id = s.tenant_id AND c.quay_id = s.quay_id AND c.opened_at <= s.created_at AND (c.closed_at IS NULL OR c.closed_at >= s.created_at) ORDER BY c.opened_at DESC LIMIT 1) AS ca_id,
-      d.body_hash, d.printed_no, d.received_at, d.sent_by, d.sent_by_name, d.seller_unverified, d.reasons, d.review_status
+      d.body_hash, s.printed_no, d.received_at, d.sent_by, d.sent_by_name, d.seller_unverified, d.reasons, d.review_status
     FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id LEFT JOIN kiot_don_mat_mang d ON d.tenant_id = s.tenant_id AND d.sale_id = s.id
    WHERE s.tenant_id = ${t}::bigint AND s.intent_key = ${key}`.execute(tx)).rows[0] ?? null;
 }
@@ -28,6 +28,9 @@ const view = (r: Row, replayed: boolean): Out => ({
   cashier: { id: r.created_by, name: r.created_by_name }, sent_by: { id: r.sent_by ?? r.created_by, name: r.sent_by_name ?? r.created_by_name }, seller_unverified: r.seller_unverified ?? false,
   outcome: r.body_hash === null ? 'already_recorded' : r.reasons!.length ? 'pending_approval' : 'posted', replayed, reasons: r.reasons ?? [], review_status: r.review_status ?? '',
 });
+/** Đơn đã ghi bằng đường có mạng nhưng khách cầm phiếu số khác: nhớ số đó, chỉ lần đầu. */
+const keepPrintedNo = async (tx: Tx, t: string, docRef: string, no: string): Promise<boolean> =>
+  (await sql`UPDATE kiot_sale SET printed_no = ${no} WHERE tenant_id = ${t}::bigint AND doc_ref = ${docRef} AND printed_no IS NULL AND sale_no <> ${no} RETURNING id`.execute(tx)).rows.length > 0;
 const branchOf = (ctx: ActionContext, quay: string) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, quay);
 
 export const offlineSubmitAction = defineAction({
@@ -41,6 +44,7 @@ export const offlineSubmitAction = defineAction({
     const done = (await lockIntent(tx, t, i.intent_key)) && (await read(tx, t, i.intent_key));
     if (done) {
       if (done.quay !== i.cart.quay || (done.body_hash !== null && done.body_hash !== hash)) throw hold('OFFLINE_KEY_REUSED', `Khoá này đã ghi thành đơn ${done.sale_no} với nội dung khác`, 409, { sale_id: done.sale_id, sale_no: done.sale_no });
+      if (done.body_hash === null && (await keepPrintedNo(tx, t, done.sale_id, i.printed_no))) done.printed_no = i.printed_no;
       return view(done, true);
     }
     await recordOffline(ctx, i, hash);

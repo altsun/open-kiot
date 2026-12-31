@@ -7,7 +7,7 @@ keywords: [khoá sổ, chốt sổ, mốc khoá, phiếu đóng băng, book-clos
 version: 0.2.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: cc9c2bae69a387a4e3b2a6ddf6489fa6ab27df10
+commit: 8101baa52b9d2d32f09a76ae6673aa259a971535
 updated: 2026-12-27
 origin: retrospective
 spec: proposed

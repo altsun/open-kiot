@@ -9,6 +9,7 @@ import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { emitConfirmed } from '../ban-hang/ghi-don.js';
 import { money, saleBranch } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
+import { noLike, printedNoOf } from '../ban-hang/so-phieu.js';
 import { atMine } from '../hoa-don/doc.js';
 import { BASE } from './cong-tac.js';
 import { reasonOut } from './ly-do.js';
@@ -20,7 +21,7 @@ const itemOut = z.object({ sale_id: z.string(), sale_no: z.string(), printed_no:
 type Item = z.infer<typeof itemOut>;
 type Row = Omit<Item, 'created_at' | 'received_at' | 'decided_at'> & { id: string; waiting: boolean; created_at: Date; received_at: Date; decided_at: Date | null };
 const FROM = sql`kiot_don_mat_mang d JOIN kiot_sale s ON s.tenant_id = d.tenant_id AND s.id = d.sale_id JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id`;
-const rowsOf = async (tx: Tx, t: string, where: RawBuilder<unknown>, limit: number) => (await sql<Row>`SELECT s.id::text, d.review_status = 'pending' AS waiting, s.doc_ref AS sale_id, s.sale_no, d.printed_no, q.code AS quay, q.chi_nhanh AS branch, to_char(s.business_date, 'YYYY-MM-DD') AS business_date,
+const rowsOf = async (tx: Tx, t: string, where: RawBuilder<unknown>, limit: number) => (await sql<Row>`SELECT s.id::text, d.review_status = 'pending' AS waiting, s.doc_ref AS sale_id, s.sale_no, ${printedNoOf('s')} AS printed_no, q.code AS quay, q.chi_nhanh AS branch, to_char(s.business_date, 'YYYY-MM-DD') AS business_date,
       d.created_at, d.received_at, s.created_by_name AS cashier_name, d.sent_by_name, d.seller_unverified, s.total::text, d.recomputed_total::text, d.reasons, d.review_status, d.decided_by_name, d.decided_at, d.note
     FROM ${FROM} WHERE d.tenant_id = ${t}::bigint AND ${where} ORDER BY waiting DESC, s.id DESC LIMIT ${limit}`.execute(tx)).rows;
 const view = ({ id: _id, waiting: _w, ...r }: Row): Item => ({ ...r, total: money(r.total), recomputed_total: r.recomputed_total === null ? null : money(r.recomputed_total),
@@ -40,7 +41,7 @@ export const offlineListAction = defineAction({
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, p = `%${i.q.replace(/[\\%_]/g, '\\$&')}%`, [w, last] = i.cursor?.split('.') ?? [];
     const rows = await rowsOf(tx, t, sql`${mine(ctx)} AND (${i.status} = 'all' OR d.review_status = ${i.status}) AND (${i.unverified ?? null}::text IS NULL OR d.seller_unverified = ${i.unverified === 'true'})
       AND (${i.from ?? null}::date IS NULL OR s.business_date >= ${i.from ?? null}::date) AND (${i.to ?? null}::date IS NULL OR s.business_date <= ${i.to ?? null}::date) AND (${i.branch ?? null}::text IS NULL OR q.chi_nhanh = ${i.branch ?? null})
-      AND (${i.q} = '' OR s.sale_no ILIKE ${p} OR d.printed_no ILIKE ${p} OR s.partner_name ILIKE ${p} OR s.partner_phone ILIKE ${p} OR s.created_by_name ILIKE ${p})
+      AND (${i.q} = '' OR ${noLike('s', p)} OR s.partner_name ILIKE ${p} OR s.partner_phone ILIKE ${p} OR s.created_by_name ILIKE ${p})
       AND (${last ?? null}::bigint IS NULL OR (d.review_status = 'pending', s.id) < (${w === '1'}, ${last ?? null}::bigint))`, i.limit + 1);
     const page = rows.slice(0, i.limit), end = page[page.length - 1];
     const pending = (await sql<{ n: number }>`SELECT count(*)::int AS n FROM ${FROM} WHERE d.tenant_id = ${t}::bigint AND d.review_status = 'pending' AND ${mine(ctx)}`.execute(tx)).rows[0]!.n;

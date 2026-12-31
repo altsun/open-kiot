@@ -14,6 +14,7 @@ import { readShortfalls } from './tang-thieu.js';
 import { fold, folded } from './bo-dau.js';
 import { assertCounterStaff, type Tx } from './nap.js';
 import { shipOf } from './tien-ship.js'; // L2-SHIP
+import { noLike, printedNoOf } from './so-phieu.js';
 
 export const money = (v: string) => fromScaled(toScaled(v, SCALE.money), SCALE.money);
 export const qty = (v: string) => fromScaled(toScaled(v, SCALE.qty), SCALE.qty);
@@ -63,7 +64,7 @@ export async function itemsById(tx: Tx, tenantId: string, kho: string, ids: read
 }
 
 export interface SaleListRow {
-  id: string; sale_id: string; sale_no: string; business_date: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
+  id: string; sale_id: string; sale_no: string; printed_no: string; business_date: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
   // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — cột của màn Đơn hàng (open-pos orders/orderRows.ts:52-76)
   partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; qr_waiting: string; items: string; created_at: Date; created_by_name: string;
   note: string; source_code: string; source_name: string; // L2-NB
@@ -74,7 +75,7 @@ export interface SaleListRow {
 // [2026-12-27 03:18 PM Johnny Chu - Chu Hoàng Anh] L2-DL — điều kiện lọc dùng chung cho danh sách và dòng tổng
 interface SaleFilter { from: string; to: string; q: string; status?: string; source?: string; /** L2-DON-VIEC: đã in bill chưa */ printed?: 'yes' | 'no' }
 const saleFilter = (tenantId: string, quayId: string, f: SaleFilter) => { const p = like(f.q); return sql`tenant_id = ${tenantId}::bigint AND quay_id = ${quayId}::bigint AND business_date BETWEEN ${f.from}::date AND ${f.to}::date
-       AND (${f.q} = '' OR sale_no ILIKE ${p} OR partner_name ILIKE ${p} OR partner_code ILIKE ${p})
+       AND (${f.q} = '' OR ${noLike('kiot_sale', p)} OR partner_name ILIKE ${p} OR partner_code ILIKE ${p})
        AND (${f.printed ?? null}::text IS NULL OR (${f.printed ?? null}::text = 'yes') = EXISTS (SELECT 1 FROM kiot_sale_in_bill b WHERE b.tenant_id = kiot_sale.tenant_id AND b.sale_id = kiot_sale.id))
        AND (${f.source ?? null}::text IS NULL OR source_code = ${f.source ?? null})
        AND (${f.status ?? null}::text IS NULL OR ${f.status ?? null}::text = CASE sale_status WHEN 'awaiting_payment' THEN 'awaiting_payment' WHEN 'voided' THEN 'cancelled' ELSE 'completed' END)`; };
@@ -89,7 +90,7 @@ export async function saleTotals(tx: Tx, tenantId: string, quayId: string, f: Sa
 /** Đơn của một quầy, mới nhất trước; con trỏ là mốc id nên đơn mới chen vào không làm lặp / sót trang sau. Lấy dư một dòng để biết còn trang. */
 export async function listSales(tx: Tx, tenantId: string, quayId: string, f: SaleFilter & { cursor?: string; limit: number }): Promise<SaleListRow[]> {
   return (await sql<SaleListRow>`
-    SELECT id::text, doc_ref AS sale_id, sale_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, sale_status, accounting_status, partner_phone, created_at, created_by_name, note, source_code, source_name, CASE WHEN ${hasZ} THEN sale_no || 'Z' ELSE '' END AS z_code,
+    SELECT id::text, doc_ref AS sale_id, sale_no, ${printedNoOf('kiot_sale')} AS printed_no, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_name, total::text, payment_status, sale_status, accounting_status, partner_phone, created_at, created_by_name, note, source_code, source_name, CASE WHEN ${hasZ} THEN sale_no || 'Z' ELSE '' END AS z_code,
            coalesce((SELECT json_agg(json_build_object('method', p.method_code, 'amount', p.amount::text) ORDER BY p.id, p.n) FROM kiot_sale_payment_hl p
                       WHERE p.tenant_id = kiot_sale.tenant_id AND p.sale_id = kiot_sale.id), '[]'::json) AS payments,
            CASE WHEN sale_status = 'voided' THEN 0 ELSE paid_total END::text AS paid_total, CASE WHEN sale_status = 'voided' THEN 0 ELSE debt_total END::text AS debt,

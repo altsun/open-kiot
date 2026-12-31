@@ -9,13 +9,6 @@ import { caBranch, caSelect, reportOut } from '../actions/ca.js';
 import { money } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
 
-/** Ca của quầy lúc lập đơn, nếu đã chốt. Giữ khoá để ca không chốt giữa chừng: hoặc ca chốt thấy đơn này, hoặc đơn này thấy ca đã chốt. */
-export async function closedShiftAt(tx: Tx, t: string, quayId: string, at: Date): Promise<string | null> {
-  const c = (await sql<{ id: string; status: string }>`SELECT id::text, status FROM kiot_ca WHERE tenant_id = ${t}::bigint AND quay_id = ${quayId}::bigint AND opened_at <= ${at} AND (closed_at IS NULL OR closed_at >= ${at})
-    ORDER BY opened_at DESC LIMIT 1 FOR SHARE`.execute(tx)).rows[0];
-  return c?.status === 'closed' ? c.id : null;
-}
-
 const lateOut = z.object({ count: z.number(), total: z.string(), by_payment: z.array(z.object({ method: z.string(), amount: z.string() })) });
 async function lateOf(tx: Tx, t: string, caId: string): Promise<z.infer<typeof lateOut>> {
   const n = (await sql<{ count: number; total: string }>`SELECT count(*)::int AS count, coalesce(sum(s.total), 0)::text AS total FROM kiot_don_mat_mang d JOIN kiot_sale s ON s.tenant_id = d.tenant_id AND s.id = d.sale_id

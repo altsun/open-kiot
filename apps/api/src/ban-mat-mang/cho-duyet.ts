@@ -5,6 +5,7 @@ import { sql } from 'kysely';
 import { z } from 'zod';
 import { Errors } from '@bizcity/platform/core/errors';
 import type { Tx } from '../ban-hang/nap.js';
+import { printedNoOf } from '../ban-hang/so-phieu.js';
 import { reasonOut } from './ly-do.js';
 
 export const PENDING_CODE = 'SALE_PENDING_REVIEW';
@@ -22,7 +23,7 @@ export const offlineOut = z.object({ created_at: z.string(), received_at: z.stri
 type Offline = z.infer<typeof offlineOut>;
 /** Phần "lập lúc mất mạng" của một đơn; null = đơn có mạng. */
 export async function offlineOf(tx: Tx, t: string, saleId: string): Promise<Offline | null> {
-  const r = (await sql<Omit<Offline, 'created_at' | 'received_at'> & { created_at: Date; received_at: Date }>`SELECT d.created_at, d.received_at, d.printed_no, s.created_by_name AS cashier_name, d.sent_by_name, d.seller_unverified, d.reasons, d.review_status
+  const r = (await sql<Omit<Offline, 'created_at' | 'received_at'> & { created_at: Date; received_at: Date }>`SELECT d.created_at, d.received_at, ${printedNoOf('s')} AS printed_no, s.created_by_name AS cashier_name, d.sent_by_name, d.seller_unverified, d.reasons, d.review_status
     FROM kiot_don_mat_mang d JOIN kiot_sale s ON s.tenant_id = d.tenant_id AND s.id = d.sale_id WHERE d.tenant_id = ${t}::bigint AND d.sale_id = ${saleId}::bigint`.execute(tx)).rows[0];
   return r ? { ...r, created_at: r.created_at.toISOString(), received_at: r.received_at.toISOString() } : null;
 }
