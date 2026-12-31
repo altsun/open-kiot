@@ -88,7 +88,9 @@ describe('P5-HDDT-SS sửa số hoá đơn', () => {
     expect(await k.ok(sua({ invoice_date: day(-1) }))).toMatchObject({ state: 'done', invoice_no: `C26T${k.RUN}`, invoice_date: day(-1) });
     const nk = (await log(s)).map((x) => x.message).join('|');
     expect(nk).toContain(`${cu} → C26T${k.RUN}`); expect(nk).toContain('Kế toán lập thay thế');
-    expect((await k.ok(k.goi('ql', 'GET', `/kiot/ban-hang/${s.sale_id}`))).created_at.slice(0, 4)).toBe(day(0).slice(0, 4)); // đơn bán không đổi ngày
+    // [2027-01-01 01:08 AM Johnny Chu - Chu Hoàng Anh] P5-HDDT-SS — created_at là giờ UTC, day() là ngày Việt Nam: so thẳng thì trượt từ 0 đến 7 giờ sáng ngày 1/1
+    const lap = new Date((await k.ok(k.goi('ql', 'GET', `/kiot/ban-hang/${s.sale_id}`))).created_at);
+    expect(new Date(lap.getTime() + 7 * 3_600_000).toISOString().slice(0, 4)).toBe(day(0).slice(0, 4)); // đơn bán không đổi ngày
   });
 
   it('tự ghi số cho hoá đơn chưa có số: ghi xong còn gửi cơ quan thuế; người ngoài phạm vi không làm được', async () => {

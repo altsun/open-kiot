@@ -1,0 +1,7 @@
+/* Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE. */
+/* [2026-12-31 10:55 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET-MAN — các công tắc ở Thiết lập: ô chọn nằm cùng dòng với chữ. Trước đó nút tròn nhận kiểu ô nhập tiền của .ks-form (cao 52px, giãn hết bề ngang). */
+.ks .ks-form.ks-switch { justify-items: start; max-width: 720px; }
+.ks .ks-form.ks-switch > label:has(> input[type='radio']) { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-sm); font-weight: 400; cursor: pointer; }
+.ks .ks-form.ks-switch > label > input[type='radio'] { flex: none; width: 18px; height: 18px; margin: 0; }
+.ks .ks-form.ks-switch > label:not(:has(> input[type='radio'])) { width: 100%; }
+.ks .ks-form.ks-switch > label > input:not([type='radio']) { width: 100%; box-sizing: border-box; height: var(--control); font-size: var(--fs-md); text-align: left; }

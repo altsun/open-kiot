@@ -53,6 +53,16 @@ describe('P-OFF — người duyệt đơn lập lúc mất mạng', () => {
     await gui(200);
     expect([await xem(ca1), await xem(ca2)]).toEqual([[1, tien(2)], [0, tien(1)]]);
     await m.k.ok(m.k.goi('ql', 'PUT', '/kiot/ca/bat-buoc', { require_shift: false, reason: 'thử xong' }));
+    // danh sách ca đã chốt cho ra mã ca và đúng số của biên bản; kế toán không đứng quầy nào vẫn thấy, chi nhánh khác thì không
+    const ds = async (who: string, q = ''): Promise<Row> => m.k.ok(m.k.goi(who, 'GET', `/kiot/ca/da-chot?quay=${m.Q}${q}`));
+    const gon = (r: Row) => r.items.map((x: Row) => [x.ca_id, x.late_offline, x.after_close]);
+    const mong = [[ca2.ca_id, { count: 0, total: '0' }, { count: 1, total: '100000' }], [ca1.ca_id, { count: 1, total: '100000' }, { count: 2, total: '200000' }]];
+    for (const who of ['kt', 'ktcn', 'ql', 'tn']) expect([who, gon(await ds(who))]).toEqual([who, mong]);
+    for (const who of ['ktxa', 'qlxa', 'ktb']) expect([who, (await ds(who)).items]).toEqual([who, []]);
+    const dau = await ds('kt', '&late=true&limit=1');
+    expect([gon(dau), gon(await ds('kt', `&late=true&limit=1&cursor=${dau.next_cursor}`))]).toEqual([[mong[0]], [mong[1]]]);
+    const ca3 = await mo(); await chot(ca3);
+    expect([gon(await ds('kt', '&limit=1'))[0][0], gon(await ds('kt', '&late=true')).length]).toEqual([ca3.ca_id, 2]);
   });
 
   it('người bán không tự duyệt đơn của mình, kể cả khi là cửa hàng trưởng và nhờ người khác gửi bù; cửa hàng trưởng khác duyệt được', async () => {
