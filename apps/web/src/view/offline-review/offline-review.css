@@ -1,0 +1,65 @@
+/* Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE. */
+/* [2026-12-31 10:31 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET-MAN — màn duyệt đơn bán lúc mất mạng và ca đã chốt. Bộ kiểu bz-table chỉ có ở khung quản trị, nên bảng ở máy bán có kiểu riêng, đọc màu và khoảng cách từ token của lõi. */
+.om-count { display: inline-block; min-width: 20px; margin-left: var(--space-1); padding: 0 6px; border-radius: 999px; background: var(--destructive); color: var(--primary-foreground); font-size: var(--fs-xs); font-style: normal; font-weight: 700; line-height: 20px; text-align: center; }
+.om-lead { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-3); margin: 0; }
+.om-lead b { font-size: var(--fs-lg); }
+.om-lead b[data-n]:not([data-n='0']) { color: var(--warning); }
+.om-lead span { color: var(--muted-foreground); }
+.om .ks-chips a { text-decoration: none; }
+.om .ks-chips a[aria-current] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.ks .om .ks-filters :is(input:not([type='checkbox']), select) { height: var(--control-sm); padding: 0 var(--space-3); border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--card); color: var(--foreground); font: inherit; }
+.om-search { display: flex; flex: 1 1 320px; align-items: end; gap: var(--space-2); max-width: 560px; }
+.om-search .bz-field { flex: 1; min-width: 0; }
+.ks .om .ks-filters .om-search input { width: 100%; box-sizing: border-box; }
+.om-check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-sm); }
+.om-bad, .om-ok { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); }
+.om-bad { background: var(--destructive-soft); color: var(--destructive); }
+.om-ok { background: var(--success-soft); color: var(--success); font-weight: 600; }
+.om-wrap { border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); overflow-x: auto; }
+.om-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.om-table th { padding: var(--space-2) var(--space-3); background: var(--muted); color: var(--muted-foreground); font-weight: 600; text-align: left; white-space: nowrap; }
+.om-table td { padding: var(--space-3); border-top: 1px solid var(--border); vertical-align: top; }
+.om-table tbody tr:hover td { background: var(--accent); }
+.om-table small { display: block; margin-top: 2px; color: var(--muted-foreground); font-size: var(--fs-xs); }
+.om-table [data-num] { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.om-table small.om-soft, .om-facts small { color: var(--warning); }
+.om-table [data-gap='-1'] { color: var(--destructive); font-weight: 700; }
+.om-table [data-gap='1'] { color: var(--warning); font-weight: 700; }
+.om-why { margin: 0; padding: 0; list-style: none; }
+.om-why li + li { margin-top: var(--space-1); }
+.om-act { text-align: right; white-space: nowrap; }
+.om-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.om-pages { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-3); }
+.om-sheet { display: grid; gap: var(--space-4); }
+.om-sheet :is(p, h4, dl, dd, ul) { margin: 0; }
+.om-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2) var(--space-4); }
+.om-facts dt, .om-money dt { color: var(--muted-foreground); }
+.om-facts dt { font-size: var(--fs-xs); }
+.om-facts dd { font-weight: 600; }
+.om-facts small { display: block; font-weight: 400; }
+.om-money { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: var(--space-2); }
+.om-money > div { padding: var(--space-2) var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--muted); }
+.om-money dd { font-size: var(--fs-md); font-weight: 700; }
+.om-reasons { display: grid; gap: var(--space-2); padding: 0; list-style: none; }
+.om-sheet h4 + .om-reasons { margin-top: var(--space-2); }
+.om-reasons li { display: grid; gap: 2px; padding: var(--space-3); border-left: 3px solid var(--warning); border-radius: var(--radius-sm); background: var(--warning-soft); }
+.om-reasons small { color: var(--muted-foreground); }
+.om-sheet .ks-lines { flex: none; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.om-note, .om-stop { display: grid; gap: var(--space-1); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--primary-soft); }
+.om-stop { background: var(--warning-soft); font-weight: 600; }
+.om-sheet .bz-field { display: grid; gap: var(--space-1); }
+.ks .om-sheet .bz-field input { width: 100%; box-sizing: border-box; height: var(--control); padding: 0 var(--space-3); border: 1px solid var(--input); border-radius: var(--radius-sm); font: inherit; }
+.om-past > summary { cursor: pointer; font-weight: 600; }
+.om-past[open] > summary { margin-bottom: var(--space-3); }
+.om-past > .ks-filters, .om-past > .om-lead { margin-bottom: var(--space-3); }
+@media (max-width: 960px) {
+  .om-table thead { display: none; }
+  .om-table, .om-table tbody, .om-table tr { display: block; }
+  .om-table tr { padding: var(--space-3); border-top: 1px solid var(--border); }
+  .om-table tr:first-child { border-top: 0; }
+  .om-table td { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-1) 0; border: 0; text-align: right; }
+  .om-table td::before { content: attr(data-label); flex: none; color: var(--muted-foreground); text-align: left; }
+  .om-table td.om-act { padding-top: var(--space-2); }
+  .om-table td.om-act::before { content: none; }
+  .om-table .om-act .bz-btn { width: 100%; }
+}

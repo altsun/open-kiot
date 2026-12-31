@@ -9,6 +9,8 @@ import type { Identity } from '../model/sale/api';
 import { isAdminHash, isCustomersHash, isEinvoicesHash, isFundHash, isHomeHash, isLookupHash, isOrdersHash, isReturnsHash, isSaleHash, isShiftHash, isStockMoveHash, isTransferHash } from '../model/route';
 import { isOnlineHash } from '../model/online/api';
 import { isBankTxnHash } from '../model/bank-txn/api';
+import { isReviewHash } from '../model/offline-review/api';
+import { useReviewLanding } from '../controller/offline-review/useLanding';
 import { isQrSetupHash } from '../model/qr-config/api';
 import { SalePage } from './sale/SalePage';
 import { isStockHash } from '../model/stock/route';
@@ -44,6 +46,8 @@ const ReportsPage = lazy(() => import('./report/ReportsPage').then((m) => ({ def
 const PoliciesPage = lazy(() => import('./report/PoliciesPage').then((m) => ({ default: m.PoliciesPage })));
 const TrainingPage = lazy(() => import('./training/TrainingPage').then((m) => ({ default: m.TrainingPage })));
 const BankTxnPage = lazy(() => import('./bank-txn/BankTxnPage').then((m) => ({ default: m.BankTxnPage })));
+// [2026-12-31 10:33 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET-MAN — màn duyệt đơn bán lúc mất mạng; kế toán không bán hàng thì mở máy là vào thẳng màn này
+const ReviewPage = lazy(() => import('./offline-review/ReviewPage').then((m) => ({ default: m.ReviewPage })));
 const OnlinePage = lazy(() => import('./online/OnlinePage').then((m) => ({ default: m.OnlinePage })));
 
 export interface ScreenProps { call: KeyedCall; identity?: Identity; hash: string; onSignedOut?: () => void }
@@ -66,6 +70,7 @@ const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<Scre
   [isQrSetupHash, QrConfigPage],
   [isBankTxnHash, BankTxnPage],
   [isOnlineHash, OnlinePage],
+  [isReviewHash, ReviewPage],
   [isEinvoicesHash, EinvoicesPage],
   [isSettingsHash, SettingsPage],
 ];
@@ -82,6 +87,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
     return () => removeEventListener('hashchange', on);
   }, []);
   const tabs = usePageTabs(call, hash, isPage), allowed = useAdminAllowed(call, identity), seen = usePageNews(hash);
+  useReviewLanding(call, identity);
   const screen = (at: string, Screen = screenOf(at)) => (
     <ScreenGuard at={at}>
       <Suspense fallback={<Waiting text={vi.loadingScreen} />}>
