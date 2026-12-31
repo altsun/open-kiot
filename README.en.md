@@ -82,9 +82,3 @@ Details (Vietnamese): [CHANGELOG](CHANGELOG.md) · [Feature parity board](docs/n
 - Developers and AI assistants (Build a POS system with Claude Code, or any agent, on an existing base for AI-built business applications): [Developer guide](docs/HUONG-DAN-DEV.md) · [AGENTS.md](AGENTS.md) · [Writing business specifications](AI-DOC-TRUOC-KHI-VIET-TAI-LIEU-NGHIEP-VU/README.md) · [Silk Threads](docs/silk/README.md)
 - Feedback and bugs: [Issues](https://github.com/hoanganh8389/open-kiot/issues)
 - [License GPL-2.0-or-later](LICENSE): no license fee; servers, operations, AI and partners cost what you choose.
-
-<!-- opensilk:contact:start -->
-**Contact:** Johnny Chu (Chu Hoàng Anh)
-
-📞 0931576886 · ✉️ [hoanganh.itm@gmail.com](mailto:hoanganh.itm@gmail.com) · [x.com/hlvchu](https://x.com/hlvchu) · [x.com/johnnychubiz](https://x.com/johnnychubiz) · [bizcity.vn](https://bizcity.vn)
-<!-- opensilk:contact:end -->
