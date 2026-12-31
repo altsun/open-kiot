@@ -175,7 +175,6 @@ test('màn Khách hàng: có cột hạng và lọc theo hạng, Excel chỉ g�
   expect(all.name).toMatch(/^khach-hang-\d{12}\.xls$/);
   expect(all.text.match(/<tr>/g)).toHaveLength(3);
   for (const s of ['STT', 'Mua gần nhất', X.phone, Y.phone, '7 &#60;Chợ&#62; Lớn', Y.email]) expect(all.text).toContain(s);
-
   await filter.nth(2).fill('Vàng');
   await expect(rows).toHaveCount(1);
   const one = await save();
