@@ -18,6 +18,7 @@ import { paperOut } from '../voucher/giay.js';
 import { shipOut } from '../ban-hang/tien-ship.js'; // L2-SHIP
 import { saleVouchersOut, shopVouchersOut, vouchersIn, viewVouchers } from '../voucher/tren-don.js';
 import { previewPoints } from '../diem/so-diem.js';
+import { claimIntent } from '../ban-mat-mang/y-dinh.js'; // P-OFF
 
 const DEC = z.string().regex(/^\d+(\.\d+)?$/, 'Số thập phân dạng chuỗi, không âm');
 const lineIn = z.object({
@@ -131,5 +132,5 @@ export const saleConfirmAction = defineAction({
   // [2026-12-26 11:45 PM Johnny Chu - Chu Hoàng Anh] SR-K3 — chi nhánh của quầy: lõi so với auth.branchScope, ngoài phạm vi ⇒ 403 BRANCH_OUT_OF_SCOPE
   branchOf: (ctx, input) => quayBranch(ctx.data.tx as unknown as Tx, ctx.tenant.id, input.quay),
   evidence: { objectType: SALE_DOC_TYPE, objectId: (_i, o) => o.sale_id },
-  handler: (ctx, input) => confirmSale(ctx, input),
+  handler: async (ctx, input) => { await claimIntent(ctx, ctx.idempotencyKey); return confirmSale(ctx, input); },
 });

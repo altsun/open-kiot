@@ -31,4 +31,10 @@ export async function assertBookOpen(tx: Tx, tenantId: string, s: Subject): Prom
   const message = await bookClosed(tx, tenantId, s);
   if (message) throw Errors.conflict(message, { code: 'BOOK_CLOSED' });
 }
+/** Mốc khoá sổ đã qua giờ `at` của chi nhánh chưa; giữ khoá chung như assertBookOpen. Trả câu báo, null = còn mở. */
+export async function closedAt(tx: Tx, tenantId: string, branch: string, at: Date): Promise<string | null> {
+  await sql`SELECT pg_advisory_xact_lock_shared(hashtextextended(${KEY(tenantId)}, 0))`.execute(tx);
+  const r = (await sql<{ label: string }>`SELECT ${LABEL} AS label FROM kiot_khoa_so k WHERE k.tenant_id = ${tenantId}::bigint AND k.chi_nhanh = ${branch} AND date_trunc('second', ${at}::timestamptz) <= k.closed_at`.execute(tx)).rows[0];
+  return r ? `Chi nhánh đã khoá sổ đến ${r.label}` : null;
+}
 export const lockForSetting = (tx: Tx, tenantId: string) => sql`SELECT pg_advisory_xact_lock(hashtextextended(${KEY(tenantId)}, 0))`.execute(tx);
