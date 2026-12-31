@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — câu báo đơn gửi mãi chưa được nhận.
 // [2026-12-28 11:06 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — chữ của phần bán khi mất mạng; lời theo open-pos@104b3075:react/src/features/fallback/FallbackBanner.tsx, features/checkout/useCheckout.ts.
 export const offlineVi = {
   off_on: 'Đang bán chế độ dự phòng',
@@ -10,6 +11,7 @@ export const offlineVi = {
   off_waiting: '{n} đơn chờ gửi ({total}).',
   off_keep: 'Không xoá dữ liệu trình duyệt, không đổi máy cho tới khi gửi xong.',
   off_refused: 'Máy chủ không nhận {n} đơn, cần xử lý tay: {why}',
+  off_stuck: 'Máy chủ có trả lời nhưng chưa nhận {n} đơn, máy tự gửi lại: {why}.',
   off_codes: 'Còn {n} số phiếu dự trữ.',
   off_codes_low: 'Còn {n} số phiếu dự trữ (sắp hết).',
   off_codes_none: 'Hết số phiếu dự trữ: bill in mã tạm DP…, máy chủ cấp số khi gửi bù.',

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — khai đơn mất mạng chưa gửi khi chốt ca.
 // [2026-12-27 01:03 PM Johnny Chu - Chu Hoàng Anh] L1-CA — đếm két, nội dung chốt ca, phiếu chốt ca.
 import { describe, expect, it } from 'vitest';
 import { cashCountTotal } from '@open-kiot/retail-kernel';
@@ -41,6 +42,10 @@ describe('L1-CA nội dung chốt', () => {
     expect(closeBody({ ca_id: '7', blockers: [{ kind: 'awaiting_payment', ref: 'A', message: '' }] }, c, ' khách hẹn ', OK)).toMatchObject({ force: true, note: 'khách hẹn' });
   });
   it('đơn chưa rõ kết quả trên máy được ghi vào ghi chú ca, không giả làm việc dở của máy chủ', () => {
+    const nay = closeBody({ ca_id: '7', blockers: [] }, c, ' mai gửi ', { ...OK, owed: { count: 2, total: '155500' } });
+    expect([nay.offline_pending, nay.note, nay.force]).toEqual([{ count: 2, total: '155500', reason: 'mai gửi' }, 'Còn 2 đơn mất mạng chưa gửi (155.500): mai gửi', undefined]);
+    expect(closeBody({ ca_id: '7', blockers: [] }, c, 'x'.repeat(400), { unsure: 1, unsureTotal: '1000', owed: { count: 2, total: '155500' } })).toMatchObject({ offline_pending: { reason: 'x'.repeat(300) }, note: expect.stringMatching(/^Còn 1 đơn chưa rõ kết quả .*Còn 2 đơn mất mạng chưa gửi/) });
+    expect(closeBody({ ca_id: '7', blockers: [] }, c, '', { ...OK, owed: { count: 0, total: '0' } })).not.toHaveProperty('offline_pending');
     const b = closeBody({ ca_id: '7', blockers: [] }, c, 'mất mạng', { unsure: 2, unsureTotal: '465000' });
     expect(b.note).toBe('Còn 2 đơn chưa rõ kết quả (tổng 465.000). Lý do: mất mạng');
     expect(b).not.toHaveProperty('force');

@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] MM-5 — số trên phiếu (printed_no).
 // [2026-12-27 11:54 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — hợp đồng đọc đơn của quầy: kiot.sale.list (theo con trỏ), kiot.sale.get. Tiền là chuỗi thập phân.
 import type { DebtPart, PaidLine } from '../debt/api';
 import type { KeyedCall } from '../http';
 import type { Receipt } from '../sale/api';
 
-export interface OrderRow { sale_id: string; sale_no: string; business_date: string; quay: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
+export interface OrderRow { sale_id: string; sale_no: string; /** Số trên phiếu khách cầm; khác sale_no khi bán lúc mất mạng. Máy chủ cũ không trả. */ printed_no?: string; business_date: string; quay: string; partner_name: string; total: string; payment_status: string; sale_status: string; accounting_status: string;
   partner_phone: string; payments: { method: string; amount: string }[]; paid_total: string; debt: string; offset: string; /** Phần QR chưa về. */ qr_waiting: string; items: string; created_at: string; created_by_name: string;
   /** Nợ còn lại sau các lần thu. */ debt_remaining: string; source_name: string; /** Mã bill Z, trống = không có. */ z_code: string; /** Số lần đã in bill. */ print_count?: number
   /** Phiếu kế toán lập (L2-BH10): chỉ xem, không cộng; mã khách trống = không bán tiếp được. */ ledger?: { partner_code: string } }

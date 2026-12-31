@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — đổi người đứng quầy phải xin dải mới; đếm đơn chưa gửi khi chốt ca; máy chủ giả trả mã người đúng khuôn user:<id>.
 // [2026-12-30 06:02 PM Johnny Chu - Chu Hoàng Anh] MM-5, MM-6 — đơn mất mạng của quầy khác trên cùng máy, số trên phiếu khác số máy chủ, gửi lại sau khi đơn đã rời hàng đợi, trình duyệt không mở được kho. Máy chủ giả theo BAN-MAT-MANG-v1.
 import { describe, expect, it } from 'vitest';
 import type { OutboxStore } from '../src/core-candidate/outbox-store';
@@ -16,25 +17,25 @@ const DAU = { shift: { ca_id: '9', opened_at: 'x', opened_by_name: 'Lan' }, requ
 const loi = (status: number) => Object.assign(new Error(`lỗi ${status}`), { status, code: status === 0 ? 'NETWORK_ERROR' : 'X' });
 const DONG = [{ line_key: 'a', item_id: 'id-SUA', unit: 'Hộp', qty: '2' }];
 const hoi = (quay: string): QuoteAsk => ({ quay, lines: DONG, promo: { selected: [], coupons: [], gift_qty: {} } }), than = (quay: string) => ({ quay, lines: DONG, payments: [{ method: 'TM', amount: '216000' }], expected_total: '216000' });
-type Gui = { cart: { quay: string }; intent_key: string; printed_no: string };
+type Gui = { cart: { quay: string }; intent_key: string; range_id: string; printed_no: string };
 
 function may(o: { kv?: LocalStore; outbox?: OutboxStore<OfflineRow> } = {}) {
-  const outbox = memoryOutbox<OfflineRow>(), song = { co: true, gui: undefined as ((b: Gui) => unknown) | undefined }, da: string[] = [];
+  const outbox = memoryOutbox<OfflineRow>(), song = { co: true, gui: undefined as ((b: Gui) => unknown) | undefined, ai: 'lan' }, da: string[] = [], xin: { quay: string; return_codes: string[] }[] = [];
   let so = 0, khoa = 0;
   const call = async (id: string, input: Record<string, unknown>) => {
     if (!song.co) throw loi(0);
     if (id === 'kiot.offline.bundle') return { unchanged: false, version: 'v1', server_time: new Date(T).toISOString(), next_cursor: null, head: { ...DAU, counter: { code: input.quay, name: 'Q', branch: 'CN', kho: 'K' } }, items: [SUA] };
-    if (id === 'kiot.offline.range') { so += 100; return { range_id: `D${so}`, codes: Array.from({ length: 30 }, (_, i) => `BL${so + i}`), expires_at: '2027-01-01T00:00:00+07:00', cashier: { id: 'lan' }, ca_id: '9' }; }
+    if (id === 'kiot.offline.range') { so += 100; xin.push(input as never); return { range_id: `D${so}`, codes: Array.from({ length: 30 }, (_, i) => `BL${so + i}`), expires_at: '2027-01-01T00:00:00+07:00', cashier: { id: `user:${song.ai}` }, ca_id: '9' }; }
     if (id === 'kiot.offline.submit') { const b = input as never as Gui; da.push(b.cart.quay); return song.gui?.(b) ?? { sale_id: 'S', sale_no: b.printed_no, printed_no: b.printed_no, outcome: 'posted', reasons: [] }; }
     if (id === 'kiot.sale.quote' || id === 'kiot.sale.confirm') return { quaServer: id };
     return {};
   };
   const e = offlineEngine({ call, kv: o.kv ?? memoryStore(), outbox: o.outbox ?? outbox, now: () => T, newId: () => `k${++khoa}`, device: 'm1' }), api = offlineApi(saleApi(call as never), e, () => T);
   e.allow(true);
-  const dung = (quay: string, tenantId = '1') => e.open({ tenantId, userId: 'lan', quay });
+  const dung = (quay: string, tenantId = '1') => e.open({ tenantId, userId: song.ai, quay });
   /** Mất mạng, bán một đơn, rồi có mạng lại; chưa gửi bù. */
   const ban = async (quay: string, key = KEY) => { song.co = false; e.turnOn(); const r = await api.confirm(than(quay), key, await api.quote(hoi(quay))); song.co = true; return r; };
-  return { e, api, song, da, dung, ban, conLai: () => outbox.rows.map((r) => r.scope) };
+  return { e, api, song, da, xin, dung, ban, conLai: () => outbox.rows.map((r) => r.scope) };
 }
 
 describe('MM-6 máy đổi quầy', () => {
@@ -117,4 +118,44 @@ it('trình duyệt không mở được kho trên máy: bán có mạng vẫn ch
   for (let i = 0; i < 4; i++) await expect(m.api.quote(hoi('Q1'))).rejects.toMatchObject({ status: 0 });
   expect([m.e.view().active, m.e.shop()]).toEqual([false, null]);
   await expect(m.e.sell(than('Q1'), KEY, {} as never)).rejects.toMatchObject({ code: 'OFFLINE_LOCAL', details: { code: 'OFFLINE_NOT_SAVED' } });
+});
+
+// người bán của đơn là người xin dải số, và người bán không được tự duyệt đơn của mình (BAN-MAT-MANG-v1 mục 4, 7)
+describe('đổi người đứng quầy', () => {
+  it('người mới xin dải mới, trả lại số người cũ chưa dùng; đơn của mỗi người gửi về đúng dải của người đó', async () => {
+    const m = may(), gui: [string, string][] = [];
+    m.song.gui = () => { throw loi(0); };
+    await m.dung('Q1'); await m.ban('Q1');
+    m.song.ai = 'mai';
+    await m.dung('Q1');
+    expect([m.xin.length, m.xin[1]!.return_codes.length, m.xin[1]!.return_codes.includes('BL100')]).toEqual([2, 29, false]);
+    const r = await m.ban('Q1', saleKey(T + 1));
+    expect(r.sale_no).toBe('BL200');
+    m.song.gui = (b) => { gui.push([b.range_id, b.printed_no]); return undefined; };
+    await m.e.push();
+    expect([gui, m.conLai()]).toEqual([[['D100', 'BL100'], ['D200', 'BL200']], []]);
+  });
+  it('đổi người khi đang mất mạng: chưa có dải của mình thì không bán bằng dải của người cũ', async () => {
+    const m = may();
+    await m.dung('Q1');
+    m.song.co = false; m.song.ai = 'mai';
+    await m.dung('Q1');
+    m.e.turnOn();
+    expect([m.e.view().ready, m.e.view().codes]).toEqual([false, 0]);
+    await expect(m.api.confirm(than('Q1'), KEY, await m.api.quote(hoi('Q1')))).rejects.toMatchObject({ details: { code: 'OFFLINE_NO_RANGE' } });
+    expect(m.conLai()).toEqual([]);
+  });
+});
+
+describe('chốt ca khi còn đơn chưa gửi', () => {
+  it('đếm đơn của quầy từ lúc mở ca, cả khi màn bán đã đóng; đơn ca trước không tính; gửi bù ngay mở lại được quầy', async () => {
+    const m = may(), LAN = { tenantId: '1', userId: 'lan', quay: 'Q1' }, iso = (ms: number) => new Date(ms).toISOString();
+    m.song.gui = () => { throw loi(0); };
+    await m.dung('Q1'); await m.ban('Q1');
+    m.e.close();
+    expect([await m.e.owed(LAN, iso(T)), await m.e.owed(LAN, iso(T + 1)), await m.e.owed({ ...LAN, quay: 'Q2' }, iso(T))]).toEqual([{ count: 1, total: '216000' }, { count: 0, total: '0' }, { count: 0, total: '0' }]);
+    m.song.gui = undefined;
+    await m.e.settle(LAN);
+    expect([m.conLai(), await m.e.owed(LAN, iso(T))]).toEqual([[], { count: 0, total: '0' }]);
+  });
 });

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — câu báo đơn gửi mãi chưa được nhận.
 // [2026-12-28 11:06 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — chữ tiếng Anh của phần bán khi mất mạng.
 import type { offlineVi } from './offline-vi';
 export const offlineEn: Record<keyof typeof offlineVi, string> = {
@@ -11,6 +12,7 @@ export const offlineEn: Record<keyof typeof offlineVi, string> = {
   off_waiting: '{n} sales waiting to be sent ({total}).',
   off_keep: 'Do not clear browser data or change machines until they are sent.',
   off_refused: 'The server did not accept {n} sales, handle them by hand: {why}',
+  off_stuck: 'The server answers but has not accepted {n} sales yet, sending again automatically: {why}.',
   off_codes: '{n} reserved receipt numbers left.',
   off_codes_low: '{n} reserved receipt numbers left (running out).',
   off_codes_none: 'No reserved receipt numbers left: bills carry a temporary DP… code, the server assigns a number when sending.',

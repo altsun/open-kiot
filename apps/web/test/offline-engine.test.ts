@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — máy chủ giả trả mã người đúng khuôn user:<id>.
 // [2026-12-28 11:10 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — điều phối bán dự phòng: tự bật, lập đơn vào hàng đợi, gửi bù, và lớp trả lời thay máy chủ. Máy chủ ở đây là giả theo BAN-MAT-MANG-v1.
 import { describe, expect, it } from 'vitest';
 import { offlineEngine, type OfflineRow } from '../src/model/offline/engine';
@@ -22,17 +23,15 @@ async function quay(o: { dai?: number; ghi?: (n: number) => unknown; chan?: (id:
     await o.chan?.(id, input);
     if (id === 'kiot.offline.bundle' && may.tat) throw { status: 409, code: 'CONFLICT', message: 'Cửa hàng đã tắt', details: { code: 'OFFLINE_OFF' } };
     if (id === 'kiot.offline.bundle') return { unchanged: false, version: 'v1', server_time: new Date(may.now).toISOString(), next_cursor: null, head: DAU, items: [SUA] };
-    if (id === 'kiot.offline.range') return { range_id: 'D1', codes: Array.from({ length: o.dai ?? 50 }, (_, i) => `BL${i + 1}`), expires_at: '2027-01-01T00:00:00+07:00', cashier: { id: 'lan' }, ca_id: '9' };
+    if (id === 'kiot.offline.range') return { range_id: 'D1', codes: Array.from({ length: o.dai ?? 50 }, (_, i) => `BL${i + 1}`), expires_at: '2027-01-01T00:00:00+07:00', cashier: { id: 'user:lan' }, ca_id: '9' };
     if (id === 'kiot.offline.submit') { const r = o.ghi?.(++may.bien); if (r) throw r; return { sale_id: `S${may.bien}`, outcome: 'posted', reasons: [] }; }
     if (id === 'kiot.sale.confirm') return { sale_id: 'MANG' };
     if (id === 'kiot.sale.search-items') return { items: [] };
     return {};
   };
   const e = offlineEngine({ call, kv, outbox, now: () => may.now, newId: () => `k${goi.length}`, device: 'm1' }), api = offlineApi(saleApi(call), e, () => may.now);
-  e.allow(true);
-  await e.open(NOI);
-  const dut = async () => { may.song = false; for (let i = 0; i < 3; i++) await api.quote(HOI).catch(() => undefined); };
-  const goiLen = (id: string) => goi.filter((g) => g.id === id);
+  e.allow(true); await e.open(NOI);
+  const dut = async () => { may.song = false; for (let i = 0; i < 3; i++) await api.quote(HOI).catch(() => undefined); }, goiLen = (id: string) => goi.filter((g) => g.id === id);
   return { e, api, may, outbox, dut, goiLen, kv, call };
 }
 const DONG = [{ line_key: 'a', item_id: 'id-SUA', unit: 'Hộp', qty: '2' }];
@@ -115,6 +114,29 @@ describe('điều phối bán dự phòng', () => {
     const e = offlineEngine({ call: q.call, kv: q.kv, outbox: q.outbox, now: () => q.may.now, newId: () => 'z', device: 'm1' });
     e.allow(true); await e.open(NOI);
     expect([e.view().active, e.view().left.waiting, e.view().codes, e.shop()?.items.size]).toEqual([true, 1, 49, 1]);
+  });
+  // [2026-12-31 07:14 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — gói trên máy mất hoặc của bản cũ mà hàng đợi còn đơn
+  it('còn đơn chờ mà máy chưa có gói: vẫn bán có mạng bình thường, không vào dự phòng rồi báo lỗi', async () => {
+    const q = await quay();
+    await q.dut();
+    await q.api.confirm(than(), KEY, await q.api.quote(HOI));
+    q.may.song = true;
+    const chan = async (id: string, input: Record<string, unknown>, x?: { key?: string }) => { if (id.startsWith('kiot.offline.')) throw mang(); return q.call(id, input, x); };
+    const e = offlineEngine({ call: chan, kv: memoryStore(), outbox: q.outbox, now: () => q.may.now, newId: () => 'z', device: 'm1' }), api = offlineApi(saleApi(chan as never), e, () => q.may.now);
+    e.allow(true); await e.open(NOI);
+    expect([e.shop(), e.view().active, e.view().left.waiting]).toEqual([null, false, 1]);
+    e.allow(false); e.allow(true);
+    expect(e.view().active).toBe(false);
+    expect(await api.confirm(than(), saleKey(T + 1), {} as never)).toEqual({ sale_id: 'MANG' });
+  });
+  it('máy chủ có trả lời mà mãi không nhận một đơn: từ lần thứ ba nêu số phiếu và câu của máy chủ', async () => {
+    const q = await quay({ ghi: () => ({ status: 409, code: 'CONFLICT', message: 'Giờ lập ở tương lai', details: { queue: 'retry' } }) });
+    await q.dut();
+    await q.api.confirm(than(), KEY, await q.api.quote(HOI));
+    q.may.song = true;
+    const cau: string[][] = [];
+    for (let i = 0; i < 3; i++) { await q.e.push(); cau.push(q.e.view().stuck); }
+    expect([cau, q.e.view().left.waiting, q.e.view().refused]).toEqual([[[], [], ['BL1: Giờ lập ở tương lai']], 1, []]);
   });
   it('cửa hàng tắt công tắc: không xin gói, không xin số, mất mạng thì lỗi như cũ; đơn đã lập vẫn được gửi', async () => {
     const q = await quay();

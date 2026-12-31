@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 07:12 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — xin trình duyệt không tự dọn kho trên máy khi ổ đĩa đầy: trong đó có đơn đã thu tiền mà chưa gửi.
 // [2026-12-30 06:05 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — kho trên máy vẫn mở khi cửa hàng tắt công tắc: cần để gửi nốt đơn còn lại.
 // [2026-12-28 11:06 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — CONTROLLER bán khi mất mạng: một bộ điều phối cho cả trang, nhịp thử nối lại 15 giây, gửi bù 20 giây, giữ gói và dải số 2 phút (hỏng thì 1 phút). Theo open-pos@104b3075:react/src/features/fallback/{store.ts,FallbackBanner.tsx}.
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
@@ -28,7 +29,7 @@ function deviceId(): string {
 /** Trình duyệt không cho dùng IndexedDB thì mọi lần đọc ghi đều báo lỗi, màn bán có mạng vẫn chạy. */
 const tryOpen = <T extends object>(open: () => T): T => { try { return open(); } catch (e) { return new Proxy({} as T, { get: () => () => Promise.reject(e as Error) }); } };
 const engines = new WeakMap<KeyedCall, OfflineEngine>();
-function engineOf(call: KeyedCall): OfflineEngine {
+export function engineOf(call: KeyedCall): OfflineEngine {
   let e = engines.get(call);
   if (!e) engines.set(call, (e = offlineEngine({ call, kv: tryOpen(() => openLocalStore('open-kiot-mat-mang', 'kho')), outbox: tryOpen(() => openOutboxStore<OfflineRow>('open-kiot-gui-bu')), now: serverNow, newId, device: deviceId(), ...(globalThis.navigator?.locks ? { locks: navigator.locks } : {}) })));
   return e;
@@ -45,7 +46,7 @@ export function useOffline(call: KeyedCall): { api: SaleApi; net: Net } {
 /** Gắn người và quầy đang đứng, chạy các nhịp nền. Đổi chế độ thì tính lại giỏ: khuyến mại lúc có mạng do máy chủ tính (POS-UIA-315). */
 export function useOfflineAt(net: Net, who: Identity | null, quay: string | null, requote: () => void): void {
   const { engine, active, stale } = net, on = useShopInfo()?.offline_sale;
-  useEffect(() => { if (on !== undefined) engine.allow(on); }, [engine, on]);
+  useEffect(() => { if (on !== undefined) engine.allow(on); if (on) void navigator.storage?.persist?.().catch(() => false); /* nuot-loi: trình duyệt từ chối thì vẫn lưu như cũ */ }, [engine, on]);
   const tenantId = who?.tenantId, userId = who?.userId;
   useEffect(() => {
     if (!tenantId || !userId || !quay) return;

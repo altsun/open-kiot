@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] MM-7 — còn mã quét chưa tìm được thì không mở thanh toán.
 // [2026-12-27 01:17 PM Johnny Chu - Chu Hoàng Anh] L1-QUET — món quét, quà, lý do giảm, khách, hộp trả tiền đều gắn với hoá đơn lúc ra lệnh; hoá đơn đó không nhận được nữa thì báo, không ghi vào hoá đơn khác.
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — CONTROLLER màn bán: ghép danh tính, quầy, ca, giỏ, tìm hàng, báo giá, trả tiền, phím tắt. View chỉ nhận kết quả của hook này.
 //   Luồng theo open-pos@104b3075:react/src/features/sale/SaleScreen.tsx (openPayment, requirePayMethod, F2 / F7 / F8 / F9).
@@ -48,8 +49,7 @@ export type NotAdded = AddBlock | { code: 'locked' } | Lost;
 export type ManualAsk = { kind: 'gift'; to: Target } | { kind: 'discount'; key: string; d: ManualDiscount };
 export function useSale(call: KeyedCall, known?: Identity, nextFor: string | null = null, nextCode: string | null = null) {
   const { api, net } = useOffline(call);
-  const orders = useMemo(() => ordersApi(call), [call]);
-  const customers = useMemo(() => customersApi(call), [call]);
+  const orders = useMemo(() => ordersApi(call), [call]), customers = useMemo(() => customersApi(call), [call]);
   const counter = useCounter(api, known);
   const { who, quay } = counter;
   const [dialogOf, setDialogOf] = useState<{ tabId: string; choice: PayChoice } | null>(null);
@@ -135,8 +135,8 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
     if (payNext.tabId !== tab.id) return setPayNext(null); // đã sang hoá đơn khác: không mở hộp tiền ở đó
     if (search.waiting > 0) return;
     setPayNext(null);
-    if (!payBlocked && !notAdded && !search.note) void verify(() => setDialogOf(payNext)); // có mã không vào giỏ ⇒ để thu ngân xem câu báo trước
-  }, [payNext, search.waiting, search.note, payBlocked, notAdded, tab.id, verify]);
+    if (!payBlocked && !notAdded && !search.note && !search.failed) void verify(() => setDialogOf(payNext)); // có mã không vào giỏ ⇒ để thu ngân xem câu báo trước
+  }, [payNext, search.waiting, search.note, search.failed, payBlocked, notAdded, tab.id, verify]);
   /** Nút Thanh toán: chưa chọn hình thức ⇒ ô nháy đỏ và nhận con trỏ (SaleToolbar vẽ lại ô theo payMissing). */
   const pay = () => {
     const c = chosenPay(tab.payMethod, qrReady, Boolean(tab.exchange));

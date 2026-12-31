@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 08:05 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — còn đơn mất mạng chưa gửi thì gửi bù, hoặc ghi lý do mới chốt được.
 // [2026-12-27 01:01 PM Johnny Chu - Chu Hoàng Anh] L1-CA — VIEW đếm két và chốt ca: tổng tự cộng theo mệnh giá, việc dở phải có lý do mới chốt được. ADAPT open-pos@104b3075:react/src/features/shift/ShiftPage.tsx (CashCountTable, CloseForm).
 import { useState, type ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -16,12 +17,12 @@ export function CloseForm({ x, s, alert, t, f }: { x: ShiftState; s: ShiftSummar
   const c = countOf(text, f);
   const { machine } = x;
   const blocked = s.blockers.length > 0;
-  const mustReason = blocked || machine.unsure > 0;
+  const { owed } = machine, mustReason = blocked || machine.unsure > 0 || owed.count > 0;
   const diff = c.filled && !c.bad ? minus(c.total, s.expected_cash) : null;
   const d = diff === null ? null : sign(diff);
   const amount = diff === null ? '' : showMoney(abs(diff), f);
   const submit = () => {
-    const no = c.bad ? 'shift_bad' : !c.filled ? 'shift_must_count' : mustReason && !note.trim() ? 'shift_need_reason' : null;
+    const no = c.bad ? 'shift_bad' : !c.filled ? 'shift_must_count' : owed.count > 0 && note.trim().length < 3 ? 'shift_owed_reason' : mustReason && !note.trim() ? 'shift_need_reason' : null;
     setMissing(no);
     if (!no) void x.close(closeBody(s, c, note, machine));
   };
@@ -32,6 +33,12 @@ export function CloseForm({ x, s, alert, t, f }: { x: ShiftState; s: ShiftSummar
           <b>{t('shift_blocked', { n: s.blockers.length })}</b>
           <ul>{s.blockers.map((b) => <li key={b.kind + b.ref}>{b.message}</li>)}</ul>
           <span>{t('shift_blocked_hint')}</span>
+        </div>
+      ) : null}
+      {owed.count > 0 ? (
+        <div role="alert" className="ks-block" data-testid="shift-owed">
+          <b>{t('shift_owed', { n: owed.count, total: showMoney(owed.total, f) })}</b> <span>{t('shift_owed_hint')}{x.login ? ` ${t('off_login')}` : ''}</span>
+          <div><Btn size="sm" disabled={x.sending || x.busy} onClick={() => void x.send()}>{t(x.sending ? 'off_sending' : 'shift_owed_send')}</Btn></div>
         </div>
       ) : null}
       {machine.unsure > 0 ? <div role="alert" className="ks-block" data-testid="shift-unsure">{t('shift_unsure', { n: machine.unsure, total: showMoney(machine.unsureTotal, f) })}</div> : null}

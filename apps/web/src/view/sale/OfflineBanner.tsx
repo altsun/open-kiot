@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — nêu đơn máy chủ có trả lời mà mãi chưa nhận.
 // [2026-12-30 06:05 PM Johnny Chu - Chu Hoàng Anh] MM-5, MM-6 — nêu đơn còn của từng quầy khác trên máy này và đơn máy chủ ghi bằng số khác số đã in.
 // [2026-12-28 11:06 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — VIEW dải bán dự phòng: chế độ, đơn chờ gửi, số phiếu dự trữ, giờ danh mục, gửi lại, bật / tắt. ADAPT open-pos@104b3075:react/src/features/fallback/FallbackBanner.tsx.
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -28,6 +29,7 @@ export function OfflineBanner({ net, t, f }: { net: Net; t: ShellT; f: Fmt }) {
             {others.map((o) => <span key={o.quay} data-testid="offline-other" data-quay={o.quay}>{t(o.denied ? 'off_other_denied' : 'off_other', { n: o.left.waiting + o.left.refused, quay: o.quay, total: showMoney(o.left.total, f) })} </span>)}
             {!some && others.length > 0 ? `${t('off_keep')} ` : ''}
             {wrong.length ? `${t('off_refused', { n: wrong.length, why: wrong.slice(0, 3).join('; ') })} ` : ''}
+            {net.stuck.length ? `${t('off_stuck', { n: net.stuck.length, why: net.stuck.slice(0, 3).join('; ') })} ` : ''}
             {active ? `${t(!ready ? 'off_no_range' : codes === 0 ? 'off_codes_none' : codes <= POOL_WARN ? 'off_codes_low' : 'off_codes', { n: codes })} ` : ''}
             {net.syncedAt ? t('off_synced', { at: at(net.syncedAt, f) }) : ''}
           </span>

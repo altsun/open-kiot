@@ -1,9 +1,12 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 07:48 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — người lập của dải số theo khuôn máy chủ (user:<id>); so với id trần thì máy không bao giờ nhận dải là của mình nên không bán được khi mất mạng.
+// [2026-12-31 07:12 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — còn đơn chờ mà máy chưa có gói thì không vào dự phòng; nêu câu máy chủ báo khi đơn gửi mãi chưa được nhận.
 // [2026-12-30 06:03 PM Johnny Chu - Chu Hoàng Anh] MM-5, MM-6 — thấy và gửi cả đơn của quầy khác cùng đơn vị trên máy này; báo khi số máy chủ khác số đã in; nhớ phiếu đã gửi để bấm lại không ra phiếu thứ hai.
 // [2026-12-28 11:06 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — MODEL (không React): điều phối bán dự phòng của một quầy: giữ gói và dải số mới, đổi chế độ, lập đơn vào hàng đợi, gửi bù. Theo open-pos@104b3075:react/src/features/fallback/store.ts.
 import type { LocalStore } from '../../core-candidate/local-store';
 import type { OutboxStore, Queued } from '../../core-candidate/outbox-store';
+import { noAnswer } from '../ask-again';
 import type { KeyedCall } from '../http';
 import type { Quote, Receipt } from '../sale/api';
 import type { ConfirmBody, ServerError } from '../sale/attempt';
@@ -12,7 +15,7 @@ import { codePool, type CodeRange, type PoolOwner } from './code-pool';
 import { sellOffline, takenBy, usesOf, type OfflineBody } from './local-order';
 import { openShop, type LocalShop, type Taken } from './local-shop';
 import { noteFailure, noteSuccess, resume, setAllowed, shouldProbe, startMode, trip, turnOff, turnOn, type Mode } from './mode';
-import { leftOf, replay, type Left, type OfflineSale, type SyncReceipt } from './queue';
+import { leftOf, MAX_TRIES, owedOf, replay, type Left, type OfflineSale, type Owed, type SyncReceipt } from './queue';
 
 export interface OfflineRow extends OfflineSale<OfflineBody> { /** Biên nhận đã in: gửi lại đúng khoá thì trả lại đúng tờ này, không lấy số mới. */ receipt: Receipt }
 export interface SyncNews { sent: number; review: string[]; /** Đơn máy chủ ghi bằng số khác số đã in trên phiếu khách cầm. */ renumbered: { printed: string; now: string }[] }
@@ -20,7 +23,7 @@ export interface SyncNews { sent: number; review: string[]; /** Đơn máy chủ
 export interface OtherQuay { quay: string; left: Left; refused: string[]; denied: boolean }
 /** Trạng thái cho màn; đối tượng mới mỗi lần đổi. */
 export interface OfflineView {
-  allowed: boolean; active: boolean; manual: boolean; left: Left; refused: string[]; others: OtherQuay[];
+  allowed: boolean; active: boolean; manual: boolean; left: Left; refused: string[]; others: OtherQuay[]; /** Đơn mọi quầy máy chủ có trả lời mà nhiều lần chưa nhận, kèm câu của lần gần nhất; máy vẫn tự gửi lại. */ stuck: string[];
   /** Số phiếu giữ sẵn; `ready` = có dải nên bán được khi mất mạng. */ codes: number; ready: boolean;
   /** Giờ máy chủ xác nhận gói gần nhất; null = chưa có gói. */ syncedAt: string | null; /** Lần hỏi gói gần nhất không được. */ stale: boolean;
   /** Gửi bù dừng vì hết phiên hoặc thiếu quyền. */ login: boolean; sending: boolean; news: SyncNews | null;
@@ -29,13 +32,9 @@ export interface EngineDeps { call: KeyedCall; kv: LocalStore; outbox: OutboxSto
 export interface Place { tenantId: string; userId: string; quay: string }
 
 const NO_LEFT: Left = { waiting: 0, refused: 0, total: '0' };
-export const startView: OfflineView = { allowed: false, active: false, manual: false, left: NO_LEFT, refused: [], others: [], codes: 0, ready: false, syncedAt: null, stale: false, login: false, sending: false, news: null };
+export const startView: OfflineView = { allowed: false, active: false, manual: false, left: NO_LEFT, refused: [], others: [], stuck: [], codes: 0, ready: false, syncedAt: null, stale: false, login: false, sending: false, news: null };
 
-/** Máy chủ không trả lời được, khác với trả lời là không. */
-export function noAnswer(e: unknown): boolean {
-  const s = ((e ?? {}) as ServerError).status ?? 0;
-  return s < 400 || s >= 500 || s === 408;
-}
+export { noAnswer };
 /** Việc không làm được ngay trên máy. Mã phong bì riêng: ở lần gửi lại, lỗi này không chứng minh máy chủ chưa có đơn nên giỏ vẫn khoá (classify). */
 export const localRefusal = (e: unknown): unknown => { const x = e as ServerError; return Object.assign(new Error(x.message), { status: 400, code: 'OFFLINE_LOCAL', details: x.details ?? {} }); };
 const NOT_SAVED = 'Máy không ghi được đơn xuống ổ đĩa';
@@ -50,21 +49,22 @@ export function offlineEngine(d: EngineDeps) {
   const denied = new Set<string>(), scopeOf = (p: Place, quay: string) => `${p.tenantId}:${quay}`;
   let keeping: Promise<void> | null = null, sending: Promise<void> | null = null;
   const on = new Set<() => void>(), scope = () => scopeOf(at!, at!.quay), pool = () => codePool(d.kv, `${scope()}:so`, d.now);
-  const owner = (): PoolOwner => ({ cashierId: at!.userId, caId: shop?.head.shift?.ca_id ?? null });
+  const owner = (): PoolOwner => ({ cashierId: `user:${at!.userId}`, caId: shop?.head.shift?.ca_id ?? null });
   const show = (x: Partial<OfflineView> = {}) => { view = { ...view, allowed: mode.allowed, active: mode.active, manual: mode.manual, ...x }; for (const f of [...on]) f(); };
   const taken = (): Taken => takenBy(rows.map((r) => r.item.body), shop?.head.gift_kho != null);
   const waiting = () => view.left.waiting;
   const adopt = (b: Bundle | null) => { if (b !== bundle) { bundle = b; shop = b && openShop(b); } };
   const refusedOf = (l: Queued<OfflineRow>[]) => l.flatMap((r) => (r.item.refused === undefined ? [] : [`${r.item.no}: ${r.item.refused}`]));
+  const stuckOf = (l: Queued<OfflineRow>[]) => l.flatMap((r) => (r.item.refused === undefined && r.item.trouble && r.item.tries >= MAX_TRIES ? [`${r.item.no}: ${r.item.trouble}`] : []));
   async function recount() {
     const mine = at;
     if (!mine) return;
     try {
-      const own = scope(), list = await d.outbox.list(own), p = await pool().peek(owner()), others: OtherQuay[] = [];
-      for (const s of await d.outbox.scopes(`${mine.tenantId}:`)) { if (s === own) continue; const l = await d.outbox.list(s); if (l.length) others.push({ quay: s.slice(mine.tenantId.length + 1), left: leftOf(l), refused: refusedOf(l), denied: denied.has(s) }); }
+      const own = scope(), list = await d.outbox.list(own), p = await pool().peek(owner()), others: OtherQuay[] = [], stuck = stuckOf(list);
+      for (const s of await d.outbox.scopes(`${mine.tenantId}:`)) { if (s === own) continue; const l = await d.outbox.list(s); stuck.push(...stuckOf(l)); if (l.length) others.push({ quay: s.slice(mine.tenantId.length + 1), left: leftOf(l), refused: refusedOf(l), denied: denied.has(s) }); }
       if (at !== mine) return;
       rows = list; broken = false;
-      show({ left: leftOf(rows), refused: refusedOf(rows), others, codes: p.left, ready: p.ready });
+      show({ left: leftOf(rows), refused: refusedOf(rows), others, stuck, codes: p.left, ready: p.ready });
     } catch { broken = true; /* nuot-loi: không đọc được kho thì giữ số đang hiện; bán có mạng không phụ thuộc kho này */ }
   }
   /** Phiếu đã gửi xong, theo khoá. */
@@ -147,14 +147,14 @@ export function offlineEngine(d: EngineDeps) {
       if (at !== p) return;
       adopt(b);
       await recount();
-      mode = resume(mode, waiting());
+      if (shop) mode = resume(mode, waiting()); // chưa có gói thì không trả lời thay máy chủ được
       show({ syncedAt: b?.confirmedAt ?? null });
       if (mode.allowed) await engine.keep();
       if (rows.length || view.others.length) await engine.push();
     },
     close() { at = null; shop = null; bundle = null; rows = []; show({ ...startView }); },
     /** Công tắc của cửa hàng. Tắt thì thôi bán dự phòng; đơn đã lập vẫn gửi. */
-    allow(v: boolean) { if (v === mode.allowed) return; mode = setAllowed(mode, v); if (v) mode = resume(mode, waiting()); show(); if (v && at) void engine.keep(); },
+    allow(v: boolean) { if (v === mode.allowed) return; mode = setAllowed(mode, v); if (v && shop) mode = resume(mode, waiting()); show(); if (v && at) void engine.keep(); },
     /** Lấy gói mới, xin thêm số khi còn ít. */
     keep: (): Promise<void> => (!at || !mode.allowed ? Promise.resolve() : (keeping ??= keepAll().finally(() => { keeping = null; }))),
     /** `all`: gửi cả đơn máy chủ đã từ chối (thu ngân bấm). */
@@ -166,6 +166,10 @@ export function offlineEngine(d: EngineDeps) {
     success, failure, now: d.now,
     trip() { if (shop) { mode = trip(mode); show(); } },
     seen() { show({ news: null }); },
+    /** Đơn chưa gửi của một quầy, đọc thẳng từ đĩa: trang Ca bán hỏi cả khi màn bán không mở. */
+    owed: async (p: Place, since: string): Promise<Owed> => owedOf(await d.outbox.list(scopeOf(p, p.quay)), since),
+    /** Gửi bù ngay cho quầy này, kể cả khi màn bán không mở. */
+    async settle(p: Place) { if (!at || at.userId !== p.userId || scope() !== scopeOf(p, p.quay)) await engine.open(p); await engine.push(true); },
     /** Lập đơn trên máy; xong khi đơn đã nằm trên đĩa. Khoá đã có trong hàng đợi thì trả lại biên nhận cũ. */
     async sell(body: ConfirmBody, key: string, shown: Quote): Promise<Receipt> {
       const mine = scope(), had = async () => (await d.outbox.list(mine)).find((r) => r.key === key)?.item.receipt;
