@@ -21,6 +21,8 @@ describe('L2-DHQL danh sách đơn', () => {
   });
   it('mã đơn kèm +Z và trạng thái; khách không tên lấy số điện thoại; hình thức nối bằng dấu cộng', () => {
     expect([row(), row({ z_code: 'Q1-1Z' }), row({ z_code: 'Q1-1Z', sale_status: 'voided' }), row({ sale_status: 'awaiting_payment' })].map((r) => codeText(r, t))).toEqual(['Q1-1', 'Q1-1 +Z', 'Q1-1 +Z (Đã huỷ)', 'Q1-1 (Chờ QR)']);
+    // [2026-12-31 07:14 PM Johnny Chu - Chu Hoàng Anh] MM-5 — lọc trên màn theo số khách cầm phải ra đúng đơn
+    expect([row({ printed_no: 'Q1-1' }), row({ printed_no: 'DP12AB34CD', z_code: 'Q1-1Z' })].map((r) => codeText(r, t))).toEqual(['Q1-1', 'Q1-1 (phiếu in DP12AB34CD) +Z']);
     expect([row(), row({ partner_phone: '0900000111' }), row({ partner_name: 'Hoa', partner_phone: '0900000111' })].map((r) => customerText(r, t))).toEqual(['Khách lẻ', '0900000111', 'Hoa']);
     expect(paidBy(row({ qr_waiting: '1', debt: '1' }), t).split(' + ')).toHaveLength(3);
   });

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 07:12 PM Johnny Chu - Chu Hoàng Anh] MM-7 — nêu mã quét chưa vào giỏ vì máy chủ không trả lời.
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW ô "Tìm sản phẩm" + bảng gợi ý 7 cột. ADAPT open-pos@104b3075:react/src/features/sale/legacy/LegacyProductSearch.tsx (bấm dòng = chọn, bấm đúp = thêm ngay, Chọn / Chọn và thoát / Thoát).
 import { useEffect, useRef, type RefObject } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -55,6 +56,7 @@ export function SearchBox({ search: s, notAdded, inputRef, t, f }: Props) {
       </label>
       {s.waiting > 0 ? <span className="ks-status" role="status">{t('adding', { n: s.waiting })}</span> : null}
       {note ? <p className="ks-warn" role="alert">{note}</p> : null}
+      {s.failed ? <p className="ks-warn" role="alert" data-testid="scan-failed">{t('found_failed', { why: cashierError(s.failed.error, [], t, f).title.replace(/\.$/, ''), q: s.failed.codes.join(', ') })}</p> : null}
       {s.lot ? <p className={lotBad(s.lot.lot) ? 'ks-warn' : 'ks-status'} role={lotBad(s.lot.lot) ? 'alert' : 'status'} data-testid="scanned-lot">{t('lot_scan', { name: s.lot.name, lot: lotText(s.lot.lot, t, f) })}</p> : null}
       {open ? (
         <div className="ks-found" onMouseDown={(e) => e.preventDefault()}>

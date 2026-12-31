@@ -24,6 +24,9 @@ export function expelReason(why: unknown): string {
   return x?.details?.reason ?? (x?.status || x?.code ? String(x.code ?? x.status) : 'NETWORK');
 }
 
+/** Máy chủ không trả lời lần làm mới vé (mất mạng, hết giờ, lỗi máy chủ), khác với từ chối. */
+const unreachable = (why: unknown): boolean => { const s = (why as { status?: number } | null)?.status ?? 0; return why != null && (s === 0 || s >= 500); };
+
 const isUnauthorized = (e: unknown) => {
   const x = e as { status?: number; code?: string } | null;
   return x?.status === 401 || x?.code === 'UNAUTHORIZED';
@@ -57,7 +60,7 @@ const pause = (retries: number) => (retries === 0 ? null : new Promise((r) => { 
 // [2026-12-27 10:33 PM Johnny Chu - Chu Hoàng Anh] L1-PHIEN-2 — hai cửa sổ cùng hết vé: vé vừa nhận có thể bị cửa sổ kia thay trước khi kịp gọi lại, nên gọi lại có giới hạn thay vì đúng một lần.
 export function createSessionCall(o: SessionCallOptions): KeyedCall {
   let renewing: Promise<LoginResult | null> | null = null, why: unknown = null;
-  const renew = () => (renewing ??= o.refresh((e) => { why = e; }).then((r) => { if (r) o.onToken(r); return r; }).finally(() => { renewing = null; }));
+  const renew = () => (renewing ??= (why = null, o.refresh)((e) => { why = e; }).then((r) => { if (r) o.onToken(r); return r; }).finally(() => { renewing = null; }));
   return async (id, input, opts) => {
     // Đổi mật khẩu xong lõi thu hồi mọi vé cũ và trả vé mới: giữ ngay, lần gọi sau không bị coi là hết phiên.
     const keep = (r: unknown) => { if (id === 'core.auth.change-password') o.onToken(r as LoginResult); return r; };
@@ -71,7 +74,10 @@ export function createSessionCall(o: SessionCallOptions): KeyedCall {
         const now = o.getToken();
         if (now && now !== used) { used = now; continue; } // lần gọi khác vừa làm mới xong
         const r = await renew().catch(() => null);
-        if (!r) { o.onExpired(id, why); throw e; }
+        if (!r) {
+          if (unreachable(why)) throw why; // không hỏi được máy chủ không phải là hết phiên: ở lại màn, có mạng thì gọi lại sẽ lấy vé
+          o.onExpired(id, why); throw e;
+        }
         used = r.accessToken;
       }
     }

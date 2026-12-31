@@ -1,0 +1,45 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-MAT-MANG-1",
+  "ref": "P-OFF",
+  "target_branch": "main",
+  "base_sha": "4960488ccbedeefeabf9a6fff4e23bf24274a112",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "hàng đợi đơn bán khi mất mạng, gửi bù theo thứ tự, một khoá một đơn",
+      "status": "OK",
+      "ids": [
+        "retail.checkout-attempt",
+        "retail.store-cutover",
+        "retail.sale-receipt",
+        "retail.online-order",
+        "retail.unsent-invoice-reminder"
+      ],
+      "result_digest": "sha256:f1f7e022aef1741b5da9541baa00fbf6c267916cf85759809f6d66e2395c800a",
+      "at": "2026-12-28T15:21:24.981Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "hàng đợi đơn bán khi mất mạng, gửi bù theo thứ tự, một khoá một đơn",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T15:21:24.981Z"
+    },
+    {
+      "op": "library.search",
+      "query": "hàng đợi đơn bán khi mất mạng, gửi bù theo thứ tự, một khoá một đơn",
+      "status": "ALSO_IN_LIBRARY",
+      "ids": [
+        "hoanganh8389/open-ketoan:pricing.fixed-selling-price"
+      ],
+      "result_digest": "sha256:9fd080fbca0da1f95fc21a2fe583f95ed73d7befe69c2acd5aa865dd564a7867",
+      "at": "2026-12-28T15:21:24.981Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}
