@@ -48,6 +48,8 @@ Không chỉ là một phần mềm bán hàng, Open Kiot hướng tới trở t
 
 Không bắt buộc cài cả ba. Người dùng, vai và danh mục chỉ dùng chung ở những phạm vi đã ghi trong từng hướng dẫn.
 
+Quầy bán được một mình; khi nối kế toán, chứng từ được gửi sau khi đơn đã lưu, nên kế toán mất kết nối quầy vẫn bán. Sổ cái chỉ có một, ở Open Kế Toán.
+
 ## Bắt đầu sử dụng
 
 Cần Node.js 22.12+, Docker, Git và một cửa sổ bash (Linux, macOS, WSL hoặc Git Bash).

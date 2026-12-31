@@ -50,6 +50,8 @@ Guides are in Vietnamese.
 
 You do not need all three. Users, roles and catalogs are shared only in the scope each guide states.
 
+The till works on its own; when accounting is connected, documents are sent after the sale is saved, so the till keeps selling if accounting is unreachable. There is one ledger, in Open Kế toán: accounting-connected business software, order-to-ledger, with open source retail accounting.
+
 ## Get started
 
 You need Node.js 22.12+, Docker, Git and a bash shell (Linux, macOS, WSL or Git Bash).
