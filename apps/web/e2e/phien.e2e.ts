@@ -82,7 +82,7 @@ test('phiên bị đóng giữa ca: về màn đăng nhập; đăng nhập lại
   ve.batDau();
   await context.clearCookies(); // trình duyệt không còn giữ phiên: máy chủ thật từ chối làm mới
   // [2026-12-28 11:34 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 — một lần gọi nền có thể bị từ chối và đưa về màn đăng nhập trước khi kịp bấm; hai đường đều phải ra màn đăng nhập
-  await toi(page, 'Đơn hàng').catch(() => undefined);
+  await toi(page, 'Đơn hàng', 3_000).catch(() => undefined);
   await expect(page.locator('input[type="password"]')).toBeVisible();
   await page.reload();
   const sent = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/v1/kiot/nhat-ky') && (r.request().postData() ?? '').includes('signed_out'));

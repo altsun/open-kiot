@@ -29,7 +29,7 @@ export function ClosedShifts({ api, quay, t, f }: Props) {
   return (
     <>
       <p className="om-lead"><span>{t('om_shift_lead')}</span></p>
-      <PageHead title={t('om_tab_shifts')}><Btn disabled={busy} onClick={() => setTurn((n) => n + 1)}>{t('om_refresh')}</Btn></PageHead>
+      <PageHead title={t(quay === null ? 'om_title' : 'om_tab_shifts')}><Btn disabled={busy} onClick={() => setTurn((n) => n + 1)}>{t('om_refresh')}</Btn></PageHead>
       <div className="ks-filters"><label className="om-check"><input type="checkbox" checked={late} onChange={(ev) => { setLate(ev.target.checked); setWalk([null]); }} /> {t('om_only_late')}</label></div>
       {e ? <State kind="error" error={{ message: t('om_shift_failed'), hint: e.title, code: e.code }} action={<Btn tone="primary" onClick={() => setTurn((n) => n + 1)}>{t('retry')}</Btn>} /> : !data ? <State kind="loading" title={t('om_shift_loading')} />
         : data.items.length === 0 ? <State kind="empty" title={t(late ? 'om_shift_none_late' : 'om_shift_none')} /> : (

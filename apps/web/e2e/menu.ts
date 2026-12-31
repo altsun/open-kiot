@@ -12,17 +12,18 @@ const lien = (p: Page, ten: string) => p.locator('a').filter({ has: p.locator('s
 export const muc = (p: Page, ten: string) => thanhNhom(p).locator(lien(p, ten));
 export const tabGhim = (p: Page, ten: string) => p.getByRole('tablist', { name: 'Trang đang mở' }).getByRole('tab', { name: new RegExp(`^${ten}( |$)`) });
 /** Nhóm đang đóng thì mở rồi trả về mục, để xem và bấm. */
-export async function moMuc(p: Page, ten: string): Promise<Locator> {
+export async function moMuc(p: Page, ten: string, timeout?: number): Promise<Locator> {
   const x = muc(p, ten);
-  await expect(x).toHaveCount(1);
+  await expect(x).toHaveCount(1, { timeout });
   const nut = thanhNhom(p).locator('.ks-menu').filter({ has: lien(p, ten) }).locator('.ks-menu-btn');
-  if ((await nut.getAttribute('aria-expanded')) !== 'true') await nut.click();
-  await expect(x).toBeVisible();
+  if ((await nut.getAttribute('aria-expanded', { timeout })) !== 'true') await nut.click({ timeout });
+  await expect(x).toBeVisible({ timeout });
   return x;
 }
-export async function toi(p: Page, ten: string) {
-  if (CHI_TAB.includes(ten)) await tabGhim(p, ten).click();
-  else await (await moMuc(p, ten)).click();
+/** `timeout`: mỗi bước chờ tối đa bấy nhiêu; bỏ trống thì theo mặc định. */
+export async function toi(p: Page, ten: string, timeout?: number) {
+  if (CHI_TAB.includes(ten)) await tabGhim(p, ten).click({ timeout });
+  else await (await moMuc(p, ten, timeout)).click({ timeout });
 }
 /** Đang đứng ở màn `ten`: đúng một mục sáng trên menu, hoặc tab ghim đang chọn. */
 export async function dangO(p: Page, ten: string, loi?: string) {
