@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 09:29 PM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN — nạp kiểu bảng bz-table của lõi; bỏ lớp không có nơi khai.
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — VIEW khung chung của các màn quầy: đầu trang (chọn quầy, chuyển màn, thu ngân) và các trạng thái trước khi có quầy (tách từ SalePage).
 import { useContext, type ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -30,6 +31,7 @@ import { TabStrip } from '../shell/TabStrip';
 import { PageNewsContext } from '../../controller/shell/usePageNews'; // L4-MENU-MOI
 import { isNewPage } from '../../model/page-news';
 import { AdminMenu } from '../shell/AdminMenu';
+import { TABLE_CSS } from '../shell/table-css';
 import { CounterBell } from '../CounterBell'; // P5-NHAC
 import './sale.css';
 
@@ -66,7 +68,7 @@ export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t
   const fresh = (href: string) => (isNewPage(href, seen) ? { 'data-new': true, title: t('menu_new') } : {});
   return (
     <div className="ks" data-giao-dien={theme}>
-      <style>{TOKENS_CSS}{UI_KIT_CSS}{themeCss(theme)}{accentCss(accentAt(shop, c.quay))}</style>
+      <style>{TOKENS_CSS}{UI_KIT_CSS}{TABLE_CSS}{themeCss(theme)}{accentCss(accentAt(shop, c.quay))}</style>
       <header className="ks-top">
         <b>{c.who?.tenantName ?? 'Open-Kiot'}</b>
         <nav aria-label={t('screens')}>{menu.map(([key, href, label]) => <a key={key} href={tabs?.hrefOf(href) ?? href} aria-current={here === key ? 'page' : undefined} {...fresh(href)}>{t(label)}</a>)}</nav>
@@ -80,7 +82,7 @@ export function CounterFrame({ c, here, lockCounter, shift, call, onSignedOut, t
         ) : null}
         <span className="ks-gap" />
         {c.who && shown ? <CounterBell call={call} /> : null}{/* tab ẩn không hỏi máy chủ */}
-        <LocaleSwitch className="ks-locale" />
+        <LocaleSwitch />
         <AdminMenu call={call} t={t} />
         {c.who ? <AccountCard who={c.who} call={call} shift={shift} onSignedOut={onSignedOut} t={t} /> : null}
       </header>

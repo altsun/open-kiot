@@ -3,9 +3,8 @@
 .ks small { display: block; color: var(--muted-foreground); font-size: var(--fs-sm); font-weight: 400; }
 .ks select, .ks input:not([type='checkbox']) { box-sizing: border-box; height: var(--control-sm); padding: 0 var(--space-3); border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--card); color: inherit; font: inherit; }
 .ks :is(input, select, button, a, [tabindex]):focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-.ks-top { display: flex; align-items: center; gap: var(--space-4); min-height: 52px; padding: 0 var(--space-4); background: var(--card); border-bottom: 1px solid var(--border); font-size: var(--fs-sm); }
+.ks-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-4); min-height: 52px; padding: 0 var(--space-4); background: var(--card); border-bottom: 1px solid var(--border); font-size: var(--fs-sm); }
 .ks-top > b { font-size: var(--fs-lg); }
-.ks-top a { color: var(--primary); }
 .ks-counter { display: flex; align-items: center; gap: var(--space-2); }
 .ks-gap { flex: 1; }
 .ks-pick { display: flex; flex-wrap: wrap; gap: var(--space-2); justify-content: center; }
@@ -75,7 +74,7 @@
 .ks-pending { background: var(--primary-soft); }
 .ks-pending[data-unsure] { background: var(--warning-soft); }
 .ks-pending span { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
-.ks-missing { color: var(--danger); font-style: normal; font-weight: 600; }
+.ks-missing { color: var(--destructive); font-style: normal; font-weight: 600; }
 .ks-warn { margin: var(--space-2) 0 0; color: var(--warning); font-size: var(--fs-sm); font-weight: 600; }
 .ks-swap { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-3); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
 .ks-swap p { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0; }
@@ -120,8 +119,15 @@
   .ks .ks-qty input { width: 48px; padding: 0; }
 }
 /* [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — chuyển màn, xem trước bill, màn đơn hàng */
-.ks-top nav { display: flex; gap: var(--space-3); }
-.ks-top a[aria-current] { color: inherit; font-weight: 700; }
+/* [2026-12-31 09:29 PM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN — thanh chuyển màn: mỗi mục là một vùng bấm; đủ chỗ thì xuống dòng, màn hẹp thì một dòng cuộn ngang */
+.ks-top nav { order: 9; flex: 1 0 100%; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); padding-bottom: var(--space-2); }
+.ks-top a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 var(--space-2); border-radius: var(--radius-sm); color: var(--foreground); text-decoration: none; white-space: nowrap; }
+.ks-top a:hover { background: var(--muted); color: var(--primary); }
+.ks-top a[aria-current] { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+@media (max-width: 719px) {
+  .ks-top nav { flex-wrap: nowrap; overflow-x: auto; }
+  .ks-top a { flex: none; min-height: var(--control); padding: 0 var(--space-3); }
+}
 .ks-bill { max-height: 40vh; overflow: auto; padding: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: white; }
 .ks-orders { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4); }
 .ks-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); }
@@ -231,8 +237,6 @@
 .ks-facts dd { margin: 0; font-weight: 600; }
 .ks-ok { margin: 0; color: var(--success); font-weight: 600; }
 .ks-fund [data-tone="wait"] { color: var(--warning); }
-.ks-top a { white-space: nowrap; }
-@media (min-width: 720px) { .ks-top { flex-wrap: wrap; } .ks-top nav { order: 9; flex-basis: 100%; } }
 /* [2026-12-27 03:47 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — phiếu chuyển kho */
 .ks-fund [data-tone='warning'] { color: var(--warning); }
 .ks-fund [data-tone='success'] { color: var(--success); }
@@ -254,8 +258,8 @@
 .ks-pay dl { margin-top: 0; }
 .ks:has(.ks-focus[aria-pressed="true"]) > .ks-top { display: none; }
 .ks-issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.ks-issues li { border-left: 3px solid var(--line, currentColor); padding-left: 10px; }
-.ks-issues li[data-bad] { border-left-color: var(--danger, #b3261e); }
+.ks-issues li { border-left: 3px solid var(--border-strong); padding-left: 10px; }
+.ks-issues li[data-bad] { border-left-color: var(--destructive); }
 .ks-issues p { margin: 2px 0 0; }
 /* ô nhập khoá lại khi còn lần gửi chưa rõ kết quả */
 .ks-held { display: contents; border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -290,7 +294,25 @@
 .ks-menu-panel[hidden] { display: none; }
 .ks-menu-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--space-4); width: min(640px, calc(100vw - 48px)); }
 .ks-menu-cols section { display: grid; align-content: start; gap: var(--space-1); }
-.ks-menu-panel a { padding: var(--space-1) 0; }
+.ks-menu-panel a { min-height: var(--control-sm); white-space: normal; }
+/* màn hẹp: bảng menu trải theo cả đầu trang, không treo theo nút (nút ở giữa thì bảng tràn ra ngoài mép trái) */
+@media (max-width: 859px) {
+  .ks-top { position: relative; }
+  .ks-menu { position: static; }
+  .ks-menu-panel { left: var(--space-2); right: var(--space-2); }
+  .ks-menu-cols { width: auto; }
+}
+.ks-menu-cols section > b { padding: 0 var(--space-2); color: var(--muted-foreground); font-size: var(--fs-xs); }
+/* [2026-12-31 09:29 PM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN — lớp đã dùng trong màn mà chưa có nơi khai */
+.ks-err { margin: 0; color: var(--destructive); font-size: var(--fs-sm); font-weight: 600; }
+.ks-applied { display: flex; justify-content: space-between; gap: var(--space-2); margin: 0; color: var(--success); font-size: var(--fs-sm); }
+.ks-applied b { white-space: nowrap; }
+.ks-fix { display: grid; gap: var(--space-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.ks-fix > label { display: grid; gap: var(--space-1); font-weight: 600; }
+.ks-qr-image { display: grid; justify-items: center; gap: var(--space-2); margin: 0; text-align: center; }
+.ks-qr-image svg { max-width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.ks-form .ks-qr-status { justify-content: center; color: var(--primary); font-weight: 600; text-align: center; }
+.ks-form .ks-qr-status[data-over] { color: var(--destructive); }
 /* L1-TAB: thanh tab trang */
 .ks-pages { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1) var(--space-4) 0; border-bottom: 1px solid var(--border); flex: none; }
 .ks-pages > [role='tablist'] { display: flex; gap: var(--space-1); min-width: 0; overflow-x: auto; }
