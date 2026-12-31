@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Sửa màn bán
+- 2027-01-01 — <!-- [2027-01-01 03:28 AM Johnny Chu - Chu Hoàng Anh] CA-F7 --> **Mở ca xong bấm F7 là ra hộp Thanh toán.** Trước đây màn bán phải hỏi lại máy chủ mới biết ca đã mở; mạng chậm thì hộp Mở ca bật lại.
+
 ### Sửa nâng cấp
 - 2027-01-01 — <!-- [2027-01-01 01:52 AM Johnny Chu - Chu Hoàng Anh] KIOT-0.1.21 --> **Nâng module `kiot` lên 0.1.21.** Màn duyệt đơn mất mạng thêm lệnh đọc `kiot.ca.closed`; giữ 0.1.20 thì cửa hàng đã cài số đó không nâng cấp được (`MODULE_IMMUTABLE`).
 - 2026-12-31 — <!-- [2026-12-31 11:42 PM Johnny Chu - Chu Hoàng Anh] KIOT-0.1.20 --> **Nâng module `kiot` lên 0.1.20.** Mã trong `modules/` đã đổi ở lõi 0.9.18 và phần nhận đơn mất mạng mà số phiên bản giữ nguyên, nên cửa hàng đã cài 0.1.19 chạy migrate là dừng với `MODULE_IMMUTABLE`.
