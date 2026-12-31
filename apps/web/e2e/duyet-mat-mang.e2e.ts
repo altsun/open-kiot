@@ -7,7 +7,7 @@ import { approve, at, CHU, don, dung, events, KT, LAN, offline, P, QL, QL2, queu
 
 const menu = (p: Page) => p.getByRole('navigation', { name: 'Màn hình' }).getByRole('link', { name: /Duyệt đơn mất mạng/ });
 
-test.beforeAll(() => dung(false));
+test.beforeAll(({ request }) => dung(request, false));
 test.afterAll(don);
 
 test('công tắc bán khi mất mạng mặc định tắt; bật ở Thiết lập kèm lý do', async ({ page }) => {

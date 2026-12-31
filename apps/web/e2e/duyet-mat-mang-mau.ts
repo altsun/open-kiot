@@ -31,19 +31,25 @@ export async function at(p: Page, email: string, hash = '#/duyet-mat-mang') {
   await expect(p.getByRole('heading', { name: 'Duyệt đơn mất mạng' })).toBeVisible();
 }
 
+// [2027-01-01 04:31 AM Johnny Chu - Chu Hoàng Anh] E2E-DON-CONG-TAC — công tắc ghi ở cả tenants.settings lẫn setting_values (chỉ ghi thêm): bật, tắt bằng đúng lệnh lưu. Xoá tay ở tenants.settings thì công tắc vẫn bật cho mọi ca chạy sau.
+async function congTac(r: APIRequestContext, on: boolean): Promise<void> {
+  const s = await r.put(`${P}/cong-tac`, { data: { on, reason: 'dựng, dọn ca kiểm' }, headers: { authorization: `Bearer ${await token(r, CHU)}`, 'idempotency-key': `e2e-cong-tac-${Date.now()}-${++seq}` } });
+  expect(s.status()).toBe(200);
+  expect((await s.json()).data.on).toBe(on);
+}
 /** Người dùng, chi nhánh và kết nối Kế toán giả cho các ca đơn mất mạng; `on`: bật sẵn công tắc. */
-export async function dung(on: boolean): Promise<void> {
+export async function dung(request: APIRequestContext, on: boolean): Promise<void> {
   for (const [email, name, role] of [[QL2, 'Quản lý hai', 'kiot_quan_ly'], [KT, 'Kế toán', 'kiot_ke_toan'], [CHU, 'Chủ mất mạng', 'owner']]) await query(`INSERT INTO users (tenant_id, email, full_name, password_hash, role, password_set_at) SELECT tenant_id, $1, $2, password_hash, $3, now() FROM users WHERE tenant_id = $4 AND email = $5 ON CONFLICT DO NOTHING`, [email, name, role, TENANT, QL]);
   await query(`UPDATE kiot_quay SET chi_nhanh = CASE code WHEN 'DMMA' THEN 'CNMMA' ELSE 'CNMMB' END WHERE tenant_id = $1 AND code IN ('DMMA', 'DMMB')`, [TENANT]);
   // cửa hàng nối Kế toán nhưng đang tạm dừng: chứng từ vào hàng đợi, không gọi mạng
   await query('DELETE FROM kiot_accounting_shop WHERE tenant_id = $1', [TENANT]);
   await query(`INSERT INTO kiot_accounting_shop (tenant_id, base_url, remote_tenant, paused_at, pause_reason, updated_by) VALUES ($1, 'http://ke-toan.localhost', 'gia', now(), 'thử', 'e2e')`, [TENANT]);
-  if (on) await query(`UPDATE tenants SET settings = jsonb_set(coalesce(settings, '{}'), '{kiot}', coalesce(settings->'kiot', '{}') || '{"offline_sale":"on"}') WHERE id = $1`, [TENANT]);
+  if (on) await congTac(request, true);
 }
-export async function don(): Promise<void> {
+export async function don({ request }: { request: APIRequestContext }): Promise<void> {
   await query('DELETE FROM kiot_accounting_delivery WHERE tenant_id = $1', [TENANT]);
   await query('DELETE FROM kiot_accounting_shop WHERE tenant_id = $1', [TENANT]);
-  await query(`UPDATE tenants SET settings = settings #- '{kiot,offline_sale}' WHERE id = $1`, [TENANT]);
+  await congTac(request, false);
 }
 export const row = (p: Page, no: string) => p.locator(`tr[data-sale-no="${no}"]`);
 export const approve = (p: Page) => dialog(p).getByRole('button', { name: 'Duyệt đơn' });
