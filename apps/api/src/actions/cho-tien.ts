@@ -8,6 +8,7 @@ import { sql } from 'kysely';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { documentSpine } from '@bizcity/platform/core/document-spine';
 import { Errors } from '@bizcity/platform/core/errors';
+import { assertReviewed } from '../ban-mat-mang/cho-duyet.js';
 import { addDiscount, capabilitiesOf, QR_HOLD_MS, QR_METHOD, refuseCancel, refuseReceived, refuseRenew, type AwaitingRefusal } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE, type SaleStatus } from '@open-kiot/module-ban-hang';
 import { cutoverAt } from '../ban-hang/cai-dat.js';
@@ -116,6 +117,7 @@ export const saleCancelAction = defineAction({
   evidence: { objectType: SALE_DOC_TYPE, objectId: (i) => i.sale_id },
   async handler(ctx, i) {
     const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, s = await lockSale(ctx, i.sale_id, true), refund_due = addDiscount(money(await paidByCustomer(tx, t, s.id, s.paid)), (await shipOf(tx, t, s.id)).ship?.amount ?? '0'); // gồm tiền ship thu hộ (L2-SHIP)
+    await assertReviewed(tx, t, s.id); // P-OFF
     refuse(refuseCancel(s.sale_status));
     if (s.sale_status === 'voided') return { ...(await readSale(tx, t, i.sale_id, ctx.actor.id)), refund_due };
     const reason = i.reason || 'Huỷ đơn chờ thanh toán từ máy bán';

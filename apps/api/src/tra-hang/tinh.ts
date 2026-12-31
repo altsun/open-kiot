@@ -5,6 +5,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { computeReturn, conditionsOf, daysSince, ReturnRuleError, type ConditionLine, type ReturnCondition, type ReturnResult } from '@open-kiot/retail-kernel';
 import type { Tx } from '../ban-hang/nap.js';
 import { loadLines, type SaleRow } from '../ban-hang/tra-hang-nap.js';
+import { PENDING_CODE, pendingMessage } from '../ban-mat-mang/cho-duyet.js';
 import { badKhoOf, type BranchRule } from './luat.js';
 
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
@@ -13,6 +14,7 @@ export const conditionLines = (ls: readonly AskedLine[]): ConditionLine[] => ls.
 
 /** L2-HUY — đơn chờ tiền QR chưa hoàn tất: không trả hàng (open-ketoan return-service.ts:159 NOT_COMPLETED). */
 export function assertReturnable(s: SaleRow): void {
+  if (s.pending) throw Errors.conflict(pendingMessage(s.sale_no), { code: PENDING_CODE, sale_no: s.sale_no }); // P-OFF
   if (s.sale_status === 'voided' || s.sale_status === 'awaiting_payment') throw Errors.conflict(`Đơn ${s.sale_no} ${s.sale_status === 'voided' ? 'đã huỷ' : 'còn chờ trả tiền'}, không trả hàng được`, { code: 'SALE_NOT_RETURNABLE', status: s.sale_status });
 }
 

@@ -4,11 +4,11 @@ id: retail.offline-sale
 title: Đơn bán lập lúc mất mạng
 intent: Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lại theo giá, thuế, khuyến mại lúc lập đơn chứ không theo lúc máy chủ nhận.
 keywords: []
-version: 0.3.1
+version: 0.5.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: ec1460f648f845af68398e53e2d67a41caefe3b8
-updated: 2026-12-30
+commit: 9b9f0515cd05345689fe402f2fe505ade0db083e
+updated: 2026-12-31
 origin: native
 spec: proposed
 implementation: partial
@@ -45,9 +45,16 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 | R14 | Giờ lập ở tương lai quá 5 phút, quá 7 ngày, hoặc trước lúc cấp dải thì từ chối | `apps/api/src/ban-mat-mang/nhan-don.ts#recordOffline` |
 | R15 | Chỉ nhận tiền mặt, chuyển khoản, quẹt thẻ thu đủ; ghi nợ, voucher, đổi điểm, mã giảm giá thì từ chối | `apps/api/src/ban-mat-mang/phieu-in.ts#settle` · `apps/api/src/ban-mat-mang/phieu-in.ts#assertAllowed` |
 | R16 | Người gửi phải đứng được quầy; người lập mất quyền, giảm tay không quyền, quầy tắt thì đơn chờ duyệt | `apps/api/src/ban-mat-mang/nhan-don.ts#recordOffline` |
+| R17 | Đơn chờ duyệt: người có quyền duyệt trong chi nhánh duyệt xong thì Kế toán mới nhận, đúng một lần, đúng số đã thu; không có từ chối | `apps/api/src/ban-mat-mang/duyet.ts#offlineApproveAction` |
+| R18 | Còn chờ duyệt thì không trả, đổi, huỷ, sửa hình thức thu, chuyển bill Z, gửi thuế | `apps/api/src/ban-mat-mang/cho-duyet.ts#assertReviewed` |
+| R19 | Danh sách xếp đơn chờ duyệt trước; người duyệt thấy mọi quầy trong chi nhánh, người khác chỉ thấy quầy mình được đứng | `apps/api/src/ban-mat-mang/duyet.ts#offlineListAction` |
+| R20 | Chốt ca khi máy còn đơn chưa gửi thì phải khai số đơn, tổng tiền và lý do | `apps/api/src/ban-mat-mang/ly-do.ts#offlinePending` |
+| R21 | Đơn gửi bù sau khi ca đã chốt không đổi biên bản, không vào ca mới; xem ở phần gửi sau. Chốt ca chờ đơn đang ghi dở | `apps/api/src/ban-mat-mang/ca-luc-ban.ts#shiftAt` · `db/migrations/0289_kiot_don_mat_mang_ca.sql` |
 | R22 | Phiếu có một dòng nhiều chương trình: tiền giảm chia đều theo đồng, phần dư vào chương trình đầu; phần 0 đồng không ghi, đơn không bị từ chối vì thế | `apps/api/src/ban-mat-mang/phieu-in.ts#printedUses` |
 | R23 | Ca của đơn tính theo giờ lập, không theo ca lúc cấp dải; cửa hàng bắt buộc mở ca mà lúc lập không có ca thì chờ duyệt | `apps/api/src/ban-mat-mang/ca-luc-ban.ts#shiftAt` · `apps/api/src/ban-mat-mang/nhan-don.ts#recordOffline` |
 | R24 | Số trên phiếu khách cầm khác số đơn thì nhớ lại, chỉ lần đầu, kể cả đơn đã ghi bằng đường có mạng; tra bằng số nào cũng ra đơn, số đó không cấp lại | `apps/api/src/ban-hang/so-phieu.ts#noLike` · `apps/api/src/ban-mat-mang/don.ts#offlineSubmitAction` |
+| R25 | Người bán không tự duyệt đơn của mình, dù có quyền duyệt hay người khác gửi bù hộ; cửa hàng trưởng khác hoặc kế toán duyệt (chủ dự án quyết 30/12/2026) | `apps/api/src/ban-mat-mang/duyet.ts#offlineApproveAction` · `apps/api/src/authz.ts#KIOT_ROLES` |
+| R26 | Đơn lập sau khi chốt ca, trước khi mở ca mới không thuộc ca nào; báo ở biên bản ca vừa chốt, kể cả khi cửa hàng không bắt buộc mở ca | `apps/api/src/ban-mat-mang/ca.ts#caGetAction` |
 
 ## Kiểm chứng
 
@@ -81,10 +88,23 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 | R14 | negative | `apps/api/test/mat-mang-don.test.ts` | giờ lập ở tương lai, quá 7 ngày, trước lúc cấp dải: từ chối, không ghi gì |
 | R15 | negative | `apps/api/test/mat-mang-don.test.ts` | chỉ nhận trả ngay; tiền không khớp, dòng cộng sai, mã lạ, voucher và ghi nợ: giữ lại |
 | R16 | negative | `apps/api/test/mat-mang-don.test.ts` | người gửi phải đứng được quầy; người lập mất quyền, giảm tay không quyền, quầy tắt, đồng hồ lệch thì chờ duyệt |
+| R17 | positive | `apps/api/test/mat-mang-duyet.test.ts` | chưa duyệt thì Kế toán chưa nhận gì; duyệt xong nhận đúng một lần, đúng số đã thu; duyệt lại không gửi thêm |
+| R17 | negative | `apps/api/test/mat-mang-duyet.test.ts` | chỉ quản lý trong chi nhánh duyệt được; đơn khớp và đơn có mạng không có gì để duyệt |
+| R18 | negative | `apps/api/test/mat-mang-duyet.test.ts` | chờ duyệt thì xem được nhưng không trả, đổi, huỷ, sửa hình thức, chuyển bill Z, gửi thuế; duyệt xong làm được |
+| R19 | positive | `apps/api/test/mat-mang-duyet.test.ts` | danh sách: chờ duyệt đứng trước, lật trang đủ, lọc theo trạng thái, người bán chưa kiểm, chữ tìm và phạm vi |
+| R20 | negative | `apps/api/test/mat-mang-duyet.test.ts` | chốt ca còn đơn chưa gửi phải khai lý do; đơn gửi bù sau khi chốt không đổi biên bản, không vào ca mới |
+| R21 | positive | `apps/api/test/mat-mang-duyet.test.ts` | giờ máy bán nhanh vài phút: đơn vẫn nằm trong ca đang mở |
+| R21 | limit | `apps/api/test/mat-mang-duyet.test.ts` | gửi bù và chốt ca cùng lúc: đơn nằm trong biên bản hoặc ở phần gửi sau, không mất, không tính hai lần |
+| R21 | limit | `apps/api/test/mat-mang-duyet.test.ts` | đơn đang ghi dở lúc chốt ca: chốt ca chờ rồi tính cả đơn đó |
 | R22 | positive | `apps/api/test/mat-mang-phieu.test.ts` | một dòng nhiều chương trình mà giá lệch: vẫn ghi đúng số đã thu; tiền giảm chia theo chương trình, phần bằng 0 thì bỏ |
 | R23 | negative | `apps/api/test/mat-mang-phieu.test.ts` | bắt buộc mở ca: lập trong ca thì thuộc ca đó, lập lúc không có ca nào thì chờ duyệt; không bắt buộc thì như bán có mạng |
 | R24 | positive | `apps/api/test/mat-mang-phieu.test.ts` | số trên phiếu khách cầm khác số đơn: tra bằng số nào cũng ra đơn, chỉ lưu lần đầu, số đó không cấp lại |
 | R24 | negative | `apps/api/test/mat-mang-phieu.test.ts` | đơn in mã tạm DP: tìm trong danh sách, trả hàng và danh sách phiếu trả đều nhận mã tạm |
+| R25 | negative | `apps/api/test/mat-mang-nguoi-duyet.test.ts` | người bán không tự duyệt đơn của mình, kể cả khi là cửa hàng trưởng và nhờ người khác gửi bù; cửa hàng trưởng khác duyệt được |
+| R25 | positive | `apps/api/test/mat-mang-nguoi-duyet.test.ts` | kế toán duyệt được trong chi nhánh mình, xem được danh sách, nhưng không bán và không trả hàng |
+| R25 | limit | `apps/api/test/mat-mang-nguoi-duyet.test.ts` | cửa hàng trưởng gửi bù hộ thu ngân thì vẫn duyệt được, vì không phải người bán |
+| R25 | negative | `apps/api/test/mat-mang-nguoi-duyet.test.ts` | thu ngân khác, người ngoài chi nhánh và cửa hàng khác không duyệt được |
+| R26 | positive | `apps/api/test/mat-mang-nguoi-duyet.test.ts` | đơn lập sau khi chốt ca, trước khi mở ca mới: hiện ở biên bản ca vừa chốt; bắt buộc mở ca thì còn chờ duyệt |
 
 ## Nguồn
 
@@ -102,5 +122,8 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 - `apps/api/src/ban-mat-mang/y-dinh.ts`
 - `apps/api/src/ban-hang/ghi-don.ts`
 - `db/migrations/0288_kiot_don_mat_mang.sql`
+- `apps/api/src/ban-mat-mang/duyet.ts`
+- `apps/api/src/ban-mat-mang/ca.ts`
 - `apps/api/src/ban-mat-mang/ca-luc-ban.ts`
 - `apps/api/src/ban-hang/so-phieu.ts`
+- `apps/api/src/authz.ts`

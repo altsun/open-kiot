@@ -204,6 +204,12 @@
       "module": "kiot"
     },
     {
+      "key": "kiot:mat-mang-duyet",
+      "label": "Duyệt đơn bán lúc mất mạng bị lệch",
+      "risk": "high",
+      "module": "kiot"
+    },
+    {
       "key": "kiot:qr-bao-co",
       "label": "Báo tiền chuyển khoản đã về (khoá máy của cổng thanh toán)",
       "risk": "low",
@@ -296,6 +302,15 @@
   ],
   "roles": [
     {
+      "key": "kiot_ke_toan",
+      "label": "Kế toán",
+      "admin": false,
+      "permissions": [
+        "kiot:ban-hang-xem",
+        "kiot:mat-mang-duyet"
+      ]
+    },
+    {
       "key": "kiot_quan_ly",
       "label": "Quản lý cửa hàng",
       "admin": false,
@@ -327,6 +342,7 @@
         "kiot:hoa-don-xem",
         "kiot:ke-kiem-sua",
         "kiot:ke-toan-xem",
+        "kiot:mat-mang-duyet",
         "kiot:quy-ghi",
         "kiot:quy-xem",
         "kiot:ton-kho-sua",

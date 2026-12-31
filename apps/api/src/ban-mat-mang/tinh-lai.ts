@@ -8,7 +8,8 @@ import { splitYoungGifts } from '../ban-hang/bill-z.js';
 import { customerCode, promote, type PromoResult } from '../ban-hang/khuyen-mai.js';
 import { loadItems, type QuayBan, type Tx } from '../ban-hang/nap.js';
 import { assertQtyDecimals } from '../ban-hang/so-le.js';
-import type { Reason, Reasons, ResultLine, SubmitIn } from './khuon.js';
+import type { ResultLine, SubmitIn } from './khuon.js';
+import type { Reason, Reasons } from './ly-do.js';
 import { historyGaps, programGaps } from './lich-su.js';
 
 export interface Recomputed { quote: Quote; promo: PromoResult | null; young: ReadonlySet<string> }

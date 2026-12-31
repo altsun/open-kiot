@@ -23,7 +23,7 @@ const GROUPS = ['sent', 'pending', 'failed', 'skipped'] as const;
 const GROUP = sql`CASE WHEN x.state = 'done' THEN 'sent' WHEN x.state IN ('issue_error', 'cqt_error') THEN 'failed' WHEN x.state = 'skipped' OR (x.state = 'none' AND x.all_z) THEN 'skipped' ELSE 'pending' END`;
 /** Người xem danh sách; `job`: việc nền đếm cả cửa hàng, không đứng ở quầy nào. */
 type Viewer = Pick<ActionContext, 'branchScope'> & { tenant: { id: string }; actor: { id: string }; job?: true };
-const atMine = (ctx: Viewer) => ctx.job ? sql`true` : sql`(${ctx.branchScope === null} OR q.chi_nhanh = '' OR q.chi_nhanh = ANY(${[...(ctx.branchScope ?? [])]}::text[]))
+export const atMine = (ctx: Viewer) => ctx.job ? sql`true` : sql`(${ctx.branchScope === null} OR q.chi_nhanh = '' OR q.chi_nhanh = ANY(${[...(ctx.branchScope ?? [])]}::text[]))
      AND (NOT EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL)
           OR EXISTS (SELECT 1 FROM kiot_quay_nguoi n WHERE n.tenant_id = q.tenant_id AND n.quay = q.code AND n.archived_at IS NULL AND n.nguoi = ${ctx.actor.id}))`;
 /** Đơn hoàn tất, và phiếu trả của đơn đã lập hoá đơn ở Kiot mà có tiền phải giảm; ở quầy người gọi được đứng, trong phạm vi chi nhánh. */

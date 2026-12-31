@@ -67,6 +67,12 @@ describe('P1-3 quyền kiot:*', () => {
     expect(perms.has('kiot:ban-hang-lap' as never)).toBe(true);
   });
 
+  // [2026-12-31 07:11 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET — vai kế toán chỉ xem đơn và duyệt đơn lập lúc mất mạng
+  it('kế toán chỉ có quyền xem đơn và duyệt đơn lập lúc mất mạng', async () => {
+    const { rolePermissions } = await import('@bizcity/platform/core/auth');
+    expect([...rolePermissions('kiot_ke_toan')].filter((p) => p.startsWith('kiot:')).sort()).toEqual(['kiot:ban-hang-xem', 'kiot:mat-mang-duyet']);
+  });
+
   it('bizcity.authz.json khớp sổ đăng ký (UPDATE_AUTHZ=1 ⇒ ghi lại)', async () => {
     const { manifestText, AUTHZ_FILE } = await import('../src/authz-manifest.js');
     const now = manifestText();

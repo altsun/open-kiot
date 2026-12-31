@@ -3,6 +3,7 @@
 // [2026-12-27 11:04 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — truy vấn chỉ đọc cho màn bán: tìm hàng ở quầy, danh sách đơn theo con trỏ, một đơn đầy đủ, quầy của người gọi.
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
+import { offlineOf } from '../ban-mat-mang/cho-duyet.js';
 import { fromScaled, SCALE, toScaled, type UseBundle, sumAmounts } from '@open-kiot/retail-kernel';
 import { giftTaxWarnings, hasZ, Z_COLS, zCodeOf } from './bill-z.js';
 import { collectedOf, collectionsOf, paymentEditsOf } from './cong-no.js'; // L2-TNO
@@ -160,7 +161,7 @@ export async function readSale(tx: Tx, tenantId: string, docRef: string, actor: 
     payments: pays.map((p) => ({ method: p.method, amount: money(p.amount), tendered: p.tendered === null ? null : money(p.tendered), collection_id: p.collection_id, origin_id: p.origin_id, ...(p.voucher ? { voucher: p.voucher } : {}) })), ship,
     payment_edits: await paymentEditsOf(tx, tenantId, h.id),
     collections: collections.map((c) => ({ ...c, amount: money(c.amount), created_at: c.created_at.toISOString() })),
-    partner_code: h.partner_code, partner_name: h.partner_name, partner_phone: h.partner_phone, exchange_return_no: h.exchange_return_no, void_reason: h.void_reason, created_by: h.created_by, created_by_name: h.created_by_name, created_at: h.created_at.toISOString(),
+    partner_code: h.partner_code, partner_name: h.partner_name, partner_phone: h.partner_phone, exchange_return_no: h.exchange_return_no, offline: await offlineOf(tx, tenantId, h.id), void_reason: h.void_reason, created_by: h.created_by, created_by_name: h.created_by_name, created_at: h.created_at.toISOString(),
     moves: moves.map((m) => ({ ...m, qty_base: qty(m.qty_base) })),
   };
 }
