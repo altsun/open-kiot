@@ -40,6 +40,8 @@ export const CASH_DIFF_KEY = 'bizcity.kiot.cash_diff_journal';
 // [2026-12-28 07:24 PM Johnny Chu - Chu Hoàng Anh] L1-HOI-HINH-THUC — câu hỏi lại trước khi chọn một hình thức thu (open-pos@104b3075:react/src/features/checkout/SplitDialog.tsx:21, chuyển khoản về tài khoản công ty tổng); trống là không hỏi
 export const ASK_METHODS = ['CK', 'QR', 'POS'] as const;
 export const METHOD_ASK_KEY = (m: (typeof ASK_METHODS)[number]) => `bizcity.kiot.method_ask.${m.toLowerCase()}`;
+// [2026-12-28 10:37 PM Johnny Chu - Chu Hoàng Anh] P-OFF-MAY-CHU — bán hàng khi mất mạng, mặc định tắt (ADR-0007 bổ sung 28/12)
+export const OFFLINE_SALE_KEY = 'bizcity.kiot.offline_sale';
 type Db = Parameters<typeof getSetting>[0];
 
 const ENTRIES: SettingEntry[] = [{
@@ -109,6 +111,11 @@ const ENTRIES: SettingEntry[] = [{
   key: CASH_DIFF_KEY, label: 'Gửi chênh lệch két khi chốt ca sang Kế toán', owner: 'kiot', scopes: ['tenant'],
   storage: 'tenants.settings.kiot.cash_diff_journal', default: '"on"', class: 'B', permission: 'kiot:cau-hinh-sua',
   valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.ca.close' }, { kind: 'action', ref: 'kiot.ke-toan.lech-ket.set' }],
+},
+{
+  key: OFFLINE_SALE_KEY, label: 'Bán hàng khi mất mạng', owner: 'kiot', scopes: ['tenant'],
+  storage: 'tenants.settings.kiot.offline_sale', default: '"off"', class: 'B', permission: 'kiot:cau-hinh-sua',
+  valueType: 'enum(off|on)', usedBy: [{ kind: 'action', ref: 'kiot.offline.bundle' }, { kind: 'action', ref: 'kiot.offline.range' }, { kind: 'action', ref: 'kiot.offline.rule.set' }],
 },
 ...ASK_METHODS.map((m): SettingEntry => ({
   key: METHOD_ASK_KEY(m), label: `Câu hỏi lại trước khi chọn hình thức ${m}`, owner: 'kiot', scopes: ['tenant'],

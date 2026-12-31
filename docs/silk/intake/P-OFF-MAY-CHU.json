@@ -1,0 +1,39 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "P-OFF-MAY-CHU",
+  "ref": "BA-LANE-L2",
+  "target_branch": "main",
+  "base_sha": "4960488ccbedeefeabf9a6fff4e23bf24274a112",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "nhận đơn bán lập lúc mất mạng, chống trùng theo khoá ý định, tính lại theo giờ lập đơn, chờ duyệt",
+      "status": "OK",
+      "ids": [
+        "retail.checkout-attempt"
+      ],
+      "result_digest": "sha256:ae377dfb384f4085264d46c775d0c8b8a1e82d90662bfe0f68097192d868bb42",
+      "at": "2026-12-28T15:22:24.029Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "nhận đơn bán lập lúc mất mạng, chống trùng theo khoá ý định, tính lại theo giờ lập đơn, chờ duyệt",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T15:22:24.029Z"
+    },
+    {
+      "op": "library.search",
+      "query": "nhận đơn bán lập lúc mất mạng, chống trùng theo khoá ý định, tính lại theo giờ lập đơn, chờ duyệt",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T15:22:24.029Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "CREATE",
+    "ids": []
+  }
+}
