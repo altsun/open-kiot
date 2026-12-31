@@ -8,6 +8,7 @@ Thư mục giữ hợp đồng dữ liệu Kiot trao với hệ khác (BACKLOG "
 |---|---|---|
 | [ACCOUNTING-PORT-v0-DRAFT.md](ACCOUNTING-PORT-v0-DRAFT.md) | Ranh giới sở hữu, ánh xạ `kiot.sale` / `kiot.sale_return` → chứng từ intake Open-Kế toán, bảng trạng thái giao, thử lại, một người ghi, Store Day | PROPOSED |
 | [ACCOUNTING-PORT-v0-SEQUENCE.md](ACCOUNTING-PORT-v0-SEQUENCE.md) | Sơ đồ tuần tự quote → confirm → worker → Kế toán → trạng thái về Kiot | PROPOSED |
+| [BAN-MAT-MANG-v1.md](BAN-MAT-MANG-v1.md) | Máy bán ↔ máy chủ khi bán lúc mất mạng: gói dữ liệu, dải số, gửi bù, chờ duyệt, chốt ca (ADR-0007) | PROPOSED |
 
 Quy ước:
 

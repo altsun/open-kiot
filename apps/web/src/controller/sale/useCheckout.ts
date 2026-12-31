@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { newId } from '../../model/http';
 import type { Receipt, SaleApi } from '../../model/sale/api';
-import { RETRY_WAITS_MS, classify, isExpired, markSent, newAttempt, type Owe, type PaymentPart } from '../../model/sale/attempt';
+import { RETRY_WAITS_MS, classify, isExpired, markSent, newAttempt, recordedSale, type Owe, type PaymentPart } from '../../model/sale/attempt';
 import { activeTab, isLocked, putAttempt, resetTab, type CartTab } from '../../model/sale/cart';
 import type { PromoAsk } from '../../model/sale/promo';
 import type { VoucherPay } from '../../model/sale/vouchers';
@@ -36,7 +36,9 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
         apply((s) => putAttempt(s, tabId, sent));
         await flush();
         try {
-          const r = await (sent.exchange ? api.exchange(sent.exchange, sent.body, sent.key) : api.confirm(sent.body, sent.key));
+          // Khoá này đã có đơn ⇒ lấy đúng đơn đó làm biên nhận; đọc đơn không được thì giỏ vẫn khoá, bấm Gửi lại để đọc tiếp
+          const r = await (sent.exchange ? api.exchange(sent.exchange, sent.body, sent.key) : api.confirm(sent.body, sent.key))
+            .catch((error: unknown) => { const id = recordedSale(error); if (!id) throw error; return api.sale(id).catch(() => { throw error; }); });
           apply((s, e) => resetTab(s, tabId, e));
           await flush();
           setReceipts((x) => [...x, { receipt: { ...r, partner_name: r.partner_name || sent.body.partner_name }, sends: sent.sends }]);

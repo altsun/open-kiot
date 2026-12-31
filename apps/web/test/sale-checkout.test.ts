@@ -3,7 +3,7 @@
 // [2026-12-27 11:19 AM Johnny Chu - Chu Hoàng Anh] P3-2 — ý định trả tiền: một khoá + một nội dung cho tới khi máy chủ trả lời dứt khoát; khoá đi nguyên qua lớp làm mới vé.
 import { describe, expect, it } from 'vitest';
 import type { ActionRoutes } from '@bizcity/web-shell/action-client';
-import { KEY_SAFE_MS, classify, errorCode, isExpired, markSent, newAttempt } from '../src/model/sale/attempt';
+import { KEY_SAFE_MS, classify, errorCode, isExpired, markSent, newAttempt, recordedSale } from '../src/model/sale/attempt';
 import { httpCall, newId } from '../src/model/http';
 import { createSessionCall } from '../src/model/session';
 
@@ -34,6 +34,15 @@ describe('P3-2 ý định trả tiền', () => {
     expect(classify({ status: 403, code: 'FORBIDDEN', details: { permission: 'kiot:ban-hang-lap' } }, 2)).toBe('uncertain');
     expect(classify({ status: 400, code: 'VALIDATION_ERROR' }, 2)).toBe('uncertain');
     expect(classify({ status: 409, code: 'CONFLICT', details: { code: 'PRICE_CHANGED' } }, 2)).toBe('rejected');
+  });
+
+  // [2026-12-28 10:35 PM Johnny Chu - Chu Hoàng Anh] L1-DON-DA-GHI — hợp đồng BAN-MAT-MANG-v1 mục 2
+  it('máy chủ báo khoá này đã có đơn ⇒ không phải từ chối, dù là lần gửi đầu; nêu mã đơn thì mở đúng đơn đó', () => {
+    const e = { status: 409, code: 'CONFLICT', message: 'Đơn này đã ghi', details: { code: 'SALE_ALREADY_RECORDED', sale_id: 'kiot.sale:01A', sale_no: 'HD-1' } };
+    expect([classify(e, 1), classify(e, 2), recordedSale(e)]).toEqual(['uncertain', 'uncertain', 'kiot.sale:01A']);
+    const thieu = { ...e, details: { code: 'SALE_ALREADY_RECORDED' } };
+    expect([classify(thieu, 1), recordedSale(thieu)]).toEqual(['uncertain', null]);
+    expect([recordedSale({ status: 409, code: 'CONFLICT', details: { code: 'STOCK_INSUFFICIENT', sale_id: 'kiot.sale:01A' } }), recordedSale(undefined)]).toEqual([null, null]);
   });
 
   it('quá hạn giữ khoá của máy chủ ⇒ không gửi lại', () => {

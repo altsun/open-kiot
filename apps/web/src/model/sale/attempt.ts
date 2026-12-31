@@ -75,6 +75,13 @@ export function errorCode(e: unknown): string {
 /** Dòng hàng máy chủ nêu trong lỗi. */
 export const errorLine = (e: unknown): unknown => ((e ?? {}) as ServerError).details?.line_key;
 
+// [2026-12-28 10:35 PM Johnny Chu - Chu Hoàng Anh] L1-DON-DA-GHI — khoá của lần trả tiền này đã có đơn (đơn gửi bù đã ghi trước): là đã bán, mở lại giỏ thì thu tiền khách lần hai
+/** Mã đơn máy chủ nói đã ghi cho khoá này; null = lỗi khác hoặc máy chủ không nêu mã đơn. */
+export function recordedSale(e: unknown): string | null {
+  const id = errorCode(e) === 'SALE_ALREADY_RECORDED' ? ((e ?? {}) as ServerError).details?.sale_id : null;
+  return typeof id === 'string' && id ? id : null;
+}
+
 /** Lỗi do chính handler bán trả (đã qua lớp chống trùng) ⇒ chắc chắn khoá này chưa có đơn. */
 function fromHandler(e: ServerError): boolean {
   if (e.code === 'CONFLICT' || e.code === 'NOT_FOUND') return true;
@@ -92,7 +99,7 @@ export function classify(err: unknown, sends: number): 'rejected' | 'uncertain' 
   const s = e.status ?? 0;
   if (s < 400 || s >= 500 || s === 408 || s === 425 || s === 429) return 'uncertain';
   if (!e.code || e.code === 'NETWORK_ERROR') return 'uncertain';
-  if (e.code === 'IDEMPOTENCY_CONFLICT') return 'uncertain';
+  if (e.code === 'IDEMPOTENCY_CONFLICT' || errorCode(e) === 'SALE_ALREADY_RECORDED') return 'uncertain';
   if (sends <= 1) return 'rejected';
   return fromHandler(e) ? 'rejected' : 'uncertain';
 }
