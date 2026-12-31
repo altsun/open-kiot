@@ -34,7 +34,7 @@ test('cửa hàng gửi cấu hình QR, quản trị yêu cầu gửi lại rồ
   await page.getByLabel('Họ và tên').fill('Lan Thử');
   await page.getByLabel('Số điện thoại / Zalo').fill('0900000001');
   await page.getByLabel('Chức vụ tại cửa hàng').fill('Thu ngân');
-  await page.getByLabel(/^Ngân hàng/).selectOption('970415');
+  await page.getByRole('combobox', { name: /^Ngân hàng/ }).selectOption('970415');
   await page.getByLabel('Số tài khoản').fill('0012 3456 7890');
   await page.getByLabel('Ghi chú', { exact: true }).fill('dòng 1\ndòng 2 <b>đậm</b>');
   await gui(page, 'Gửi thông tin');
