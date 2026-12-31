@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
-// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] MM-7 — còn mã quét chưa tìm được thì không mở thanh toán.
+// [2026-12-31 10:02 PM Johnny Chu - Chu Hoàng Anh] MM-7, L1-CA-CHO — còn mã quét chưa tìm được thì không mở thanh toán; hộp trả tiền mở lúc chưa đọc được công tắc bắt buộc mở ca thì nhường cho hộp Mở ca khi đọc xong.
 // [2026-12-27 01:17 PM Johnny Chu - Chu Hoàng Anh] L1-QUET — món quét, quà, lý do giảm, khách, hộp trả tiền đều gắn với hoá đơn lúc ra lệnh; hoá đơn đó không nhận được nữa thì báo, không ghi vào hoá đơn khác.
 // [2026-12-27 11:16 AM Johnny Chu - Chu Hoàng Anh] P3-2 — CONTROLLER màn bán: ghép danh tính, quầy, ca, giỏ, tìm hàng, báo giá, trả tiền, phím tắt. View chỉ nhận kết quả của hook này.
 //   Luồng theo open-pos@104b3075:react/src/features/sale/SaleScreen.tsx (openPayment, requirePayMethod, F2 / F7 / F8 / F9).
@@ -54,8 +54,7 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const { who, quay } = counter;
   const [dialogOf, setDialogOf] = useState<{ tabId: string; choice: PayChoice } | null>(null);
   const [payNext, setPayNext] = useState<{ tabId: string; choice: PayChoice } | null>(null);
-  const [payMissing, setPayMissing] = useState(0);
-  const [notAdded, setNotAdded] = useState<NotAdded | null>(null);
+  const [payMissing, setPayMissing] = useState(0), [notAdded, setNotAdded] = useState<NotAdded | null>(null);
   const [rule, setRule] = useState<SaleRule | null>(null);
   const { setShiftOpen, ...till } = useShift(api, quay, rule?.require_shift === true), { shiftOpen, shiftBlocks } = till, qrReady = net.active ? false : till.qrReady;
   /** Hộp giảm tay (chờ lý do) hoặc quà tay đang mở. */
@@ -79,8 +78,10 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const swap = useExchange(cart, quay, tab, quote, setNotice, extras.ship);
   /** Hộp trả tiền thuộc về hoá đơn đã mở nó; sang hoá đơn khác là hết. Khuyến mại chưa xem thì bảng khuyến mại mở trước (SaleScreen.tsx:216 của OpenPOS). */
   const asked = dialogOf?.tabId === tab.id ? dialogOf.choice : null;
-  const dialog = promo.due || promo.open || promo.lacks || promo.spent || swap.low ? null : asked && swap.covered ? 'TM' : asked; // đổi ngang giá, voucher hãng trả hết: không còn gì để chia hay chuyển khoản
-  useEffect(() => { if (asked && due) { setDialogOf(null); openSheet(asked); } }, [asked, due]); // eslint-disable-line react-hooks/exhaustive-deps -- openSheet đổi theo tab đang mở
+  const noShift = shiftBlocks === 'shift_none' && !isLocked(tab); // đơn đã gửi thì giữ hộp: phải theo tới khi rõ kết quả
+  const dialog = noShift || promo.due || promo.open || promo.lacks || promo.spent || swap.low ? null : asked && swap.covered ? 'TM' : asked; // đổi ngang giá, voucher hãng trả hết: không còn gì để chia hay chuyển khoản
+  useEffect(() => { if (asked && noShift) { setDialogOf(null); setShiftOpen(true); } }, [asked, noShift, setShiftOpen]);
+  useEffect(() => { if (asked && due && !noShift) { setDialogOf(null); openSheet(asked); } }, [asked, due, noShift]); // eslint-disable-line react-hooks/exhaustive-deps -- openSheet đổi theo tab đang mở
   useEffect(() => { if (asked && (swap.low || (promo.spent && !due))) setDialogOf(null); }, [asked, swap.low, promo.spent, due]); // bấm F7 lúc còn đang tính tiền, tính xong mới biết hàng mới chưa đủ bù
   const shown = useRef(quote);
   shown.current = quote;
