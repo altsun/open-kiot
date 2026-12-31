@@ -302,6 +302,15 @@
   ],
   "roles": [
     {
+      "key": "kiot_ke_toan",
+      "label": "Kế toán",
+      "admin": false,
+      "permissions": [
+        "kiot:ban-hang-xem",
+        "kiot:mat-mang-duyet"
+      ]
+    },
+    {
       "key": "kiot_quan_ly",
       "label": "Quản lý cửa hàng",
       "admin": false,

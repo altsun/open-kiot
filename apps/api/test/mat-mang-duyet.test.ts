@@ -126,7 +126,7 @@ describe('P-OFF — duyệt đơn lập lúc mất mạng', () => {
     expect((await m.k.ok(xem(ca))).late_offline).toEqual({ count: 0, total: '0', by_payment: [] });
     const moi = await mo(), khop = await m.k.ok(m.send(await m.bill(r, [{ item_id: X, qty: '1' }], { at: at(20) }))), sai = await lech({ at: at(10) });
     expect([khop.ca_id, sai.ca_id]).toEqual([ca.ca_id, ca.ca_id]);
-    expect(await m.k.ok(xem(ca))).toEqual({ ...bb, late_offline: { count: 2, total: '190000', by_payment: [{ method: 'TM', amount: '190000' }] } });
+    expect(await m.k.ok(xem(ca))).toEqual({ ...bb, late_offline: { count: 2, total: '190000', by_payment: [{ method: 'TM', amount: '190000' }] }, after_close: { count: 0, total: '0', by_payment: [] } });
     expect(await m.k.ok(m.k.goi('tn', 'GET', `/kiot/ca?quay=${m.Q}`))).toMatchObject({ ca_id: moi.ca_id, order_count: 0, expected_cash: '0' });
     expect((await m.k.ok(chot(moi, { counted_cash: '0', offline_pending: { count: 0, total: '0' } }))).offline_pending).toBeNull();
     expect((await xem({ ca_id: '999999999999' })).statusCode).toBe(404);

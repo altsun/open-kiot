@@ -11,7 +11,7 @@ process.env.DB_SET_ROLE = 'kiot_app';
 process.env.BIZCITY_INSTANCE = 'kiot-test';
 process.env.JWT_SECRET ??= 'kiot-test-secret-khong-dung-o-ban-that';
 
-export interface Nguoi { tenant: number; role: 'kiot_quan_ly' | 'kiot_thu_ngan'; them?: string[]; bo?: string[]; branchScope?: string[] }
+export interface Nguoi { tenant: number; role: 'kiot_quan_ly' | 'kiot_thu_ngan' | 'kiot_ke_toan'; them?: string[]; bo?: string[]; branchScope?: string[] }
 export type Phuong = 'GET' | 'POST' | 'PUT';
 
 /** SQL bằng chủ CSDL. `lui` = tắt trigger trong phiên này (chỉ để lùi ngày dữ liệu thử). */
