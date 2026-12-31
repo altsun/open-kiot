@@ -80,9 +80,3 @@ Chi tiết: [CHANGELOG](CHANGELOG.md) · [Bảng đối chiếu chức năng](do
 - Dev và trợ lý AI: [Hướng dẫn dev](docs/HUONG-DAN-DEV.md) · [AGENTS.md](AGENTS.md) · [Viết tài liệu nghiệp vụ](AI-DOC-TRUOC-KHI-VIET-TAI-LIEU-NGHIEP-VU/README.md) · [Silk Thread](docs/silk/README.md)
 - Góp ý, báo lỗi: [Issues](https://github.com/hoanganh8389/open-kiot/issues)
 - [Giấy phép GPL-2.0-or-later](LICENSE): không phí bản quyền; máy chủ, vận hành, AI, đối tác là chi phí theo lựa chọn của bạn.
-
-<!-- opensilk:contact:start -->
-**Liên hệ:** Johnny Chu (Chu Hoàng Anh)
-
-📞 0931576886 · ✉️ [hoanganh.itm@gmail.com](mailto:hoanganh.itm@gmail.com) · [x.com/hlvchu](https://x.com/hlvchu) · [x.com/johnnychubiz](https://x.com/johnnychubiz) · [bizcity.vn](https://bizcity.vn)
-<!-- opensilk:contact:end -->

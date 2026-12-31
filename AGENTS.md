@@ -22,7 +22,7 @@
 
 <!-- [2026-12-31 11:32 PM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST — quyết định BIZCITY-NORTH-STAR-2026-12-31: README là cửa vào sản phẩm -->
 
-`README.md` / `README.en.md` viết cho chủ cửa hàng: tự chủ, chạy độc lập, chọn cách dùng, bắt đầu; tối đa 6 mục `##`; thư chủ dự án giữ nguyên văn. Không thêm lại campaign, khối giá trị, scoreboard, footer quảng cáo, bảng Silk (registry opensilk-growth › `omitBlocks`). Khối Silk nằm ở `docs/silk/README.md`: cập nhật bằng `silk.mjs readme --write --repo . --file docs/silk/README.md --link-base ../../`. Trạng thái tích hợp ghi đúng bằng chứng, không nâng bằng chữ.
+`README.md` / `README.en.md` viết cho chủ cửa hàng: tự chủ, chạy độc lập, chọn cách dùng, bắt đầu; tối đa 6 mục `##`; thư chủ dự án giữ nguyên văn. Không thêm lại campaign, khối giá trị, scoreboard, footer quảng cáo, khối liên hệ cuối trang, bảng Silk; điện thoại và email nằm trong thư đầu trang <!-- [2026-12-31 11:58 PM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST --> (opensilk-growth: `readmeTemplate: owner-first`). Khối Silk nằm ở `docs/silk/README.md`: cập nhật bằng `silk.mjs readme --write --repo . --file docs/silk/README.md --link-base ../../`. Trạng thái tích hợp ghi đúng bằng chứng, không nâng bằng chữ.
 
 ## Trạng thái hiện tại: P1
 
