@@ -72,6 +72,8 @@ export const saleApi = (call: KeyedCall) => ({
   paperVouchers: async (quay: string): Promise<PaperVoucher[]> => ((await call('kiot.voucher.paper-types', { quay }, READ)) as { items: PaperVoucher[] }).items,
   quote: (ask: QuoteAsk): Promise<Quote> => call('kiot.sale.quote', { ...ask }, READ),
   confirm: (body: ConfirmBody, key: string): Promise<Receipt> => call('kiot.sale.confirm', { ...body }, { key, timeoutMs: CONFIRM_TIMEOUT_MS }),
+  /** Đơn đã ghi, cùng hình với biên nhận lúc chốt. */
+  sale: (saleId: string): Promise<Receipt> => call('kiot.sale.get', { sale_id: saleId }, READ),
   /** Đổi hàng: phiếu hoàn + đơn mới, máy chủ ghi cả hai hoặc không ghi gì. Khách do máy chủ lấy từ đơn gốc. */
   async exchange(part: ReturnPart, { quay, partner_code: _c, partner_name: _n, partner_phone: _p, ...order }: ConfirmBody, key: string): Promise<Receipt> {
     const r = (await call('kiot.exchange.create', { quay, return: part, order }, { key, timeoutMs: CONFIRM_TIMEOUT_MS })) as { return: { return_no: string; total: string }; sale: Receipt };
