@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { sql } from 'kysely';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
+import { assertReviewed } from '../ban-mat-mang/cho-duyet.js';
 import { invoiceBuyerName, taxDigits } from '@open-kiot/retail-kernel';
 import { SALE_DOC_TYPE } from '@open-kiot/module-ban-hang';
 import { queueBill } from '../bao-zalo/gui.js';
@@ -64,7 +65,11 @@ export const einvoiceGetAction = defineAction({
 
 const saleRow = async (tx: Tx, t: string, ref: string) => (await sql<{ id: string }>`SELECT id::text FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${ref}`.execute(tx)).rows[0];
 /** Khoá đơn bán: hai người cùng bấm thì người sau thấy bản người trước vừa lập. */
-export const lockSale = async (tx: Tx, t: string, ref: string) => (await sql<{ id: string; quay_id: string }>`SELECT id::text, quay_id::text FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${ref} FOR UPDATE`.execute(tx)).rows[0];
+export const lockSale = async (tx: Tx, t: string, ref: string) => {
+  const s = (await sql<{ id: string; quay_id: string }>`SELECT id::text, quay_id::text FROM kiot_sale WHERE tenant_id = ${t}::bigint AND doc_ref = ${ref} FOR UPDATE`.execute(tx)).rows[0];
+  if (s) await assertReviewed(tx, t, s.id); // P-OFF: đơn mất mạng chưa duyệt thì chưa gửi thuế
+  return s;
+};
 
 export const einvoiceIssueAction = defineAction({
   id: 'kiot.einvoice.issue', title: 'Phát hành hoá đơn điện tử của đơn bán',

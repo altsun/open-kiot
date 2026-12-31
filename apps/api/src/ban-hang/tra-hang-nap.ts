@@ -4,14 +4,17 @@
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
 import { rateOfTaxCode, type ReturnedSoFar, type SoldLine } from '@open-kiot/retail-kernel';
+import { pendingOf } from '../ban-mat-mang/cho-duyet.js';
 import type { Tx } from './nap.js';
 
-export interface SaleRow { id: string; doc_ref: string; sale_no: string; sale_status: string; business_date: string; partner_code: string; partner_name: string; partner_phone: string; /** Chi nhánh đã bán. */ branch: string }
+export interface SaleRow { id: string; doc_ref: string; sale_no: string; sale_status: string; business_date: string; partner_code: string; partner_name: string; partner_phone: string; /** Chi nhánh đã bán. */ branch: string; /** Lập lúc mất mạng, chưa duyệt. */ pending: boolean }
+/** Theo số đơn; không có thì theo số trên phiếu khách cầm. Hai đơn cùng số trên phiếu thì không đoán. */
 export async function loadSale(tx: Tx, tenantId: string, saleNo: string, lock: boolean): Promise<SaleRow> {
   const r = await sql<SaleRow>`SELECT id::text, doc_ref, sale_no, sale_status, to_char(business_date, 'YYYY-MM-DD') AS business_date, partner_code, partner_name, partner_phone,
-      (SELECT q.chi_nhanh FROM kiot_quay q WHERE q.tenant_id = kiot_sale.tenant_id AND q.id = kiot_sale.quay_id) AS branch
-    FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND sale_no = ${saleNo} ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx);
+      (SELECT q.chi_nhanh FROM kiot_quay q WHERE q.tenant_id = kiot_sale.tenant_id AND q.id = kiot_sale.quay_id) AS branch, ${pendingOf('kiot_sale')} AS pending
+    FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND (sale_no = ${saleNo} OR printed_no = ${saleNo}) ORDER BY (sale_no = ${saleNo}) DESC, id ${lock ? sql`FOR UPDATE` : sql``}`.execute(tx);
   if (!r.rows[0]) throw Errors.notFound(`đơn bán ${saleNo}`);
+  if (r.rows.length > 1 && r.rows[0].sale_no !== saleNo) throw Errors.conflict(`Số ${saleNo} có trên phiếu của ${r.rows.length} đơn: ${r.rows.map((x) => x.sale_no).join(', ')}. Nhập số đơn`, { code: 'SALE_NO_AMBIGUOUS', items: r.rows.map((x) => x.sale_no) });
   return r.rows[0];
 }
 

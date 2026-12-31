@@ -145,7 +145,7 @@ describe('kiot.sale.list / kiot.sale.get', () => {
     const r = await get(`${BAN}/${s.sale_id}`, K.tn1);
     expect(r.statusCode, r.body).toBe(200);
     const { partner_code, partner_name, partner_phone, exchange_return_no, created_by, created_by_name, created_at, moves, ...receipt } = r.json().data;
-    expect({ ...receipt, exchange_return_no }).toEqual({ ...s, exchange_return_no: null, policy_refs: [], void_reason: '', returned_total: '0', debt_collected: '0', debt_remaining: '0', collections: [], payment_edits: [], payments: s.payments.map((p: object) => ({ ...p, collection_id: expect.any(String), origin_id: expect.any(String) })) });
+    expect({ ...receipt, exchange_return_no }).toEqual({ ...s, exchange_return_no: null, offline: null, policy_refs: [], void_reason: '', returned_total: '0', debt_collected: '0', debt_remaining: '0', collections: [], payment_edits: [], payments: s.payments.map((p: object) => ({ ...p, collection_id: expect.any(String), origin_id: expect.any(String) })) });
     expect({ partner_code, partner_name, partner_phone, created_by, created_by_name }).toEqual({ partner_code: 'KH02', partner_name: 'Anh Ba', partner_phone: '', created_by: `user:${K.tn1}`, created_by_name: K.tn1 });
     expect(Number.isNaN(Date.parse(created_at))).toBe(false);
     expect(moves).toEqual([{ line_key: '1', item_id: SUA, kho: KHO, qty_base: '-1' }]);
