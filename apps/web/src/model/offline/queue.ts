@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 07:05 PM Johnny Chu - Chu Hoàng Anh] MM-4 — mọi lỗi 4xx của riêng một đơn (404, 413, giờ lập ở tương lai) cũng theo luật ba lần, không dừng hàng đợi mãi.
 // [2026-12-30 05:54 PM Johnny Chu - Chu Hoàng Anh] MM-4 — một đơn luôn lỗi không chặn đơn sau: đủ 3 lần thì gửi tiếp đơn sau, có đơn sau được nhận mới chuyển đơn lỗi sang xử lý tay.
 // [2026-12-28 10:21 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-1 — MODEL thuần: gửi bù đơn bán lúc mất mạng (docs/contracts/BAN-MAT-MANG-v1.md mục 5, 6). ADAPT open-pos@104b3075:react/src/features/fallback/store.ts (replay).
 //   Khác OpenPOS: đơn chỉ rời hàng đợi khi có biên nhận mang mã đơn; hai cửa sổ thì một cửa sổ gửi; đơn máy chủ đã từ chối không được tự gửi lại mãi, chỉ gửi khi thu ngân bấm.
@@ -16,13 +17,14 @@ export const MAX_TRIES = 3;
 /** stuck: máy chủ có trả lời, còn đơn chưa nhận được; không phải mất mạng. */
 export interface ReplayResult { stop: 'done' | 'login' | 'down' | 'stuck' | 'busy'; sent: number; pending: number; review: string[] }
 
-/** login: hết phiên hoặc người này không được gửi; down: chưa trả lời được, thử lại sau; sick: có trả lời là không nhận mà không nói vì sao, có thể do đơn hoặc do máy chủ; refused: máy chủ đọc được đơn và không nhận. Máy chủ nói rõ ở details.queue thì theo đó. */
+/** login: hết phiên hoặc người này không được gửi; down: chưa trả lời được, thử lại sau; sick: có trả lời là chưa nhận, có thể do đơn hoặc do máy chủ; refused: máy chủ đọc được đơn và không nhận. Máy chủ nói rõ ở details.queue thì theo đó. */
 export function verdictOf(error: unknown): Verdict {
   const e = (error ?? {}) as ServerError, s = e.status ?? 0, said = e.details?.queue;
-  if (said === 'login' || said === 'retry' || said === 'hold') return said === 'retry' ? 'down' : said === 'hold' ? 'refused' : 'login';
+  if (said === 'login' || said === 'hold') return said === 'hold' ? 'refused' : 'login';
+  if (s === 408 || s === 425 || s === 429 || s < 400) return 'down';
+  if (said === 'retry') return s < 500 ? 'sick' : 'down'; // 409 OFFLINE_TIME_FUTURE: máy từng chạy sai giờ thì đơn đó đúng là phải chờ, các đơn sau thì không
   if (s === 401 || s === 403) return 'login';
-  if (s === 409 || s === 422 || s >= 500) return 'sick';
-  return s === 400 && typeof e.code === 'string' && e.code !== 'NETWORK_ERROR' ? 'refused' : 'down';
+  return s === 400 && typeof e.code === 'string' && e.code !== 'NETWORK_ERROR' ? 'refused' : 'sick';
 }
 const said = (e: ServerError): string => String(e.message || e.code || `Lỗi ${e.status ?? ''}`);
 
