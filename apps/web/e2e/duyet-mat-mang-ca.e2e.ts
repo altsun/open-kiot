@@ -4,7 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, signIn } from './mau';
-import { approve, at, don, dung, KT, LAN, offline, QL, QL2, type Json } from './mat-mang-mau';
+import { approve, at, don, dung, KT, LAN, offline, QL, QL2, type Json } from './duyet-mat-mang-mau';
 
 test.beforeAll(() => dung(true));
 test.afterAll(don);

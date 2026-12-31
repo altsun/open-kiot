@@ -3,7 +3,7 @@
 // [2026-12-31 10:37 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET-MAN — E2E màn duyệt đơn bán lúc mất mạng trên API + PostgreSQL thật: ai thấy, ai duyệt được, đơn sang Kế toán đúng một lần, người khác vừa duyệt, mất trả lời, bấm hai lần, vai kế toán, ca đã chốt.
 import { expect, test, type Page } from '@playwright/test';
 import { dialog, open, signIn } from './mau';
-import { approve, at, CHU, don, dung, events, KT, LAN, offline, P, QL, QL2, queued, row, status, token } from './mat-mang-mau';
+import { approve, at, CHU, don, dung, events, KT, LAN, offline, P, QL, QL2, queued, row, status, token } from './duyet-mat-mang-mau';
 
 const menu = (p: Page) => p.getByRole('navigation', { name: 'Màn hình' }).getByRole('link', { name: /Duyệt đơn mất mạng/ });
 
