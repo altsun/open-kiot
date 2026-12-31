@@ -96,7 +96,7 @@
 .ks-orders > .bz-pager { flex: none; }
 .ks-orders > .bz-state { border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
 .ks-card, .ks .ks-stats > div { border-color: var(--ks-frame); border-radius: 5px; }
-.ks .ks-stats dd, .ks .ks-stats b { font-size: 21px; font-weight: 800; white-space: nowrap; }
+.ks .ks-stats dd, .ks .ks-stats b { font-size: 21px; font-weight: 800; }
 .ks .ks-hero { border-radius: 5px; }
 .ks-orders > .st-table { flex: 0 1 auto; border-color: var(--ks-frame); border-radius: 5px; background: var(--card); }
 .ks .ks-orders > .om-lead, .ks-lead { margin: 0; color: var(--muted-foreground); font-size: var(--fs-sm); }
@@ -239,8 +239,8 @@
 .ks .ks-pay dl { gap: 5px; }
 .ks .ks-pay > .ks-fold { align-self: end; height: 22px; margin: 0 0 -8px; padding: 0 6px; border-color: transparent; color: var(--primary); }
 .ks .ks-pay .ks-total { align-items: center; gap: 10px; min-height: 50px; padding: 4px 12px; border: 0; border-radius: var(--radius-sm); background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
-.ks .ks-total dt { flex: none; }
-.ks .ks-total dd { overflow: hidden; min-width: 0; font-size: clamp(17px, 8.4cqi, 25px); font-weight: 800; white-space: nowrap; }
+.ks .ks-total dt { flex: 0 1 auto; min-width: 0; line-height: 1.2; }
+.ks .ks-total dd { flex: none; margin-left: auto; font-size: clamp(17px, 8.4cqi, 25px); font-weight: 800; white-space: nowrap; }
 .ks .ks-pay dl { container-type: inline-size; }
 .ks .ks-pay dl[data-stale] dd { color: inherit; opacity: .7; }
 .ks .ks-pay > .ks-submit { position: sticky; bottom: 0; height: 50px; border-color: var(--ks-pay); background: var(--ks-pay); color: #fff; font-size: 17px; font-weight: 800; }

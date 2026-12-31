@@ -24,6 +24,7 @@ import { TabPane } from './shell/TabPane';
 import { PageTabsContext, usePageTabs } from '../controller/shell/usePageTabs';
 import { AdminAllowedContext, useAdminAllowed } from '../controller/shell/admin-access';
 import { PageNewsContext, usePageNews } from '../controller/shell/usePageNews';
+import { useDialogTab } from '../controller/shell/useDialogTab';
 import { BASE_CSS } from './shell/kiot-css'; // L1-GIAO-DIEN-2
 import { SALE_TAB } from '../model/page-tabs';
 import { vi } from '../i18n/vi';
@@ -89,6 +90,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
   }, []);
   const tabs = usePageTabs(call, hash, isPage), allowed = useAdminAllowed(call, identity), seen = usePageNews(hash);
   useReviewLanding(call, identity);
+  useDialogTab(); // L1-GIAO-DIEN-2
   const screen = (at: string, Screen = screenOf(at)) => (
     <ScreenGuard at={at}>
       <Suspense fallback={<Waiting text={vi.loadingScreen} />}>

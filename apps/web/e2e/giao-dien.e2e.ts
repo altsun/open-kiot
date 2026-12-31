@@ -89,6 +89,7 @@ test('hộp lập phiếu: con trỏ ở trong hộp khi Tab, chân hộp luôn 
   await page.locator('.ks-customer-add').click();
   await expect(dialog(page)).toBeVisible();
   for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement?.closest('[role="dialog"]') !== null)).toBe(true); }
+  for (let i = 0; i < 12; i++) { await page.keyboard.press('Shift+Tab'); expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true); }
   await page.setViewportSize({ width: 390, height: 600 });
   const o = (await dialog(page).boundingBox())!;
   expect([Math.round(o.x), Math.round(o.y), Math.round(o.width), Math.round(o.height)]).toEqual([0, 0, 390, 600]);
@@ -120,7 +121,7 @@ test('ô tổng tiền của màn bán không xuống dòng dù số tiền hàn
   await expect(tien).toContainText('206.400.000');
   for (const width of [1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    const [cao, co, tranNgang] = await tien.evaluate((e) => [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).fontSize), e.scrollWidth - e.clientWidth]);
+    const [cao, co, tranNgang] = await tien.evaluate((e) => [e.getBoundingClientRect().height, parseFloat(getComputedStyle(e).fontSize), Math.max(e.scrollWidth - e.clientWidth, Math.ceil(e.getBoundingClientRect().right - e.parentElement!.getBoundingClientRect().right))]);
     expect(cao!).toBeLessThan(co! * 2);
     expect(tranNgang).toBeLessThanOrEqual(0);
   }
