@@ -1,0 +1,42 @@
+// Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
+// @bizcity-layer web
+// [2026-12-31 09:09 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — câu báo đơn gửi mãi chưa được nhận.
+// [2026-12-28 11:06 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — chữ tiếng Anh của phần bán khi mất mạng.
+import type { offlineVi } from './offline-vi';
+export const offlineEn: Record<keyof typeof offlineVi, string> = {
+  off_on: 'Selling in fallback mode',
+  off_manual: '(turned on by hand)',
+  off_left: 'Fallback sales not sent yet',
+  off_stale: 'Could not load the latest catalog',
+  off_why: 'The server is not responding; sales are kept on this machine.',
+  off_waiting: '{n} sales waiting to be sent ({total}).',
+  off_keep: 'Do not clear browser data or change machines until they are sent.',
+  off_refused: 'The server did not accept {n} sales, handle them by hand: {why}',
+  off_stuck: 'The server answers but has not accepted {n} sales yet, sending again automatically: {why}.',
+  off_codes: '{n} reserved receipt numbers left.',
+  off_codes_low: '{n} reserved receipt numbers left (running out).',
+  off_codes_none: 'No reserved receipt numbers left: bills carry a temporary DP… code, the server assigns a number when sending.',
+  off_no_range: 'This machine holds no receipt numbers for this shift, so it cannot sell in fallback mode yet.',
+  off_synced: 'Catalog saved at {at}.',
+  off_login: 'Session expired or not permitted: sign in again to send the fallback sales. They are still on this machine.',
+  off_send: 'Send now',
+  off_sending: 'Sending…',
+  off_turn_on: 'Turn fallback on',
+  off_turn_off: 'Turn fallback off',
+  off_sent: 'Sent {n} fallback sales.',
+  off_review: '{n} sales wait for manager approval: {why}',
+  off_renumbered: 'The bill was printed as {printed}; the server recorded it as {now}. Either number finds the sale.',
+  off_other: '{n} sales from counter {quay} left ({total}).',
+  off_other_denied: '{n} sales from counter {quay} left ({total}); someone allowed at that counter must sign in to send them.',
+  off_sell: 'Sell in fallback mode',
+  off_sell_hint: 'The server is not responding. Sell in fallback mode to close this sale on the machine and print the bill; it is sent when the connection is back, without a second sale.',
+  off_saved: 'Fallback mode: the sale is saved on this machine and will be sent when the connection is back.',
+  off_promo_at: 'Promotions from data saved at {at} (offline); the server checks again when sending.',
+  off_promo_none: 'Offline: promotions cannot be calculated for this cart, selling at the normal price (no gifts).',
+  off_exchange: 'Fallback mode: exchanges and returns wait for the connection.',
+  off_debt: 'Fallback mode: no selling on credit. Take full payment or wait for the connection.',
+  off_ship: 'Fallback mode: shipping cannot be collected. Remove the shipping amount or wait for the connection.',
+  off_redeem: 'Fallback mode: points cannot be redeemed (the server must check). Remove them, then pay.',
+  off_voucher: 'Fallback mode: vouchers cannot be used (the server must check the code). Remove them, then pay.',
+  off_qr: 'Fallback mode: no QR transfers. Take cash, card or a normal transfer.',
+};

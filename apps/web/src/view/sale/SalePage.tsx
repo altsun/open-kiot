@@ -34,6 +34,7 @@ import { VerifySheet } from './VerifySheet';
 import { ShiftSheet } from '../shift/ShiftPage';
 import { useOnlineBill } from '../../controller/online/useOnlineBill';
 import { ThemeEffects } from './hieu-ung/ThemeEffects'; // L2-HIEU-UNG
+import { OfflineBanner, OfflinePromoNote } from './OfflineBanner';
 import { BillNote } from '../online/BillNote';
 
 export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
@@ -45,6 +46,7 @@ export function SalePage({ call, identity, hash, onSignedOut }: CounterPageProps
       {(quay) => (
         <>
           <PrintNotice t={t} />
+          <OfflineBanner net={s.net} t={t} f={f} />
           <BillNote x={online} tab={s.tab} shipShown={s.shipShown} t={t} f={f} />
           <Body call={call} quay={quay} s={s} t={t} f={f} />
           {s.shiftOpen ? <ShiftSheet key={quay} call={call} quay={quay} who={s.who} counter={s.counterName ?? quay} onChange={s.refreshShift} onClose={s.closeShift} t={t} f={f} /> : null}
@@ -78,11 +80,12 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
         <section className="ks-left">
           <ThemeEffects quay={quay} />
           {s.cart.saved ? null : <p className="ks-warn" role="alert">{t('not_saved')}</p>}
-          {notice ? <p className="ks-warn" role="status">{t(notice.kind.startsWith('next_') ? notice.kind : notice.kind === 'busy' ? 'next_busy' : notice.kind === 'exchange' ? 'exchange_started' : notice.kind === 'exchange_full' ? 'exchange_full' : notice.kind === 'exchange_qr' ? 'exchange_no_qr' : notice.kind === 'qr_off' ? 'qr_off_pay' : notice.kind === 'ship_qr' ? 'ship_no_qr' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f), why: s.qrOff ?? '' })}</p> : null}
+          {notice ? <p className="ks-warn" role="status">{t(/^(next|off)_/.test(notice.kind) ? notice.kind : notice.kind === 'busy' ? 'next_busy' : notice.kind === 'exchange' ? 'exchange_started' : notice.kind === 'exchange_full' ? 'exchange_full' : notice.kind === 'exchange_qr' ? 'exchange_no_qr' : notice.kind === 'qr_off' ? 'qr_off_pay' : notice.kind === 'ship_qr' ? 'ship_no_qr' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f), why: s.qrOff ?? '' })}</p> : null}
           {s.exchange ? <p className="ks-swap-banner" data-testid="exchange-banner"><em>{t('exchange_tag')}</em> <span>{t('exchange_for', { no: s.exchange.part.sale_no, amount: showMoney(s.exchange.credit, f) })}</span> {s.tab.attempt ? null : <Btn size="sm" title={t('exchange_drop_title')} onClick={s.dropExchange}>{t('exchange_drop')}</Btn>}</p> : null}
           {s.repriced.length ? <p className="ks-warn" role="status">{t('repriced', { n: s.repriced.length, skus: s.repriced.join(', ') })}</p> : null}
           {s.unchecked ? <p className="ks-warn" role="status">{t('kt_unchecked')}</p> : null}
           <LimitNote s={s} />
+          <OfflinePromoNote s={s} t={t} f={f} />
           <LinesTable call={call} quay={quay} s={s} bad={(failure ?? quoteError)?.lineKeys ?? []} t={t} f={f} />
           <CustomerBlock s={s} t={t} f={f} />
         </section>

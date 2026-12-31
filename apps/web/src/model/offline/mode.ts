@@ -18,6 +18,8 @@ export function noteFailure(m: Mode): Mode {
 /** Máy chủ vừa trả lời. Còn đơn chưa gửi thì giữ dự phòng tới khi gửi xong; bật tay thì chỉ tắt bằng tay. `waiting` không tính đơn máy chủ đã từ chối. */
 export const noteSuccess = (m: Mode, waiting: number): Mode => ({ ...m, failures: 0, active: m.active && (m.manual || waiting > 0) });
 
+/** Thu ngân chuyển một đơn đang treo sang bán dự phòng: bật như tự bật, có mạng lại thì tự tắt. */
+export const trip = (m: Mode): Mode => (m.allowed && !m.active ? { ...m, active: true, failures: FAIL_LIMIT } : m);
 export const turnOn = (m: Mode): Mode => (m.allowed ? { ...m, active: true, manual: true, failures: 0 } : m);
 /** Còn đơn chưa gửi thì chưa tắt được. */
 export const turnOff = (m: Mode, waiting: number): Mode => (waiting > 0 ? m : { ...m, active: false, manual: false, failures: 0 });

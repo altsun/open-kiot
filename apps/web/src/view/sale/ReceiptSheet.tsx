@@ -28,7 +28,7 @@ export function ReceiptSheet({ receipt: r, sends, bill, print, vat, warn, onNext
   return (
     <Sheet open title={t('done', { no: r.sale_no })} onClose={onNext} footer={<><Btn onClick={print}>{t('print')}</Btn>{vat?.open ? <Btn onClick={vat.open}>{t('ot_vat')}</Btn> : null}<Btn tone="primary" autoFocus onClick={onNext}>{t('next')}</Btn></>}>
       <div className="ks-form ks-result" data-testid="receipt" data-sale-id={r.sale_id}>
-        <small>{t('done_saved')}</small>
+        <small>{t(r.offline ? 'off_saved' : 'done_saved')}</small>
         {row(t('customer'), r.partner_name || t('walk_in'))}
         {row(t('line_count'), String(r.lines.length))}
         {row(t('goods_and_tax'), `${showMoney(r.totals.before_tax, f)} / ${showMoney(r.totals.tax, f)}`)}

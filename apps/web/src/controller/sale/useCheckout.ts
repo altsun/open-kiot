@@ -3,8 +3,8 @@
 // [2026-12-27 11:08 AM Johnny Chu - Chu Hoàng Anh] P3-2 — CONTROLLER trả tiền: pay() lập ý định (khoá + nội dung) rồi gửi; resend() gửi lại nguyên ý định đã lưu.
 //   Ý định nằm trong IndexedDB TRƯỚC khi yêu cầu rời máy (FR05): tắt trình duyệt lúc đang gửi thì lần mở sau vẫn có đúng khoá để hỏi máy chủ.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { newId } from '../../model/http';
-import type { Receipt, SaleApi } from '../../model/sale/api';
+import { saleKey } from '../../model/http';
+import type { Quote, Receipt, SaleApi } from '../../model/sale/api';
 import { RETRY_WAITS_MS, classify, isExpired, markSent, newAttempt, recordedSale, type Owe, type PaymentPart } from '../../model/sale/attempt';
 import { activeTab, isLocked, putAttempt, resetTab, type CartTab } from '../../model/sale/cart';
 import type { PromoAsk } from '../../model/sale/promo';
@@ -13,7 +13,7 @@ import type { CartHandle } from './useCart';
 
 export interface Failure { tabId: string; error: unknown }
 
-export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle, onRejected: () => void, promoOf: (tab: CartTab) => PromoAsk | undefined, sourceFor: (tab: CartTab) => string | undefined, voucherOf: (tab: CartTab) => VoucherPay | undefined, shipFor: (tab: CartTab) => string) {
+export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle, onRejected: () => void, promoOf: (tab: CartTab) => PromoAsk | undefined, sourceFor: (tab: CartTab) => string | undefined, voucherOf: (tab: CartTab) => VoucherPay | undefined, shipFor: (tab: CartTab) => string, /** Báo giá đang hiện, khi cửa hàng cho bán lúc mất mạng. */ shownNow: () => Quote | undefined) {
   const { apply, current, flush } = cart;
   /** tab ⇒ lượt gửi đang chạy (1 = lần đầu). */
   const [sending, setSending] = useState<Record<string, number>>({});
@@ -37,7 +37,7 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
         await flush();
         try {
           // Khoá này đã có đơn ⇒ lấy đúng đơn đó làm biên nhận; đọc đơn không được thì giỏ vẫn khoá, bấm Gửi lại để đọc tiếp
-          const r = await (sent.exchange ? api.exchange(sent.exchange, sent.body, sent.key) : api.confirm(sent.body, sent.key))
+          const r = await (sent.exchange ? api.exchange(sent.exchange, sent.body, sent.key) : api.confirm(sent.body, sent.key, sent.shown))
             .catch((error: unknown) => { const id = recordedSale(error); if (!id) throw error; return api.sale(id).catch(() => { throw error; }); });
           apply((s, e) => resetTab(s, tabId, e));
           await flush();
@@ -66,10 +66,10 @@ export function useCheckout(api: SaleApi, quay: string | null, cart: CartHandle,
   const pay = useCallback((parts: PaymentPart[], due: string, owe?: Owe) => {
     const tab = activeTab(current());
     if (!quay || isLocked(tab) || tab.lines.length === 0) return;
-    const a = newAttempt(quay, tab, parts, due, { now: Date.now(), id: newId }, owe, promoOf(tab), sourceFor(tab), voucherOf(tab), shipFor(tab));
-    apply((s) => putAttempt(s, tab.id, a));
+    const a = newAttempt(quay, tab, parts, due, { now: Date.now(), id: () => saleKey(Date.now()) }, owe, promoOf(tab), sourceFor(tab), voucherOf(tab), shipFor(tab)), shown = shownNow();
+    apply((s) => putAttempt(s, tab.id, shown ? { ...a, shown } : a));
     void send(tab.id);
-  }, [quay, current, apply, send, promoOf, sourceFor, voucherOf, shipFor]);
+  }, [quay, current, apply, send, promoOf, sourceFor, voucherOf, shipFor, shownNow]);
 
   return {
     pay, resend: send, sending, failure, receipt: receipts[0] ?? null,

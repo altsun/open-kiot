@@ -24,7 +24,7 @@ export function useBill(api: OrdersApi, receipt: Receipt | null, who: Identity |
   const shop = useShopInfo();
   const id = receipt?.sale_id;
   /** Mỗi đơn đọc lại một lần, xem trước và in dùng chung; đọc không được thì null. */
-  const read = (saleId: string) => { if (reading.current?.id !== saleId) reading.current = { id: saleId, detail: api.detail(saleId).catch(() => null) }; return reading.current.detail; };
+  const read = (saleId: string) => { if (reading.current?.id !== saleId) reading.current = { id: saleId, detail: receipt?.offline ? Promise.resolve(null) : api.detail(saleId).catch(() => null) }; return reading.current.detail; };
   useEffect(() => {
     if (!id) return;
     let off = false;
@@ -36,6 +36,6 @@ export function useBill(api: OrdersApi, receipt: Receipt | null, who: Identity |
   return {
     bill,
     /** Bấm trước khi đọc xong đơn thì chờ rồi in, kể cả khi hộp kết quả đã đóng hay đơn sau đã mở. */
-    print: () => { if (receipt) void bills.run({ id: receipt.sale_id, no: receipt.sale_no, make: async () => build(await read(receipt.sale_id), receipt), done: () => void api.printed(receipt.sale_id, newId()) }); },
+    print: () => { if (receipt) void bills.run({ id: receipt.sale_id, no: receipt.sale_no, make: async () => build(await read(receipt.sale_id), receipt), done: () => { if (!receipt.offline) void api.printed(receipt.sale_id, newId()); } }); },
   };
 }

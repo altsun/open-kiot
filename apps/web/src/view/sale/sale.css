@@ -348,3 +348,5 @@
 .ks [data-new]::after { content: ''; display: inline-block; width: 8px; height: 8px; margin-left: var(--space-1); border-radius: 50%; background: var(--destructive); vertical-align: middle; animation: ks-new 1.2s ease-in-out infinite alternate; }
 @keyframes ks-new { to { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .ks [data-new]::after { animation: none; } }
+.ks-offline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); background: var(--warning-soft, var(--destructive-soft)); font-size: var(--fs-sm); }
+.ks-offline span { flex: 1 1 20rem; }

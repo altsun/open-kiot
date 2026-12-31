@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2026-12-31 08:05 PM Johnny Chu - Chu Hoàng Anh] L1-MAT-MANG-3 — chốt ca khai số đơn mất mạng chưa gửi, tổng tiền, lý do (BAN-MAT-MANG-v1 mục 8).
 // [2026-12-27 12:58 PM Johnny Chu - Chu Hoàng Anh] L1-CA — hợp đồng ca bán: kiot.ca.current / open / close. Số liệu ca, két phải có, chênh lệch là của máy chủ (retail.shift-cash).
 import type { KeyedCall } from '../http';
 
@@ -17,7 +18,7 @@ export interface CashLine { denom: number; qty: number }
 export interface ShiftReport extends ShiftSummary {
   closed_at: string; closed_by: string; counted_cash: string; difference: string; note: string; forced: boolean; cash_count: CashLine[] | null; cash_other: string | null;
 }
-export interface CloseBody { ca_id: string; counted_cash: string; cash_count: CashLine[]; cash_other: string; note?: string; force?: true }
+export interface CloseBody { ca_id: string; counted_cash: string; cash_count: CashLine[]; cash_other: string; note?: string; force?: true; /** Chỉ gửi khi máy này còn đơn mất mạng của ca. */ offline_pending?: { count: number; total: string; reason: string } }
 
 export const shiftApi = (call: KeyedCall) => ({
   /** null = quầy chưa mở ca (máy chủ trả 404). */
