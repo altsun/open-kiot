@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-31 10:31 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET-MAN — VIEW màn duyệt đơn bán lúc mất mạng: số đơn chờ, bộ lọc, bảng, sang trang. Bảng tự xếp thành thẻ ở màn hẹp (offline-review.css). ADAPT open-ketoan modules/pos/web/screens/DonMatMangChoDuyet.tsx.
 import { useEffect, useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -16,6 +17,7 @@ import { ClosedShifts } from './ClosedShifts';
 import { ReviewSheet } from './ReviewSheet';
 import { ReviewTable } from './ReviewTable';
 import './offline-review.css';
+import { PageHead } from '../shell/PageHead';
 
 export function ReviewPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const c = useReviewPage(call, identity), { t, f } = useSaleT(), late = isLateHash(hash);
@@ -24,7 +26,6 @@ export function ReviewPage({ call, identity, hash, onSignedOut }: CounterPagePro
     <CounterFrame c={c} here="offline-review" call={call} onSignedOut={onSignedOut} anyCounter t={t} f={f}>
       {() => (
         <main className="ks-orders om">
-          <h1 className="ks-h1">{t('om_title')}</h1>
           <nav className="ks-chips" aria-label={t('om_title')}>{tab(REVIEW_HASH, !late, 'om_tab_sales')}{tab(LATE_HASH, late, 'om_tab_shifts')}</nav>
           {late ? <ClosedShifts api={c.api} quay={null} t={t} f={f} /> : <List api={c.api} hash={hash} who={c.who} t={t} f={f} />}
         </main>
@@ -44,14 +45,16 @@ function List({ api, hash, who, t, f }: { api: ReviewApi; hash: string; who: Ide
   return (
     <>
       <p className="om-lead"><b role="status" data-testid="om-pending" data-n={x.pending ?? undefined}>{x.pending === null ? ' ' : x.pending > 0 ? t('om_pending', { n: x.pending }) : t('om_pending_none')}</b><span>{t('om_lead')}</span></p>
+      <PageHead title={t('om_title')}>
+        <Btn disabled={x.busy} onClick={() => { setDone(null); x.reload(); }}>{t('om_refresh')}</Btn>
+        {plain ? null : <Btn tone="ghost" onClick={() => { setDone(null); location.replace(REVIEW_HASH); }}>{t('om_clear')}</Btn>}
+      </PageHead>
       <div className="ks-filters">
         <label className="bz-field">{t('om_status')}<select value={flt.status} onChange={(ev) => go({ status: ev.target.value as Status })}>{(['pending', 'approved', 'all'] as const).map((s) => <option key={s} value={s}>{t(`om_st.${s}`)}</option>)}</select></label>
         <label className="bz-field">{t('om_from')}<input type="date" value={flt.from} onChange={(ev) => go({ from: ev.target.value })} /></label>
         <label className="bz-field">{t('om_to')}<input type="date" value={flt.to} onChange={(ev) => go({ to: ev.target.value })} /></label>
         {branches.length > 1 || flt.branch ? <label className="bz-field">{t('om_branch')}<select value={flt.branch} onChange={(ev) => go({ branch: ev.target.value })}><option value="">{t('om_branch_all')}</option>{branches.map((b) => <option key={b} value={b}>{b}</option>)}</select></label> : null}
         <Search key={flt.q} q={flt.q} onSearch={(q) => go({ q })} t={t} />
-        <Btn disabled={x.busy} onClick={() => { setDone(null); x.reload(); }}>{t('om_refresh')}</Btn>
-        {plain ? null : <Btn tone="ghost" onClick={() => { setDone(null); location.replace(REVIEW_HASH); }}>{t('om_clear')}</Btn>}
       </div>
       {bad ? <p className="om-bad" role="alert">{t('om_bad_range')}</p> : null}
       {done ? <p className="om-ok" role="status" data-testid="om-done">{done}</p> : null}

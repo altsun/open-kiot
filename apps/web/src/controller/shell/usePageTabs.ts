@@ -5,8 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import type { KeyedCall } from '../../model/http';
 import { closeAll, closeTab, hashOfTab, moveTab, pinIf, pinned, SALE_TAB, tabKey, visit, type TabsState } from '../../model/page-tabs';
 import { SALE_HASH, STOCK_MOVE_HASH, STOCK_MOVE_TODO_HASH } from '../../model/route';
-import { POLICY_HASH } from '../../model/report/route';
-import { BANK_TXN_HASH } from '../../model/bank-txn/api';
+import { PINS } from '../../model/menu'; // L1-GIAO-DIEN-2
 import { isOnlineHash, ONLINE_HASH, onlineFeedbackHash } from '../../model/online/api';
 import { onlineShown } from '../../model/print/shop';
 import { useShopInfo } from '../print/shop-info';
@@ -16,7 +15,7 @@ import { useTransferBadge } from './useTransferBadge';
 /** `isPage`: địa chỉ thuộc một màn quầy; trang quản trị và địa chỉ lạ không thành tab. */
 export function usePageTabs(call: KeyedCall, hash: string, isPage: (hash: string) => boolean) {
   // [2026-12-28 07:30 PM Johnny Chu - Chu Hoàng Anh] L2-TAB-GIAO-DICH — ghim thêm Giao dịch thanh toán, đứng cuối cụm ghim như màn cũ
-  const [s, setS] = useState<TabsState>(() => ({ tabs: [pinned(STOCK_MOVE_HASH), pinned(ONLINE_HASH), pinned(POLICY_HASH), pinned(BANK_TXN_HASH)], active: SALE_TAB }));
+  const [s, setS] = useState<TabsState>(() => ({ tabs: PINS.map(pinned), active: SALE_TAB }));
   const dirty = useRef(new Set<string>());
   const page = isPage(hash);
   const now = page ? visit(s, hash, dirty.current) : s;

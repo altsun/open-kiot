@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, HANG_RIENG, itemId, open } from './mau';
+import { muc } from './menu';
 
 const noi = (issuer: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,einvoice_issuer}', to_jsonb($1::text)) WHERE code = 'e2e'`, [issuer]);
 const dong = (p: Page, no: string) => p.getByRole('row').filter({ hasText: no });
@@ -43,17 +44,17 @@ test('bấm một dòng: đơn bán có giờ, khách, thu ngân, thanh toán v�
 test('Thiết lập > Nơi phát hành: chủ đổi kèm lý do, mục Gửi thuế trên đầu trang ẩn hiện ngay; thu ngân không đổi được', async ({ page, browser }) => {
   await open(page, 'THUE', CHU);
   await page.goto('/#/thiet-lap/hoa-don');
-  const muc = page.getByRole('link', { name: 'Gửi thuế', exact: true }), o = page.getByRole('combobox', { name: 'Nơi phát hành' }), luu = page.getByRole('button', { name: 'Lưu', exact: true });
+  const guiThue = muc(page, 'Gửi thuế'), o = page.getByRole('combobox', { name: 'Nơi phát hành' }), luu = page.getByRole('button', { name: 'Lưu', exact: true });
   const doi = async (issuer: string) => { await o.selectOption(issuer); await expect(luu).toBeDisabled(); await page.getByLabel('Lý do đổi').fill('đổi cách làm việc'); await luu.click(); await expect(page.getByRole('status').filter({ hasText: 'Đã đổi nơi phát hành' })).toBeVisible(); };
   await expect(o).toHaveValue('kiot');
-  await expect(muc).toBeVisible();
+  await expect(guiThue).toHaveCount(1);
   await doi('accounting');
-  await expect(muc).toHaveCount(0);
+  await expect(guiThue).toHaveCount(0);
   await page.reload();
   await expect(o).toHaveValue('accounting');
-  await expect(muc).toHaveCount(0);
+  await expect(guiThue).toHaveCount(0);
   await doi('kiot');
-  await expect(muc).toBeVisible();
+  await expect(guiThue).toHaveCount(1);
   const khac = await (await browser.newContext()).newPage();
   await open(khac, 'THUE');
   await khac.goto('/#/thiet-lap/hoa-don');

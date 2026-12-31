@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 05:17 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-KE — VIEW màn Sắp xếp kệ kiểm kho: trạng thái đã lưu / chưa lưu, tệp mẫu, nhập tệp, lấy mẫu chi nhánh khác, tìm, lưu, xoá cấu hình. ADAPT open-pos@104b3075:react/src/features/thietLap/ShelfLayoutPage.tsx.
 import { useRef, useState } from 'react';
 import { dateTime } from '@bizcity/web-shell/format';
@@ -16,6 +17,7 @@ import { saveFile } from '../save-file';
 import { sendNote, Stale, Waiting } from './parts';
 import { ShelfList } from './ShelfList';
 import type { TabProps } from './StockPage';
+import { PageHead } from '../shell/PageHead';
 
 interface Ask { title: string; text: string; yes: string; go: () => void }
 export function ShelfTab({ v, t, f }: TabProps) {
@@ -53,14 +55,15 @@ export function ShelfTab({ v, t, f }: TabProps) {
   }, (e) => setNote({ text: `${t('ke_borrow_failed')} ${why(e)}`, bad: true }));
   return (
     <>
+      <PageHead title={t('st_tab_ke')}>
+        {k.dirty ? <Btn onClick={() => setAsk({ title: t('ke_drop'), text: t('ke_drop_text'), yes: t('ke_drop'), go: () => { k.drop(); setNote(null); } })}>{t('ke_drop')}</Btn> : null}
+        {canEdit ? <Btn tone="primary" disabled={k.saving || !k.send.ready || !(k.dirty || k.held)} onClick={() => (k.held || k.shelves.some((s) => s.skus.length > 0) ? save(k.shelves) : setNote({ text: t('ke_nothing'), bad: true }))}>{t(k.saving ? 'fund_saving' : k.held ? 'st_again' : 'ke_save')}</Btn> : null}
+      </PageHead>
       <div className="ks-filters">
         {k.dirty || k.held ? null : <BranchSelect v={v} t={t} />}
         <p className="st-note" data-testid="ke-state">
           {k.shelves.length === 0 ? t('ke_none') : t('ke_state', { shelves: k.shelves.length, on: stock.order.length - k.un.length, all: stock.order.length })}{k.shelves.length > 0 && k.un.length > 0 ? ` · ${t('ke_state_un', { n: k.un.length })}` : ''}{k.savedAt ? ` · ${t('ke_saved_at', { at: dateTime(k.savedAt, f) })}` : ''}{k.dirty ? <b> · {t('ke_dirty')}</b> : null}
         </p>
-        <span className="ks-gap" />
-        {k.dirty ? <Btn onClick={() => setAsk({ title: t('ke_drop'), text: t('ke_drop_text'), yes: t('ke_drop'), go: () => { k.drop(); setNote(null); } })}>{t('ke_drop')}</Btn> : null}
-        {canEdit ? <Btn tone="primary" disabled={k.saving || !k.send.ready || !(k.dirty || k.held)} onClick={() => (k.held || k.shelves.some((s) => s.skus.length > 0) ? save(k.shelves) : setNote({ text: t('ke_nothing'), bad: true }))}>{t(k.saving ? 'fund_saving' : k.held ? 'st_again' : 'ke_save')}</Btn> : null}
       </div>
       {!canEdit ? <p className="st-note">{t('ke_read_only')}</p> : null}
       <fieldset className="st-plain" disabled={k.held}>

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:29 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiền và ô Tổng đứng trên, Khuyến mãi rồi Thanh toán ở dưới; mở khối khuyến mãi thì cột tiền cao hết khung.
 // [2026-12-27 11:17 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW khung thanh toán: tổng của máy chủ, một nút Thanh toán, dải "chưa rõ đơn đã tạo hay chưa" + Gửi lại, lỗi cho thu ngân. ADAPT open-pos@104b3075:react/src/features/sale/parts/{SalePaymentSummary,SaleBanners}.tsx.
 import { useState, type ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -15,7 +16,7 @@ import { minus, showMoney, showQty, sum, sign, type Fmt } from '../../model/sale
 import { PointsPanel, RedeemProblems } from './PointsPanel';
 import { PromoPanel } from './PromoPanel';
 import { VoucherLines, VoucherPanel } from './VoucherPanel';
-import { MoneySummary, NoteField, ShipField } from './SummaryParts';
+import { MoneySummary, ShipField } from './SummaryParts';
 
 interface Props { s: Sale; failure: CashierError | null; quoteError: CashierError | null; t: ShellT; f: Fmt }
 
@@ -31,13 +32,10 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
   const show = (v: string | undefined) => showMoney(empty ? '0' : v ?? null, f) || (quote.status === 'error' ? '—' : '…');
   const why = s.payBlocked ? t(`blocked_${s.payBlocked}`, { min: showMoney(s.minTotal, f) }) : undefined;
   return (
-    <aside className="ks-pay" aria-label={t('pay')}>
+    <aside className="ks-pay" data-wide={(s.promo.panel && !empty) || undefined} aria-label={t('pay')}>
       {tab.attempt ? <Pending s={s} t={t} f={f} /> : null}
       {failure && !(tab.attempt && failure.code === 'NETWORK_ERROR') ? <Problem e={failure} /> : quoteError ? <Problem e={quoteError} action={<Btn size="sm" onClick={s.requote}>{t('retry')}</Btn>} /> : null}
       <OtherTab s={s} t={t} />
-      <Btn aria-expanded={s.promo.panel} disabled={empty} title={empty ? t('promo_need_lines') : undefined} onClick={s.promo.togglePanel}>{t('promo_button', { n: s.promo.count })}</Btn>
-      {s.promo.panel && !empty ? <><PointsPanel s={s} t={t} f={f} /><VoucherPanel key={tab.id} s={s} t={t} f={f} /><PromoPanel s={s} t={t} f={f} /></> : <RedeemProblems s={s} t={t} f={f} />}
-      <NoteField s={s} t={t} />
       <ShipField s={s} t={t} f={f} />
       <MoneySummary s={s} quote={empty ? undefined : priced} due={show(pays)} part={sign(brandPaid) > 0 || sign(ship) > 0} show={show} stale={quote.status === 'loading'} t={t} />
       <VoucherLines s={s} t={t} f={f} />
@@ -52,6 +50,8 @@ export function PayPanel({ s, failure, quoteError, t, f }: Props) {
       ) : null}
       {s.sourceGone && s.source ? <p className="ks-warn" role="alert">{t('source_gone', { name: s.sourceGone, to: s.sources.find((x) => x.code === s.source)?.name ?? s.source })}</p> : null}
       {s.untaxed.size > 0 ? <p className="ks-warn" role="status">{t('untaxed_n', { n: s.untaxed.size })}</p> : null}
+      <Btn aria-expanded={s.promo.panel} disabled={empty} title={empty ? t('promo_need_lines') : undefined} onClick={s.promo.togglePanel}>{t('promo_button', { n: s.promo.count })}</Btn>
+      {s.promo.panel && !empty ? <><PointsPanel s={s} t={t} f={f} /><VoucherPanel key={tab.id} s={s} t={t} f={f} /><PromoPanel s={s} t={t} f={f} /></> : <RedeemProblems s={s} t={t} f={f} />}
       <NeedCustomer s={s} t={t} />
       <Btn tone="primary" className="ks-submit" disabled={s.payBlocked !== null && s.payBlocked !== 'shift_none'} title={why} onClick={s.pay}>{t('pay')}</Btn>
       <small className="ks-why" role="status">{checkout.sending[tab.id] ? '' : why ?? ''}</small>

@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, itemId, open } from './mau';
+import { toi } from './menu';
 
 const noi = (issuer: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,einvoice_issuer}', to_jsonb($1::text)) WHERE code = 'e2e'`, [issuer]);
 const box = (p: Page) => p.getByTestId('einvoice'), o = (p: Page, ten: string) => box(p).getByLabel(ten, { exact: true }), nut = (p: Page, ten: string) => dialog(p).getByRole('button', { name: ten, exact: true });
@@ -15,7 +16,7 @@ test.beforeEach(async ({ request }) => {
   sale = await (await client(request))('/api/v1/kiot/ban-hang', { quay: 'THUE', lines: [{ line_key: '1', item_id: await itemId(HANG.ao.sku), qty: '2' }], payments: [{ method: 'TM', amount: '200000' }] }) as unknown as typeof sale;
 });
 test.afterAll(() => noi('none'));
-const mo = async (p: Page, ai?: string) => { await open(p, 'THUE', ai); await p.getByRole('link', { name: 'Gửi thuế' }).click(); await p.getByText(sale.sale_no, { exact: true }).click(); await expect(box(p)).toHaveAttribute('data-state', 'none'); };
+const mo = async (p: Page, ai?: string) => { await open(p, 'THUE', ai); await toi(p, 'Gửi thuế'); await p.getByText(sale.sale_no, { exact: true }).click(); await expect(box(p)).toHaveAttribute('data-state', 'none'); };
 
 test('gõ mã số thuế rồi rời ô: tự điền và khoá tên công ty, địa chỉ; đổi mã thì mở khoá; căn cước và mã lạ thì nhắc gõ tay, vẫn gửi được', async ({ page }) => {
   await mo(page);
@@ -70,7 +71,7 @@ test('hoá đơn xong: tự gửi email, xem và tải PDF, gửi thêm cho nhi�
   await expect(box(page)).toContainText('Đã gửi tới mot@vidu.vn, hai@vidu.vn', { timeout: 15_000 }); // vòng nền gửi, hộp tự hỏi lại
   await nut(page, 'Đóng').last().click();
 
-  await page.getByRole('link', { name: 'Hoàn hàng' }).click();
+  await toi(page, 'Hoàn hàng');
   await page.getByLabel('Mã đơn').fill(sale.sale_no);
   await page.getByRole('button', { name: 'Hoàn / đổi' }).click();
   await page.getByLabel(`Hoàn ${HANG.ao.name}`).fill('1');

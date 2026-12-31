@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 11:55 AM Johnny Chu - Chu Hoàng Anh] L1-BILL — VIEW màn Đơn hàng của quầy: khoảng ngày, bảng lọc theo cột có dòng cộng, bấm dòng xem chi tiết. ADAPT open-pos@104b3075:react/src/features/orders/OrdersPage.tsx trên DataGrid + DateRange của lõi.
 import { useRef, useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -11,7 +12,7 @@ import { isLedger, LEDGER_SOURCE } from '../../model/orders/ledger'; // L2-BH10
 import { useOrders, type Orders } from '../../controller/orders/useOrders';
 import { useSaleT } from '../../i18n/sale';
 import { ORDER_STATES, type OrderRow, type OrderState, type Printed } from '../../model/orders/api';
-import { ORDERS_HASH, orderHash, sellNextHash, sellToHash } from '../../model/route';
+import { ORDERS_HASH, orderHash, SALE_HASH, sellNextHash, sellToHash } from '../../model/route';
 import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { codeText, countText, customerText, orderSheet, owedOf, paidBy, paidOf, SHEET_WIDTHS, sheetName, sumsOf } from '../../model/orders/list';
@@ -23,6 +24,7 @@ import { PrintNotice } from '../print/PrintNotice';
 import { LedgerSheet } from './LedgerSheet';
 import { OrderSheet } from './OrderSheet';
 import { QrSheet } from './QrSheet';
+import { PageHead } from '../shell/PageHead';
 
 export function OrdersPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const o = useOrders(call, hash, identity);
@@ -46,13 +48,16 @@ export function OrdersPage({ call, identity, hash, onSignedOut }: CounterPagePro
       {() => (
         <main className="ks-orders">
           <DataGridStyles /><FilterKitStyles /><PrintNotice t={t} />
+          <PageHead title={t('orders')}>
+            <Btn disabled={o.list.busy} onClick={o.refresh}>{t(o.list.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+            <Btn disabled={o.list.busy} onClick={exportRows}>{t('ol_export')}</Btn>
+            {o.canSell ? <Btn tone="primary" onClick={() => { location.hash = SALE_HASH; }}>{t('o_sell_new')}</Btn> : null}
+          </PageHead>
           <div className="ks-filters">
             <DateRange from={o.range.from} to={o.range.to} remember={false} onChange={o.setRange} />
             <label className="bz-field">{t('o_state')}<select value={o.state} onChange={(e) => o.setState(e.target.value as OrderState | '')}><option value="">{t('o_status_all')}</option>{ORDER_STATES.map((x) => <option key={x} value={x}>{t(`state.${x}`)}</option>)}</select></label>
             <label className="bz-field">{t('source')}<select value={o.source} onChange={(e) => o.setSource(e.target.value)}><option value="">{t('ol_source_all')}</option>{o.sources.map((x) => <option key={x.code} value={x.code}>{x.name}</option>)}{o.ledger.linked || o.source === LEDGER_SOURCE ? <option value={LEDGER_SOURCE}>{t('ol_kt.source')}</option> : null}</select></label>
             <label className="bz-field">{t('ol_printed')}<select value={o.printed} onChange={(e) => o.setPrinted(e.target.value as Printed)}>{(['', 'yes', 'no'] as const).map((x) => <option key={x} value={x}>{t(`ol_printed.${x || 'all'}`)}</option>)}</select></label>
-            <Btn disabled={o.list.busy} onClick={o.refresh}>{t(o.list.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
-            <Btn disabled={o.list.busy} onClick={exportRows}>{t('ol_export')}</Btn>
           </div>
           {note ? <p className="ks-warn" role="alert">{t(note)}</p> : null}
           {o.ledger.note ? <p className="ks-ledger-note" role="status">{t(o.ledger.note.key, o.ledger.note.from ? { from: date(o.ledger.note.from, f) } : {})}</p> : null}

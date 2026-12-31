@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:29 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — ghi chú tổng về khối khách như mockup; các nút tra cứu đứng cùng hàng với ghi chú.
 // [2026-12-27 12:13 PM Johnny Chu - Chu Hoàng Anh] L1-KHACH — VIEW khối khách hàng ở chân màn bán: ô tìm (F4), khách mới theo SĐT, thông tin khách chỉ đọc. ADAPT open-pos@104b3075:react/src/features/sale/{parts/SaleCustomerBlock,legacy/LegacyCustomerSearch}.tsx.
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -10,6 +11,7 @@ import { cashierError } from '../../model/sale/errors';
 import { showMoney, type Fmt } from '../../model/sale/money';
 import { CUSTOMERS_HASH, customersHash, LOOKUP_HASH, ORDERS_HASH } from '../../model/route';
 import { PointsLine } from './PointsPanel';
+import { NoteField } from './SummaryParts';
 import { CustomerSheet } from '../customers/CustomerSheet';
 
 export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
@@ -58,13 +60,6 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
         ) : null}
         {care.error ? <p className="ks-warn" role="alert">{cashierError(care.error, [], t, f).title}</p> : null}
         {care.said ? <p className="ks-warn" role="status">{t(`cb_${care.said.how}`, { name: care.said.name, phone: care.said.phone })}</p> : null}
-        <div className="ks-customer-links">
-          <Btn size="sm" onClick={() => { location.hash = ORDERS_HASH; }}>{t('cb_today')}</Btn>
-          <Btn size="sm" title={t(c ? 'cb_shop_of' : 'cb_shop_all')} onClick={history}>{t('cb_shop')}</Btn>
-          <Btn size="sm" title={t('cb_all_hint')} onClick={lookup}>{t('cb_all')}</Btn>
-          {care.owed ? <Btn size="sm" tone="danger" title={t('cb_owes_hint')} onClick={history}>{t('cb_owes', { amount: showMoney(care.owed, f) })}</Btn> : null}
-        </div>
-        <PointsLine s={s} t={t} f={f} />
       </div>
       <div className="ks-customer-info">
         {field(t('customer_code'), c ? c.code ?? (c.saved ? c.phone : t('customer_is_new')) : t('customer_walk_code'))}
@@ -72,6 +67,16 @@ export function CustomerBlock({ s, t, f }: { s: Sale; t: ShellT; f: Fmt }) {
         {field(t('c_address'), c?.address ?? '', 'cb_edit_address')}
         {field(t('cb_tax'), c?.taxCode ?? '', 'cb_edit_tax')}
         {field(t('c_email'), c?.email ?? '', 'cb_edit_email')}
+      </div>
+      <NoteField s={s} t={t} />
+      <div className="ks-customer-more">
+        <div className="ks-customer-links">
+          <Btn size="sm" onClick={() => { location.hash = ORDERS_HASH; }}>{t('cb_today')}</Btn>
+          <Btn size="sm" title={t(c ? 'cb_shop_of' : 'cb_shop_all')} onClick={history}>{t('cb_shop')}</Btn>
+          <Btn size="sm" title={t('cb_all_hint')} onClick={lookup}>{t('cb_all')}</Btn>
+          {care.owed ? <Btn size="sm" tone="danger" title={t('cb_owes_hint')} onClick={history}>{t('cb_owes', { amount: showMoney(care.owed, f) })}</Btn> : null}
+        </div>
+        <PointsLine s={s} t={t} f={f} />
       </div>
       {care.ask ? <CustomerSheet api={s.customers} ask={care.ask} canEdit={care.editOn} onDone={care.done} onClose={care.closeForm} t={t} f={f} /> : null}
     </div>

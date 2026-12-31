@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 03:09 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-TIEN — VIEW màn Phiếu chuyển tiền: phiếu của chi nhánh (gửi hoặc nhận), xem chi tiết, mở form lập / sửa. ADAPT open-pos@104b3075:react/src/features/quy/MoneyTransferPage.tsx trên DataGrid của lõi.
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -17,6 +18,7 @@ import { showMoney, type Fmt } from '../../model/sale/money';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { BranchPick, BranchSelect } from './FundPage';
 import { TransferSheet } from './TransferSheet';
+import { PageHead } from '../shell/PageHead';
 
 export function TransferPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const v = useTransfers(call, hash, identity);
@@ -52,12 +54,13 @@ function Page({ v, t, f }: { v: Transfers; t: ShellT; f: Fmt }) {
   const back = () => { location.hash = TRANSFER_HASH; };
   return (
     <>
+      <PageHead title={t('transfer')}>
+        <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+        {canWrite ? <Btn tone="primary" onClick={() => { setSaved(null); location.hash = NEW_TRANSFER_HASH; }}>{t('ct_new')}</Btn> : null}
+      </PageHead>
       <div className="ks-filters">
         <BranchSelect v={v} t={t} />
         <small>{t('ct_hint')}</small>
-        <span className="ks-gap" />
-        <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
-        {canWrite ? <Btn tone="primary" onClick={() => { setSaved(null); location.hash = NEW_TRANSFER_HASH; }}>{t('ct_new')}</Btn> : null}
       </div>
       {v.data.chi_nhanh ? null : <p className="ks-warn" role="alert">{t('ct_no_branch')}</p>}
       {catalog_ready ? null : <p className="ks-warn" role="alert">{t('ct_no_catalog')}</p>}

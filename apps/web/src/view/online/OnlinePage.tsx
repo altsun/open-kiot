@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 11:49 PM Johnny Chu - Chu Hoàng Anh] L2-ONLINE-MAN — VIEW màn Đơn online: danh sách của cửa hàng, chín bộ lọc, tìm, số việc, một nút chính mỗi dòng. ADAPT open-pos react/src/features/online/OnlineOrdersPage.tsx.
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -20,6 +21,7 @@ import { Detail } from './Detail';
 import { FormSheet } from './FormSheet';
 import { Bom, EstimateCell, Status, stepLabel } from './parts';
 import './online.css';
+import { PageHead } from '../shell/PageHead';
 
 export function OnlinePage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const x = useOnlinePage(call, identity), { t, f } = useSaleT();
@@ -40,13 +42,15 @@ function List({ api, sale, quay, first, canDispatch, t, f }: { api: OnlineApi; s
   };
   return (
     <main className="ks-orders ol">
+      <PageHead title={t('ol_title')}>
+        <Btn disabled={x.busy} onClick={x.again}>{t('o_refresh')}</Btn>
+        <Btn onClick={() => setOpen({ bom: true })}>{t('ol_bom_list')}</Btn>
+        {canDispatch ? <Btn onClick={() => setOpen({ waiting: true })}>{t('ol_waiting')}</Btn> : null}
+        <Btn tone="primary" onClick={() => setOpen({ create: true })}>{t('ol_create')}</Btn>
+      </PageHead>
       <div className="ks-filters">
         <label className="bz-field">{t('ol_filter')}<select value={x.filter} onChange={(ev) => x.setFilter(ev.target.value as Filter)}>{FILTERS.map((k) => <option key={k} value={k}>{t(`ol_flt.${k}`)}</option>)}</select></label>
         <label className="bz-field">{t('ol_find')}<input type="search" autoComplete="off" value={x.text} placeholder={t('ol_find_ph')} onChange={(ev) => x.setText(ev.target.value)} /></label>
-        <Btn disabled={x.busy} onClick={x.again}>{t('o_refresh')}</Btn>
-        <Btn tone="primary" onClick={() => setOpen({ create: true })}>{t('ol_create')}</Btn>
-        <Btn onClick={() => setOpen({ bom: true })}>{t('ol_bom_list')}</Btn>
-        {canDispatch ? <Btn onClick={() => setOpen({ waiting: true })}>{t('ol_waiting')}</Btn> : null}
       </div>
       {c ? <p className="ol-counts" data-testid="ol-counts"><span>{t('ol_counts', { new: c.new, confirmed: c.confirmed, shipping: c.shipping })}</span>
         {c.requests > 0 ? <b data-warn>{t('ol_n_requests', { n: c.requests })}</b> : null}{c.complaints > 0 ? <b data-bad>{t('ol_n_complaints', { n: c.complaints })}</b> : null}

@@ -5,6 +5,7 @@ import type { APIRequestContext, Page } from '@playwright/test';
 import { query } from './csdl';
 import { TODAY } from './kho-mau';
 import { client, dialog, open, vaoChiNhanh } from './mau';
+import { toi } from './menu';
 
 export const ngay = (n: number) => { const d = new Date(`${TODAY}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 export const vn = (n: number) => ngay(n).split('-').reverse().join('/');
@@ -17,7 +18,7 @@ export const luu = async (no: string) => (await query(`SELECT d.version::int AS 
 export const dem = async () => (await query(`SELECT count(*)::int AS n FROM kiot_de_nghi_chuyen WHERE from_branch = 'CNG'`))[0]!.n;
 export async function man(page: Page, email = 'lan@vi-du.test') {
   await open(page, 'DNA', email);
-  await page.getByRole('link', { name: 'Phiếu chuyển kho' }).click();
+  await toi(page, 'Phiếu chuyển kho');
   await vaoChiNhanh(page, 'CNG', page.getByRole('combobox', { name: 'Chi nhánh', exact: true }));
 }
 export const tao = (p: Page) => p.getByRole('button', { name: 'Tạo đề nghị', exact: true }).click();

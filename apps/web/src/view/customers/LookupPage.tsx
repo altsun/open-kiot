@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 08:27 PM Johnny Chu - Chu Hoàng Anh] L1-TRA-CUU — VIEW màn Tra cứu lịch sử toàn quốc: khách nào, mua ở chi nhánh nào, đơn nào; bấm đơn xem chi tiết, Bán tiếp. ADAPT open-pos@104b3075:react/src/features/customers/CustomerLookupPage.tsx.
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { dateTime } from '@bizcity/web-shell/format';
@@ -15,6 +16,7 @@ import type { Identity } from '../../model/sale/api';
 import { cashierError } from '../../model/sale/errors';
 import { showMoney, showQty, type Fmt } from '../../model/sale/money';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { PageHead } from '../shell/PageHead';
 
 type P = { x: LookupState; t: ShellT; f: Fmt };
 const shopName = (code: string, t: ShellT) => code || t('fund_branch_none');
@@ -26,7 +28,7 @@ export function LookupPage({ call, identity, onSignedOut }: CounterPageProps & {
       {() => (
         <main className="ks-orders">
           <DataGridStyles /><FilterKitStyles />
-          <div><h1 className="ks-h1">{t('tc_title')}</h1><p>{t('tc_note')}</p></div>
+          <PageHead title={t('tc_title')} /><p className="ks-lead">{t('tc_note')}</p>
           <form className="ks-filters" onSubmit={(e) => { e.preventDefault(); void x.search(); }}>
             <label className="bz-field">{t('tc_label')}<input type="search" autoFocus autoComplete="off" value={x.text} placeholder={t('tc_ph')} onChange={(e) => x.setText(e.target.value)} /></label>
             <Btn type="submit" tone="primary" disabled={x.busy}>{t(x.busy ? 'tc_going' : 'tc_go')}</Btn>

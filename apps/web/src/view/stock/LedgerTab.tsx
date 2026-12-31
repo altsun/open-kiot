@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 04:22 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-TON — VIEW Sổ kho theo mặt hàng: tồn đầu, các cột nhập xuất, tồn cuối trong kỳ; bấm dòng mở Thẻ kho. ADAPT open-pos@104b3075:react/src/features/khoTonXuat/StockLedgerPage.tsx.
 import { useState } from 'react';
 import { Btn } from '@bizcity/web-shell/ui-kit';
@@ -13,6 +14,7 @@ import { BranchSelect } from '../fund/FundPage';
 import { saveFile } from '../save-file';
 import { Empty, FilterRow, hintOf, KhoPick, opens, PeriodPick, Qty, Stale, Waiting } from './parts';
 import type { TabProps } from './StockPage';
+import { PageHead } from '../shell/PageHead';
 
 export function LedgerTab({ v, t, f }: TabProps) {
   const [period, setPeriod] = useState<Period>({});
@@ -28,14 +30,15 @@ export function LedgerTab({ v, t, f }: TabProps) {
   };
   return (
     <>
+      <PageHead title={t('st_tab_so')}>
+        <Btn disabled={r.busy} onClick={() => { setNote(''); r.again(); }}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+        <Btn onClick={excel}>{t('fund_excel')}</Btn>
+      </PageHead>
       <div className="ks-filters">
         <BranchSelect v={v} t={t} />
         <PeriodPick value={period} onChange={setPeriod} t={t} />
         <KhoPick khos={d?.khos ?? []} value={kho} onChange={setKho} t={t} />
-        <span className="ks-gap" />
         <b data-testid="st-count">{t('st_count', { n: skuCount(rows) })}</b>
-        <Btn disabled={r.busy} onClick={() => { setNote(''); r.again(); }}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
-        <Btn onClick={excel}>{t('fund_excel')}</Btn>
       </div>
       {note ? <p className="st-note" role="status">{note}</p> : null}
       {!d ? <Waiting error={r.error} title="st_ledger_failed" retry={r.again} t={t} f={f} /> : (

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 05:29 PM Johnny Chu - Chu Hoàng Anh] P5-HDDT-MAN — VIEW màn Gửi thuế: dải tổng, danh sách theo ngày kể cả đơn chưa gửi, xuất Excel, nơi phát hành. ADAPT open-pos@104b3075:react/src/features/einvoice trên DataGrid + DateRange của lõi.
 import { useEffect } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -21,6 +22,7 @@ import { sheet } from '../sheet';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { AdjustmentSheet } from './AdjustmentSheet';
 import { EinvoiceSheet } from './EinvoiceSheet';
+import { PageHead } from '../shell/PageHead';
 
 const relatedOf = (x: EinvoiceRow, t: ShellT, q: string): string => { const r = relatedKey(x, q); return r ? t(r[0], r[1]) : ''; }, errorOf = (x: EinvoiceRow, t: ShellT): string => { const e = errorNote(x); return 'key' in e ? t(e.key) : e.text; };
 const isAdjust = (x: EinvoiceRow) => x.kind === 'adjustment';
@@ -43,11 +45,13 @@ export function EinvoicesPage({ call, identity, hash, onSignedOut }: CounterPage
       {() => (
         <main className="ks-orders">
           <DataGridStyles /><FilterKitStyles />
+          <PageHead title={t('einvoices')}>
+            <Btn disabled={v.list.busy} onClick={v.refresh}>{t(v.list.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+          </PageHead>
           <div className="ks-filters">
             <DateRange from={v.range.from} to={v.range.to} remember={false} onChange={v.setRange} />
             <Btn onClick={v.today}>{t('ei_today')}</Btn>
             <label className="bz-field">{t('ei_find')}<input type="search" autoComplete="off" maxLength={100} value={v.text} placeholder={t('ei_find_ph')} onChange={(e) => v.setText(e.target.value)} /></label>
-            <Btn disabled={v.list.busy} onClick={v.refresh}>{t(v.list.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
           </div>
           <List v={v} t={t} f={f} />
         </main>

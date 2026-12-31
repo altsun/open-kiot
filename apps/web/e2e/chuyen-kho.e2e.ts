@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, client, dialog, itemId, open, vaoChiNhanh } from './mau';
+import { toi } from './menu';
 
 const stage = (p: Page, name: string) => p.getByRole('group', { name: 'Lọc nhanh' }).getByRole('button', { name: new RegExp(`^${name}`) });
 const row = (p: Page, no: string) => p.locator('tr').filter({ hasText: no });
@@ -12,7 +13,7 @@ const stock = async (kho: string) => Object.fromEntries((await query(`SELECT i.c
 const button = (p: Page, name: string) => dialog(p).last().getByRole('button', { name, exact: true }).last();
 async function screen(page: Page, branch: string, email = 'quan-ly@vi-du.test') {
   await open(page, 'CKB', email);
-  await page.getByRole('link', { name: 'Phiếu chuyển kho' }).click();
+  await toi(page, 'Phiếu chuyển kho');
   await vaoChiNhanh(page, branch, page.getByRole('combobox', { name: 'Chi nhánh', exact: true }));
 }
 const branch = (page: Page, b: string) => page.getByRole('combobox', { name: 'Chi nhánh', exact: true }).selectOption(b);

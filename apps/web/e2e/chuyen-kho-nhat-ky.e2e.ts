@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { btn, file, line, TODAY, VN } from './kho-mau';
 import { client, dialog, open, vaoChiNhanh } from './mau';
+import { toi } from './menu';
 
 const so: string[] = [];
 test.describe.configure({ mode: 'serial' });
@@ -25,7 +26,7 @@ test.beforeAll(async ({ request }) => {
 });
 async function man(page: Page, tab: string, quay: 'NKA' | 'NKB' = 'NKA', cn = 'CNL') {
   await open(page, quay);
-  await page.getByRole('link', { name: 'Phiếu chuyển kho' }).click();
+  await toi(page, 'Phiếu chuyển kho');
   await vaoChiNhanh(page, cn, page.getByRole('combobox', { name: 'Chi nhánh', exact: true }));
   await page.getByRole('link', { name: tab, exact: true }).click();
   await expect(page.getByRole('link', { name: tab, exact: true })).toHaveAttribute('aria-current', 'page');

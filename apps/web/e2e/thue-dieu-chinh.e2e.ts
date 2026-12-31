@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, itemId, open } from './mau';
+import { toi } from './menu';
 
 const noi = (issuer: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,einvoice_issuer}', to_jsonb($1::text)) WHERE code = 'e2e'`, [issuer]);
 const box = (p: Page) => p.getByTestId('adjustment');
@@ -25,7 +26,7 @@ test('trả hàng sau khi xuất hoá đơn: xem trước số giảm rồi mớ
   const no = await tra('1');
   await expect.poll(async () => (await query('SELECT e.state FROM kiot_einvoice e JOIN kiot_sale s ON s.id = e.sale_id WHERE s.doc_ref = $1', [sale.sale_id]))[0]?.state, { timeout: 15_000 }).toBe('done');
   await open(page, 'THUE');
-  await page.getByRole('link', { name: 'Gửi thuế' }).click();
+  await toi(page, 'Gửi thuế');
   await expect(page.getByRole('row').filter({ hasText: no })).toContainText('Điều chỉnh hoàn'); // ca khác ở quầy này cũng có phiếu trả
   await page.getByRole('row').filter({ hasText: no }).getByRole('button', { name: 'Xem trước' }).click();
   await expect(box(page)).toHaveAttribute('data-state', 'none');

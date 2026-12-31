@@ -4,6 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { query } from './csdl';
 import { HANG_RIENG, confirm, dialog, open, receipt, scan } from './mau';
+import { toi } from './menu';
 
 const { KMQUA_1: MUA, KMQUA_2: NO, KMQUA_4: XX, CHONQUA_1: LAC } = HANG_RIENG;
 const CHU = 'chu-chon-qua@vi-du.test';
@@ -29,7 +30,7 @@ test('khách chọn 2 trong 3 quà: chưa đủ thì chưa thu tiền được v
   await hop.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Đã lưu chương trình E2ECHON2.' })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Bán hàng', exact: true }).click();
+  await toi(page, 'Bán hàng');
   await scan(page, MUA.barcode);
   await expect(page.getByTestId('total')).toHaveText('100.000');
   await page.keyboard.press('F7');

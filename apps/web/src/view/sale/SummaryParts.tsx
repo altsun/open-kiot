@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:29 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — ô ghi chú một dòng ở khối khách.
 // [2026-12-27 04:01 PM Johnny Chu - Chu Hoàng Anh] L1-BAN2 — VIEW ghi chú tổng (ô ngắn + hộp mở rộng) và khối Tiền hàng / Chiết khấu / Tổng thu gọn được. ADAPT open-pos@104b3075:react/src/features/sale/parts/{SalePaymentSummary,SaleDialogs}.tsx.
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -17,7 +18,7 @@ export function NoteField({ s, t }: { s: Sale; t: ShellT }) {
   return (
     <div className="ks-field ks-note-total">
       <span>{t('note_total')} <Btn size="sm" title={t('note_expand_title')} onClick={() => s.setNoteOpen(true)}>{t('note_expand')}</Btn></span>
-      {box(t('note_total'), 2)}
+      {box(t('note_total'), 1)}
       <Sheet open={s.noteOpen} title={t('note_total')} onClose={() => s.setNoteOpen(false)} footer={<Btn tone="primary" onClick={() => s.setNoteOpen(false)}>{t('note_done')}</Btn>}>
         <div className="ks-field ks-note-total"><small>{t('note_desc')}</small>{box(t('note_big'), 10)}<small>{t('note_count', { n: note.length, max: NOTE_MAX })}</small></div>
       </Sheet>

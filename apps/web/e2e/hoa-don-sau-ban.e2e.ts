@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query, salesOf } from './csdl';
 import { HANG, confirm, dialog, open, receipt, scan, spyPrint } from './mau';
+import { toi } from './menu';
 
 const noi = (issuer: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,einvoice_issuer}', to_jsonb($1::text)) WHERE code = 'e2e'`, [issuer]);
 const hop = (p: Page) => p.getByTestId('einvoice');
@@ -41,7 +42,7 @@ test('Kiot phát hành: thu tiền xong tự mở hộp hoá đơn; gửi thì i
   expect(printed).toHaveLength(1); // sửa rồi gửi lại không in lần nữa
   const [sale] = await salesOf('VATTU');
   await page.keyboard.press('Enter');
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await page.getByText(String(sale!.sale_no), { exact: true }).click();
   await expect(dialog(page)).toContainText(/Đã lên thuế · .*GIALAP/);
   await dialog(page).getByRole('button', { name: 'Xem hoá đơn' }).click();

@@ -8,9 +8,6 @@ import { SCREEN_CSS } from '@bizcity/web-shell/screen-css';
 import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { describe, expect, it } from 'vitest';
-import { shellEn as en } from '../src/i18n/shell-en';
-import { shellVi as vi } from '../src/i18n/shell-vi';
-import { groupName } from '../src/model/admin-groups';
 import { TABLE_CSS } from '../src/view/shell/table-css';
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '../src');
@@ -51,13 +48,5 @@ describe('L1-GIAO-DIEN kiểu có nơi khai', () => {
     for (const s of ['.bz-table{', '.bz-table th{', '.bz-table tfoot td']) expect(TABLE_CSS).toContain(s);
     expect(TABLE_CSS.split('\n').filter((l) => !l.startsWith('.bz-table'))).toEqual([]);
     expect(TABLE_CSS).not.toContain('cursor');
-  });
-});
-
-describe('L1-GIAO-DIEN tên nhóm menu Quản trị', () => {
-  const at = (d: Record<string, unknown>) => ((k: string) => (d[k] as string | undefined) ?? k) as Parameters<typeof groupName>[1];
-  it('nhóm đã biết có tên theo tiếng đang dùng; nhóm lạ không hiện mã thô', () => {
-    expect(['danh-muc', 'kiot', 'kho-hang_moi', ''].map((g) => groupName(g, at(vi)))).toEqual(['Danh mục', 'Thiết lập cửa hàng', 'Kho hang moi', 'Nhóm khác']);
-    expect(['danh-muc', 'kiot'].map((g) => groupName(g, at(en)))).toEqual(['Catalog', 'Store setup']);
   });
 });

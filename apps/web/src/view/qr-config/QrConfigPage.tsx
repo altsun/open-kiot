@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 07:29 PM Johnny Chu - Chu Hoàng Anh] L2-QR-CH — VIEW màn Cấu hình QR và bill của cửa hàng: hai ảnh, người điền, thông tin trên phiếu, tài khoản, ghi chú, cam kết. ADAPT open-pos react/src/features/qrConfig/QrConfigPage.tsx; quản trị có thêm thẻ Tổng hợp.
 import { useId, useState, type HTMLAttributes, type ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -14,6 +15,7 @@ import type { Fmt } from '../../model/sale/money';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { QrOverview } from './QrOverview';
 import './qr-config.css';
+import { PageHead } from '../shell/PageHead';
 
 interface P { t: ShellT; f: Fmt }
 export const Failed = ({ error, title, retry, t, f }: P & { error: unknown; title: string; retry: () => void }) => { const e = cashierError(error, [], t, f); return <State kind="error" error={{ message: title, hint: e.title, code: e.code }} action={<Btn tone="primary" onClick={retry}>{t('retry')}</Btn>} />; };
@@ -24,6 +26,7 @@ export function QrConfigPage({ call, identity, hash, onSignedOut }: CounterPageP
     <CounterFrame c={x} here="qr-config" call={call} onSignedOut={onSignedOut} t={t} f={f}>
       {(quay) => (
         <main className="ks-orders qc">
+          <PageHead title={t('qc_title')} />
           {x.canReview ? <nav className="ks-chips" aria-label={t('qc_views')}>{([[QR_SETUP_HASH, 'qc_mine', !all], [QR_OVERVIEW_HASH, 'qc_all', all]] as const).map(([href, label, on]) => <a key={href} href={href} className="bz-chip" aria-current={on ? 'page' : undefined}>{t(label)}</a>)}</nav> : null}
           {all ? (x.canReview ? <QrOverview api={x.api} t={t} f={f} /> : <State kind="denied" title={t('qc_denied')} />) : <Shop key={quay} api={x.api} quay={quay} t={t} f={f} />}
         </main>

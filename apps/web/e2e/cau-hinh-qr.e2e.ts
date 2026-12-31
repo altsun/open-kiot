@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { dialog, open, signIn } from './mau';
+import { muc } from './menu';
 
 const CHU = 'chu-qr@vi-du.test';
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
@@ -50,7 +51,7 @@ test('cửa hàng gửi cấu hình QR, quản trị yêu cầu gửi lại rồ
   await page.context().clearCookies();
   await page.goto('about:blank');
   await signIn(page, CHU);
-  await expect(page.getByRole('link', { name: 'Đơn hàng' })).toBeVisible();
+  await expect(muc(page, 'Đơn hàng')).toHaveCount(1);
   await page.getByRole('combobox', { name: 'Quầy' }).selectOption('CHQR');
   await page.goto('/#/cau-hinh-qr/tong-hop');
   const hang = page.locator('tr[data-branch="CNCHQR"]');

@@ -3,6 +3,7 @@
 // [2026-12-27 01:13 PM Johnny Chu - Chu Hoàng Anh] L1-QUET — E2E máy chủ trả lời tìm hàng chậm: món quét ở hoá đơn nào vào đúng hoá đơn đó; hoá đơn đã đóng hoặc đã đổi quầy thì báo, không thêm vào chỗ khác.
 import { expect, test, type Page } from '@playwright/test';
 import { HANG, dialog, open, row, scan, search } from './mau';
+import { toi } from './menu';
 
 const FIND = '**/api/v1/kiot/ban-hang/hang?**';
 /** Giữ trả lời của các lượt hỏi đúng mã trong `codes` cho tới khi gọi hàm trả về. Máy chủ vẫn xử lý thật. */
@@ -63,10 +64,10 @@ test('sang màn Đơn hàng lúc đang chờ: quay lại màn bán thì báo mã
   const net = await hold(page, FIND, HANG.sua.barcode);
   await scan(page, HANG.sua.barcode);
   await expect.poll(() => net.asked).toContain(HANG.sua.barcode);
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   net.release(HANG.sua.barcode);
   await expect(page.getByText('Không có đơn nào trong khoảng lọc.')).toBeVisible();
-  await page.getByRole('link', { name: 'Bán hàng', exact: true }).click();
+  await toi(page, 'Bán hàng');
   await expect(page.getByRole('alert')).toContainText(`${HANG.sua.barcode}: chưa thêm vào giỏ`);
   await expect(page.getByText('Giỏ hàng trống').first()).toBeVisible();
 });

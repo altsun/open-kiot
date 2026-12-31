@@ -75,7 +75,7 @@ function Form({ r, quay, info, form, onClose, t, f }: Props & { info: Returnable
   };
   return (
     <Sheet open title={t('return_title', { no: info.saleNo })} onClose={close} error={sendNote(send, t, f, why) ?? sendNote(ask, t, f, why) ?? (asked && need && !blocked ? t(asked === 'swap' && need === 'return_need_qty' ? 'exchange_need_qty' : asked === 'swap' && need === 'return_need_reason' ? 'exchange_need_reason' : need) : null)}
-      footer={<><Btn onClick={close}>{t('cancel')}</Btn><Btn disabled={send.busy || !send.ready || held !== null || asking || waiting || blocked !== null || !can('kiot:ban-hang-lap')} onClick={swap}>{t('exchange')}</Btn>{waiting ? <Btn tone="primary" onClick={form.again}>{t('ra_check')}</Btn> : <Btn type="submit" form="ks-return" tone="primary" disabled={send.busy || ask.busy || !send.ready || !ask.ready || blocked !== null}>{t(send.busy || ask.busy ? 'return_sending' : held || ask.held ? 'send_again' : asking ? 'ra_send' : 'return_submit')}</Btn>}</>}>
+      footer={<><span className="ks-sum"><span>{t('return_refund')}</span><b data-testid="return-refund">{showMoney(sent?.total ?? plan.total, f)}</b></span><Btn onClick={close}>{t('cancel')}</Btn><Btn disabled={send.busy || !send.ready || held !== null || asking || waiting || blocked !== null || !can('kiot:ban-hang-lap')} onClick={swap}>{t('exchange')}</Btn>{waiting ? <Btn tone="primary" onClick={form.again}>{t('ra_check')}</Btn> : <Btn type="submit" form="ks-return" tone="primary" disabled={send.busy || ask.busy || !send.ready || !ask.ready || blocked !== null}>{t(send.busy || ask.busy ? 'return_sending' : held || ask.held ? 'send_again' : asking ? 'ra_send' : 'return_submit')}</Btn>}</>}>
       <form id="ks-return" className="ks-form ks-return" data-testid="return" onSubmit={(x) => { x.preventDefault(); submit(); }}>
         <small>{[info.order ? info.order.partner_name || t('walk_in') : null, info.order ? t('return_paid', { amount: showMoney(info.order.totals.total, f) }) : null, t('return_deadline', { date: date(info.deadline, f) })].filter(Boolean).join(' · ')}</small>
         {blocked ? <p className="ks-warn" role="alert">{blocked}</p> : held ? null : <ApprovalNote gate={gate} t={t} f={f} />}
@@ -101,7 +101,6 @@ function Form({ r, quay, info, form, onClose, t, f }: Props & { info: Returnable
         <label>{t('return_reason')}<input value={reason} disabled={locked} maxLength={500} onChange={(x) => setReason(x.target.value)} /></label>
         <label>{t('shift_note')}<input value={note} disabled={locked && !fixed} maxLength={500} onChange={(x) => setNote(x.target.value)} /></label>
        </fieldset>
-        <p className="ks-due"><span>{t('return_refund')}</span><b data-testid="return-refund">{showMoney(sent?.total ?? plan.total, f)}</b></p>
       </form>
     </Sheet>
   );

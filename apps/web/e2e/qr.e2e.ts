@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { paymentsOf, query } from './csdl';
 import { HANG, confirm, dialog, open, receipt, scan } from './mau';
+import { toi } from './menu';
 
 const sales = (quay: string) => query(`SELECT s.sale_no, s.sale_status AS status, s.paid_total::text AS paid, s.qr_total::text AS qr, s.qr_status, s.qr_source, s.qr_note FROM kiot_sale s JOIN kiot_quay q ON q.id = s.quay_id AND q.tenant_id = s.tenant_id WHERE q.code = $1 ORDER BY s.id`, [quay]);
 const onHand = async (sku: string) => Number((await query(`SELECT b.qty_base::text AS n FROM kiot_stock_balance b JOIN cc_items i ON i.id = b.item_id WHERE i.code = $1`, [sku]))[0]!.n);
@@ -55,7 +56,7 @@ test('chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại
   // máy khác mở lại đơn ở màn Đơn hàng
   const other = await (await browser.newContext()).newPage();
   await open(other, 'QRCHIA', 'minh@vi-du.test');
-  await other.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(other, 'Đơn hàng');
   await other.getByLabel('Trạng thái').selectOption('completed');
   await expect(other.getByText('Không có đơn nào trong khoảng lọc.')).toBeVisible();
   await other.getByLabel('Trạng thái').selectOption('awaiting_payment');
@@ -64,7 +65,7 @@ test('chia tiền có phần QR: đóng hộp thì đơn vẫn chờ, mở lại
   await line.click();
   await button(other, 'Mở lại QR').click();
   await expect(other.getByTestId('qr-amount')).toHaveText(/300\.000/);
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await page.locator('.ks-orders tbody tr').filter({ hasText: String(s!.sale_no) }).click();
   await button(page, 'Mở lại QR').click();
   await button(page, 'Đã thanh toán').click();
@@ -96,7 +97,7 @@ test('huỷ đơn chờ: thu ngân không huỷ được, quản lý huỷ sau k
   await expect(boss.getByRole('status').filter({ hasText: 'Trả lại khách 30.000' })).toBeVisible();
   // huỷ đơn của thu ngân từ màn Đơn hàng: hộp đang mở ở máy thu ngân tự đóng
   const [first] = await sales('QRHUY');
-  await boss.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(boss, 'Đơn hàng');
   await boss.locator('.ks-orders tbody tr').filter({ hasText: String(first!.sale_no) }).click();
   await button(boss, 'Mở lại QR').click();
   await button(boss, 'Huỷ đơn').click();

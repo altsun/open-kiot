@@ -4,6 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { query } from './csdl';
 import { open } from './mau';
+import { toi } from './menu';
 
 const CHU = 'chu-dao-tao@vi-du.test';
 const don = () => query("DELETE FROM kiot_dao_tao WHERE tenant_id = 9001 AND code LIKE 'SD%'");
@@ -15,7 +16,7 @@ test.afterAll(don);
 
 test('chủ soạn bài mới: thiếu thì chỉ đúng chỗ; lưu xong thu ngân xem được, ẩn thì thôi; người khác vừa sửa thì không ghi đè; mất trả lời bấm gửi lại vẫn một bài', async ({ page, browser }) => {
   await open(page, 'TRONG', CHU);
-  await page.getByRole('link', { name: 'Đào tạo' }).click();
+  await toi(page, 'Đào tạo');
   await page.getByRole('link', { name: 'Soạn bài' }).click();
   await page.getByRole('button', { name: 'Thêm bài', exact: true }).click();
   const form = page.getByRole('form'), luu = form.getByRole('button', { name: 'Lưu bài' });

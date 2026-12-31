@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 04:49 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-XDC — VIEW danh sách phiếu xuất điều chỉnh: lọc từng cột ở máy chủ, chia trang, Excel mọi trang, mở chi tiết, lập phiếu. ADAPT open-pos@104b3075:react/src/features/khoTonXuat/AdjustmentExportPage.tsx.
 import { useEffect, useMemo, useState } from 'react';
 import { dateTime } from '@bizcity/web-shell/format';
@@ -16,6 +17,7 @@ import { saveFile } from '../save-file';
 import { IssueDetail, IssueForm } from './IssueSheets';
 import { Empty, FilterRow, opens, Stale, Waiting } from './parts';
 import type { TabProps } from './StockPage';
+import { PageHead } from '../shell/PageHead';
 
 export function IssueTab({ v, t, f }: TabProps) {
   const api = useMemo(() => issueApi(v.call), [v.call]);
@@ -45,11 +47,13 @@ export function IssueTab({ v, t, f }: TabProps) {
   };
   return (
     <>
-      <div className="ks-filters">
-        <BranchSelect v={v} t={t} /><span>{t('st_issue_hint')}</span><span className="ks-gap" />
+      <PageHead title={t('st_tab_dc')}>
         <Btn disabled={r.busy} onClick={() => { setNote(null); r.again(); }}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
         <Btn disabled={exporting} onClick={() => void excel()}>{t('fund_excel')}</Btn>
         {canWrite ? <Btn tone="primary" onClick={() => { setNote(null); setOpen('form'); }}>{t('st_issue_add')}</Btn> : null}
+      </PageHead>
+      <div className="ks-filters">
+        <BranchSelect v={v} t={t} /><span>{t('st_issue_hint')}</span>
       </div>
       <Stale error={r.error} t={t} f={f} />
       {note ? <p className={note.bad ? 'ks-warn' : 'st-note'} role={note.bad ? 'alert' : 'status'}>{note.text}</p> : null}

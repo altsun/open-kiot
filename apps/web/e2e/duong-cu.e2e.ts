@@ -4,22 +4,22 @@
 import { expect, type Page } from '@playwright/test';
 import { dialog, HANG, KHACH, open, search, vaoChiNhanh } from './mau';
 import { test } from './may-tinh';
+import { dangO, toi } from './menu';
 
-const muc = (p: Page) => p.locator('.ks-top nav a[aria-current="page"]');
 const con = (p: Page) => p.locator('main nav a[aria-current="page"]');
 /** Địa chỉ OpenPOS, địa chỉ Kiot, mục đang mở trên menu, mục con đang mở. */
 const MAN: readonly (readonly [cu: string, moi: string, menu: string, con?: string])[] = [
   ['orders', '#/don-hang', 'Đơn hàng'], ['returns', '#/hoan-hang', 'Hoàn hàng'], ['customers', '#/khach', 'Khách hàng'], ['customer-lookup', '#/tra-cuu', 'Tra cứu lịch sử toàn quốc'],
   ['overview', '#/tong-quan', 'Tổng quan'], ['shift', '#/ca', 'Ca bán'], ['payments', '#/giao-dich', 'Giao dịch thanh toán'], ['einvoice-status', '#/gui-thue', 'Gửi thuế'], ['qr-config', '#/cau-hinh-qr', 'Cấu hình QR'], ['training', '#/dao-tao', 'Đào tạo'],
-  ['sales-report', '#/bao-cao/dong', 'Báo cáo', 'Báo cáo bán hàng'], ['sales-summary', '#/bao-cao/phieu', 'Báo cáo', 'Tổng hợp bán hàng'], ['sales-collection', '#/bao-cao/thu', 'Báo cáo', 'Báo cáo thu tiền bán hàng'],
-  ['category-sales', '#/bao-cao/nhom', 'Báo cáo', 'Bán hàng theo danh mục'], ['daily-sales', '#/bao-cao/ngay', 'Báo cáo', 'Doanh số theo ngày'],
-  ['selling-policies', '#/bao-cao/cs', 'Báo cáo', 'Chính sách bán hàng'], ['cskh-log', '#/bao-cao/cskh', 'Báo cáo', 'Sổ chăm sóc khách hàng'],
-  ['settings', '#/thiet-lap', 'Thiết lập', 'Mã phiếu'], ['activity-log', '#/thiet-lap/nhat-ky', 'Thiết lập', 'Nhật ký hoạt động'], ['shop-theme', '#/thiet-lap/giao-dien', 'Thiết lập', 'Giao diện máy bán'],
+  ['sales-report', '#/bao-cao/dong', 'Báo cáo bán hàng', 'Báo cáo bán hàng'], ['sales-summary', '#/bao-cao/phieu', 'Tổng hợp bán hàng', 'Tổng hợp bán hàng'], ['sales-collection', '#/bao-cao/thu', 'Báo cáo thu tiền bán hàng', 'Báo cáo thu tiền bán hàng'],
+  ['category-sales', '#/bao-cao/nhom', 'Bán hàng theo danh mục', 'Bán hàng theo danh mục'], ['daily-sales', '#/bao-cao/ngay', 'Doanh số theo ngày', 'Doanh số theo ngày'],
+  ['selling-policies', '#/bao-cao/cs', 'Chính sách bán hàng', 'Chính sách bán hàng'], ['cskh-log', '#/bao-cao/cskh', 'Sổ chăm sóc khách hàng', 'Sổ chăm sóc khách hàng'],
+  ['settings', '#/thiet-lap', 'Cài đặt', 'Mã phiếu'], ['activity-log', '#/thiet-lap/nhat-ky', 'Cài đặt', 'Nhật ký hoạt động'], ['shop-theme', '#/thiet-lap/giao-dien', 'Cài đặt', 'Giao diện máy bán'],
   ['cash-fund', '#/quy', 'Quản lý quỹ'], ['money-transfer', '#/chuyen-tien', 'Phiếu chuyển tiền'],
   ['internal-transfers', '#/chuyen-kho', 'Phiếu chuyển kho', 'Các lần chuyển'], ['transfer-requests', '#/chuyen-kho', 'Phiếu chuyển kho', 'Các lần chuyển'],
-  ['transfer-log', '#/chuyen-kho/nhat-ky', 'Phiếu chuyển kho', 'Nhật ký thay đổi'], ['internal-transfer-report', '#/chuyen-kho/bao-cao', 'Phiếu chuyển kho', 'Báo cáo chuyển kho nội bộ'],
-  ['stock-report', '#/kho/ton', 'Kho', 'Báo cáo tồn kho'], ['stock-ledger', '#/kho/so', 'Kho', 'Sổ kho theo mặt hàng'], ['stock-card', '#/kho/the', 'Kho', 'Thẻ kho chi tiết'], ['adjustment-export', '#/kho/dc', 'Kho', 'Xuất điều chỉnh'],
-  ['stock-max-existing', '#/kho/max', 'Kho', 'Đăng ký max hàng có sẵn'], ['stock-max-new', '#/kho/max-moi', 'Kho', 'Đăng ký max hàng mới'], ['shelf-layout', '#/kho/ke', 'Kho', 'Kệ kiểm kho'],
+  ['transfer-log', '#/chuyen-kho/nhat-ky', 'Nhật ký thay đổi', 'Nhật ký thay đổi'], ['internal-transfer-report', '#/chuyen-kho/bao-cao', 'Báo cáo chuyển kho nội bộ', 'Báo cáo chuyển kho nội bộ'],
+  ['stock-report', '#/kho/ton', 'Báo cáo tồn kho', 'Báo cáo tồn kho'], ['stock-ledger', '#/kho/so', 'Sổ kho theo mặt hàng', 'Sổ kho theo mặt hàng'], ['stock-card', '#/kho/the', 'Thẻ kho chi tiết', 'Thẻ kho chi tiết'], ['adjustment-export', '#/kho/dc', 'Xuất điều chỉnh', 'Xuất điều chỉnh'],
+  ['stock-max-existing', '#/kho/max', 'Đăng ký max hàng có sẵn', 'Đăng ký max hàng có sẵn'], ['stock-max-new', '#/kho/max-moi', 'Đăng ký max hàng mới', 'Đăng ký max hàng mới'], ['shelf-layout', '#/kho/ke', 'Kệ kiểm kho', 'Kệ kiểm kho'],
 ];
 
 test('từng địa chỉ OpenPOS mở đúng màn, tải lại vẫn ở đó', async ({ page }) => {
@@ -29,7 +29,7 @@ test('từng địa chỉ OpenPOS mở đúng màn, tải lại vẫn ở đó',
     await page.goto('about:blank');
     await page.goto(`/pos/${cu}`);
     for (const lan of ['mở', 'tải lại']) {
-      await expect(muc(page), `${cu}: ${lan}`).toHaveText(menu);
+      await dangO(page, menu, `${cu}: ${lan}`);
       if (mucCon) await expect(con(page), `${cu}: ${lan}`).toHaveText(mucCon);
       expect(new URL(page.url()).hash).toBe(moi);
       if (lan === 'mở') await page.reload();
@@ -46,13 +46,13 @@ test('/pos/sale và /pos/ mở màn bán, giữ phần hỏi; giỏ đang dở c
   await expect(dong).toHaveCount(1);
   await page.goto('about:blank');
   await page.goto('/pos/orders');
-  await expect(muc(page)).toHaveText('Đơn hàng');
-  await page.getByRole('navigation').getByRole('link', { name: 'Bán hàng', exact: true }).click();
+  await dangO(page, 'Đơn hàng');
+  await toi(page, 'Bán hàng');
   await expect(dong).toHaveCount(1);
   for (const cu of ['/pos/sale?ma-khach=KH-HOA', '/pos/']) {
     await page.goto('about:blank');
     await page.goto(cu);
-    await expect(muc(page)).toHaveText('Bán hàng');
+    await dangO(page, 'Bán hàng');
     await expect(page.getByLabel('Tên KH')).toHaveValue(KHACH.name);
     await expect(dong).toHaveCount(1);
   }
@@ -63,9 +63,9 @@ test('đường lập phiếu mở sẵn form; đóng form thì về danh sách;
   await open(page, 'KHUNG', 'quan-ly@vi-du.test');
   await page.goto('/pos/money-transfer-create');
   await vaoChiNhanh(page, 'CNK', dialog(page).first());
-  await expect(muc(page)).toHaveText('Phiếu chuyển tiền');
+  await dangO(page, 'Phiếu chuyển tiền');
   await page.goto('/pos/transfer-request-form');
-  await expect(muc(page)).toHaveText('Phiếu chuyển kho');
+  await dangO(page, 'Phiếu chuyển kho');
   await expect(dialog(page).getByRole('button', { name: 'Tạo đề nghị điều chuyển', exact: true })).toBeVisible();
   await dialog(page).getByRole('button', { name: 'Đóng', exact: true }).first().click();
   await expect(dialog(page)).toHaveCount(0);
@@ -77,8 +77,8 @@ test('đường lập phiếu mở sẵn form; đóng form thì về danh sách;
 test('menu đầu trang mở màn tra cứu khách và Giao dịch thanh toán', async ({ page }) => {
   await open(page, 'KHUNG', 'quan-ly@vi-du.test');
   for (const [ten, dia] of [['Tra cứu lịch sử toàn quốc', '#/tra-cuu'], ['Giao dịch thanh toán', '#/giao-dich']] as const) {
-    await page.locator('.ks-top nav').getByRole('link', { name: ten, exact: true }).click();
-    await expect(muc(page)).toHaveText(ten);
+    await toi(page, ten);
+    await dangO(page, ten);
     expect(new URL(page.url()).hash).toBe(dia);
   }
 });

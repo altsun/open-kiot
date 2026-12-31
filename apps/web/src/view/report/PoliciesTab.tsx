@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 08:33 PM Johnny Chu - Chu Hoàng Anh] L4-BCB-3 — VIEW Chính sách bán hàng: thẻ chương trình đang chạy hôm nay cho thu ngân đọc và tư vấn, hộp chi tiết, tìm, Excel. ADAPT open-pos@104b3075:react/src/features/backoffice/SellingPoliciesPage.tsx.
 import { useEffect, useState } from 'react';
 import { Badge, Btn, Sheet, State } from '@bizcity/web-shell/ui-kit';
@@ -13,6 +14,7 @@ import { fileStamp, sheetFile } from '../../model/stock/sheet';
 import { BranchPick, BranchSelect } from '../fund/FundPage';
 import { saveFile } from '../save-file';
 import { Stale, Waiting } from '../stock/parts';
+import { PageHead } from '../shell/PageHead';
 
 export function PoliciesTab({ v, w }: { v: ReportsView; w: Words }) {
   const { t, f } = w, r = useFresh(`chinh-sach:${v.branch}`, () => v.api.policies(v.branch)), { learn } = v;
@@ -24,11 +26,13 @@ export function PoliciesTab({ v, w }: { v: ReportsView; w: Words }) {
   const save = () => { setNone(rows.length === 0); if (rows.length) saveFile(sheetFile(`chinh-sach-ban-hang-${at}-${fileStamp()}`, policySheet(rows, names, w))); };
   return (
     <>
+      <PageHead title={t('rp_tab_cs')}>
+        <Btn disabled={r.busy} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn><Btn onClick={save}>{t('fund_excel')}</Btn>
+      </PageHead>
       <div className="ks-filters">
         <BranchSelect v={v} t={t} />
         <input type="search" autoComplete="off" aria-label={t('cs_search')} placeholder={t('cs_search_ph')} value={q} onChange={(e) => setQ(e.target.value)} />
-        <b data-testid="cs-count">{t('cs_count', { n: rows.length })}</b><span className="ks-gap" />
-        <Btn disabled={r.busy} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn><Btn onClick={save}>{t('fund_excel')}</Btn>
+        <b data-testid="cs-count">{t('cs_count', { n: rows.length })}</b>
       </div>
       <Stale error={r.error} t={t} f={f} />
       {none && rows.length === 0 ? <p className="st-note" role="status">{t('cs_nothing')}</p> : null}

@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, KHACH, client, dialog, itemId, open } from './mau';
+import { toi } from './menu';
 
 const line = (p: Page, no: string) => p.locator('.ks-orders tbody tr').filter({ hasText: no });
 const cell = (p: Page, no: string, header: string) => line(p, no).locator(`td[data-l="${header}"]`);
@@ -21,7 +22,7 @@ test('danh sách đơn: đã thu và nợ theo từng loại đơn, lọc trạn
   await query(`UPDATE kiot_sale SET business_date = business_date - 40 WHERE doc_ref = $1`, [cu.sale_id]);
 
   await open(page, 'DSACH');
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await expect(page.locator('.ks-orders')).toContainText('4 đơn');
   // Đã thu: trừ phần ghi nợ, phần QR chưa về; đơn huỷ = 0
   for (const [o, paid, debt] of [[du, '35.000', '0'], [no, '130.000', '300.000'], [cho, '15.000', '200.000'], [huy, '0', '0']] as const) {

@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 08:13 PM Johnny Chu - Chu Hoàng Anh] L4-BCB-2 — VIEW nhóm màn Báo cáo: menu theo cột Kho, Bán hàng, Khách hàng, Thuế và năm báo cáo bán hàng của chi nhánh. ADAPT open-pos@104b3075:react/src/features/reports trên web-shell.
 import { useState, type ReactNode } from 'react';
 import { FilterKitStyles } from '@bizcity/web-shell/filter-kit';
@@ -25,6 +26,7 @@ import { GroupTree, KindPick, MethodPick, RangePick, SearchBox } from './ReportF
 import { Pager, ReportGrid } from './ReportGrid';
 import { PoliciesTab } from './PoliciesTab';
 import './report.css';
+import { PageHead } from '../shell/PageHead';
 
 /** Mỗi mục của cột Báo cáo: thêm báo cáo thì thêm một dòng vào đúng cột. */
 const MENU: readonly (readonly [string, readonly (readonly [string, string])[]])[] = [
@@ -68,11 +70,13 @@ function Frame<R>({ id, r, file, unit, cols, keyOf, order, filters, above, side,
   );
   return (
     <>
-      <div className="ks-filters">
-        <BranchSelect v={v} t={t} />{v.branches.length < 2 && got ? <span title={t('rp_branch_hint')}>{t('fund_branch')}: <b data-testid="bc-branch">{got.branch || t('fund_branch_none')}</b></span> : null}
-        <RangePick value={x} onChange={(y) => set({ ...y, method: '' })} quick={id === 'ngay'} w={w} />{filters}<span className="ks-gap" />
+      <PageHead title={t(`rp_tab_${id}`)}>
         <Btn disabled={r.busy || r.problem !== null} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
         <Btn disabled={!got || r.saving} onClick={() => void r.save(`${file}-${x.from}-${x.to}`, cols, typed, unit, w, saveFile)}>{t(r.saving ? 'rp_saving' : 'fund_excel')}</Btn>
+      </PageHead>
+      <div className="ks-filters">
+        <BranchSelect v={v} t={t} />{v.branches.length < 2 && got ? <span title={t('rp_branch_hint')}>{t('fund_branch')}: <b data-testid="bc-branch">{got.branch || t('fund_branch_none')}</b></span> : null}
+        <RangePick value={x} onChange={(y) => set({ ...y, method: '' })} quick={id === 'ngay'} w={w} />{filters}
       </div>
       {r.note ? <p className={r.note.text === 'rp_nothing' ? 'st-note' : 'ks-warn'} role={r.note.text === 'rp_nothing' ? 'status' : 'alert'}>{t(r.note.text, 'total' in r.note ? { total: show('qty', String(r.note.total), f), max: show('qty', String(EXPORT_MAX), f) } : undefined)}</p> : null}
       {side ? <div className="st-split">{side}<div className="bc-main">{body}</div></div> : body}

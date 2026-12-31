@@ -24,6 +24,7 @@ import { TabPane } from './shell/TabPane';
 import { PageTabsContext, usePageTabs } from '../controller/shell/usePageTabs';
 import { AdminAllowedContext, useAdminAllowed } from '../controller/shell/admin-access';
 import { PageNewsContext, usePageNews } from '../controller/shell/usePageNews';
+import { BASE_CSS } from './shell/kiot-css'; // L1-GIAO-DIEN-2
 import { SALE_TAB } from '../model/page-tabs';
 import { vi } from '../i18n/vi';
 
@@ -51,7 +52,7 @@ const ReviewPage = lazy(() => import('./offline-review/ReviewPage').then((m) => 
 const OnlinePage = lazy(() => import('./online/OnlinePage').then((m) => ({ default: m.OnlinePage })));
 
 export interface ScreenProps { call: KeyedCall; identity?: Identity; hash: string; onSignedOut?: () => void }
-/** Mỗi màn quầy một dòng; thêm màn thì thêm dòng ở đây, ở route.ts và ở MENU của CounterFrame. */
+/** Mỗi màn quầy một dòng; thêm màn thì thêm dòng ở đây, ở route.ts và ở model/menu.ts. */
 const SCREENS: readonly (readonly [(hash: string) => boolean, ComponentType<ScreenProps>])[] = [
   [(hash) => isSaleHash(hash) || isHomeHash(hash), SalePage],
   [isOrdersHash, OrdersPage],
@@ -97,6 +98,7 @@ export function Root({ call, identity, onSignedOut }: { call: KeyedCall; identit
   );
   return (
     <I18nProvider call={call}>
+      <style>{BASE_CSS}</style>
       <PageNewsContext.Provider value={seen}>
       <AdminAllowedContext.Provider value={allowed}>
       <PageTabsContext.Provider value={tabs}>

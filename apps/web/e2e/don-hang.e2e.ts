@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query, salesOf } from './csdl';
 import { HANG, confirm, dialog, open, receipt, scan, search, signIn, spyPrint } from './mau';
+import { toi } from './menu';
 
 async function sell(p: Page, given: string, ...codes: string[]) {
   await scan(p, ...codes);
@@ -45,7 +46,7 @@ test('đơn hàng: danh sách đúng quầy có dòng cộng, mở đơn, tải 
   await page.keyboard.press('Enter');
   await query(`UPDATE kiot_gia SET gia = gia + 1000 WHERE item_id IN (SELECT id FROM cc_items WHERE code = $1)`, [HANG.doiGia.sku]);
   const sales = await salesOf('DON');
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await expect(page.getByTestId('orders-total')).toContainText('224.000');
   await expect(page.locator('.ks-orders')).toContainText('2 đơn');
   await page.getByText(String(sales[0]!.sale_no), { exact: true }).click();

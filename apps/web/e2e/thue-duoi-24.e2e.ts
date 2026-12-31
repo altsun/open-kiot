@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, HANG_RIENG, itemId, open } from './mau';
+import { toi } from './menu';
 
 const CHU = 'chu-cua-hang@vi-du.test', SUA = HANG_RIENG.DUOI24;
 const noi = (issuer: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,einvoice_issuer}', to_jsonb($1::text)) WHERE code = 'e2e'`, [issuer]);
@@ -33,7 +34,7 @@ test('chủ dán mã: mã lạ thì báo và không thêm gì, đúng thì có t
 
   const lap = await client(request);
   const sale = await lap('/api/v1/kiot/ban-hang', { quay: 'THUE', lines: [{ line_key: '1', item_id: await itemId(SUA.sku), qty: '1' }, { line_key: '2', item_id: await itemId(HANG.ao.sku), qty: '1', is_gift: true, manual_reason: 'Khách quen' }], payments: [{ method: 'TM', amount: SUA.price }] });
-  await page.getByRole('link', { name: 'Gửi thuế', exact: true }).click();
+  await toi(page, 'Gửi thuế');
   await expect(page.getByRole('row').filter({ hasText: sale.sale_no! })).toContainText('Có SP dưới 24 tháng');
   await page.getByText(sale.sale_no!, { exact: true }).click();
   const qua = box(page).getByRole('checkbox', { name: `Gửi thuế ${HANG.ao.name}` });
@@ -59,7 +60,7 @@ test('quà không rõ của hàng nào: hộp nêu tên quà, không tự bỏ; 
   const sale = await lap('/api/v1/kiot/ban-hang', { quay: 'THUE', lines: [{ line_key: '1', item_id: await itemId(SUA.sku), qty: '1' }, { line_key: '2', item_id: await itemId(HANG.ao.sku), qty: '1', is_gift: true, manual_reason: 'Khách quen' }], payments: [{ method: 'TM', amount: SUA.price }] });
   const { id } = (await query('SELECT id::text FROM kiot_sale WHERE sale_no = $1', [sale.sale_no]))[0]!;
   await query(`SET session_replication_role = replica; UPDATE kiot_sale_line SET manual_reason = '' WHERE line_key = '2' AND sale_id = ${Number(id)}; SET session_replication_role = DEFAULT`);
-  await page.getByRole('link', { name: 'Gửi thuế', exact: true }).click();
+  await toi(page, 'Gửi thuế');
   await page.getByText(sale.sale_no!, { exact: true }).click();
   await expect(box(page).getByRole('note')).toContainText(`Không rõ quà này tặng kèm hàng nào: ${HANG.ao.name}.`);
   const qua = box(page).getByRole('checkbox', { name: `Gửi thuế ${HANG.ao.name}` });

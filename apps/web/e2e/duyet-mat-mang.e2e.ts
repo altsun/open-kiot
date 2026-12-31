@@ -4,8 +4,9 @@
 import { expect, test, type Page } from '@playwright/test';
 import { dialog, open, signIn } from './mau';
 import { approve, at, CHU, don, dung, events, KT, LAN, offline, P, QL, QL2, queued, row, status, token } from './duyet-mat-mang-mau';
+import { muc, thanhNhom, toi } from './menu';
 
-const menu = (p: Page) => p.getByRole('navigation', { name: 'Màn hình' }).getByRole('link', { name: /Duyệt đơn mất mạng/ });
+const menu = (p: Page) => muc(p, 'Duyệt đơn mất mạng');
 
 test.beforeAll(() => dung(false));
 test.afterAll(don);
@@ -31,14 +32,14 @@ test('đơn lệch giá: thu ngân không thấy mục; cửa hàng trưởng kh
   expect([s.review_status, just.review_status, await events(s.sale_id), await events(just.sale_id)]).toEqual(['pending', '', 0, 1]);
   const other = await (await browser.newContext()).newPage();
   await signIn(other, LAN);
-  await expect(other.getByRole('link', { name: 'Đơn hàng' })).toBeVisible();
+  await expect(muc(other, 'Đơn hàng')).toHaveCount(1);
   await expect(menu(other)).toHaveCount(0);
   await other.close();
 
   await open(page, 'DMMA', QL);
   await expect(menu(page).getByTestId('om-menu-count')).toHaveText(/^\d+$/);
   const before = Number(await menu(page).getByTestId('om-menu-count').textContent());
-  await menu(page).click();
+  await toi(page, 'Duyệt đơn mất mạng');
   await expect(page.getByTestId('om-pending')).toContainText('đơn đang chờ duyệt');
   const x = row(page, s.sale_no);
   for (const w of ['Phiếu khách cầm', 'DMMA', 'CNMMA', 'Lan', '30.000', '35.000', '-5.000', 'Giá khác bảng giá', 'Tiền thu khác tổng tính lại', 'Chờ duyệt']) await expect(x).toContainText(w);
@@ -99,7 +100,7 @@ test('vai kế toán: vào thẳng màn duyệt, không kẹt ở bước chọn
   await expect(page.getByTestId('om-done')).toContainText(s.sale_no);
   expect([await status(s.sale_id), await events(s.sale_id)]).toEqual(['approved', 1]);
   await expect.poll(() => queued(s.sale_id), { timeout: 20_000 }).toBe(1);
-  const hrefs = await page.getByRole('navigation', { name: 'Màn hình' }).getByRole('link').evaluateAll((a) => a.map((x) => x.getAttribute('href')!));
+  const hrefs = await thanhNhom(page).locator('a').evaluateAll((a) => a.map((x) => x.getAttribute('href')!));
   expect(hrefs.length).toBeGreaterThan(10);
   for (const h of hrefs) {
     await page.goto(`/${h}`);

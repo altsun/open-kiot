@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, confirm, dialog, HANG, open, scan } from './mau';
+import { toi } from './menu';
 
 const CHU = 'chu-nguon@vi-du.test', KHACH = { phone: '0944000019', name: 'Chị Chín Báo Cáo' };
 test.beforeAll(async () => {
@@ -33,7 +34,7 @@ test('thêm nguồn ở màn thì quầy bán được với nguồn đó; trùn
   await expect(page.getByRole('status').filter({ hasText: 'Đã lưu nguồn bán Chợ phiên.' })).toBeVisible();
   expect(await query("SELECT code, name, kind, active FROM kiot_nguon_ban WHERE code = 'E2E_CHO'")).toEqual([{ code: 'E2E_CHO', name: 'Chợ phiên', kind: 'offline', active: true }]);
 
-  await page.getByRole('link', { name: 'Bán hàng', exact: true }).click();
+  await toi(page, 'Bán hàng');
   await nguon(page).selectOption({ label: 'Chợ phiên' });
   await scan(page, HANG.khan.barcode);
   await ban(page);
@@ -51,7 +52,7 @@ test('thêm nguồn ở màn thì quầy bán được với nguồn đó; trùn
   await expect(page.getByRole('status').filter({ hasText: 'Đã ngừng dùng nguồn Chợ quê.' })).toBeVisible();
   await expect(dong).toContainText('Đã ngừng');
   expect(await don()).toEqual([{ source_code: 'E2E_CHO', source_name: 'Chợ phiên' }]);
-  await page.getByRole('link', { name: 'Bán hàng', exact: true }).click();
+  await toi(page, 'Bán hàng');
   await expect(nguon(page).locator('option').first()).toHaveText('Gần shop');
   await expect(nguon(page).locator('option', { hasText: 'Chợ' })).toHaveCount(0);
 });

@@ -7,8 +7,8 @@ import { useRequestForm } from '../../controller/stock/useRequestForm';
 import type { StockTransfers } from '../../controller/stock/useStockTransfers';
 import { newId } from '../../model/http';
 import { cashierError } from '../../model/sale/errors';
-import { showMoney, showQty } from '../../model/sale/money';
-import { maxOf, pickItem, type ReqLine } from '../../model/stock/request';
+import { showMoney, showQty, sum } from '../../model/sale/money';
+import { lineValue, maxOf, pickItem, type ReqLine } from '../../model/stock/request';
 import type { RequestItem } from '../../model/stock/request-api';
 import { signQty } from '../../model/stock/rows';
 import { Finder } from './Finder';
@@ -34,7 +34,7 @@ export function RequestForm({ v, of, onDone, onClose, t, f }: { v: StockTransfer
   const submit = () => { setAsked(true); if (held || !issue) k.submit(); };
   return (
     <Sheet open title={of ? t('dn_edit_title', { no: k.no }) : t('dn_new_title')} busy={busy} onClose={shut} error={sendNote(k.send, why, t) ?? (asked ? issue : null)}
-      footer={<><Btn onClick={shut} disabled={busy}>{t('cancel')}</Btn><Btn tone="primary" disabled={busy || !k.send.ready || !ready} onClick={submit}>{t(busy ? 'dn_saving' : held ? 'st_again' : of ? 'dn_save_edit' : 'dn_save')}</Btn></>}>
+      footer={<><span className="ks-sum"><span>{t('dn_value')}</span><b>{showMoney(sum(lines.map((l) => lineValue(l, f) ?? '0')), f)}</b></span><Btn onClick={shut} disabled={busy}>{t('cancel')}</Btn><Btn tone="primary" disabled={busy || !k.send.ready || !ready} onClick={submit}>{t(busy ? 'dn_saving' : held ? 'st_again' : of ? 'dn_save_edit' : 'dn_save')}</Btn></>}>
       {!ready ? <Waiting error={k.load.error} title={of ? 'dn_edit_failed' : 'dn_options_failed'} retry={k.load.again} t={t} f={f} /> : (
         // không dùng thẻ form: Enter ở các ô (quét mã, chọn chi nhánh) không được lưu phiếu
         <div className="ks-form ks-text st-form">

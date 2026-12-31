@@ -1,24 +1,24 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-28 06:16 PM Johnny Chu - Chu Hoàng Anh] L4-MENU-MOI — E2E menu đầu trang trên API thật: chấm "mới", mục trên thanh menu mở thành tab, ô số phiếu xuất.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { HANG, confirm, open, receipt, row, scan, search } from './mau';
+import { dangO, muc, nhom, tabGhim, toi } from './menu';
 
-const muc = (p: Page, ten: string) => p.getByRole('navigation').getByRole('link', { name: ten, exact: true });
-const quanTri = (p: Page) => p.getByRole('button', { name: 'Quản trị', exact: true });
-const cham = (p: Page, x: ReturnType<typeof muc>) => x.evaluate((e) => getComputedStyle(e, '::after').width);
+const thietLap = (p: Page) => nhom(p, 'Thiết lập');
+const cham = (p: Page, x: Locator) => x.evaluate((e) => getComputedStyle(e, '::after').width);
 
 test('mục mới đeo chấm, nhóm có mục mới bên trong cũng đeo; mở màn đó rồi thì hết, tải lại vẫn hết', async ({ page }) => {
   await open(page, 'MENUMOI', 'quan-ly@vi-du.test');
-  await expect(muc(page, 'Đơn online')).toHaveAttribute('title', 'Mới');
-  expect(await cham(page, muc(page, 'Đơn online'))).toBe('8px');
+  await expect(tabGhim(page, 'Đơn online')).toHaveAttribute('title', 'Mới');
+  expect(await cham(page, tabGhim(page, 'Đơn online'))).toBe('8px');
   await expect(muc(page, 'Đơn hàng')).not.toHaveAttribute('data-new');
-  await expect(quanTri(page)).toHaveAttribute('title', 'Có mục mới');
-  await muc(page, 'Đơn online').click();
-  await expect(muc(page, 'Đơn online')).toHaveAttribute('aria-current', 'page');
-  await expect(muc(page, 'Đơn online')).not.toHaveAttribute('data-new');
-  await expect(quanTri(page)).toHaveAttribute('data-new'); // mục mới ở nhóm Quản trị chưa mở
-  await quanTri(page).click();
+  await expect(thietLap(page)).toHaveAttribute('title', 'Có mục mới');
+  await toi(page, 'Đơn online');
+  await dangO(page, 'Đơn online');
+  await expect(tabGhim(page, 'Đơn online')).not.toHaveAttribute('data-new');
+  await expect(thietLap(page)).toHaveAttribute('data-new'); // mục mới ở nhóm Thiết lập chưa mở
+  await thietLap(page).click();
   const khoQua = page.getByRole('link', { name: 'Kho quà', exact: true });
   await expect(khoQua).toHaveAttribute('title', 'Mới');
   await expect(page.getByRole('link', { name: 'Giá bán', exact: true })).not.toHaveAttribute('data-new');
@@ -27,7 +27,7 @@ test('mục mới đeo chấm, nhóm có mục mới bên trong cũng đeo; mở
   await page.goto('/#/ban-hang');
   await page.reload();
   await expect(search(page)).toBeFocused();
-  for (const x of [muc(page, 'Đơn online'), quanTri(page)]) await expect(x).not.toHaveAttribute('data-new');
+  for (const x of [tabGhim(page, 'Đơn online'), thietLap(page)]) await expect(x).not.toHaveAttribute('data-new');
 });
 
 test('bấm mục trên thanh menu thì mở thành tab trên màn bán, giỏ hàng còn nguyên; bấm lại không mở trùng', async ({ page }) => {
@@ -35,14 +35,14 @@ test('bấm mục trên thanh menu thì mở thành tab trên màn bán, giỏ h
   await scan(page, HANG.khan.barcode);
   await expect(row(page, HANG.khan.name)).toBeVisible();
   const tab = page.getByRole('tablist', { name: 'Trang đang mở' }).getByRole('tab'), co = await tab.count();
-  await muc(page, 'Đơn hàng').click();
+  await toi(page, 'Đơn hàng');
   await expect(tab).toHaveCount(co + 1);
   await expect(tab.filter({ hasText: 'Đơn hàng' })).toHaveAttribute('aria-selected', 'true');
-  await muc(page, 'Đơn hàng').click();
+  await toi(page, 'Đơn hàng');
   await expect(tab).toHaveCount(co + 1);
   await tab.filter({ hasText: 'Bán hàng' }).first().click();
   await expect(row(page, HANG.khan.name)).toBeVisible();
-  await muc(page, 'Đơn hàng').click();
+  await toi(page, 'Đơn hàng');
   await expect(tab.filter({ hasText: 'Đơn hàng' })).toHaveAttribute('aria-selected', 'true');
   await expect(tab).toHaveCount(co + 1);
 });

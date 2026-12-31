@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 09:52 PM Johnny Chu - Chu Hoàng Anh] L4-DAO-TAO — VIEW màn Đào tạo nhân viên: danh sách bài bên trái, bài đang chọn bên phải. ADAPT open-pos@104b3075:react/src/features/backoffice/TrainingPage.tsx trên web-shell.
 import { useMemo } from 'react';
 import { State } from '@bizcity/web-shell/ui-kit';
@@ -15,6 +16,7 @@ import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { Waiting } from '../stock/parts';
 import { TrainingEditor } from './TrainingEditor';
 import './training.css';
+import { PageHead } from '../shell/PageHead';
 
 export function TrainingPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const c = useCounter(useMemo(() => saleApi(call), [call]), identity), w = useSaleT();
@@ -25,6 +27,7 @@ export function TrainingPage({ call, identity, hash, onSignedOut }: CounterPageP
   return (
     <CounterFrame c={c} here="training" call={call} onSignedOut={onSignedOut} t={w.t} f={w.f}>{() => (
       <main className="ks-orders dt">
+        <PageHead title={w.t('dao_title')} />
         {edit ? (canEdit ? <TrainingEditor call={call} scope={c.scope} w={w} /> : <State kind="denied" title={w.t('sd_denied')} />) : !r.data ? <Waiting error={r.error} title="dao_failed" retry={r.again} t={w.t} f={w.f} /> : !now ? <State kind="empty" title={w.t('dao_empty')} action={compose} /> : (
           <>
             <nav aria-label={w.t('dao_list')}>{items.map((x) => <a key={x.code} href={trainingHash(x.code)} aria-current={x === now ? 'page' : undefined}>{x.title}</a>)}{compose}</nav>
