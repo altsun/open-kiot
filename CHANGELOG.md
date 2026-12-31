@@ -6,6 +6,7 @@
 - 2027-01-01 — <!-- [2027-01-01 01:19 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 --> **Màn quầy theo mẫu đã duyệt.** Đầu trang còn hai hàng: năm nhóm Tổng quan, Kho, Quỹ - Ngân hàng, Báo cáo, Thiết lập ở hàng trên, dải tab ở hàng dưới; mục quản trị nằm trong nhóm Thiết lập, vẫn lọc theo quyền. Đổi ngôn ngữ, mật khẩu và đăng xuất nằm trong thẻ nhân viên. Hộp lập phiếu có tổng tiền ở chân hộp, điện thoại thì đầy màn. Phông Manrope để sẵn trong bộ cài, dùng được khi mất mạng. Cửa hàng có vài trăm quầy vẫn bấm được menu khi chưa chọn quầy.
 
 ### Sửa nâng cấp
+- 2027-01-01 — <!-- [2027-01-01 01:52 AM Johnny Chu - Chu Hoàng Anh] KIOT-0.1.21 --> **Nâng module `kiot` lên 0.1.21.** Màn duyệt đơn mất mạng thêm lệnh đọc `kiot.ca.closed`; giữ 0.1.20 thì cửa hàng đã cài số đó không nâng cấp được (`MODULE_IMMUTABLE`).
 - 2026-12-31 — <!-- [2026-12-31 11:42 PM Johnny Chu - Chu Hoàng Anh] KIOT-0.1.20 --> **Nâng module `kiot` lên 0.1.20.** Mã trong `modules/` đã đổi ở lõi 0.9.18 và phần nhận đơn mất mạng mà số phiên bản giữ nguyên, nên cửa hàng đã cài 0.1.19 chạy migrate là dừng với `MODULE_IMMUTABLE`.
 
 ### Thêm (nối Kế toán)
