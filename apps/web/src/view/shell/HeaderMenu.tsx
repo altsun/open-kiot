@@ -30,7 +30,9 @@ export function HeaderMenu({ label, title, fresh, here, open, onOpen, children }
     };
     place();
     addEventListener('resize', place);
-    return () => removeEventListener('resize', place);
+    const grow = new ResizeObserver(place); // mục quản trị về sau thì bảng rộng ra, phải đặt lại
+    if (panel.current) grow.observe(panel.current);
+    return () => { removeEventListener('resize', place); grow.disconnect(); };
   }, [open]);
   /** Mở bằng mũi tên xuống thì con trỏ vào mục đầu. */
   useEffect(() => { if (open && enter.current) items(panel.current)[0]?.focus(); enter.current = false; }, [open]);

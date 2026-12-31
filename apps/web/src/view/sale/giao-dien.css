@@ -30,6 +30,8 @@
 /* ---- bảng menu thả ---- */
 .ks .ks-menu-panel { top: calc(100% + 6px); gap: var(--space-2); padding: 12px; border-color: var(--ks-frame); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
 .ks-groups .ks-menu-panel { right: auto; left: 0; }
+.ks .ks-filters > form.ks-pick { display: flex; flex-wrap: nowrap; align-items: center; justify-content: start; gap: 6px; min-width: 0; }
+.ks .ks-filters > form.ks-pick > input { flex: 1 1 auto; width: auto; }
 .ks .ks-menu-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(196px, auto); grid-template-columns: none; gap: 14px; width: auto; }
 .ks .ks-menu-cols section { gap: 0; }
 .ks .ks-menu-cols section > b { margin-bottom: 5px; padding: 5px 9px; border-radius: var(--radius-sm); background: var(--ks-th); color: var(--ks-th-text); font-size: var(--fs-sm); }

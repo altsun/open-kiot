@@ -3,7 +3,7 @@
 // [2027-01-01 12:59 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — E2E khung màn quầy: không màn nào tràn ngang, đầu trang không quá hai hàng, chưa chọn quầy mà cửa hàng có rất nhiều quầy thì menu vẫn bấm được, dùng menu và hộp bằng bàn phím, vùng chạm trên điện thoại.
 import { expect, test, type Page } from '@playwright/test';
 import { dialog, HANG, open, row, scan, signIn } from './mau';
-import { dangO, moMuc, nhom, thanhNhom, toi } from './menu';
+import { dangO, moMuc, muc, nhom, thanhNhom, toi } from './menu';
 
 const QL = 'quan-ly@vi-du.test';
 const CO = { 1440: 900, 1280: 800, 390: 844 } as const;
@@ -96,6 +96,21 @@ test('hộp lập phiếu: con trỏ ở trong hộp khi Tab, chân hộp luôn 
   await expect(dialog(page).getByRole('button', { name: 'Lưu khách' })).toBeInViewport();
   await page.keyboard.press('Escape');
   await expect(dialog(page)).toHaveCount(0);
+});
+
+test('mở từng nhóm ở 1280 và 1440: bảng mục nằm trọn trong màn, kể cả khi mục quản trị về sau', async ({ page }) => {
+  await open(page, 'KHUNG', QL);
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const ten of ['Tổng quan', 'Kho', 'Quỹ - Ngân hàng', 'Báo cáo', 'Thiết lập']) {
+      await nhom(page, ten).click();
+      if (ten === 'Thiết lập') await expect(muc(page, 'Quầy bán')).toBeVisible();
+      const o = (await page.locator('.ks-menu-panel').filter({ visible: true }).boundingBox())!;
+      expect.soft(o.x, `${width} ${ten}`).toBeGreaterThanOrEqual(0);
+      expect.soft(o.x + o.width, `${width} ${ten}`).toBeLessThanOrEqual(width);
+      await page.keyboard.press('Escape');
+    }
+  }
 });
 
 test('điện thoại: một nút Menu mở đủ năm nhóm; mọi nút và mục ở đầu trang cao từ 42px', async ({ page }) => {
