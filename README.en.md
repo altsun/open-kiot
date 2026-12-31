@@ -27,9 +27,16 @@ Open-Kiot is designed to run on its own on your infrastructure. When you need th
 
 ## How is it different from a regular POS?
 
-Many stores run one tool per job: one to sell, one for customers, an Excel file for stock, and at month end the accountant types it all again into the accounting software. The numbers drift apart, data is entered twice, and it all lives on somebody else's servers.
+<!-- [2027-01-01 12:22 AM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST — đoạn đối chiếu theo lời chủ dự án, cùng bản với open-pos -->
 
-With Open-Kiot the source code (GPL-2.0-or-later) and the data are on your server, and you change it yourself or have AI change it. The till works on its own; when accounting is connected, documents are sent after the sale is saved, so the till keeps selling if accounting is unreachable. There is one ledger, in Open Kế toán: accounting-connected business software, order-to-ledger, with open source retail accounting.
+Open Kiot aims to fully replace, and go far beyond, traditional SaaS point-of-sale software, so that a business no longer depends on its software vendor.
+
+- Own 100% of the source code, data and technology infrastructure.
+- Use AI on your own terms to adapt features, screens and processes to your business.
+- Run it on its own or connect it seamlessly to the open-source ecosystem: [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) (accounting), [Open Cake (CRM)](https://github.com/hoanganh8389/open-cake), stock management, automatic collection of input invoices, e-invoice issuing and accounting automation.
+- Grow from one store to hundreds on the same system, in sync from end to end.
+
+More than point-of-sale software, Open Kiot aims to be part of an open, automated business management system that the business itself owns.
 
 ## Choose how to use it
 
@@ -78,7 +85,19 @@ Details (Vietnamese): [CHANGELOG](CHANGELOG.md) · [Feature parity board](docs/n
 ## Learn more and join
 
 - [Open Kiot on Bizcity.vn](https://bizcity.vn/san-pham/open-kiot/) and the [simulated counter](https://bizcity.vn/demo-open-kiot/) (sample data, not this installation).
-- [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) · [Open Cake](https://github.com/hoanganh8389/open-cake) · [Open Backend](https://github.com/hoanganh8389/open-backend)
+- [Open Kế toán](https://github.com/hoanganh8389/open-ketoan) · [Open Cake](https://github.com/hoanganh8389/open-cake) · [Open CRM](https://github.com/hoanganh8389/open-crm) · [Open POS](https://github.com/hoanganh8389/open-pos) · [Open Backend](https://github.com/hoanganh8389/open-backend)
 - Developers and AI assistants (Build a POS system with Claude Code, or any agent, on an existing base for AI-built business applications): [Developer guide](docs/HUONG-DAN-DEV.md) · [AGENTS.md](AGENTS.md) · [Writing business specifications](AI-DOC-TRUOC-KHI-VIET-TAI-LIEU-NGHIEP-VU/README.md) · [Silk Threads](docs/silk/README.md)
 - Feedback and bugs: [Issues](https://github.com/hoanganh8389/open-kiot/issues)
 - [License GPL-2.0-or-later](LICENSE): no license fee; servers, operations, AI and partners cost what you choose.
+
+### Try the demo
+
+A shared system: do not enter real data; data may be reset; the demo may run an older version than the repository. These are the ecosystem accounting and POS demos, not an Open Kiot install.
+
+| Accounting | Sign in |
+|---|---|
+| <https://ketoan.bizcity.vn/> | Tenant code: otchuong / Email: admin@otchuongmart.local  / Password: Otcfa8719fd1c0b! |
+
+| Stock and POS administration | Sign in |
+|---|---|
+| <https://quantri.bizcity.vn/> | Admin: admin / Otc-464cb5973c |
