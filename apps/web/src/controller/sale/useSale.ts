@@ -156,7 +156,6 @@ export function useSale(call: KeyedCall, known?: Identity, nextFor: string | nul
   const discounting = manual?.kind === 'discount' ? tabOfLine(cart.state, manual.key)?.lines.find((l) => l.key === manual.key) : undefined;
   useEffect(() => { if (manual?.kind === 'discount' && !discounting) setManual(null); }, [manual, discounting]);
   const focusSearch = useCallback(() => searchRef.current?.focus(), []);
-
   useSaleKeys((c) => {
     if (document.querySelector('[data-shell-sheet]') || checkout.receipt || manual || care.ask || shiftOpen || promo.open || promo.lowering || points.open || extras.noteOpen || gate.report) return;
     if (c.do === 'pay') payWith(c.choice === 'CK' ? transferChoice(qrReady, Boolean(tab.exchange)) : c.choice);
