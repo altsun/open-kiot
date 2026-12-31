@@ -4,7 +4,7 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { HANG, client, dialog, itemId, open, search } from './mau';
 import { kho } from './kho-mau';
-import { dangO, toi } from './menu';
+import { moMuc, dangO, toi } from './menu';
 
 const thanh = (p: Page) => p.getByRole('tablist', { name: 'Trang đang mở' });
 const tab = (p: Page, ten: string) => thanh(p).getByRole('tab', { name: new RegExp(`^${ten}( |$)`) }); // tab ghim có số việc chờ thì tên dài thêm
@@ -12,6 +12,18 @@ const nut = (p: Page, ten: string) => p.getByRole('button', { name: ten, exact: 
 /** Đếm số lần trang hỏi máy chủ ở một địa chỉ. */
 const dem = (p: Page, path: string) => { let n = 0; p.on('request', (r: Request) => { if (r.method() === 'GET' && new URL(r.url()).pathname === path) n++; }); return () => n; };
 const hoi = (p: Page) => p.getByRole('alertdialog');
+
+// [2027-01-01 04:58 AM Johnny Chu - Chu Hoàng Anh] L1-MENU-CON-TRO
+test('menu đang mở không tự đóng khi màn vừa tải đặt con trỏ vào ô của nó; Tab ra khỏi menu thì đóng', async ({ page }) => {
+  await open(page, 'KHUNG');
+  const don = await moMuc(page, 'Đơn hàng');
+  await page.evaluate(() => { const o = document.createElement('input'); o.id = 'o-man-moi'; document.body.append(o); o.focus(); });
+  await expect(page.locator('#o-man-moi')).toBeFocused();
+  await expect(don).toBeVisible();
+  await page.locator('.ks-menu-panel:not([hidden]) a').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(don).toBeHidden();
+});
 
 test('mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại', async ({ page }) => {
   await open(page, 'KHUNG');
