@@ -7,8 +7,8 @@ keywords: [mất mạng, bán dự phòng, gửi bù, hàng đợi trên máy, d
 version: 0.2.2
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 770f53bb5a6e244b3d05dc95121f6f7ddf187404
-updated: 2026-12-30
+commit: 4395c5c63882675f794a23a0bccbc0bb5839b4d2
+updated: 2026-12-31
 origin: native
 spec: proposed
 implementation: partial
@@ -27,6 +27,7 @@ related: [retail.checkout-attempt, retail.document-number, retail.shift-cash]
 <!-- [2026-12-31 07:07 PM Johnny Chu - Chu Hoàng Anh] MM-4 — đọc lại và ghim b486835a1: sửa R20, mọi lỗi 4xx của riêng một đơn theo luật ba lần -->
 
 <!-- [2026-12-30 06:00 PM Johnny Chu - Chu Hoàng Anh] MM-4 — đọc lại và ghim 770f53bb5: gộp phần sửa của #307 -->
+<!-- [2026-12-31 07:10 PM Johnny Chu - Chu Hoàng Anh] MM-4 — đọc lại và ghim 4395c5c63: gộp phần sửa của #307 -->
 
 # Silk — Bán hàng khi máy bán mất mạng
 
@@ -98,6 +99,7 @@ Quầy vẫn bán được khi không tới được máy chủ; đơn nằm b�
 
 ## Lịch sử
 
+- 2026-12-31: 0.2.2, gộp R20 đã sửa của #307 (MM-4).
 - 2026-12-31: 0.1.2, R20 gồm mọi lỗi 4xx của riêng một đơn, kể cả giờ lập ở tương lai (MM-4).
 - 2026-12-28: 0.2.0, thêm R09–R12: gói lưu trên máy, báo giá và lập đơn trên máy (L1-MAT-MANG-2).
 - 2026-12-30: 0.1.1, thêm R20: một đơn luôn lỗi không chặn cả hàng đợi (MM-4).
