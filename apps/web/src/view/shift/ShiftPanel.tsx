@@ -52,7 +52,7 @@ function OpenForm({ x, onOpened, t, f }: ShiftViewProps & { onOpened?: () => voi
 /** Tên người mở ca chưa có trong hợp đồng ⇒ chỉ ghi được khi chính là người đang đăng nhập. */
 const cashierName = (s: ShiftSummary, who: Identity | null) => (who && s.opened_by === `user:${who.userId}` ? who.userName : undefined);
 
-function Summary({ s, who, t, f }: { s: ShiftSummary; who: Identity | null; t: ShellT; f: Fmt }) {
+export function Summary({ s, who, t, f }: { s: ShiftSummary; who: Identity | null; t: ShellT; f: Fmt }) {
   const name = cashierName(s, who);
   const stat = (id: string, label: string, value: string) => <div key={id}><dt>{label}</dt><dd data-testid={`shift-${id}`}>{value}</dd></div>;
   return (

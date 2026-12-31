@@ -4,10 +4,10 @@ id: retail.offline-sale
 title: Đơn bán lập lúc mất mạng
 intent: Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lại theo giá, thuế, khuyến mại lúc lập đơn chứ không theo lúc máy chủ nhận.
 keywords: []
-version: 0.5.0
+version: 0.6.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 9b9f0515cd05345689fe402f2fe505ade0db083e
+commit: 98f61e54992973b4db1ce0e4120cff2b215810c9
 updated: 2026-12-31
 origin: native
 spec: proposed
@@ -55,6 +55,10 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 | R24 | Số trên phiếu khách cầm khác số đơn thì nhớ lại, chỉ lần đầu, kể cả đơn đã ghi bằng đường có mạng; tra bằng số nào cũng ra đơn, số đó không cấp lại | `apps/api/src/ban-hang/so-phieu.ts#noLike` · `apps/api/src/ban-mat-mang/don.ts#offlineSubmitAction` |
 | R25 | Người bán không tự duyệt đơn của mình, dù có quyền duyệt hay người khác gửi bù hộ; cửa hàng trưởng khác hoặc kế toán duyệt (chủ dự án quyết 30/12/2026) | `apps/api/src/ban-mat-mang/duyet.ts#offlineApproveAction` · `apps/api/src/authz.ts#KIOT_ROLES` |
 | R26 | Đơn lập sau khi chốt ca, trước khi mở ca mới không thuộc ca nào; báo ở biên bản ca vừa chốt, kể cả khi cửa hàng không bắt buộc mở ca | `apps/api/src/ban-mat-mang/ca.ts#caGetAction` |
+| R27 | Danh sách ca đã chốt cho ra mã ca, kèm phần thu ngân khai còn trên máy, đơn gửi về sau khi chốt và đơn lập khi chưa mở ca mới; phạm vi như danh sách đơn | `apps/api/src/ban-mat-mang/ca.ts#caClosedAction` |
+| R28 | Mục duyệt và số đơn đang chờ chỉ hiện với người có quyền duyệt; người chỉ duyệt, không bán thì mở máy là vào thẳng màn duyệt, không phải chọn quầy | `apps/web/src/model/offline-review/api.ts#reviewOnly` · `apps/web/src/controller/offline-review/useLanding.ts#useReviewLanding` |
+| R29 | Mỗi mã lý do chờ duyệt có tên ngắn và câu giải thích ở cả hai tiếng; mã màn chưa biết thì hiện câu của máy chủ, không ẩn | `apps/web/src/model/offline-review/api.ts#reasonText` |
+| R30 | Không có nút từ chối. Người bán thấy nút khoá kèm lý do và ai duyệt được; người khác vừa duyệt, mất trả lời hay bấm hai lần thì đơn vẫn chỉ sang Kế toán một lần | `apps/web/src/view/offline-review/ReviewSheet.tsx#ReviewSheet` · `apps/web/src/controller/offline-review/useReview.ts#useApprove` |
 
 ## Kiểm chứng
 
@@ -105,6 +109,14 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 | R25 | limit | `apps/api/test/mat-mang-nguoi-duyet.test.ts` | cửa hàng trưởng gửi bù hộ thu ngân thì vẫn duyệt được, vì không phải người bán |
 | R25 | negative | `apps/api/test/mat-mang-nguoi-duyet.test.ts` | thu ngân khác, người ngoài chi nhánh và cửa hàng khác không duyệt được |
 | R26 | positive | `apps/api/test/mat-mang-nguoi-duyet.test.ts` | đơn lập sau khi chốt ca, trước khi mở ca mới: hiện ở biên bản ca vừa chốt; bắt buộc mở ca thì còn chờ duyệt |
+| R27 | positive | `apps/api/test/mat-mang-nguoi-duyet.test.ts` | đơn lập sau khi chốt ca, trước khi mở ca mới: hiện ở biên bản ca vừa chốt; bắt buộc mở ca thì còn chờ duyệt |
+| R27 | positive | `apps/web/e2e/duyet-mat-mang-ca.e2e.ts` | ca đã chốt: thấy đơn gửi về sau khi chốt và đơn lập khi chưa mở ca mới, ở màn duyệt và ở màn Ca bán |
+| R28 | positive | `apps/web/test/offline-review.test.ts` | vai nào thấy mục này: cửa hàng trưởng và kế toán; chỉ kế toán vào thẳng màn duyệt |
+| R28 | positive | `apps/web/e2e/duyet-mat-mang.e2e.ts` | vai kế toán: vào thẳng màn duyệt, không kẹt ở bước chọn quầy, duyệt được; các màn khác mở ra không vỡ |
+| R29 | positive | `apps/web/test/offline-review.test.ts` | mọi mã lý do của máy chủ đều có tên và câu giải thích ở cả hai tiếng; mã lạ thì dùng câu của máy chủ |
+| R30 | positive | `apps/web/e2e/duyet-mat-mang.e2e.ts` | đơn lệch giá: thu ngân không thấy mục; cửa hàng trưởng khác duyệt, bấm hai lần vẫn sang Kế toán đúng một lần |
+| R30 | negative | `apps/web/e2e/duyet-mat-mang.e2e.ts` | người bán là cửa hàng trưởng: nút khoá và nói rõ ai duyệt được; máy chủ vẫn chặn nếu màn đang cũ |
+| R30 | limit | `apps/web/e2e/duyet-mat-mang.e2e.ts` | người khác vừa duyệt, và mất trả lời khi đang duyệt: báo rõ, bấm lại không gửi Kế toán hai lần |
 
 ## Nguồn
 
@@ -127,3 +139,7 @@ Quầy vẫn bán được khi mất mạng; đơn gửi bù được tính lạ
 - `apps/api/src/ban-mat-mang/ca-luc-ban.ts`
 - `apps/api/src/ban-hang/so-phieu.ts`
 - `apps/api/src/authz.ts`
+- `apps/web/src/model/offline-review/api.ts`
+- `apps/web/src/controller/offline-review/useLanding.ts`
+- `apps/web/src/controller/offline-review/useReview.ts`
+- `apps/web/src/view/offline-review/ReviewSheet.tsx`

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
 // [2026-12-27 01:01 PM Johnny Chu - Chu Hoàng Anh] L1-CA — VIEW trang Ca bán (#/ca) và hộp Mở ca / Chốt ca trên màn bán: cùng một ShiftPanel. ADAPT open-pos@104b3075:react/src/features/shift/ShiftDialog.tsx.
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Sheet } from '@bizcity/web-shell/ui-kit';
 import { useCounter } from '../../controller/sale/useCounter';
@@ -10,6 +10,8 @@ import { useSaleT } from '../../i18n/sale';
 import type { KeyedCall } from '../../model/http';
 import { saleApi, type Identity } from '../../model/sale/api';
 import type { Fmt } from '../../model/sale/money';
+import { reviewApi } from '../../model/offline-review/api';
+import { ClosedShifts } from '../offline-review/ClosedShifts';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { ShiftPanel } from './ShiftPanel';
 
@@ -27,7 +29,12 @@ export function ShiftPage({ call, identity, onSignedOut }: CounterPageProps & { 
 
 function OnPage({ call, quay, ...p }: Props) {
   const x = useShift(call, quay, p.who);
-  return <><h1 className="ks-h1">{t0(x, p.t)}</h1><ShiftPanel x={x} {...p} /></>;
+  return <><h1 className="ks-h1">{t0(x, p.t)}</h1><ShiftPanel x={x} {...p} /><PastShifts call={call} quay={quay} t={p.t} f={p.f} /></>;
+}
+// [2026-12-31 10:33 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET-MAN — xem lại biên bản đã chốt và tiền của đơn mất mạng về sau; mở ra mới hỏi máy chủ
+function PastShifts({ call, quay, t, f }: Pick<Props, 'call' | 'quay' | 't' | 'f'>) {
+  const [open, setOpen] = useState(false), api = useMemo(() => reviewApi(call), [call]);
+  return <details className="om-past" onToggle={(e) => setOpen(e.currentTarget.open)}><summary>{t('om_past')}</summary>{open ? <ClosedShifts api={api} quay={quay} t={t} f={f} /> : null}</details>;
 }
 /** Vừa chốt xong vẫn là Chốt ca, để in phiếu. */
 const t0 = (x: ReturnType<typeof useShift>, t: ShellT) => t(x.report || x.shift ? 'shift_close_title' : x.shift === null ? 'shift_open_title' : 'shift_screen');

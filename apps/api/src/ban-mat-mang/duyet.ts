@@ -28,7 +28,7 @@ const rowsOf = async (tx: Tx, t: string, where: RawBuilder<unknown>, limit: numb
 const view = (ctx: ActionContext, { id: _id, waiting, seller, ...r }: Row): Item => ({ ...r, can_approve: waiting && seller !== ctx.actor.id && ctx.can(PERM_APPROVE), total: money(r.total), recomputed_total: r.recomputed_total === null ? null : money(r.recomputed_total),
   created_at: r.created_at.toISOString(), received_at: r.received_at.toISOString(), decided_at: r.decided_at?.toISOString() ?? null });
 /** Người duyệt thấy mọi quầy trong phạm vi chi nhánh; người khác chỉ thấy quầy mình được đứng. */
-const mine = (ctx: ActionContext) => ctx.can(PERM_APPROVE) ? sql`(${ctx.branchScope === null} OR q.chi_nhanh = '' OR q.chi_nhanh = ANY(${[...(ctx.branchScope ?? [])]}::text[]))` : atMine(ctx);
+export const mine = (ctx: ActionContext) => ctx.can(PERM_APPROVE) ? sql`(${ctx.branchScope === null} OR q.chi_nhanh = '' OR q.chi_nhanh = ANY(${[...(ctx.branchScope ?? [])]}::text[]))` : atMine(ctx);
 
 export const offlineListAction = defineAction({
   id: 'kiot.offline.list', title: 'Danh sách đơn bán lúc mất mạng', permission: 'kiot:ban-hang-xem', effect: 'read', idempotency: 'natural',
