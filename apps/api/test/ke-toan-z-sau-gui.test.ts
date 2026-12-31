@@ -41,9 +41,9 @@ describe('chuyển sang bill Z sau khi đơn đã gửi', () => {
     await sync(); await move(s.ref, 'q1'); await sync(); await sync();
     const [v1, v2, ...more] = await rows(s.ref);
     expect(more).toEqual([]);
-    expect(v1!.payload).not.toHaveProperty('extra');
+    expect(v1!.payload).not.toHaveProperty('extra.zLines');
     expect(v2).toMatchObject({ status: 'posted', sent_count: 1 });
-    expect(v2!.payload).toEqual({ ...v1!.payload, version: 2, extra: { zLines: ['q1'] } });
+    expect(v2!.payload).toEqual({ ...v1!.payload, version: 2, extra: { ...(v1!.payload as { extra: object }).extra, zLines: ['q1'] } });
     expect(await shown(s.ref)).toBe('posted');
     // outbox giao lại sự kiện đã xử lý, sau khi bản 2 đã vào sổ
     const again = await q("UPDATE event_deliveries d SET status = 'pending', next_at = now() - interval '1 second', done_at = NULL, consumed_at = NULL FROM event_outbox o WHERE o.id = d.event_id AND d.consumer = 'kiot.accounting-queue' AND o.tenant_id = $1 AND o.subject = $2 AND o.type = 'kiot.sale.line-moved-to-z' RETURNING d.event_id", [A.tenant, s.ref]);

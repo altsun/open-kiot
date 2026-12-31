@@ -8,6 +8,7 @@ import { ingestDocumentSchema } from '@bizcity/contracts';
 import { SCALE, divRound, fromScaled, priceLine, rateOfTaxCode, toScaled } from '@open-kiot/retail-kernel';
 import type { LedgerDocument } from './port.js';
 import { LedgerBlockedError } from './loi.js';
+import type { RetailContext } from './ngu-canh.js';
 import { exactNumber } from './so.js';
 
 /** Khách lẻ mặc định của Kiot; Kế toán tự gán đối tượng khách lẻ khi chứng từ không có `partner`. */
@@ -50,6 +51,9 @@ export interface LedgerSourceBase {
   branchCode: string;
   partner?: LedgerPartner | null;
   beforeTax: string; tax: string; total: string;
+  // [2026-12-31 05:22 PM Johnny Chu - Chu Hoàng Anh] KT-NGUON
+  /** Quầy, ca, thu ngân, kênh: chỉ để đối chiếu, vào `extra.retail`. */
+  retail?: RetailContext;
 }
 export interface SaleLedgerSource extends LedgerSourceBase {
   lines: readonly SaleLedgerLine[];
@@ -74,7 +78,11 @@ function foldTax<S extends LedgerSourceBase & { lines: readonly LedgerLineBase[]
   const folded = s.lines.reduce((t, l) => (l.sendTax ? t : t + toScaled(l.tax, SCALE.money)), 0n);
   return { ...s, lines: s.lines.map(offInvoice), beforeTax: fromScaled(toScaled(s.beforeTax, SCALE.money) + folded, SCALE.money), tax: fromScaled(toScaled(s.tax, SCALE.money) - folded, SCALE.money) };
 }
-const zLines = (lines: readonly LedgerLineBase[]) => { const z = lines.filter((l) => !l.sendTax).map((l) => l.lineKey); return z.length ? { extra: { zLines: z } } : {}; };
+const extraOf = (s: LedgerSourceBase & { lines: readonly LedgerLineBase[] }) => {
+  const z = s.lines.filter((l) => !l.sendTax).map((l) => l.lineKey);
+  const extra = { ...(z.length ? { zLines: z } : {}), ...(s.retail ? { retail: s.retail } : {}) };
+  return Object.keys(extra).length ? { extra } : {};
+};
 
 const isOpen = (p: LedgerPayment) => p.method === OFFSET_METHOD || p.awaiting === true;
 const total = (ps: readonly { amount: string }[]) => ps.reduce((t, p) => t + toScaled(p.amount, SCALE.money), 0n);
@@ -131,12 +139,12 @@ export function toSaleDocument(src: SaleLedgerSource): MappedDocument {
   const noId = s.payments.findIndex((p) => !p.collectionId);
   if (noId >= 0) throw new LedgerBlockedError('MAP_COLLECTION_MISSING', 'Khoản thu chưa có mã (collection_id)', `payments[${noId}].collectionId`);
   const doc = parse({ docType: 'sale', ...header(s, 'kiot.sale'), totals: totals(s), description: 'Bán hàng tại quầy',
-    lines: s.lines.map((l, i) => ({ ...mapLine(l, i), ...displayPrice(l, i) })), payments: mapPayments(s.payments), ...(offsets.length ? { offsets } : {}), ...zLines(s.lines) });
+    lines: s.lines.map((l, i) => ({ ...mapLine(l, i), ...displayPrice(l, i) })), payments: mapPayments(s.payments), ...(offsets.length ? { offsets } : {}), ...extraOf(s) });
   return { doc, openAmount: fromScaled(debt + total(s.payments.filter((p) => isOpen(p))), SCALE.money) };
 }
 
 export function toSaleReturnDocument(src: ReturnLedgerSource): MappedDocument {
   const s = foldTax(src);
-  const doc = parse({ docType: 'sale_return', ...header(s, 'kiot.return'), totals: totals(s), originalDocKey: s.originalDocRef, lines: s.lines.map(mapLine), payments: mapPayments(s.payments), ...zLines(s.lines) });
+  const doc = parse({ docType: 'sale_return', ...header(s, 'kiot.return'), totals: totals(s), originalDocKey: s.originalDocRef, lines: s.lines.map(mapLine), payments: mapPayments(s.payments), ...extraOf(s) });
   return { doc, openAmount: fromScaled(total(s.payments.filter(isOpen)), SCALE.money) };
 }

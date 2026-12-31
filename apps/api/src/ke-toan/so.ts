@@ -17,4 +17,9 @@ export function exactNumber(value: string, path: string, scale: number = SCALE.m
 }
 
 /** Băm nội dung chứng từ trên JSON chuẩn tắc (khoá sắp thứ tự, bỏ undefined) — dùng cho PV6. */
-export const documentHash = (doc: unknown): string => bodyHash(doc);
+// [2026-12-31 05:22 PM Johnny Chu - Chu Hoàng Anh] KT-NGUON — bỏ `extra.retail` trước khi băm: đơn gửi trước khi có khối này, hoặc quầy vừa đổi tên, không được thành phiên bản mới (Kế toán sẽ đảo rồi ghi lại sổ dù tiền không đổi)
+export function documentHash(doc: unknown): string {
+  const { extra, ...rest } = doc as { extra?: Record<string, unknown> };
+  const { retail: _r, ...kept } = extra ?? {};
+  return bodyHash(Object.keys(kept).length ? { ...rest, extra: kept } : rest);
+}

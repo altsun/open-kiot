@@ -36,7 +36,7 @@ describe('dòng không lên hoá đơn sang Kế toán', () => {
     await sync();
     const doc = await sent(normal.ref);
     expect(doc).toMatchObject({ totals: { beforeTax: 100000, tax: 8000, total: 108000 } });
-    expect(doc).not.toHaveProperty('extra');
+    expect(doc).not.toHaveProperty('extra.zLines');
   });
   it('quà 0đ chuyển sang bill Z trước khi đơn được gửi: bản đầu tiên đã có mã dòng, vẫn đủ dòng và là quà', async () => {
     const lines = [{ line_key: '1', item_id: A.item, qty: '1' }, { line_key: 'qua', item_id: A.item, qty: '1', is_gift: true, manual_reason: 'Khách quen' }];
