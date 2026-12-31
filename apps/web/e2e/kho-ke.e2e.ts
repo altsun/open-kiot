@@ -127,7 +127,11 @@ test('Excel: tệp mẫu có đủ mã; nhập .xlsx, .xls và .csv, bỏ mã tr
 test('chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi', async ({ page, request }) => {
   await vao(page);
   await btn(page, 'Đưa kệ Dãy B lên').click();
-  await toi(page, 'Bán hàng');
+  await toi(page, 'Bán hàng'); // tab ghim: màn kệ vẫn mở nên không hỏi, quay lại thì bản đang sửa còn nguyên
+  await expect(hop(page)).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Kho', exact: true }).click();
+  expect((await ma(page))[0]).toContain('Dãy B');
+  await toi(page, 'Đơn hàng');
   await expect(hop(page)).toContainText('Rời màn khi chưa lưu?');
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/#\/kho\/ke$/);

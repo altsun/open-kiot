@@ -140,5 +140,9 @@ test('ô tổng tiền của màn bán không xuống dòng dù số tiền hàn
     expect(cao!).toBeLessThan(co! * 2);
     expect(tranNgang).toBeLessThanOrEqual(0);
   }
+  // màn thấp: giỏ vẫn đủ chỗ, nút Tăng của dòng hàng không bị khối khách hàng che
+  await page.setViewportSize({ width: 1280, height: 640 });
+  expect((await page.locator('.ks-left').boundingBox())!.height).toBeGreaterThanOrEqual(209);
+  await row(page, HANG.sua.name).getByRole('button', { name: /^Tăng/ }).click();
   await page.getByRole('button', { name: 'Xóa giỏ' }).click();
 });
