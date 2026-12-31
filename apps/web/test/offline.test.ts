@@ -120,16 +120,16 @@ describe('gửi bù', () => {
     expect(await replay({ store: h.store, scope: 'q', send, locks })).toEqual({ stop: 'done', sent: 1, pending: 1, review: ['Giá đã đổi'] });
   });
   it('làm theo details.queue của máy chủ; không có thì 401, 403 phải đăng nhập lại, 400 của Kiot là từ chối, còn lại là tạm thời', () => {
-    expect([loi(409, 'CONFLICT', 'hold'), loi(404, 'NOT_FOUND', 'hold'), loi(409, 'CONFLICT', 'retry'), loi(400, 'X', 'login')].map(verdictOf)).toEqual(['refused', 'refused', 'down', 'login']);
+    expect([loi(409, 'CONFLICT', 'hold'), loi(404, 'NOT_FOUND', 'hold'), loi(409, 'CONFLICT', 'retry'), loi(503, 'X', 'retry'), loi(429, 'X', 'retry'), loi(400, 'X', 'login')].map(verdictOf)).toEqual(['refused', 'refused', 'sick', 'down', 'down', 'login']);
     expect([loi(401, 'UNAUTHORIZED'), loi(403, 'FORBIDDEN'), loi(400, 'VALIDATION_ERROR')].map(verdictOf)).toEqual(['login', 'login', 'refused']);
-    expect([loi(400), loi(404), loi(502), loi(undefined), new DOMException('x', 'TimeoutError'), null, loi(429, 'RATE_LIMITED')].map(verdictOf)).toEqual(['down', 'down', 'sick', 'down', 'down', 'down', 'down']);
+    expect([loi(400), loi(404), loi(502), loi(undefined), new DOMException('x', 'TimeoutError'), null, loi(429, 'RATE_LIMITED')].map(verdictOf)).toEqual(['sick', 'sick', 'sick', 'down', 'down', 'down', 'down']);
     expect([loi(409, 'CONFLICT'), loi(422, 'X'), loi(500, 'X')].map(verdictOf)).toEqual(['sick', 'sick', 'sick']);
   });
   // [2026-12-30 05:54 PM Johnny Chu - Chu Hoàng Anh] MM-4 — một đơn luôn lỗi không chặn cả hàng đợi; máy chủ hỏng thật thì không đơn nào bị đánh dấu.
   it('một đơn luôn lỗi: hai lần đầu dừng, từ lần thứ ba thì gửi đơn sau; đơn sau đã nhận mới chuyển đơn lỗi sang xử lý tay', async () => {
-    for (const st of [409, 422, 500]) {
+    for (const [st, viec] of [[409], [422], [500], [404], [413], [409, 'retry']] as [number, string?][]) {
       const h = hangDoi(1, 2, 3), da: string[] = [];
-      const send = async ({ key }: Queued<Don>) => { da.push(key); if (key === 'k1') throw loi(st, 'X'); return { sale_id: 's' }; }, gui = () => replay({ store: h.store, scope: 'q', send });
+      const send = async ({ key }: Queued<Don>) => { da.push(key); if (key === 'k1') throw loi(st, 'X', viec); return { sale_id: 's' }; }, gui = () => replay({ store: h.store, scope: 'q', send });
       expect([(await gui()).sent, (await gui()).sent, h.keys(), h.rows[0]!.item.refused]).toEqual([0, 0, ['k1', 'k2', 'k3'], undefined]);
       expect(await gui()).toMatchObject({ stop: 'done', sent: 2 });
       expect([h.keys(), h.rows[0]!.item.refused, da]).toEqual([['k1'], 'câu của máy chủ', ['k1', 'k1', 'k1', 'k2', 'k3', 'k1']]);
@@ -144,7 +144,7 @@ describe('gửi bù', () => {
     expect(h.keys()).toEqual([]);
   });
   it('không có trả lời, hết giờ, 429, hết phiên, máy chủ bảo thử lại sau: dừng, không tính là một lần thử, không bỏ qua đơn', async () => {
-    for (const e of [loi(undefined), new DOMException('x', 'TimeoutError'), loi(408, 'X'), loi(429, 'RATE_LIMITED'), loi(401, 'X'), loi(403, 'X'), loi(409, 'CONFLICT', 'retry'), loi(500, 'X', 'retry')]) {
+    for (const e of [loi(undefined), new DOMException('x', 'TimeoutError'), loi(408, 'X'), loi(429, 'RATE_LIMITED'), loi(401, 'X'), loi(403, 'X'), loi(500, 'X', 'retry')]) {
       const h = hangDoi(1, 2); h.rows[0]!.item.tries = 9;
       let goi = 0;
       await replay({ store: h.store, scope: 'q', send: async () => { goi++; throw e; } });
