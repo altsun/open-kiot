@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Sửa nâng cấp
+- 2026-12-31 — <!-- [2026-12-31 11:42 PM Johnny Chu - Chu Hoàng Anh] KIOT-0.1.20 --> **Nâng module `kiot` lên 0.1.20.** Mã trong `modules/` đã đổi ở lõi 0.9.18 và phần nhận đơn mất mạng mà số phiên bản giữ nguyên, nên cửa hàng đã cài 0.1.19 chạy migrate là dừng với `MODULE_IMMUTABLE`.
+
 ### Thêm (nối Kế toán)
 - 2026-12-31 — <!-- [2026-12-31 05:24 PM Johnny Chu - Chu Hoàng Anh] KT-NGUON --> **Đơn bán và phiếu trả gửi sang Kế toán kèm quầy, ca, thu ngân và kênh** ở `extra.retail` (hợp đồng `bizcity_retail_source@1` của open-ketoan). Bán ngoài ca gửi `shift: null`. Không gửi tên hay số điện thoại khách trong khối này. Đơn đã gửi từ trước giữ nguyên, không ghi sổ lại. Không có migration. Kế toán lưu khối này nhưng chưa có màn nào đọc.
 
