@@ -3,6 +3,7 @@
 // [2026-12-27 01:50 PM Johnny Chu - Chu Hoàng Anh] L2-Z — bill Z của đơn: kiểm lúc chốt, đọc lại từ dòng đơn, chuyển dòng 0đ sang bill Z sau khi bán (open-ketoan modules/pos/api/actions/order-move-to-z.ts).
 import { sql, type RawBuilder } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
+import { assertReviewed } from '../ban-mat-mang/cho-duyet.js';
 import { assertBillZ, billZCode, giftTaxMessage, giftTaxOffenders, SCALE, splitBillZ, toScaled, type Quote } from '@open-kiot/retail-kernel';
 import { GIFT_TAX_BLOCK_KEY, switchOn } from './cai-dat.js';
 import { ageOf, type GiftParents } from '../hoa-don/duoi-24.js';
@@ -48,6 +49,7 @@ export async function checkBillZ(tx: Tx, tenantId: string, q: Quote, flagged: Re
 export async function moveLineToZ(tx: Tx, tenantId: string, docRef: string, lineKey: string, by: { id: string; name: string }): Promise<{ businessDate: string } | null> {
   const s = (await sql<{ id: string; sale_no: string; sale_status: string; business_date: string }>`SELECT id::text, sale_no, sale_status, to_char(business_date, 'YYYY-MM-DD') AS business_date FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef} FOR UPDATE`.execute(tx)).rows[0];
   if (!s) throw Errors.notFound(`đơn bán ${docRef}`);
+  await assertReviewed(tx, tenantId, s.id); // P-OFF
   if (s.sale_status === 'voided' || s.sale_status === 'awaiting_payment') {
     throw Errors.conflict(s.sale_status === 'voided' ? `Đơn ${s.sale_no} đã huỷ` : `Đơn ${s.sale_no} đang chờ tiền: xong rồi mới chuyển sang bill Z`, { code: 'SALE_NOT_COMPLETED', status: s.sale_status });
   }

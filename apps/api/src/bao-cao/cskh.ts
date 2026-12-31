@@ -8,6 +8,7 @@ import { qty } from '../ban-hang/doc.js';
 import { profiles } from '../ban-hang/ho-so-khach.js';
 import { get, ky, kyRa, mo, trang } from './ban-hang.js';
 import { donTinh, like } from './nap.js';
+import { noLike } from '../ban-hang/so-phieu.js';
 
 const s = z.string();
 const dong = z.object({ key: s, sale_id: s, doc: s, created_at: s, sku: s, name: s, qty: s, base_unit: s, partner_code: s, partner_name: s, partner_phone: s, address: s, birthday: s.nullable(), note: s });
@@ -22,7 +23,7 @@ export const soCskhAction = defineAction({
     const d = sql`h AS (${profiles(l.t)}), d AS (SELECT s.doc_ref || ':' || l.line_key AS key, s.doc_ref AS sale_id, s.sale_no AS doc, s.created_at, l.sku, l.name, l.qty_base, i.uom AS base_unit, s.partner_code, s.partner_name, s.partner_phone,
         coalesce(h.address, '') AS address, h.birthday, s.note, s.id AS so, l.id AS lid
       FROM kiot_sale s JOIN kiot_sale_line l ON l.tenant_id = s.tenant_id AND l.sale_id = s.id JOIN cc_items i ON i.tenant_id = l.tenant_id AND i.id = l.item_id LEFT JOIN h ON h.code = s.partner_code
-     WHERE ${donTinh(l)} AND (${p}::text IS NULL OR s.sale_no ILIKE ${p} OR l.sku ILIKE ${p} OR l.name ILIKE ${p} OR s.partner_code ILIKE ${p} OR s.partner_name ILIKE ${p} OR s.partner_phone ILIKE ${p}))`;
+     WHERE ${donTinh(l)} AND (${p}::text IS NULL OR ${noLike('s', p)} OR l.sku ILIKE ${p} OR l.name ILIKE ${p} OR s.partner_code ILIKE ${p} OR s.partner_name ILIKE ${p} OR s.partner_phone ILIKE ${p}))`;
     const tong = (await sql<{ n: number; khach: number; qty: string }>`WITH ${d} SELECT count(*)::int AS n, count(DISTINCT coalesce(nullif(partner_phone, ''), nullif(partner_name, '')))::int AS khach, coalesce(sum(qty_base), 0)::text AS qty FROM d`.execute(tx)).rows[0]!;
     const { rows } = await sql<Dong>`WITH ${d} SELECT key, sale_id, doc, created_at, sku, name, qty_base::text AS qty, base_unit, partner_code, partner_name, partner_phone, address, birthday, note FROM d ORDER BY created_at DESC, so DESC, lid LIMIT ${i.page_size} OFFSET ${(i.page - 1) * i.page_size}`.execute(tx);
     return { ...ra, total: tong.n, page: i.page, page_size: i.page_size, customers: tong.khach, sums: { qty: qty(tong.qty) }, items: rows.map((r) => ({ ...r, created_at: r.created_at.toISOString(), qty: qty(r.qty) })) };

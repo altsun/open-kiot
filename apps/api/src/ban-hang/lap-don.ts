@@ -5,31 +5,26 @@ import type { z } from 'zod';
 import { ulidFrom } from '@bizcity/contracts';
 import type { ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { documentSpine } from '@bizcity/platform/core/document-spine';
 import { addDiscount, capabilitiesOf, fromScaled, QR_HOLD_MS, quoteSale, settleExchange, settlePayments, splitWaiting, toScaled, type Buyer, type Quote, type QuoteLineInput } from '@open-kiot/retail-kernel';
-import { SALE_DOC_TYPE, saleDocRef } from '@open-kiot/module-ban-hang';
 import type { confirmIn, quoteIn } from '../actions/ban-hang.js';
-import { checkBillZ, giftTaxWarnings, splitYoungGifts, zCodeOf, zKeys } from './bill-z.js';
+import { checkBillZ, splitYoungGifts } from './bill-z.js';
 import { openCaOf, requireShift } from '../actions/ca.js';
 import { asStockPolicy, cutoverAt, STOCK_POLICY_KEY } from './cai-dat.js';
-import { collectionIds, insertSale } from './ghi.js';
 import { chanLechTon } from '../doi-chieu-ton/luat.js';
 import { khoQua } from '../kho-qua/kho.js';
 import { truDon } from '../kho-qua/tru.js';
 import { assertManualReasons, assertManualRight, buyerOf, saleRuleError } from './khach-va-quyen.js';
-import { customerCode, insertPromoUses, shopNow, promote, quoteBundles, viewUses, type PromoResult } from './khuyen-mai.js';
-import { insertShortfalls, viewShortfalls } from './tang-thieu.js';
+import { customerCode, shopNow, promote, type PromoResult } from './khuyen-mai.js';
 import { assertRedeem, planRedeem, typedVouchers, type RedeemPlan } from '../diem/doi-diem.js';
-import { assertLots, lotsToTake } from '../khuyen-mai/dieu-kien.js';
-import { completeSale, recordRedeem, saleLoyalty } from '../diem/ghi-doi-diem.js';
-import { assertVouchers, brandPayments, ledgerMethodOf, phoneOf, planVouchers, recordVouchers, saleVouchers, VOUCHER_METHOD, withDiscounts, type ShopPlan } from '../voucher/tren-don.js';
+import { assertVouchers, brandPayments, phoneOf, planVouchers, VOUCHER_METHOD, withDiscounts, type ShopPlan } from '../voucher/tren-don.js';
 import { sourceOfSale } from './nguon-ban.js';
 import { assertCounterStaff, loadItems, loadQuay, type Tx } from './nap.js';
-import { recordPaper, takePaper, viewPaper, type PaidIn } from '../voucher/giay.js';
-import { recordShip, takeShip, viewShip } from './tien-ship.js'; // L2-SHIP
+import { takePaper, type PaidIn } from '../voucher/giay.js';
+import { takeShip } from './tien-ship.js'; // L2-SHIP
+import { recordSale } from './ghi-don.js';
 import { assertQtyDecimals } from './so-le.js';
 import { nextSaleNo } from '../ma-phieu/cap-so.js';
-import { claimOnline, finishOnline } from '../don-online/noi-don.js';
+import { claimOnline } from '../don-online/noi-don.js';
 import { assertSaleWindow } from '../khung-gio/luat.js';
 import { assertMinTotal } from '../khung-gio/tong-toi-thieu.js';
 
@@ -70,14 +65,10 @@ export async function price(ctx: Ctx, input: In, confirm = false): Promise<{ qua
 /** Kết quả tính của một đơn. Đổi hàng tính một lần, trước phiếu trả, rồi dùng nguyên cho đơn mới. */
 export type Priced = Awaited<ReturnType<typeof price>>;
 
-export const viewLines = (q: Quote, z = zKeys(q)) => q.lines.map((l) => ({
-  line_key: l.lineKey, item_id: l.itemId, sku: l.sku, name: l.name, unit: l.unit, qty: l.unitQty, qty_base: l.qtyBase,
-  unit_price_gross: l.unitPriceGross, discount_gross: l.discountGross, tax_code: l.taxCode, gross: l.gross, net: l.net, tax: l.tax, is_gift: l.isGift, send_tax: l.sendTax, bill_z: z.has(l.lineKey),
-}));
 /** Số khách còn phải trả sau khi voucher hãng trả thay. */
 export const dueOf = (q: Quote, v: ShopPlan | null) => fromScaled(toScaled(q.totals.total, 2) - toScaled(v?.paid ?? '0', 2), 2);
-export const viewTotals = (q: Quote) => ({ before_tax: q.totals.beforeTax, tax: q.totals.tax, total: q.totals.total });
 
+export { viewLines, viewTotals } from './ghi-don.js';
 export const newSaleKey = () => ulidFrom(Date.now(), crypto.getRandomValues(new Uint8Array(10)));
 /** Đổi hàng: tiền hàng trả đối trừ vào đơn này; khách của đơn mới là khách của đơn gốc. */
 export interface ExchangeCredit { key: string; credit: string; returnId: string; returnDocRef: string; buyer: Buyer }
@@ -134,36 +125,7 @@ export async function confirmSale(ctx: Ctx, input: z.infer<typeof confirmIn>, ex
   await truDon(tx, ctx.tenant.id, quay, quote.lines, policy); // L4-KHO-QUA — dòng quà trừ kho quà nếu chi nhánh có
   const businessDate = shopNow().date;
   const key = ex?.key ?? newSaleKey();
-  const docRef = saleDocRef(key);
   const saleNo = await nextSaleNo(ctx, quay, businessDate); // P5-MP — kiểu mã theo chi nhánh
-  await insertSale(tx, { tenantId: ctx.tenant.id, docRef, saleNo, quay, businessDate, buyer, actor: ctx.actor.id, actorName: ctx.actor.name, note, source,
-    reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])), rewards: new Map((redeem?.gifts ?? []).map((g) => [g.lineKey, g.key])), ...(promo?.lots.size ? { lots: lotsToTake(promo.lots) } : {}) },
-    quote, pay, payments, ex?.returnId, qr);
-  if (promo?.lots.size) await assertLots(tx, ctx.tenant.id, docRef, promo.lots);
-  if (input.online_id) await finishOnline(ctx, input.online_id, docRef, saleNo);
-  if (promo) { await insertPromoUses(tx, ctx.tenant.id, docRef, promo); await insertShortfalls(tx, ctx.tenant.id, docRef, promo); }
-  if (redeem) await recordRedeem(tx, ctx.tenant.id, docRef, customerCode(input), redeem, ctx.actor.id);
-  if (vouchers) await recordVouchers(tx, ctx.tenant.id, docRef, vouchers, ctx.actor.id);
-  await recordPaper(tx, ctx.tenant.id, docRef, payments);
-  await recordShip(tx, ctx.tenant.id, docRef, ship.parts);
-  const pointsEarned = await completeSale(tx, ctx.tenant.id, docRef, ctx.actor.id); // L2-DIEM; đơn chờ tiền thì chưa tích, chưa phát voucher
-  await documentSpine.mirror(ctx.data.tx, ctx.tenant.id, SALE_DOC_TYPE,
-    { key, status: qr ? 'awaiting_payment' : 'confirmed', docNo: saleNo, date: businessDate, title: `Đơn bán ${saleNo}`, total: Number(quote.totals.total) }, ctx.actor.id);
-  const lines = viewLines(quote);
-  const out = {
-    sale_id: docRef, sale_no: saleNo, business_date: businessDate, quay: quay.code, lines, z_code: zCodeOf(saleNo, lines), gift_tax_warnings: giftTaxWarnings(lines, young), totals: viewTotals(quote), bundles: quoteBundles(quote, promo), promotions: viewUses(promo?.uses ?? []), gift_shortfalls: viewShortfalls(promo), points_earned: pointsEarned, loyalty: await saleLoyalty(tx, ctx.tenant.id, docRef), vouchers: await saleVouchers(tx, ctx.tenant.id, docRef), note, source_code: source.code, source_name: source.name,
-    paid_total: pay.paidTotal, debt: pay.debt, offset: pay.offset, change: ship.change ?? pay.change, payment_status: pay.paymentStatus, sale_status: qr ? 'awaiting_payment' : 'confirmed',
-    qr: qr ? { amount: qr.amount, status: 'waiting', expires_at: qr.expiresAt.toISOString(), paid_at: null, source: '', payment_ref: '' } : null, accounting_status: 'not_configured',
-    payments: payments.map((p) => ({ method: p.method, amount: p.amount, tendered: p.tendered ?? null, ...viewPaper(p) })), ship: viewShip(ship.parts),
-  };
-  // [2026-12-27 11:05 AM Johnny Chu - Chu Hoàng Anh] L2-DOC — bản chứng từ lưu mang mã khoản thu (collection_id) cho bên gửi Kế toán
-  const ids = collectionIds(docRef, out.payments.length);
-  const received = out.payments.filter((_p, i) => i !== qr?.index);
-  const version = await ctx.documents.saveVersion(docRef as never, { ...out, partner_code: buyer.code, partner_name: buyer.name, partner_phone: buyer.phone, payments: out.payments.map((p, i) => ({ ...p, ...(p.method === VOUCHER_METHOD && payments[i]!.reference ? { reference: payments[i]!.reference } : {}), ...ledgerMethodOf(vouchers, payments[i]!), ...(payments[i]!.paper?.ledger ? { ledger_method: payments[i]!.paper!.ledger } : {}), collection_id: ids[i], ...(i === qr?.index ? { awaiting: true } : {}) })),
-    offsets: ex && pay.offset !== '0' ? [{ doc_ref: ex.returnDocRef, amount: pay.offset }] : [] });
-  // [2026-12-26 11:31 PM Johnny Chu - Chu Hoàng Anh] SR-K4 — ledger: quyết định lúc xác nhận; bên gửi Kế toán chỉ gửi khi ledger = post VÀ trạng thái lúc gửi còn cho gửi sổ
-  await ctx.events.emit('kiot.sale.confirmed', { doc_ref: docRef, sale_no: saleNo, version, total: quote.totals.total, business_date: businessDate,
-    ledger: cap.post ? 'post' : 'hold', cutover, ...(qr ? { awaiting: { method: 'QR', amount: qr.amount, collection_id: ids[qr.index] } } : {}) },
-    { subject: docRef, version, dedupeKey: `${docRef}@${version}` });
-  return { ...out, payments: received, version };
+  return (await recordSale(ctx, { key, saleNo, businessDate, quay, quote, promo, young, redeem, vouchers, buyer, customer: customerCode(input), note, source, reasons: new Map(input.lines.map((l) => [l.line_key, l.manual_reason ?? ''])),
+    pay, payments, ship, cutover, post: cap.post, ...(qr ? { qr } : {}), ...(ex ? { ex: { returnId: ex.returnId, returnDocRef: ex.returnDocRef } } : {}), ...(input.online_id ? { onlineId: input.online_id } : {}), ...(ex || !ctx.idempotencyKey ? {} : { intentKey: ctx.idempotencyKey }) })).out;
 }

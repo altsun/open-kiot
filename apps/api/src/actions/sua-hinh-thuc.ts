@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { sql } from 'kysely';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
+import { assertReviewed } from '../ban-mat-mang/cho-duyet.js';
 import { checkPaymentFix, collectDebt, SaleRuleError } from '@open-kiot/retail-kernel';
 import { money } from '../ban-hang/doc.js';
 import { assertCounterStaff, type Tx } from '../ban-hang/nap.js';
@@ -59,6 +60,7 @@ export const paymentFixAction = defineAction({
     const x = (await target(tx, t, cid))!;
     await assertCounterStaff(tx, t, x.quay, ctx.actor.id);
     await assertBookOpen(tx, t, x.kind === 'sale' ? { sales: [x.id] } : { receipt: x.id }); // P5-KSO
+    if (x.kind === 'sale') await assertReviewed(tx, t, x.id); // P-OFF
     if (x.status === 'voided') throw Errors.conflict(`Đơn ${x.no} đã huỷ`, { code: 'SALE_VOIDED' });
     if (x.bank) throw Errors.conflict('Ngân hàng đã báo có khoản này: không sửa hình thức', { code: 'PAYMENT_BANK_CONFIRMED' });
     if (x.voucher) throw Errors.conflict('Khoản này do voucher hãng trả: không sửa hình thức', { code: 'PAYMENT_VOUCHER' });

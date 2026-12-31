@@ -4,6 +4,7 @@
 //   Port open-ketoan@e387cf7f4:modules/pos/api/domain/returns.ts (otherShopProblem, taxInvoiceMessage) và settings.ts (return_days_by_shop, return_bad_warehouses, return_cross_shop).
 import { sql } from 'kysely';
 import { Errors } from '@bizcity/platform/core/errors';
+import { PENDING_CODE, pendingMessage } from '../ban-mat-mang/cho-duyet.js';
 import { getSetting } from '@bizcity/platform/core/settings';
 import { otherShopBlock } from '@open-kiot/retail-kernel';
 import { RETURN_DAYS_KEY } from '../ban-hang/cai-dat.js';
@@ -41,11 +42,12 @@ export async function badKhoOf(tx: Tx, t: string, branch: string, rule: BranchRu
   return rule.badKho;
 }
 
-export interface Block { code: 'RETURN_OTHER_SHOP' | 'RETURN_TAX_INVOICE'; cause: string; message: string; /** Xin duyệt được. */ approvable: boolean }
-interface GateInput { sale: { id: string; sale_no: string; branch: string }; branch: string; rule: BranchRule; crossApproved: boolean; mayTaxReturn: boolean }
+export interface Block { code: 'RETURN_OTHER_SHOP' | 'RETURN_TAX_INVOICE' | typeof PENDING_CODE; cause: string; message: string; /** Xin duyệt được. */ approvable: boolean }
+interface GateInput { sale: { id: string; sale_no: string; branch: string; pending: boolean }; branch: string; rule: BranchRule; crossApproved: boolean; mayTaxReturn: boolean }
 /** Mọi lý do chi nhánh này không lập được phiếu trả cho đơn (chưa kể hạn trả). */
 export async function blocksOf(tx: Tx, t: string, g: GateInput): Promise<Block[]> {
   const out: Block[] = [], from = g.sale.branch || '(chung)';
+  if (g.sale.pending) out.push({ code: PENDING_CODE, cause: 'PENDING_REVIEW', approvable: false, message: pendingMessage(g.sale.sale_no) }); // P-OFF
   if (g.sale.branch !== g.branch) {
     const o = otherShopBlock({ saleBranch: g.sale.branch, saleTaxCode: (await ruleOf(tx, t, g.sale.branch)).taxCode, branch: g.branch, taxCode: g.rule.taxCode, accepts: g.rule.accepts, approved: g.crossApproved });
     if (o) {

@@ -32,6 +32,8 @@ const sorted = (v: unknown): unknown => (Array.isArray(v) ? v.map(sorted) : v !=
 export const programHash = (r: ProgramRow): string => createHash('sha256').update(JSON.stringify(sorted({ kind: r.kind, auto_apply: r.auto_apply, priority: r.priority, start_at: r.start_at?.toISOString() ?? null, end_at: r.end_at?.toISOString() ?? null,
   branches: r.chi_nhanh, allow_stack: r.allow_stack, options: r.options, rules: r.rules }))).digest('hex');
 
+export const mainItemsOf = (p: Pick<ProgramRow, 'rules' | 'options'>): string[] => [...new Set(p.rules.flatMap((r) => (r.type === 'buy_get' ? r.buy.map((b) => b.item_id) : r.type === 'cheapest_free' ? r.items : r.type === 'order_gift' ? p.options.scope_items ?? [] : [])))];
+
 export interface LoadedPrograms {
   /** Bản chương trình đang dùng để tính, chụp vào đơn. */
   versionOf: (programId: string) => { version: number; hash: string };
@@ -97,6 +99,6 @@ export async function loadPrograms(tx: Tx, tenantId: string, at: Date, branch: s
     extraItems: [...new Set(rows.flatMap((r) => { const i = itemsOf(r.rules); return [...i.gifts, ...i.bundles]; }))],
     used: new Map(used.map((u) => [u.program_id, { total: u.total, byCustomer: u.mine }])),
     // [2026-12-27 02:20 PM Johnny Chu - Chu Hoàng Anh] L2-TQ — quà theo tổng đơn của chương trình có phạm vi mã: hàng mua là các mã trong phạm vi (POS-RULE-121)
-    mainItems: (id) => [...new Set((byId.get(id)?.rules ?? []).flatMap((r) => (r.type === 'buy_get' ? r.buy.map((b) => b.item_id) : r.type === 'cheapest_free' ? r.items : r.type === 'order_gift' ? byId.get(id)!.options.scope_items ?? [] : [])))],
+    mainItems: (id) => { const p = byId.get(id); return p ? mainItemsOf(p) : []; },
   };
 }
