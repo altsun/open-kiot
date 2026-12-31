@@ -78,7 +78,7 @@ describe('POS-TR trả hàng tại quầy', () => {
     saleNo = s.json().data.sale_no;
     const p = await prep(K.tnA, saleNo);
     expect(p.statusCode, p.body).toBe(200);
-    expect(p.json().data).toMatchObject({ sale_no: saleNo, days: 3, late: false, sale_status: 'confirmed' });
+    expect(p.json().data).toMatchObject({ sale_id: expect.stringMatching(/^kiot\.sale:/), sale_no: saleNo, days: 3, late: false, sale_status: 'confirmed' });
     expect(p.json().data.lines).toEqual([expect.objectContaining({ line_key: '1', sold_qty: '3', returned_qty: '0', returnable_qty: '3', line_total: '324000' })]);
   });
 
