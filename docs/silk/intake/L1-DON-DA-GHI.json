@@ -1,0 +1,40 @@
+{
+  "schema_version": "bizcity_native_intake_start@1",
+  "task_id": "L1-DON-DA-GHI",
+  "ref": "P-OFF",
+  "target_branch": "main",
+  "base_sha": "4960488ccbedeefeabf9a6fff4e23bf24274a112",
+  "discovery": [
+    {
+      "op": "silk.find",
+      "query": "ý định trả tiền: máy chủ báo khoá này đã có đơn thì coi như đã bán",
+      "status": "OK",
+      "ids": [
+        "retail.checkout-attempt",
+        "retail.awaiting-transfer"
+      ],
+      "result_digest": "sha256:49ae734e245fb98845a7051e075eb2a7132f97d8c6dd55d2fce5a7953a9b85b5",
+      "at": "2026-12-28T15:34:01.571Z"
+    },
+    {
+      "op": "silk.dupes",
+      "query": "ý định trả tiền: máy chủ báo khoá này đã có đơn thì coi như đã bán",
+      "status": "OK",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T15:34:01.571Z"
+    },
+    {
+      "op": "library.search",
+      "query": "ý định trả tiền: máy chủ báo khoá này đã có đơn thì coi như đã bán",
+      "status": "NOT_FOUND",
+      "ids": [],
+      "result_digest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "at": "2026-12-28T15:34:01.571Z"
+    }
+  ],
+  "initial_decision": {
+    "decision": "EVOLVE",
+    "ids": []
+  }
+}
