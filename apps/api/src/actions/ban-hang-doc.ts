@@ -5,6 +5,7 @@
 import { z } from 'zod';
 import { defineAction, type ActionContext } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
+import { offlineOut } from '../ban-mat-mang/cho-duyet.js';
 import { daysLeft, counterPriceOf } from '@open-kiot/retail-kernel';
 import { paperOut } from '../voucher/giay.js';
 import { assertCounterStaff, loadItemHeads, loadQuay, quayBranch, type QuayBan, type Tx } from '../ban-hang/nap.js';
@@ -69,7 +70,7 @@ export const saleListAction = defineAction({
     source: z.string().regex(/^[A-Z0-9_]{1,32}$/).optional(), // L2-NB — lọc theo nguồn bán
     printed: z.enum(['yes', 'no']).optional(), // L2-DON-VIEC — đã in bill chưa
     cursor: z.string().regex(/^\d{1,18}$/, 'Con trỏ không hợp lệ').optional() }),
-  output: z.object({ items: z.array(z.object({ sale_id: z.string(), sale_no: z.string(), business_date: z.string(), quay: z.string(), partner_name: z.string(),
+  output: z.object({ items: z.array(z.object({ sale_id: z.string(), sale_no: z.string(), /** Số trên phiếu khách cầm; khác sale_no khi bán lúc mất mạng. */ printed_no: z.string(), business_date: z.string(), quay: z.string(), partner_name: z.string(),
     total: z.string(), payment_status: z.string(), sale_status: z.string(), accounting_status: z.string(),
     // [2026-12-27 12:17 PM Johnny Chu - Chu Hoàng Anh] L2-DS — đơn đã huỷ: paid_total và debt là 0; items = tổng số lượng theo đơn vị bán, gồm hàng tặng; qr_waiting = phần QR chưa về
     partner_phone: z.string(), payments: z.array(z.object({ method: z.string(), amount: z.string() })), paid_total: z.string(), debt: z.string(), debt_collected: z.string(), debt_remaining: z.string(), offset: z.string(), qr_waiting: z.string(),
@@ -96,7 +97,7 @@ export const saleListAction = defineAction({
 const methodAmount = z.object({ method: z.string(), amount: z.string() });
 export const saleOut = confirmOut.extend({ partner_code: z.string(), partner_name: z.string(), partner_phone: z.string(), exchange_return_no: z.string().nullable(), created_by: z.string(), created_by_name: z.string(), created_at: z.string(),
   /** Bản chương trình khuyến mại đã dùng để tính đơn. */ policy_refs: z.array(z.object({ key: z.string(), version: z.number(), hash: z.string() })),
-  void_reason: z.string(), /** Tổng tiền các phiếu trả hàng của đơn. */ returned_total: z.string(),
+  /** Đơn lập lúc mất mạng (P-OFF); trống = đơn có mạng. */ offline: offlineOut.nullable(), void_reason: z.string(), /** Tổng tiền các phiếu trả hàng của đơn. */ returned_total: z.string(),
   // [2026-12-27 04:02 PM Johnny Chu - Chu Hoàng Anh] L2-HTT — từng khoản thu theo hình thức đang có hiệu lực; origin_id là mã để sửa hình thức (kiot.payment.fix-method)
   payments: z.array(z.object({ method: z.string(), amount: z.string(), tendered: z.string().nullable(), collection_id: z.string(), origin_id: z.string(), voucher: paperOut.optional() })),
   payment_edits: z.array(z.object({ origin_id: z.string(), before: z.array(methodAmount), after: z.array(methodAmount), reason: z.string(), created_by_name: z.string(), created_at: z.string() })),

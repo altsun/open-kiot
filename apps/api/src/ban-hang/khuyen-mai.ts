@@ -85,10 +85,10 @@ function afterLimits(o: PromoOutcome, r: ReturnType<typeof applyPromoLimits>): {
 /** Tên ĐVT trong luật so không phân biệt hoa thường, khoảng trắng đầu cuối (POS resolveUnit); tên lạ ⇒ luật không áp. */
 const unitKey = (u: string) => u.trim().toLowerCase();
 /** `base` = báo giá chưa khuyến mại của chính các dòng này. `confirm` = khoá mã giảm giá, không tự chọn, lựa chọn không còn đúng thì từ chối. */
-export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn, lines: readonly QuoteLineInput[], base: Quote, cartItems: ReadonlyMap<string, SaleItem>, buyer: BuyerInput, channel: { code: string; kind: string }, confirm: boolean): Promise<PromoResult> {
-  const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, now = shopNow(), customer = buyer.code;
-  const loaded = await loadPrograms(tx, t, new Date(now.ms), quay.chiNhanh, input.coupons, input.selected, customer, confirm);
-  const extra = await loadItems(tx, t, loaded.extraItems.filter((i) => !cartItems.has(i)), quay.kho);
+export async function promote(ctx: ActionContext, quay: QuayBan, input: PromoIn, lines: readonly QuoteLineInput[], base: Quote, cartItems: ReadonlyMap<string, SaleItem>, buyer: BuyerInput, channel: { code: string; kind: string }, confirm: boolean, /** P-OFF: tính lại như lúc lập đơn khi mất mạng; vẫn khoá hạn mức vì đơn sẽ được ghi. */ at?: Date): Promise<PromoResult> {
+  const tx = ctx.data.tx as unknown as Tx, t = ctx.tenant.id, now = shopNow(at), customer = buyer.code;
+  const loaded = await loadPrograms(tx, t, new Date(now.ms), quay.chiNhanh, input.coupons, input.selected, customer, confirm || at !== undefined, at !== undefined);
+  const extra = await loadItems(tx, t, loaded.extraItems.filter((i) => !cartItems.has(i)), quay.kho, at);
   const items = new Map<string, SaleItem>([...cartItems, ...extra]), bySku = new Map([...items.values()].map((i) => [i.sku, i]));
   const khoTang = quay.qua?.kho ?? quay.kho; // L4-KHO-QUA — quà xét tồn ở kho quà
   const stock = new Map((await sql<{ item_id: string; q: string }>`SELECT item_id, qty_base::text AS q FROM kiot_stock_balance WHERE tenant_id = ${t}::bigint AND kho = ${khoTang} AND item_id = ANY(${[...items.keys()]}::text[])`.execute(tx)).rows.map((r) => [r.item_id, r.q]));
@@ -144,11 +144,14 @@ export function viewPromo(p: PromoResult): z.infer<typeof promoOut> {
 }
 
 /** Ghi phần khuyến mại của đơn; hàng mua làm phát sinh quà chụp theo item_id để trả hàng tính quà phải trả kèm. */
-export async function insertPromoUses(tx: Tx, tenantId: string, docRef: string, p: PromoResult): Promise<void> {
-  for (const u of p.uses) {
-    const ban = p.loaded.versionOf(u.programId);
+export interface StoredUse { lineKey: string; programId: string; code: string; name: string; viaCoupon: boolean; discount: string; giftKey: string; mainItems: string[]; qtyBase: string; bundles: unknown[]; version: number | null; hash: string | null }
+export const viewStored = (u: StoredUse) => ({ line_key: u.lineKey, program_id: u.programId, code: u.code, name: u.name, via_coupon: u.viaCoupon, discount: u.discount, gift: u.giftKey !== '' });
+export async function insertUses(tx: Tx, tenantId: string, docRef: string, uses: readonly StoredUse[]): Promise<void> {
+  for (const u of uses) {
     await sql`INSERT INTO kiot_sale_khuyen_mai (tenant_id, sale_id, line_key, program_id, program_code, program_name, via_coupon, discount, gift_key, main_items, qty_base, bundles, program_version, program_hash)
-      SELECT tenant_id, id, ${u.lineKey}, ${u.programId}, ${u.code}, ${u.name}, ${u.viaCoupon}, ${u.discount}::numeric, ${u.giftKey}, ${u.giftKey === '' ? [] : p.loaded.mainItems(u.programId)}::text[], ${u.qtyBase}::numeric, ${JSON.stringify(u.bundles)}::jsonb, ${ban.version}, ${ban.hash}
+      SELECT tenant_id, id, ${u.lineKey}, ${u.programId}, ${u.code}, ${u.name}, ${u.viaCoupon}, ${u.discount}::numeric, ${u.giftKey}, ${u.mainItems}::text[], ${u.qtyBase}::numeric, ${JSON.stringify(u.bundles)}::jsonb, ${u.version}, ${u.hash}
         FROM kiot_sale WHERE tenant_id = ${tenantId}::bigint AND doc_ref = ${docRef}`.execute(tx);
   }
 }
+export const insertPromoUses = (tx: Tx, tenantId: string, docRef: string, p: PromoResult): Promise<void> =>
+  insertUses(tx, tenantId, docRef, p.uses.map((u) => ({ ...u, mainItems: u.giftKey === '' ? [] : p.loaded.mainItems(u.programId), ...p.loaded.versionOf(u.programId) })));

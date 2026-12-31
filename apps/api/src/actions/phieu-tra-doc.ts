@@ -10,6 +10,7 @@ import { Errors } from '@bizcity/platform/core/errors';
 import { money, qty } from '../ban-hang/doc.js';
 import type { Tx } from '../ban-hang/nap.js';
 import { CONDITION } from '../tra-hang/yeu-cau.js';
+import { noLike } from '../ban-hang/so-phieu.js';
 
 const DAY = z.string().regex(/^\d{4}-\d{2}-\d{2}$/), CODE = z.string().regex(/^[A-Z0-9_.-]{1,20}$/);
 const head = { return_id: z.string(), return_no: z.string(), sale_id: z.string(), sale_no: z.string(), quay: z.string(), business_date: z.string(), created_at: z.string(), created_by_name: z.string(),
@@ -39,7 +40,7 @@ export const returnListAction = defineAction({
     if (i.from > i.to) throw Errors.validation('Ngày bắt đầu sau ngày kết thúc', { code: 'RANGE_INVALID' });
     const tx = ctx.data.tx as unknown as Tx, p = `%${i.q.replace(/[\\%_]/g, '\\$&')}%`;
     const where = sql`${mine(ctx)} AND r.business_date BETWEEN ${i.from}::date AND ${i.to}::date AND (${i.quay ?? null}::text IS NULL OR q.code = ${i.quay ?? null})
-      AND (${i.q} = '' OR r.return_no ILIKE ${p} OR s.sale_no ILIKE ${p} OR s.partner_name ILIKE ${p} OR s.partner_phone ILIKE ${p})`;
+      AND (${i.q} = '' OR r.return_no ILIKE ${p} OR ${noLike('s', p)} OR s.partner_name ILIKE ${p} OR s.partner_phone ILIKE ${p})`;
     const sum = (await sql<{ n: number; t: string }>`SELECT count(*)::int AS n, coalesce(sum(r.total), 0)::text AS t ${FROM} WHERE ${where}`.execute(tx)).rows[0]!;
     const rows = (await sql<Row & { goods: { name: string; unit: string; qty: string; condition: 'good' | 'bad' }[] }>`SELECT ${COLS}, (SELECT json_agg(json_build_object('name', o.name, 'unit', o.unit, 'qty', l.unit_qty::text, 'condition', l.condition) ORDER BY l.id) FROM kiot_return_line l JOIN kiot_sale_line o ON o.tenant_id = l.tenant_id AND o.sale_id = r.sale_id AND o.line_key = l.line_key
         WHERE l.tenant_id = r.tenant_id AND l.return_id = r.id) AS goods ${FROM} WHERE ${where} ORDER BY r.id DESC LIMIT 2000`.execute(tx)).rows;

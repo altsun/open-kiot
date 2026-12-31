@@ -22,7 +22,7 @@ interface Props { r: Returns; quay: string; order: { no: string; id: string | nu
 
 export function ReturnSheet(p: Props) {
   const { t, f, order, onClose } = p;
-  const form = useReturnForm(p.r, p.quay, order.no, order.id);
+  const form = useReturnForm(p.r, p.quay, order.no);
   const { got, done } = form;
   if (got && 'data' in got && !done) return <Form {...p} form={form} info={got.data} />;
   const failed = got && 'error' in got ? returnLoadError(got.error, t, f) : null;
