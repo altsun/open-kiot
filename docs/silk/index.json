@@ -21,7 +21,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8101baa52b9d2d32f09a76ae6673aa259a971535",
+      "commit": "eab6e3f3d1cd76b0b77caa0fde53df714bf75432",
       "path": "docs/silk/identity.erp-authority-axis.silk.md",
       "relations": {
         "requires": [],
@@ -388,7 +388,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "8101baa52b9d2d32f09a76ae6673aa259a971535",
+      "commit": "eab6e3f3d1cd76b0b77caa0fde53df714bf75432",
       "path": "docs/silk/retail.counter-access.silk.md",
       "relations": {
         "requires": [],
@@ -929,7 +929,7 @@
       "acceptance": "not-recorded",
       "requires": [],
       "repo": "hoanganh8389/open-kiot",
-      "commit": "98f61e54992973b4db1ce0e4120cff2b215810c9",
+      "commit": "eab6e3f3d1cd76b0b77caa0fde53df714bf75432",
       "path": "docs/silk/retail.offline-sale.silk.md",
       "relations": {
         "requires": [],
