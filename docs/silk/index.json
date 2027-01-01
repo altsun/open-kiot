@@ -2077,6 +2077,57 @@
         "derived_by": [],
         "composed_into": []
       }
+    },
+    {
+      "id": "trust.module-ownership",
+      "title": "Mỗi bảng, mỗi thao tác có một khoang làm chủ; nợ phụ thuộc chỉ giảm",
+      "intent": "Người sửa Kiot biết ngay khi mã mới ghi bảng của khoang khác, gọi ngược lớp, tạo vòng hay thêm thứ không ai làm chủ, để còn tách được module về sau.",
+      "keywords": [
+        "RL-03",
+        "chủ bảng",
+        "chủ thao tác",
+        "khoang",
+        "module",
+        "phụ thuộc vòng",
+        "gọi ngược lớp",
+        "ghi chéo",
+        "mốc nợ",
+        "data ownership",
+        "single writer",
+        "dependency cycle",
+        "ratchet"
+      ],
+      "version": "0.1.0",
+      "spec": "proposed",
+      "implementation": "partial",
+      "verification": "none",
+      "acceptance": "not-recorded",
+      "requires": [],
+      "repo": "hoanganh8389/open-kiot",
+      "commit": "dbdea8ea16abcea0e5e1d2d0c0582c1e5527b623",
+      "path": "docs/silk/trust.module-ownership.silk.md",
+      "kind": "trust",
+      "property_refs": [
+        "RL-03"
+      ],
+      "relations": {
+        "requires": [],
+        "extends": [],
+        "related": [],
+        "supersedes": [],
+        "derived_from": [
+          "hoanganh8389/open-silk:trust.regression-protection"
+        ],
+        "composed_of": []
+      },
+      "inbound": {
+        "required_by": [],
+        "extended_by": [],
+        "related_by": [],
+        "superseded_by": [],
+        "derived_by": [],
+        "composed_into": []
+      }
     }
   ]
 }
