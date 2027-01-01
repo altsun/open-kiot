@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, client, confirm, dialog, itemId, open, receipt, scan, vaoChiNhanh } from './mau';
+import { toi } from './menu';
 
 const QL = 'quan-ly@vi-du.test';
 const hop = (p: Page) => dialog(p).last();
@@ -25,7 +26,7 @@ const mauQuy = () => query(`SELECT amount::int AS amount, note FROM kiot_quy_kho
 const phieuTien = () => query(`SELECT to_code AS nhan, amount::int AS amount, description AS note FROM kiot_quy_chuyen WHERE from_code = 'CNM' ORDER BY id`);
 
 async function manQuy(page: Page) {
-  await page.getByRole('link', { name: 'Quản lý quỹ' }).click();
+  await toi(page, 'Quản lý quỹ');
   await vaoChiNhanh(page, 'CNM', page.getByTestId('fund-balance'));
 }
 
@@ -67,7 +68,7 @@ test('phiếu chuyển tiền: đóng form rồi lập lại vẫn đúng một 
     await query(`INSERT INTO kiot_ke_toan_danh_muc (tenant_id, kind, code, name, updated_by) VALUES (9001, $1, $2, $3, 'e2e') ON CONFLICT DO NOTHING`, [kind, code, name]);
   }
   await open(page, 'MATQUY', QL);
-  await page.getByRole('link', { name: 'Phiếu chuyển tiền' }).click();
+  await toi(page, 'Phiếu chuyển tiền');
   await vaoChiNhanh(page, 'CNM', page.getByRole('button', { name: 'Tạo phiếu mới' }));
   const mang = await matTraLoi(page, '/api/v1/kiot/quy/chuyen-tien');
   await page.getByRole('button', { name: 'Tạo phiếu mới' }).click();
@@ -150,7 +151,7 @@ test('nhận thiếu hàng chuyển kho: đóng hộp hỏi rồi nhận lại k
   await boss('/api/v1/kiot/ton-kho/kiem-ke', { kho: 'KM', lines: [{ item_id: item, counted: '20' }] });
   const p = await boss('/api/v1/kiot/chuyen-kho', { from_kho: 'KM', from_branch: 'CNM', to_kho: 'KN', to_branch: 'CNN', lines: [{ line_key: 'a', item_id: item, qty: '10' }] });
   await open(page, 'MATNHAN', QL);
-  await page.getByRole('link', { name: 'Phiếu chuyển kho' }).click();
+  await toi(page, 'Phiếu chuyển kho');
   await vaoChiNhanh(page, 'CNN', page.getByRole('combobox', { name: 'Chi nhánh', exact: true }));
   await page.locator('tr').filter({ hasText: String(p.transfer_no) }).click();
   const phieu = page.getByRole('region', { name: 'Phiếu chuyển kho' }), nhan = phieu.getByRole('button', { name: 'Duyệt nhận hàng' });
@@ -180,7 +181,7 @@ test('duyệt xuất khi máy chủ chưa nhận được: đóng hộp, mở l�
   const p = await lan('/api/v1/kiot/chuyen-kho', { from_kho: 'KM', from_branch: 'CNM', to_kho: 'KN', to_branch: 'CNN', mode: 'draft', lines: [{ line_key: 'a', item_id: item, qty: '2' }] });
   const truoc = await tonKho('KM');
   await open(page, 'MATQUY', QL);
-  await page.getByRole('link', { name: 'Phiếu chuyển kho' }).click();
+  await toi(page, 'Phiếu chuyển kho');
   await vaoChiNhanh(page, 'CNM', page.getByRole('combobox', { name: 'Chi nhánh', exact: true }));
   await page.locator('tr').filter({ hasText: String(p.transfer_no) }).click();
   const phieu = page.getByRole('region', { name: 'Phiếu chuyển kho' }), khoa: string[] = [];

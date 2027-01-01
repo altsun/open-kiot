@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, HANG_RIENG, client, confirm, dialog, itemId, loseReplies, open, row, scan } from './mau';
+import { toi } from './menu';
 
 const AO = HANG_RIENG.HANMUC_1, O = HANG_RIENG.HANMUC_2;
 const khach = (p: Page) => p.getByRole('combobox', { name: 'Khách hàng' });
@@ -41,12 +42,12 @@ test('Bán tiếp từ màn Đơn hàng: tra lại hồ sơ mới nhất; không
   const le = await sell({}), co = await sell({ partner_code: '0944000444' });
   await query("UPDATE kiot_khach SET address = '9 Hàng Mã' WHERE phone = '0944000444'"); // hồ sơ đổi sau khi bán
   const dong = (no: string) => page.locator('.ks-orders tbody tr').filter({ hasText: no });
-  const banTiep = async () => { await page.getByRole('link', { name: 'Đơn hàng' }).click(); await dong(co.sale_no!).getByRole('button', { name: 'Bán tiếp cho Cô Hiền' }).click(); };
+  const banTiep = async () => { await toi(page, 'Đơn hàng'); await dong(co.sale_no!).getByRole('button', { name: 'Bán tiếp cho Cô Hiền' }).click(); };
   await open(page, 'DCBANTIEP');
   await banTiep();
   await expect(nhac(page, 'Đã chọn khách Cô Hiền')).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'Địa chỉ' })).toHaveValue('9 Hàng Mã');
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await expect(dong(le.sale_no!)).toBeVisible();
   await expect(dong(le.sale_no!).getByRole('button', { name: /^Bán tiếp/ })).toHaveCount(0);
 

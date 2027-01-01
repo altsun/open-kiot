@@ -4,15 +4,26 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
 import { HANG, client, dialog, itemId, open, search } from './mau';
 import { kho } from './kho-mau';
+import { moMuc, dangO, toi } from './menu';
 
 const thanh = (p: Page) => p.getByRole('tablist', { name: 'Trang đang mở' });
 const tab = (p: Page, ten: string) => thanh(p).getByRole('tab', { name: new RegExp(`^${ten}( |$)`) }); // tab ghim có số việc chờ thì tên dài thêm
 const nut = (p: Page, ten: string) => p.getByRole('button', { name: ten, exact: true });
-const menu = (p: Page, ten: string) => p.getByRole('navigation').getByRole('link', { name: ten, exact: true });
-const o = (p: Page, ten: string) => p.getByRole('navigation').locator('a[aria-current="page"]').filter({ hasText: ten });
 /** Đếm số lần trang hỏi máy chủ ở một địa chỉ. */
 const dem = (p: Page, path: string) => { let n = 0; p.on('request', (r: Request) => { if (r.method() === 'GET' && new URL(r.url()).pathname === path) n++; }); return () => n; };
 const hoi = (p: Page) => p.getByRole('alertdialog');
+
+// [2027-01-01 04:58 AM Johnny Chu - Chu Hoàng Anh] L1-MENU-CON-TRO
+test('menu đang mở không tự đóng khi màn vừa tải đặt con trỏ vào ô của nó; Tab ra khỏi menu thì đóng', async ({ page }) => {
+  await open(page, 'KHUNG');
+  const don = await moMuc(page, 'Đơn hàng');
+  await page.evaluate(() => { const o = document.createElement('input'); o.id = 'o-man-moi'; document.body.append(o); o.focus(); });
+  await expect(page.locator('#o-man-moi')).toBeFocused();
+  await expect(don).toBeVisible();
+  await page.locator('.ks-menu-panel:not([hidden]) a').last().focus();
+  await page.keyboard.press('Tab');
+  await expect(don).toBeHidden();
+});
 
 test('mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn nguyên và số được lấy mới một lần khi mở lại', async ({ page }) => {
   await open(page, 'KHUNG');
@@ -20,24 +31,24 @@ test('mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn ngu
   await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng', 'Giao dịch thanh toán']);
   await expect(nut(page, 'Đóng tất cả')).toHaveCount(0);
   const don = dem(page, '/api/v1/kiot/ban-hang'), quy = dem(page, '/api/v1/kiot/quy');
-  await menu(page, 'Đơn hàng').click();
+  await toi(page, 'Đơn hàng');
   const loc = page.getByLabel('Trạng thái');
   await expect.poll(don).toBe(1); // lần đầu chỉ hỏi một lần
   await loc.selectOption('cancelled');
   await expect.poll(don).toBe(2);
-  await menu(page, 'Khách hàng').click();
-  await expect(o(page, 'Khách hàng')).toBeVisible();
+  await toi(page, 'Khách hàng');
+  await dangO(page, 'Khách hàng');
   await expect(loc).toHaveCount(0); // tab ẩn không nằm trong trang
-  await menu(page, 'Ca bán').click();
+  await toi(page, 'Ca bán');
   await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng', 'Giao dịch thanh toán', 'Đơn hàng', 'Khách hàng', 'Ca bán']);
   expect(don()).toBe(2); // tab ẩn không tự hỏi máy chủ
-  await menu(page, 'Đơn hàng').click(); // không mở trùng
+  await toi(page, 'Đơn hàng'); // không mở trùng
   await expect(thanh(page).getByRole('tab')).toHaveCount(8);
   await expect(loc).toHaveValue('cancelled');
   await expect.poll(don).toBe(3);
   await tab(page, 'Khách hàng').focus();
   await page.keyboard.press('Enter');
-  await expect(o(page, 'Khách hàng')).toBeVisible();
+  await dangO(page, 'Khách hàng');
   await tab(page, 'Bán hàng').click();
   await expect(search(page)).toBeFocused();
   await tab(page, 'Đơn hàng').click();
@@ -50,9 +61,9 @@ test('mở, chuyển, đóng, đóng tất cả, kéo thả; bộ lọc còn ngu
   await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng', 'Giao dịch thanh toán', 'Khách hàng', 'Ca bán', 'Đơn hàng']);
 
   await nut(page, 'Đóng trang Đơn hàng').click(); // đóng tab đang xem: sang tab liền kề
-  await expect(o(page, 'Ca bán')).toBeVisible();
+  await dangO(page, 'Ca bán');
   await expect(thanh(page).getByRole('tab')).toHaveText(['Bán hàng', 'Phiếu chuyển kho', 'Đơn online', 'Chính sách bán hàng', 'Giao dịch thanh toán', 'Khách hàng', 'Ca bán']);
-  await menu(page, 'Đơn hàng').click();
+  await toi(page, 'Đơn hàng');
   await expect(loc).toHaveValue(''); // đóng rồi mở lại là trang mới
   await nut(page, 'Đóng tất cả').click();
   await expect(search(page)).toBeFocused();
@@ -72,8 +83,8 @@ test('trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn ngu
   await expect(tt).toContainText('Có thay đổi CHƯA LƯU');
   await tab(page, 'Bán hàng').click();
   await expect(search(page)).toBeFocused();
-  await menu(page, 'Khách hàng').click(); // trang ẩn chưa lưu không chặn việc ở trang khác
-  await expect(o(page, 'Khách hàng')).toBeVisible();
+  await toi(page, 'Khách hàng'); // trang ẩn chưa lưu không chặn việc ở trang khác
+  await dangO(page, 'Khách hàng');
   const truoc = ke();
   await tab(page, 'Kho').click();
   await expect(tt).toContainText('Có thay đổi CHƯA LƯU');
@@ -112,7 +123,7 @@ test('trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn ngu
   await expect(hoi(page)).toHaveCount(0);
   await expect(tab(page, 'Giao dịch thanh toán')).toHaveAttribute('aria-selected', 'true');
   // bỏ thay đổi thật sự
-  await menu(page, 'Kho').click();
+  await toi(page, 'Báo cáo tồn kho');
   await page.getByRole('link', { name: 'Kệ kiểm kho' }).click();
   await nut(page, 'Thêm kệ').click();
   await dialog(page).getByLabel('Tên kệ mới').fill('Kệ bỏ');
@@ -120,7 +131,7 @@ test('trang chưa lưu: đóng thì hỏi, để lại thì bản nháp còn ngu
   await nut(page, 'Đóng trang Kho').click();
   await nut(page, 'Đóng, bỏ thay đổi').click();
   await expect(tab(page, 'Khách hàng')).toHaveAttribute('aria-selected', 'true'); // mở lại thì đứng cuối, sau Khách hàng
-  await menu(page, 'Kho').click();
+  await toi(page, 'Báo cáo tồn kho');
   await page.getByRole('link', { name: 'Kệ kiểm kho' }).click();
   await expect(tt).toBeVisible();
   await expect(page.getByRole('region', { name: 'Kệ Kệ bỏ', exact: true })).toHaveCount(0);
@@ -146,7 +157,7 @@ test('trang tự tải lại theo giờ thì dừng khi tab ẩn', async ({ page
   await page.clock.install();
   await open(page, 'QUYA');
   const quy = dem(page, '/api/v1/kiot/quy');
-  await menu(page, 'Quản lý quỹ').click();
+  await toi(page, 'Quản lý quỹ');
   const chon = nut(page, 'CNQ'), so = page.getByTestId('fund-today');
   await expect(chon.or(so)).toBeVisible();
   if (await chon.isVisible()) await chon.click();
@@ -154,8 +165,8 @@ test('trang tự tải lại theo giờ thì dừng khi tab ẩn', async ({ page
   const dau = quy();
   await page.clock.runFor(61_000);
   await expect.poll(quy).toBe(dau + 1);
-  await menu(page, 'Khách hàng').click();
-  await expect(o(page, 'Khách hàng')).toBeVisible();
+  await toi(page, 'Khách hàng');
+  await dangO(page, 'Khách hàng');
   await page.clock.runFor(181_000);
   expect(quy()).toBe(dau + 1);
   await tab(page, 'Quản lý quỹ').click();
@@ -171,6 +182,6 @@ test('tab ghim Giao dịch thanh toán: chưa bấm thì không hỏi máy chủ
   await tab(page, 'Giao dịch thanh toán').click();
   await expect(page).toHaveURL(/#\/giao-dich$/);
   await expect.poll(gd).toBeGreaterThan(0);
-  await expect(o(page, 'Giao dịch thanh toán')).toBeVisible();
+  await dangO(page, 'Giao dịch thanh toán');
   await expect(nut(page, 'Đóng trang Giao dịch thanh toán')).toHaveCount(0);
 });

@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query, salesOf } from './csdl';
 import { client, confirm, dialog, HANG, itemId, open, receipt, scan, spyPrint } from './mau';
+import { toi } from './menu';
 
 const noi = (issuer: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,einvoice_issuer}', to_jsonb($1::text)) WHERE code = 'e2e'`, [issuer]);
 const hop = (p: Page) => p.getByTestId('einvoice'), nut = (p: Page, name: string) => dialog(p).getByRole('button', { name, exact: true });
@@ -32,7 +33,7 @@ test('không đọc được đơn thì In bill và đóng; hết lỗi thì g�
     await nut(page, 'Gửi thuế').click();
     await expect(hop(page)).toHaveAttribute('data-state', 'done', { timeout: 15_000 });
   };
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await page.getByText(mot!, { exact: true }).click();
   await page.getByRole('button', { name: 'Hoá đơn điện tử', exact: true }).click();
   await gui();

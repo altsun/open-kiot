@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, itemId, open, scan } from './mau';
+import { toi } from './menu';
 
 const CHU = 'chu-km@vi-du.test';
 interface Row { id: string; code: string; kind: string; active: boolean; auto_apply: boolean; version: number; options: object; rules: object[]; archived: boolean }
@@ -39,7 +40,7 @@ test('khai giảm 25% ở màn thì quầy tính ngay; mất trả lời rồi b
   const [a, ...du] = await rows('E2EKM1');
   expect([du, a!.kind, a!.active, a!.options, a!.rules]).toEqual([[], 'percent', true, {}, [{ type: 'percent', item_id: await itemId(HANG.mu.sku), pct: '25' }]]);
 
-  await page.getByRole('link', { name: 'Bán hàng', exact: true }).click();
+  await toi(page, 'Bán hàng');
   await scan(page, HANG.mu.barcode);
   await expect(page.getByTestId('total')).toHaveText('30.000');
 

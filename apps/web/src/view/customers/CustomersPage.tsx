@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 01:42 PM Johnny Chu - Chu Hoàng Anh] L1-KH2 — VIEW màn Khách hàng: tìm theo SĐT / tên không dấu, bảng lọc theo cột, bấm khách xem lịch sử mua. ADAPT open-pos@104b3075:react/src/features/customers/{CustomersPage,CustomerOrders}.tsx trên DataGrid của lõi.
 // [2026-12-28 08:51 AM Johnny Chu - Chu Hoàng Anh] L1-KHACH-HANG — cột hạng, xuất Excel đúng các dòng đang lọc, điểm và hạng ở lịch sử mua (CustomersPage.tsx:40,85; CustomerOrders.tsx:63)
 import { useRef, useState } from 'react';
@@ -23,6 +24,7 @@ import { fileStamp, sheetFile } from '../../model/stock/sheet';
 import { saveFile } from '../save-file';
 import { CustomerSheet } from './CustomerSheet';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
+import { PageHead } from '../shell/PageHead';
 
 type P = { x: Customers; t: ShellT; f: Fmt };
 
@@ -44,10 +46,12 @@ export function CustomersPage({ call, identity, hash, onSignedOut }: CounterPage
       {() => (
         <main className="ks-orders">
           <DataGridStyles /><FilterKitStyles />
-          <div className="ks-filters">
-            <label className="bz-field">{t('c_find')}<input type="search" autoComplete="off" value={x.text} placeholder={t('c_find_ph')} onChange={(e) => x.setText(e.target.value)} /></label>
+          <PageHead title={t('customer_label')}>
             <Btn disabled={x.list.busy} onClick={x.refresh}>{t(x.list.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
             <Btn onClick={excel}>{t('c_excel')}</Btn>
+          </PageHead>
+          <div className="ks-filters">
+            <label className="bz-field">{t('c_find')}<input type="search" autoComplete="off" value={x.text} placeholder={t('c_find_ph')} onChange={(e) => x.setText(e.target.value)} /></label>
           </div>
           {none ? <p className="ks-warn" role="alert">{t('c_excel_none')}</p> : null}
           <List x={x} t={t} f={f} shown={shown} />

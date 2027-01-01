@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, HANG_RIENG, client, dialog, itemId, open } from './mau';
+import { toi } from './menu';
 
 const QL = 'quan-ly@vi-du.test';
 const submit = (p: Page) => dialog(p).getByRole('button', { name: 'Xác nhận hoàn' });
@@ -117,7 +118,7 @@ test('danh sách phiếu hoàn: lọc theo khoảng ngày, lọc cột, dòng c�
   };
   const a = await back('1', 'lỗi chỉ', 'TM');
   await open(page, 'TRADS', 'lan@vi-du.test');
-  await page.getByRole('link', { name: 'Hoàn hàng' }).click();
+  await toi(page, 'Hoàn hàng');
   const rows = page.locator('.ks-orders tbody tr');
   const col = (h: string) => page.locator('.bz-grid-filter input').nth(['STT', 'Mã hoàn', 'Đơn gốc', 'Khách hàng', 'SĐT', 'Tổng tiền', 'Số món', 'Ngày tạo', 'Lý do', 'Hoàn bằng', 'Quầy'].indexOf(h));
   await expect(rows.filter({ hasText: a.return_no! })).toContainText('lỗi chỉ');

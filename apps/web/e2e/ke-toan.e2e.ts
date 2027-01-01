@@ -4,6 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, MAT_KHAU, signIn } from './mau';
+import { muc } from './menu';
 
 const TENANT = 9001;
 const OWNER = 'chu@vi-du.test';
@@ -35,7 +36,7 @@ test('lọc việc bị chặn, xem lý do, gửi lại; dòng đã ghi sổ bá
   await query(`UPDATE kiot_quay SET chi_nhanh = 'CN01' WHERE tenant_id = $1 AND code = 'KETOAN'`, [TENANT]);
 
   await signIn(page, OWNER);
-  await expect(page.getByRole('link', { name: 'Đơn hàng' })).toBeVisible(); // đăng nhập xong ở màn bán
+  await expect(muc(page, 'Đơn hàng')).toHaveCount(1); // đăng nhập xong ở màn bán
   await page.goto('/#/kiot.chung-tu-ke-toan/list');
   await page.getByRole('link', { name: 'Gửi Kế toán', exact: true }).click();
   const line = (no: string) => page.locator('tbody tr').filter({ hasText: no });

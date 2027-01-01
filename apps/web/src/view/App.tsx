@@ -7,8 +7,7 @@ import { ScreenRenderer } from '@bizcity/web-shell/components';
 import { OpenSilkFooter } from '@bizcity/web-shell/footer';
 import { SignOutButton } from '@bizcity/web-shell/auth-screen';
 import { ScreenStyles } from '@bizcity/web-shell/screen-css';
-import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
-import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
+import { BASE_CSS } from './shell/kiot-css';
 import { useShell } from '../controller/useShell';
 import type { KeyedCall } from '../model/http';
 import { hashOf, SALE_HASH } from '../model/route';
@@ -24,7 +23,7 @@ export function App({ call, onSignedOut }: { call: KeyedCall; onSignedOut?: () =
   return (
     <div className="kiot-app">
       {/* [2026-12-01 11:50 PM Johnny Chu - Chu Hoàng Anh] P1-4 — token bizcity_ux@1 + ui-kit của web-shell: thiếu token thì viền ô nhập, nút không có màu */}
-      <style>{TOKENS_CSS}{UI_KIT_CSS}</style>
+      <style>{BASE_CSS}</style>
       <ScreenStyles />
       <header className="kiot-top"><b>{vi.appName}</b> <span className="kiot-sub">{vi.adminSubtitle}</span>{onSignedOut ? <SignOutButton call={call} onSignedOut={onSignedOut} /> : null}</header>
       <nav className="kiot-nav" aria-label={vi.menu}>

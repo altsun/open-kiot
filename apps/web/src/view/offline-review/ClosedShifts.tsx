@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-31 10:31 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET-MAN — VIEW ca đã chốt và biên bản của ca kèm phần tiền về sau: đơn gửi bù sau khi chốt, đơn lập khi quầy chưa mở ca mới. Dùng ở màn duyệt (mọi quầy trong phạm vi) và ở màn Ca bán (quầy đang chọn).
 import { useState, type ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -11,6 +12,7 @@ import { cashierError } from '../../model/sale/errors';
 import { abs, showMoney, sign, type Fmt } from '../../model/sale/money';
 import { Summary } from '../shift/ShiftPanel';
 import './offline-review.css';
+import { PageHead } from '../shell/PageHead';
 
 interface Props { api: ReviewApi; /** null = mọi quầy trong phạm vi. */ quay: string | null; t: ShellT; f: Fmt }
 
@@ -27,7 +29,8 @@ export function ClosedShifts({ api, quay, t, f }: Props) {
   return (
     <>
       <p className="om-lead"><span>{t('om_shift_lead')}</span></p>
-      <div className="ks-filters"><label className="om-check"><input type="checkbox" checked={late} onChange={(ev) => { setLate(ev.target.checked); setWalk([null]); }} /> {t('om_only_late')}</label><Btn disabled={busy} onClick={() => setTurn((n) => n + 1)}>{t('om_refresh')}</Btn></div>
+      <PageHead title={t(quay === null ? 'om_title' : 'om_tab_shifts')}><Btn disabled={busy} onClick={() => setTurn((n) => n + 1)}>{t('om_refresh')}</Btn></PageHead>
+      <div className="ks-filters"><label className="om-check"><input type="checkbox" checked={late} onChange={(ev) => { setLate(ev.target.checked); setWalk([null]); }} /> {t('om_only_late')}</label></div>
       {e ? <State kind="error" error={{ message: t('om_shift_failed'), hint: e.title, code: e.code }} action={<Btn tone="primary" onClick={() => setTurn((n) => n + 1)}>{t('retry')}</Btn>} /> : !data ? <State kind="loading" title={t('om_shift_loading')} />
         : data.items.length === 0 ? <State kind="empty" title={t(late ? 'om_shift_none_late' : 'om_shift_none')} /> : (
           <div className="om-wrap"><table className="om-table" data-testid="om-shifts">

@@ -4,9 +4,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { MAT_KHAU, open, signIn } from './mau';
+import { moMuc, muc, toi } from './menu';
 
 const admin = 'Quản trị cửa hàng';
-const menu = (p: Page) => p.getByRole('button', { name: 'Quản trị', exact: true });
+const menu = (p: Page) => muc(p, 'Mở trang quản trị');
 const roiMay = async (p: Page) => { await p.getByRole('button', { name: 'Nhân viên phụ trách' }).click(); await p.getByRole('button', { name: 'Đăng xuất' }).click(); };
 test('thu ngân đăng nhập ở địa chỉ trống hay địa chỉ quản trị đều về máy bán; đang bán mà gõ địa chỉ quản trị cũng về', async ({ page }) => {
   for (const at of ['/', '/#/quan-tri']) {
@@ -32,7 +33,7 @@ test('thu ngân đăng nhập ở địa chỉ trống hay địa chỉ quản t
 test('quản lý đăng nhập cũng vào máy bán, và vẫn mở được khung quản trị', async ({ page }) => {
   await signIn(page, 'quan-ly@vi-du.test');
   await expect(page.getByRole('combobox', { name: 'Quầy', exact: true })).toBeVisible();
-  await expect(menu(page)).toBeVisible();
+  await expect(await moMuc(page, 'Mở trang quản trị')).toBeVisible();
   await page.goto('/#/quan-tri');
   await expect(page.getByText(admin)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Giá bán' })).toBeVisible();
@@ -40,7 +41,7 @@ test('quản lý đăng nhập cũng vào máy bán, và vẫn mở được khu
 
 test('đăng xuất ở máy bán thì về màn đăng nhập; tải lại hay bấm lùi vẫn ở đó, đăng nhập lại thì vào máy bán', async ({ page }) => {
   await open(page, 'TRONG');
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await roiMay(page);
   const pass = page.locator('input[type="password"]');
   await expect(pass).toBeVisible();

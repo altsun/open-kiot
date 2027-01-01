@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 10:14 PM Johnny Chu - Chu Hoàng Anh] L2-QR-GD — VIEW màn Quản lý giao dịch thanh toán: lọc ngày, bảng 13 cột, tổng của trang, phân trang, xuất Excel. ADAPT open-pos react/src/features/payments/PaymentTransactionsPage.tsx.
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Badge, Btn, State } from '@bizcity/web-shell/ui-kit';
@@ -13,6 +14,7 @@ import { saveFile } from '../save-file';
 import { sheet } from '../sheet';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import './bank-txn.css';
+import { PageHead } from '../shell/PageHead';
 
 export function BankTxnPage({ call, identity, onSignedOut }: CounterPageProps & { identity?: Identity }) {
   const x = useBankTxnPage(call, identity), { t, f } = useSaleT();
@@ -26,13 +28,15 @@ function List({ api, quay, t, f }: { api: BankTxnApi; quay: string; t: ShellT; f
   const e = x.got && 'error' in x.got ? cashierError(x.got.error, [], t, f) : null;
   return (
     <main className="ks-orders bt">
+      <PageHead title={t('bt_title')}>
+        <Btn disabled={x.busy || x.bad} onClick={x.refresh}>{t('bt_refresh')}</Btn>
+        <Btn disabled={!rows.length} title={rows.length ? undefined : t('bt_nothing')} onClick={excel}>{t('bt_excel')}</Btn>
+      </PageHead>
       <form className="ks-filters" onSubmit={(ev) => { ev.preventDefault(); x.search(); }}>
         <label className="bz-field">{t('bt_from')}<input type="date" value={x.draft.from} max={today} onChange={(ev) => x.range({ from: ev.target.value })} /></label>
         <label className="bz-field">{t('bt_to')}<input type="date" value={x.draft.to} max={today} onChange={(ev) => x.range({ to: ev.target.value })} /></label>
         <label className="bz-field">{t('bt_size')}<select value={x.q.size} onChange={(ev) => x.size(Number(ev.target.value))}>{PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
         <Btn type="submit" tone="primary" disabled={x.bad || x.busy}>{t('bt_search')}</Btn>
-        <Btn disabled={x.busy || x.bad} onClick={x.refresh}>{t('bt_refresh')}</Btn>
-        <Btn disabled={!rows.length} title={rows.length ? undefined : t('bt_nothing')} onClick={excel}>{t('bt_excel')}</Btn>
       </form>
       {x.bad ? <p className="ks-err" role="alert">{t('bt_bad_range')}</p> : null}
       {data ? <div className="bt-sum" role="status"><span data-testid="bt-count">{t('bt_count', { n: data.total.toLocaleString('vi-VN'), page: data.page + 1, pages })}</span><Pages page={data.page} total={data.total} size={data.size} busy={x.busy} go={x.page} t={t} /></div> : null}

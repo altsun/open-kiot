@@ -34,7 +34,7 @@ export function IssueForm({ v, api, onDone, onClose, t, f }: P & { onDone: (no: 
   const submit = () => { if (held) { void s.submit(held.body); return; } setAsked(true); if (!issue && o.data) void s.submit({ draft: { reason_code: code, note: note.trim(), lines: ready.lines }, lines }); };
   return (
     <Sheet open title={t('st_issue_new')} busy={busy} onClose={onClose} error={sendNote(s, (e) => issueError(e, lines, t, f), t) ?? (asked ? issue : null)}
-      footer={<><Btn onClick={onClose} disabled={busy}>{t('cancel')}</Btn><Btn type="submit" form="st-issue" tone="primary" disabled={busy || !s.ready || (!held && !o.data)}>{t(busy ? 'st_issue_saving' : held ? 'st_again' : 'st_issue_save')}</Btn></>}>
+      footer={<><span className="ks-sum">{t('st_lines_total', { n: lines.length })}</span><Btn onClick={onClose} disabled={busy}>{t('cancel')}</Btn><Btn type="submit" form="st-issue" tone="primary" disabled={busy || !s.ready || (!held && !o.data)}>{t(busy ? 'st_issue_saving' : held ? 'st_again' : 'st_issue_save')}</Btn></>}>
       <form id="st-issue" className="ks-form ks-text st-form" onSubmit={(x) => { x.preventDefault(); submit(); }}>
         {!o.data && !held ? <Waiting error={o.error} title="st_issue_options_failed" retry={o.again} t={t} f={f} /> : (
           <fieldset className="st-plain" disabled={held !== null}>

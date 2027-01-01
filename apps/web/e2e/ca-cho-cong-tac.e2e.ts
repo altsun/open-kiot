@@ -4,6 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, confirm, dialog, open, row, scan } from './mau';
+import { toi } from './menu';
 
 test('chưa mở ca: hộp Thanh toán mở lúc công tắc chưa về thì đóng lại và hiện hộp Mở ca; giỏ còn nguyên, không có đơn nào', async ({ page }) => {
   const rule = (v: string) => query("UPDATE tenants SET settings = jsonb_set(settings, '{kiot,require_shift}', to_jsonb($1::text)) WHERE code = 'e2e'", [v]);
@@ -18,8 +19,8 @@ test('chưa mở ca: hộp Thanh toán mở lúc công tắc chưa về thì đ�
     await page.route('**/api/v1/kiot/cai-dat/ban-hang', async (r) => { await held; await r.continue(); });
     let sent = 0;
     page.on('request', (r) => { if (r.method() === 'POST' && r.url().endsWith('/api/v1/kiot/ban-hang')) sent++; });
-    await page.getByRole('link', { name: 'Đơn hàng' }).click();
-    await page.getByRole('link', { name: 'Bán hàng', exact: true }).click(); // màn bán dựng lại, hỏi lại công tắc
+    await toi(page, 'Đơn hàng');
+    await toi(page, 'Bán hàng'); // màn bán dựng lại, hỏi lại công tắc
     await expect(page.getByTestId('total')).toContainText('35.000');
     await page.keyboard.press('F7');
     await expect(confirm(page)).toBeVisible();

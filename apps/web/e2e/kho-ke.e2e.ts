@@ -7,6 +7,7 @@ import { btn, file, kho } from './kho-mau';
 import { client, dialog } from './mau';
 import { XLS_EXCEL95, XLS_KE } from '../test/xls-mau';
 import { xlsxOf } from '../test/xlsx-mau';
+import { toi } from './menu';
 
 const ke = (p: Page, ten: string) => p.getByRole('region', { name: ten, exact: true });
 const ma = async (p: Page) => p.locator('.st-shelf').evaluateAll((l) => l.map((s) => [s.querySelector('input')?.value ?? '(chưa xếp)', ...[...s.querySelectorAll('td:nth-child(3)')].map((x) => x.textContent)].join(' ')));
@@ -126,7 +127,11 @@ test('Excel: tệp mẫu có đủ mã; nhập .xlsx, .xls và .csv, bỏ mã tr
 test('chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lưu; lấy mẫu chi nhánh khác; lưu hỏng thì giữ bản đang sửa; xoá cấu hình có hỏi', async ({ page, request }) => {
   await vao(page);
   await btn(page, 'Đưa kệ Dãy B lên').click();
-  await page.getByRole('link', { name: 'Bán hàng', exact: true }).click();
+  await toi(page, 'Bán hàng'); // tab ghim: màn kệ vẫn mở nên không hỏi, quay lại thì bản đang sửa còn nguyên
+  await expect(hop(page)).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Kho', exact: true }).click();
+  expect((await ma(page))[0]).toContain('Dãy B');
+  await toi(page, 'Đơn hàng');
   await expect(hop(page)).toContainText('Rời màn khi chưa lưu?');
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL(/#\/kho\/ke$/);
@@ -179,6 +184,6 @@ test('chưa lưu mà rời màn thì hỏi; bỏ thay đổi về bản đã lư
   await dongY(page, 'Xoá cấu hình');
   await expect(state(page)).toContainText('chưa có cấu hình kệ');
   expect(await luu()).toBeUndefined();
-  await page.getByRole('link', { name: 'Bán hàng', exact: true }).click(); // không còn gì chưa lưu thì đi thẳng
+  await toi(page, 'Bán hàng'); // không còn gì chưa lưu thì đi thẳng
   await expect(page).toHaveURL(/#\/ban-hang/);
 });

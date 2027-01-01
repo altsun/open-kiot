@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 06:25 PM Johnny Chu - Chu Hoàng Anh] P5-MP — VIEW màn Thiết lập của cửa hàng; mỗi mục một thẻ, thêm mục thì thêm một dòng ở SECTIONS.
 import { State } from '@bizcity/web-shell/ui-kit';
 import { useMemo, type ComponentType } from 'react';
@@ -35,6 +36,7 @@ import { InvoicedStockSection } from './InvoicedStockSection';
 import { StockDiffSection } from './StockDiffSection';
 import { ThemeSection } from './ThemeSection';
 import { Under24Section } from './Under24Section';
+import { PageHead } from '../shell/PageHead';
 
 export interface SectionProps { call: KeyedCall; /** Đơn vị và người đang đăng nhập: chỗ giữ ý định gửi dở. */ scope: string; quay: string; canEdit: boolean; /** Xem được cấu hình của cả cửa hàng. */ canRead: boolean; t: ShellT; f: Fmt }
 const SECTIONS: readonly (readonly [slug: string, label: string, view: ComponentType<SectionProps>, open?: boolean])[] = [
@@ -75,6 +77,7 @@ export function SettingsPage({ call, identity, hash, onSignedOut }: CounterPageP
     <CounterFrame c={c} here="settings" call={call} onSignedOut={onSignedOut} anyCounter={!open} t={t} f={f}>
       {(quay) => (
         <main className="ks-orders">
+          <PageHead title={t('settings')} />
           <nav className="ks-chips" aria-label={t('settings')}>{SECTIONS.map(([s, label]) => <a key={s} className="bz-btn" href={`${SETTINGS_HASH}/${s}`} aria-current={s === here ? 'page' : undefined}>{t(label)}</a>)}</nav>
           {open || can(SETTINGS_READ) ? <Section call={call} scope={c.scope} quay={quay} canEdit={can(SETTINGS_WRITE)} canRead={can(SETTINGS_READ)} t={t} f={f} /> : <State kind="denied" title={t('st_forbidden')} />}
         </main>

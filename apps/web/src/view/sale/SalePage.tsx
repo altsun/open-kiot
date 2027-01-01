@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:29 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — xếp như mockup: khối tìm hàng, khối hoá đơn (dải hoá đơn + bảng), hàng dưới là khách hàng và tiền.
 // [2026-12-27 11:13 AM Johnny Chu - Chu Hoàng Anh] P3-2 — VIEW màn bán: đầu trang, thanh tab, ô tìm, bảng dòng, khung thanh toán. Chỉ nhận dữ liệu từ useSale, không fetch.
 import { useMemo, useState } from 'react';
 import { Btn, State } from '@bizcity/web-shell/ui-kit';
@@ -75,9 +76,9 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
       <SaleToolbar s={s} onBrowse={() => setBrowsing(true)} t={t} f={f} />
       {browsing ? <BrowseSheet call={call} quay={quay} s={s} onClose={() => { setBrowsing(false); s.searchRef.current?.focus(); }} t={t} f={f} /> : null}
       <ClockWarning t={t} />
-      <SaleTabs s={s} t={t} focus={focus} onFocus={() => setFocus((x) => !x)} />
       <div className="ks-body">
         <section className="ks-left">
+          <SaleTabs s={s} t={t} focus={focus} onFocus={() => setFocus((x) => !x)} />
           <ThemeEffects quay={quay} />
           {s.cart.saved ? null : <p className="ks-warn" role="alert">{t('not_saved')}</p>}
           {notice ? <p className="ks-warn" role="status">{t(/^(next|off)_/.test(notice.kind) ? notice.kind : notice.kind === 'busy' ? 'next_busy' : notice.kind === 'exchange' ? 'exchange_started' : notice.kind === 'exchange_full' ? 'exchange_full' : notice.kind === 'exchange_qr' ? 'exchange_no_qr' : notice.kind === 'qr_off' ? 'qr_off_pay' : notice.kind === 'ship_qr' ? 'ship_no_qr' : notice.kind === 'open' ? 'qr_left_open' : sign(notice.refund) > 0 ? 'qr_cancelled_refund' : 'qr_cancelled', { no: notice.no, amount: showMoney(notice.refund, f), why: s.qrOff ?? '' })}</p> : null}
@@ -87,8 +88,8 @@ function Body({ call, quay, s, t, f }: { call: KeyedCall; quay: string; s: Retur
           <LimitNote s={s} />
           <OfflinePromoNote s={s} t={t} f={f} />
           <LinesTable call={call} quay={quay} s={s} bad={(failure ?? quoteError)?.lineKeys ?? []} t={t} f={f} />
-          <CustomerBlock s={s} t={t} f={f} />
         </section>
+        <CustomerBlock s={s} t={t} f={f} />
         <PayPanel s={s} failure={failure} quoteError={quoteError} t={t} f={f} />
       </div>
       {s.promo.open ? <PromoSheet key={s.tab.id} call={call} quay={quay} s={s} t={t} f={f} /> : null}

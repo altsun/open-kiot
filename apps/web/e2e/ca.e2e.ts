@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, KHACH, client, confirm, dialog, itemId, loseReplies, open, row, scan, signIn, spyPrint } from './mau';
+import { toi } from './menu';
 
 const ca = (quay: string) => query(`SELECT c.status, c.opening_cash::text AS opening, c.counted_cash::text AS counted, c.expected_cash::text AS expected, c.difference::text AS diff, c.note, c.report->>'forced' AS forced, c.report->'cash_count' AS count, c.report->>'cash_other' AS other
   FROM kiot_ca c JOIN kiot_quay q ON q.id = c.quay_id AND q.tenant_id = c.tenant_id WHERE q.code = $1 ORDER BY c.id`, [quay]);
@@ -12,7 +13,7 @@ const field = (p: Page) => p.getByTestId('shift');
 const btn = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
 const stat = (p: Page, id: string) => p.getByTestId(`shift-${id}`);
 const sheets = (p: Page, denom: string) => p.getByLabel(`Số tờ ${denom}`, { exact: true });
-const goShift = (p: Page) => p.getByRole('link', { name: 'Ca bán' }).click();
+const goShift = (p: Page) => toi(p, 'Ca bán');
 
 test('ca trọn vòng: mở ca từ ô Chưa mở ca, xem số liệu, đếm két thiếu / thừa / khớp, chốt một lần, in phiếu, mở ca mới', async ({ page, request }) => {
   const printed = await spyPrint(page);
@@ -160,8 +161,8 @@ test('cửa hàng bắt buộc mở ca: vào màn bán được nhắc một l�
     await page.keyboard.press('Escape');
     await expect(dialog(page)).toHaveCount(0);
     await expect(page.getByText('Chưa mở ca bán hàng', { exact: true })).toBeVisible();
-    await page.getByRole('link', { name: 'Đơn hàng' }).click();
-    await page.getByRole('link', { name: 'Bán hàng', exact: true }).click();
+    await toi(page, 'Đơn hàng');
+    await toi(page, 'Bán hàng');
     await expect(row(page, HANG.khan.name)).toHaveCount(1);
     await expect(dialog(page)).toHaveCount(0); // chỉ nhắc một lần
     const sell = async () => { await page.keyboard.press('F7'); await expect(confirm(page)).toBeEnabled(); await page.keyboard.press('Enter'); };

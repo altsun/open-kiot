@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:24 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — names of header menu groups and columns.
 // [2026-12-31 09:29 PM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN — admin menu group names.
 // [2026-12-27 07:40 PM Johnny Chu - Chu Hoàng Anh] L1-KHUNG — app frame and header texts, English (same keys as shell-vi.ts).
 import type { shellVi } from './shell-vi';
@@ -10,7 +11,8 @@ export const shellEn: Record<keyof typeof shellVi, string> = {
   account: 'Staff on duty', account_title: 'Account: change password, sign out',
   shift_btn_open_title: 'Open shift: count the opening cash, then start selling', shift_btn_close_title: 'Close shift: count the drawer, review open work, print the shift report',
   menu_new: 'New', menu_new_in: 'Has new items', admin_open: 'Open admin pages', admin_loading: 'Loading…',
-  'admin_group.danh-muc': 'Catalog', 'admin_group.kiot': 'Store setup', admin_group_other: 'Other',
+  mn_menu: 'Menu', mn_overview: 'Overview', mn_stock: 'Stock', mn_fund: 'Cash and bank', mn_reports: 'Reports', mn_setup: 'Setup',
+  mn_move: 'Transfers', mn_onhand: 'Stock on hand', mn_cash: 'Cash fund', mn_bank: 'Bank', mn_shop: 'Store', mn_catalog: 'Catalog', mn_other: 'Other', mn_settings: 'Settings',
   pw_title: 'Change password', pw_hint: 'One password for every store and the admin pages.', pw_current: 'Current password', pw_next: 'New password', pw_confirm: 'Repeat new password',
   pw_need_current: 'Enter the current password', pw_too_short: 'The new password needs at least {min} characters', pw_same: 'The new password must differ from the current one', pw_need_confirm: 'Repeat the new password', pw_mismatch: 'The two new passwords do not match',
   pw_wrong: 'The current password is wrong', pw_failed: 'Could not change the password', pw_busy: 'Changing…', pw_done: 'Password changed.', pw_cancel: 'Cancel',

@@ -1,17 +1,23 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:24 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — chấm "mới" trên tab ghim: Đơn online không còn mục riêng trên menu.
 // [2026-12-27 07:55 PM Johnny Chu - Chu Hoàng Anh] L1-TAB — VIEW thanh tab trang (PORT open-pos@104b3075:react/src/features/sale/legacy/LegacyHeader.tsx): Bán hàng, tab ghim Phiếu chuyển kho kèm số việc đang chờ, các trang đã mở; kéo thả, đóng một tab, đóng tất cả.
-import { useContext, useState, type DragEvent } from 'react';
+import { useContext, useEffect, useRef, useState, type DragEvent } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
 import { Btn, Confirm } from '@bizcity/web-shell/ui-kit';
 import { PageTabsContext } from '../../controller/shell/usePageTabs';
+import { PageNewsContext } from '../../controller/shell/usePageNews';
+import { isNewPage } from '../../model/page-news';
 import { SALE_TAB, tabKey, type PageTab } from '../../model/page-tabs';
 import { STOCK_MOVE_HASH } from '../../model/route';
 import { ONLINE_HASH } from '../../model/online/api';
 
 export function TabStrip({ labelOf, t }: { labelOf: (key: string) => string; t: ShellT }) {
   const tabs = useContext(PageTabsContext);
+  const seen = useContext(PageNewsContext);
   const [drag, setDrag] = useState<string | null>(null);
+  const strip = useRef<HTMLDivElement>(null), active = tabs?.active;
+  useEffect(() => { strip.current?.querySelector('[data-on]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [active]); // màn hẹp: tab đang xem luôn thấy
   const [asking, setAsking] = useState<{ key: string } | { all: number } | null>(null);
   if (!tabs || tabs.active === null) return null;
   const { badge, online } = tabs, one = asking && 'key' in asking ? asking.key : null;
@@ -23,7 +29,7 @@ export function TabStrip({ labelOf, t }: { labelOf: (key: string) => string; t: 
     const count = isOnline ? t('tabs_online', { n }) : t('tabs_waiting', { receipts: badge.receipts, approvals: badge.approvals });
     return (
       <span key={x.key} className="ks-page" data-on={tabs.active === x.key || undefined} data-hot={hot || undefined} draggable={!x.pinned} onDragStart={() => setDrag(x.key)} onDragEnd={() => setDrag(null)} {...drop(x.key)}>
-        <button type="button" role="tab" aria-selected={tabs.active === x.key} title={t(x.pinned ? 'tabs_fixed' : 'tabs_drag', { name: label })} onClick={() => tabs.open(x.key)}>
+        <button type="button" role="tab" aria-selected={tabs.active === x.key} {...(isNewPage(x.key, seen) ? { 'data-new': true, title: t('menu_new') } : { title: t(x.pinned ? 'tabs_fixed' : 'tabs_drag', { name: label }) })} onClick={() => tabs.open(x.key)}>
           {label}{hot ? <>{' '}<em title={count} aria-label={count}>({n})</em></> : null}
         </button>
         {x.pinned ? null : <button type="button" aria-label={t('tabs_close', { name: label })} title={t('tabs_close', { name: label })} onClick={() => close(x.key)}>×</button>}
@@ -33,7 +39,7 @@ export function TabStrip({ labelOf, t }: { labelOf: (key: string) => string; t: 
   return (
     <>
     <div className="ks-pages">
-      <div role="tablist" aria-label={t('tabs_title')}>{Tab({ key: SALE_TAB, pinned: true })}{tabs.tabs.map(Tab)}</div>
+      <div ref={strip} role="tablist" aria-label={t('tabs_title')}>{Tab({ key: SALE_TAB, pinned: true })}{tabs.tabs.map(Tab)}</div>
       {tabs.tabs.some((x) => !x.pinned) ? <Btn size="sm" title={t('tabs_close_all_title')} onClick={closeAll}>{t('tabs_close_all')}</Btn> : null}
       <Confirm open={asking !== null} title={one ? t('tabs_ask_one', { name: labelOf(one) }) : t('tabs_ask_all')} consequence={one ? t('tabs_lose_one') : t('tabs_lose_all', { n: asking && 'all' in asking ? asking.all : 0 })}
         confirmLabel={t('tabs_lose_yes')} onCancel={() => setAsking(null)} onConfirm={() => { setAsking(null); if (one) tabs.close(one); else tabs.closeAll(); }} />

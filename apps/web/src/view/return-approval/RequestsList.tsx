@@ -39,7 +39,7 @@ export function RequestsList({ r, t, f }: { r: Returns; t: ShellT; f: Fmt }) {
   const e = got && 'error' in got ? cashierError(got.error, [], t, f) : null;
   return (
     <>
-      <label className="bz-field">{t('ra_status')}<select value={status} onChange={(x) => setStatus(x.target.value as RequestStatus | '')}><option value="">{t('ra_all')}</option>{(['pending', 'approved', 'rejected', 'used'] as const).map((s) => <option key={s} value={s}>{t(`ra_st.${s}`)}</option>)}</select></label>
+      <div className="ks-filters"><label className="bz-field">{t('ra_status')}<select value={status} onChange={(x) => setStatus(x.target.value as RequestStatus | '')}><option value="">{t('ra_all')}</option>{(['pending', 'approved', 'rejected', 'used'] as const).map((s) => <option key={s} value={s}>{t(`ra_st.${s}`)}</option>)}</select></label></div>
       {e ? <State kind="error" error={{ message: t('ra_failed'), hint: e.title, code: e.code }} action={<Btn tone="primary" onClick={reload}>{t('retry')}</Btn>} /> : !got || busy ? <State kind="loading" title={t('ra_loading')} />
         : 'data' in got && got.data.length === 0 ? <State kind="empty" title={t('ra_none')} /> : 'data' in got ? <DataGrid rows={got.data} columns={columns} rowKey={(x) => x.request_id} storageKey="kiot.yeu-cau-tra" format={f} /> : null}
       {ask ? <AskSheet scope={r.scope} ask={{ slot: `duyet-tra:${ask.x.request_id}:${ask.approve}`, title: t(ask.approve ? 'ra_approve' : 'ra_reject'), yes: t(ask.approve ? 'ra_approve' : 'ra_reject'), reason: t(ask.approve ? 'ra_note' : 'ra_reject_reason'), ...(ask.approve ? {} : { min: 3, danger: true }),

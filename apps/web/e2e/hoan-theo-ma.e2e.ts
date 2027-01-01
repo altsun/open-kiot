@@ -3,6 +3,7 @@
 // [2026-12-27 03:38 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-TIEN — E2E màn Hoàn hàng: gõ mã đơn rồi bấm Hoàn / đổi.
 import { expect, test } from '@playwright/test';
 import { HANG, client, dialog, itemId, open } from './mau';
+import { toi } from './menu';
 
 const QL = 'quan-ly@vi-du.test';
 
@@ -10,7 +11,7 @@ test('gõ mã đơn rồi bấm "Hoàn / đổi" thì mở hộp hoàn của đ�
   const post = await client(request);
   const sale = await post('/api/v1/kiot/ban-hang', { quay: 'TRADS', lines: [{ line_key: 'a', item_id: await itemId(HANG.khan.sku), unit: 'Gói', qty: '1' }], payments: [{ method: 'TM', amount: '35000' }] });
   await open(page, 'TRADS', QL);
-  await page.getByRole('link', { name: 'Hoàn hàng' }).click();
+  await toi(page, 'Hoàn hàng');
   const code = page.getByLabel('Mã đơn', { exact: true }), go = page.getByRole('button', { name: 'Hoàn / đổi' });
   await expect(go).toBeDisabled();
   await code.fill('HD-KHONG-CO');

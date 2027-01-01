@@ -4,6 +4,7 @@
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, MAT_KHAU, open, row, scan } from './mau';
+import { muc } from './menu';
 
 const CHU = 'chu-ol-tab@vi-du.test', BOT = 9001;
 /** Bật lại qua API: bảng cài đặt chỉ thêm dòng, không xoá được. */
@@ -80,7 +81,7 @@ const doi = async (page: Page, ten: RegExp) => {
 test('cửa hàng tắt đơn online: tab và mục menu mất ngay, địa chỉ cũ về màn bán; bật lại thì có', async ({ page }) => {
   await khep();
   await open(page, 'OLTAB', CHU);
-  const menu = page.locator('.ks-top').getByRole('link', { name: 'Đơn online', exact: true });
+  const menu = muc(page, 'Đơn online'); // từ L1-GIAO-DIEN-2 màn này chỉ có ở tab ghim
   await expect(ghim(page)).toBeVisible();
   await doi(page, /^Tắt/);
   await expect(ghim(page)).toHaveCount(0);
@@ -92,7 +93,8 @@ test('cửa hàng tắt đơn online: tab và mục menu mất ngay, địa ch�
   await expect(page.getByRole('tab', { name: 'Bán hàng', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expect(ghim(page)).toHaveCount(0);
   await doi(page, /^Bật/);
-  await expect(menu).toBeVisible();
+  await expect(ghim(page)).toBeVisible();
+  await expect(menu).toHaveCount(0);
   await expect(page.getByRole('tablist', { name: 'Trang đang mở' }).getByRole('tab')).toHaveText([/^Bán hàng/, /^Phiếu chuyển kho/, /^Đơn online/, /^Chính sách/, /^Giao dịch thanh toán/, /^Thiết lập/]);
 });
 

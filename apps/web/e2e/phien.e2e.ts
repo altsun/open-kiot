@@ -4,6 +4,7 @@
 // [2026-12-27 10:40 PM Johnny Chu - Chu Hoàng Anh] L1-PHIEN-2 — chờ lần làm mới đang bay xong mới tải lại trang.
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { HANG, open, row, scan, search, signIn } from './mau';
+import { toi } from './menu';
 
 /** Vé mà trang đang giữ coi như hết hạn: máy chủ thật từ chối (401), vé cấp sau đó vẫn dùng được. */
 async function hetHan(ctx: BrowserContext) {
@@ -26,7 +27,7 @@ async function hetHan(ctx: BrowserContext) {
     yen: () => expect.poll(() => dangGoi === 0 && Date.now() - cuoi > 1000).toBe(true) };
 }
 const manKhach = async (p: Page) => {
-  await p.getByRole('link', { name: 'Khách hàng' }).click();
+  await toi(p, 'Khách hàng');
   await expect(p.getByRole('combobox', { name: 'Quầy', exact: true })).toHaveValue('TRONG');
 };
 
@@ -81,7 +82,7 @@ test('phiên bị đóng giữa ca: về màn đăng nhập; đăng nhập lại
   ve.batDau();
   await context.clearCookies(); // trình duyệt không còn giữ phiên: máy chủ thật từ chối làm mới
   // [2026-12-28 11:34 PM Johnny Chu - Chu Hoàng Anh] TICH-HOP-12 — một lần gọi nền có thể bị từ chối và đưa về màn đăng nhập trước khi kịp bấm; hai đường đều phải ra màn đăng nhập
-  await page.getByRole('link', { name: 'Đơn hàng' }).click({ timeout: 3_000 }).catch(() => undefined);
+  await toi(page, 'Đơn hàng', 3_000).catch(() => undefined);
   await expect(page.locator('input[type="password"]')).toBeVisible();
   await page.reload();
   const sent = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().endsWith('/api/v1/kiot/nhat-ky') && (r.request().postData() ?? '').includes('signed_out'));

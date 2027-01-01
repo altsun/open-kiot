@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, MAT_KHAU, client, dialog, itemId, open, search, signIn } from './mau';
+import { dangO, nhom, thanhNhom, toi } from './menu';
 
 const btn = (p: Page, name: string) => p.getByRole('button', { name, exact: true });
 const card = (p: Page) => p.getByRole('button', { name: 'Nhân viên phụ trách' });
@@ -12,10 +13,10 @@ const quay = (p: Page) => p.getByRole('combobox', { name: 'Quầy', exact: true 
 const MAN = [
   ['Đơn hàng', '#/don-hang', (p: Page) => p.getByRole('columnheader', { name: 'Số phiếu' }).or(p.getByText('Không có đơn'))],
   ['Hoàn hàng', '#/hoan-hang', null], ['Khách hàng', '#/khach', null], ['Ca bán', '#/ca', (p: Page) => p.getByRole('heading', { name: 'Mở ca' })],
-  ['Quản lý quỹ', '#/quy', null], ['Phiếu chuyển tiền', '#/chuyen-tien', null], ['Kho', '#/kho', null], ['Phiếu chuyển kho', '#/chuyen-kho', null], ['Gửi thuế', '#/gui-thue', null],
+  ['Quản lý quỹ', '#/quy', null], ['Phiếu chuyển tiền', '#/chuyen-tien', null], ['Báo cáo tồn kho', '#/kho/ton', null], ['Phiếu chuyển kho', '#/chuyen-kho', null], ['Gửi thuế', '#/gui-thue', null],
 ] as const;
-const dangO = async (p: Page, ten: string, dau: (typeof MAN)[number][2]) => {
-  await expect(p.locator('.ks-top nav a[aria-current="page"]')).toHaveText(ten);
+const oMan = async (p: Page, ten: string, dau: (typeof MAN)[number][2]) => {
+  await dangO(p, ten);
   if (dau) await expect(dau(p).first()).toBeVisible();
   await expect(p.locator('.kiot-crash')).toHaveCount(0);
 };
@@ -25,16 +26,16 @@ test('địa chỉ trống mở màn bán; mỗi màn mở được bằng menu 
   await page.goto('/');
   await expect(search(page)).toBeFocused();
   for (const [ten, dia, dau] of MAN) {
-    await page.getByRole('navigation').getByRole('link', { name: ten, exact: true }).click();
-    await dangO(page, ten, dau);
+    await toi(page, ten);
+    await oMan(page, ten, dau);
     expect(new URL(page.url()).hash).toBe(dia);
   }
   for (const [ten, dia, dau] of MAN) {
     await page.goto('about:blank');
     await page.goto(`/${dia}`);
-    await dangO(page, ten, dau);
+    await oMan(page, ten, dau);
   }
-  await page.getByRole('navigation').getByRole('link', { name: 'Bán hàng', exact: true }).click();
+  await toi(page, 'Bán hàng');
   await expect(search(page)).toBeFocused();
   await page.goto('/#/khong-co-man-nay');
   await expect(page.getByRole('alert')).toContainText('404 - Không có trang này');
@@ -47,7 +48,7 @@ test('tệp màn của bản cũ không còn: tự tải lại đúng một lầ
   await page.route('**/assets/OrdersPage-*.js', (r) => r.abort());
   let taiLai = 0;
   page.on('load', () => { taiLai++; });
-  await page.getByRole('link', { name: 'Đơn hàng', exact: true }).click();
+  await toi(page, 'Đơn hàng');
   const loi = page.getByRole('alert');
   await expect(loi).toContainText('Không mở được màn này');
   await expect(loi).toContainText('POS vừa được cập nhật. Bấm Tải lại để dùng bản mới.');
@@ -59,8 +60,8 @@ test('tệp màn của bản cũ không còn: tự tải lại đúng một lầ
   await expect(search(page)).toBeFocused();
   await page.unroute('**/assets/OrdersPage-*.js');
   await page.reload();
-  await page.getByRole('link', { name: 'Đơn hàng', exact: true }).click();
-  await dangO(page, 'Đơn hàng', null);
+  await toi(page, 'Đơn hàng');
+  await oMan(page, 'Đơn hàng', null);
 });
 
 test('màn vẽ hỏng: báo lỗi thay cho trang trắng, bấm Tải lại thì mở lại được', async ({ page, request }) => {
@@ -71,18 +72,18 @@ test('màn vẽ hỏng: báo lỗi thay cho trang trắng, bấm Tải lại th�
     for (const d of x.data.items) d.payments = null; // dữ liệu sai kiểu: màn ném lỗi khi vẽ
     await r.fulfill({ response: tra, json: x });
   });
-  await page.getByRole('link', { name: 'Đơn hàng', exact: true }).click();
+  await toi(page, 'Đơn hàng');
   await expect(page.getByRole('alert')).toContainText('Có lỗi khi mở màn. Bấm Tải lại để thử lại; vẫn lỗi thì báo người hỗ trợ.');
   await page.unroute('**/api/v1/kiot/ban-hang?**');
   await btn(page, 'Tải lại').click();
-  await dangO(page, 'Đơn hàng', null);
+  await oMan(page, 'Đơn hàng', null);
 });
 
 test('đầu trang: tên cửa hàng, thẻ nhân viên; menu mở / đóng, bấm ngoài, Esc trả con trỏ, không tràn mép', async ({ page }) => {
-  await open(page, 'KHUNG', 'quan-ly@vi-du.test'); // người bán không có menu Quản trị (L4-VAO-MAY-BAN)
-  await expect(page.locator('.ks-top > b')).toHaveText('Cửa hàng E2E');
+  await open(page, 'KHUNG', 'quan-ly@vi-du.test'); // người bán không có mục quản trị trong nhóm Thiết lập (L4-VAO-MAY-BAN)
+  await expect(page.locator('.ks-top > b')).toContainText('Cửa hàng E2E');
   await expect(card(page)).toContainText('Quản lý');
-  const quanTri = btn(page, 'Quản trị'), moTrang = page.getByRole('link', { name: 'Mở trang quản trị' }), doi = btn(page, 'Đổi mật khẩu');
+  const quanTri = nhom(page, 'Thiết lập'), moTrang = page.getByRole('link', { name: 'Mở trang quản trị' }), doi = btn(page, 'Đổi mật khẩu');
   await expect(doi).toBeHidden();
   await card(page).click();
   await expect(doi).toBeVisible();
@@ -100,7 +101,8 @@ test('đầu trang: tên cửa hàng, thẻ nhân viên; menu mở / đóng, b�
   await expect(doi).toBeHidden();
   for (const width of [1366, 700, 360]) {
     await page.setViewportSize({ width, height: 700 });
-    for (const [nut, bang] of [[quanTri, moTrang], [card(page), doi]] as const) {
+    const thietLap = width > 1100 ? quanTri : thanhNhom(page).getByRole('button'); // màn hẹp: một nút Menu mở đủ các nhóm
+    for (const [nut, bang] of [[thietLap, moTrang], [card(page), doi]] as const) {
       await nut.click();
       const o = (await page.locator('.ks-menu-panel').filter({ has: bang }).boundingBox())!;
       expect(o.x, `mép trái ở ${width}`).toBeGreaterThanOrEqual(7.5);
@@ -167,10 +169,10 @@ test('đổi mật khẩu ở quầy: lỗi báo tại ô, đổi xong máy này
   await expect(hop).toHaveCount(0);
   await expect(page.getByText('Đã đổi mật khẩu.')).toBeVisible();
   // máy này: gọi tiếp và tải lại đều không phải đăng nhập
-  await page.getByRole('link', { name: 'Đơn hàng', exact: true }).click();
-  await dangO(page, 'Đơn hàng', null);
+  await toi(page, 'Đơn hàng');
+  await oMan(page, 'Đơn hàng', null);
   await page.reload();
-  await dangO(page, 'Đơn hàng', null);
+  await oMan(page, 'Đơn hàng', null);
   await may2.reload();
   await expect(may2.locator('input[type="password"]')).toBeVisible();
   await may2.context().close();

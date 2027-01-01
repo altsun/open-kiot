@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:24 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tên nhóm và cột của menu đầu trang.
 // [2026-12-31 09:29 PM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN — tên nhóm menu Quản trị.
 // [2026-12-27 07:40 PM Johnny Chu - Chu Hoàng Anh] L1-KHUNG — chữ khung ứng dụng và đầu trang, tiếng Việt (câu theo RouteError, PosHeader, ChangePasswordDialog của OpenPOS).
 export const shellVi = {
@@ -8,7 +9,8 @@ export const shellVi = {
   account: 'Nhân viên phụ trách', account_title: 'Tài khoản: đổi mật khẩu, đăng xuất',
   shift_btn_open_title: 'Mở ca: đếm tiền đầu ca trong két rồi mở ca để bán', shift_btn_close_title: 'Chốt ca: đếm két theo mệnh giá, xem việc còn dở, in phiếu chốt ca',
   menu_new: 'Mới', menu_new_in: 'Có mục mới', admin_open: 'Mở trang quản trị', admin_loading: 'Đang tải…',
-  'admin_group.danh-muc': 'Danh mục', 'admin_group.kiot': 'Thiết lập cửa hàng', admin_group_other: 'Nhóm khác',
+  mn_menu: 'Menu', mn_overview: 'Tổng quan', mn_stock: 'Kho', mn_fund: 'Quỹ - Ngân hàng', mn_reports: 'Báo cáo', mn_setup: 'Thiết lập',
+  mn_move: 'Chuyển kho', mn_onhand: 'Tồn kho', mn_cash: 'Quỹ tiền mặt', mn_bank: 'Ngân hàng', mn_shop: 'Cửa hàng', mn_catalog: 'Danh mục', mn_other: 'Khác', mn_settings: 'Cài đặt',
   pw_title: 'Đổi mật khẩu', pw_hint: 'Mật khẩu dùng chung cho mọi cửa hàng và trang quản trị.', pw_current: 'Mật khẩu hiện tại', pw_next: 'Mật khẩu mới', pw_confirm: 'Nhập lại mật khẩu mới',
   pw_need_current: 'Nhập mật khẩu hiện tại', pw_too_short: 'Mật khẩu mới cần ít nhất {min} ký tự', pw_same: 'Mật khẩu mới phải khác mật khẩu hiện tại', pw_need_confirm: 'Nhập lại mật khẩu mới', pw_mismatch: 'Hai ô mật khẩu mới không khớp',
   pw_wrong: 'Mật khẩu hiện tại không đúng', pw_failed: 'Không đổi được mật khẩu', pw_busy: 'Đang đổi…', pw_done: 'Đã đổi mật khẩu.', pw_cancel: 'Huỷ',

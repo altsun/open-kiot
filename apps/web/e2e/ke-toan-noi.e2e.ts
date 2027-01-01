@@ -7,6 +7,7 @@ import type { AddressInfo } from 'node:net';
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { signIn } from './mau';
+import { muc } from './menu';
 
 const TENANT = 9001, OWNER = 'chu-noi@vi-du.test';
 const GOOD = `kt_dung_${randomBytes(12).toString('hex')}`, BAD = `kt_sai_${randomBytes(12).toString('hex')}`;
@@ -32,7 +33,7 @@ test.afterAll(async () => {
 
 const openForm = async (p: Page, email: string) => {
   await signIn(p, email);
-  await expect(p.getByRole('link', { name: 'Đơn hàng' })).toBeVisible();
+  await expect(muc(p, 'Đơn hàng')).toHaveCount(1);
   await p.goto('/#/kiot.ket-noi-ke-toan/list');
 };
 /** Mọi bảng của CSDL có dòng nào chứa một trong các khoá. */

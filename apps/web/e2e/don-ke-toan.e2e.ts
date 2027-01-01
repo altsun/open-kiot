@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, itemId, KHACH, open } from './mau';
+import { toi } from './menu';
 
 const TENANT = 9001;
 let sale = '';
@@ -20,7 +21,7 @@ test.beforeAll(async ({ request }) => {
   await seed('pkt-1', 'BL-KT-0001', KHACH.code, KHACH.name); await seed('pkt-2', 'BL-KT-0002', 'KH-LA', 'Khách lạ');
 });
 test.afterAll(async () => { for (const x of ['kiot_ban_ke_toan', 'kiot_ban_ke_toan_moc']) await query(`DELETE FROM ${x} WHERE tenant_id = $1`, [TENANT]); });
-const go = async (p: Page) => { await open(p, 'PHKT'); await p.getByRole('link', { name: 'Đơn hàng' }).click(); await expect(row(p, 'BL-KT-0001')).toBeVisible(); };
+const go = async (p: Page) => { await open(p, 'PHKT'); await toi(p, 'Đơn hàng'); await expect(row(p, 'BL-KT-0001')).toBeVisible(); };
 
 test('phiếu kế toán hiện mờ cạnh đơn của quầy, không cộng vào chân bảng; lọc riêng nguồn Kế toán; trạng thái khác Hoàn tất thì không có', async ({ page }) => {
   await go(page);
@@ -59,7 +60,7 @@ test('bán tiếp cho khách của phiếu kế toán chỉ khi khách có trong
 test('không hỏi được phiếu kế toán: đơn của quầy vẫn đủ, có câu báo nhỏ', async ({ page }) => {
   await page.route(/\/api\/v1\/kiot\/phieu-ban-ke-toan\?/, (r) => r.abort());
   await open(page, 'PHKT');
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await expect(row(page, sale)).toBeVisible();
   await expect(page.getByText('Chưa đọc được phiếu kế toán mới; đơn của quầy vẫn đủ.')).toBeVisible();
 });

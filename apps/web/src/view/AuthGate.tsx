@@ -6,12 +6,11 @@
 import { useMemo } from 'react';
 import type { ActionRoutes } from '@bizcity/web-shell/action-client';
 import { AuthStyles, ChangePasswordScreen, SignInScreen } from '@bizcity/web-shell/auth-screen';
-import { TOKENS_CSS } from '@bizcity/web-shell/ui-kit-tokens';
 import { State } from '@bizcity/web-shell/ui-kit';
-import { UI_KIT_CSS } from '@bizcity/web-shell/ui-kit-css';
 import { useSession } from '../controller/useSession';
 import { ONE_SHOP, withoutPlaceholder } from '../model/sign-in';
 import { Root } from './Root';
+import { BASE_CSS } from './shell/kiot-css';
 import { vi } from '../i18n/vi';
 
 export function AuthGate({ routes, tenantCode }: { routes: ActionRoutes; tenantCode?: string }) {
@@ -19,7 +18,7 @@ export function AuthGate({ routes, tenantCode }: { routes: ActionRoutes; tenantC
   if (stage.kind === 'app') return <Root call={call} onSignedOut={signedOut} />;
   return (
     <>
-      <style>{TOKENS_CSS}{UI_KIT_CSS}</style>
+      <style>{BASE_CSS}</style>
       <AuthStyles />
       {stage.kind === 'checking' ? <State kind="loading" title={vi.loading} />
         : stage.kind === 'change-password'

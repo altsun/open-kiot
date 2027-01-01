@@ -117,7 +117,8 @@ test('khuyến mại và làm tròn tính trên máy lúc mất mạng khớp m�
     await scan(page, sp.barcode, sp.barcode, sp.barcode);
     const tong = page.getByTestId('total');
     await expect(row(page, sp.name)).toContainText('KM −');
-    await expect(tong).toContainText('.');
+    await expect(row(page, sp.name).locator('.ks-qty input')).toHaveValue('3');
+    await expect(tong).toHaveText('92.999'); // đủ ba món đã tính lại: 3 × 33.333 giảm 7%
     const so = Number((await tong.innerText()).replace(/\D/g, ''));
     expect(so).toBeLessThan(99_999);
     await page.keyboard.press('F7');

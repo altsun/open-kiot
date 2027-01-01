@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 08:42 PM Johnny Chu - Chu Hoàng Anh] L4-TQ — VIEW màn Tổng quan (Thống kê bán hàng) của chi nhánh. PORT open-pos@104b3075:react/src/features/overview/OverviewPage.tsx trên web-shell; bảng sản phẩm dùng chung bảng của nhóm Báo cáo.
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FilterKitStyles } from '@bizcity/web-shell/filter-kit';
@@ -24,6 +25,7 @@ import '../stock/stock.css';
 import { RangePick } from './ReportFilters';
 import { ReportGrid } from './ReportGrid';
 import './report.css';
+import { PageHead } from '../shell/PageHead';
 
 export function OverviewPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const v = useReports(call, identity), w = useSaleT(), { t, f } = w;
@@ -37,7 +39,8 @@ function Body({ v, x, w }: { v: ReportsView; x: OverviewQuery; w: Words }) {
   const set = (p: Partial<OverviewQuery>) => location.replace(overviewHash({ ...x, ...p })), d = now.data, busy = now.busy || was.busy;
   return (
     <>
-      <div className="ks-filters"><BranchSelect v={v} t={t} /><RangePick value={x} onChange={set} quick w={w} /><span className="ks-gap" /><Btn disabled={problem !== null || busy} onClick={() => { now.again(); was.again(); }}>{t(busy ? 'o_refreshing' : 'o_refresh')}</Btn></div>
+      <PageHead title={t('tq_title')}><Btn disabled={problem !== null || busy} onClick={() => { now.again(); was.again(); }}>{t(busy ? 'o_refreshing' : 'o_refresh')}</Btn></PageHead>
+      <div className="ks-filters"><BranchSelect v={v} t={t} /><RangePick value={x} onChange={set} quick w={w} /></div>
       {problem ? <p className="ks-warn" role="alert">{t(`rp_${problem.code}`, problem.code === 'RANGE_TOO_LONG' ? { days: problem.days, max: REPORT_MAX_DAYS } : undefined)}</p> : !d ? <Waiting error={now.error} title="tq_failed" retry={now.again} t={t} f={f} /> : (
         <>
           <Stale error={now.error} t={t} f={f} />

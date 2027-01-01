@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, itemId, open, vaoChiNhanh } from './mau';
+import { toi } from './menu';
 
 const { mu } = HANG;
 const ton = async () => Object.fromEntries((await query("SELECT kho, qty_base::float AS q FROM kiot_stock_balance WHERE tenant_id = 9001 AND kho IN ('KL1', 'KL2')")).map((r) => [r.kho, r.q]));
@@ -11,7 +12,7 @@ const nut = (p: Page, name: string) => dialog(p).last().getByRole('button', { na
 const tt = (p: Page) => p.getByTestId('ck-status');
 async function man(page: Page, quay: string, cn: string) {
   await open(page, quay as never, 'quan-ly@vi-du.test');
-  await page.getByRole('link', { name: 'Phiếu chuyển kho' }).click();
+  await toi(page, 'Phiếu chuyển kho');
   await chon(page, cn);
 }
 const chon = async (page: Page, cn: string) => { const c = page.getByRole('combobox', { name: 'Chi nhánh', exact: true }); await vaoChiNhanh(page, cn, c); await c.selectOption(cn); };
@@ -58,7 +59,7 @@ test('huỷ hết đề nghị chờ của chi nhánh: phải ghi lý do, báo s
   await expect(page.locator('tbody tr').filter({ hasText: 'Chờ duyệt' })).toHaveCount(0);
   expect(await query("SELECT status, close_reason, count(*)::int AS n FROM kiot_de_nghi_chuyen WHERE from_branch = 'CNL1' GROUP BY 1, 2")).toEqual([{ status: 'cancelled', close_reason: 'đề nghị thử', n: 2 }]);
   const tn = await (await browser.newContext()).newPage(); await open(tn, 'LL1' as never, 'lan@vi-du.test');
-  await tn.getByRole('link', { name: 'Phiếu chuyển kho' }).click(); await chon(tn, 'CNL1');
+  await toi(tn, 'Phiếu chuyển kho'); await chon(tn, 'CNL1');
   await expect(tn.getByRole('button', { name: 'Tạo đề nghị' })).toBeVisible();
   await expect(tn.getByRole('button', { name: 'Huỷ hết đề nghị chờ' })).toHaveCount(0);
   await tn.context().close();

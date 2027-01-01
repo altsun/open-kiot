@@ -5,6 +5,7 @@ import { expect, test } from '@playwright/test';
 import { query } from './csdl';
 import { vn } from './de-nghi-mau';
 import { client, HANG, itemId, open, vaoChiNhanh } from './mau';
+import { toi } from './menu';
 
 test.beforeAll(() => query("INSERT INTO kiot_quay (tenant_id, code, name, kho, chi_nhanh, created_by) VALUES (9001, 'BB1', 'Quầy BB1', 'KB1', 'CNB1', 'e2e'), (9001, 'BB2', 'Quầy BB2', 'KB2', 'CNB2', 'e2e')"));
 test.afterAll(() => query("UPDATE kiot_quay SET archived_at = now() WHERE tenant_id = 9001 AND code IN ('BB1', 'BB2')"));
@@ -15,7 +16,7 @@ test('bảng chuyển kho: đủ cột, Làm mới thấy đề nghị vừa l�
   const lap = async (qty: string, note = '') => String((await chu('/api/v1/kiot/de-nghi-chuyen', { chi_nhanh: 'CNB1', to_chi_nhanh: 'CNB2', note, lines: [{ line_key: 'a', item_id: item, qty }] })).request_no);
   const dau = await lap('1');
   await open(page, 'BB1' as never, 'quan-ly@vi-du.test');
-  await page.getByRole('link', { name: 'Phiếu chuyển kho' }).click();
+  await toi(page, 'Phiếu chuyển kho');
   await vaoChiNhanh(page, 'CNB1', page.getByRole('combobox', { name: 'Chi nhánh', exact: true }));
   const hang = (no: string) => page.locator('tbody tr').filter({ hasText: no }), thanh = page.getByRole('navigation', { name: 'Phân trang' }), nut = (name: string) => thanh.getByRole('button', { name });
   await expect(hang(dau)).toBeVisible();

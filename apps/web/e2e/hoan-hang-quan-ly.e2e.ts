@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, client, dialog, itemId, open } from './mau';
+import { toi } from './menu';
 
 const QL = 'quan-ly@vi-du.test', CHU = 'chu-tra@vi-du.test', KHO = 'KTRALAI';
 const qty = (p: Page, name: string) => dialog(p).getByLabel(`Hoàn ${name}`);
@@ -26,7 +27,7 @@ test('lịch sử hoàn hàng: mặc định hôm nay, đủ cột, lọc theo c
   const loi = await post('/api/v1/kiot/tra-hang', { quay: 'TRAQA', sale_no: s.sale_no, lines: [{ line_key: 'a', qty: '1', condition: 'bad' }], reason: 'thủng gói', refund_method: 'TM' });
   const ck = await post('/api/v1/kiot/tra-hang', { quay: 'TRAQA', sale_no: s.sale_no, lines: [{ line_key: 'a', qty: '2' }], reason: 'mua dư', refund_method: 'CK' });
   await open(page, 'TRAQA', QL);
-  await page.getByRole('link', { name: 'Hoàn hàng' }).click();
+  await toi(page, 'Hoàn hàng');
   const homNay = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
   const ngay = page.locator('.ks-filters .bz-date input');
   await expect(ngay.nth(0)).toHaveValue(homNay);
@@ -70,7 +71,7 @@ test('mất mạng lúc tải thì nói phải chờ có mạng, có mạng lạ
   await open(page, 'TRAQA', QL);
   const url = '**/api/v1/kiot/tra-hang?*';
   await page.route(url, (route) => route.abort('internetdisconnected'));
-  await page.getByRole('link', { name: 'Hoàn hàng' }).click();
+  await toi(page, 'Hoàn hàng');
   await expect(page.locator('.ks-orders')).toContainText('Mất kết nối: hoàn và đổi hàng phải chờ có mạng lại.');
   await page.unroute(url);
   await page.route(url, async (route) => { const got = await route.fetch(), body = await got.json(); body.data.count = 5400; await route.fulfill({ response: got, json: body }); });

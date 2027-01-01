@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 06:51 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-NKCK — VIEW báo cáo chuyển kho nội bộ theo dòng hàng: khoảng ngày, chiều, trạng thái, trang, Excel. ADAPT open-pos@104b3075:react/src/features/khoChuyen/InternalTransferReportPage.tsx.
 import { useEffect, useMemo, useState } from 'react';
 import { date } from '@bizcity/web-shell/format';
@@ -16,6 +17,7 @@ import { BranchSelect } from '../fund/FundPage';
 import { saveFile } from '../save-file';
 import { Empty, opens, Stale, Waiting } from './parts';
 import type { TabProps } from './StockPage';
+import { PageHead } from '../shell/PageHead';
 
 export function TransferReportTab({ v, t, f }: { v: StockTransfers } & Pick<TabProps, 't' | 'f'>) {
   const api = useMemo(() => transferLogApi(v.call), [v.call]);
@@ -29,6 +31,10 @@ export function TransferReportTab({ v, t, f }: { v: StockTransfers } & Pick<TabP
   const show = (c: ReturnType<typeof reportCells>[number], k: string) => (typeof c === 'string' ? c : k === 'st_no' ? c.n : k === 'ck_qty' ? showQty(c.n, f) : showMoney(c.n, f));
   return (
     <>
+      <PageHead title={t('ck_tab_bao-cao')}>
+        <Btn disabled={r.busy} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+        <Btn disabled={!r.data} onClick={excel}>{t('fund_excel')}</Btn>
+      </PageHead>
       <div className="ks-filters">
         <BranchSelect v={v} t={t} />
         <label className="bz-field">{t('fund_from')}<DateInput value={draft.from} today={v.today} onValueChange={(from) => setDraft({ ...draft, from })} /></label>
@@ -36,9 +42,6 @@ export function TransferReportTab({ v, t, f }: { v: StockTransfers } & Pick<TabP
         <label className="bz-field">{t('bc_way')}<select value={draft.direction} onChange={(e) => setDraft({ ...draft, direction: e.target.value as ReportQuery['direction'] })}>{(['all', 'out', 'in'] as const).map((x) => <option key={x} value={x}>{t(`bc_way_${x}`)}</option>)}</select></label>
         <label className="bz-field">{t('ct_status')}<select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as ReportQuery['status'] })}>{(['all', 'pending', 'approved', 'rejected'] as const).map((x) => <option key={x} value={x}>{t(`bc_st_${x}`)}</option>)}</select></label>
         <Btn tone="primary" disabled={bad} onClick={() => { setNone(false); setQ({ ...draft, page: 1 }); }}>{t('bc_apply')}</Btn>
-        <span className="ks-gap" />
-        <Btn disabled={r.busy} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
-        <Btn disabled={!r.data} onClick={excel}>{t('fund_excel')}</Btn>
       </div>
       {badDays(draft) ? <p className="ks-warn" role="alert">{t('ck_bad_days')}</p> : null}
       {none ? <p className="ks-warn" role="alert">{t('ck_nothing_out')}</p> : null}

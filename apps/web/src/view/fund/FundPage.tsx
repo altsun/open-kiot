@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 03:05 PM Johnny Chu - Chu Hoàng Anh] L1-QUY — VIEW màn Quản lý quỹ: tiền đang giữ trong két, bốn ô của kỳ, sổ theo ngày, lịch sử ghi tay, phiếu chuyển quỹ. ADAPT open-pos@104b3075:react/src/features/quy/CashFundPage.tsx trên web-shell.
 import { useState, type ReactNode } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -20,6 +21,7 @@ import { saveFile } from '../save-file';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { EntrySheet, FundSettingsSheet } from './FundSheets';
 import { FundOff, FundSwitch } from './FundSwitch';
+import { PageHead } from '../shell/PageHead';
 
 type P = { v: FundView; s: Fund; t: ShellT; f: Fmt };
 
@@ -46,7 +48,7 @@ function Page({ v, t, f }: Omit<P, 's'>) {
   const [fileError, setFileError] = useState<unknown>(null);
   const s = v.fund;
   if (v.mustPick) return <BranchPick v={v} t={t} />;
-  if (v.off !== null) return <><div className="ks-filters"><BranchSelect v={v} t={t} /></div><FundOff key={v.off} v={v} branch={v.off} t={t} f={f} /></>;
+  if (v.off !== null) return <><PageHead title={t('fund')} /><div className="ks-filters"><BranchSelect v={v} t={t} /></div><FundOff key={v.off} v={v} branch={v.off} t={t} f={f} /></>;
   if (!s) {
     if (!v.error) return <State kind="loading" title={t('fund_loading')} />;
     const e = cashierError(v.error, [], t, f);
@@ -57,16 +59,17 @@ function Page({ v, t, f }: Omit<P, 's'>) {
   const stale = v.error ?? fileError;
   return (
     <>
+      <PageHead title={t('fund')}>
+        <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+        <Btn onClick={() => { setFileError(null); v.api.file(s.chi_nhanh, s).then(saveFile).catch(setFileError); }}>{t('fund_excel')}</Btn>
+        <FundSwitch key={s.chi_nhanh} v={v} branch={s.chi_nhanh} on={false} t={t} f={f} />
+        {canWrite ? <><Btn onClick={() => setOpen('settings')}>{t('fund_settings')}</Btn><Btn tone="primary" onClick={() => setOpen('entry')}>{t('fund_add')}</Btn></> : null}
+      </PageHead>
       <div className="ks-filters">
         <BranchSelect v={v} t={t} />
         <label className="bz-field">{t('fund_from')}<DateInput value={s.from} max={s.today} today={s.today} onValueChange={(x) => { if (x) v.setRange({ from: x, to: s.to }); }} /></label>
         <label className="bz-field">{t('fund_to')}<DateInput value={s.to} max={s.today} today={s.today} onValueChange={(x) => { if (x) v.setRange({ from: s.from > x ? x : s.from, to: x }); }} /></label>
         {QUICK.map((k) => <Btn key={k} onClick={() => v.setRange(quickRange(k, s.today))}>{t(`fund_quick_${k}`)}</Btn>)}
-        <span className="ks-gap" />
-        <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
-        <Btn onClick={() => { setFileError(null); v.api.file(s.chi_nhanh, s).then(saveFile).catch(setFileError); }}>{t('fund_excel')}</Btn>
-        <FundSwitch key={s.chi_nhanh} v={v} branch={s.chi_nhanh} on={false} t={t} f={f} />
-        {canWrite ? <><Btn onClick={() => setOpen('settings')}>{t('fund_settings')}</Btn><Btn tone="primary" onClick={() => setOpen('entry')}>{t('fund_add')}</Btn></> : null}
       </div>
       {stale ? <p className="ks-warn" role="alert">{t(v.error ? 'fund_stale' : 'fund_excel_failed')} {cashierError(stale, [], t, f).title}</p> : null}
       <Hero s={s} canWrite={canWrite} t={t} f={f} />

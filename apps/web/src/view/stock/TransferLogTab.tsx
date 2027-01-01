@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 06:51 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-NKCK — VIEW nhật ký thay đổi chuyển kho 10 ngày: lọc, mở từng bản ghi, sao chép bản ghi gốc. ADAPT open-pos@104b3075:react/src/features/khoChuyen/TransferLogPage.tsx; Kiot không có HTsoft nên lọc theo chiều chuyển và không có mục dấu vết HTsoft.
 import { useMemo, useState } from 'react';
 import { dateTime } from '@bizcity/web-shell/format';
@@ -11,6 +12,7 @@ import { diffValues, LOG_FILTERS, logMatches, transferLogApi, type LogFilter, ty
 import { BranchSelect } from '../fund/FundPage';
 import { Stale, Waiting } from './parts';
 import type { TabProps } from './StockPage';
+import { PageHead } from '../shell/PageHead';
 
 type P = Pick<TabProps, 't' | 'f'>;
 export function TransferLogTab({ v, t, f }: P & { v: StockTransfers }) {
@@ -21,11 +23,12 @@ export function TransferLogTab({ v, t, f }: P & { v: StockTransfers }) {
   const rows = r.data.rows.filter((x) => logMatches(x, only));
   return (
     <>
+      <PageHead title={t('ck_tab_nhat-ky')}>
+        <Btn disabled={r.busy} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+      </PageHead>
       <div className="ks-filters">
         <BranchSelect v={v} t={t} />
         <div className="ks-chips" role="group" aria-label={t('nk_filter')}>{LOG_FILTERS.map((k) => <Btn key={k} aria-pressed={only === k} onClick={() => setOnly(k)}>{t(`nk_only_${k}`)}</Btn>)}</div>
-        <span className="ks-gap" />
-        <Btn disabled={r.busy} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
       </div>
       <p className="st-note">{t('nk_help', { n: r.data.retention_days })}</p>
       <Stale error={r.error} t={t} f={f} />

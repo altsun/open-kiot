@@ -4,10 +4,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, itemId, KHACH, open } from './mau';
+import { toi } from './menu';
 
 let owed = { sale_id: '', sale_no: '' }, plain = { sale_id: '', sale_no: '' };
 const row = (p: Page, no: string) => p.locator('.ks-orders tbody tr').filter({ hasText: no });
-const go = async (p: Page, no: string) => { await open(p, 'DVIEC'); await p.getByRole('link', { name: 'Đơn hàng' }).click(); await row(p, no).click(); await expect(dialog(p).getByTestId('order-detail')).toBeVisible(); };
+const go = async (p: Page, no: string) => { await open(p, 'DVIEC'); await toi(p, 'Đơn hàng'); await row(p, no).click(); await expect(dialog(p).getByTestId('order-detail')).toBeVisible(); };
 const notes = (id: string) => query('SELECT g.note_after FROM kiot_sale_ghi_chu g JOIN kiot_sale s ON s.id = g.sale_id WHERE s.doc_ref = $1 ORDER BY g.id', [id]).then((x) => x.map((r) => r.note_after));
 
 test.beforeAll(async ({ request }) => {

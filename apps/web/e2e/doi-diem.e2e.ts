@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, client, confirm, dialog, itemId, open, receipt, scan } from './mau';
+import { toi } from './menu';
 
 const BA = { phone: '0944000001', name: 'Chị Ba Điểm' }, TU = { phone: '0944000002', name: 'Anh Tư Điểm' };
 const total = (p: Page) => p.getByTestId('total');
@@ -162,7 +163,7 @@ test('màn Khách hàng: có cột hạng và lọc theo hạng, Excel chỉ g�
   for (const c of [X, Y]) await post('/api/v1/kiot/khach', c);
   await post('/api/v1/kiot/ban-hang', { quay: 'DDQUA', partner_code: X.phone, partner_name: X.name, partner_phone: X.phone, lines: [{ line_key: '1', item_id: ao, qty: '5' }], payments: [{ method: 'TM', amount: '500000' }] });
   await open(page, 'DDQUA');
-  await page.getByRole('link', { name: 'Khách hàng' }).click();
+  await toi(page, 'Khách hàng');
   const rows = page.locator('.ks-orders tbody tr'), filter = page.locator('.bz-grid-filter input');
   await page.getByLabel('Tìm khách').fill('094400077');
   await expect(rows).toHaveCount(2);
@@ -174,7 +175,6 @@ test('màn Khách hàng: có cột hạng và lọc theo hạng, Excel chỉ g�
   expect(all.name).toMatch(/^khach-hang-\d{12}\.xls$/);
   expect(all.text.match(/<tr>/g)).toHaveLength(3);
   for (const s of ['STT', 'Mua gần nhất', X.phone, Y.phone, '7 &#60;Chợ&#62; Lớn', Y.email]) expect(all.text).toContain(s);
-
   await filter.nth(2).fill('Vàng');
   await expect(rows).toHaveCount(1);
   const one = await save();

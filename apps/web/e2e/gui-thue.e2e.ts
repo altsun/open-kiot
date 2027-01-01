@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, itemId, open } from './mau';
+import { muc, toi } from './menu';
 
 const noi = (issuer: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,einvoice_issuer}', to_jsonb($1::text)) WHERE code = 'e2e'`, [issuer]);
 const box = (p: Page) => p.getByTestId('einvoice');
@@ -21,7 +22,7 @@ test.afterAll(() => noi('none'));
 
 test('gửi thuế một đơn: thiếu địa chỉ thì chỉ đúng ô, nhà cung cấp từ chối thì sửa lại được, xong có số, tải lại vẫn đúng đơn', async ({ page }) => {
   await open(page, 'THUE');
-  await page.getByRole('link', { name: 'Gửi thuế' }).click();
+  await toi(page, 'Gửi thuế');
   await page.getByText(sale.sale_no, { exact: true }).click();
   await expect(box(page)).toHaveAttribute('data-state', 'none');
   await expect(page.getByTestId('einvoice-total')).toContainText('100.000');
@@ -77,13 +78,13 @@ test('dải tổng lọc danh sách, xuất Excel đúng dòng đang lọc; Kế
   await expect(page.getByText('Không có đơn nào trong bộ lọc.')).toBeVisible();
   await noi('accounting');
   await page.getByRole('button', { name: 'Làm mới' }).click();
-  const muc = page.getByRole('link', { name: 'Gửi thuế', exact: true });
+  const guiThue = muc(page, 'Gửi thuế');
   await expect(page).toHaveURL(/#\/ban-hang$/);
   await expect(page.getByRole('combobox', { name: 'Tìm sản phẩm' })).toBeVisible();
-  await expect(muc).toHaveCount(0);
+  await expect(guiThue).toHaveCount(0);
   await page.goto(`/#/gui-thue?don=${encodeURIComponent(sale.sale_id)}`); // địa chỉ cũ đã lưu
   await page.reload();
   await expect(page).toHaveURL(/#\/ban-hang$/);
-  await expect(page.getByRole('link', { name: 'Đơn hàng' })).toBeVisible();
-  await expect(muc).toHaveCount(0);
+  await expect(muc(page, 'Đơn hàng')).toHaveCount(1);
+  await expect(guiThue).toHaveCount(0);
 });

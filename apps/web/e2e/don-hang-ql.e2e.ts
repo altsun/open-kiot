@@ -6,6 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { readBook } from '../src/model/stock/workbook';
 import { query } from './csdl';
 import { HANG, KHACH, client, dialog, itemId, open } from './mau';
+import { toi } from './menu';
 
 const issuer = (v: string) => query(`UPDATE tenants SET settings = jsonb_set(settings, '{kiot,einvoice_issuer}', to_jsonb($1::text)) WHERE code = 'e2e'`, [v]);
 const line = (p: Page, no: string) => p.locator('.ks-orders tbody tr').filter({ hasText: no });
@@ -38,7 +39,7 @@ test.afterAll(async () => {
 
 test('nguồn bán, +Z, thu nợ vào cột đã thu; Excel đúng dòng đang lọc và dòng tổng; không có dòng thì báo', async ({ page }) => {
   await open(page, 'DHQL');
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await expect(cell(page, z.sale_no, 'Mã đơn')).toHaveText(`${z.sale_no} +Z`);
   await expect(cell(page, zalo.sale_no, 'Nguồn bán')).toHaveText('Zalo');
   await expect(cell(page, owed.sale_no, 'Đã thu')).toHaveText('230.000');
@@ -66,7 +67,7 @@ test('nguồn bán, +Z, thu nợ vào cột đã thu; Excel đúng dòng đang l
 
 test('lọc được theo từng cột: mã đơn, khách, SĐT, tổng tiền, số món, ngày tạo, nhân viên, nguồn bán; thanh toán chọn đúng giá trị', async ({ page }) => {
   await open(page, 'DHQL');
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await expect(page.locator('.ks-orders')).toContainText('3 đơn');
   const [m] = await query(`SELECT created_by_name AS nv, to_char(created_at AT TIME ZONE 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY') AS ngay FROM kiot_sale WHERE doc_ref = $1`, [zalo.sale_id]);
   const filters = [['Mã đơn', zalo.sale_no, 1], ['Khách hàng', 'chi hoa', 1], ['SĐT', KHACH.phone, 1], ['Tổng tiền', '<=70000', 2], ['Số món', '=2', 2], ['Ngày tạo', String(m!.ngay), 3], ['Ngày tạo', '31/12/1999', 0], ['Nhân viên', String(m!.nv), 3], ['Nhân viên', 'không ai', 0], ['Nguồn bán', 'zalo', 1]] as const;
@@ -94,7 +95,7 @@ test('quá nhiều đơn: báo tổng số đơn và số đã tải', async ({ 
     await route.fulfill({ response: r, json: { ...body, data: { ...body.data, items: body.data.items.slice(0, 1).map((x: Sale) => ({ ...x, sale_id: `${x.sale_id}-${n}` })), next_cursor: String(n), total: 6123 } } });
   });
   await open(page, 'DHQL');
-  await page.getByRole('link', { name: 'Đơn hàng' }).click();
+  await toi(page, 'Đơn hàng');
   await expect(page.getByRole('alert')).toContainText('Khoảng ngày có 6123 đơn, mới tải 25 đơn gần nhất.');
 });
 

@@ -4,6 +4,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { HANG, client, confirm, itemId, open, receipt, scan, search } from './mau';
+import { toi } from './menu';
 
 const customer = (p: Page) => p.getByRole('combobox', { name: 'Khách hàng' });
 const newName = (p: Page, phone: string) => p.getByLabel(`SĐT ${phone} chưa có khách, tên khách mới`);
@@ -53,7 +54,7 @@ test('màn Khách hàng: tìm không dấu và theo số, lọc cột, lịch s�
   await post(`/api/v1/kiot/ban-hang/${encodeURIComponent(huy.sale_id!)}/huy`, {});
 
   await open(page, 'KHMAN');
-  await page.getByRole('link', { name: 'Khách hàng' }).click();
+  await toi(page, 'Khách hàng');
   const list = page.locator('.ks-orders tbody tr');
   await page.getByLabel('Tìm khách').fill('be ut');
   await expect(list).toHaveCount(1);

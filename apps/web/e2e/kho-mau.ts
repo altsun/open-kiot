@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import { expect, type APIRequestContext, type Download, type Locator, type Page } from '@playwright/test';
 import { query } from './csdl';
 import { client, open } from './mau';
+import { toi } from './menu';
 
 export const TODAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 export const VN = TODAY.split('-').reverse().join('/'), GON = TODAY.replaceAll('-', '');
@@ -24,7 +25,7 @@ export async function read(d: Download) {
 }
 export async function kho(page: Page, tab?: string, quay: Parameters<typeof open>[1] = 'KHOA', chiNhanh = 'CNK', email?: string) {
   await open(page, quay, email);
-  await page.getByRole('link', { name: 'Kho', exact: true }).click();
+  await toi(page, 'Báo cáo tồn kho');
   const pick = btn(page, chiNhanh);
   await expect(pick.or(count(page))).toBeVisible();
   if (await pick.isVisible()) await pick.click();

@@ -1,0 +1,275 @@
+/* [2027-01-01 12:26 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — khung chung của mọi màn quầy theo mockup kiểu OpenPOS đã duyệt: đầu trang hai hàng, dải tab, tiêu đề + nút việc, khối lọc, bảng, hộp giữa màn. Màu chỉ lấy từ biến (khai ở view/shell/kiot-css.ts). */
+.ks { font-weight: 500; }
+.ks input[type='checkbox'], .ks input[type='radio'] { accent-color: var(--primary); }
+.ks ::placeholder { color: var(--subtle-foreground); opacity: 1; }
+
+/* ---- đầu trang, hàng 1 ---- */
+.ks > .ks-top { position: relative; z-index: 25; flex: none; flex-wrap: nowrap; gap: 6px; min-height: 0; padding: 7px 12px 0; border-bottom: 0; background: var(--ks-head); }
+.ks-top > b { display: flex; align-items: center; gap: 8px; min-width: 28px; max-width: 220px; margin-right: 6px; font-size: var(--fs-lg); font-weight: 800; white-space: nowrap; }
+.ks-top > b > i { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 6px; background: var(--primary-hover); color: var(--primary-foreground); font-style: italic; }
+.ks-top > b > span { overflow: hidden; text-overflow: ellipsis; }
+.ks .ks-groups { order: 0; flex: none; display: flex; flex-wrap: nowrap; gap: 6px; padding: 0; }
+.ks .ks-menu-btn, .ks .ks-top .bz-btn, .ks .ks-counter select { min-height: 34px; height: 34px; padding: 0 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); color: var(--foreground); font-size: var(--fs-sm); font-weight: 600; }
+.ks .ks-menu-btn { display: inline-flex; align-items: center; gap: 6px; }
+.ks .ks-menu-btn:hover { border-color: var(--ks-frame); background: var(--primary-soft); }
+.ks-icon { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ks-groups .ks-menu-btn::before { content: ''; order: 9; margin-top: 4px; border: 4px solid transparent; border-top-color: currentColor; }
+.ks .ks-groups [data-here] > .ks-menu-btn { border-color: var(--primary); color: var(--primary); }
+.ks .ks-top .ks-menu-btn[aria-expanded='true'] { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.ks .ks-counter { flex: 0 1 auto; min-width: 70px; }
+.ks-counter > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ks .ks-counter select { width: 100%; max-width: 210px; min-width: 0; padding: 0 6px; text-overflow: ellipsis; }
+.ks .ks-shift-btn { flex: none; display: flex; }
+.ks .ks-shift-btn .bz-btn { border-color: color-mix(in srgb, var(--warning) 45%, var(--card)); background: var(--warning-soft); color: var(--warning); }
+.ks .ks-shift-btn[data-open] .bz-btn { border-color: color-mix(in srgb, var(--success) 45%, var(--card)); background: var(--success-soft); color: var(--success); }
+.ks-staff { display: grid; max-width: 150px; line-height: 1.15; text-align: left; }
+.ks-staff > * { overflow: hidden; text-overflow: ellipsis; }
+.ks .ks-staff small { color: inherit; font-size: 11px; opacity: .85; }
+.ks .ks-top .bz-bell > button { min-height: 34px; height: 34px; border-color: var(--border); border-radius: var(--radius-sm); background: var(--card); }
+
+/* ---- bảng menu thả ---- */
+.ks .ks-menu-panel { top: calc(100% + 6px); gap: var(--space-2); padding: 12px; border-color: var(--ks-frame); border-radius: var(--radius); background: var(--card); box-shadow: var(--shadow); }
+.ks-groups .ks-menu-panel { right: auto; left: 0; }
+.ks .ks-filters > form.ks-pick { display: flex; flex-wrap: nowrap; align-items: center; justify-content: start; gap: 6px; min-width: 0; }
+.ks .ks-filters > form.ks-pick > input { flex: 1 1 auto; width: auto; }
+.ks .ks-menu-cols { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(196px, auto); grid-template-columns: none; gap: 14px; width: auto; }
+.ks .ks-menu-cols section { gap: 0; }
+.ks .ks-menu-cols section > b { margin-bottom: 5px; padding: 5px 9px; border-radius: var(--radius-sm); background: var(--ks-th); color: var(--ks-th-text); font-size: var(--fs-sm); }
+.ks .ks-menu-panel a { display: flex; align-items: center; gap: 8px; min-height: 34px; padding: 4px 9px; border-radius: var(--radius-sm); color: var(--foreground); font-size: 13.5px; font-weight: 600; white-space: nowrap; }
+.ks .ks-menu-panel a > .ks-icon { color: var(--muted-foreground); }
+.ks .ks-menu-panel a:hover { background: var(--primary-soft); color: var(--primary); }
+.ks .ks-menu-panel a[aria-current] { background: var(--primary); color: var(--primary-foreground); }
+.ks .ks-menu-panel a[aria-current] > .ks-icon { color: inherit; }
+.ks-top > .ks-menu > .ks-menu-panel .bz-btn { justify-content: flex-start; }
+
+/* ---- đầu trang, hàng 2: dải tab ---- */
+/* chưa chọn quầy, cửa hàng có rất nhiều quầy: phần chọn quầy tự cuộn, không ép đầu trang */
+.ks > .bz-state { flex: 1 1 0; min-height: 0; overflow-y: auto; align-content: start; }
+.ks > .ks-pages { flex: none; gap: 6px; padding: 7px 12px 0; border-bottom: 1px solid var(--ks-frame); background: var(--ks-head); }
+.ks-pages > [role='tablist'] { gap: 4px; scrollbar-width: none; }
+.ks .ks-page { flex: none; border-color: var(--border); border-radius: 6px 6px 0 0; background: var(--ks-tab); color: var(--muted-foreground); }
+.ks .ks-page > button { height: 32px; padding: 0 13px; font-size: var(--fs-sm); font-weight: 600; }
+.ks .ks-page > button + button { min-width: 24px; padding: 0 8px 0 0; font-size: 17px; }
+.ks .ks-page[data-on] { background: var(--card); color: var(--primary); box-shadow: inset 0 3px 0 var(--primary); font-weight: 600; }
+.ks-pages > .bz-btn { flex: none; margin-bottom: 3px; }
+
+/* ---- thân màn: tiêu đề, khối lọc, bảng ---- */
+.ks .ks-orders { gap: 9px; padding: 10px 12px; }
+.ks-head, .ks .ks-orders .ks-filters { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 10px 12px; border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
+.ks-head > h1 { margin: 0 auto 0 0; font-size: var(--fs-xl); font-weight: 700; line-height: 1.25; }
+.ks-head > small, .ks-head > p { margin: 0; }
+.ks .ks-orders .ks-filters { align-items: end; gap: 8px 10px; }
+.ks .ks-orders .ks-filters input[placeholder]:not([type='date'], .bz-date input) { min-width: min(240px, 100%); }
+.ks .ks-orders .ks-filters .ks-filters { padding: 0; border: 0; background: none; }
+.ks-filters:not(:has(> *)) { display: none !important; }
+.ks .bz-field { color: var(--ks-th-text); font-size: var(--fs-sm); font-weight: 600; }
+.ks .bz-field :is(input, select, textarea) { color: var(--foreground); font-weight: 500; }
+.ks select, .ks input:not([type='checkbox'], [type='radio']) { height: var(--control); min-width: 0; padding: 0 10px; font-size: var(--fs-md); }
+.ks :is(input, textarea)[readonly], .ks input:disabled { background: var(--muted); }
+.ks .bz-btn { padding: 0 11px; border-color: var(--border); font-size: var(--fs-sm); }
+.ks .bz-btn:hover:not(:disabled) { border-color: var(--ks-frame); background: var(--primary-soft); }
+.ks .bz-btn-ghost { border-color: transparent; }
+.ks .bz-btn-primary, .ks .bz-btn-primary:hover:not(:disabled) { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
+.ks .bz-btn-primary:hover:not(:disabled) { border-color: var(--primary-hover); background: var(--primary-hover); }
+.ks .bz-btn-danger, .ks .bz-btn-danger:hover:not(:disabled) { border-color: var(--destructive); background: var(--destructive); }
+.ks .bz-btn[aria-pressed='true'], .ks .bz-chip[aria-pressed='true'], .ks .bz-chip[aria-current] { border-color: var(--primary-hover); background: var(--primary-hover); color: var(--primary-foreground); }
+.ks .bz-btn[aria-pressed='true'] :is(b, small) { color: inherit; }
+.ks .bz-chip { display: inline-flex; align-items: center; height: var(--control-sm); border-radius: var(--radius-sm); font-weight: 600; text-decoration: none; }
+.ks .bz-badge { padding: 1px 9px; border-radius: 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+.ks .bz-badge-info { background: color-mix(in srgb, var(--primary) 16%, var(--card)); color: var(--primary-hover); }
+
+/* bảng: đầu bảng xanh nhạt, kẻ ô, số thẳng hàng */
+.ks :is(.ks-lines, .ks-found) table, .ks .bz-table, .ks .st-table, .ks .bz-grid-table { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.ks :is(.ks-lines, .ks-found) table { border-collapse: separate; border-spacing: 0; }
+.ks :is(.ks-lines, .ks-found, .bz-table, .st-table, .bz-grid-table) th { padding: 6px 9px; border: 0; border-right: 1px solid var(--ks-frame); border-bottom: 1px solid var(--ks-frame); background: var(--ks-th); color: var(--ks-th-text); font-size: var(--fs-sm); font-weight: 700; }
+.ks :is(.ks-lines, .ks-found, .bz-table, .st-table, .bz-grid-table) td { padding: 6px 9px; border: 0; border-right: 1px solid var(--ks-line); border-bottom: 1px solid var(--ks-line); }
+.ks :is(.ks-lines, .ks-found, .bz-table, .st-table, .bz-grid-table) tr > :last-child { border-right: 0; }
+.ks :is(.ks-lines, .bz-table, .st-table, .bz-grid-table) tfoot td { border-top: 0; background: var(--primary-soft); color: var(--ks-th-text); font-weight: 800; }
+.ks :is(.bz-grid-table .bz-grid-filter th, .st-table thead tr:has(input) th) { padding: 4px 6px; background: color-mix(in srgb, var(--primary-soft) 55%, var(--card)); }
+.ks .bz-grid-table .bz-grid-filter input { height: 28px; padding: 0 7px; border-color: var(--border); font-size: var(--fs-sm); }
+.ks .bz-grid { flex: 0 1 auto; border-color: var(--ks-frame); border-radius: 5px; overflow: clip; }
+.ks .bz-grid-table tbody tr:hover td { background: var(--primary-soft); }
+.ks-orders > section { min-width: 0; }
+.ks-orders > section > :is(.ks-filters, .ks-stats, .ks-lines) { margin: 0 0 9px; }
+.ks-orders > section > .ks-lines { border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); overflow-x: auto; }
+.ks-orders.dt { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+.ks-orders.dt > :is(.ks-head, .bz-state) { flex: 1 0 100%; box-sizing: border-box; }
+.ks-orders > .ks-lines { flex: 0 1 auto; border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
+.ks-orders > .bz-pager { flex: none; }
+.ks-orders > .bz-state { border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
+.ks-card, .ks .ks-stats > div { border-color: var(--ks-frame); border-radius: 5px; }
+.ks .ks-stats dd, .ks .ks-stats b { font-size: 21px; font-weight: 800; }
+.ks .ks-hero { border-radius: 5px; }
+.ks-orders > .st-table { flex: 0 1 auto; border-color: var(--ks-frame); border-radius: 5px; background: var(--card); }
+.ks .ks-orders > .om-lead, .ks-lead { margin: 0; color: var(--muted-foreground); font-size: var(--fs-sm); }
+.ks .ks-orders > :is(.ks-shift, .ks-shift-close, .om-past) { padding: 12px; border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
+.ks .ks-orders > .ks-shift { max-width: none; }
+.ks .ks-shift > :is(form, .ks-form, .ks-shift-close) { max-width: 560px; }
+.ks .ks-shift > .ks-shift-close:has(.ks-count) { max-width: 720px; }
+.ks .ks-count { max-width: none; border: 1px solid var(--ks-frame); font-size: 13.5px; }
+.ks .ks-count :is(th, td) { padding: 4px 9px; border-bottom-color: var(--ks-line); }
+.ks .ks-count th { background: var(--ks-th); color: var(--ks-th-text); font-size: var(--fs-sm); font-weight: 700; }
+.ks .ks-count tfoot td { background: var(--primary-soft); color: var(--ks-th-text); font-weight: 800; }
+.ks .ks-count input { height: 32px; }
+.ks .ks-stats dt { color: inherit; }
+.ks .ks-hero small { opacity: .9; }
+.ks .ks-hero b { display: block; font-size: 30px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+
+/* bảng có khung riêng ngoài lưới: duyệt đơn mất mạng, đơn online, cấu hình QR, giao dịch */
+.ks :is(.om-wrap, .ol-wrap, .bt-wrap, .qc-table) { border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
+.ks :is(.om-table, .ol-wrap table, .bt-wrap table, .qc-table table) { border-collapse: separate; border-spacing: 0; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.ks :is(.om-table, .ol-wrap table, .bt-wrap table, .qc-table table) th { padding: 6px 9px; border: 0; border-right: 1px solid var(--ks-frame); border-bottom: 1px solid var(--ks-frame); background: var(--ks-th); color: var(--ks-th-text); font-size: var(--fs-sm); font-weight: 700; }
+.ks :is(.ol-wrap table, .bt-wrap table, .qc-table table) td { padding: 6px 9px; border: 0; border-right: 1px solid var(--ks-line); border-bottom: 1px solid var(--ks-line); }
+.ks :is(.om-table, .ol-wrap table, .bt-wrap table, .qc-table table) tr > :last-child { border-right: 0; }
+@media (min-width: 961px) { .ks .om-table td { padding: 8px 9px; border-top: 0; border-right: 1px solid var(--ks-line); border-bottom: 1px solid var(--ks-line); } }
+
+.ks .bc-menu { flex: none; align-items: start; padding: 10px 12px; border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); font-size: var(--fs-sm); }
+.ks .bc-menu a { font-weight: 600; }
+.ks .bc-menu a[aria-current] { font-weight: 800; }
+.ks .qc-form { max-width: none; }
+.ks .qc-state, .ks .qc-stats button { background: var(--card); }
+.ks input[type='file'] { padding: 5px 8px; line-height: 24px; }
+
+/* hàng phần con của một màn */
+.ks .st-tabs, .ks nav.ks-chips { flex: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.ks :is(.st-tabs, nav.ks-chips) a { display: inline-flex; align-items: center; min-height: 34px; padding: 0 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); color: var(--foreground); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.ks :is(.st-tabs, nav.ks-chips) a:hover { border-color: var(--ks-frame); background: var(--primary-soft); }
+.ks :is(.st-tabs, nav.ks-chips) a[aria-current] { border-color: var(--primary-hover); background: var(--primary-hover); color: var(--primary-foreground); }
+
+/* ---- hộp giữa màn: đầu và chân đứng yên, thân cuộn riêng ---- */
+.ks .bz-overlay { align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; }
+.ks .bz-overlay > .bz-panel { width: min(640px, 100%); max-height: 100%; min-height: 0; border: 0; border-radius: var(--radius); box-shadow: 0 24px 60px var(--overlay); overflow: hidden; }
+.ks .bz-overlay > .bz-dialog { width: min(460px, 100%); }
+.ks .bz-overlay > .bz-panel:has(.ks-two, .ks-shift-close) { width: min(900px, 100%); }
+.ks .bz-overlay > .bz-panel:has(.ks-wide, .st-two, .ks-browse, .ks-lines, .bz-grid, .bz-table) { width: min(1120px, 100%); }
+.ks .bz-panel > header { padding: 8px 8px 8px 14px; border-bottom-color: var(--ks-frame); background: var(--ks-head); }
+.ks .bz-panel > header h3 { font-size: 16px; }
+.ks .bz-panel > .bz-body { display: grid; align-content: start; gap: 11px; padding: 12px 14px; }
+.ks .bz-panel > footer { flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top-color: var(--ks-frame); background: color-mix(in srgb, var(--primary-soft) 55%, var(--card)); }
+.ks .bz-panel > footer:empty { display: none; }
+
+/* phiếu trong hộp: ô xếp nhiều cột khi đủ rộng, mỗi ô nhãn trên giá trị dưới */
+.ks .bz-panel .ks-form:not(.ks-result, .ks-promo, #ks-cash, .ks-shift .ks-form) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); align-items: start; gap: 10px; }
+.ks .bz-panel .ks-form > :not(label, .ks-held, .st-plain), .ks .bz-panel .ks-form > :is(.ks-held, .st-plain) > :not(label), .ks .bz-panel .ks-form label:has(> textarea) { grid-column: 1 / -1; }
+.ks .bz-panel .ks-form > :is(.ks-held, .st-plain) > label, .ks .ks-form .st-two > label { display: grid; gap: 3px; align-content: start; }
+.ks .ks-form > label, .ks .ks-form > :is(.ks-held, .st-plain) > label, .ks .ks-form .st-two > label, .ks .ks-side label { color: var(--ks-th-text); font-size: var(--fs-sm); font-weight: 600; }
+.ks .bz-panel .ks-form :is(.ks-held, .st-plain, .st-two) > label > :is(input:not([type='checkbox'], [type='radio']), select, textarea, .bz-date), .ks .bz-panel .ks-form :is(.ks-held, .st-plain) > label .bz-date input { width: 100%; }
+.ks .bz-panel .ks-form:not(#ks-cash, .ks-shift .ks-form) > label > input:not([type='checkbox'], [type='radio']) { height: var(--control); min-height: 0; font-size: var(--fs-md); text-align: left; }
+.ks .bz-panel .ks-form:not(#ks-cash) > label > input.ks-num, .ks .bz-panel .ks-form:not(#ks-cash, .ks-text) > label > input:is([inputmode='numeric'], [inputmode='decimal']) { text-align: right; font-weight: 700; }
+.ks .bz-panel .ks-form > :is(.ks-held, .st-plain) > :not(label) + label:last-child { grid-column: 1 / -1; }
+.ks #ks-cash .ks-due { padding: 10px 14px; border-radius: 5px; background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.ks #ks-cash .ks-due b { font-size: 28px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.ks .ks-side :is(input, select) { min-height: 0; }
+.ks .ks-kinds { grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.ks .ks-kinds input[type='radio'] { width: 16px; height: 16px; min-height: 0; margin: 0 4px 0 0; padding: 0; vertical-align: -3px; }
+@media (min-width: 861px) {
+  .ks .ks-shift:has(> .ks-shift-close) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); max-width: none; align-content: start; }
+  .ks .ks-shift > .ks-shift-close { grid-column: 2; grid-row: 1 / span 6; max-width: none; }
+}
+.ks-sum { display: flex; align-items: baseline; gap: 10px; margin-right: auto; font-size: var(--fs-md); font-weight: 700; }
+.ks-sum b { color: var(--primary-hover); font-size: 22px; font-weight: 800; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .ks-top > b { flex: 0 1 auto; }
+  .ks-groups .ks-menu-panel { max-height: calc(100dvh - 60px); }
+  .ks-groups .ks-menu-cols { grid-auto-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .ks > .ks-top { flex-wrap: wrap; padding: 7px 8px 0; }
+  .ks > .ks-pages { padding: 7px 8px 0; }
+  .ks-top .ks-menu { position: static; }
+  .ks .ks-menu-panel { right: 8px; left: 8px; }
+  .ks .ks-orders { padding: 8px; }
+}
+@media (max-width: 640px) {
+  .ks .ks-menu-btn, .ks .ks-top .bz-btn, .ks .ks-counter select, .ks .ks-top .bz-bell > button { min-height: 42px; height: 42px; }
+  .ks .ks-counter { flex: 1 1 120px; }
+  .ks-top .ks-gap { display: none; }
+  .ks .ks-groups .ks-menu-cols { grid-auto-flow: row; gap: 8px; }
+  .ks .ks-menu-panel a { min-height: 42px; }
+  .ks .ks-page > button { height: 42px; }
+  .ks .st-tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .ks .st-tabs a { flex: none; min-height: 42px; }
+  .ks select, .ks textarea, .ks input:not([type='checkbox'], [type='radio']) { font-size: 16px; }
+  .ks .bz-btn-sm, .ks .bz-grid-btn, .ks .bz-chip { min-height: 42px; }
+  .ks-head > h1 { flex: 1 0 100%; }
+  .ks .ks-orders .ks-filters > .bz-field, .ks .ks-orders .ks-filters > .bz-date { flex: 1 1 130px; }
+  .ks .ks-orders .ks-filters :is(.bz-date, .bz-date input) { width: 100%; }
+  .ks .bz-grid-table tbody td { border-right: 0; }
+  .ks .bz-overlay { padding: 0; align-items: stretch; }
+  .ks .bz-overlay > .bz-panel:not(.bz-dialog) { width: 100%; max-height: none; height: 100%; border: 0; border-radius: 0; }
+  .ks .bz-overlay:has(> .bz-dialog) { align-items: center; padding: 12px; }
+}
+
+/* ---- màn bán: khối tìm hàng, khối hoá đơn, hàng dưới là khách và tiền ---- */
+.ks .ks-toolbar { grid-template-columns: minmax(0, 1fr) 140px 156px 112px 158px 128px auto; grid-auto-flow: row; gap: 8px 9px; align-items: start; margin: 10px 12px 0; padding: 10px 12px; border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
+.ks .ks-field { gap: 3px; }
+.ks .ks-field > span, .ks .ks-field label > span { color: var(--ks-th-text); font-size: var(--fs-sm); font-weight: 600; }
+.ks .ks-field > :is(input, select) { height: var(--control); }
+.ks-toolbar > .ks-browse-open { align-self: start; height: var(--control); margin-top: calc(var(--fs-sm) * 1.45 + 3px); }
+.ks .ks-body { grid-template: "gio gio" minmax(210px, 1fr) "khach tien" minmax(0, auto) / minmax(0, 1fr) 300px; gap: 9px; padding: 9px 12px 10px; border-top: 0; background: none; }
+.ks .ks-left { grid-area: gio; position: relative; padding: 10px 12px; border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
+.ks .ks-tabs { gap: 8px; margin-bottom: 8px; padding: 0; }
+.ks .ks-tab { height: var(--control-sm); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); font-size: var(--fs-sm); font-weight: 600; }
+.ks .ks-tab[data-active] { border-color: var(--primary-hover); background: var(--primary-hover); color: var(--primary-foreground); font-weight: 600; box-shadow: none; }
+.ks .ks-tab > button:first-child { padding: 0 11px; }
+.ks .ks-tab[data-active] :is(em, .ks-x) { color: inherit; }
+.ks .ks-add { width: var(--control-sm); height: var(--control-sm); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card); color: inherit; font-size: var(--fs-md); font-weight: 600; }
+.ks .ks-tabs .bz-btn { height: var(--control-sm); flex: none; }
+.ks .ks-left > .ks-lines, .ks .ks-left > .ks-empty { min-height: 0; border: 1px solid var(--ks-frame); border-radius: 3px; }
+.ks .ks-lines[data-cart] :is(th, td) { padding-inline: 7px; }
+.ks .ks-qty button { width: 26px; height: 26px; border-radius: 3px; background: var(--card); font-size: var(--fs-md); font-weight: 700; align-self: center; }
+.ks .ks-lines .ks-qty input { width: 46px; height: 28px; margin: 0 4px; border: 1px solid transparent; border-radius: 3px; font-weight: 700; padding: 0 2px; }
+.ks .ks-lines .ks-qty input:is(:hover, :focus) { border-color: var(--border); }
+.ks .ks-lines[data-cart] :is(select, .ks-discount) { height: 28px; padding: 0 6px; border-color: var(--border); }
+.ks .ks-lines td .ks-x { width: 28px; height: 28px; border: 1px solid color-mix(in srgb, var(--destructive) 35%, var(--card)); border-radius: 3px; color: var(--destructive); }
+.ks .ks-customer { grid-area: khach; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px 9px; align-content: start; padding: 10px 12px; border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
+.ks .ks-customer > .ks-search { grid-column: span 2; }
+.ks-customer > .ks-note-total, .ks-customer-more { grid-column: span 2; min-width: 0; }
+.ks .ks-customer-info { display: contents; }
+.ks .ks-customer-info > :nth-child(3) { grid-column: span 2; }
+.ks .ks-customer-info .ks-field input { height: var(--control); }
+.ks .ks-customer .ks-note-total { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.ks .ks-customer .ks-note-total > span { display: contents; }
+.ks .ks-customer .ks-note-total > span > .bz-btn { grid-area: 2 / 2; height: var(--control); }
+.ks .ks-customer .ks-note-total textarea { grid-area: 2 / 1; height: var(--control); padding: 7px 10px; resize: none; }
+.ks-customer-more { align-self: end; }
+.ks .ks-customer-links { margin: 0; }
+.ks .ks-pay { grid-area: tien; gap: 8px; max-height: 56dvh; padding: 10px 12px; border: 1px solid var(--ks-frame); border-radius: 5px; background: var(--card); }
+/* Cột tiền có thêm khối (đổi hàng, cảnh báo, đơn đang chờ) thì chiếm trọn chiều cao bên phải, không ép giỏ hàng. */
+.ks .ks-body:has(> .ks-pay[data-wide], > .ks-pay > :is(.ks-swap, .ks-warn, .ks-problem, .ks-pending)) { grid-template: "gio tien" minmax(210px, 1fr) "khach tien" minmax(0, auto) / minmax(0, 1fr) 300px; }
+.ks .ks-body:has(> .ks-pay[data-wide]) { grid-template-columns: minmax(0, 1fr) 340px; }
+.ks .ks-body:has(> .ks-pay[data-wide], > .ks-pay > :is(.ks-swap, .ks-warn, .ks-problem, .ks-pending)) .ks-lines[data-cart] :is(th, td) { padding-inline: 5px; }
+.ks .ks-lines[data-cart] td:nth-child(3):not([colspan]) { min-width: 120px; }
+.ks .ks-pay:is([data-wide], :has(> :is(.ks-swap, .ks-warn, .ks-problem, .ks-pending))) { max-height: none; }
+.ks .ks-pay dl { gap: 5px; }
+.ks .ks-pay > .ks-fold { align-self: end; height: 22px; margin: 0 0 -8px; padding: 0 6px; border-color: transparent; color: var(--primary); }
+.ks .ks-pay .ks-total { align-items: center; gap: 10px; min-height: 50px; padding: 4px 12px; border: 0; border-radius: var(--radius-sm); background: var(--primary); color: var(--primary-foreground); font-weight: 600; }
+.ks .ks-total dt { flex: 0 1 auto; min-width: 0; line-height: 1.2; }
+.ks .ks-total dd { flex: none; margin-left: auto; font-size: clamp(17px, 8.4cqi, 25px); font-weight: 800; white-space: nowrap; }
+.ks .ks-pay dl { container-type: inline-size; }
+.ks .ks-pay dl[data-stale] dd { color: inherit; opacity: .7; }
+.ks .ks-pay > .ks-submit { position: sticky; bottom: 0; height: 50px; border-color: var(--ks-pay); background: var(--ks-pay); color: #fff; font-size: 17px; font-weight: 800; }
+.ks .ks-pay > .ks-submit:hover:not(:disabled) { border-color: var(--ks-pay-hover); background: var(--ks-pay-hover); }
+.ks .ks-pay > .ks-submit:disabled { border-color: transparent; background: color-mix(in srgb, var(--ks-pay) 38%, #fff); color: #12402a; opacity: 1; }
+.ks .ks-why:empty { display: none; }
+@media (max-width: 1100px) {
+  .ks .ks-toolbar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .ks .ks-toolbar > .ks-search { grid-column: 1 / -1; }
+}
+@media (max-width: 860px) {
+  .ks .ks-toolbar { grid-template-columns: 1fr 1fr; margin: 8px 8px 0; }
+  .ks-toolbar > .ks-browse-open { margin-top: 0; align-self: end; }
+  .ks .ks-body, .ks .ks-body:has(> .ks-pay[data-wide], > .ks-pay > :is(.ks-swap, .ks-warn, .ks-problem, .ks-pending)) { grid-template: "gio" auto "khach" auto "tien" auto / minmax(0, 1fr); padding: 8px; }
+  .ks .ks-body:has(> .ks-pay[data-wide]) { grid-template-columns: minmax(0, 1fr); }
+  .ks .ks-lines[data-cart] td:nth-child(3):not([colspan]) { min-width: 0; }
+  .ks .ks-pay { position: static; max-height: none; }
+  .ks .ks-left > .ks-lines { min-height: 160px; }
+  .ks .ks-customer { grid-template-columns: 1fr 1fr; }
+  .ks .ks-tabs { flex-wrap: wrap; overflow: visible; }
+}
+@media (max-width: 640px) {
+  .ks .ks-qty button, .ks .ks-lines td .ks-x { width: 42px; height: 42px; }
+  .ks .ks-lines .ks-qty input, .ks .ks-lines[data-cart] :is(select, .ks-discount) { height: 42px; }
+  .ks .ks-tab > .ks-x { height: 42px; width: 42px; }
+}

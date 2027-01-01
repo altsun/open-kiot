@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 06:03 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-HAN — VIEW Hàng sắp hết hạn: mức gấp theo ngày còn lại, lọc cột, xem từng lô, Excel. ADAPT open-pos@104b3075:templates/front/pos-expiring.php.
 import { useState } from 'react';
 import { Btn, Chip, Sheet } from '@bizcity/web-shell/ui-kit';
@@ -12,6 +13,7 @@ import { BranchSelect } from '../fund/FundPage';
 import { saveFile } from '../save-file';
 import { Empty, FilterRow, opens, Qty, Stale, Waiting } from './parts';
 import type { TabProps } from './StockPage';
+import { PageHead } from '../shell/PageHead';
 
 export function ExpiryTab({ v, t, f }: TabProps) {
   const [days, setDays] = useState(0);
@@ -25,15 +27,16 @@ export function ExpiryTab({ v, t, f }: TabProps) {
   const excel = () => { setNone(rows.length === 0); if (rows.length > 0) saveFile(sheetFile(`thong-ke-san-pham-han-dung-${fileStamp()}`, expirySheet(rows, t))); };
   return (
     <>
+      <PageHead title={t('st_tab_han')}>
+        <Btn onClick={() => { setFilters({}); setPicked([]); }}>{t('hh_clear')}</Btn>
+        <Btn disabled={!r.data} onClick={excel}>{t('fund_excel')}</Btn>
+        <Btn disabled={r.busy} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+      </PageHead>
       <div className="ks-filters">
         <BranchSelect v={v} t={t} />
         <label className="bz-field">{t('hh_within')}<select value={days} onChange={(e) => setDays(Number(e.target.value))}>{DAYS.map((d) => <option key={d} value={d}>{d === 0 ? t('hh_any') : t('hh_within_n', { n: d })}</option>)}</select></label>
         <label className="bz-field">{t('hh_filter')}<select value={dated ? '1' : ''} onChange={(e) => setDated(e.target.value === '1')}><option value="1">{t('hh_dated')}</option><option value="">{t('hh_all')}</option></select></label>
-        <span className="ks-gap" />
         {r.data ? <b data-testid="hh-count">{t('hh_count', { n: rows.length, qty: showQty(sumQty(rows.map((x) => x.total_qty)), f) })}</b> : null}
-        <Btn onClick={() => { setFilters({}); setPicked([]); }}>{t('hh_clear')}</Btn>
-        <Btn disabled={!r.data} onClick={excel}>{t('fund_excel')}</Btn>
-        <Btn disabled={r.busy} onClick={r.again}>{t(r.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
       </div>
       {groups.length > 0 ? (
         <div className="ks-chips" role="group" aria-label={t('hh_groups')}>

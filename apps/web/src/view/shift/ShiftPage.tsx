@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 01:01 PM Johnny Chu - Chu Hoàng Anh] L1-CA — VIEW trang Ca bán (#/ca) và hộp Mở ca / Chốt ca trên màn bán: cùng một ShiftPanel. ADAPT open-pos@104b3075:react/src/features/shift/ShiftDialog.tsx.
 import { useMemo, useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -15,6 +16,7 @@ import type { ShiftSummary } from '../../model/shift/api';
 import { ClosedShifts } from '../offline-review/ClosedShifts';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { ShiftPanel } from './ShiftPanel';
+import { PageHead } from '../shell/PageHead';
 
 interface Props { call: KeyedCall; quay: string; who: Identity | null; counter: string; t: ShellT; f: Fmt }
 
@@ -30,7 +32,7 @@ export function ShiftPage({ call, identity, onSignedOut }: CounterPageProps & { 
 
 function OnPage({ call, quay, ...p }: Props) {
   const x = useShift(call, quay, p.who);
-  return <><h1 className="ks-h1">{t0(x, p.t)}</h1><ShiftPanel x={x} {...p} /><PastShifts call={call} quay={quay} t={p.t} f={p.f} /></>;
+  return <><PageHead title={t0(x, p.t)} /><ShiftPanel x={x} {...p} /><PastShifts call={call} quay={quay} t={p.t} f={p.f} /></>;
 }
 // [2026-12-31 10:33 PM Johnny Chu - Chu Hoàng Anh] P-OFF-DUYET-MAN — xem lại biên bản đã chốt và tiền của đơn mất mạng về sau; mở ra mới hỏi máy chủ
 function PastShifts({ call, quay, t, f }: Pick<Props, 'call' | 'quay' | 't' | 'f'>) {

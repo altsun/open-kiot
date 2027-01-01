@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 07:13 PM Johnny Chu - Chu Hoàng Anh] L4-MAN-DM — VIEW màn Đăng ký max hàng có sẵn / hàng mới: danh sách phiếu, tab tạo hoặc sửa nháp, tab chi tiết. ADAPT open-pos@104b3075:react/src/features/thietLap/MaxRequestScreen.tsx; Kiot không có bảng website cũ nên không có tab Phiếu cũ.
 import { useState } from 'react';
 import { dateTime } from '@bizcity/web-shell/format';
@@ -16,6 +17,7 @@ import { MaxDetail } from './MaxDetail';
 import { MaxForm } from './MaxForm';
 import { Empty, Stale, Waiting } from './parts';
 import type { TabProps } from './StockPage';
+import { PageHead } from '../shell/PageHead';
 
 const SAID = { send: 'mx_sent', cancel: 'mx_cancelled', approve: 'mx_r_done', drop: 'mx_r_dropped', link: 'mx_r_linked' } as const;
 type Pane = 'list' | 'edit' | 'detail';
@@ -33,13 +35,14 @@ export function MaxTab({ v, t, f, kind }: TabProps & { kind: MaxKind }) {
   const tab = (x: Pane, label: string) => <Btn aria-pressed={pane === x} onClick={() => setPane(x)}>{label}</Btn>;
   return (
     <>
+      <PageHead title={t(`st_tab_${kind === 'existing' ? 'max' : 'max-moi'}`)}>
+        {canMake && !form ? <Btn tone="primary" onClick={() => start(null)}>{t('mx_make')}</Btn> : null}
+      </PageHead>
       <div className="ks-filters">
         {form ? null : <BranchSelect v={v} t={t} />}
         <div className="ks-chips" role="group" aria-label={t(`st_tab_${kind === 'existing' ? 'max' : 'max-moi'}`)}>
           {tab('list', t('mx_list'))}{form ? tab('edit', form.of ? t('mx_edit_of', { no: form.no }) : t('mx_make')) : null}{open ? tab('detail', t('mx_detail')) : null}
         </div>
-        <span className="ks-gap" />
-        {canMake && !form ? <Btn tone="primary" onClick={() => start(null)}>{t('mx_make')}</Btn> : null}
       </div>
       {said ? <p className="st-note" role="status">{said}</p> : null}
       {pane === 'list' ? <List k={k} kind={kind} onOpen={(ref) => { setSaid(''); show(ref); }} t={t} f={f} /> : null}

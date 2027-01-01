@@ -34,7 +34,7 @@ export function CustomerSheet({ api, ask, canEdit, onDone, onClose, t, f }: Prop
       footer={<><Btn disabled={x.busy} onClick={onClose}>{t('cancel')}</Btn>
         {found && canEdit && !ask.edit ? <Btn disabled={x.busy} onClick={x.pick}>{t('cf_pick_only')}</Btn> : null}
         <Btn type="submit" form="ks-customer-form" tone="primary" disabled={x.busy}>{t(x.busy ? 'cf_saving' : ask.edit ? 'save' : !found ? 'cf_save' : canEdit ? 'cf_save_pick' : 'cf_pick')}</Btn></>}>
-      <form id="ks-customer-form" className="ks-form" data-testid="customer-form" noValidate onSubmit={(ev) => { ev.preventDefault(); void x.submit(); }}>
+      <form id="ks-customer-form" className="ks-form ks-text" data-testid="customer-form" noValidate onSubmit={(ev) => { ev.preventDefault(); void x.submit(); }}>
         <small>{t(ask.edit ? 'cf_edit_hint' : !found ? 'cf_add_hint' : canEdit ? 'cf_found_edit' : 'cf_found_view', { phone })}</small>
         {fields.map(field)}
       </form>

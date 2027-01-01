@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
 // @bizcity-layer web
+// [2027-01-01 12:28 AM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN-2 — tiêu đề màn và nút việc tách khỏi khối lọc.
 // [2026-12-27 03:19 PM Johnny Chu - Chu Hoàng Anh] L1-CHUYEN-KHO — VIEW màn Phiếu chuyển kho: mỗi dòng một lần chuyển, lọc theo luồng, việc cần xử lý. ADAPT open-pos@104b3075:react/src/features/khoChuyen/ChuyenKhoPage.tsx trên DataGrid của lõi.
 import { useState } from 'react';
 import type { ShellT } from '@bizcity/web-shell/i18n-core';
@@ -23,6 +24,7 @@ import { RequestForm } from './RequestForm';
 import { TransferDetail } from './TransferDetail';
 import { TransferLogTab } from './TransferLogTab';
 import { TransferReportTab } from './TransferReportTab';
+import { PageHead } from '../shell/PageHead';
 
 export function StockTransferPage({ call, identity, hash, onSignedOut }: CounterPageProps & { identity?: Identity; hash: string }) {
   const v = useStockTransfers(call, hash, identity);
@@ -64,18 +66,19 @@ function Page({ v, fresh, t, f }: { v: StockTransfers; /** Địa chỉ yêu c�
   const pick = (s: 'all' | Stage) => { setStage(s); if (v.focus) reset(); };
   return (
     <>
+      <PageHead title={t('ck_title')}>
+        <Btn aria-pressed={v.focus} onClick={() => (v.focus ? reset() : v.setFocus(true))}>{t(v.focus ? 'ck_see_all' : 'ck_focus')}</Btn>
+        <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
+        <Btn disabled={!v.data} onClick={excel}>{t('fund_excel')}</Btn>
+        {v.data && v.who?.permissions?.includes('kiot:de-nghi-chuyen-duyet') ? <Btn onClick={() => clear(v.data!.branch)}>{t('cl_clear')}</Btn> : null}
+        {edit ? <Btn tone="primary" disabled={!v.data} onClick={() => edit(null)}>{t('dn_add')}</Btn> : null}
+      </PageHead>
       <div className="ks-filters">
         <BranchSelect v={v} t={t} />
         <label className="bz-field">{t('fund_from')}<DateInput value={draft.from} today={v.today} onValueChange={(from) => setDraft({ ...draft, from })} /></label>
         <label className="bz-field">{t('fund_to')}<DateInput value={draft.to} today={v.today} onValueChange={(to) => setDraft({ ...draft, to })} /></label>
         <Btn disabled={bad} onClick={() => v.filterDays(draft)}>{t('ck_by_day')}</Btn>
         <label className="bz-field">{t('ck_find')}<input type="search" value={text} onChange={(e) => setText(e.target.value)} /></label>
-        <span className="ks-gap" />
-        <Btn aria-pressed={v.focus} onClick={() => (v.focus ? reset() : v.setFocus(true))}>{t(v.focus ? 'ck_see_all' : 'ck_focus')}</Btn>
-        <Btn disabled={v.busy} onClick={v.refresh}>{t(v.busy ? 'o_refreshing' : 'o_refresh')}</Btn>
-        <Btn disabled={!v.data} onClick={excel}>{t('fund_excel')}</Btn>
-        {v.data && v.who?.permissions?.includes('kiot:de-nghi-chuyen-duyet') ? <Btn onClick={() => clear(v.data!.branch)}>{t('cl_clear')}</Btn> : null}
-        {edit ? <Btn tone="primary" disabled={!v.data} onClick={() => edit(null)}>{t('dn_add')}</Btn> : null}
       </div>
       {bad ? <p className="ks-warn" role="alert">{t('ck_bad_days')}</p> : null}
       {empty && rows.length === 0 ? <p className="ks-warn" role="alert">{t('ck_nothing_out')}</p> : null}

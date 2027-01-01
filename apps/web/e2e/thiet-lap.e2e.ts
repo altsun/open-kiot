@@ -4,6 +4,7 @@
 import { expect, test } from '@playwright/test';
 import { query } from './csdl';
 import { client, dialog, HANG, itemId, open } from './mau';
+import { toi } from './menu';
 
 const CHU = 'chu-thiet-lap@vi-du.test';
 test.beforeAll(async () => {
@@ -12,7 +13,7 @@ test.beforeAll(async () => {
 
 test('mã phiếu: chủ đổi kiểu cho chi nhánh, đơn kế tiếp ra mã mới; số thấp hơn sổ thì báo; trả về kiểu theo năm', async ({ page, request }) => {
   await open(page, 'QUYA', CHU);
-  await page.getByRole('link', { name: 'Thiết lập' }).click();
+  await toi(page, 'Cài đặt');
   const row = page.getByRole('row').filter({ has: page.getByRole('cell', { name: 'CNQ', exact: true }) }), box = dialog(page), save = box.getByRole('button', { name: 'Lưu' });
   await expect(row).toContainText('HD theo năm');
   await row.getByRole('button', { name: 'Đổi' }).click();

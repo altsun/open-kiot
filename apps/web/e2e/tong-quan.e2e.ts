@@ -6,6 +6,7 @@ import { chan, gieo, khoang, NGAY, vn } from './bao-cao-mau';
 import { query } from './csdl';
 import { btn, cells, file, line } from './kho-mau';
 import { open, vaoChiNhanh } from './mau';
+import { toi } from './menu';
 
 const D1 = NGAY(1), D0 = NGAY(0), khoi = (p: Page, name: string) => p.getByRole('region', { name, exact: true });
 const o = (p: Page) => p.locator('.bc-stats > div'), tien = (p: Page, name: string) => khoi(p, name).getByRole('row');
@@ -16,7 +17,7 @@ test.beforeAll(async ({ request }) => {
 });
 async function tongQuan(p: Page) {
   await open(p, 'BCA');
-  await p.getByRole('link', { name: 'Tổng quan', exact: true }).click();
+  await toi(p, 'Tổng quan');
   await vaoChiNhanh(p, 'CNBC', khoi(p, 'Kết quả bán hàng'));
 }
 
