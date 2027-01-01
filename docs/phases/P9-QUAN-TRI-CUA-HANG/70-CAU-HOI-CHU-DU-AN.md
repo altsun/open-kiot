@@ -11,6 +11,24 @@ Các lane nêu 56 câu, nhiều câu trùng nhau. Dưới đây tách thành ba 
 
 Nguồn: Q-L2A-3.
 
+<!-- [2027-01-01 01:04 PM Johnny Chu - Chu Hoàng Anh] P9-THUE — chủ dự án trả lời A1: 10% từ 01/01/2027 -->
+**Chủ dự án trả lời ngày 01/01/2027: từ 01/01/2027 là 10%.** Hiểu là hàng đang khai 8% (`R08`) chuyển sang 10% (`R10`). Hàng 0%, 5% và không chịu thuế giữ nguyên.
+
+| Việc | Kiot hôm nay |
+|---|---|
+| Đổi mức thuế | Sửa từng mặt hàng ở màn Thuế suất mặt hàng. Chưa có nút đổi hàng loạt; nhập tệp chỉ thêm mới (LOI-9) |
+| Giá khách trả | Giá đã gồm thuế nên **không tự tăng**. Lon 430.000 đồng: thuế từ 31.852 lên 39.091, phần trước thuế từ 398.148 xuống 390.909 |
+| Trả hàng của đơn cũ | Tính theo mức ghi trên đơn cũ, không bị đổi theo |
+| Kế toán | Vẫn nhận chứng từ 8% sau ngày này, chỉ cảnh báo |
+
+Còn cần quyết:
+
+| Mã | Câu hỏi | Đề xuất | Nếu chọn khác |
+|---|---|---|---|
+| A2 | Giá bán giữ nguyên hay tăng theo thuế? | Giữ giá khách trả; chỗ nào muốn tăng thì sửa giá riêng | Giữ nguyên phần trước thuế: giá khách trả tăng khoảng 1,85% |
+| A3 | Làm công cụ đổi hàng loạt ngay, tách khỏi P9? | Có: xem trước danh sách, xác nhận rồi mới đổi, có nhật ký | Sửa tay từng mặt hàng |
+| A4 | Đơn đã bán 8% trong ngày 01/01/2027 xử thế nào? | Lọc danh sách để kế toán quyết, phần mềm không tự sửa | — |
+
 ## B. Chặn việc bắt đầu: đã quyết
 <!-- [2027-01-01 11:33 AM Johnny Chu - Chu Hoàng Anh] P9-B — chủ dự án duyệt cả nhóm B theo đề xuất -->
 
