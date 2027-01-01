@@ -65,7 +65,7 @@ Danh sách 39 mục đã duyệt bỏ: lọc `PROPOSE_NOT_APPLICABLE` trong [kie
 | C4 | Khuôn mã cửa hàng? | Chữ thường, số, gạch ngang, 3–30 ký tự; mã cũ giữ ở cột riêng | P9-L1-12 |
 | C5 | Đơn bán trước ngày nối có gửi sang Kế toán không? | Mặc định không; người có quyền chọn ngày lùi | L3-K02 |
 | C6 | Ai cấp bản Kế toán thử có hai đơn vị? | Dựng riêng, dữ liệu giả | L3-K03, cổng S2 |
-| C7 | Lệnh tạm dừng 28/12 có mở cho P9 không? | Mở từ S1, sau khi trọn bộ test xanh trên lõi 0.9.18 | Cổng S1 |
+| C7 | Lệnh tạm dừng 28/12 có mở cho P9 không? | **Đã mở cho đợt nền 01/01/2027** (BC-1, BC-2, KT-0.4, lượt test trọn bộ, GIA-1, GIA-2) <!-- [2027-01-01 04:56 PM Johnny Chu - Chu Hoàng Anh] P9-C7 -->. Phần sau: mở từ S1, sau khi trọn bộ test xanh trên lõi 0.9.18 | Cổng S1 |
 | C8 | Đã thay bằng V2-A-1 ở nhóm E | — | — |
 | C9 | Số đơn mỗi ngày thật, máy đo, mức trễ chấp nhận được? | Lấy số 30 ngày của hệ cũ; máy đo riêng; 95% dưới 5 phút | Nấc 1.000 |
 | C10 | Đơn vị chưa có giá: tự tính hay không bán? | Giữ cách tự tính, hiện rõ "giá tính ra", cho phép tắt | L2A-08, 18 |
