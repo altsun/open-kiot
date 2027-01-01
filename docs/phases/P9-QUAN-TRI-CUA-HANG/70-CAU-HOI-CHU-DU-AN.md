@@ -21,16 +21,16 @@ Nguồn: Q-L2A-3.
 | Trả hàng của đơn cũ | Tính theo mức ghi trên đơn cũ, không bị đổi theo |
 | Kế toán | Vẫn nhận chứng từ 8% sau ngày này, chỉ cảnh báo |
 
-Còn cần quyết:
+Kiot chưa có ai dùng (chủ dự án, 01/01/2027), nên ba câu dưới đã đóng:
 
-| Mã | Câu hỏi | Đề xuất | Nếu chọn khác |
+| Mã | Câu hỏi | Kết quả | Nếu chọn khác |
 |---|---|---|---|
 | A2 | Giá bán giữ nguyên hay tăng theo thuế? | Giá gốc là giá trước thuế ([ADR-0013](../../adr/ADR-0013-gia-goc-truoc-thue.md)); lập bảng giá mới để cửa hàng duyệt | Giữ giá khách trả: phần cửa hàng nhận giảm khoảng 1,8% |
-| A3 | Làm công cụ đổi hàng loạt ngay, tách khỏi P9? | Có: hiện cả thuế và giá trước, sau; xác nhận rồi mới đổi; có nhật ký. Không đổi mô hình giá trong công cụ này | Sửa tay từng mặt hàng |
-| A4 | Đơn đã bán 8% trong ngày 01/01/2027 xử thế nào? | Lọc danh sách để kế toán quyết, phần mềm không tự sửa | — |
+| A3 | Làm công cụ đổi hàng loạt ngay, tách khỏi P9? | **Không làm.** Chưa có dữ liệu thật; đổi thuế theo ngày nằm trong GIA-1 | — |
+| A4 | Đơn đã bán 8% trong ngày 01/01/2027 xử thế nào? | Không có đơn thật nào | — |
 
 <!-- [2027-01-01 01:26 PM Johnny Chu - Chu Hoàng Anh] P9-GIA -->
-**Chủ dự án yêu cầu ngày 01/01/2027:** khai giá từ trước thuế theo mặt hàng chuẩn, rồi mới tới thuế, khuyến mại, voucher, quà và ghi sổ; không lấy giá cuối đã gồm thuế làm đơn giá gốc. Đề xuất cách làm và bốn câu GIA-Q1 tới Q4: [ADR-0013](../../adr/ADR-0013-gia-goc-truoc-thue.md). Lưu ý: bảng giá của Kế toán hôm nay cũng lưu giá đã gồm thuế nên phải sửa cả hai repo.
+**Chủ dự án yêu cầu ngày 01/01/2027:** khai giá từ trước thuế theo mặt hàng chuẩn, rồi mới tới thuế, khuyến mại, voucher, quà và ghi sổ; không lấy giá cuối đã gồm thuế làm đơn giá gốc. Đã duyệt cùng ngày. Còn GIA-Q3 (làm tròn) và GIA-Q4 (kế toán xác nhận hạch toán): [ADR-0013](../../adr/ADR-0013-gia-goc-truoc-thue.md). Lưu ý: bảng giá của Kế toán hôm nay cũng lưu giá đã gồm thuế nên phải sửa cả hai repo.
 
 ## B. Chặn việc bắt đầu: đã quyết
 <!-- [2027-01-01 11:33 AM Johnny Chu - Chu Hoàng Anh] P9-B — chủ dự án duyệt cả nhóm B theo đề xuất -->

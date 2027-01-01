@@ -1,11 +1,12 @@
 # ADR-0013 — Giá gốc trước thuế, thuế theo ngày, khuyến mại và quà gửi đủ nguồn
 
 <!-- [2027-01-01 01:26 PM Johnny Chu - Chu Hoàng Anh] P9-GIA — chủ dự án yêu cầu 01/01/2027: khai từ trước thuế theo chuẩn Open Kế toán, không lấy giá cuối đã gồm thuế làm đơn giá gốc -->
+<!-- [2027-01-01 01:29 PM Johnny Chu - Chu Hoàng Anh] P9-GIA — chủ dự án duyệt; chưa ai dùng Kiot nên bỏ bước quy giá cũ -->
 
 | | |
 |---|---|
-| Trạng thái | **Đề xuất.** Hướng do chủ dự án nêu ngày 01/01/2027; chi tiết chờ duyệt. Chưa có mã |
-| Khi được duyệt | Thay phần "giá gồm thuế là giá gốc" ở [ADR-0005](ADR-0005-tham-quyen-danh-muc.md) mục 7 và [ADR-0011](ADR-0011-dong-co-tien.md) mục 2, 4 |
+| Trạng thái | **Chấp nhận** — 2027-01-01, chủ dự án duyệt. Bảng hạch toán còn chờ kế toán xác nhận (GIA-Q4). Chưa có mã |
+| Thay thế | Phần "giá gồm thuế là giá gốc" ở [ADR-0005](ADR-0005-tham-quyen-danh-muc.md) mục 7 và [ADR-0011](ADR-0011-dong-co-tien.md) mục 2, 4 |
 | Nguồn đã đọc | `KT` = open-ketoan@b5884113 · `K` = open-kiot@06ff370c |
 
 ## Bối cảnh
@@ -25,7 +26,7 @@ Open Kế toán hôm nay **mới đạt một phần** chuẩn mong muốn:
 
 Vì vậy phải sửa ở Kế toán cùng lúc. Chỉ sửa Kiot thì hai bên giữ hai loại giá.
 
-## Quyết định đề xuất
+## Quyết định
 
 1. **Năm lớp, không trộn.** Mỗi lớp có chủ và ngày hiệu lực riêng:
 
@@ -66,26 +67,26 @@ Cột "Kế toán hôm nay" là đọc mã và tài liệu, chưa chạy. Cột 
 | KT-MOI-E-1 | open-ketoan | Bảng giá có loại giá, giá trước thuế, ngày hiệu lực, bản niêm yết; đường phát giá trả cả hai số | Máy bán cũ vẫn nhận đúng giá đang dùng |
 | KT-MOI-E-2 | open-ketoan | Module bán và bảng giá tự động tính từ giá trước thuế | Bộ mẫu chung cho cùng kết quả từng đồng |
 | GIA-1 | Kiot | Mức thuế có ngày; thêm cột giá trước thuế, chưa dùng để bán | Số bán không đổi |
-| GIA-2 | Kiot | Quy giá cũ: chia theo mức thuế **đang áp lúc giá được lập** (8%), không phải mức mới | Báo cáo từng mã, lệch 0 đồng |
+| GIA-2 | Kiot | Dữ liệu mẫu và bộ thử khai lại từ giá trước thuế. Kiot chưa ai dùng nên **không** có bước quy giá cũ | Không còn dữ liệu mẫu nào ghi giá gồm thuế làm giá gốc |
 | GIA-3 | Kiot | Máy tính tiền, khuyến mại, gói bán mất mạng dùng giá gốc mới | Bộ mẫu chung với KT-MOI-E-2 đạt |
 | GIA-4 | Kiot | Gửi `itemId`, `policyRef`, nguồn quà, tiền giảm trước thuế | Kế toán thật nhận đủ |
 | GIA-5 | Kiot | Màn giá, nhập tệp, duyệt giá niêm yết; gỡ đường ghi giá cũ | Không còn nơi nào ghi giá không rõ loại |
 
 GIA-1 và GIA-2 không chờ Kế toán. Từ GIA-3 phải chốt công thức chung trước.
 
-**Lối lui:** giữ giá gồm thuế cũ tới hết GIA-5; mỗi cửa hàng chuyển bằng một lần bật, lui được khi chưa phát hành giá mới.
+**Chuyển đổi:** Kiot chưa có cửa hàng dùng thật (chủ dự án, 01/01/2027), nên đổi thẳng, không giữ hai kiểu giá song song. Kế toán và máy bán cũ thì có thể đang dùng: KT-MOI-E-1 vẫn phải giữ đường giá cũ. Cửa hàng chuyển từ hệ cũ sang sau này quy giá lúc nạp, theo mức thuế đang áp khi giá được lập.
 
 ## Hệ quả
 
 - Lon đang bán 430.000 đồng gồm 8% có giá gốc 398.148,148148. Sang 10%, giá tính ra là **437.963**, làm tròn 500 thành **438.000**. Nghĩa là theo mô hình này, giá khách trả tăng khoảng 1,85% trừ khi cửa hàng chủ động hạ giá gốc.
-- Chạm khoảng 34 tệp mã và migration của Kiot, cả phần bán mất mạng. Không làm vội để kịp đổi thuế.
+- Chạm khoảng 34 tệp mã và migration của Kiot, cả phần bán mất mạng. Làm xong trước khi có cửa hàng đầu tiên dùng thật thì rẻ nhất.
 - Đổi công thức ở cả hai repo; lệch nhau thì chứng từ báo sai thuế dòng (`IN-SUM-003`).
 
 ## Câu hỏi
 
 | Mã | Câu hỏi | Đề xuất | Chặn |
 |---|---|---|---|
-| GIA-Q1 | Duyệt mô hình giá gốc trước thuế cho cả Kiot và Kế toán? | Có | Tất cả |
-| GIA-Q2 | Thuế lên 10% thì giá trên kệ tăng theo hay giữ? | Lập bảng giá mới để cửa hàng duyệt từng nhóm hàng | GIA-5; việc đổi thuế hôm nay |
+| GIA-Q1 | Duyệt mô hình giá gốc trước thuế cho cả Kiot và Kế toán? | **Đã duyệt 01/01/2027** | — |
+| GIA-Q2 | Thuế lên 10% thì giá trên kệ tăng theo hay giữ? | **Đã duyệt 01/01/2027:** lập bảng giá mới để cửa hàng duyệt từng nhóm hàng | — |
 | GIA-Q3 | Làm tròn giá niêm yết tới bao nhiêu? | 500 đồng, như bảng giá tự động của Kế toán | GIA-3 |
 | GIA-Q4 | Kế toán xác nhận bảng hạch toán ở trên: quà, voucher cửa hàng, điểm, hàng không lên hoá đơn | Kế toán duyệt từng dòng | GIA-4 |

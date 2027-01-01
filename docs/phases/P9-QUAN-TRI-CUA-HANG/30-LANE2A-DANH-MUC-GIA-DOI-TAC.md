@@ -101,7 +101,7 @@ Cột "Kiot": **Có** · **Một phần** · **Chưa**.
 
 | # | Luật | Nguồn | Kiot | Cách xử lý |
 |---|---|---|---|---|
-| L20 | Giá gồm VAT, cho trọn một đơn vị tính | `T:catalog-price.php:95`, `K:modules/ban-hang/module.ts:96` | Có | **Đổi:** giá gốc là giá trước thuế, giá gồm thuế là số tính ra ([ADR-0013](../../adr/ADR-0013-gia-goc-truoc-thue.md), chờ duyệt) |
+| L20 | Giá gồm VAT, cho trọn một đơn vị tính | `T:catalog-price.php:95`, `K:modules/ban-hang/module.ts:96` | Có | **Đổi:** giá gốc là giá trước thuế, giá gồm thuế là số tính ra ([ADR-0013](../../adr/ADR-0013-gia-goc-truoc-thue.md)) |
 | L21 | Một cửa hàng áp đúng một bảng giá; một bảng dùng được cho nhiều cửa hàng | `TM:2026_08_13_000200_create_htsoft_price_list_tables.php:11`, `T:price-list.php:102` | Chưa | Bảng giá + dòng gán |
 | L22 | Bảng đầu tiên tự thành bảng đang áp; bảng sau thì không | `TT:shop-price-lists-wp.php:96`, `:110` | Chưa | Giữ |
 | L23 | Tên bảng bắt buộc, bỏ khoảng trắng thừa, không trùng (không phân biệt hoa thường) | `T:shop-price-lists.php:354`, `TT:shop-price-lists-wp.php:105` | Chưa | Giữ |
