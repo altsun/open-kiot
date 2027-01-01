@@ -4,7 +4,7 @@ id: retail.point-redemption
 title: Đổi điểm lấy quà hoặc voucher tại quầy
 intent: Khách dùng điểm đổi quà hoặc voucher ngay trong đơn; điểm trừ một lần, voucher dùng một lần, và huỷ đơn thì khách không mất gì.
 keywords: [đổi điểm, đổi quà, voucher đổi điểm, điểm là thanh toán, points as tender, 3387, redeem, reward, loyalty voucher]
-version: 0.2.0
+version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
 commit: edeb45c68d70c4e68fe966bef985c3798247d4f8
@@ -42,11 +42,12 @@ Khách dùng điểm đổi quà hoặc voucher ngay trong đơn; điểm trừ 
 | R06 | Voucher chỉ phát khi đơn hoàn tất; huỷ đơn chờ tiền thì điểm về với đúng hạn dùng cũ và voucher đã dùng thành còn dùng được | `apps/api/src/diem/ghi-doi-diem.ts#completeSale` · `apps/api/src/diem/ghi-doi-diem.ts#undoRedeem` |
 | R07 | **Đã duyệt 01/01/2027, chưa có mã.** Voucher đổi điểm là hình thức thanh toán: tiền hàng, doanh thu, thuế và hoá đơn giữ theo giá đủ, khách trả phần còn lại. Đơn 110.000 đồng gồm thuế 10%, voucher 11.000: doanh thu 100.000, thuế 10.000, khách trả 99.000. Theo R04 hôm nay là 90.000, 9.000, 99.000 | chưa có mã · `docs/adr/ADR-0013-gia-goc-truoc-thue.md` (việc GIA-3) |
 | R08 | **Đã duyệt 01/01/2027, chưa có mã.** Kế toán định khoản theo thiết kế của mình (tích điểm vào 3387, dùng điểm trừ 3387); Kiot chỉ gửi loại voucher và số tiền. Kiot chỉ gửi kiểu mới khi Kế toán đã nhận được cả lúc tích lẫn lúc dùng | chưa có mã · `docs/adr/ADR-0013-gia-goc-truoc-thue.md` (việc GIA-4) |
+| R09 | **Đã duyệt 01/01/2027, chưa có mã.** Điểm chỉ dùng ở cửa hàng cùng sổ kế toán với nơi tích. Khác sổ thì chưa cho dùng, tới khi kế toán có bút toán đối trừ | chưa có mã · `docs/adr/ADR-0013-gia-goc-truoc-thue.md` (GIA-Q5) |
 
 ## Việc mở
 
-- GIA-Q5: khách tích điểm ở cửa hàng này, dùng ở cửa hàng khác, hai nơi có sổ riêng thì bên nào chịu. Chờ chủ dự án.
-- GIA-Q4: cách tính thuế của quà đổi điểm (R03). Chờ kế toán. R07, R08 là chính sách của dự án, chưa có kế toán trưởng ký duyệt.
+- Dùng điểm khác sổ: bút toán đối trừ giữa hai sổ, chờ kế toán. Trước mắt theo R09.
+- GIA-Q4: thuế của quà đổi điểm (R03). Chủ dự án đồng ý hướng tính theo từng nguồn quà, nguồn chưa rõ thì giữ lại để duyệt; **chờ kế toán trưởng ký**. R07, R08 là chính sách của dự án, chưa có kế toán trưởng ký duyệt.
 
 ## Khác biệt đã biết
 
@@ -62,6 +63,7 @@ Khách dùng điểm đổi quà hoặc voucher ngay trong đơn; điểm trừ 
 
 ## Lịch sử
 
+- 2027-01-01: 0.3.0 (EVOLVE, biên nhận `P9-CHOT-14`): thêm R09, đóng GIA-Q5 cho đợt đầu. Chưa đổi mã. <!-- [2027-01-01 05:41 PM Johnny Chu - Chu Hoàng Anh] P9-CHOT-14 — điểm trong cùng sổ -->
 - 2027-01-01: 0.2.0 (EVOLVE, biên nhận `P9-VOUCHER-DIEM`): thêm R07, R08 theo quyết định của chủ dự án; R04 ghi là luật sắp thay. Chưa đổi mã, chưa có test cho R07, R08. PR #340 đã chốt quyết định mà không sửa sợi; đây là phần bù.
 - 2026-12-27: hồi cứu (origin retrospective) từ hoanganh8389/open-ketoan@e387cf7f4e566a2bada0737756187175f1f35705; không tính là bằng chứng native (UIU-05b).
 
