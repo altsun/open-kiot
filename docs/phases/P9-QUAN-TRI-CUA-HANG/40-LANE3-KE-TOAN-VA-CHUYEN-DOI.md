@@ -1,7 +1,7 @@
 # 40 · Lane 3: nối Kế toán theo cửa hàng, đối soát, chuyển đổi từ hệ cũ
 <!-- [2027-01-01 11:11 AM Johnny Chu - Chu Hoàng Anh] P9-0 — hiện trạng nối Kế toán, thiết kế cho 10.000 cửa hàng, chuyển đổi từ hệ cũ; chờ duyệt, chưa viết mã -->
 
-> **Trạng thái:** tài liệu chờ chủ dự án duyệt. P9 chưa có gì chạy. "Có mã" không có nghĩa là đã chạy hay đã nghiệm thu.
+> **Trạng thái:** quyết định nền (nhóm B) đã duyệt 01/01/2027. P9 chưa có gì chạy. "Có mã" không có nghĩa là đã chạy hay đã nghiệm thu.
 > **Kiểm kê:** [nang-luc-L3.jsonl](kiem-ke/nang-luc-L3.jsonl) (40 năng lực).
 
 ## 1. Tóm tắt

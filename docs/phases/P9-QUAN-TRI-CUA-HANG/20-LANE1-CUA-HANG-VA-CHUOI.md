@@ -2,7 +2,7 @@
 
 <!-- [2027-01-01 11:13 AM Johnny Chu - Chu Hoàng Anh] P9-0 — khảo sát và thiết kế lane 1: cửa hàng trong chuỗi, danh tính xuyên cửa hàng, tạo hàng loạt, vòng đời; BẢN NHÁP chờ duyệt -->
 
-Trạng thái: **bản nháp, chờ chủ dự án duyệt**. Chưa có dòng mã nào của P9. Đặc tả nghiệp vụ: [QUAN-TRI-CUA-HANG.md](../../dac-ta-nghiep-vu/QUAN-TRI-CUA-HANG.md). Danh sách năng lực: [nang-luc-L1.jsonl](kiem-ke/nang-luc-L1.jsonl) (58 dòng).
+Trạng thái: **quyết định nền (nhóm B) đã duyệt 01/01/2027**; câu nhóm C, D còn mở. Chưa có dòng mã nào của P9. Đặc tả nghiệp vụ: [QUAN-TRI-CUA-HANG.md](../../dac-ta-nghiep-vu/QUAN-TRI-CUA-HANG.md). Danh sách năng lực: [nang-luc-L1.jsonl](kiem-ke/nang-luc-L1.jsonl) (58 dòng).
 
 Viết tắt nguồn:
 

@@ -11,7 +11,13 @@ Các lane nêu 56 câu, nhiều câu trùng nhau. Dưới đây tách thành ba 
 
 Nguồn: Q-L2A-3.
 
-## B. Chặn việc bắt đầu
+## B. Chặn việc bắt đầu: đã quyết
+<!-- [2027-01-01 11:33 AM Johnny Chu - Chu Hoàng Anh] P9-B — chủ dự án duyệt cả nhóm B theo đề xuất -->
+
+**Chủ dự án duyệt B1–B8 theo cột Đề xuất, ngày 01/01/2027.** Hai điểm còn mở:
+
+- B8: thứ tự ưu tiên đã duyệt, nhưng chưa nhận được mã nguồn nào. 20 năng lực vẫn là `SOURCE_BLOCKED`.
+- Quyết định này không mở lệnh tạm dừng 28/12 (C7) và chưa trả lời nhóm A, C, D.
 
 | Mã | Câu hỏi | Đề xuất | Nếu chọn khác | Chặn |
 |---|---|---|---|---|
@@ -26,7 +32,7 @@ Nguồn: Q-L2A-3.
 
 Nguồn: B1 = Q-L1-1, Q-KT-5 · B2 = Q-L1-2, Q-KT-2 · B3 = Q-L2A-1 · B4 = Q-L2B-1 · B5 = Q-L3-1 · B6 = Q-KT-3, Q-KT-4 · B7 = Q-L1-10 và các lane · B8 = Q-L1-11, Q-L2B-8, Q-L3-10.
 
-Danh sách 39 mục: lọc `PROPOSE_NOT_APPLICABLE` trong [kiem-ke/](kiem-ke/); mỗi dòng có lý do. Nên đọc kỹ ba mục: bỏ nối WooCommerce (QTCH-L1-044), không có công tắc hạn dùng (QTCH-L2A-009), không lập đơn mua ở cửa hàng (QTCH-L2B-002).
+Danh sách 39 mục đã duyệt bỏ: lọc `PROPOSE_NOT_APPLICABLE` trong [kiem-ke/](kiem-ke/); mỗi dòng có lý do. Ba mục đáng chú ý: bỏ nối WooCommerce (QTCH-L1-044), không có công tắc hạn dùng (QTCH-L2A-009), không lập đơn mua ở cửa hàng (QTCH-L2B-002).
 
 ## C. Cần trước khi qua từng cổng
 

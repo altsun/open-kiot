@@ -21,7 +21,7 @@ Những điều đã chốt, không bàn lại: một repo và một bản cài;
 
 ## 3. Các điểm đã thống nhất giữa các lane
 
-Các lane viết song song nên có chỗ chọn khác nhau. Bảng này là bản dùng chung. Mọi dòng vẫn là **đề xuất** tới khi chủ dự án duyệt.
+Các lane viết song song nên có chỗ chọn khác nhau. Bảng này là bản dùng chung. Các dòng về module, lõi, văn phòng chuỗi, đơn mua đã duyệt ngày 01/01/2027 (B1–B6); các dòng còn lại là **đề xuất**.
 
 | Điểm | Bản dùng chung |
 |---|---|
@@ -34,7 +34,7 @@ Các lane viết song song nên có chỗ chọn khác nhau. Bảng này là b�
 | Vòng gửi và kéo Kế toán | L3 giữ, gồm cả vòng kéo danh mục mà L1 nêu |
 | Trễ gửi Kế toán | Mục tiêu đề xuất: 95% cửa hàng dưới 5 phút |
 | Số migration | `kiot_*`: L1 0400–0419, L2A 0420–0449, L2B 0450–0479, L3 0480–0499. Module mới đánh số riêng |
-| Mẫu số bảng điểm | Đủ 233 năng lực. Mục đề xuất bỏ chỉ được trừ sau khi chủ dự án duyệt |
+| Mẫu số bảng điểm | 194 năng lực: 233 trừ 39 mục chủ dự án duyệt bỏ ngày 01/01/2027. 20 mục thiếu nguồn vẫn tính |
 
 ## 4. Việc phải gửi lên lõi
 
@@ -108,7 +108,7 @@ Chưa ước lượng ngày công: phụ thuộc số người làm và thời �
 
 | Cổng | Qua khi | Hôm nay |
 |---|---|---|
-| S0 Kiểm kê | Kiểm kê 0 lỗi, chủ dự án duyệt phạm vi, danh sách bỏ, câu hỏi chặn | Kiểm kê xong, **chờ duyệt** |
+| S0 Kiểm kê | Kiểm kê 0 lỗi, chủ dự án duyệt phạm vi, danh sách bỏ, câu hỏi chặn | Kiểm kê xong, nhóm B đã duyệt 01/01/2027. **Còn chờ C7** và giấy phép dùng lại mã |
 | S1 Nền, một cửa hàng | Trọn bộ test xanh trên lõi 0.9.18; một module mới cài, tắt, bật, nâng được | Chưa chạy |
 | S2 Hai cửa hàng | Không lẫn dữ liệu; một đơn đi tới Kế toán thật; chuyển cửa hàng đúng | Chờ LOI-2, LOI-3 |
 | S3 Theo nhóm, theo nấc | Từng nhóm năng lực có bằng chứng; tải đạt nấc 100 rồi 1.000 | Chưa chạy |

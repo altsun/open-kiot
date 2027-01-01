@@ -220,7 +220,7 @@ Công thức đích, theo brief:
 - Phủ kiểm kê = mục đã có cách xử lý ÷ tổng mục nguồn.
 - Tương đương = năng lực đã chạy đạt ÷ (năng lực áp dụng + **đề xuất bỏ chưa được duyệt**).
 
-Công cụ tính đúng cách này: mẫu số hôm nay là 233, gồm cả mục thiếu nguồn và mục đề xuất bỏ. Chỉ trừ mục có `owner_approved`.
+Công cụ tính đúng cách này: chỉ trừ mục có `owner_approved`. Mẫu số hôm nay là 194: 233 trừ 39 mục duyệt bỏ ngày 01/01/2027, vẫn gồm 20 mục thiếu nguồn.
 
 Không lấy trung bình các chỉ số. Trượt cách ly dữ liệu hoặc trượt cổng sổ thì cả bảng ghi **NO-GO**, dù các phần khác đạt bao nhiêu.
 
@@ -239,7 +239,7 @@ Qua cổng khi **mọi** dòng đạt. Người duyệt qua cổng là chủ d�
 
 | Cổng | Điều kiện đo được | Hôm nay |
 |---|---|---|
-| **S0** Kiểm kê | `kiem-nang-luc-quan-tri.mjs` thoát 0 (đã đạt). Mục không có mã nguồn có danh sách và quyết định. Chủ duyệt giấy phép dùng lại mã, danh sách đề xuất bỏ, bản đồ module. Các câu hỏi chặn S1 đã trả lời. Lệnh tạm dừng 28/12 được mở cho P9 | Chờ chủ dự án duyệt |
+| **S0** Kiểm kê | `kiem-nang-luc-quan-tri.mjs` thoát 0 (đã đạt). Mục không có mã nguồn có danh sách và quyết định. Chủ duyệt giấy phép dùng lại mã, danh sách đề xuất bỏ, bản đồ module. Các câu hỏi chặn S1 đã trả lời. Lệnh tạm dừng 28/12 được mở cho P9 | Nhóm B đã duyệt 01/01/2027, gồm danh sách bỏ và bản đồ module. Còn chờ: C7, giấy phép dùng lại mã |
 | **S1** Nền và 1 cửa hàng | Trọn bộ test xanh trên main với lõi 0.9.18, có biên nhận. KT-0.1, 0.3, 0.4, 0.5 xong. `so-migration.mjs` chạy được. Một module mới cài, tắt, bật, nâng trên CSDL sạch. Tạo 1 cửa hàng bằng cách chính thức của lõi. Hợp đồng ở tệp 50 mục 6.3 đã khoá. Khôi phục bản sao lưu một lần | NOT RUN |
 | **S2** Lát dọc và 2 cửa hàng | 1 đơn, 1 phiếu thu, 1 đường lần vết từ quầy tới danh sách chờ của Kế toán thật; chưa ghi sổ sớm. B04 đạt với 2 cửa hàng. Người dùng chuyển đúng cửa hàng và bị từ chối ở cửa hàng kia. Kế toán tắt, quầy vẫn bán. T2 có số nền ở nấc 1 và 2 | BLOCKED: U-2; cần Kế toán bản thử nghiệm |
 | **S3** Theo nhóm và theo nấc | Từng nhóm năng lực đạt B02, B10, B13. T1, T2, T3 đạt nấc 100 rồi 1.000. Module mới đạt PM-01…PM-08. Điểm máy bán không giảm | NOT RUN |
