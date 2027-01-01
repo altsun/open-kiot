@@ -81,7 +81,7 @@ Bút toán điểm theo thiết kế của Kế toán (`KT:docs/nghiem-thu/ban-h
 - **Kiot hôm nay làm khác.** Voucher đổi điểm đang chia vào dòng như giảm giá (`K:docs/silk/retail.point-redemption.silk.md`, R04). GIA-3 đổi cách tính này, kèm Silk và bộ thử.
 - **Quà đổi điểm không đổi:** vẫn là dòng giá 0 có trừ tồn. Cách tính thuế của quà thuộc GIA-Q4.
 - **Hai phần của Kế toán phải lên cùng lúc** (091a voucher điểm thành thanh toán, 091b ghi lúc tích và hết hạn). Làm lệch thì số dư 3387 sai. Kiot chỉ gửi kiểu mới khi Kế toán đã nhận được.
-- **Còn mở:** khách tích điểm ở sổ này, dùng ở sổ khác (GIA-Q5).
+- **Điểm chỉ dùng trong cùng sổ** (GIA-Q5, đã duyệt). Dùng khác sổ chờ bút toán đối trừ.
 
 ## Thứ tự làm
 
@@ -111,6 +111,6 @@ GIA-1 và GIA-2 không chờ Kế toán. Từ GIA-3 phải chốt công thức c
 |---|---|---|---|
 | GIA-Q1 | Duyệt mô hình giá gốc trước thuế cho cả Kiot và Kế toán? | **Đã duyệt 01/01/2027** | — |
 | GIA-Q2 | Thuế lên 10% thì giá trên kệ tăng theo hay giữ? | **Đã duyệt 01/01/2027:** lập bảng giá mới để cửa hàng duyệt từng nhóm hàng | — |
-| GIA-Q3 | Làm tròn giá niêm yết tới bao nhiêu? | 500 đồng, như bảng giá tự động của Kế toán | GIA-3 |
-| GIA-Q4 | Kế toán xem hai khoản: thuế của từng nguồn quà tặng; hàng không lên hoá đơn có được ghi cả tiền vào doanh thu, không tách thuế? | Chưa có đề xuất; kế toán quyết | GIA-4 |
-| GIA-Q5 | Khách tích điểm ở cửa hàng A, dùng ở cửa hàng B, hai nơi có sổ riêng: bên nào chịu? | Chưa có đề xuất; chủ dự án chốt cùng mô hình chuỗi của Kế toán | Dùng điểm khác sổ; đợt 091b của Kế toán |
+| GIA-Q3 | Làm tròn giá niêm yết tới bao nhiêu? | **Đã duyệt 01/01/2027:** 500 đồng, như bảng giá tự động của Kế toán | — |
+| GIA-Q4 | Kế toán xem hai khoản: thuế của từng nguồn quà tặng; hàng không lên hoá đơn có được ghi cả tiền vào doanh thu, không tách thuế? | Chủ dự án đồng ý hướng 01/01/2027, **chờ kế toán trưởng ký**: thuế theo từng nguồn quà, chưa rõ nguồn thì giữ lại để duyệt; hàng không lên hoá đơn vẫn tách thuế theo loại hàng | GIA-4 |
+| GIA-Q5 | Khách tích điểm ở cửa hàng A, dùng ở cửa hàng B, hai nơi có sổ riêng: bên nào chịu? | **Đã duyệt 01/01/2027:** điểm chỉ dùng trong cùng sổ. Khác sổ thì chờ kế toán có bút toán đối trừ | Dùng điểm khác sổ |
