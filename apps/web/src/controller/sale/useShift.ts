@@ -8,6 +8,7 @@ import { useTabShown } from '../shell/usePageTabs';
 
 // [2026-12-28 10:16 AM Johnny Chu - Chu Hoàng Anh] L1-DOI-CHIEU-2 — cửa hàng bắt buộc mở ca: chưa biết ca hoặc chưa mở ca thì chưa thanh toán (checkout/useCheckout.ts:34), vào màn bán thì nhắc mở ca một lần mỗi lần tải trang (shift/shiftDialogStore.ts:15)
 const prompted = new Set<string>();
+// [2027-01-01 03:28 AM Johnny Chu - Chu Hoàng Anh] CA-F7 — nhận luôn ca vừa mở rồi mới hỏi lại máy chủ: trước đó bấm F7 trong lúc chờ thì hộp Mở ca bật lại thay cho hộp Thanh toán
 
 export function useShift(api: ReturnType<typeof saleApi>, quay: string | null, must: boolean) {
   const [shift, setShift] = useState<Shift | undefined>(undefined);
@@ -41,6 +42,6 @@ export function useShift(api: ReturnType<typeof saleApi>, quay: string | null, m
     qrOff: mine && !mine.ready ? mine.message : null,
     openShift: useCallback(() => setShiftOpen(true), []),
     closeShift: useCallback(() => setShiftOpen(false), []),
-    refreshShift: useCallback(() => setTurn((n) => n + 1), []),
+    refreshShift: useCallback((now: Shift) => { setShift(now); setTurn((n) => n + 1); }, []),
   };
 }

@@ -28,6 +28,8 @@ test('chưa mở ca: hộp Thanh toán mở lúc công tắc chưa về thì đ�
     await expect(dialog(page).getByLabel('Tiền đầu ca')).toBeVisible();
     await expect(dialog(page)).toHaveCount(1);
     expect(sent).toBe(0);
+    // [2027-01-01 03:28 AM Johnny Chu - Chu Hoàng Anh] CA-F7 — giữ câu trả lời "ca hiện tại" sau khi mở: F7 bấm liền tay vẫn phải ra hộp Thanh toán
+    await page.route(/\/api\/v1\/kiot\/ca\?/, () => new Promise<void>(() => {}));
     await dialog(page).getByRole('button', { name: 'Mở ca', exact: true }).click();
     await expect(dialog(page)).toHaveCount(0);
     await expect(row(page, HANG.khan.name)).toHaveCount(1);
