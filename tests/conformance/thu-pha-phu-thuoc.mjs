@@ -51,9 +51,15 @@ try {
     /Ghi bảng của khoang khác: .*bao-cao\/nap\.ts → kiot_sale.*Ở: .*bao-cao\/nap\.ts:\d+ thuPhaGhi.*Cách sửa/, /nhiều thư mục ghi: kiot_sale ← .*bao-cao/);
   await redWith('(b2) nơi ghi chéo mới, Kysely và tên ghép', { [`${SRC}/quy/nap.ts`]: "export const thuPhaK = (db: any, t: string) => [db.insertInto('kiot_einvoice'), sql`DELETE FROM ${sql.table(t)}`];" },
     /Ghi bảng của khoang khác: .*quy\/nap\.ts → kiot_einvoice/, /Tên bảng ghép lúc chạy: .*quy\/nap\.ts/);
+  await redWith('(b3) bớt một chỗ ghi chéo, thêm chỗ khác, tổng không tăng', {
+    [`${SRC}/ke-toan/hang-doi.ts`]: (t) => t.replace('UPDATE kiot_sale ', 'SELECT '),
+    [`${SRC}/bao-cao/nap.ts`]: 'export const thuPhaDoi = (tx: Tx) => sql`DELETE FROM kiot_einvoice`.execute(tx);',
+  }, /Ghi bảng của khoang khác: .*bao-cao\/nap\.ts → kiot_einvoice/);
   await redWith('(c) thao tác không chủ', { [`${SRC}/quy/actions.ts`]: "export const thuPhaAction = defineAction({ id: 'kiot.thu-pha.list' } as never);" },
     /quy\/actions\.ts:\d+ thao tác kiot\.thu-pha\.list — chưa có chủ.*chu-so-huu\.json/);
   await redWith('(c2) bảng không chủ', { 'db/migrations/0312_kiot_toi_thieu_chi_nhanh.sql': 'CREATE TABLE IF NOT EXISTS kiot_thu_pha (id bigint);' }, /bảng kiot_thu_pha — bảng chưa có chủ/);
+
+  await broken({ [`${SRC}/ke-toan/hang-doi.ts`]: (t) => `// một dòng thêm phía trên\n${t}` }, ({ red }) => expect('(e) chỉ xê dòng ⇒ nợ cũ không thành nợ mới', red.length === 0, red.join('\n')));
 
   const moc = readFileSync(join(copy, MOC), 'utf8');
   await broken({ [`${SRC}/ke-toan/hang-doi.ts`]: (t) => t.replace(/UPDATE kiot_sale\b/g, 'SELECT FROM kiot_sale') }, ({ r, red, green }) => {
