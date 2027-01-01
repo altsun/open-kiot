@@ -59,11 +59,11 @@ contributors: [gh:hoanganh8389]
 ## Quyết định
 
 - GIA-Q3 (chủ dự án chốt 01/01/2027): giá niêm yết làm tròn 500 đồng, xem R11.
+- GIA-Q5 (chủ dự án chốt 01/01/2027): điểm chỉ dùng trong cùng sổ; khác sổ chờ bút toán đối trừ. Chưa nằm trong mã của sợi này.
 
 ## Chưa quyết
 
 - GIA-Q4: thuế của từng nguồn quà tặng, và cách ghi sổ hàng không lên hoá đơn. Hàng không lên hoá đơn: chủ dự án đồng ý hướng vẫn tách thuế theo loại hàng, CÒN CHỜ kế toán trưởng ký; chưa chốt, mã không đổi. Chặn GIA-4.
-- GIA-Q5: khách tích điểm ở sổ này, dùng ở sổ khác thì bên nào chịu. Chủ dự án chốt.
 
 ## Test
 
