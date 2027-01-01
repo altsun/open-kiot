@@ -7,7 +7,7 @@ keywords: [bán lẻ, POS, VAT, giá gồm thuế, làm tròn, hoàn tiền từ
 version: 0.3.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 37a0958505098d70c57b0d5d6373307d9b4d68c7
+commit: 4691deeb2ce51b89754c9ac7c9d09c7f6d7c9266
 updated: 2027-01-01
 origin: retrospective
 spec: decided
@@ -47,7 +47,7 @@ contributors: [gh:hoanganh8389]
 | R05 | policy | Thuế suất chỉ là số nguyên % hoặc KCT; thuế suất lẻ (3,5%) không có mã kế toán ⇒ lỗi | `packages/retail-kernel/src/money.ts#taxCodeOf` |
 | R06 | policy | Đã duyệt 01/01/2027, CHƯA CHẠY (chờ GIA-3): số gốc là giá trước thuế; giá khách trả = giá trước thuế × (1 + mức thuế của ngày bán), rồi làm tròn theo luật của bảng giá. Tới khi xong GIA-3, máy bán vẫn theo R01 | `docs/adr/ADR-0013-gia-goc-truoc-thue.md` |
 | R07 | policy | Đã duyệt 01/01/2027, CHƯA CÓ MÃ (chờ GIA-5): giá niêm yết là một bản phát hành lưu kèm giá trước thuế, mức thuế, luật làm tròn; thuế đổi thì lập bản mới cho người có quyền duyệt, không đổi giá trên kệ trong im lặng | `docs/adr/ADR-0013-gia-goc-truoc-thue.md` |
-| R08 | policy | Đang chạy ở đường ghi giá mới: phải nói rõ số gõ vào là trước thuế hay đã gồm thuế, thiếu thì từ chối, không có mặc định; lưu cả hai số và mức đã dùng. Màn Giá bán cũ và tệp nhập chưa bắt buộc, gỡ ở GIA-5 | `apps/api/src/ban-hang/ghi-gia.ts#priceSetAction` · `docs/adr/ADR-0013-gia-goc-truoc-thue.md` |
+| R08 | policy | Đang chạy ở đường ghi giá mới: phải nói rõ số gõ vào là trước thuế hay đã gồm thuế, thiếu thì từ chối, không có mặc định; lưu cả hai số và mức đã dùng. Màn Giá bán cũ và tệp nhập chưa bắt buộc, gỡ ở GIA-5 | `modules/ban-hang/ghi-gia.ts#priceSetAction` · `docs/adr/ADR-0013-gia-goc-truoc-thue.md` |
 | R09 | invariant | Giá trước thuế giữ 6 số lẻ, giá gồm thuế 4 số lẻ: quy từ gồm thuế sang trước thuế rồi về lại ra đúng số ban đầu; CSDL từ chối dòng có hai giá không khớp. Giữ 4 số lẻ thì tiền hàng có thể lệch 1 đồng dù tổng vẫn đúng (500đ gồm 5% × 1.000 ⇒ 476.191 thay vì 476.190) | `packages/retail-kernel/src/money.ts#netPriceOf` · `packages/retail-kernel/src/money.ts#grossPriceOf` · `db/migrations/0321_kiot_gia_truoc_thue.sql` |
 | R10 | invariant | Đổi giá gồm thuế qua đường không biết giá trước thuế thì giá trước thuế cũ bị xoá, không tự suy số mới; lịch sử giá giữ cả hai số ở từng lần đổi | `db/migrations/0321_kiot_gia_truoc_thue.sql` |
 | R11 | policy | Đã duyệt 01/01/2027 (GIA-Q3), CHƯA CÓ MÃ (chờ GIA-5): giá niêm yết làm tròn 500 đồng, như bảng giá tự động của Kế toán. Không áp vào đơn bán hôm nay | `docs/adr/ADR-0013-gia-goc-truoc-thue.md` |

@@ -7,7 +7,7 @@ keywords: [mức thuế, thuế suất, ngày hiệu lực, giảm thuế 8%, th
 version: 0.1.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 37a0958505098d70c57b0d5d6373307d9b4d68c7
+commit: 4691deeb2ce51b89754c9ac7c9d09c7f6d7c9266
 updated: 2027-01-01
 origin: native
 spec: decided
