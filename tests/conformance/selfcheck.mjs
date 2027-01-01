@@ -6,7 +6,9 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
 import { runCodeRules } from './luat-ma.mjs';
+import { runDependencyRules } from './phu-thuoc.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const results = [];
@@ -136,6 +138,11 @@ for (const f of ['ban-hang.json', 'tra-hang-ban.json']) {
 // ---- 4. luật tĩnh trên mã + migration (ZOD-34, TIEN-1, HDR-1, DAI-1, RLS-1, SO-1) ----
 // [2026-12-01 11:59 PM Johnny Chu - Chu Hoàng Anh] P1-5 — chuyển sang luat-ma.mjs để selfcheck dưới 200 dòng.
 runCodeRules(ROOT, check);
+// [2027-01-01 05:15 PM Johnny Chu - Chu Hoàng Anh] P9-DO — nợ phụ thuộc giữa các khoang chỉ được giảm (PT-CHU, PT-NO)
+await runDependencyRules(ROOT, check);
+// [2027-01-01 05:19 PM Johnny Chu - Chu Hoàng Anh] P9-DO — MIG-1: lệnh lấy số từng hỏng bốn ngày vì không ai gọi nó
+const mig = spawnSync(process.execPath, [join(ROOT, 'tools/so-migration.mjs')], { encoding: 'utf8' });
+check('MIG-1 lấy được số migration kế tiếp, không trùng, đúng dải', mig.status === 0, mig.status === 0 ? mig.stdout.trim() : mig.stderr.trim());
 
 // ---- kết luận ----
 const failed = results.filter((r) => !r.ok);
