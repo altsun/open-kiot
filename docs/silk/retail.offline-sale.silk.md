@@ -7,7 +7,7 @@ keywords: []
 version: 0.7.0
 language: vi
 repo: hoanganh8389/open-kiot
-commit: 98f61e54992973b4db1ce0e4120cff2b215810c9
+commit: eab6e3f3d1cd76b0b77caa0fde53df714bf75432
 updated: 2027-01-01
 origin: native
 spec: mixed
