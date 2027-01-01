@@ -8,6 +8,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { runCodeRules } from './luat-ma.mjs';
+import { chayCaThuPha } from './bang-chung/chay.mjs';
 import { runDependencyRules } from './phu-thuoc.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -143,6 +144,12 @@ await runDependencyRules(ROOT, check);
 // [2027-01-01 05:19 PM Johnny Chu - Chu Hoàng Anh] P9-DO — MIG-1: lệnh lấy số từng hỏng bốn ngày vì không ai gọi nó
 const mig = spawnSync(process.execPath, [join(ROOT, 'tools/so-migration.mjs')], { encoding: 'utf8' });
 check('MIG-1 lấy được số migration kế tiếp, không trùng, đúng dải', mig.status === 0, mig.status === 0 ? mig.stdout.trim() : mig.stderr.trim());
+
+// ---- 5. bộ kiểm P9 từ chối bằng chứng giả ----
+// [2027-01-01 05:09 PM Johnny Chu - Chu Hoàng Anh] P9-BC — ca của PR sau được kể tên là CHƯA LÀM, không tính vào số đạt
+const caGia = chayCaThuPha();
+for (const c of caGia.filter((x) => x.kq === 'TRƯỢT')) check(`BC ${c.ma} ${c.ten}`, false, c.ghiChu);
+check('BC bằng chứng giả bị từ chối', caGia.every((c) => c.kq !== 'TRƯỢT'), `${caGia.filter((c) => c.kq === 'ĐẠT').length} đạt; CHƯA LÀM: ${caGia.filter((c) => c.kq === 'CHƯA LÀM').map((c) => c.ma).join(' ')}`);
 
 // ---- kết luận ----
 const failed = results.filter((r) => !r.ok);
