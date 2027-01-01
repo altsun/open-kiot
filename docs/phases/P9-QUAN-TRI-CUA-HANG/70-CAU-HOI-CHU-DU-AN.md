@@ -30,7 +30,7 @@ Kiot chưa có ai dùng (chủ dự án, 01/01/2027), nên ba câu dưới đã 
 | A4 | Đơn đã bán 8% trong ngày 01/01/2027 xử thế nào? | Không có đơn thật nào | — |
 
 <!-- [2027-01-01 01:26 PM Johnny Chu - Chu Hoàng Anh] P9-GIA -->
-**Chủ dự án yêu cầu ngày 01/01/2027:** khai giá từ trước thuế theo mặt hàng chuẩn, rồi mới tới thuế, khuyến mại, voucher, quà và ghi sổ; không lấy giá cuối đã gồm thuế làm đơn giá gốc. Đã duyệt cùng ngày. Còn GIA-Q3 (làm tròn) và GIA-Q4 (kế toán xác nhận hạch toán): [ADR-0013](../../adr/ADR-0013-gia-goc-truoc-thue.md). Lưu ý: bảng giá của Kế toán hôm nay cũng lưu giá đã gồm thuế nên phải sửa cả hai repo.
+**Chủ dự án yêu cầu ngày 01/01/2027:** khai giá từ trước thuế theo mặt hàng chuẩn, rồi mới tới thuế, khuyến mại, voucher, quà và ghi sổ; không lấy giá cuối đã gồm thuế làm đơn giá gốc. Đã duyệt cùng ngày. Cũng đã chốt: voucher cửa hàng là giảm giá, voucher đổi điểm là hình thức thanh toán. Còn GIA-Q3 (làm tròn), GIA-Q4 (kế toán xem quà tặng và hàng không lên hoá đơn) và GIA-Q5 (điểm tích ở sổ này, dùng ở sổ khác): [ADR-0013](../../adr/ADR-0013-gia-goc-truoc-thue.md). Lưu ý: bảng giá của Kế toán hôm nay cũng lưu giá đã gồm thuế nên phải sửa cả hai repo.
 
 ## B. Chặn việc bắt đầu: đã quyết
 <!-- [2027-01-01 11:33 AM Johnny Chu - Chu Hoàng Anh] P9-B — chủ dự án duyệt cả nhóm B theo đề xuất -->
