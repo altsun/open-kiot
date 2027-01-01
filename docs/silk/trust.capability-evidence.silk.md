@@ -106,11 +106,6 @@ Lượt cục bộ ngày 01/01/2027, ở commit ghim của sợi, cây sạch. S
 - open-silk:L-61 · R02 · áp dụng
 - open-silk:L-139 · R06 · áp dụng
 
-## Mâu thuẫn chưa giải
-
-- Trang 61 mục 4.1 ghi G03 do lõi kiểm. Hàm được chỉ định (`verifyRunDir`) không trả `NOT_FOUND`; mã hiện để Kiot kiểm.
-- Trang 61 mục 9 không giao G00 và mức tin (mục 4, bước 8) cho PR nào.
-
 ## Chưa quyết
 
 - V2-A-2: khi chưa có CI, lượt chạy lại trên máy thứ hai có được tính điểm không.
