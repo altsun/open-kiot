@@ -6,7 +6,8 @@ import { sql } from 'kysely';
 import { registerValidator } from '@bizcity/platform/entity/entity';
 import type { Tx } from './nap.js';
 
-async function itemUnits(tx: Tx, tenantId: string, itemId: string): Promise<string[] | null> {
+// [2027-01-01 05:02 PM Johnny Chu - Chu Hoàng Anh] P9-GIA — đường ghi giá mới (ghi-gia.ts) kiểm ĐVT bằng cùng hàm
+export async function itemUnits(tx: Tx, tenantId: string, itemId: string): Promise<string[] | null> {
   const { rows } = await sql<{ uom: string }>`SELECT uom FROM cc_items
     WHERE tenant_id = ${tenantId}::bigint AND id = ${itemId} AND status <> 'retired'`.execute(tx);
   if (!rows[0]) return null;
