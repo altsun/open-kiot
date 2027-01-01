@@ -6,7 +6,7 @@ import { query } from './csdl';
 import { client, dialog, signIn } from './mau';
 import { approve, at, don, dung, KT, LAN, offline, QL, QL2, type Json } from './duyet-mat-mang-mau';
 
-test.beforeAll(() => dung(true));
+test.beforeAll(({ request }) => dung(request, true));
 test.afterAll(don);
 
 test('ca đã chốt: thấy đơn gửi về sau khi chốt và đơn lập khi chưa mở ca mới, ở màn duyệt và ở màn Ca bán', async ({ page, request, browser }) => {

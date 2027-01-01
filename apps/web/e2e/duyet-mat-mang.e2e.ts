@@ -8,7 +8,7 @@ import { muc, thanhNhom, toi } from './menu';
 
 const menu = (p: Page) => muc(p, 'Duyệt đơn mất mạng');
 
-test.beforeAll(() => dung(false));
+test.beforeAll(({ request }) => dung(request, false));
 test.afterAll(don);
 
 test('công tắc bán khi mất mạng mặc định tắt; bật ở Thiết lập kèm lý do', async ({ page }) => {

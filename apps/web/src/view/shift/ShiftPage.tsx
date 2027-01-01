@@ -12,6 +12,7 @@ import type { KeyedCall } from '../../model/http';
 import { saleApi, type Identity } from '../../model/sale/api';
 import type { Fmt } from '../../model/sale/money';
 import { reviewApi } from '../../model/offline-review/api';
+import type { ShiftSummary } from '../../model/shift/api';
 import { ClosedShifts } from '../offline-review/ClosedShifts';
 import { CounterFrame, type CounterPageProps } from '../sale/CounterFrame';
 import { ShiftPanel } from './ShiftPanel';
@@ -41,7 +42,7 @@ function PastShifts({ call, quay, t, f }: Pick<Props, 'call' | 'quay' | 't' | 'f
 /** Vừa chốt xong vẫn là Chốt ca, để in phiếu. */
 const t0 = (x: ReturnType<typeof useShift>, t: ShellT) => t(x.report || x.shift ? 'shift_close_title' : x.shift === null ? 'shift_open_title' : 'shift_screen');
 
-export function ShiftSheet({ call, quay, onChange, onClose, ...p }: Props & { onChange: () => void; onClose: () => void }) {
+export function ShiftSheet({ call, quay, onChange, onClose, ...p }: Props & { onChange: (now: ShiftSummary | null) => void; onClose: () => void }) {
   const x = useShift(call, quay, p.who, onChange);
   return <Sheet open title={t0(x, p.t)} onClose={onClose}><ShiftPanel x={x} {...p} onOpened={onClose} /></Sheet>;
 }

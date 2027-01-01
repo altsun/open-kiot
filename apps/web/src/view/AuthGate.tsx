@@ -2,16 +2,19 @@
 // @bizcity-layer web
 // [2026-12-31 09:29 PM Johnny Chu - Chu Hoàng Anh] L1-GIAO-DIEN — khối chờ dùng State của ui-kit.
 // [2026-12-26 11:59 PM Johnny Chu - Chu Hoàng Anh] SR-K1B — VIEW cổng đăng nhập: màn của lõi (SignInScreen u1, ChangePasswordScreen u9 — @bizcity/web-shell); Kiot không vẽ lại màn đăng nhập.
+// [2027-01-01 01:26 AM Johnny Chu - Chu Hoàng Anh] DN-BO-DON-VI — bỏ ô Mã đơn vị khỏi màn đăng nhập (chủ 2027-01-01). Khi có phần quản lý nhiều cửa hàng thì hiện ô chọn cửa hàng, không bắt gõ mã.
+import { useMemo } from 'react';
 import type { ActionRoutes } from '@bizcity/web-shell/action-client';
 import { AuthStyles, ChangePasswordScreen, SignInScreen } from '@bizcity/web-shell/auth-screen';
 import { State } from '@bizcity/web-shell/ui-kit';
 import { useSession } from '../controller/useSession';
+import { ONE_SHOP, withoutPlaceholder } from '../model/sign-in';
 import { Root } from './Root';
 import { BASE_CSS } from './shell/kiot-css';
 import { vi } from '../i18n/vi';
 
 export function AuthGate({ routes, tenantCode }: { routes: ActionRoutes; tenantCode?: string }) {
-  const { stage, call, signedIn, signedOut } = useSession(routes);
+  const { stage, call, signedIn, signedOut } = useSession(routes), signInCall = useMemo(() => withoutPlaceholder(call), [call]);
   if (stage.kind === 'app') return <Root call={call} onSignedOut={signedOut} />;
   return (
     <>
@@ -20,7 +23,7 @@ export function AuthGate({ routes, tenantCode }: { routes: ActionRoutes; tenantC
       {stage.kind === 'checking' ? <State kind="loading" title={vi.loading} />
         : stage.kind === 'change-password'
           ? <ChangePasswordScreen call={call} user={stage.login.user} onChanged={signedIn} onSignedOut={signedOut} />
-          : <SignInScreen call={call} appName={vi.appName} tenantCode={tenantCode} onSignedIn={signedIn} />}
+          : <SignInScreen call={signInCall} appName={vi.appName} tenantCode={tenantCode || ONE_SHOP} onSignedIn={signedIn} />}
     </>
   );
 }
