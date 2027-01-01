@@ -25,9 +25,12 @@ Còn cần quyết:
 
 | Mã | Câu hỏi | Đề xuất | Nếu chọn khác |
 |---|---|---|---|
-| A2 | Giá bán giữ nguyên hay tăng theo thuế? | Giữ giá khách trả; chỗ nào muốn tăng thì sửa giá riêng | Giữ nguyên phần trước thuế: giá khách trả tăng khoảng 1,85% |
-| A3 | Làm công cụ đổi hàng loạt ngay, tách khỏi P9? | Có: xem trước danh sách, xác nhận rồi mới đổi, có nhật ký | Sửa tay từng mặt hàng |
+| A2 | Giá bán giữ nguyên hay tăng theo thuế? | Giá gốc là giá trước thuế ([ADR-0013](../../adr/ADR-0013-gia-goc-truoc-thue.md)); lập bảng giá mới để cửa hàng duyệt | Giữ giá khách trả: phần cửa hàng nhận giảm khoảng 1,8% |
+| A3 | Làm công cụ đổi hàng loạt ngay, tách khỏi P9? | Có: hiện cả thuế và giá trước, sau; xác nhận rồi mới đổi; có nhật ký. Không đổi mô hình giá trong công cụ này | Sửa tay từng mặt hàng |
 | A4 | Đơn đã bán 8% trong ngày 01/01/2027 xử thế nào? | Lọc danh sách để kế toán quyết, phần mềm không tự sửa | — |
+
+<!-- [2027-01-01 01:26 PM Johnny Chu - Chu Hoàng Anh] P9-GIA -->
+**Chủ dự án yêu cầu ngày 01/01/2027:** khai giá từ trước thuế theo mặt hàng chuẩn, rồi mới tới thuế, khuyến mại, voucher, quà và ghi sổ; không lấy giá cuối đã gồm thuế làm đơn giá gốc. Đề xuất cách làm và bốn câu GIA-Q1 tới Q4: [ADR-0013](../../adr/ADR-0013-gia-goc-truoc-thue.md). Lưu ý: bảng giá của Kế toán hôm nay cũng lưu giá đã gồm thuế nên phải sửa cả hai repo.
 
 ## B. Chặn việc bắt đầu: đã quyết
 <!-- [2027-01-01 11:33 AM Johnny Chu - Chu Hoàng Anh] P9-B — chủ dự án duyệt cả nhóm B theo đề xuất -->
