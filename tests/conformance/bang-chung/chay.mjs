@@ -49,6 +49,13 @@ function tatTungLuat(goc, ds) {
   });
 }
 
+// [2027-01-01 05:21 PM Johnny Chu - Chu Hoàng Anh] P9-BC — lượt hợp lệ nhưng bộ kiểm hỏng giữa chừng (git không đọc được): phải là UNKNOWN kèm lỗi, không bao giờ PASS.
+function boKiemHong(goc, ds) {
+  const nc = { ...taoNguCanh(goc), banManifest() { throw new Error('git hỏng (ca mẫu)'); } };
+  const k = xetBangChung(ds.find((d) => d.ca.ma === 'G00').nangLuc[0], nc, 'CASE_NOT_CHECKED');
+  return { ma: 'HONG', ten: 'bộ kiểm hỏng giữa chừng thì không có PASS', kq: k.ketQua === 'UNKNOWN' && k.lyDo === 'CHECKER_ERROR' && k.loi ? 'ĐẠT' : 'TRƯỢT', ghiChu: `${k.ketQua} ${k.lyDo}` };
+}
+
 /** Dựng repo mẫu, chạy công cụ, chấm từng ca; rồi kiểm số tổng khớp với từng dòng và tắt từng luật. */
 export function chayCaThuPha(congCu = CONG_CU) {
   const { goc, ds, don } = dungMau(CA);
@@ -57,7 +64,7 @@ export function chayCaThuPha(congCu = CONG_CU) {
     const kq = ds.map((d) => cham(d, r)).sort((a, b) => a.ma.localeCompare(b.ma));
     const loi = r.dong.filter((d) => d.loi).length;
     const khop = r.tongHop.errors === loi && (r.thoat !== 0) === loi > 0;
-    return [...kq, ...tatTungLuat(goc, ds), { ma: 'TONG', ten: 'số lỗi trong tổng hợp và mã thoát khớp với các dòng LỖI', kq: khop ? 'ĐẠT' : 'TRƯỢT', ghiChu: `run_verified ${r.tongHop.parity.run_verified}, applicable ${r.tongHop.parity.applicable}, lỗi ${r.tongHop.errors}, thoát ${r.thoat}` }];
+    return [...kq, ...tatTungLuat(goc, ds), boKiemHong(goc, ds), { ma: 'TONG', ten: 'số lỗi trong tổng hợp và mã thoát khớp với các dòng LỖI', kq: khop ? 'ĐẠT' : 'TRƯỢT', ghiChu: `run_verified ${r.tongHop.parity.run_verified}, applicable ${r.tongHop.parity.applicable}, lỗi ${r.tongHop.errors}, thoát ${r.thoat}` }];
   } finally { don(); }
 }
 
