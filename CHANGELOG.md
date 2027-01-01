@@ -24,6 +24,7 @@
 
 ### Tài liệu
 - 2027-01-01 — <!-- [2027-01-01 11:21 AM Johnny Chu - Chu Hoàng Anh] P9-0 --> **Kế hoạch phase P9: quản trị cửa hàng và chuỗi**, chuyển từ open-pos-backend, chờ duyệt, chưa viết mã. Gồm kiểm kê nguồn bằng máy (748 mục bề mặt, 233 năng lực), tài liệu từng lane, đặc tả có hình, bảng điểm riêng và hai công cụ kiểm kê. ROADMAP cập nhật theo lõi 0.9.18 và các PR đã gộp.
+- 2027-01-01 — <!-- [2027-01-01 10:55 AM Johnny Chu - Chu Hoàng Anh] CHAM-MAT-MANG --> Bảng điểm OpenPOS lên 1.208/1.281: 25 mục bán khi mất mạng có ca chứng minh; 18 mục còn lại ghi rõ thiếu ca nào.
 - 2026-12-31 — <!-- [2026-12-31 11:59 PM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST --> README bỏ khối liên hệ cuối trang; điện thoại và email vẫn ở thư đầu trang (chủ 2026-12-31).
 - 2026-12-31 — <!-- [2026-12-31 11:32 PM Johnny Chu - Chu Hoàng Anh] README-OWNER-FIRST --> **README viết lại cho chủ cửa hàng** (ba cách dùng, cài thử, hiện trạng thật); thêm ba hướng dẫn ở `docs/huong-dan/`; khối Silk chuyển sang `docs/silk/README.md`.
 
