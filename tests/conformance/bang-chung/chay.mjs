@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CA } from './ca-thu-pha.mjs';
+import { LUAT, taoNguCanh, xetBangChung } from '../../../tools/bang-chung.mjs';
 import { dungMau, envSach } from './dung-mau.mjs';
 
 const CONG_CU = resolve(fileURLToPath(import.meta.url), '../../../../tools/kiem-nang-luc-quan-tri.mjs');
@@ -38,7 +39,17 @@ function cham({ ca, nangLuc }, r) {
   return { ...ca, kq: tinh ? 'TRƯỢT' : 'CHƯA LÀM', ghiChu: `chờ ${ca.cho}; ${mong}; ra: ${ra}` };
 }
 
-/** Dựng repo mẫu, chạy công cụ, chấm từng ca; rồi kiểm số tổng khớp với từng dòng. */
+// [2027-01-01 05:06 PM Johnny Chu - Chu Hoàng Anh] P9-BC — tắt từng luật: phải có ca đổi kết quả, nếu không thì bộ ca không canh được luật đó. Tắt luật giữ chỗ BC-3 thì G00 phải ra PASS.
+function tatTungLuat(goc, ds) {
+  const nc = taoNguCanh(goc);
+  return LUAT.map(([luat]) => {
+    const doi = ds.filter(({ ca, nangLuc }) => !ca.cho && nangLuc.every((c) => { const k = xetBangChung(c, nc, luat); return k.lyDo !== ca.mong.lyDo; })).map((d) => d.ca.ma);
+    const ok = luat === 'CASE_NOT_CHECKED' ? xetBangChung(ds.find((d) => d.ca.ma === 'G00').nangLuc[0], nc, luat).ketQua === 'PASS' : doi.length > 0;
+    return { ma: 'TAT', ten: `tắt luật ${luat} thì bộ ca phải đỏ`, kq: ok ? 'ĐẠT' : 'TRƯỢT', ghiChu: `đổi kết quả: ${doi.join(' ') || 'không ca nào'}` };
+  });
+}
+
+/** Dựng repo mẫu, chạy công cụ, chấm từng ca; rồi kiểm số tổng khớp với từng dòng và tắt từng luật. */
 export function chayCaThuPha(congCu = CONG_CU) {
   const { goc, ds, don } = dungMau(CA);
   try {
@@ -46,7 +57,7 @@ export function chayCaThuPha(congCu = CONG_CU) {
     const kq = ds.map((d) => cham(d, r)).sort((a, b) => a.ma.localeCompare(b.ma));
     const loi = r.dong.filter((d) => d.loi).length;
     const khop = r.tongHop.errors === loi && (r.thoat !== 0) === loi > 0;
-    return [...kq, { ma: 'TONG', ten: 'số lỗi trong tổng hợp và mã thoát khớp với các dòng LỖI', kq: khop ? 'ĐẠT' : 'TRƯỢT', ghiChu: `run_verified ${r.tongHop.parity.run_verified}, applicable ${r.tongHop.parity.applicable}, lỗi ${r.tongHop.errors}, thoát ${r.thoat}` }];
+    return [...kq, ...tatTungLuat(goc, ds), { ma: 'TONG', ten: 'số lỗi trong tổng hợp và mã thoát khớp với các dòng LỖI', kq: khop ? 'ĐẠT' : 'TRƯỢT', ghiChu: `run_verified ${r.tongHop.parity.run_verified}, applicable ${r.tongHop.parity.applicable}, lỗi ${r.tongHop.errors}, thoát ${r.thoat}` }];
   } finally { don(); }
 }
 
