@@ -9,6 +9,9 @@
 - 2027-01-01 — <!-- [2027-01-01 01:52 AM Johnny Chu - Chu Hoàng Anh] KIOT-0.1.21 --> **Nâng module `kiot` lên 0.1.21.** Màn duyệt đơn mất mạng thêm lệnh đọc `kiot.ca.closed`; giữ 0.1.20 thì cửa hàng đã cài số đó không nâng cấp được (`MODULE_IMMUTABLE`).
 - 2026-12-31 — <!-- [2026-12-31 11:42 PM Johnny Chu - Chu Hoàng Anh] KIOT-0.1.20 --> **Nâng module `kiot` lên 0.1.20.** Mã trong `modules/` đã đổi ở lõi 0.9.18 và phần nhận đơn mất mạng mà số phiên bản giữ nguyên, nên cửa hàng đã cài 0.1.19 chạy migrate là dừng với `MODULE_IMMUTABLE`.
 
+### Sửa bộ kiểm
+- 2027-01-01 — <!-- [2027-01-01 04:31 AM Johnny Chu - Chu Hoàng Anh] E2E-DON-CONG-TAC --> **Ca kiểm duyệt đơn mất mạng tắt lại công tắc khi xong.** Trước đó công tắc vẫn bật cho các ca chạy sau, nên ca "bốn lần gửi đều hết giờ" chuyển sang bán mất mạng và trượt khi chạy trọn bộ. Không đổi mã chạy ở cửa hàng.
+
 ### Thêm (nối Kế toán)
 - 2026-12-31 — <!-- [2026-12-31 05:24 PM Johnny Chu - Chu Hoàng Anh] KT-NGUON --> **Đơn bán và phiếu trả gửi sang Kế toán kèm quầy, ca, thu ngân và kênh** ở `extra.retail` (hợp đồng `bizcity_retail_source@1` của open-ketoan). Bán ngoài ca gửi `shift: null`. Không gửi tên hay số điện thoại khách trong khối này. Đơn đã gửi từ trước giữ nguyên, không ghi sổ lại. Không có migration. Kế toán lưu khối này nhưng chưa có màn nào đọc.
 
