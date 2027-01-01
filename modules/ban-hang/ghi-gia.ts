@@ -1,14 +1,26 @@
 // Copyright (c) 2026 Johnny Chu (Chu Hoàng Anh) / BizCity. GPL-2.0-or-later. See LICENSE.
-// @bizcity-layer app
+// @bizcity-layer module
 // [2027-01-01 05:02 PM Johnny Chu - Chu Hoàng Anh] P9-GIA — GIA-1 (ADR-0013 mục 4): đường ghi giá phải nói rõ số gõ vào là trước thuế hay đã gồm thuế; lưu cả hai.
 //   Số bán không đổi: đơn vẫn lấy cột gia (gồm thuế). Đường ghi cũ /api/v1/kiot/gia còn tới GIA-5.
 import { z } from 'zod';
-import { sql } from 'kysely';
+import { sql, type Transaction } from 'kysely';
 import { grossPriceOf, netPriceOf, rateOfTaxCode, taxRateOn, vnDate } from '@open-kiot/retail-kernel';
 import { defineAction } from '@bizcity/platform/core/actions';
 import { Errors } from '@bizcity/platform/core/errors';
-import { itemUnits } from './kiem-gia.js';
-import type { Tx } from './nap.js';
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Tx = Transaction<any>;
+
+// [2027-01-01 06:39 PM Johnny Chu - Chu Hoàng Anh] P9-GIA — dời từ apps/api/src/ban-hang/kiem-gia.ts về khoang hàng và giá; validator của màn giá và đường ghi giá dùng chung
+/** ĐVT bán được của một mặt hàng (ĐVT gốc đứng đầu); mặt hàng không có hoặc đã ngừng ⇒ null. */
+export async function itemUnits(tx: Tx, tenantId: string, itemId: string): Promise<string[] | null> {
+  const { rows } = await sql<{ uom: string }>`SELECT uom FROM cc_items
+    WHERE tenant_id = ${tenantId}::bigint AND id = ${itemId} AND status <> 'retired'`.execute(tx);
+  if (!rows[0]) return null;
+  const { rows: u } = await sql<{ unit: string }>`SELECT unit FROM cc_item_units
+    WHERE tenant_id = ${tenantId}::bigint AND item_id = ${itemId} AND retired_at IS NULL`.execute(tx);
+  return [rows[0].uom, ...u.map((x) => x.unit)];
+}
 
 const KIND = z.enum(['truoc_thue', 'gom_thue']);
 
