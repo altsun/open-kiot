@@ -22,6 +22,8 @@
 - 2027-01-01 — <!-- [2027-01-01 05:41 PM Johnny Chu - Chu Hoàng Anh] P9-CHOT-14 --> **Chủ dự án chốt 11 câu về giá, chốt ngày, điểm và quyền của P9.** Ba câu về đơn chờ QR, thuế quà tặng và hàng không lên hoá đơn còn chờ kế toán trưởng. Chỉ tài liệu và Silk, chưa đổi mã.
 
 ### Sửa bộ kiểm
+- 2027-01-01 — <!-- [2027-01-01 05:45 PM Johnny Chu - Chu Hoàng Anh] P9-BC --> **Bảng điểm quản trị cửa hàng không còn tin chữ gõ tay.** Một mục chỉ được tính khi bộ kiểm tự mở được lượt chạy và kiểm được. Chưa mục nào có điểm, vẫn 0 / 194.
+- 2027-01-01 — <!-- [2027-01-01 05:38 PM Johnny Chu - Chu Hoàng Anh] P9-DO --> **Khoá nợ phụ thuộc giữa các phần của mã.** `selfcheck` đỏ khi có bảng hoặc thao tác không chủ, ghi chéo, gọi ngược hay vòng mới; nợ cũ giữ ở mức hôm nay và chỉ được giảm. Lệnh lấy số migration chạy lại được với dải 0200–0399.
 - 2027-01-01 — <!-- [2027-01-01 04:31 AM Johnny Chu - Chu Hoàng Anh] E2E-DON-CONG-TAC --> **Ca kiểm duyệt đơn mất mạng tắt lại công tắc khi xong.** Trước đó công tắc vẫn bật cho các ca chạy sau, nên ca "bốn lần gửi đều hết giờ" chuyển sang bán mất mạng và trượt khi chạy trọn bộ. Không đổi mã chạy ở cửa hàng.
 
 ### Thêm (nối Kế toán)
